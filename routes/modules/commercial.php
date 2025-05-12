@@ -110,6 +110,7 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
     Route::get('import-bill-entry-file', 'ImportBillEntry\ImportBillEntryController@file_wise_bill_list');
     Route::post('bill_payment_store', 'BankAcceptanceEntry\BankAcceptanceEntryController@bill_payment_store');
     Route::get('get_bill_payment/{bnk_acpt_id}', 'BankAcceptanceEntry\BankAcceptanceEntryController@get_bill_payment');
+    Route::get('unlock-payment-due-date/{bnk_acpt_id}', 'BankAcceptanceEntry\BankAcceptanceEntryController@unlockPaymentDueDate');
 });
 
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import\Tracking'], function () {
@@ -439,6 +440,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('bl-date-approval-list', 'ShippingController@get_bl_date_approval_list');
         Route::get('bl-date-approval-list-dataTable', 'ShippingController@get_bl_date_approval_list_dataTable');
         Route::put('approve-bl-date/{export_master_id}', 'ShippingController@approve_bl_date');
+        Route::post('approve-multi-bl-date', 'ShippingController@approve_multi_bl_date');
     });
     Route::group(['prefix' => 'export-entry'], function () {
         Route::get('invoice-list', 'ExportEntry\ExportEntryController@dataTable');

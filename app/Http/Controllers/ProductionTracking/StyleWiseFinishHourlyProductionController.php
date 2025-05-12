@@ -234,7 +234,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 // ->where('dp.clr_id', 1324)
                 // ->where('pt.hr_line_id', 335)
                 ->orderBy('h.serial', 'ASC')
-                // ->orderBy('id', 'desc')
+                ->orderBy('dp.updated_at', 'desc')
                 // ->limit(5000)
                 ->get();
 

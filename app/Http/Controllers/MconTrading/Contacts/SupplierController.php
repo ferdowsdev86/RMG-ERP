@@ -34,7 +34,8 @@ class SupplierController extends Controller
 
     public function data(Request $request)
     {
-        $query = Supplier::query();
+        // id, desc order
+        $query = Supplier::orderBy('id', 'desc');
     
         if ($request->filled('name')) {
             $query->where('name', 'like', '%' . $request->name . '%');

@@ -34,7 +34,7 @@ class WarehouseController extends Controller
 
     public function data(Request $request)
     {
-        $query = Warehouse::query();
+        $query = Warehouse::orderBy('id', 'desc');
     
         if ($request->filled('name')) {
             $query->where('name', 'like', '%' . $request->name . '%');

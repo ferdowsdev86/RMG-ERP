@@ -29,7 +29,7 @@ class CategoryController extends Controller
 
     public function data(Request $request)
     {
-        $query = Category::query();
+        $query = Category::orderBy('id', 'desc');
 
         // Apply filters
         $query->when($request->name, function ($q) use ($request) {

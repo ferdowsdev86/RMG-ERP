@@ -124,7 +124,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/export-excel', 'InitialInventoryController@exportExcel');
         Route::get('/pdf', 'InitialInventoryController@pdf');
         Route::get('/print', 'InitialInventoryController@printInitialInventory');
-        Route::get('/list', 'InitialInventoryController@list');
+        Route::get('/list', 'InitialInventoryController@list'); // Accessories route
         Route::get('/get_pi_info/{id}/{gate_id}', 'InitialInventoryController@get_pi_info');
         Route::get('/get_roll_info/{gate_id}', 'InitialInventoryController@get_roll_info');
         Route::get('/get_acc_info/{gate_id}', 'InitialInventoryController@get_acc_info');
@@ -354,6 +354,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     });
 
     Route::get('get-roll-details', 'RollUpdateController@rollDetails');
+    Route::post('save-checked-rolls', 'RollUpdateController@saveCheckedRolls');
+    Route::post('save-unchecked-rolls', 'RollUpdateController@saveUncheckedRolls');
     Route::get('challan-invoice-seach', 'RollUpdateController@challanSearch');
     Route::get('challan-roll-info', 'RollUpdateController@challanRolls');
     Route::post('challan-filter-roll-info', 'RollUpdateController@filterRolls');

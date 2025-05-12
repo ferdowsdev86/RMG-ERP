@@ -27,7 +27,7 @@ class BookingController extends Controller
 
     public function data(Request $request)
     {
-        $query =  BookingMaster::with(['supplier', 'category', 'bookingChild.product'])->orderBy('booking_id', 'asc')
+        $query =  BookingMaster::with(['supplier', 'category', 'bookingChild.product'])->orderBy('booking_id', 'desc')
         ->when($request->booking_id, function ($q) use ($request) {
             $q->where('booking_id', 'like', '%' . $request->booking_id . '%');
         });
@@ -186,6 +186,7 @@ class BookingController extends Controller
                     'product_id' => $item['product_id'],
                     'qty' => $item['quantity'],
                     'created_by' => Auth::id(),
+                    'updated_by' => Auth::id(),
                     'created_at' => now(),
                     'updated_at' => now(),
                 ];

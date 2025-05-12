@@ -2,28 +2,107 @@
     <div>
         <button type="button" class="btn btn-sm btn-primary" @click="modalVisible = true">Roll Details</button>
         <div id="roll-details-modal" v-if="modalVisible" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
-            <div role="document" class="modal-dialog modal-xl" style="max-width: 1600px">
+            <div role="document" class="modal-dialog modal-xl" style="max-width: calc(100%)">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h4 class="modal-title text-primary">Roll Details</h4>
+                        <div class="col-md-2">
+                            <h4 class="modal-title text-primary">Roll Details</h4>
+                        </div>
+                        
+                        <template v-if="editMode">
+                            <div class="col-md-2">
+                                <div class="form-group has-float-label">
+                                    <v-select
+                                        v-if="attributes != undefined && attributes.warehouses != undefined"
+                                        v-model="fields.warehouse_id"
+                                        :options="attributes.warehouses"
+                                        label="label"
+                                        :reduce="(item) => item.value"
+                                        placeholder="Choose a Warehouse"
+                                    ></v-select>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-2">
+                                <div class="form-group has-float-label">
+                                    <v-select
+                                            v-if="fields.warehouse_id != null && attributes != undefined && attributes.bins[fields.warehouse_id] != undefined"
+                                        v-model="fields.bin_id"
+                                        :options="attributes.bins[fields.warehouse_id]"
+                                        label="label"
+                                        :reduce="(item) => item.value"
+                                        placeholder="Choose a Bin"
+                                    ></v-select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-2"></div>
+                            <div class="col-md-2"></div>
+                            
+                        </template>
+                                
+                        <button 
+                            v-if="canAny(['Check Rolls']), data.length > 0" 
+                            type="button" 
+                            class="btn btn-sm pull-right" :class="editMode ? 'btn-success' : 'btn-info'" 
+                            style="position: absolute; top: 15px; right: 130px;"
+                            @click="saveCheckedRolls">
+                            <i class="las" :class="editMode ? 'la-save' : 'la-edit'"></i>
+                        </button>
                         <button type="button" @click="closeModal" class="btn btn-danger btn-sm pull-right" style="position: absolute; top: 15px; right: 28px;">Close</button>
                     </div>
                     <div class="modal-body" style="padding: 0px 15px;">
-                        <div class="container-fluid">
-                        
+                        <!-- <div class="container-fluid" v-if="editMode" style="height: 50px;">
                             <div class="row">
-                                <div class="col-12" style="position: relative;">
-                                    <table class="table table-bordered">
+                                <div class="col-md-2 col-sm-4 pb-0 pr-0">
+                                    <div class="form-group has-float-label">
+                                        <v-select
+                                            v-if="attributes != undefined && attributes.warehouses != undefined"
+                                            v-model="fields.warehouse_id"
+                                            :options="attributes.warehouses"
+                                            label="label"
+                                            :reduce="(item) => item.value"
+                                            placeholder="Choose a Warehouse"
+                                        ></v-select>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-2 col-sm-4 pb-0 pr-0">
+                                    <div class="form-group has-float-label">
+                                        <v-select
+                                                v-if="fields.warehouse_id != null && attributes != undefined && attributes.bins[fields.warehouse_id] != undefined"
+                                            v-model="fields.bin_id"
+                                            :options="attributes.bins[fields.warehouse_id]"
+                                            label="label"
+                                            :reduce="(item) => item.value"
+                                            placeholder="Choose a Bin"
+                                        ></v-select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div> -->
+                        <div class="container-fluid">
+                            
+                            <div class="row">
+                                <div class="col-12" style="position: relative; background-color: white;">
+                                    <table class="table table-bordered" style=" background-color: white;">
                                         <thead>
                                             <tr>
-                                                <td colspan="22">
-                                                    <input style="border-radius: 4px;" type="text" class="form-control my-2 text-center" placeholder="Roll No" @keyup.enter="searchRollDetails" v-model="roll_no">
+                                                <td colspan="5">
+                                                    <input style="border-radius: 4px;" type="text" class="form-control my-2 text-center" placeholder="Supplier Roll No" @keyup.enter="searchRollDetails" v-model="sup_roll_no">
+                                                </td>
+                                                <td colspan="15">
+                                                    <input style="border-radius: 4px;" type="text" class="form-control my-2 text-center" placeholder="ERP Roll No" @keyup.enter="searchRollDetails" v-model="roll_no">
+                                                </td>
+                                                <td colspan="2">
+                                                    <input style="border-radius: 4px;" type="text" class="form-control my-2 text-center" placeholder="Package" @keyup.enter="searchRollDetails" v-model="package">
                                                 </td>
                                             </tr>
                                         </thead>
                                         <template v-if="data.length > 0">
                                             <thead>
                                                 <tr>
+                                                    <th v-if="editMode">&nbsp;</th>
                                                     <th>Unit</th>
                                                     <th style="min-width: 100px;">ERP Roll/ <code>Sup Roll.</code></th>
                                                     <th>Challan No./ <code>Gate In</code> / <span style="color: #020787;">Pkg.</span></th>
@@ -51,7 +130,15 @@
                                             </thead>
                                             <tbody>
                                                 <tr v-for="(d, k) in data" :key="`${k}_1`">
-                                                    <td>{{ d.unit }}</td>
+                                                    <td v-if="editMode">
+                                                        <input style="width: 30px; height: 30px;" v-if="!d.checked_from_server" type="checkbox" v-model="d.checked" :name="`check_${k}`" :id="`check_${k}`">
+                                                        <button v-if="d.checked_from_server" @click="uncheckedToServer(d)" type="button" class="btn btn-sm btn-danger" title="unchecked">
+                                                            <i class="las la-times-circle"></i>
+                                                        </button>
+                                                    </td>
+                                                    <td>
+                                                        {{ d.unit }}
+                                                    </td>
                                                     <td style="min-width: 100px;">
                                                         <span style="cursor: pointer;" @click="copyContent('roll_no', d)">{{ d.roll_no }} /</span>
                                                         <br />
@@ -83,12 +170,12 @@
                                                         </template>
                                                     </td>
                                                     <td><span style="font-size: 24px;">{{ d.shade }}</span> / <br /> <code>{{ d.shrinkage_group }}</code></td>
-                                                    <td>{{ d.inv_qty }}</td>
+                                                    <td>{{ d.is_bin ? d.inv_qty : d.inv_yds}}</td>
                                                     <td>{{ d.inv_remaining_qty }}</td>
                                                     <td>{{ d.laysheet_remaining_qty ?? '-' }}</td>
                                                 
                                                     <td><span style="cursor: pointer;" @click="copyContent('requisition_no', d)">{{ d.requisition_no }}</span></td>
-                                                    <td>{{ d.requisition_date }}</td>
+                                                    <td nowrap >{{ d.requisition_date }}</td>
                                                     <td>{{ d.requisition_type }}</td>
                                                     <td>{{ d.requisition_by }}</td>
                                                     <td><span style="cursor: pointer;" @click="copyContent('issue_no', d)">{{ d.issue_no }}</span></td>
@@ -106,22 +193,29 @@
                                             
                                         </template>
                                         <template v-else>
-                                            <div v-if="loading" class="animationLoading" style="width: 100%;">
-                                                <div id="container-loader">
-                                                    <div id="one"></div>
-                                                    <div id="two"></div>
-                                                    <div id="three"></div>
-                                                </div>
-                                                <div id="four"></div>
-                                                <div id="five"></div>
-                                                <div id="six"></div>
-                                                <div id="seven"></div>
-                                            </div>
-                                            <div v-else>
-                                                <div class="alert bg-white alert-warning mt-2 mr-2 ml-2 mb-2" role="alert" style="border-radius: 4px;">
-                                                    <div class="iq-alert-text text-center">Write a roll no into the above field and press `Enter`</div>
-                                                </div>
-                                            </div>
+                                            <tbody>
+                                                <tr>
+                                                    <td colspan="22">
+                                                        <div v-if="loading" class="animationLoading" style="width: 100%;">
+                                                            <div id="container-loader">
+                                                                <div id="one"></div>
+                                                                <div id="two"></div>
+                                                                <div id="three"></div>
+                                                            </div>
+                                                            <div id="four"></div>
+                                                            <div id="five"></div>
+                                                            <div id="six"></div>
+                                                            <div id="seven"></div>
+                                                        </div>
+                                                        <div v-else>
+                                                            <div class="alert bg-white alert-warning mt-2 mr-2 ml-2 mb-2" role="alert" style="border-radius: 4px; width: 100%;">
+                                                                <div class="iq-alert-text text-center">Write a "ERP Roll no", "Suplier Roll No" or "Package" into the above field and press `Enter`</div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                            
                                         </template>
                                     </table>
 
@@ -197,8 +291,11 @@
         components: { Pagination },
         data() {
             return {
+                editMode: false,
                 modalVisible: false,
                 roll_no: null,
+                sup_roll_no: null,
+                package: null,
                 // rollDetails: null,
                 data: [],
                 links: {},
@@ -211,6 +308,14 @@
                 loading: false,
                 layInfos: [],
                 layInfoDialog: false,
+                fields: {
+                    warehouse_id: null,
+                    bin_id: null,
+                },
+                attributes: {
+                    warehouses: [],
+                    bins: [],
+                }
             }
         },
         watch: {
@@ -223,9 +328,10 @@
                 this.loading = true;
                 this.rollDetails = null;
                 
-                await http.get(`store_inventory/get-roll-details?page=${this.page}&per_page=${this.per_page}&roll_no=${this.roll_no}`)
+                await http.get(`store_inventory/get-roll-details?page=${this.page}&per_page=${this.per_page}&roll_no=${this.roll_no}&sup_roll_no=${this.sup_roll_no}&package=${this.package}`)
                             .then(res => {
                                 this.loading = false;
+                                this.attributes = res.data.attributes;
                                 this.data = res.data.data.data;
                                 this.links = res.data.data.links;
                                 let meta = res.data.data.meta;
@@ -235,6 +341,56 @@
                             .finally(() => {
                                 this.loading = false;
                             });
+            },
+
+            async saveCheckedRolls() {
+                if (this.editMode) {
+                    // if (confirm("Are you sure you want to save?")) {
+                        await http.post('store_inventory/save-checked-rolls', {
+                                rolls: this.data,
+                                fields: this.fields
+                            })
+                            .then(res => {
+                                if (res.status == 200) {
+                                    res.data.impacted_rolls.map(roll => {
+                                        let index = this.data.findIndex(_data => _data.roll_no == roll)
+
+                                        if (index != -1) {
+                                            this.data[index].checked_from_server = true;
+                                            this.data[index].checked = true;
+                                        }
+                                    });
+
+                                    $.notify(res.data.message, res.data.status);
+                                }
+                            })
+                            .catch(err => {
+                                this.editMode = !this.editMode
+                            })
+                    // }
+                }
+
+                this.editMode = !this.editMode
+            },
+
+            async uncheckedToServer(d) {
+                if (confirm("Are you sure you want to uncheck the roll?")) {
+                    await http.post('store_inventory/save-unchecked-rolls', {
+                            roll: d.roll_no
+                        })
+                        .then(res => {
+                            if (res.status == 200) {
+                                let index = this.data.findIndex(_data => _data.roll_no == d.roll_no)
+
+                                if (index != -1) {
+                                    this.data[index].checked_from_server = false;
+                                    this.data[index].checked = false;
+                                }
+
+                                $.notify(res.data.message, res.data.status);
+                            }
+                        });
+                }
             },
 
             copyContent(key, data) {

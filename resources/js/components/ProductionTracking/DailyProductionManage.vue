@@ -952,6 +952,14 @@
                                                         <td>
                                                             <div class="form-group has-float-label select-search-group "
                                                                 style="margin-bottom:0 !important;">
+                                                                <input id="searchColor" type="text" class="text form-control "
+                                                                    placeholder="Color" v-model="searchColor" @keyup.enter="searchOnServer" autocomplete="off">
+                                                                <label for="searchColor">Color: </label>
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            <div class="form-group has-float-label select-search-group "
+                                                                style="margin-bottom:0 !important;">
                                                                 <input id="orderSearch" type="text" class="text form-control "
                                                                     placeholder="Order" v-model="searchOrder" @keyup.enter="searchOnServer" autocomplete="off">
                                                                 <label for="orderSearch">Order: </label>
@@ -990,7 +998,15 @@
                                                             <th width="120" class="vertical-align">Color</th>
                                                             <th width="120" class="vertical-align">Country</th>
                                                             <th width="300" class="vertical-align">PDD</th>
-                                                            <th width="80" class="vertical-align">Color Qty</th>
+                                                            <th width="80" class="vertical-align">Clr Qty</th>
+                                                            <template v-if="parseInt(fields.opr_id) == 2">
+                                                            <th width="80" class="vertical-align">Cutt Qty</th>
+                                                            </template>
+                                                            <template v-if="parseInt(fields.opr_id) == 3">
+                                                            <th width="80" class="vertical-align">Sewing Qty</th>
+                                                            </template>
+                                                            <th width="80" class="vertical-align">Prod Qty</th>
+                                                            <th width="80" class="vertical-align">Total Prod Qty</th>
                                                             <th width="100" class="vertical-align">Status</th>
                                                             <th style="width:2% !important">
                                                                 <!-- <div class="custom-control custom-checkbox custom-control-inline move-checkbox" >
@@ -1027,7 +1043,26 @@
                                                             <td>{{ po.country_name }}</td>
                                                             <td>{{ po.po_ex_fty }}</td>
                                                             <td>{{ po.clr_qty }}</td>
+                                                            <template v-if="parseInt(fields.opr_id) == 2 || parseInt(fields.opr_id) == 3">
+                                                            <td>
+                                                                {{ po.prevOprProdQty ?? 0 }}
+                                                                <!-- in_qty -->
+                                                            </td>
+                                                            </template>
+                                                            <template v-if="po.prevOprProdQty > po.totalProdQty">
+                                                            <td>
+                                                                <input type="text" v-model.trim="po.in_qty" class="form-control text-center" />
+                                                            </td>
+                                                            </template>
+                                                            <template v-else>
+                                                            <td>
+                                                                <input type="text" readonly v-model.trim="po.in_qty" class="form-control text-center" />
+                                                            </td>
+                                                            </template>
+
+                                                            <td>{{ po.totalProdQty ?? 0 }}</td>
                                                             <td>{{ po.selection_status }}</td>
+
                                                             <td>
                                                                 <div
                                                                     class="custom-control custom-checkbox custom-control-inline move-checkbox">
@@ -1042,11 +1077,11 @@
 
                                                         <template v-if="po_data_error_message.length > 0">
                                                             <tr v-for="(msg, m) in po_data_error_message" :key="m">
-                                                                <td colspan="9" style="text-align: center; color: crimson;" v-html="msg"></td>
+                                                                <td colspan="14" style="text-align: center; color: crimson;" v-html="msg"></td>
                                                             </tr>
                                                         </template>
                                                         <tr v-if="poList.length > 0 && this.reqType == null">
-                                                            <td colspan="9" class="text-center">
+                                                            <td colspan="14" class="text-center">
                                                                 <div class="alert alert-primary" role="alert">
                                                                     <div class="iq-alert-text">Please use search option followed by <strong>`Enter`</strong> Key for more.</div>
                                                                 </div>
@@ -1627,6 +1662,7 @@ export default {
             searchPDD: "",
             searchStyle: "",
             searchOrder: "",
+            searchColor:"",
             po_id: "",
             po_size: [],
             currentIndex: '',
@@ -1668,7 +1704,8 @@ export default {
                 po:'',
                 order:'',
                 style:'',
-                date:''
+                date:'',
+                color:'',
             },
             errorBag: [],
             displayErrorBag: false,
@@ -1724,7 +1761,7 @@ export default {
                 poNo += '</span>';
             }
 
-            // let refPo= 
+            // let refPo=
             // poNo += po.ref_po_no != null || po.ref_po_no != '' ? '<i class="las la-angle-double-left"></i>' + po.ref_no_no : '';
 
             return poNo;
@@ -1735,10 +1772,11 @@ export default {
                 po: this.searchPo.length > 2 || this.searchPo.length == 0 ? this.searchPo : null,
                 order: this.searchOrder.length > 2 || this.searchOrder.length == 0  ? this.searchOrder : null,
                 style: this.searchStyle.length > 2 || this.searchStyle.length == 0  ? this.searchStyle : null,
+                color: this.searchColor.length > 2 || this.searchColor.length == 0  ? this.searchColor : null,
                 date: this.searchPDD.length > 2 || this.searchPDD.length == 0  ? this.searchPDD : null
             }
             this.reqType = null;
-            if (this.searchPo.length > 2 || this.searchOrder.length > 2 || this.searchStyle.length > 2 || this.searchPDD.length > 0) { this.reqType = 'search'; }
+            if (this.searchPo.length > 2 || this.searchOrder.length > 2 || this.searchColor.length > 2 || this.searchStyle.length > 2 || this.searchPDD.length > 0) { this.reqType = 'search'; }
             searchParams.req_type = this.reqType;
 
             this.po_loading_in_table = true;
@@ -1946,7 +1984,7 @@ export default {
                 if (this.fields.opr_id != 1 && this.fields.unit_id != 1) {
                     this.loading = true;
                 }
-                
+
                 axios
                     .get(this.url + '/production-tracking/daily-production/create', {
                         params: self.fields
@@ -2173,7 +2211,6 @@ export default {
                     {
                         val.wpInQty = val.wp = parseFloat(val.clr_qty) - (parseFloat(val.in_qty) + parseFloat(val.out_qty));
                     }
-
 
                     self.result_data[fk][lk].value.push(val)
                 });

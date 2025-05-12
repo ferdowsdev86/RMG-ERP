@@ -2756,6 +2756,7 @@ class ManagementReportBuilderController extends Controller
         (SELECT  (CASE WHEN b.short_code = 'DBL' THEN 'DBM' WHEN b.short_code = 'HSBC' THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END)
          FROM cm_sales_contract as sc INNER JOIN bank as b ON sc.lc_open_bank_id = b.id WHERE sc.file_no_id = f.id LIMIT 1) as bank FROM cm_file as f WHERE f.type=1 AND f.close_date IS NULL"))
          ->whereNotNull('bank')->all();
+
         if(count($file_no) > 0){
             $erp_files = collect($erp_files)->whereIn('fno',$file_no)->all();
         }
@@ -2766,7 +2767,9 @@ class ManagementReportBuilderController extends Controller
             $erp_files = collect($erp_files)->whereIn('unit',$unit)->all();
         }
 
-        $files = collect($elc_files)->merge($erp_files)->unique('fno')->sortBy('fno');
+        $erp_closed_flies = DB::table("cm_file")->whereNotNull('close_date')->pluck('file_no')->toArray();
+        $elc_files = collect($elc_files)->whereNotIn('fno',$erp_closed_flies)->all();
+        $files = collect($erp_files)->merge($elc_files)->unique('fno')->sortBy('fno');
 
         // $btb = $oracleDB->table('BTB_CHILD')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
 

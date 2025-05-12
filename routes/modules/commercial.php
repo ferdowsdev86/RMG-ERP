@@ -110,6 +110,7 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
     Route::get('import-bill-entry-file', 'ImportBillEntry\ImportBillEntryController@file_wise_bill_list');
     Route::post('bill_payment_store', 'BankAcceptanceEntry\BankAcceptanceEntryController@bill_payment_store');
     Route::get('get_bill_payment/{bnk_acpt_id}', 'BankAcceptanceEntry\BankAcceptanceEntryController@get_bill_payment');
+    Route::get('unlock-payment-due-date/{bnk_acpt_id}', 'BankAcceptanceEntry\BankAcceptanceEntryController@unlockPaymentDueDate');
 });
 
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import\Tracking'], function () {

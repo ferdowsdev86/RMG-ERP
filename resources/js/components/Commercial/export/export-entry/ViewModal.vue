@@ -748,10 +748,14 @@
                                         <td width="25%" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.container }} </b></td>
                                     </tr>
                                     <tr>
-                                        <td colspan="2" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                        <td :colspan="item.delivery_address ? 1 : 2" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" :width="item.delivery_address ? '25%' : '50%'">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{parseInt(item.country_id) === 229 ? 'Delivery Address and Notify' : 'Notify'}}:</b></p>
                                             <p style="margin:0;"><b v-html="item.np_address"></b></p>
                                         </td>
+                                        <td style="text-transform:uppercase;padding: 5px;vertical-align: top !important;" width="25%" v-if="item.delivery_address">
+                                                <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Delivery Address:</b></p>
+                                                <div style="margin:0;font-weight:bold;" v-html="item.delivery_address"></div>
+                                            </td>
                                         <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="25%">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">LC Issuing Bank:</b></p>
                                             <p style="margin:0;"><b>{{ item.lc_issue_bank }}</b></p>
@@ -1068,10 +1072,28 @@
                                             <td :colspan="weightReportData.total_column+2" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;text-transform:uppercase;"><b>: {{ item.destination }}</b></td>
                                         </tr>
                                         <tr>
+                                            <template v-if="item.delivery_address">
+                                            <td :colspan="weightReportData.total_column+4" style="text-transform:uppercase;vertical-align:top !important;padding: 5px; border-bottom: 0px;" width="50%">
+                                                <div style="width:50%;float:left;">
+  <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{parseInt(item.country_id) === 229 ? 'Delivery Address and Notify' : 'Notify'}}:</b></p>
+                                                <p style="margin:0;"><b v-html="item.np_address"></b></p>
+                                                </div>
+                                                <div style="width:50%;float:left;">
+ <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Delivery Address:</b></p>
+                                                <div style="margin:0;font-weight:bold;" v-html="item.delivery_address"></div>
+                                                </div>
+                                              
+                                            
+                                               
+                                            </td>
+                                            </template>
+                                            <template v-else>
                                             <td :colspan="weightReportData.total_column+4" style="text-transform:uppercase;vertical-align:top !important;padding: 5px; border-bottom: 0px;" width="50%">
                                                 <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{parseInt(item.country_id) === 229 ? 'Delivery Address and Notify' : 'Notify'}}:</b></p>
                                                 <p style="margin:0;"><b v-html="item.np_address"></b></p>
                                             </td>
+                                            </template>
+                                            
                                         </tr>
 
                                         <template v-for="(pdata,i) in weightReportData.packing_data">

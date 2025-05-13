@@ -1,60 +1,55 @@
 <template>
     <div>
-        <button type="button" class="btn btn-sm btn-primary" @click="modalVisible = true">Roll Details</button>
+        <button type="button" class="btn btn-sm btn-primary store_global_roll_btn" @click="modalVisible = true">Roll Details</button>
         <div id="roll-details-modal" v-if="modalVisible" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
             <div role="document" class="modal-dialog modal-xl" style="max-width: calc(100%)">
                 <div class="modal-content">
-                    <div class="modal-header">
-                        <div class="col-md-2">
-                            <h4 class="modal-title text-primary">Roll Details</h4>
+                    <div class="modal-header pb-0">
+                        <div class="row mb-1">
+                            <div class="col-sm-1 p-1">
+                                <h4 class="modal-title modal-roll-info text-primary">
+                                    Details &nbsp; 
+                                    <button 
+                                        v-if="canAny(['Check Rolls']), data.length > 0, !editMode" 
+                                        type="button" 
+                                        class="btn btn-sm pull-right" :class="editMode ? 'btn-success' : 'btn-info'" 
+                                        style=""
+                                        @click="editMode = !editMode">
+                                        <i class="las" :class="editMode ? 'la-save' : 'la-edit'"></i>
+                                    </button>
+                                </h4>
+                            </div>
+                            <div class="col-sm-3 col-xx-6 p-1">
+                                <div class="form-group has-float-label">
+                                    <input style="border-radius: 4px;" type="text" class="form-control text-center" id="sup_roll_search" placeholder="Supplier Roll No" @keyup.enter="searchRollDetails" v-model="sup_roll_no" autocomplete="off">
+                                    <label for="sup_roll_search">Sup Roll</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-4 col-xx-6 p-1">
+                                <div class="form-group has-float-label">
+                                    <input style="border-radius: 4px;" type="text" class="form-control text-center" id="erp_roll_search" placeholder="ERP Roll No" @keyup.enter="searchRollDetails" v-model="roll_no" autocomplete="off">
+                                    <label for="erp_roll_search">ERP Roll</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-2 col-xx-6 p-1">
+                                <div class="form-group has-float-label">
+                                    <input style="border-radius: 4px;" type="text" class="form-control text-center" id="package_search" placeholder="Package" @keyup.enter="searchRollDetails" v-model="package" autocomplete="off">
+                                    <label for="package_search">Package</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-2 col-xx-6 p-1">
+                                <a class="btn btn-sm btn-primary" @click="searchRollDetails"><i class="fa fa-search"></i> Search</a>
+                                <button type="button" @click="closeModal" class="btn btn-danger btn-sm pull-right" style="position: absolute; top: 3px; right: 3px;"><i class="fa fa-close"></i>Close</button>
+                            </div>
                         </div>
-                        
-                        <template v-if="editMode">
-                            <div class="col-md-2">
-                                <div class="form-group has-float-label">
-                                    <v-select
-                                        v-if="attributes != undefined && attributes.warehouses != undefined"
-                                        v-model="fields.warehouse_id"
-                                        :options="attributes.warehouses"
-                                        label="label"
-                                        :reduce="(item) => item.value"
-                                        placeholder="Choose a Warehouse"
-                                    ></v-select>
-                                </div>
-                            </div>
-                            
-                            <div class="col-md-2">
-                                <div class="form-group has-float-label">
-                                    <v-select
-                                            v-if="fields.warehouse_id != null && attributes != undefined && attributes.bins[fields.warehouse_id] != undefined"
-                                        v-model="fields.bin_id"
-                                        :options="attributes.bins[fields.warehouse_id]"
-                                        label="label"
-                                        :reduce="(item) => item.value"
-                                        placeholder="Choose a Bin"
-                                    ></v-select>
-                                </div>
-                            </div>
 
-                            <div class="col-md-2"></div>
-                            <div class="col-md-2"></div>
+                        <!-- <div class="row">
+                            <div class="col-md-2 p-0">
+                                <h4 class="modal-title text-primary">Roll Details</h4>
+                            </div>
                             
-                        </template>
-                                
-                        <button 
-                            v-if="canAny(['Check Rolls']), data.length > 0" 
-                            type="button" 
-                            class="btn btn-sm pull-right" :class="editMode ? 'btn-success' : 'btn-info'" 
-                            style="position: absolute; top: 15px; right: 130px;"
-                            @click="saveCheckedRolls">
-                            <i class="las" :class="editMode ? 'la-save' : 'la-edit'"></i>
-                        </button>
-                        <button type="button" @click="closeModal" class="btn btn-danger btn-sm pull-right" style="position: absolute; top: 15px; right: 28px;">Close</button>
-                    </div>
-                    <div class="modal-body" style="padding: 0px 15px;">
-                        <!-- <div class="container-fluid" v-if="editMode" style="height: 50px;">
-                            <div class="row">
-                                <div class="col-md-2 col-sm-4 pb-0 pr-0">
+                            <template v-if="editMode">
+                                <div class="col-md-2 p-0">
                                     <div class="form-group has-float-label">
                                         <v-select
                                             v-if="attributes != undefined && attributes.warehouses != undefined"
@@ -67,7 +62,7 @@
                                     </div>
                                 </div>
                                 
-                                <div class="col-md-2 col-sm-4 pb-0 pr-0">
+                                <div class="col-md-2">
                                     <div class="form-group has-float-label">
                                         <v-select
                                                 v-if="fields.warehouse_id != null && attributes != undefined && attributes.bins[fields.warehouse_id] != undefined"
@@ -79,14 +74,66 @@
                                         ></v-select>
                                     </div>
                                 </div>
-                            </div>
+
+                                <div class="col-md-2"></div>
+                                <div class="col-md-2"></div>
+                                
+                            </template>
+                                    
+                            <button 
+                                v-if="canAny(['Check Rolls']), data.length > 0" 
+                                type="button" 
+                                class="btn btn-sm pull-right" :class="editMode ? 'btn-success' : 'btn-info'" 
+                                style="position: absolute; top: 15px; right: 130px;"
+                                @click="saveCheckedRolls">
+                                <i class="las" :class="editMode ? 'la-save' : 'la-edit'"></i>
+                            </button>
+                            <button type="button" @click="closeModal" class="btn btn-danger btn-sm pull-right" style="position: absolute; top: 15px; right: 28px;">Close</button>
                         </div> -->
-                        <div class="container-fluid">
+                    </div>
+                    <div class="modal-body" style="padding: 0px 15px;">
+                        <div v-if="editMode" class="row m-1">
+                            <div class="col-sm-4 p-1">
+                                <div class="form-group has-float-label">
+                                    <v-select
+                                        v-if="attributes != undefined && attributes.warehouses != undefined"
+                                        v-model="fields.warehouse_id"
+                                        :options="attributes.warehouses"
+                                        label="label"
+                                        :reduce="(item) => item.value"
+                                        placeholder="Choose a Warehouse"
+                                    ></v-select>
+                                </div>
+                            </div>
+                            <div class="col-sm-4 p-1">
+                                <div class="form-group has-float-label">
+                                    <v-select
+                                            v-if="fields.warehouse_id != null && attributes != undefined && attributes.bins[fields.warehouse_id] != undefined"
+                                        v-model="fields.bin_id"
+                                        :options="attributes.bins[fields.warehouse_id]"
+                                        label="label"
+                                        :reduce="(item) => item.value"
+                                        placeholder="Choose a Bin"
+                                    ></v-select>
+                                </div>
+                            </div>
+                            <div class="col-sm-4 p-1">
+                                <button 
+                                    v-if="canAny(['Check Rolls']), data.length > 0" 
+                                    type="button" 
+                                    class="btn btn-sm" :class="editMode ? 'btn-success' : 'btn-info'"
+                                    @click="saveCheckedRolls">
+                                    <i class="las" :class="editMode ? 'la-save' : 'la-edit'"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="container-fluid1">
                             
                             <div class="row">
-                                <div class="col-12" style="position: relative; background-color: white;">
-                                    <table class="table table-bordered" style=" background-color: white;">
-                                        <thead>
+                                <div class="col-12 table-responsive" style="position: relative; background-color: white;">
+                                    <table class="table table-bordered roll-details-table" style=" background-color: white;">
+                                        <!-- <thead>
                                             <tr>
                                                 <td colspan="22">
                                                     <div class="row">
@@ -105,53 +152,53 @@
                                                     </div>
                                                     
                                                 </td>
-                                                <!-- <td colspan="15">
-                                                    
-                                                </td>
-                                                <td colspan="2">
-                                                    
-                                                </td> -->
+                                               
                                             </tr>
-                                        </thead>
-                                        <template v-if="data.length > 0">
+                                        </thead> -->
+                                        <template v-if="!loading && data.length > 0">
                                             <thead>
                                                 <tr>
-                                                    <th v-if="editMode">&nbsp;</th>
-                                                    <th>Unit</th>
-                                                    <th style="min-width: 100px;">ERP Roll/ <code>Sup Roll.</code></th>
-                                                    <th>Challan No./ <code>Gate In</code> / <span style="color: #020787;">Pkg.</span></th>
+                                                    <th class="table-details-dark" v-if="editMode">&nbsp;</th>
+                                                    <th class="table-details-dark">Unit</th>
+                                                    <th class="table-details-dark">BIN</th>
+                                                    <th class="table-details-dark" style="min-width: 100px;">ERP Roll/ <code>Sup Roll.</code></th>
+                                                    <th nowrap class="table-details-dark">Challan&nbsp;No./ <code>Gate In</code> / <span style="color: #020787; font-size:9px">Pkg.</span></th>
                                                     <!-- <th>Gate IN</th> -->
                                                     <!-- <th>Cuttable Width</th> -->
-                                                    <th>Wdt./ <code>C. W.</code></th>
-                                                    <th style="min-width: 140px;">Style/ <code>Article</code></th>
-                                                    <th>Order</th>
-                                                    <th style="min-width: 100px;">Color</th>
-                                                    <th>Shade/ <code>SG#</code></th>
-                                                    <th>Inv. Qty.</th>
-                                                    <th>Rem. Qty.</th>
-                                                    <th style="min-width: 100px;">Laysheet Rem. Qty.</th>
-                                                    <th>Req. No.</th>
-                                                    <th>Req. Date</th>
-                                                    <th>Req. Type</th>
-                                                    <th>Req.By</th>
-                                                    <th>Iss. No.</th>
-                                                    <th>Iss. Date</th>
-                                                    <th>Iss. By</th>
-                                                    <th>Roll Type</th>
-                                                    <th>Laysheet</th>
-                                                    <th>Stage</th>
+                                                    <th class="table-details-dark">Wdt./ <code>C. W.</code></th>
+                                                    <th class="table-details-dark" style="min-width: 140px;">Style/ <code>Article</code></th>
+                                                    <th class="table-details-dark">Order</th>
+                                                    <th class="table-details-dark" style="min-width: 100px;">Color</th>
+                                                    <th class="table-details-dark">Shade/ <code>SG#</code></th>
+                                                    <th class="table-details-dark">Inv. Mtr.</th>
+                                                    <th class="table-details-dark">Inv. Qty.</th>
+                                                    <th class="table-details-dark">Rem. Qty.</th>
+                                                    <th class="table-details-dark" style="min-width: 100px;">Laysheet Rem. Qty.</th>
+                                                    <th class="table-details-dark">Req. No.</th>
+                                                    <th class="table-details-dark">Req. Date</th>
+                                                    <th class="table-details-dark">Req. Type</th>
+                                                    <th class="table-details-dark">Req.By</th>
+                                                    <th class="table-details-dark">Iss. No.</th>
+                                                    <th class="table-details-dark">Iss. Date</th>
+                                                    <th class="table-details-dark">Iss. By</th>
+                                                    <th class="table-details-dark">Roll Type</th>
+                                                    <th class="table-details-dark">Laysheet</th>
+                                                    <th class="table-details-dark">Stage</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <tr v-for="(d, k) in data" :key="`${k}_1`">
                                                     <td v-if="editMode">
-                                                        <input style="width: 30px; height: 30px;" v-if="!d.checked_from_server" type="checkbox" v-model="d.checked" :name="`check_${k}`" :id="`check_${k}`">
-                                                        <button v-if="d.checked_from_server" @click="uncheckedToServer(d)" type="button" class="btn btn-sm btn-danger" title="unchecked">
+                                                        <input style="width: 25px; height: 25px;" v-if="!d.checked_from_server" type="checkbox" v-model="d.checked" :name="`check_${k}`" :id="`check_${k}`">
+                                                        <button v-if="d.checked_from_server" @click="uncheckedToServer(d)" type="button" class="btn btn-xs btn-danger" title="unchecked">
                                                             <i class="las la-times-circle"></i>
                                                         </button>
                                                     </td>
                                                     <td>
                                                         {{ d.unit }}
+                                                    </td>
+                                                    <td>
+                                                        {{ d.bin_name }}
                                                     </td>
                                                     <td style="min-width: 100px;">
                                                         <span style="cursor: pointer;" @click="copyContent('roll_no', d)">{{ d.roll_no }} /</span>
@@ -159,9 +206,9 @@
                                                         <small style="cursor: pointer; color: #dd769a;" @click="copyContent('sup_roll_no', d)">{{ d.sup_roll_no }}</small>
                                                     </td>
                                                     <td>
-                                                        <span style="cursor: pointer;" @click="copyContent('challan_no', d)">{{ d.challan_no }} /</span>
+                                                        <span class="nowrap" style="cursor: pointer;" @click="copyContent('challan_no', d)">{{ d.challan_no }} /</span>
                                                         <br />
-                                                        <small style="cursor: pointer; color: #dd769a;" @click="copyContent('gate_in_code', d)">{{ d.gate_in_code }}</small> / <small style="color: #020787; font-weight: 700;">{{ d.package }}</small>
+                                                        <small style="cursor: pointer; color: #dd769a; display:inline-block;" @click="copyContent('gate_in_code', d)">{{ d.gate_in_code }}</small><small style="color: #020787; font-weight: 700; display:inline-block;"> / {{ d.package }}</small>
                                                     </td>
                                                     <!-- <td></td> -->
                                                     <br>{{ d.act_width ?? d.inv_width }} / <br /> <small style="color: #dd769a;">{{ d.cutable_width }}</small></td>
@@ -178,13 +225,14 @@
                                                         <!-- <span style="cursor: pointer;" @click="copyContent('after_color_grp', d)">{{ d.after_color_grp ?? '-' }}</span> -->
                                                         <span v-if="d.after_color_grp == d.gi_color" style="cursor: pointer;" @click="copyContent('after_color_grp', d)">{{ d.after_color_grp }}</span>
                                                         <template v-else>
-                                                            <span style="cursor: pointer;" @click="copyContent('gi_color', d)">{{ d.gi_color }}</span>
+                                                            <span class="nowrap" style="cursor: pointer;" @click="copyContent('gi_color', d)">{{ d.gi_color }}</span>
                                                             <i class="las la-arrow-right"></i>
-                                                            <span style="cursor: pointer;" @click="copyContent('after_color_grp', d)">{{ d.after_color_grp }}</span>
+                                                            <span class="nowrap" style="cursor: pointer;" @click="copyContent('after_color_grp', d)">{{ d.after_color_grp }}</span>
                                                         </template>
                                                     </td>
                                                     <td><span style="font-size: 24px;">{{ d.shade }}</span> / <br /> <code>{{ d.shrinkage_group }}</code></td>
-                                                    <td>{{ d.is_bin ? d.inv_qty : d.inv_yds}}</td>
+                                                    <td>{{ d.inv_mtr }}</td>
+                                                    <td>{{ d.inv_yds }}</td>
                                                     <td>{{ d.inv_remaining_qty }}</td>
                                                     <td>{{ d.laysheet_remaining_qty ?? '-' }}</td>
                                                 
@@ -209,7 +257,7 @@
                                         <template v-else>
                                             <tbody>
                                                 <tr>
-                                                    <td colspan="22">
+                                                    <td colspan="24">
                                                         <div v-if="loading" class="animationLoading" style="width: 100%;">
                                                             <div id="container-loader">
                                                                 <div id="one"></div>
@@ -426,3 +474,38 @@
         }
     }
 </script>
+<style scoped>
+    .table-details-dark{
+        background: #6d859d;
+        color: #fff;
+        vertical-align: middle;
+        padding: 5px;
+        position: sticky;
+        top: 0;
+    }
+    @media (max-width: 479px) {
+        .col-xx-6 {
+            position: relative;
+            width: 50%;
+            float: left;
+        }
+        .store_global_roll_btn{
+            top: 61px;
+            position: absolute;
+            right: 10px;
+        }
+        .roll-details-table td {
+            padding: 3px 3px;
+        }
+    }
+    @media (max-width:767px) {
+        .modal-roll-info{
+            font-size:9px;
+        }
+    }
+    @media(max-width:1399px) {
+        .modal-roll-info{
+            font-size:9px;
+        }
+    }
+</style>

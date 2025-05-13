@@ -194,12 +194,12 @@ class TestController extends Controller
     public function makeHoliday()
     {
         // Get the first day of the month
-        $first_day = Carbon::createFromFormat('Y-m-d', date('Y-03-t'));
+        $first_day = Carbon::createFromFormat('Y-m-d', date('Y-05-t'));
         // dd($first_day);
         $year = $first_day->year;
         $month = str_pad($first_day->month, 2, '0', STR_PAD_LEFT);
         $yearMonth = $first_day->format('Y/m');
-        $start_day = 22;
+        $start_day = 03;
         $day_count = 31;
         // $day_count = $first_day->format('t');
         // Prepare dates by day

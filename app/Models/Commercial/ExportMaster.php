@@ -30,7 +30,7 @@ class ExportMaster extends Model
     ];
     public $timestamps= true;
     protected static $logAttributes = ['invoice_date','ex_factory_date','vessel_sail','payment_inv_sd_date','total_invoice_value',
-    'bank_sub_date','bank_bill_no','dad_status','bl_no','bl_date'];
+    'bank_sub_date','bank_bill_no','dad_status','bl_no','bl_date','type'];
     protected static $logName = 'export_invoice';
     protected static $logOnlyDirty = true;
 

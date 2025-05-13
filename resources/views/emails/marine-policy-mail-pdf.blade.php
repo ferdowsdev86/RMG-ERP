@@ -77,7 +77,7 @@
     @foreach($data['import_data'] as $unit_id => $unit_data)
     <div style="width:100%;{{$key != $unit_id ? 'page-break-before:always;' : ''}}">
         <h4 style="margin: 0;font-size:14px;">{{$data['units'][$unit_id]}}</h4>
-        <h5 style="margin: 5px 0 0 0;font-size:12px;">Marine Policy From {{date('M d Y',strtotime($data['from_date'])).' to '.date('M d Y',strtotime($data['to_date']))}}</h5>
+        {{-- <h5 style="margin: 5px 0 0 0;font-size:12px;">Marine Policy From {{date('M d Y',strtotime($data['from_date'])).' to '.date('M d Y',strtotime($data['to_date']))}}</h5> --}}
         @foreach ($unit_data as $item)
         <p style="margin: 15px 0 0 0;font-size:10px;"><b>Insurance Cover Note# {{ isset($data['import_childs'][$item->id]) ? $data['import_childs'][$item->id]->mc_code : '' }}</b></p>
         <div style="width:100%;border:2px solid black;padding:5px;">

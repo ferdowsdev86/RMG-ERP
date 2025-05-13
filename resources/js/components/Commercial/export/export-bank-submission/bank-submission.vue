@@ -91,14 +91,14 @@
                                                                         "><i class="ace-icon fa fa-pencil bigger-120"></i>
                                                                         <span class="text-black">Edit</span>
                                                                     </a>
-                                                                   
+
                                                                     <a  type="button"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="viewBankSubmission(row)"><i
                                                                             class="text-success fa fa-file-text bigger-120"></i>
                                                                         <span class="text-black">View</span>
                                                                     </a>
-                                                                   
+
                                                                 </div>
                                                             </div>
                                                         </template>
@@ -152,7 +152,7 @@
                     </div>
                 </div>
                  <!-- End :: DataTable -->
-              
+
             </div>
         </div>
 
@@ -452,12 +452,12 @@
                                             <label>Status : </label>
                                             <div class="ml-3">
                                                 <div class="form-check form-check-inline">
-                                                    <input v-model="fields.type" class="form-check-input"
+                                                    <input v-model="fields.type" disabled class="form-check-input"
                                                         type="radio" id="factoring" value="1">
                                                     <label class="form-check-label" for="factoring">Factoring</label>
                                                 </div>
                                                 <div class="form-check form-check-inline">
-                                                    <input v-model="fields.type" class="form-check-input"
+                                                    <input v-model="fields.type" disabled class="form-check-input"
                                                         type="radio" id="discounting" value="2">
                                                     <label class="form-check-label" for="discounting">Discounting</label>
                                                 </div>
@@ -796,7 +796,7 @@
                 // this.fields.total_invoice_value = data.total_invoice_value;
                 // this.fields.type = data.type;
                 // this.fields.index = k;
-                 
+
             },
             update() {
                 try {

@@ -836,7 +836,7 @@ class BTBController extends Controller
                                                     }
                                                     $insuranceData = BTBChildInsurance::create([
                                                         'btb_master_id' => $btb_master->id,
-                                                        'btb_child_id' => $value['id'],
+                                                        'btb_child_id' => $btb_child->id,
                                                         'mc_code' => $mc_code,
                                                         'mc_prefix' => $value['amend_no'] == 0 ? 'MC' : 'ADDN',
                                                         "marine_cover_no" => $insurance['marine_cover_no'],

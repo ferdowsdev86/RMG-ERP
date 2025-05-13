@@ -258,11 +258,11 @@
                         </div>
                         <div class="col-sm-12 col-md-5 d-flex justify-content-end">
                             <div class="d-flex">
-                                <div class="form-group has-float-label has-required" v-if="marine_policy_checkbox_enabled">
+                                <div class="form-group has-float-label" v-if="marine_policy_checkbox_enabled">
                                     <input type="date" v-model="options.filter.from_doc_entry_date" id="from_policy_date" class="form-control">
                                     <label for="from_policy_date">From Date</label>
                                 </div>
-                                <div class="form-group has-float-label has-required mx-3" v-if="marine_policy_checkbox_enabled">
+                                <div class="form-group has-float-label mx-3" v-if="marine_policy_checkbox_enabled">
                                     <input type="date" v-model="options.filter.to_doc_entry_date" id="to_policy_date" class="form-control">
                                     <label for="to_policy_date">To Date</label>
                                 </div>
@@ -1468,16 +1468,16 @@ export default {
         sendMail()
         {
             if(this.btnDisable) return;
-            if(!this.options.filter.from_doc_entry_date)
-            {
-                $.notify("Please enter from policy date","error");
-                return;
-            }
-            if(!this.options.filter.to_doc_entry_date)
-            {
-                $.notify("Please enter to policy date","error");
-                return;
-            }
+            // if(!this.options.filter.from_doc_entry_date)
+            // {
+            //     $.notify("Please enter from policy date","error");
+            //     return;
+            // }
+            // if(!this.options.filter.to_doc_entry_date)
+            // {
+            //     $.notify("Please enter to policy date","error");
+            //     return;
+            // }
             if(confirm("Are you to send selected data via mail?"))
             {
                 this.btnDisable = this.btnLoader = true;

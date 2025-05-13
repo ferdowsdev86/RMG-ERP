@@ -4,11 +4,8 @@
         <div class="left">
             <div class="form-group">
                 <label>Warehouse</label>
-                <select v-model="form.warehouse">
-                    <option v-for="warehouse in warehouses" :key="warehouse.id" :value="warehouse.id">
-                        {{ warehouse.name }}
-                    </option>
-                </select>
+                <v-select :options="attrs.warehouses" :reduce="(i) => i.id" label="name" v-model="form.warehouse_id"
+                    placeholder="Select Warehouse"></v-select>
             </div>
 
             <div class="form-group">
@@ -70,15 +67,12 @@
             <div class="form-section">
                 <div class="form-group">
                     <label>Customer Name</label>
-                    <input type="text" v-model="form.customerName" />
+                    <v-select :options="attrs.customers" :reduce="(i) => i.id" label="name" v-model="form.customer_id"
+                        placeholder="Select Customer"></v-select>
                 </div>
                 <div class="form-group">
                     <label>Customer Address</label>
-                    <input type="text" v-model="form.customerAddress" />
-                </div>
-                <div class="form-group">
-                    <label>BIN</label>
-                    <input type="text" v-model="form.bin" />
+                    <input type="text" v-model="form.customerAddress" disabled />
                 </div>
             </div>
 
@@ -124,24 +118,17 @@ export default {
         return {
             searchText: '',
             highlightedIndex: -1,
-            warehouses: [
-                { id: 1, name: 'Warehouse 1' },
-                { id: 2, name: 'Warehouse 2' },
-                { id: 3, name: 'Warehouse 3' }
-            ],
             allProducts: [
-                { id: 1, name: 'Elam 109', stock: 3.4, margin: 320, price: 380 },
-                { id: 2, name: 'Elam 110', stock: 5.2, margin: 350, price: 420 },
+                { id: 1, name: 'Shirt 101', stock: 3.4, margin: 320, price: 380 },
+                { id: 2, name: 'Pant 101', stock: 5.2, margin: 350, price: 420 },
                 { id: 3, name: 'Cotton 201', stock: 12.8, margin: 280, price: 320 },
                 { id: 4, name: 'Silk 301', stock: 2.1, margin: 450, price: 520 },
                 { id: 5, name: 'Wool 401', stock: 8.5, margin: 380, price: 450 }
             ],
             filteredProducts: [],
             form: {
-                warehouse: 1,
-                customerName: '',
-                customerAddress: '',
-                bin: '',
+                warehouse_id: '',
+                customer_id: '',
                 vat: 0,
                 totalDiscount: 0,
                 products: []
@@ -149,6 +136,9 @@ export default {
         }
     },
     props: ['attrs'],
+    created() {
+        console.log(this.attrs);
+    },
     computed: {
         subtotal() {
             return this.form.products.reduce((sum, product) => sum + this.calculateProductSubtotal(product), 0)
@@ -207,8 +197,13 @@ export default {
             return priceAfterDiscount * product.qty
         },
         checkout() {
-            alert(`Order placed! Total: ${this.total.toFixed(2)}`)
-            // You could send `this.form` to backend here.
+            console.log(this.form)
+        }
+    },
+    watch: {
+        'form.customer_id'(newVal) {
+            const selectedCustomer = this.attrs.customers.find(c => c.id === newVal);
+            this.form.customerAddress = selectedCustomer ? selectedCustomer.address : '';
         }
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\StoreInventory;
 
 use Exception;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\Merch\CmPiDetail;
@@ -23,8 +24,8 @@ use App\Models\StoreInventory\GateInGrn;
 use App\Services\Finance\FinanceService;
 use App\Models\Commercial\ImportCfCharge;
 use App\Models\StoreInventory\FabricColor;
-use App\Exceptions\UserDisplayableException;
 
+use App\Exceptions\UserDisplayableException;
 use App\Models\StoreInventory\GateInDetails;
 use App\Models\StoreInventory\FabricColorRoll;
 use App\Models\PmsModels\Accounts\ExchangeRate;
@@ -983,6 +984,9 @@ class FabricInitialInventoryController extends Controller
                                                 'gi_clr_id' => $gi_clr_id,
                                                 'item_id' => $item_name,
                                                 'bin_id' => $request->bin_id,
+                                                'checked' => true,
+                                                'checked_by' => auth()->user()->id,
+                                                'checked_at' => Carbon::now()
                                             ])->all());
                                         }
                                     } else {
@@ -1012,6 +1016,9 @@ class FabricInitialInventoryController extends Controller
                                             'gi_clr_id' => $gi_clr_id,
                                             'item_id' => $item_name,
                                             'bin_id' => $request->bin_id,
+                                            'checked' => true,
+                                            'checked_by' => auth()->user()->id,
+                                            'checked_at' => Carbon::now()
                                         ])->all();
                                         $dataTest[] = $rollData;
                                         $roll = FabricColorRoll::create($rollData);

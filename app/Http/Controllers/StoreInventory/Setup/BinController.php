@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\StoreInventory\Setup;
 
-use App\Http\Controllers\Controller;
+use Validator;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Cache;
+use App\Services\Common\CommonService;
 use App\Models\StoreInventory\Setup\Bin;
 use App\Models\StoreInventory\Setup\Warehouse;
-use App\Services\Common\CommonService;
-use Validator,DB;
 
 
 class BinController extends Controller
@@ -95,7 +97,10 @@ class BinController extends Controller
                     $bin->name = $val['name'];
                     $bin->created_by = auth()->user()->id;
                     $bin->save();
-                  }
+                }
+
+                Cache::forget('warehouseNBin');
+                
                 $data['status'] = true;
                 $data['message'] = 'Data Saved Successfully';
                 DB::commit();
@@ -174,6 +179,9 @@ class BinController extends Controller
             $data['message'] = 'Data Update Successfully';
             
             $data["value"] =  bin::with('warehouse')->findOrFail($id);
+
+            Cache::forget('warehouseNBin');
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -195,6 +203,9 @@ class BinController extends Controller
         try {
             $bin = Bin::findOrFail($id);
             $bin->delete();
+
+            Cache::forget('warehouseNBin');
+
             $data["type"] = "success";
             $data["message"] = "Successfully Deleted";
             return response($data);

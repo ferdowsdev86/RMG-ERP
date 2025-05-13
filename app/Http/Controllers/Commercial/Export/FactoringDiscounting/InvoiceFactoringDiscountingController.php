@@ -37,7 +37,7 @@ class InvoiceFactoringDiscountingController extends Controller
         'f.file_no', DB::raw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) as bank_id"),'c.cnt_name',
         'e.total_invoice_qty')
         ->whereNull('e.type')
-        ->whereNotNull('e.ex_factory_date')
+        ->whereNotNull('e.bank_sub_date')
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('e.invoice_no', 'like', "%{$request->search}%")

@@ -423,6 +423,10 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('bill_of_exchanges/edit/{id}', 'BillOfExchangeController@edit');
     });
 
+    Route::get("factoring-discounting","FactoringDiscounting\InvoiceFactoringDiscountingController@index");
+    Route::get("factoring-discounting-list","FactoringDiscounting\InvoiceFactoringDiscountingController@dataTable");
+    Route::post("factoring-discounting-update","FactoringDiscounting\InvoiceFactoringDiscountingController@update");
+
     Route::group(['prefix' => 'cf_export_bill', 'namespace' => 'CFExportBill'], function () {
         Route::resource('/', 'CFExportBillController');
         Route::get('/list', 'CFExportBillController@list');

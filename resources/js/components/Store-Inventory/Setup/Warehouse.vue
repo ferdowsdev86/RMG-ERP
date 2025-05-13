@@ -79,7 +79,7 @@
                                                 </div>
 
                                                 <div class="col-1">
-                                                    <button v-if="i !== 0" type="button" class="btn btn-xs btn-danger text-white" @click="removeWarehouseRow(i)">
+                                                    <button v-if="i !== 0 && (isSuperAdmin() || isDeveloper())" type="button" class="btn btn-xs btn-danger text-white" @click="removeWarehouseRow(i)">
                                                         <i class="ace-icon fa fa-trash"></i>
                                                     </button>
 

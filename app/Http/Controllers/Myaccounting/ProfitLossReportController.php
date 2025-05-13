@@ -44,7 +44,7 @@ class ProfitLossReportController extends Controller
         $sub_unit_id        = isset($request->sub_unit_id) ? $request->sub_unit_id : null;
         $startDate          = $request->from_date;
         $endDate            = $request->to_date;
-        $revenue_coa_code   = [40113,40102,40103,40104,40105,40106,40107,40108,40109,40111];//40110 will show next
+        $revenue_coa_code   = [40113,40102,40103,40104,40105,40106,40107,40108,40109,40111,40112];//40110 will show next
         $cost_coa_code      = [5010101,5010104,5010105,5010106,5010107];
         $wash_unit_ids      = [8,17];//8=CEW1,17=CEW2
 
@@ -239,7 +239,7 @@ class ProfitLossReportController extends Controller
 
             $marketing_salary_data_from_library = $this->marketing_salary_data_from_library($startDate, $endDate);
 
-            $foreign_employee_salary = $this->foreign_employee_salary($unit_id, $startDate, $endDate);
+            // $foreign_employee_salary = $this->foreign_employee_salary($unit_id, $startDate, $endDate);
 
             $common_transactions = DB::table('pms.entry_items as ei')
                 ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
@@ -278,23 +278,23 @@ class ProfitLossReportController extends Controller
                 $wash_salary = $this->wash_salary($excludeEmployeeIds,$startDate, $endDate,$commonLocationIds,$sub_unit_id);
             }
 
-            $foreign_cash_payment =  DB::table('pms.entry_items as ei')
-            ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
-            // ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
-            ->selectRaw("
-                ei.chart_of_account_id as id,
-                DATE_FORMAT(e.date, '%b-%y') as month,
-                COALESCE(ROUND(ABS(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount))),0), 0) as amount
-            ")
-            ->where('ei.chart_of_account_id', 307)//307 = Salary Production Staff
-            ->whereNotNull('e.foreing_employee_id')
-            ->when(!empty($unit_id) && $unit_id != -1, function ($query) use ($unit_id) {
-                $query->where('e.unit_id', $unit_id);
-            })
-            ->whereBetween('e.date', [$startDate, $endDate])
-            ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
-            ->get()
-            ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
+            // $foreign_cash_payment =  DB::table('pms.entry_items as ei')
+            // ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+            // // ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
+            // ->selectRaw("
+            //     ei.chart_of_account_id as id,
+            //     DATE_FORMAT(e.date, '%b-%y') as month,
+            //     COALESCE(ROUND(ABS(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount))),0), 0) as amount
+            // ")
+            // ->where('ei.chart_of_account_id', 307)//307 = Salary Production Staff
+            // ->whereNotNull('e.foreing_employee_id')
+            // ->when(!empty($unit_id) && $unit_id != -1, function ($query) use ($unit_id) {
+            //     $query->where('e.unit_id', $unit_id);
+            // })
+            // ->whereBetween('e.date', [$startDate, $endDate])
+            // ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
+            // ->get()
+            // ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
 
         }
 
@@ -436,19 +436,20 @@ class ProfitLossReportController extends Controller
                                     if($ledger->code == '501010301')//Salary Prod Staff
                                     {
 
-                                        $foreign_salary_amount = $foreign_employee_salary[$month['month_year']]['unit_wise_total'][$unit_id][$ledger->id] ?? 0;
-                                        $foreign_salary_cash_amount = $foreign_cash_payment[$gkey]->amount ?? 0;
+                                        // $foreign_salary_amount = $foreign_employee_salary[$month['month_year']]['unit_wise_total'][$unit_id][$ledger->id] ?? 0;
+                                        // $foreign_salary_cash_amount = $foreign_cash_payment[$gkey]->amount ?? 0;
 
                                         $group_common_amount = $hr_common_monthly_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
                                         if($unit_id == -2 && !empty($sub_unit_id))
                                         {
                                             $ledger_amount = $wash_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
-                                            $ledger_amount -= ($foreign_salary_amount + $foreign_salary_cash_amount);
+                                            // $ledger_amount -= ($foreign_salary_amount + $foreign_salary_cash_amount);
                                             $ledger_amount = $ledger_amount + (($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)) * $cew_pct);
                                         }else{
                                             // dd($foreign_salary_amount,$foreign_salary_cash_amount);
                                             $unit_common_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_non_ot_employee'][$unit_id][$ledger->id] ?? 0;
-                                            $ledger_amount -= ($foreign_salary_amount + $foreign_salary_cash_amount + $unit_common_amount);
+                                            // $ledger_amount -= ($foreign_salary_amount + $foreign_salary_cash_amount + $unit_common_amount);
+                                            $ledger_amount -= $unit_common_amount;
                                             $ledger_amount = $ledger_amount + ($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0));
                                         }
                                         $expense_amount = $month['rate'] > 0 ? round($ledger_amount / $month['rate']) : 0;

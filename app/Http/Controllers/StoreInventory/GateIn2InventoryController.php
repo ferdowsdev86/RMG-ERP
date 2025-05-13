@@ -5318,6 +5318,8 @@ class GateIn2InventoryController extends Controller
                             'gi_clr_id' => $giClrId,
                             'gi_pi_id' => $giPiId,
                             'inspection_result_id' => $inspectionResultId,
+                            'checked_by' => auth()->user()->id,
+                            'checked_at' => Carbon::now(),
                             'created_by' => auth()->user()->id,
                             'created_at' => Carbon::now(),
                         ];

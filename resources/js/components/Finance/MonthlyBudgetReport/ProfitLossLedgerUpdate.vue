@@ -251,7 +251,18 @@
                                                                     <td style="text-align: right;white-space: nowrap;">
                                                                         {{ numberFormat(ledger.total_expense) }}</td>
                                                                     <td style="text-align: right;white-space: nowrap;">
-                                                                        <input type="text" placeholder="0" @input="expenseLedgerRowCalculation(ledger,group)" v-model="ledger.adjust_amount" :id="`expense_ledger_adjusted_amount_${i}_${k}`" class="form-control text-right" min="0">
+                                                                        <template v-if="(['501010201','501010301','5020101','5020201']).includes(ledger.code)">
+                                                                            {{ ledger.adjust_amount }}
+                                                                        </template>
+                                                                        <template v-else>
+                                                                            <template v-if="ledger.code === '501010377'">
+                                                                                <input type="text" placeholder="0" @input="electricMeterLedgerRowCalculation(ledger,group)" v-model="ledger.adjust_amount" :id="`expense_ledger_adjusted_amount_${i}_${k}`" class="form-control text-right" min="0">
+                                                                            </template>
+                                                                            <template v-else>
+                                                                                <input type="text" placeholder="0" @input="expenseLedgerRowCalculation(ledger,group)" v-model="ledger.adjust_amount" :id="`expense_ledger_adjusted_amount_${i}_${k}`" class="form-control text-right" min="0">
+                                                                            </template>
+
+                                                                        </template>
                                                                     </td>
                                                                     <td style="text-align: right;white-space: nowrap;">{{ numberFormat(ledger.remaining_amount) }}</td>
                                                                     <td style="text-align: right;">{{ numberFormat(ledger.final_amount) }}</td>
@@ -504,6 +515,22 @@ export default {
                 const final_amount = parseFloat(ledger.adjust_amount) + (parseInt(ledger.calculation) === 2 ? parseFloat(ledger.previous_amount||0) : 0);
                 ledger.final_amount = final_amount.toFixed(2);
             }
+            group.adjust_amount = (Object.values(group.ledgers).reduce((total,{adjust_amount}) => parseFloat(total)+parseFloat(adjust_amount||0),0)).toFixed(2);
+            group.remaining_amount = (Object.values(group.ledgers).reduce((total,{remaining_amount}) => parseFloat(total)+parseFloat(remaining_amount||0),0)).toFixed(2);
+        },
+        electricMeterLedgerRowCalculation(ledger,group)
+        {
+            ledger.adjust_amount = parseFloat(ledger.adjust_amount.toString().replace(/,/g, ""));
+            ledger.final_amount = ledger.adjust_amount;
+            // if(parseFloat(ledger.adjust_amount) > parseFloat(ledger.total_expense))
+            // {
+            //     ledger.adjust_amount = ledger.remaining_amount = ledger.final_amount = null;
+            //     $.notify("custom amount must be less than or equal ledger amount","error");
+            // }else{
+            //     ledger.remaining_amount = parseFloat(ledger.total_expense - ledger.adjust_amount).toFixed(2);
+            //     const final_amount = parseFloat(ledger.adjust_amount) + (parseInt(ledger.calculation) === 2 ? parseFloat(ledger.previous_amount||0) : 0);
+            //     ledger.final_amount = final_amount.toFixed(2);
+            // }
             group.adjust_amount = (Object.values(group.ledgers).reduce((total,{adjust_amount}) => parseFloat(total)+parseFloat(adjust_amount||0),0)).toFixed(2);
             group.remaining_amount = (Object.values(group.ledgers).reduce((total,{remaining_amount}) => parseFloat(total)+parseFloat(remaining_amount||0),0)).toFixed(2);
         },

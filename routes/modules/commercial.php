@@ -97,8 +97,9 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
 });
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
     Route::resource('tt-payment', 'TT\TTPaymentController');
+    Route::get('tt-payment-pi-data/{id}/{type}', 'TT\TTPaymentController@pi_data');
     Route::get('tt-payment-list', 'TT\TTPaymentController@dataTable');
-    Route::get('btb-lc-list/{search_text}', 'TT\TTPaymentController@btb_lc_list');
+    Route::get('btb-lc-list', 'TT\TTPaymentController@btb_lc_list');
 });
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
     Route::resource('bank-acceptance-entry', 'BankAcceptanceEntry\BankAcceptanceEntryController');
@@ -270,6 +271,7 @@ Route::group(['prefix' => 'commercial/cash-incentive', 'namespace' => 'Commercia
 
 // Export bill
 Route::get('commercial/import/pi/pi-forwarding-list', 'Commercial\Import\PI\PiForwardingController@showList');
+Route::post('commercial/import/pi-tt-no-update', 'Commercial\Import\PI\PiForwardingController@piPostTTNoUpdate');
 // Route::get('commercial/import/pi/view/{pi_id}', 'Commercial\Import\PI\PiForwardingController@view');
 Route::get('commercial/import/pi/view/{pi_id}', 'Merch\ProformaInvoice\ProformaInvoiceController@pIReport');
 Route::get('commercial/import/tracking_view/{booking_no}', "Merch\OrderBooking\OrderPoBookingController@bookingReport");
@@ -420,6 +422,10 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('bill_of_exchanges/view/{id}', 'BillOfExchangeController@view');
         Route::get('bill_of_exchanges/edit/{id}', 'BillOfExchangeController@edit');
     });
+
+    Route::get("factoring-discounting","FactoringDiscounting\InvoiceFactoringDiscountingController@index");
+    Route::get("factoring-discounting-list","FactoringDiscounting\InvoiceFactoringDiscountingController@dataTable");
+    Route::post("factoring-discounting-update","FactoringDiscounting\InvoiceFactoringDiscountingController@update");
 
     Route::group(['prefix' => 'cf_export_bill', 'namespace' => 'CFExportBill'], function () {
         Route::resource('/', 'CFExportBillController');

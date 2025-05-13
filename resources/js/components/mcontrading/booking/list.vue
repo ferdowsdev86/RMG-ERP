@@ -2,12 +2,24 @@
     <div class="row">
         <div class="col-md-12">
             <div class="card card-info">
-                <div class="card-header">
-                    <h4 class="card-title">MCON Trading Booking List</h4>
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title mb-0"><i class="fa fa-users"></i> Booking List</h3>
+                    <div class="card-tool">
+                        <a class="btn btn-sm btn-primary text-white" href="/mcontrading/bookings/create">
+                                <i class="las la-plus"></i> Create New
+                            </a>
+                    </div>
                 </div>
                 <div class="card-body">
                     <div class="row filter-form-custom-container">
                         <div class="col-md-4">
+                            <div class="form-group has-float-label">
+                                <label>Booking No.</label>
+                                <input class="form-control" type="text" placeholder="Booking No."
+                                    v-model.lazy="options.filter.booking_id" />
+                            </div>
+                        </div>
+                        <div class="col-md-8 text-right">
                             <div class="btn-group" role="group">
                                 <button id="per-page-dropdown" type="button"
                                     class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown"
@@ -24,20 +36,6 @@
                             <a href="javascript:void(0)" @click.prevent="refreshTable"
                                 class="btn btn-primary btn-sm ml-2">
                                 <i class="la la-refresh"></i> Refresh
-                            </a>
-                        </div>
-
-                        <div class="col-md-4">
-                            <div class="form-group has-float-label">
-                                <label>Booking No.</label>
-                                <input class="form-control" type="text" placeholder="Booking No."
-                                    v-model.lazy="options.filter.booking_id" />
-                            </div>
-                        </div>
-
-                        <div class="col-md-4 text-right">
-                            <a class="btn btn-sm btn-primary text-white" href="/mcontrading/bookings/create">
-                                <i class="las la-plus"></i> Create New
                             </a>
                         </div>
                     </div>
@@ -127,12 +125,27 @@
                 :style="{ display: showBookingModal ? 'block' : 'none' }">
                 <div class="modal-dialog modal-lg" role="document">
                     <div class="modal-content">
-                        <div class="modal-header">
+                        <div class="modal-header d-flex flex-column align-items-start">
+                            <div class="w-100 d-flex justify-content-between">
+                                <h5 class="modal-title">Booking Details</h5>
+                            </div>
                             <template v-if="selectedBooking">
-                                <p><strong>Booking ID:</strong> {{ selectedBooking.booking_id }}</p>
-                                <p><strong>Supplier:</strong> {{ selectedBooking.supplier?.name }}</p>
-                                <p><strong>Total Quantity:</strong> {{ selectedBooking.total_booking_qty }}</p>
+                                <div class="w-100 d-flex justify-content-between">
+                                    <!-- Left Side -->
+                                    <div>
+                                        <p><strong>Booking ID:</strong> {{ selectedBooking.booking_id }}</p>
+                                        <p><strong>Notes:</strong> {{ selectedBooking.remarks }}</p>
+                                    </div>
+
+                                    <!-- Right Side -->
+                                    <div class="text-end">
+                                        <p><strong>Supplier:</strong> {{ selectedBooking.supplier?.name }}</p>
+                                        <p><strong>Total Quantity:</strong> {{ selectedBooking.total_booking_qty }}</p>
+                                        
+                                    </div>
+                                </div>
                             </template>
+
                         </div>
                         <div class="modal-body">
                             <template
@@ -144,7 +157,7 @@
                                             <th>Category</th>
                                             <th>Quantity</th>
                                             <th>UOM</th>
-                                            
+
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -152,12 +165,14 @@
                                             <td>{{ child?.product?.name }}</td>
                                             <td>{{ attributes.categories[child?.product?.category_id]?.name }}</td>
                                             <td>{{ child.qty }}</td>
-                                            <td>{{ attributes.uom[child?.product?.product_unit_id]?.measurement_short_name }}</td>
+                                            <td>{{
+                                                attributes.uom[child?.product?.product_unit_id]?.measurement_short_name
+                                            }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </template>
-                            <p v-else>No booking child data available.</p>
+                            <p v-else>No booking details data available.</p>
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary"

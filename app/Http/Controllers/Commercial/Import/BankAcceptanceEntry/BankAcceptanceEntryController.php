@@ -15,6 +15,7 @@ use App\Services\Finance\FinanceService;
 use App\Models\Commercial\CmBankAcceptanceImp;
 use App\Http\Requests\Commercial\BankAcceptanceEntryRequest;
 use App\Http\Requests\Commercial\BankAcceptanceUpdateRequest;
+use App\Models\PmsModels\Accounts\EntryItem;
 
 class BankAcceptanceEntryController extends Controller
 {
@@ -762,7 +763,13 @@ class BankAcceptanceEntryController extends Controller
                 {
                     if($commissiom_entry->debit != $lc_charge)
                     {
-                        if($commissiom_entry->delete())
+                        EntryItem::where('entry_id',$commissiom_entry->id)->update(['amount' => 0]);
+                        $updated = $commissiom_entry->update([
+                            'debit' => 0,
+                            'credit' => 0,
+                        ]);
+
+                        if($updated)
                         {
                             $jnl_flag = true;
                         }

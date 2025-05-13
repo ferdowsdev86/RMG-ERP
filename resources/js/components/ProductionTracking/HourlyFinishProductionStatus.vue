@@ -31,11 +31,22 @@
                             </div>
                         </div>
                         
+                        <div class="col-2 pb-0 pr-0">
+                            <div class="form-group has-float-label has-required select-search-group">
+                                <v-select v-model="fields.opr_id" label="label"
+                                    :reduce="item => item.value" :filterable="false"
+                                    :options="[{'label': 'Cutting', 'value': 1}, {'label': 'Sewing', 'value': 2}, {'label': 'Finish', 'value': 3}]" id="operation-type"
+                                    placeholder="Type to search operation ...">
+                                </v-select>
+                                <label for="operation-type"> Operation Type</label>
+                            </div>
+                        </div>
+
                         <div class="col pb-0">
-                            <div class="form-group has-float-label" v-if="fields.unit_id != null && attributes.floors_n_lines[fields.unit_id] != undefined">
+                            <div class="form-group has-float-label" v-if="fields.unit_id != null && attributes.floors_n_lines[fields.opr_id][fields.unit_id] != undefined">
                                 <v-select
                                     v-model="fields.floors" multiple
-                                    :options="attributes.floors_n_lines[fields.unit_id].floors"
+                                    :options="attributes.floors_n_lines[fields.opr_id][fields.unit_id].floors"
                                     label="label"
                                     :reduce="(item) => item.value"
                                     placeholder="Choose Floor"
@@ -211,7 +222,7 @@ import { times } from 'lodash';
 
 
 export default {
-        name: "HourlyProductionStatusForTv",
+        name: "HourlyFinishProductionStatus",
         props: ["attributes"],
         data() {
             return {
@@ -229,7 +240,7 @@ export default {
                     new: true
                 },
                 uriParams: ['unit_id', 'floor_id', 'opr_id'],
-                floors: [{'hr_floor_id': 'all', 'hr_floor_name': 'All'}],
+                // floors: [{'hr_floor_id': 'all', 'hr_floor_name': 'All'}],
                 tableData: [],
                 largestNthHour: 0,
                 totalProd: 0,
@@ -559,6 +570,12 @@ export default {
             },
             newFQDN: function () {
                 return new URL(`${this.currentUrl}?${this.params}`);
+            },
+            floors: function () {
+                if (this.fields.unit_id && this.fields.opr_id) {
+                    return this.attributes.floors_n_lines[this.fields.opr_id][this.fields.unit_id].floors
+                }
+                return [];
             }
         },
         created() {
@@ -593,7 +610,7 @@ export default {
             this.availcolumn = this.availableColumn;
             if(typeof this.attributes.unit_id !== 'undefined' && this.attributes.unit_id !== ''){
                 this.fields.unit_id = parseInt(this.attributes.unit_id);
-                this.getFloors();
+                // this.getFloors();
             }
 
             
@@ -616,7 +633,7 @@ export default {
                     this.fields.opr_id = '2';
                 }
 
-                this.getFloors();
+                // this.getFloors();
             }
             // this.syncWithServer();
         },
@@ -831,12 +848,12 @@ export default {
             },
             filter() {
                 
-                if (this.floorCount == 0) {
-                    $.notify("No record found!", 'warning');
-                } else if (this.fields.unit_id === null) {
+                if (this.fields.unit_id === null) {
                     $.notify("Please Select Unit", "error");
                 } else if (this.fields.floor_id === null) {
                     $.notify("Please Select Floor", "error");
+                } else if (this.fields.opr_id === null) {
+                    $.notify("Please Select an Operation", "error");
                 } else {
                     this.isAllReport = null;
                     this.displayBackFlag = false;

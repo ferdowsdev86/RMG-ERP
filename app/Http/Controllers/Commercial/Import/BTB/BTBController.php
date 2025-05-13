@@ -1085,7 +1085,7 @@ class BTBController extends Controller
         ")
         // ->where('pim.audit_status',1)
         ->when($lc_type == 1 || $lc_type == 2, function($q) use ($file_id,$lc_type){
-            $q->whereIn('pim.tt_foc_type',[1,2])//1=TT,2=FOC TT PI
+            $q->where('pim.tt_foc_type',1)//1=TT,2=FOC TT PI
             ->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]])
             ->when($lc_type == 1,function($p){
                 $p->where('pim.tt_approval_status',1);
@@ -1235,7 +1235,7 @@ class BTBController extends Controller
         ")
         // ->where('pim.audit_status',1)
         ->when($request->btb_type == 1 || $request->btb_type == 2, function($q) use ($request){
-            $q->whereIn('pim.tt_foc_type',[1,2])//1=TT,2=FOC TT PI
+            $q->where('pim.tt_foc_type',1)//1=TT,2=FOC TT PI
             ->where('sc.file_no_id',$request->file_id)
             ->when($request->btb_type == 1,function($p){
                 $p->where('pim.tt_approval_status',1);

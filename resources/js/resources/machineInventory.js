@@ -13,3 +13,6 @@ Vue.component('skill-matrix-new', require('../components/Machine-Inventory/Skill
 Vue.component('man-power-requirements', require('../components/Machine-Inventory/manPowerRequirements/Index.vue').default);
 Vue.component('management-report', require('../components/Machine-Inventory/reports/ManagementReport.vue').default);
 Vue.component('thread-tex-consumption', require('../components/Machine-Inventory/Setup/ThreadTexConsumption.vue').default);
+Vue.component('npt-process-library', require('../components/Machine-Inventory/Setup/NptProcessLibrary.vue').default);
+Vue.component('npt-process-list', require('../components/Machine-Inventory/npt-process/Index.vue').default);
+Vue.component('npt-process-form', require('../components/Machine-Inventory/npt-process/Create.vue').default);

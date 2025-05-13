@@ -180,7 +180,21 @@
                                             $quotationItems = json_encode($quotation->relQuotationItems->where('is_approved', 'approved'));
                                         @endphp
                                         @foreach($quotation->relQuotationItems->where('is_approved', 'approved') as $key=>$item)
-
+                                            @php
+                                            $item_uom = '';
+                                            if($item->product_type == 1){
+                                                $item_name = isset($item->relProduct->name)?$item->relProduct->name.getProductAttributesFaster($item->relProduct):'';
+                                                $item_category = isset($item->relProduct->category->name)?$item->relProduct->category->name:'';
+                                                $item_uom = $item->relProduct->productUnit->unit_name;
+                                            } else if($item->product_type == 3){
+                                                $item_name = $item->mconTradingItems->name;
+                                                $item_uom = @$item->mconTradingItems->productUnit->unit_name;
+                                                $item_category = $item->mconTradingItems->category?$item->mconTradingItems->category->name:'';
+                                            } else {
+                                                $item_name = optional($item->relMaterial)->item_name;
+                                                $item_category = 'Material';
+                                            }
+                                            @endphp
                                         <tr style="background: {{$item->bg_color}}">
                                             <td class="text-center">
                                                 {{$key+1}}
@@ -188,25 +202,10 @@
                                                 <input type="hidden" name="unit_price" id="unit_price" value="{{$item->unit_price}}">
                                                 <input type="hidden" name="discount_percentage" id="discount_percentage" value="{{$item->discount}}">
                                                 <input type="hidden" name="vat_percentage" id="vat_percentage" value="{{$item->vat_percentage}}">
-
                                             </td>
-                                            <td>{{ $item->product_type == 1 ? (isset($item->relProduct->category->name) ? $item->relProduct->category->name : '') : 'Material'}}</td>
-                                            <td>
-                                                @if($item->product_type == 1)
-                                                @if(isset($item->relProduct->name))
-                                                    {{$item->relProduct->name}} {{ getProductAttributes($item->relProduct->id) }}
-                                                @endif
-                                                @else
-                                                    {{ optional($item->relMaterial)->item_name }}
-                                                @endif
-                                            </td>
-                                            <td>
-                                                @if($item->product_type == 1)
-                                                @if(isset($item->relProduct->name))
-                                                    {{$item->relProduct->productUnit->unit_name}}
-                                                @endif
-                                                @endif
-                                            </td>
+                                            <td>{{ $item_category }}</td>
+                                            <td>{{ $item_name }}</td>
+                                            <td>{{ $item_uom }}</td>
                                             <td class="text-right">{{$item->unit_price}}</td>
                                             <td class="text-right">{{$item->discount}}</td>
                                             <td class="text-right">
@@ -407,6 +406,7 @@
         let hrUnitId = $('#hr_unit_id option:selected').val() !="" ? $('#hr_unit_id option:selected').val() : 0;
         let hr_department_id = $('#hr_department_id').val();
         let quotationId= $('.quotation-id').val();
+        // alert(hrUnitId+', '+hr_department_id+', '+quotationId);
         $.ajax({
             url: "{{url('pms/quotation/unit-wise-requisition')}}/"+hrUnitId+'/'+quotationId+"?hr_department_id="+(hr_department_id ? hr_department_id : '')+"&uncommon={{ $uncommon }}",
             type: 'GET',
@@ -414,6 +414,7 @@
             data: {},
         })
         .done(function(response) {
+            console.log(response);
             var requisition='';
             $.each(response, function(index, val) {
                 requisition+='<option value="'+val.id+'">'+val.reference_no+'</option>';
@@ -424,7 +425,8 @@
 
             getCostCentres();
         })
-        .fail(function() {
+        .fail(function(err) {
+            console.log(err);
             $('#requisition_id').html('').change();
             checkPOQty();
 

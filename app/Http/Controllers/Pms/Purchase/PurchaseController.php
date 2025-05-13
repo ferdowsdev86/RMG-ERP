@@ -34,7 +34,7 @@ use App\Models\PmsModels\Purchase\PurchaseOrderItem;
 use App\Models\PmsModels\Rfp\RequestProposalDetails;
 use App\Models\PmsModels\Purchase\PurchaseOrderRequisition;
 use App\Models\PmsModels\Rfp\RequestProposalDefineSupplier;
-
+use App\Models\MconTrading\Product as MConProduct;
 class PurchaseController extends BaseController
 {
 
@@ -69,7 +69,9 @@ class PurchaseController extends BaseController
                 'relQuotation.exchangeRate.currency',
                 'relPoAttachment',
                 'relSupplierPayments',
-                'relPurchaseOrderItems','project','amends'
+                'relPurchaseOrderItems',
+                'project',
+                'amends',
             ])
             ->whereHas('relQuotation', function($query){
                 return $query->whereNotIn('type',['direct-purchase']);
@@ -82,7 +84,7 @@ class PurchaseController extends BaseController
                 return $query->orderby('id', 'desc');
             });
 
-
+            // dd($purchaseOrderList->latest()->first());
             $options = [
                 'send-po-to-supplier' => auth()->user()->hasPermissionTo('send-po-to-supplier'),
                 'po-cancel' => auth()->user()->hasPermissionTo('po-cancel'),
@@ -465,6 +467,7 @@ class PurchaseController extends BaseController
             'relSupplierPayments',
             'relPurchaseOrderItems.relReceiveProduct',
             'relPurchaseOrderItems.relMaterial',
+            'relPurchaseOrderItems.mconTradingItems',
             'relPurchaseOrderItems.relProduct.category.category',
             'relPurchaseOrderItems.relProduct.productUnit',
             'relPurchaseOrderItems.relProduct.attributes.attributeOption.attribute',
@@ -615,7 +618,14 @@ class PurchaseController extends BaseController
 
     public function searchProduct(Request $request){
         $response='';
-        $products=Product::with([
+
+        // if($request->type && $request->type == 5){
+        //     $products = MConProduct::with([
+        //         'category'
+        //     ])->where('name', 'like', "%{$request->search_text}%")->get();
+        // }
+
+        $products = Product::with([
             'productUnit', 'category.category', 'attributes.attributeOption.attribute'
         ])
         ->where([['status', 'approved'],['is_final_asset', 0],['name','LIKE',"%{$request->search_text}%"]])
@@ -697,10 +707,12 @@ class PurchaseController extends BaseController
                 'relQuotation.relSuppliers.SupplierRatings',
                 'relQuotation.exchangeRate.currency',
                 'relPurchaseOrderItems.relMaterial',
+                'relPurchaseOrderItems.mconTradingItems',
                 'relPurchaseOrderItems.relProduct.category.category',
                 'relPurchaseOrderItems.relProduct.productUnit',
                 'relPurchaseOrderItems.relProduct.attributes.attributeOption.attribute',
                 'purchaseOrderRequisitions',
+                'purchaseOrderRequisitions.requisition',
                 'creator','amends'
             ])->findOrFail($id);
             $requisition = Requisition::with('requisitionItems')->find($modal->purchaseOrderRequisitions[0]['requisition_id']);

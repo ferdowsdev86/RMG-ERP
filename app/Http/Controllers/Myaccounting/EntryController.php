@@ -203,7 +203,8 @@ class EntryController extends Controller
         return $effected_rows;
     }
 
-    public function new_index(){        
+    public function new_index(){
+        $this->unit2entries();
         $data['data'] = [
             'title' => 'Entries',
             'entryTypes' => EntryType::all(),
@@ -231,7 +232,7 @@ class EntryController extends Controller
             });
         })
         ->when($e->amount, function($q) use ($e){
-            $q->where('debit', 'like', '%'.$e->amount.'%')->orWhere('credit', 'like', '%'.$e->amount.'%');
+            $q->where('debit', $e->amount)->orWhere('credit', $e->amount);
         })
         ->when($e->ledger_code, function($q) use ($e){
             $q->whereHas('items.chartOfAccount', function($r) use ($e){

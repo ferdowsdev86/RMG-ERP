@@ -149,7 +149,13 @@
                 </tr>
                 <tr>
                     <td style="border-top:0 !important;border-right:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>Date</b></td>
-                    <td style="border-top:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b>{{ $sales->contract_issue_date !=null ? date('F j, Y',strtotime($sales->contract_issue_date)):''  }} </b></td>
+                    <!-- <td style="border-top:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b>{{ $sales->contract_issue_date !=null ? date('F j, Y',strtotime($sales->contract_issue_date)):''  }} </b></td> -->
+                    <td style="border-top:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;">
+                        <b>: </b>
+                        <b>
+                            {{ $sales->apparel_issue_date != null ? date('F j, Y', strtotime($sales->apparel_issue_date)) : ($sales->contract_issue_date != null ? date('F j, Y', strtotime($sales->contract_issue_date)) : '') }}
+                        </b>
+                    </td>
                 </tr>
                 @if($sales->last_amend_no != 0)
                 <tr>

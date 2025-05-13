@@ -272,6 +272,8 @@ Route::group(['middleware' => 'auth'], function(){
     include('modules/accounting.php');
     include('modules/industrial_engineering.php');
     include('modules/transport.php');
+    include('modules/os.php');
+    include('modules/mcontrading.php');
     // include('modules/cutting.php');
 
 

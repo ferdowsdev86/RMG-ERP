@@ -8,6 +8,7 @@ use App\Models\GlobalSetting\Bank;
 use App\Http\Controllers\Controller;
 use App\Models\GlobalSetting\BankOthersWithdraw;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Commercial\Bank\CmFile;
 
 class OthersWithdrawController extends Controller
 {
@@ -38,10 +39,12 @@ class OthersWithdrawController extends Controller
     public function dataTable(Request $request)
     {
         $query = DB::table('mbmcomm.bank_others_withdraw as p')
-        ->select('p.*','b.bank_name','br.b_shortname','u.hr_unit_short_name','f.file_no','s.lc_contract_no')
+        ->select('p.*','b.bank_name','br.b_shortname','u.hr_unit_short_name','f.file_no','s.lc_contract_no','tf.file_no as to_file_no','tb.bank_name as to_bank_name')
         ->leftJoin('cm_file as f','p.file_id','=','f.id')
+        ->leftJoin('cm_file as tf','p.to_file_id','=','tf.id')
         ->leftJoin('cm_sales_contract as s','p.sales_contract_id','=','s.id')
         ->leftJoin('bank as b','p.bank_id','=','b.id')
+        ->leftJoin('bank as tb','p.to_bank_id','=','tb.id')
         ->leftJoin('mr_buyer as br','p.buyer_id','=','br.b_id')
         ->leftJoin('hr_unit as u','p.unit_id','=','u.hr_unit_id')
         ->when($request->filled('search'), function ($q) use ($request) {
@@ -80,7 +83,7 @@ class OthersWithdrawController extends Controller
             $result = BankOthersWithdraw::updateOrCreate([
                 'id' => $request->id,
             ],
-            collect($request->all())->except(['id','bank','file_no'])->merge([
+            collect($request->all())->except(['id','bank','file_no','to_bank'])->merge([
                 'created_by'=>auth()->user()->id,
                 'updated_by'=> $request->id ? auth()->user()->id : null,
                 'created_at' => date('Y-m-d H:i:s'),
@@ -104,7 +107,55 @@ class OthersWithdrawController extends Controller
     public function file_dad_balance($file_no)
     {
         $oracleDB = oracle_db();
-        $dad = $oracleDB->table('DAD')->where('fno',$file_no)->sum('amount');
+        // $dad = $oracleDB->table('DAD')->where('fno',$file_no)->sum('amount');
+
+        $file = CmFile::where('file_no',$file_no)->first();
+
+        $export = collect($oracleDB->table('EXPORT123_ERP_INT')->select('fno','bnk','value','ram','bsd','rdt','vsl_sail','ex_fty','REMRKS')->where('fno',$file_no)->get())->sum('ram');
+
+        $erp_exports = DB::table('mbmcomm.export_master as e')
+        ->join('cm_file as f', 'e.file_id', '=', 'f.id')
+        ->join('mbmcomm.cm_bank_advice_child as ba', 'e.id', '=', 'ba.export_master_id')
+        ->whereIn('e.lc_type',[1,2])
+        ->where('f.file_no',$file_no)
+        ->sum('ba.rim_value');
+        $export_realize = number_format($export+$erp_exports,2,'.','');
+
+        $bills = collect($oracleDB->table('IMPORT')->select('fno','bnk','pmtdt','duedt','ilc_nbr','value')->whereNotNull('pmtdt')
+        ->where('ilc_nbr','<>','FOC')->where('fno',$file_no)->get())->sum('value');
+
+        $erp_btb = DB::table('mbmcomm.btb_master as btb')
+        ->join('cm_file as f','btb.file_id','f.id')
+        ->join('mbmcomm.cm_bank_acceptance_imp as ba','btb.id','ba.btb_master_id')
+        ->whereNotNull('ba.dad_date')
+        ->where('f.file_no',$file_no)
+        ->sum('ba.value');
+
+        $bills_paid = number_format($bills+$erp_btb,2,'.','');
+
+        $others_withdrawal_data = DB::table('mbmcomm.bank_others_withdraw')
+        ->select('withdrawal_amount as value','file_id','to_file_id','type')
+        ->where(function($q) use ($file){
+            $q->where('file_id',$file->id)->orWhere('to_file_id',$file->id);
+        })
+        ->get();
+
+        $others_withdraw = number_format(collect($others_withdrawal_data)
+            ->where('type',1)
+            ->sum('value'),2,'.','');
+
+        $file_dad_transfer = number_format(collect($others_withdrawal_data)
+        ->where('type',2)
+        ->where('file_id',$file->id)
+        ->sum('value'),2,'.','');
+
+        $file_dad_rcv = number_format(collect($others_withdrawal_data)
+        ->where('type',2)
+        ->where('to_file_id',$file->id)
+        ->sum('value'),2,'.','');
+
+        $dad = ($export_realize - ($bills_paid + $others_withdraw + $file_dad_transfer))+$file_dad_rcv;
+
         return response()->json(number_format($dad,2,'.',''));
     }
 }

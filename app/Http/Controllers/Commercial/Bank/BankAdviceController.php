@@ -539,18 +539,30 @@ class BankAdviceController extends Controller
 
     public function bank_advice_invoice_list($bl_no)
     {
+        $data['status'] = 'error';
         $invoices = DB::table('mbmcomm.cm_export_payment_planning_child as pc')
         ->leftjoin('mbmcomm.cm_export_payment_planning_master as pm','pc.cm_export_payment_planning_master_id','=','pm.id')
         ->leftjoin('mbmcomm.export_master as em','pc.export_master_id','=','em.id')
         ->leftjoin('cm_sales_contract as s', 'em.cm_sales_contract_id', '=', 's.id')
+        ->leftJoin('mbmcomm.elc as elc', 'em.elc_id', '=', 'elc.id')
         ->leftJoin('cm_file as f','em.file_id','=','f.id')
-        ->leftJoin('bank as b','pm.bank_id','=','b.id')
-        ->select('pc.id','pc.export_master_id as invoice_id','f.file_no','em.invoice_no','em.total_invoice_value','pc.realize_amount','pc.fcc_amount', 'pm.fc_percantage',
-         'pm.cd_percantage', 'pm.tax_at_source', 'pm.rmg_fund','em.bank_sub_date','pc.created_at','pm.currency_id','pm.bank_id','pm.id as planning_master_id',
-         'em.file_id','b.bank_name','b.short_code','em.buyer_id')
+        ->leftJoin('bank as lean_bnk', 's.lc_open_bank_id', '=', 'lean_bnk.id')
+        ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+        ->select('em.dad_lock_status','pc.id','pc.export_master_id as invoice_id','f.file_no','em.invoice_no','em.total_invoice_value','pc.realize_amount','pc.fcc_amount', 'pm.fc_percantage',
+         'pm.cd_percantage', 'pm.tax_at_source', 'pm.rmg_fund','em.bank_sub_date','pc.created_at','pm.currency_id','pm.id as planning_master_id',
+         'em.file_id',DB::raw("COALESCE(lean_bnk.bank_name,leanb.bank_name) as bank_name"),
+         'em.file_id',DB::raw("COALESCE(lean_bnk.short_code,leanb.short_code) as short_code"),
+         DB::raw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) as bank_id"),'em.buyer_id')
         ->where([['em.bank_bill_no',$bl_no],['pc.dad_status',2]])
         ->orderBy('em.bank_sub_date','asc')
         ->get();
+
+        if(collect($invoices)->where('dad_lock_status',1)->count() > 0)
+        {
+            $data['bill'] = [];
+            $data['message'] = implode(', ',collect($invoices)->where('dad_lock_status',1)->pluck('invoice_no')->all())." this invoices dad entry locked! Contact with your supervisor to unlock.";
+            return response()->json($data);
+        }
 
         $invoice_ids = collect($invoices)->pluck('invoice_id')->all();
 

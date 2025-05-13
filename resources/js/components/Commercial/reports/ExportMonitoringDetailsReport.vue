@@ -280,7 +280,7 @@
                                         <template v-if="!report_data.buyer">
                                             <template v-if="Object.values(report_data.invoice_data).length > 0">
                                                 <template v-for="(buyer_files,buyer) in report_data.invoice_data">
-                                                    <tr :key="buyer"><td colspan="12" style="border: 1px solid #000 !important;">Buyer: <b>{{ buyer }}</b></td></tr>
+                                                    <tr :key="buyer"><td colspan="13" style="border: 1px solid #000 !important;">Buyer: <b>{{ buyer }}</b></td></tr>
                                                     <tr :key="buyer+'_heading'">
                                                         <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>FILE NO.</b></td>
                                                         <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"></td>
@@ -293,6 +293,7 @@
                                                         <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>VALUE</b></td>
                                                         <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>XBD</b></td>
                                                         <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>DOC. SUB. TO BUYER</b></td>
+                                                        <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>C.O. DATE</b></td>
                                                         <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>DP</b></td>
                                                     </tr>
                                                     <template v-for="(file_invoices,file) in buyer_files.files">
@@ -308,6 +309,7 @@
                                                             <td style="white-space: nowrap;text-align: right;border: 1px solid #000 !important;">{{ invoice.value }}</td>
                                                             <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;white-space: nowrap;">{{ invoice.vessel_sail }}</td>
                                                             <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;white-space: nowrap;">{{ invoice.doc_sub_buyer_date }}</td>
+                                                            <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;white-space: nowrap;">{{ invoice.co_date }}</td>
                                                             <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.xbd_days_count }}</td>
                                                         </tr>
                                                         <tr :key="buyer+'_'+file+'_total'">
@@ -315,7 +317,7 @@
                                                             <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ file_invoices.total_qty }}</b></td>
                                                             <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ file_invoices.total_ctn_qty }}</b></td>
                                                             <td style="text-align: right;border: 1px solid #000 !important;"><b>{{ file_invoices.total_amount }}</b></td>
-                                                            <td colspan="3" style="border: 1px solid #000 !important;"></td>
+                                                            <td colspan="4" style="border: 1px solid #000 !important;"></td>
                                                         </tr>
                                                     </template>
                                                     <tr :key="buyer+'_total'">
@@ -323,7 +325,7 @@
                                                         <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ buyer_files.total_qty }}</b></td>
                                                         <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ buyer_files.total_ctn_qty }}</b></td>
                                                         <td style="text-align: right;border: 1px solid #000 !important;"><b>{{ buyer_files.total_amount }}</b></td>
-                                                        <td colspan="3" style="border: 1px solid #000 !important;"></td>
+                                                        <td colspan="4" style="border: 1px solid #000 !important;"></td>
                                                     </tr>
                                                 </template>
                                                 <tr>
@@ -331,7 +333,7 @@
                                                     <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ report_data.total_qty }}</b></td>
                                                     <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ report_data.total_ctn_qty }}</b></td>
                                                     <td style="text-align: right;border: 1px solid #000 !important;"><b>{{ report_data.total_amount }}</b></td>
-                                                    <td colspan="3" style="border: 1px solid #000 !important;"></td>
+                                                    <td colspan="4" style="border: 1px solid #000 !important;"></td>
                                                 </tr>
                                             </template>
                                         </template>
@@ -348,6 +350,7 @@
                                                 <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>VALUE</b></td>
                                                 <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>XBD</b></td>
                                                 <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>DOC. SUB. TO BUYER</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>C.O. DATE</b></td>
                                                 <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>DP</b></td>
                                             </tr>
                                             <template v-if="Object.values(report_data.invoice_data).length > 0">
@@ -364,6 +367,7 @@
                                                         <td style="white-space: nowrap;text-align: right;border: 1px solid #000 !important;">{{ invoice.value }}</td>
                                                         <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;white-space: nowrap;">{{ invoice.vessel_sail }}</td>
                                                         <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;white-space: nowrap;">{{ invoice.doc_sub_buyer_date }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;white-space: nowrap;">{{ invoice.co_date }}</td>
                                                         <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.xbd_days_count }}</td>
                                                     </tr>
                                                     <tr :key="i">
@@ -372,7 +376,7 @@
                                                         <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ file.total_qty }}</b></td>
                                                         <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ file.total_ctn_qty }}</b></td>
                                                         <td style="text-align: right;border: 1px solid #000 !important;"><b>{{ file.total_amount }}</b></td>
-                                                        <td colspan="3" style="border: 1px solid #000 !important;"></td>
+                                                        <td colspan="4" style="border: 1px solid #000 !important;"></td>
                                                     </tr>
                                                 </template>
                                             </template>
@@ -382,7 +386,7 @@
                                                 <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ report_data.total_qty }}</b></td>
                                                 <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ report_data.total_ctn_qty }}</b></td>
                                                 <td style="text-align: right;border: 1px solid #000 !important;"><b>{{ report_data.total_amount }}</b></td>
-                                                <td colspan="3" style="border: 1px solid #000 !important;"></td>
+                                                <td colspan="4" style="border: 1px solid #000 !important;"></td>
                                             </tr>
                                         </template>
                                     </template>
@@ -390,7 +394,7 @@
                                         <template v-if="!report_data.buyer">
                                             <template v-if="Object.values(report_data.invoice_data).length > 0">
                                                 <template v-for="(buyer_files,buyer) in report_data.invoice_data">
-                                                    <tr :key="buyer"><td colspan="16" style="border: 1px solid #000 !important;">Buyer: <b>{{ buyer }}</b></td></tr>
+                                                    <tr :key="buyer"><td colspan="17" style="border: 1px solid #000 !important;">Buyer: <b>{{ buyer }}</b></td></tr>
                                                     <tr :key="buyer+'_heading'">
                                                         <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>FILE NO.</b></td>
                                                         <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"></td>
@@ -405,6 +409,7 @@
                                                         <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>DOC SUB DT</b></td>
                                                         <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>PAYMENT SUB DT</b></td>
                                                         <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>BANK SUB DT</b></td>
+                                                        <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>PAY. DUE DT</b></td>
                                                         <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>ST DT</b></td>
                                                         <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>DP(SEF)</b></td>
                                                         <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>DP(BLD)</b></td>
@@ -424,6 +429,7 @@
                                                             <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;white-space: nowrap;">{{ invoice.doc_sub_buyer_date }}</td>
                                                             <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;white-space: nowrap;">{{ invoice.payment_inv_sd_date }}</td>
                                                             <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;white-space: nowrap;">{{ invoice.bank_sub_date }}</td>
+                                                            <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;white-space: nowrap;">{{ invoice.pd_date }}</td>
                                                             <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;white-space: nowrap;">{{ invoice.st_date }}</td>
                                                             <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.sef_days_count }}</td>
                                                             <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.bld_days_count }}</td>
@@ -433,7 +439,7 @@
                                                             <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ file_invoices.total_qty }}</b></td>
                                                             <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ file_invoices.total_ctn_qty }}</b></td>
                                                             <td style="text-align: right;border: 1px solid #000 !important;"><b>{{ file_invoices.total_amount }}</b></td>
-                                                            <td colspan="7" style="border: 1px solid #000 !important;"></td>
+                                                            <td colspan="8" style="border: 1px solid #000 !important;"></td>
                                                         </tr>
                                                     </template>
                                                     <tr :key="buyer+'_total'">
@@ -441,7 +447,7 @@
                                                         <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ buyer_files.total_qty }}</b></td>
                                                         <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ buyer_files.total_ctn_qty }}</b></td>
                                                         <td style="text-align: right;border: 1px solid #000 !important;"><b>{{ buyer_files.total_amount }}</b></td>
-                                                        <td colspan="7" style="border: 1px solid #000 !important;"></td>
+                                                        <td colspan="8" style="border: 1px solid #000 !important;"></td>
                                                     </tr>
                                                 </template>
                                                 <tr>
@@ -449,7 +455,7 @@
                                                     <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ report_data.total_qty }}</b></td>
                                                     <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ report_data.total_ctn_qty }}</b></td>
                                                     <td style="text-align: right;border: 1px solid #000 !important;"><b>{{ report_data.total_amount }}</b></td>
-                                                    <td colspan="7" style="border: 1px solid #000 !important;"></td>
+                                                    <td colspan="8" style="border: 1px solid #000 !important;"></td>
                                                 </tr>
                                             </template>
                                         </template>
@@ -469,6 +475,7 @@
                                                 <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>PAYMENT SUB DT</b></td>
                                                 <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;" v-if="report_data.buyer === 'LEVIS'"><b>ETA DT</b></td>
                                                 <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>BANK SUB DT</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>PAY. DUE DT</b></td>
                                                 <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>ST DT</b></td>
                                                 <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>DP(SEF)</b></td>
                                                 <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;" v-if="report_data.buyer === 'LEVIS'"><b>DP(PSEF)</b></td>
@@ -491,6 +498,7 @@
                                                         <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;white-space: nowrap;">{{ invoice.payment_inv_sd_date }}</td>
                                                         <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;white-space: nowrap;" v-if="report_data.buyer === 'LEVIS'">{{ invoice.eta_date }}</td>
                                                         <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;white-space: nowrap;">{{ invoice.bank_sub_date }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;white-space: nowrap;">{{ invoice.pd_date }}</td>
                                                         <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;white-space: nowrap;">{{ invoice.st_date }}</td>
                                                         <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.sef_days_count }}</td>
                                                         <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;" v-if="report_data.buyer === 'LEVIS'">{{ invoice.psef_days_count > 0 ? invoice.psef_days_count : '' }}</td>
@@ -502,7 +510,7 @@
                                                         <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ file.total_qty }}</b></td>
                                                         <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ file.total_ctn_qty }}</b></td>
                                                         <td style="text-align: right;border: 1px solid #000 !important;"><b>{{ file.total_amount }}</b></td>
-                                                        <td :colspan="report_data.buyer === 'LEVIS' ? 9 : 7" style="border: 1px solid #000 !important;"></td>
+                                                        <td :colspan="report_data.buyer === 'LEVIS' ? 10 : 8" style="border: 1px solid #000 !important;"></td>
                                                     </tr>
                                                 </template>
                                             </template>
@@ -512,7 +520,7 @@
                                                 <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ report_data.total_qty }}</b></td>
                                                 <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ report_data.total_ctn_qty }}</b></td>
                                                 <td style="text-align: right;border: 1px solid #000 !important;"><b>{{ report_data.total_amount }}</b></td>
-                                                <td :colspan="report_data.buyer === 'LEVIS' ? 9 : 7" style="border: 1px solid #000 !important;"></td>
+                                                <td :colspan="report_data.buyer === 'LEVIS' ? 10 : 8" style="border: 1px solid #000 !important;"></td>
                                             </tr>
                                         </template>
                                     </template>
@@ -585,4 +593,26 @@ export default {
     top:0px;
     z-index: 999;
   }
+  .sticky-head {
+    position: sticky;
+    top: 63px;
+    background: #0aa8b9 !important;
+    color: white;
+    padding: 2px !important;
+}
+.modal-header {
+    position: sticky;
+    top: 0;
+    background-color: inherit;
+    z-index: 1055;
+}
+.modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 1rem 1rem;
+    border-bottom: 1px solid #dee2e6;
+    border-top-left-radius: calc(0.3rem - 1px);
+    border-top-right-radius: calc(0.3rem - 1px);
+}
 </style>

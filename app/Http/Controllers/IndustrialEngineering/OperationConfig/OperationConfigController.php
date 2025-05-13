@@ -51,7 +51,11 @@ class OperationConfigController extends Controller
                 $data['linesList'] = collect($data['lines'])->flatten(1)->toArray();
                 $data['hr_units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->whereIn('hr_unit_id', auth()->user()->unit_permissions())->get();
                 // ->whereNotIn('hr_unit_id', [4,5,8,9,16])
-
+                $data['point'] = DB::table('mbm_ie.operation_list as op')
+                ->select('op.*', 'pep.*', 'op.id as op_id', 'pep.id as pep_id')
+                ->leftJoin('mbm_ie.process_efficiency_point as pep', 'op.operation_type', 'pep.operation_type')
+                ->get();
+                $data['processGradeList'] = DB::table('process_grades')->select('id', 'grade_name as name')->orderBy('id','ASC')->get();
                 $result['values'] = $data;
                 $result['type'] = 'success';
             } catch (\Exception $e) {

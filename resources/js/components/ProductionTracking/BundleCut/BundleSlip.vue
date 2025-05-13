@@ -113,6 +113,11 @@
                                                                     </barcode>
                                                                 </td>
                                                                 <td colspan="2" class="td6" style="text-align: center;padding-right: 3px;">{{ part.barcode }}</td>
+                                                                <!-- <td colspan="4" class="td6"  style="text-align: center;">
+                                                                    <barcode :value="part.barcode" tag="svg"
+                                                                        :options="{ height: 14, width: 1.4, displayValue: true, fontSize: 7 }">
+                                                                    </barcode>
+                                                                </td> -->
                                                             </tr>
                                                         </table>
                                                     </td>

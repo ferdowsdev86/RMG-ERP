@@ -458,6 +458,7 @@ class RollUpdateController extends Controller
             $rolls = DB::table('mbm_store_inventory.fabric_color_rolls as f')
                 ->select(
                     // DB::raw("CASE WHEN f.checked = 0 THEN false WHEN f.checked = 1 THEN true END as checked"),
+                    'f.bin_id',
                     'f.checked',
                     'f.checked_by',
                     'f.checked_at',
@@ -520,7 +521,8 @@ class RollUpdateController extends Controller
                     $query->where('f.roll_no', 'LIKE', '%' . $request->roll_no . '%');
                 })
                 ->when(isset($request->sup_roll_no) && !is_null($request->sup_roll_no) && $request->sup_roll_no != "null", function ($query) use ($request) {
-                    $query->where('f.sup_roll_no', $request->sup_roll_no);
+                    // $query->where('f.sup_roll_no', $request->sup_roll_no);
+                    $query->where('f.sup_roll_no', 'LIKE', '%' . $request->sup_roll_no . '%');
                 })
                 ->when(isset($request->package) && !is_null($request->package) && $request->package != "null", function ($query) use ($request) {
                     $query->where('g.package', $request->package);
@@ -605,13 +607,21 @@ class RollUpdateController extends Controller
                 ->get()->first();
 
             // dd($issue);
-
+            $warehouseNBin = Cache::remember('warehouseNBin.' . auth()->user()->id, config('cache.ttl.day'),  function () {
+                return DB::table("mbm_store_inventory.st_warehouse as w")
+                    ->select("w.name as warehouse_name", "w.id as warehouse_id", "b.name as bin_name", "b.id as bin_id")
+                    ->leftJoin("mbm_store_inventory.st_bin as b", "b.warehouse_id", "w.id")
+                    ->whereIn("w.unit_id", auth()->user()->unit_permissions())
+                    ->get();
+            });
+            $binKeyName = $warehouseNBin->pluck('bin_name', 'bin_id');
             $data = [];
-            $rolls->map(function ($roll) use (&$data, $rollOnInventories, $requisition, $issue, $styles, $orders, $articles, $colors, $layInfos, $rollInfos) {
+            $rolls->map(function ($roll) use (&$data, $rollOnInventories, $requisition, $issue, $styles, $orders, $articles, $colors, $layInfos, $rollInfos, $binKeyName) {
                 $data[$roll->roll_no] = collect($roll)->toArray();
                 $data[$roll->roll_no]['checked'] = (int)$roll->checked == 0 ? false : true;
                 $data[$roll->roll_no]['checked_from_server'] = (int)$roll->checked == 0 ? false : true;
 
+                $data[$roll->roll_no]['bin_name'] = $binKeyName[$roll->bin_id]??null;
                 $data[$roll->roll_no]['is_bin'] = isset($rollInfos[$roll->roll_no]);
             
                 $data[$roll->roll_no]['unit'] = isset($rollInfos[$roll->roll_no]) && isset($rollInfos[$roll->roll_no]->unit) ? $rollInfos[$roll->roll_no]->unit : $data[$roll->roll_no]['unit'];
@@ -659,15 +669,6 @@ class RollUpdateController extends Controller
             $paginator = new LengthAwarePaginator($resultArray, count($data), $perPage, $page);
             $paginator->setPath(url()->current());
             $paginator->appends(['per_page' => $perPage]);
-
-            // $warehouseNBin = Cache::remember('warehouseNBin.' . auth()->user()->id, config('cache.ttl.day'),  function () {
-                $warehouseNBin = DB::table("mbm_store_inventory.st_warehouse as w")
-                    ->select("w.name as warehouse_name", "w.id as warehouse_id", "b.name as bin_name", "b.id as bin_id")
-                    ->leftJoin("mbm_store_inventory.st_bin as b", "b.warehouse_id", "w.id")
-                    ->whereIn("w.unit_id", auth()->user()->unit_permissions())
-                    ->get();
-            // });
-            // dd($warehouseNBin);
             
             $warehouses = [];
 
@@ -679,7 +680,7 @@ class RollUpdateController extends Controller
 
                 return $item;
             });
-// dd($warehouses);
+            // dd($warehouses);
             $bins = [];
             $warehouseNBin->map(function ($item) use (&$bins) {
                 if (!is_null($item->bin_id)) {

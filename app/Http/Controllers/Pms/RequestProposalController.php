@@ -78,7 +78,8 @@ class RequestProposalController extends Controller
                 'requestProposalDetails.material',
                 'createdBy',
                 'relQuotations',
-                'requestProposalRequisition.relRequisition'
+                'requestProposalRequisition.relRequisition',
+                'requestProposalDetails.mcontradingitems'
             ])
             ->whereIn('id', $proposals)
             ->when(!datatableOrdering(), function($query){
@@ -129,9 +130,22 @@ class RequestProposalController extends Controller
 
                 ->addColumn('products', function($requestProposal){
                     $products = '';
+                    // dd($requestProposal->requestProposalDetails);
                     if($requestProposal->requestProposalDetails->count() > 0){
                         foreach($requestProposal->requestProposalDetails as $key => $product){
-                            $products .= ($key > 0 ? ', ' : '').($product->product_type == 1 ? $product->product->name.' '.getProductAttributesFaster($product->product) : optional($product->material)->item_name);
+                            if($product->product_type == 1){
+                                $products .= ($key > 0 ? ', ' : '') . $product->product->name.' '.getProductAttributesFaster($product->product);
+                            } else if($product->product_type == 2){
+                                $products .= optional($product->material)->item_name;
+                            } else if($product->product_type == 3){
+                                $products .= ($key > 0 ? ', ' : '') . $product->mcontradingitems->name;
+                            }
+
+                            // if(isset($product->mcontradingitems)){
+                            //     $products .= ($key > 0 ? ', ' : '') . $product->mcontradingitems->name;
+                            // } else {
+                            //     $products .= ($key > 0 ? ', ' : '').($product->product_type == 1 ? $product->product->name.' '.getProductAttributesFaster($product->product) : optional($product->material)->item_name);
+                            // }
                         }
                     }
 
@@ -876,7 +890,8 @@ class RequestProposalController extends Controller
                 'requisitionItems.material',
                 'requisitionItems.product.category.category',
                 'requisitionItems.product.attributes.attributeOption.attribute',
-                'relRequisitionDelivery.relDeliveryItems'
+                'relRequisitionDelivery.relDeliveryItems',
+                'requisitionItems.mconTradingItems'
             ])
             ->whereHas('requisitionItems', function($query){
                 return $query->where('is_send', 'no');
@@ -1109,7 +1124,7 @@ class RequestProposalController extends Controller
                     'product_type' => $q->requisition->type,
                 ];
             })->pluck('product_type','product_id')->all();
-
+            // return $requisitionItems;
 
             $error_count = 0;
             // $messages = '<ul class="pl-0 text-white">';
@@ -1198,10 +1213,18 @@ class RequestProposalController extends Controller
 
             if(is_array($qty) && count($qty) > 0){
                 foreach ($qty as $product_id => $value){
+                    $product_type = 1;
+                    if(isset($requisitionItems[$product_id])){
+                        if($requisitionItems[$product_id] == 3){
+                            $product_type = 2;
+                        } else if($requisitionItems[$product_id] == 5){
+                            $product_type = 3;
+                        }
+                    }
                     $requestProposalDetails[]=[
                         'request_proposal_id' => $requestProposal->id,
                         'product_id' => $product_id,
-                        'product_type' => isset($requisitionItems[$product_id]) ? ($requisitionItems[$product_id] == 3 ? 2 : 1) : 1,//1=Product,2=Material
+                        'product_type' => $product_type,//1=Product,2=Material,3=MConTrading
                         'request_qty' => $request_qty[$product_id] ?? $qty[$product_id],
                         'qty' => $qty[$product_id],
                         'created_by' => auth()->user()->id,
@@ -1306,6 +1329,7 @@ class RequestProposalController extends Controller
             'requestProposalDetails.product.productUnit',
             'requestProposalDetails.product.attributes.attributeOption.attribute',
             'requestProposalDetails.material',
+            'requestProposalDetails.mcontradingitems',
             'createdBy'
         ])->findOrFail($id);
         return view('pms.backend.pages.rfp.request-proposal-details', compact('title','requestProposal'));

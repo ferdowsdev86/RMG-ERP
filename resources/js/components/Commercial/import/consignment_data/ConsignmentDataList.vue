@@ -151,7 +151,7 @@
 
                     </div>
                     <div class="row">
-                        <div class="col-sm-12 col-md-10">
+                        <div class="col-sm-12 col-md-7">
                             <div class="btn-group" role="group">
                                 <button id="per-page-dropdown" type="button"
                                     class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle"
@@ -248,8 +248,28 @@
                                 class="btn btn-success btn-sm rounded-pill mr-1">
                                 <i class="la la-refresh"></i> Download LCR
                             </a>
+                            <a href="javascript:void(0)" @click.prevent="marine_policy_checkbox_enabled = !marine_policy_checkbox_enabled"
+                                class="btn btn-sm rounded-pill mr-1" :class="marine_policy_checkbox_enabled ? 'btn-outline-danger' : 'btn-outline-success'">
+                                <i class="fa" :class="marine_policy_checkbox_enabled ? 'fa-toggle-off' : 'fa-toggle-on'"></i> {{ marine_policy_checkbox_enabled ? 'Disable Marine Policy' : 'Enable Marine Policy' }}
+                            </a>
+
+
+
                         </div>
-                        <div class="col-sm-12 col-md-2">
+                        <div class="col-sm-12 col-md-5 d-flex justify-content-end">
+                            <div class="d-flex">
+                                <div class="form-group has-float-label" v-if="marine_policy_checkbox_enabled">
+                                    <input type="date" v-model="options.filter.from_doc_entry_date" id="from_policy_date" class="form-control">
+                                    <label for="from_policy_date">From Date</label>
+                                </div>
+                                <div class="form-group has-float-label mx-3" v-if="marine_policy_checkbox_enabled">
+                                    <input type="date" v-model="options.filter.to_doc_entry_date" id="to_policy_date" class="form-control">
+                                    <label for="to_policy_date">To Date</label>
+                                </div>
+                                <div class="form-group has-float-label mr-3">
+                                    <button type="button" class="btn btn-sm btn-outline-primary" :disabled="btnDisable || marince_policy_checked_list.length === 0" @click="sendMail()"><i class="fa" :class="btnLoader ? 'fa-spinner fa-spin' : 'fa-paper-plane-o'"></i>Send</button>
+                                </div>
+                            </div>
                             <div class="form-group has-search">
                                 <span class="fa fa-search form-control-feedback"></span>
                                 <input type="search" class="form-control border-primary search-input clearable"
@@ -265,7 +285,7 @@
                                     <table class="table table-striped table-hover table-bordered">
                                         <thead>
                                             <tr>
-                                                <th v-if="lcr_checkbox_enabled">&nbsp;</th>
+                                                <th v-if="lcr_checkbox_enabled || marine_policy_checkbox_enabled">&nbsp;</th>
                                                 <th class="text-center table-title"
                                                     v-for="(column, index) in options.columns" v-if="column.isVisible"
 
@@ -324,6 +344,13 @@
 
                                                 <td v-if="lcr_checkbox_enabled">
                                                     <input type="checkbox" name="consignment[]" :id="`consignment_${row_index}`" v-model="row.checked">
+                                                </td>
+                                                <td v-if="marine_policy_checkbox_enabled">
+                                                    <!-- <div class="chiller_cb"> -->
+                                                        <input v-if="row.lc_status === 'Foreign' && parseInt(row.policy_mail_status) !== 1" :id="`marince_policy_${row_index}`" type="checkbox" :value="row.id" v-model="marince_policy_checked_list">
+                                                        <!-- <label  :for="`marince_policy_${row_index}`"></label>
+                                                        <span></span>
+                                                    </div> -->
                                                 </td>
 
                                                 <template v-for="(column, column_index) in options.columns">
@@ -1329,10 +1356,18 @@ export default {
                     bill_of_entry_sub_date: '',
                     delivery_date: '',
                     supplier: '',
+                    from_doc_entry_date:'',
+                    to_doc_entry_date:''
                 },
             },
 
             lcr_checkbox_enabled: false,
+            marine_policy_checkbox_enabled: false,
+            marince_policy_checked_list:[],
+            from_policy_date:'',
+            to_policy_date:'',
+            btnDisable:false,
+            btnLoader:false
 
         }
     },
@@ -1418,15 +1453,62 @@ export default {
         'options.filter.supplier': function () {
             this.getListData()
         },
+        "options.filter.from_doc_entry_date": function () {
+            if (this.options.filter.from_doc_entry_date && this.options.filter.to_doc_entry_date) {
+                    this.getListData();
+            }
+        },
+        "options.filter.to_doc_entry_date": function () {
+            if (this.options.filter.from_doc_entry_date && this.options.filter.to_doc_entry_date) {
+                    this.getListData();
+            }
+        },
     },
     methods: {
+        sendMail()
+        {
+            if(this.btnDisable) return;
+            // if(!this.options.filter.from_doc_entry_date)
+            // {
+            //     $.notify("Please enter from policy date","error");
+            //     return;
+            // }
+            // if(!this.options.filter.to_doc_entry_date)
+            // {
+            //     $.notify("Please enter to policy date","error");
+            //     return;
+            // }
+            if(confirm("Are you to send selected data via mail?"))
+            {
+                this.btnDisable = this.btnLoader = true;
+                axios.post('/commercial/import/local_chalan/send-marine-policy-mail', {
+                    from_date:this.options.filter.from_doc_entry_date,
+                    to_date:this.options.filter.to_doc_entry_date,
+                    ids:this.marince_policy_checked_list,
+                })
+                .then(res => {
+                    this.btnDisable = this.btnLoader = false;
+                    $.notify(res.data.message,res.data.status);
+                    if(res.data.status === 'success')
+                    {
+                        this.marince_policy_checked_list = [];
+                        this.options.filter.from_doc_entry_date = this.options.filter.to_doc_entry_date = '';
+                        this.getListData();
+
+                    }
+                })
+                .catch(error => {
+                    console.error(error);
+                });
+            }
+        },
         async downloadLCR() {
             let invoiceIds = this.options.responseData.filter(data => {
                 return data.checked;
             }).map(data => data.id)
 
             let filename = `local-challan-register.xlsx`;
-            
+
             let formData = new FormData();
             formData.append('filename', filename);
             formData.append('invoice_ids', JSON.stringify(invoiceIds));
@@ -1907,5 +1989,77 @@ table tr th:nth-child(7){min-width: 67px !important;}
 table tr th:nth-child(10){min-width: 92px !important;}
 table tr th:nth-child(11){min-width: 110px !important;}
 table tr th:nth-child(13){min-width: 125px !important;}
+.span_pseudo, .chiller_cb span:before, .chiller_cb span:after {
+  content: "";
+  display: inline-block;
+  background: #fff;
+  width: 0;
+  height: 0.2rem;
+  position: absolute;
+  transform-origin: 0% 0%;
+}
+.chiller_cb {
+  position: relative;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+}
+.chiller_cb input {
+  display: none;
+}
+.chiller_cb input:checked ~ span {
+  background: #0796a5;
+  border-color: #0796a5;
+}
+.chiller_cb input:checked ~ span:before {
+  width: 1rem;
+  height: 0.15rem;
+  transition: width 0.1s;
+  transition-delay: 0.3s;
+}
+.chiller_cb input:checked ~ span:after {
+  width: 0.4rem;
+  height: 0.15rem;
+  transition: width 0.1s;
+  transition-delay: 0.2s;
+}
+.chiller_cb input:disabled ~ span {
+  background: #ececec;
+  border-color: #dcdcdc;
+}
+.chiller_cb input:disabled ~ label {
+  color: #dcdcdc;
+}
+.chiller_cb input:disabled ~ label:hover {
+  cursor: default;
+}
+.chiller_cb label {
+  padding-left: 2rem;
+  position: relative;
+  z-index: 2;
+  cursor: pointer;
+  margin-bottom:0;
+}
+.chiller_cb span {
+  display: inline-block;
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 2px solid #ccc;
+  position: absolute;
+  left: 0;
+  transition: all 0.2s;
+  z-index: 1;
+  box-sizing: content-box;
+}
+.chiller_cb span:before {
+  transform: rotate(-55deg);
+  top: 1rem;
+  left: 0.37rem;
+}
+.chiller_cb span:after {
+  transform: rotate(35deg);
+  bottom: 0.35rem;
+  left: 0.2rem;
+}
 </style>
 

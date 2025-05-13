@@ -10,6 +10,7 @@
                         <th class="border-right-none">Buyer</th>
                         <td class="border-left-none">
                             {{ resultData.sales.b_name }}
+
                         </td>
                         <th class="border-right-none margin-right">
                             Export LC / Contract No
@@ -76,6 +77,9 @@
                                     <th>Amend Date</th>
                                     <th>Amend Value</th>
                                     <th>Amend Apparel Date</th>
+                                    <th>Send to Bank</th>
+                                    <th>Sending Date</th>
+                                    <th>Download</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -85,6 +89,30 @@
                                         <td>{{ amend.elc_amend_date }}</td>
                                         <td>{{ amend.lsa_value ? amend.lsa_value : amend.contract_value  }}</td>
                                         <td><input type="date" class="form-control" v-model="amend.amend_apparel_date"  /></td>
+                                        <td>
+                                            <input class="form-check-input" type="checkbox" id="sendToBankToggle" v-model="amend.sending_bank"
+                                                :true-value="1" :false-value="0" @change="handleSendToBank(amend)"
+                                                style="margin-top: -0.30rem;">
+                                        </td>
+                                        <td >
+                                            <input  v-if="amend.sending_bank == 1"  type="date" class="form-control" v-model="amend.sending_date" />
+                                        </td>
+                                        <td>
+
+                                            <a v-if="resultData.sales.mr_buyer_b_id == 68 && resultData.sales.lsa_status ==1" :href="'/merch/sales_contract/report_pdf_download/'+resultData.sales.id+'?amend_seclected_id='+ amend.id +'&type=lsa_sales_contract'"
+                                                                            class="dropdown-item btn btn-sm btn-secondary hidden-print" target="_blank">
+                                                                            <i class="fa fa-download"
+                                                                                :class="'text-success'"></i><span
+                                                                                class="text-black">Download</span>
+                                                                        </a>
+
+                                            <a v-else :href="'/merch/sales_contract/report_pdf_download/'+resultData.sales.id+'?amend_seclected_id='+ amend.id"
+                                                class="dropdown-item btn btn-sm btn-secondary hidden-print" target="_blank">
+                                                <i class="fa fa-download"
+                                                    :class="'text-success'"></i><span
+                                                    class="text-black">Download</span>
+                                            </a>
+                                        </td>
                                     </tr>
                                 </template>
                             </tbody>
@@ -289,6 +317,7 @@ export default {
     data() {
         return {
             resultData: [],
+            sending_bank: 0,
             inputField: {
                 file: null,
                 buyer_bank: null,
@@ -356,6 +385,14 @@ export default {
     },
     computed: {},
     methods: {
+    handleSendToBank(row) {
+        if (row.sending_bank == 1) {
+            row.sending_bank = 1;
+        } else {
+            row.sending_bank = 0;
+            row.sending_date ='';
+        }
+    },
 
     bankToBranch(data,condition){
  axios.get('/commercial/export/sales_contract/branch/'+data)

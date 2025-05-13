@@ -108,16 +108,19 @@ class BTBController extends Controller
 
         DB::beginTransaction();
         try {
-            // dd($request->all());
-            $check_lc_number_exist = BTBMaster::where('lc_number',$request->lc_number)->count();
+
+            $check_lc_number_exist = $request->is_dummy == true ? 0 : BTBMaster::where('lc_number',$request->lc_number)->count();
+
             if($check_lc_number_exist > 0)
             {
                 $data['message'] = 'This LC Number is already exist!';
             }else{
+
                 $btb_master = BTBMaster::create(collect($request->validated())
                 ->except(['id','bank','item','btb_child'])
                 ->merge(['mr_cat_id'=>$request->item_id,'mr_supplier_id'=>$request->mr_supplier_id,
                 'lc_opening_amount' => $request->total_amend_amount,
+                'is_dummy' => $request->is_dummy == true ? 1 : 2,
                 'created_by'=>auth()->user()->id,'created_at' => date('Y-m-d H:i:s')
                 ])
                 ->all());
@@ -202,7 +205,6 @@ class BTBController extends Controller
                              //L/C Charge Journal Create
                             if($lc_charge > 0 && $bank_coa->lc_charge_acc_id && !empty($default_coa['lc_com_cha_acc_id']))
                             {
-
                                 $json_data = (object)[
                                     'source_point' => 'GIT L/C Charge',
                                     'show_json_data' => 1,
@@ -212,11 +214,13 @@ class BTBController extends Controller
                                         ['key'=> 'FOREIGN/LOCAL','value'=> strtoupper($btb_master->lc_status)],
                                         ['key'=> 'L/C TYPE','value'=> $lc_type],
                                         ['key'=> 'BANK','value'=> $request->bank],
+                                        ['key'=> 'SUPPLIER','value'=> $request->mr_supplier],
+                                        ['key'=> 'FILE NO.','value'=> $fileInfo->file_no],
+                                        ['key'=> 'AMEND NO.','value'=> $value['amend_no']],
+                                        ['key'=> 'AMEND DATE','value'=> date('d-M-Y',strtotime($value['amend_date']))],
                                         ['key'=> 'LC AMEND AMOUNT','value'=> $currency_code.' '.$value['amount']],
-                                        ['key'=> 'LC CHARGE','value'=> 'BDT '.$lc_charge],
-                                        ['key'=> 'EXCHANGE RATE','value'=> $value['lc_charge_exc_rate']],
-                                        ['key'=> 'DATE','value'=> $value['lc_charge_date']],
-                                        ['key'=> 'GIT','value'=> 'YES'],
+                                        ['key'=> 'LC CHARGE AMOUNT','value'=> 'BDT '.$lc_charge],
+                                        ['key'=> 'LC CHARGE DATE','value'=> date('d-M-Y',strtotime($value['lc_charge_date']))],
                                     ],
                                     'subject_id' => $btb_master->id,
                                     'subject_type' => 'lc_charge',
@@ -243,58 +247,27 @@ class BTBController extends Controller
                                     'source' => $btb_child->id
                                 ]);
                                 $this->financeService->saveLedgerEntries(5,date('Y-m-d H:i:s',strtotime($value['lc_charge_date'])), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                            }else{
+                                if($btb_master->is_dummy == 2)
+                                {
+                                    if($lc_charge <= 0)
+                                    {
+                                        $data['message'] = 'L/C Charge Amount Should Be Greater Than 0!';
+                                    }
+
+                                    if(empty($bank_coa->lc_charge_acc_id))
+                                    {
+                                        $data['message'] = 'Bank L/C Charge Account Not Found!';
+                                    }
+
+                                    if(empty($default_coa['lc_com_cha_acc_id']))
+                                    {
+                                        $data['message'] = 'L/C Commission Charge Account Not Found!';
+                                    }
+                                    DB::rollback();
+                                    return response()->json($data);
+                                }
                             }
-
-                            //Insurance Charge Journal Create
-                            // if(count($btb_child_insurance) > 0)
-                            // {
-                            //     foreach ($btb_child_insurance as $insurance) {
-                            //         if($insurance['insurance_charge'] > 0 && $btb_master->insurance_company_id && $insurance['marine_cover_date'] && $insurance['marine_cover_no'] && !empty($default_coa['git_ins_pre_acc_id']) && !empty($default_coa['pro_lc_cha_acc_id']))
-                            //         {
-                            //             $total_amount = number_format($insurance['insurance_charge'],2,'.','');
-                            //             $json_data = (object)[
-                            //                 'source_point' => 'GIT INSURANCE PREMIUM',
-                            //                 'show_json_data' => 1,
-                            //                 'details' => [
-                            //                     ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
-                            //                     ['key'=> 'FOREIGN/LOCAL','value'=> strtoupper($btb_master->lc_status)],
-                            //                     ['key'=> 'L/C TYPE','value'=> $lc_type],
-                            //                     ['key'=> 'MARINE COVER NO.','value'=> $insurance['mc_prefix_code']],
-                            //                     ['key'=> 'INSURANCE COMPANY','value'=> $insurance_company->company_name],
-                            //                     ['key'=> 'AMOUNT','value'=> $total_amount],
-                            //                     ['key'=> 'DATE','value'=> date('d-M-y',strtotime($insurance['marine_cover_date']))],
-                            //                     ['key'=> 'GIT','value'=> 'YES'],
-                            //                 ],
-                            //                 'subject_id' => $btb_master->id,
-                            //                 'subject_type' => 'lc_insurance',
-                            //                 'unit_id' => $fileInfo->hr_unit,
-                            //             ];
-
-                            //             $item_data = [];
-
-                            //             array_push($item_data, [
-                            //                 'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                            //                 'chart_of_account_id' => $default_coa['git_ins_pre_acc_id'],
-                            //                 'debit' => $total_amount,
-                            //                 'credit' => 0,
-                            //                 'narration' => "GIT :: L/C NO.: $btb_master->lc_number Marine Cover No ".$insurance['mc_prefix_code']." Insurance Premium",
-                            //                 'type' => 'git_lc_insurance',
-                            //                 'source' => $insurance['id'],
-
-                            //             ]);
-                            //             array_push($item_data, [
-                            //                 'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                            //                 'chart_of_account_id' => $default_coa['pro_lc_cha_acc_id'],
-                            //                 'debit' => 0,
-                            //                 'credit' => $total_amount,
-                            //                 'narration' => "GIT :: ".$insurance_company->company_name." Insurance Premium for L/C NO.: $btb_master->lc_number Marine Cover No ".$insurance['mc_prefix_code'],
-                            //                 'type' => 'git_lc_insurance',
-                            //                 'source' => $insurance['id']
-                            //             ]);
-                            //             $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($insurance['marine_cover_date'])), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
-                            //         }
-                            //     }
-                            // }
 
                         }
 
@@ -386,7 +359,7 @@ class BTBController extends Controller
 
     public function update(BTBFormRequest $request)
     {
-
+        // dd($request->all());
         $data['status']=false;
 
         DB::beginTransaction();
@@ -401,7 +374,7 @@ class BTBController extends Controller
                     "cancel_amount","cancel_date","close_date","total_amend_amount","lc_open_charge","stamp_charge","credit_report_charge",
                     "vat_on_credit_report_charge","lc_clause_charge","dc_amendment_charge","minimum_charge","insurance_company_id",
                     "from_port_id", "to_port_id","total_ic","total_lc_charge","epz_status"
-                ])->merge(['updated_by'=>auth()->user()->id,'updated_at' => date('Y-m-d H:i:s')])->all();
+                ])->merge(['is_dummy' => $request->is_dummy == "true" ? 1 : 2,'updated_by'=>auth()->user()->id,'updated_at' => date('Y-m-d H:i:s')])->all();
 
                 $btb_master = BTBMaster::with(['has_btb_child','supplier','ins_comp','currency','lc_type','file'])->find($request->id);
                 $lc_type = $btb_master->lc_type->lc_type_name;
@@ -681,11 +654,13 @@ class BTBController extends Controller
                                                 ['key'=> 'FOREIGN/LOCAL','value'=> strtoupper($btb_master->lc_status)],
                                                 ['key'=> 'L/C TYPE','value'=> $lc_type],
                                                 ['key'=> 'BANK','value'=> $request->bank],
-                                                ['key'=> 'LC CHARGE','value'=> 'BDT '.$lc_charge],
+                                                ['key'=> 'SUPPLIER','value'=> $request->mr_supplier],
+                                                ['key'=> 'FILE NO.','value'=> $file_info->file_no],
+                                                ['key'=> 'AMEND NO.','value'=> $value['amend_no']],
+                                                ['key'=> 'AMEND DATE','value'=> date('d-M-Y',strtotime($value['amend_date']))],
                                                 ['key'=> 'LC AMEND AMOUNT','value'=> $currency_code.' '.$value['amount']],
-                                                ['key'=> 'EXCHANGE RATE','value'=> $value['lc_charge_exc_rate']],
-                                                ['key'=> 'DATE','value'=> $value['lc_charge_date']],
-                                                ['key'=> 'GIT','value'=> 'YES'],
+                                                ['key'=> 'LC CHARGE AMOUNT','value'=> 'BDT '.$lc_charge],
+                                                ['key'=> 'LC CHARGE DATE','value'=> date('d-M-Y',strtotime($value['lc_charge_date']))],
                                             ],
                                             'subject_id' => $btb_master->id,
                                             'subject_type' => 'lc_charge',
@@ -713,6 +688,26 @@ class BTBController extends Controller
                                             'source' => $value['id']
                                         ]);
                                         $this->financeService->saveLedgerEntries(5,date('Y-m-d H:i:s',strtotime($value['lc_charge_date'])), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                                    }else{
+                                        if($value['amend_date'] >= '2025-05-01')
+                                        {
+                                            if($lc_charge <= 0)
+                                            {
+                                                $data['message'] = 'L/C Charge Amount Should Be Greater Than 0!';
+                                            }
+
+                                            if(empty($bank_coa->lc_charge_acc_id))
+                                            {
+                                                $data['message'] = 'Bank L/C Charge Account Not Found!';
+                                            }
+
+                                            if(empty($default_coa['lc_com_cha_acc_id']))
+                                            {
+                                                $data['message'] = 'L/C Commission Charge Account Not Found!';
+                                            }
+                                            DB::rollback();
+                                            return response()->json($data);
+                                        }
                                     }
                                 }
 
@@ -874,11 +869,13 @@ class BTBController extends Controller
                                             ['key'=> 'FOREIGN/LOCAL','value'=> strtoupper($btb_master->lc_status)],
                                             ['key'=> 'L/C TYPE','value'=> $lc_type],
                                             ['key'=> 'BANK','value'=> $request->bank],
-                                            ['key'=> 'LC CHARGE','value'=> 'BDT '.$lc_charge],
+                                            ['key'=> 'SUPPLIER','value'=> $request->mr_supplier],
+                                            ['key'=> 'FILE NO.','value'=> $file_info->file_no],
+                                            ['key'=> 'AMEND NO.','value'=> $value['amend_no']],
+                                            ['key'=> 'AMEND DATE','value'=> date('d-M-Y',strtotime($value['amend_date']))],
                                             ['key'=> 'LC AMEND AMOUNT','value'=> $currency_code.' '.$value['amount']],
-                                            ['key'=> 'EXCHANGE RATE','value'=> $value['lc_charge_exc_rate']],
-                                            ['key'=> 'DATE','value'=> date('d-M-Y',strtotime($value['lc_charge_date']))],
-                                            ['key'=> 'GIT','value'=> 'YES'],
+                                            ['key'=> 'LC CHARGE AMOUNT','value'=> 'BDT '.$lc_charge],
+                                            ['key'=> 'LC CHARGE DATE','value'=> date('d-M-Y',strtotime($value['lc_charge_date']))],
                                         ],
                                         'subject_id' => $btb_master->id,
                                         'subject_type' => 'lc_charge',
@@ -906,6 +903,26 @@ class BTBController extends Controller
                                         'source' => $btb_child->id
                                     ]);
                                     $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($value['lc_charge_date'])), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
+                                }else{
+                                    if($value['amend_date'] >= '2025-05-01')
+                                    {
+                                        if($lc_charge <= 0)
+                                        {
+                                            $data['message'] = 'L/C Charge Amount Should Be Greater Than 0!';
+                                        }
+
+                                        if(empty($bank_coa->lc_charge_acc_id))
+                                        {
+                                            $data['message'] = 'Bank L/C Charge Account Not Found!';
+                                        }
+
+                                        if(empty($default_coa['lc_com_cha_acc_id']))
+                                        {
+                                            $data['message'] = 'L/C Commission Charge Account Not Found!';
+                                        }
+                                        DB::rollback();
+                                        return response()->json($data);
+                                    }
                                 }
                                 //Insurance Charge Journal Create
 
@@ -971,7 +988,6 @@ class BTBController extends Controller
                     $data['message'] = 'Failed To Update BTB Entry Data!';
                 }
             }
-
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -1069,7 +1085,7 @@ class BTBController extends Controller
         ")
         // ->where('pim.audit_status',1)
         ->when($lc_type == 1 || $lc_type == 2, function($q) use ($file_id,$lc_type){
-            $q->whereIn('pim.tt_foc_type',[1,2])//1=TT,2=FOC TT PI
+            $q->where('pim.tt_foc_type',1)//1=TT,2=FOC TT PI
             ->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]])
             ->when($lc_type == 1,function($p){
                 $p->where('pim.tt_approval_status',1);
@@ -1219,7 +1235,7 @@ class BTBController extends Controller
         ")
         // ->where('pim.audit_status',1)
         ->when($request->btb_type == 1 || $request->btb_type == 2, function($q) use ($request){
-            $q->whereIn('pim.tt_foc_type',[1,2])//1=TT,2=FOC TT PI
+            $q->where('pim.tt_foc_type',1)//1=TT,2=FOC TT PI
             ->where('sc.file_no_id',$request->file_id)
             ->when($request->btb_type == 1,function($p){
                 $p->where('pim.tt_approval_status',1);

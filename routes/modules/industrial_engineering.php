@@ -25,16 +25,26 @@ Route::group(['prefix' => 'industrial_engineering', 'namespace' => 'IndustrialEn
     Route::resource('process-grades', 'ProcessGrades\ProcessGradesController');
     Route::get('/process-grades-list', 'ProcessGrades\ProcessGradesController@indexList');
 
+    Route::resource('npt-process-library', 'Setup\NptProcessLibraryController');
+    Route::get('/npt-process-library-list', 'Setup\NptProcessLibraryController@dataTable');
 
 
-
-
-
+    Route::resource('npt-process', 'NptProcessController');
+    Route::get('npt-process-list', 'NptProcessController@dataTable');
+    Route::get('machine-qrcode-scan-data/{machine_code}', 'NptProcessController@machineQrcodeScanData');
+    Route::get('electrician-qrcode-scan-data/{electrician_id}', 'NptProcessController@electricianQrcodeScanData');
+    Route::post('npt-process-update-electrician-data', 'NptProcessController@updateElectricianData');
+    Route::post('npt-process-update-close-data', 'NptProcessController@updateProcessEndData');
 
 
 
 });
 Route::get('industrial_engineering/skill-matrices-new', 'MachineInventory\SkillMatrixController@newIndex');
+Route::post('skill-matrix-employee-data-get', 'MachineInventory\SkillMatrixController@employeeDataGet');
+Route::post('industrial_engineering/skill-matrix-details-store', 'MachineInventory\SkillMatrixController@skillMatrixDetailsStore');
+
+
+
 
 Route::get('industrial_engineering/style/style_profile/{styleId}', 'Merch\Style\StyleController@getStyleProfile');
 

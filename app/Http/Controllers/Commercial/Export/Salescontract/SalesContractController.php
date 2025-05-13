@@ -304,9 +304,10 @@ class SalesContractController extends Controller
     public function salesContractList()
     {
      // $data['salesContractFile'] = DB::table('mr_file')->where('subject_type', 'sales_contract')->get()->keyBy('subject_id');
-     $data['files']= DB::table('cm_file')->where('status',1)->get();
-     $data['buyers']= DB::table('mr_buyer')->get();
-     $data['units']= DB::table('hr_unit')->get();
+        $data['files']= DB::table('cm_file')->where('status',1)->get();
+        $data['buyers']= DB::table('mr_buyer')->get();
+        $data['units']= DB::table('hr_unit')->get();
+        $data['banks']= DB::table('bank')->whereIn('type',[1,2])->get();
 
 
         return view('commercial.export.salescontract.salescontract_list', compact('data'));
@@ -833,7 +834,7 @@ class SalesContractController extends Controller
     }
     public function insert_bank_and_file_data(Request $request)
     {
-
+        // dd($request->all());
         $data['type'] = 'error';
 
         $validator = Validator::make($request->all(), [
@@ -871,10 +872,16 @@ class SalesContractController extends Controller
             {
                 if(!empty($amend['amend_apparel_date']) && !empty($amend['id']))
                 {
-                    DB::table('cm_sales_contract_amend')->where('id', $amend['id'])->update(['amend_apparel_date' => $amend['amend_apparel_date']]);
+                    DB::table('cm_sales_contract_amend')
+                    ->where('id', $amend['id'])
+                    ->update([
+                        'amend_apparel_date' => $amend['amend_apparel_date'],
+                        'sending_bank'       => $amend['sending_bank'],
+                        'sending_date'       => $amend['sending_date'],
+                    ]);
+
                 }
             }
-
             $this->logFileWrite("Data has been updated successfully", $request->id);
 
             DB::commit();
@@ -920,7 +927,6 @@ class SalesContractController extends Controller
 
     public function returnAmendToMerch(Request $request)
     {
-
         DB::beginTransaction();
         try {
             if(!empty($request["contractInfo"]["last_locked_amend"]["sent_by"])){
@@ -940,19 +946,18 @@ class SalesContractController extends Controller
             ]);
             if($request["contractInfo"]["last_locked_amend"]["amend_no"] ==0){
                 DB::table('cm_sales_contract')->where('id', $sales_contract_id)->update(['buyer_status' => 2]);
-                DB::table('cm_sales_contract_amend')->where('id', $request["contractInfo"]["last_locked_amend"]["id"])->update(['lock_status' => 2]);
+                DB::table('cm_sales_contract_amend')->where('sending_bank',0)->where('id', $request["contractInfo"]["last_locked_amend"]["id"])->update(['lock_status' => 2]);
             }else{
-                DB::table('cm_sales_contract_amend')->where('id', $request["contractInfo"]["last_locked_amend"]["id"])->update(['lock_status' => 2]);
+                DB::table('cm_sales_contract_amend')->where('sending_bank',0)->where('id', $request["contractInfo"]["last_locked_amend"]["id"])->update(['lock_status' => 2]);
             }
 
 
             $userName = $user["name"];
 
             if (!empty($user)) {
-                $notification_data = [];
+                    $notification_data = [];
                     $notification_data['url'] = url('/merch/sales_contract/sales_contract_report/' . $sales_contract_id);
                     $notification_data['title'] = 'Sales Contact return from Commercial ' . $userName . ' for this reason- ' . $request->commentAmendment;
-
                     $user->notify((new SalesContactReturn($notification_data))->delay(now()->addSeconds(2)));
             }
 
@@ -1538,6 +1543,9 @@ class SalesContractController extends Controller
                             })
                             ->when($request->filled('unit_id'), function ($q) use ($request) {
                                 $q->whereIn('u.hr_unit_id', $request->unit_id);
+                            })
+                            ->when($request->filled('bank_id'), function ($q) use ($request) {
+                                $q->where('cm_sales_contract.lc_open_bank_id', $request->bank_id);
                             })
                             ->when($request->filled('issue_date_from') && $request->filled('issue_date_to'), function ($q) use ($request) {
                                 $q->whereBetween('cm_sales_contract.contract_issue_date', [$request->issue_date_from, $request->issue_date_to]);

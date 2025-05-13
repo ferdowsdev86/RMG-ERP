@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\CoaOb;
+use App\Models\PmsModels\SupplierLedgers;
 class TrialBalanceController extends Controller
 {
     public function __construct()
@@ -121,6 +122,30 @@ class TrialBalanceController extends Controller
             ->groupBy('coa.id', 'coa.name', 'coa.code')
             ->get()
             ->keyBy('id');
+
+        $trade_payable_local = SupplierLedgers::with(['entry'])
+        ->when(!empty($unit_id) && !in_array(-1, $unit_id), function($q) use ($unit_id){
+            $q->whereHas('entry', function($r) use ($unit_id){
+                $r->whereIn('unit_id', $unit_id);
+            });
+        })
+        ->whereDate('date', '<', $request->from_date)
+        ->where('coa_id', 181)
+        ->selectRaw(
+            DB::raw("sum(debit - credit) as outstanding")
+        )->first();
+
+        $trade_payable_project = SupplierLedgers::with(['entry'])
+        ->when(!empty($unit_id) && !in_array(-1, $unit_id), function($q) use ($unit_id){
+            $q->whereHas('entry', function($r) use ($unit_id){
+                $r->whereIn('unit_id', $unit_id);
+            });
+        })
+        ->whereDate('date', '<', $request->from_date)
+        ->where('coa_id', 182)
+        ->selectRaw(
+            DB::raw("sum(debit - credit) as outstanding")
+        )->first();
         
         $units = "";
         if(!in_array(-1, $unit_id)){
@@ -129,6 +154,7 @@ class TrialBalanceController extends Controller
                 $units .= $uni[$ij].', ';
             }
         }
+
         return response()->json([
             'accounts' => $leadger_heads,
             'op_bal' => $op_bal,
@@ -137,7 +163,9 @@ class TrialBalanceController extends Controller
             'unit_id'   => rtrim($units, ', '),//$request->unit_id,
             'start_date' => $request->from_date,
             'end_date'   => $request->to_date,
-            'genrated_at' => date('d F, Y h:i: A')
+            'genrated_at' => date('d F, Y h:i: A'),
+            'trade_payable_local_balance' => $trade_payable_local ? $trade_payable_local->outstanding : 0,
+            'trade_payable_project_balance' => $trade_payable_project ? $trade_payable_project->outstanding : 0
         ]);
     }
 }

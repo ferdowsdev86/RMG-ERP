@@ -2756,6 +2756,7 @@ class ManagementReportBuilderController extends Controller
         (SELECT  (CASE WHEN b.short_code = 'DBL' THEN 'DBM' WHEN b.short_code = 'HSBC' THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END)
          FROM cm_sales_contract as sc INNER JOIN bank as b ON sc.lc_open_bank_id = b.id WHERE sc.file_no_id = f.id LIMIT 1) as bank FROM cm_file as f WHERE f.type=1 AND f.close_date IS NULL"))
          ->whereNotNull('bank')->all();
+
         if(count($file_no) > 0){
             $erp_files = collect($erp_files)->whereIn('fno',$file_no)->all();
         }
@@ -2766,7 +2767,9 @@ class ManagementReportBuilderController extends Controller
             $erp_files = collect($erp_files)->whereIn('unit',$unit)->all();
         }
 
-        $files = collect($elc_files)->merge($erp_files)->unique('fno')->sortBy('fno');
+        $erp_closed_flies = DB::table("cm_file")->whereNotNull('close_date')->pluck('file_no')->toArray();
+        $elc_files = collect($elc_files)->whereNotIn('fno',$erp_closed_flies)->all();
+        $files = collect($erp_files)->merge($elc_files)->unique('fno')->sortBy('fno');
 
         // $btb = $oracleDB->table('BTB_CHILD')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
 
@@ -2821,18 +2824,61 @@ class ManagementReportBuilderController extends Controller
         ->whereIn('e.lc_type',[1,2])
         ->get();
 
-        $erp_sales_contracts = DB::table('cm_sales_contract as s')
-        ->join('cm_file as f','s.file_no_id','f.id')
+        // $erp_sales_contracts = DB::table('cm_sales_contract as s')
+        // ->join('cm_file as f','s.file_no_id','f.id')
+        // ->join('hr_unit as u','f.hr_unit','u.hr_unit_id')
+        // ->join('bank as b','s.lc_open_bank_id','b.id')
+        // ->select("f.file_no as fno","s.lc_contract_no","u.hr_unit_short_name as unit",
+        // DB::raw("(CASE WHEN b.short_code='DBL' THEN 'DBM' WHEN b.short_code='HSBC'
+        // THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END) as bnk"),
+        // DB::raw("(SELECT IFNULL(sa.contract_value,0) FROM cm_sales_contract_amend as sa WHERE
+        //  sa.cm_sales_contract_id = s.id AND sa.lock_status = 1 ORDER BY sa.id DESC LIMIT 1) as sc_value"),
+        //  DB::raw("(SELECT sa.elc_amend_date FROM cm_sales_contract_amend as sa WHERE
+        //  sa.cm_sales_contract_id = s.id AND sa.lock_status = 1 ORDER BY sa.id DESC LIMIT 1) as lsd"))
+        // ->get();
+
+        $erp_sales_contracts = collect(DB::table('cm_sales_contract as sc')
+        ->join('cm_file as f','sc.file_no_id','f.id')
         ->join('hr_unit as u','f.hr_unit','u.hr_unit_id')
-        ->join('bank as b','s.lc_open_bank_id','b.id')
-        ->select("f.file_no as fno","s.lc_contract_no","u.hr_unit_short_name as unit",
-        DB::raw("(CASE WHEN b.short_code='DBL' THEN 'DBM' WHEN b.short_code='HSBC'
+        ->join('bank as b','sc.lc_open_bank_id','b.id')
+        ->leftJoin('cm_sales_contract_amend as sca', function ($join) {
+            $join->on('sc.id', '=', 'sca.cm_sales_contract_id')
+                ->where('sca.lock_status', 1);
+        })
+        ->select(
+            "f.file_no as fno","u.hr_unit_short_name as unit",
+            DB::raw("(CASE WHEN b.short_code='DBL' THEN 'DBM' WHEN b.short_code='HSBC'
         THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END) as bnk"),
-        DB::raw("(SELECT IFNULL(sa.contract_value,0) FROM cm_sales_contract_amend as sa WHERE
-         sa.cm_sales_contract_id = s.id AND sa.lock_status = 1 ORDER BY sa.id DESC LIMIT 1) as sc_value"),
-         DB::raw("(SELECT sa.elc_amend_date FROM cm_sales_contract_amend as sa WHERE
-         sa.cm_sales_contract_id = s.id AND sa.lock_status = 1 ORDER BY sa.id DESC LIMIT 1) as lsd"))
-        ->get();
+            'sc.id',
+            'sc.lc_contract_no',
+            DB::raw('sc.lsd'),
+            'sc.mr_buyer_b_id',
+            'sca.amend_no',
+            DB::raw("
+                CASE
+                    WHEN sca.lsa_value IS NOT NULL AND sca.lsa_value != 0 THEN sca.lsa_value
+                    ELSE sca.contract_value
+                END as sc_value
+            ")
+        )
+        ->whereIn('sca.amend_no', function($query) {
+            $query->select(DB::raw('MAX(amend_no)'))
+                ->from('cm_sales_contract_amend')
+                ->whereColumn('cm_sales_contract_id', 'sc.id')
+                ->where('lock_status', 1)
+                ->groupBy('cm_sales_contract_id');
+        })
+        ->orderBy('sca.amend_no', 'desc')
+        ->orderBy('sc.contract_issue_date','asc')
+        ->get())->sortBy('amend_no')->map(function($q){
+            if($q->mr_buyer_b_id == 44)
+            {
+                $q->sc_value = number_format(($q->sc_value - ($q->sc_value * 0.06)),2,'.','');
+            }else{
+                $q->sc_value = number_format($q->sc_value,2,'.','');
+            }
+            return $q;
+        })->values();
 
         $psf_data = DB::table('mbmcomm.bank_psf as p')
         ->select('p.withdrawal_amount as value',DB::raw("(CASE WHEN b.short_code='DBL' THEN 'DBM' WHEN b.short_code='HSBC'
@@ -2861,13 +2907,18 @@ class ManagementReportBuilderController extends Controller
         WHEN byr.b_shortname = 'SANMAR' THEN 'SMR'
         WHEN byr.b_shortname = 'JAAGO' THEN 'JGO'
         WHEN byr.b_shortname = 'Next' THEN 'NXT'
-         ELSE byr.b_shortname END) as byr"),'u.hr_unit_short_name as unit','f.file_no as fno')
+         ELSE byr.b_shortname END) as byr"),'u.hr_unit_short_name as unit','f.file_no as fno','tf.file_no as to_fno',
+         DB::raw("(CASE WHEN tb.short_code='DBL' THEN 'DBM' WHEN tb.short_code='HSBC'
+        THEN 'HBC' WHEN tb.short_code='CITI' THEN 'CTB' ELSE tb.short_code END) as to_bnk"),'p.type')
         ->leftJoin('cm_file as f','p.file_id','=','f.id')
+        ->leftJoin('cm_file as tf','p.to_file_id','=','tf.id')
         ->leftJoin('cm_sales_contract as s','p.sales_contract_id','=','s.id')
         ->leftJoin('bank as b','p.bank_id','=','b.id')
+        ->leftJoin('bank as tb','p.to_bank_id','=','tb.id')
         ->leftJoin('mr_buyer as byr','p.buyer_id','=','byr.b_id')
         ->leftJoin('hr_unit as u','p.unit_id','=','u.hr_unit_id')
         ->get();
+
 
         $elcFiles = [];
 
@@ -3032,8 +3083,21 @@ class ManagementReportBuilderController extends Controller
 
             $others_withdraw = number_format(collect($others_withdrawal_data)->where('fno',$file->fno)
             ->where('bnk',$file->bank)
+            ->where('type',1)
             ->sum('value'),2,'.','');
-            $dad_balance = $export_realize - ($bills_paid + $others_withdraw);
+
+            $file_dad_transfer = number_format(collect($others_withdrawal_data)->where('fno',$file->fno)
+            ->where('bnk',$file->bank)
+            ->where('type',2)
+            ->sum('value'),2,'.','');
+
+            $file_dad_rcv = number_format(collect($others_withdrawal_data)->where('to_fno',$file->fno)
+            ->where('to_bnk',$file->bank)
+            ->where('type',2)
+            ->sum('value'),2,'.','');
+
+            $dad_balance = ($export_realize - ($bills_paid + $others_withdraw + $file_dad_transfer))+$file_dad_rcv;
+            // dd($export_realize,$bills_paid, $others_withdraw, $file_dad_transfer,$file_dad_rcv);
             // $dad_balance = number_format(collect($dad)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('amount'),2,'.','');
             // $dad_balance += number_format(collect($erp_exports)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('dad_amount'),2,'.','');
 
@@ -3468,6 +3532,9 @@ class ManagementReportBuilderController extends Controller
             ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
                 $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
             })
+            ->where(function($q){
+                $q->where('e.is_hub','<>',1)->orWhereNull('epo.hub_export_master_id');
+            })
             ->orderBy('x.po_ex_fty','asc')
             ->get();
 
@@ -3602,6 +3669,9 @@ class ManagementReportBuilderController extends Controller
                     ->whereIn('o.order_type', [1,3])
                     ->whereRaw("COALESCE(x.ref_ex_fty,x.po_ex_fty) BETWEEN ? AND ?",[$from_date,$to_date])
                     ->where([['x.is_closed','<>',1],['x.close_type','<>',1]])
+                    ->where(function($q){
+                        $q->where('e.is_hub','<>',1)->orWhereNull('epo.hub_export_master_id');
+                    })
                     ->orderBy('x.po_ex_fty','asc')
                     ->get())->whereBetween('expected_dt',[$from_date,$to_date]);
         // dd(collect($po_exfactory_data)->groupBy('po_id')->map(function($q){
@@ -3663,6 +3733,9 @@ class ManagementReportBuilderController extends Controller
                 ->whereIn('o.order_type', [1,3,6])
                 ->where([['x.is_closed','<>',1],['x.close_type','<>',1]])
                 ->whereNull('e.bl_date')
+                ->where(function($q){
+                    $q->where('e.is_hub','<>',1)->orWhereNull('epo.hub_export_master_id');
+                })
                 ->whereRaw("(CASE
                 WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN COALESCE(e.ex_factory_date,x.ref_ex_fty,x.po_ex_fty)
                 WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name IN  ('Turkey','Pakistan','Brazil','BRASIL','Egypt','Lebanon','Monaco','China','Algeria',
@@ -3805,6 +3878,9 @@ class ManagementReportBuilderController extends Controller
                     })
                     ->whereIn('o.order_type', [1,3])
                     ->whereNotNull('e.bl_date')
+                    ->where(function($q){
+                        $q->where('e.is_hub','<>',1)->orWhereNull('epo.hub_export_master_id');
+                    })
                     // ->where('e.dad_status',2)
                     ->whereRaw("(CASE
                         WHEN o.mr_buyer_b_id = 68 AND des.cnt_name = 'India' THEN e.bl_date
@@ -3816,6 +3892,148 @@ class ManagementReportBuilderController extends Controller
                         END) BETWEEN ? AND ?",[$from_date,$to_date])
                 ->orderBy('x.po_ex_fty','asc')
                 ->get();
+
+            $hub_invoice_bl_data = DB::table('mr_purchase_order as x')
+                ->join('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
+                ->join('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
+                ->join('mr_country as des', 'x.po_delivery_country','des.cnt_id')
+                ->join('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
+                ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
+                ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
+                ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,
+                e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt, a.rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,
+                e.ex_factory_date,epo.inv_qty,epo.unit_price,
+                    DATE_FORMAT(COALESCE(x.ref_ex_fty,x.po_ex_fty), '%Y-%m') as po_ex_month,IFNULL(epo.export_master_id,0) as export_master_id,x.sample_courier_document,
+                    (CASE WHEN epo.inv_qty IS NOT NULL THEN epo.inv_qty ELSE x.po_qty END) as exp_qty,'no' as failed_status,
+                    (CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
+                    WHEN mb.b_shortname = 'H&M' THEN 'HNM'
+                    WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
+                    WHEN mb.b_shortname = 'TOPTEN' THEN 'TEN'
+                    WHEN mb.b_shortname = 'SANMAR' THEN 'SMR'
+                    WHEN mb.b_shortname = 'JAAGO' THEN 'JGO'
+                    WHEN mb.b_shortname = 'Next' THEN 'NXT'
+                    WHEN mb.b_shortname = 'L&F' THEN 'LNF'
+                    WHEN mb.b_shortname = 'K&F' THEN 'KNF'
+                    ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
+                    REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,COALESCE(x.ref_ex_fty,x.po_ex_fty) as po_ex_fty,x.export_status,
+                    (CASE WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name IN ('Turkey','Pakistan','Brazil','BRASIL','Egypt','Lebanon','Monaco','China','Algeria',
+                    'United Arab Emirates', 'Saudi Arabia','Guam','Libya','Singapore','Vietnam', 'Qatar', 'Iraq') THEN 90
+                    WHEN mb.b_shortname = 'H&M' AND des.cnt_name IN ('Chile', 'Taiwan', 'India', 'Philippines', 'Serbia', 'Peru', 'Korea', 'Canada') THEN 63
+                    WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN 0
+                    ELSE mb.ageing END) as buyer_ageing,
+                    (CASE
+                        WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN COALESCE(x.ref_ex_fty,x.po_ex_fty)
+                        WHEN mb.b_shortname = 'LEVIS' AND (
+                        des.cnt_name = 'Turkey'
+                        OR des.cnt_name = 'Pakistan'
+                        OR des.cnt_name = 'Brazil'
+                        OR des.cnt_name = 'BRASIL'
+                        OR des.cnt_name = 'Egypt'
+                        OR des.cnt_name = 'Lebanon'
+                        OR des.cnt_name = 'Monaco'
+                        OR des.cnt_name = 'China'
+                        OR des.cnt_name = 'Algeria'
+                        OR des.cnt_name = 'United Arab Emirates'
+                        OR des.cnt_name = 'Saudi Arabia'
+                        OR des.cnt_name = 'Guam'
+                        OR des.cnt_name = 'Libya'
+                        OR des.cnt_name = 'Singapore'
+                        OR des.cnt_name = 'Vietnam'
+                        OR des.cnt_name = 'Qatar'
+                        OR des.cnt_name = 'Iraq') THEN DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty),INTERVAL (10 + 90) DAY)
+                        WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + mb.ageing) DAY)
+                        WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+                        OR des.cnt_name = 'Taiwan'
+                        OR des.cnt_name = 'India'
+                        OR des.cnt_name = 'Philippines'
+                        OR des.cnt_name = 'Serbia'
+                        OR des.cnt_name = 'Peru'
+                        OR des.cnt_name = 'Korea'
+                        OR des.cnt_name = 'Canada'
+                        ) THEN LAST_DAY(DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty),INTERVAL (10 + 63) DAY))
+                        ELSE DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + mb.ageing) DAY) END) as expected_dt,
+                        (CASE
+                        WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN e.hub_exfactory_date
+                        WHEN mb.b_shortname = 'LEVIS' AND (
+                        des.cnt_name = 'Turkey'
+                        OR des.cnt_name = 'Pakistan'
+                        OR des.cnt_name = 'Brazil'
+                        OR des.cnt_name = 'BRASIL'
+                        OR des.cnt_name = 'Egypt'
+                        OR des.cnt_name = 'Lebanon'
+                        OR des.cnt_name = 'Monaco'
+                        OR des.cnt_name = 'China'
+                        OR des.cnt_name = 'Algeria'
+                        OR des.cnt_name = 'United Arab Emirates'
+                        OR des.cnt_name = 'Saudi Arabia'
+                        OR des.cnt_name = 'Guam'
+                        OR des.cnt_name = 'Libya'
+                        OR des.cnt_name = 'Singapore'
+                        OR des.cnt_name = 'Vietnam'
+                        OR des.cnt_name = 'Qatar'
+                        OR des.cnt_name = 'Iraq') THEN DATE_ADD(e.hub_exfactory_date,INTERVAL (10 + 90) DAY)
+                        WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(e.hub_exfactory_date, INTERVAL (10 + mb.ageing) DAY)
+                        WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+                        OR des.cnt_name = 'Taiwan'
+                        OR des.cnt_name = 'India'
+                        OR des.cnt_name = 'Philippines'
+                        OR des.cnt_name = 'Serbia'
+                        OR des.cnt_name = 'Peru'
+                        OR des.cnt_name = 'Korea'
+                        OR des.cnt_name = 'Canada'
+                        ) THEN LAST_DAY(DATE_ADD(e.hub_exfactory_date,INTERVAL (10 + 63) DAY))
+                        ELSE DATE_ADD(e.hub_exfactory_date, INTERVAL (10 + mb.ageing) DAY) END) as invoice_expected_dt,
+                        (CASE
+                        WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN e.hub_exfactory_date
+                        WHEN mb.b_shortname = 'LEVIS' AND (
+                        des.cnt_name = 'Turkey'
+                        OR des.cnt_name = 'Pakistan'
+                        OR des.cnt_name = 'Brazil'
+                        OR des.cnt_name = 'BRASIL'
+                        OR des.cnt_name = 'Egypt'
+                        OR des.cnt_name = 'Lebanon'
+                        OR des.cnt_name = 'Monaco'
+                        OR des.cnt_name = 'China'
+                        OR des.cnt_name = 'Algeria'
+                        OR des.cnt_name = 'United Arab Emirates'
+                        OR des.cnt_name = 'Saudi Arabia'
+                        OR des.cnt_name = 'Guam'
+                        OR des.cnt_name = 'Libya'
+                        OR des.cnt_name = 'Singapore'
+                        OR des.cnt_name = 'Vietnam'
+                        OR des.cnt_name = 'Qatar'
+                        OR des.cnt_name = 'Iraq') THEN DATE_ADD(e.hub_exfactory_date,INTERVAL 90 DAY)
+                        WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(e.hub_exfactory_date, INTERVAL (mb.ageing) DAY)
+                        WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+                        OR des.cnt_name = 'Taiwan'
+                        OR des.cnt_name = 'India'
+                        OR des.cnt_name = 'Philippines'
+                        OR des.cnt_name = 'Serbia'
+                        OR des.cnt_name = 'Peru'
+                        OR des.cnt_name = 'Korea'
+                        OR des.cnt_name = 'Canada'
+                        ) THEN LAST_DAY(DATE_ADD(e.hub_exfactory_date,INTERVAL 63 DAY))
+                        ELSE DATE_ADD(e.hub_exfactory_date, INTERVAL (mb.ageing) DAY) END) as bl_expected_dt
+                        ")
+                        ->when($unit_id != '',function($q) use ($unit_id){
+                            $q->where('o.unit_id',$unit_id);
+                        })
+                        ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
+                            $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
+                        })
+                        ->whereIn('o.order_type', [1,3])
+                        ->whereNotNull('e.hub_exfactory_date')
+                        ->whereNull('epo.hub_export_master_id')
+                        ->whereRaw("(CASE
+                            WHEN o.mr_buyer_b_id = 68 AND des.cnt_name = 'India' THEN e.hub_exfactory_date
+                            WHEN o.mr_buyer_b_id = 68 AND des.cnt_name IN ('Turkey', 'Pakistan', 'Brazil', 'BRASIL', 'Egypt', 'Lebanon', 'Monaco', 'China', 'Algeria',
+                            'United Arab Emirates', 'Saudi Arabia', 'Guam', 'Libya', 'Singapore', 'Vietnam', 'Qatar', 'Iraq') THEN DATE_ADD(e.hub_exfactory_date, INTERVAL 90 DAY)
+                            WHEN o.mr_buyer_b_id = 68 AND des.cnt_name <> 'India' THEN DATE_ADD(e.hub_exfactory_date, INTERVAL mb.ageing DAY)
+                            WHEN o.mr_buyer_b_id = 47 AND des.cnt_name IN ('Chile', 'Taiwan', 'India', 'Philippines', 'Serbia', 'Peru', 'Korea', 'Canada') THEN LAST_DAY(DATE_ADD(e.hub_exfactory_date, INTERVAL 63 DAY))
+                            ELSE DATE_ADD(e.hub_exfactory_date, INTERVAL mb.ageing DAY)
+                            END) BETWEEN ? AND ?",[$from_date,$to_date])
+                    ->orderBy('x.po_ex_fty','asc')
+                    ->get();
 
 
             $po_shipment_failed = collect(DB::table('mr_purchase_order as x')
@@ -3873,6 +4091,9 @@ class ManagementReportBuilderController extends Controller
                     ->where([['x.is_closed','<>',1],['x.close_type','<>',1]])
                     ->whereNull('e.bl_date')
                     ->where('x.po_qty', '>', 0)
+                    ->where(function($q){
+                        $q->where('e.is_hub','<>',1)->orWhereNull('epo.hub_export_master_id');
+                    })
                     ->whereRaw("(CASE
                         WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN COALESCE(e.ex_factory_date,x.ref_ex_fty,x.po_ex_fty)
                         WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name IN  ('Turkey','Pakistan','Brazil','BRASIL','Egypt','Lebanon','Monaco','China','Algeria',

@@ -576,7 +576,7 @@
                                 <div class="form-group has-float-label">
                                     <label>Type</label>
                                     <div style="border: 1px solid #d7dbda;display: flex;padding: 5px;border-radius: 5px;">
-                                        <input type="radio" name="import_date_type" id="import_date_type_1" v-model="fields.import_date_type" value="1"> BL Datr
+                                        <input type="radio" name="import_date_type" id="import_date_type_1" v-model="fields.import_date_type" value="1"> BL Date
                                         <input type="radio" class="ml-3" name="import_date_type" id="import_date_type_2" v-model="fields.import_date_type" value="2"> Delivery Date
                                     </div>
                                 </div>

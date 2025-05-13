@@ -160,70 +160,73 @@
                                                         <template v-if="column.key === 'unit'">
                                                             {{ row.subject?.unit?.hr_unit_short_name || '' }}
                                                         </template>
-                                                        <template v-else-if="column.key === 'department'">
-                                                            {{ row.subject.department.hr_department_name }}
+                                                        <template v-else-if="typeof column.key !== 'undefined' && column.key === 'department'">
+                                                          {{ row.subject?.department?.hr_department_name || null }}
                                                         </template>
-                                                        <template v-else-if="column.key === 'bill_type'">
-                                                            {{
-                                                                row.subject.bill.bill_type +
-                                                                (row.subject.tr_bill_type
-                                                                    ? ` (${row.subject.tr_bill_type?.name})`
-                                                                    : "") +
-                                                                (row.subject.ss_bill_type
-                                                                    ? ` (${row.subject.ss_bill_type?.name})`
-                                                                    : "") +
-                                                                ([2, 3].includes(parseInt(row.subject.tt_rtgs))
-                                                                    ? parseInt(row.subject.tt_rtgs) === 2
-                                                                        ? " (TT Payment)"
-                                                                        : " (RTGS Payment)"
-                                                                    : "")
-                                                            }}
-
+                                                        <template v-else-if="typeof column.key !== 'undefined' && column.key === 'bill_type'">
+                                                          {{
+                                                            row.subject?.bill?.bill_type +
+                                                            (row.subject?.tr_bill_type ? ` (${row.subject.tr_bill_type?.name})` : "") +
+                                                            (row.subject?.ss_bill_type ? ` (${row.subject.ss_bill_type?.name})` : "") +
+                                                            ([2, 3].includes(parseInt(row.subject?.tt_rtgs))
+                                                              ? parseInt(row.subject.tt_rtgs) === 2
+                                                                ? " (TT Payment)"
+                                                                : " (RTGS Payment)"
+                                                              : "")
+                                                          }}
                                                         </template>
                                                         <template v-else-if="column.key === 'invoice_no'">
-                                                            {{ row.subject.invoice_no }}
+                                                          {{ row.subject?.invoice_no || null }}
                                                         </template>
                                                         <template v-else-if="column.key === 'amount'">
-                                                            {{ row.subject.currency_data.currency_symbol+' '+new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(row.subject.amount) }}
+                                                          {{
+                                                            row.subject?.currency_data?.currency_symbol + ' ' +
+                                                            new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2 }).format(row.subject?.amount || 0)
+                                                          }}
                                                         </template>
                                                         <template v-else-if="column.key === 'sent_by'">
                                                             <span v-html="`${row.subject?.author?.name}<br>(${row.subject?.author?.associate_id})`"></span>
                                                         </template>
                                                         <template v-else-if="column.key === 'sent_date'">
-                                                            {{ dateFormat(row.subject.bill_of_date) }}
+                                                          {{ dateFormat(row.subject?.bill_of_date) }}
                                                         </template>
+
                                                         <template v-else-if="column.key === 'created_at'">
-                                                            {{ dateFormat(row.subject.created_at) }}
+                                                          {{ dateFormat(row.subject?.created_at) }}
                                                         </template>
-                                                        <template v-else-if="column.key === 'buyer_id'">
-                                                                {{ row.subject.buyer_id ? attributes.buyers[row.subject.buyer_id]?.b_name : null }}
-                                                            </template>
-                                                        <template v-else-if="column.key === 'season'">
-                                                                {{ row.subject.season ?? null }}
-                                                            </template>
+                                                        <template v-else-if="typeof column.key !== 'undefined' && column.key === 'buyer_id'">
+                                                            {{ row.subject && row.subject.buyer_id !== undefined && row.subject.buyer_id 
+                                                              ? attributes.buyers[row.subject.buyer_id]?.b_name 
+                                                              : null }}
+                                                        </template>
+
+                                                        <template v-else-if="typeof column.key !== 'undefined' && column.key === 'season'">
+                                                            {{ row.subject && row.subject.season !== undefined && row.subject.season 
+                                                              ? row.subject.season 
+                                                              : null }}
+                                                        </template>
                                                         <template v-else-if="column.key === 'dollar_amount'">
-                                                                {{ row.subject.dollar_amount ? '$ '+row.subject.dollar_amount : null }}
+                                                          {{ row.subject?.dollar_amount ? '$ ' + row.subject.dollar_amount : null }}
                                                         </template>
                                                         <template v-else-if="column.key === 'courier' && options.filter.bill_type_id == 10">
                                                             {{ row.subject.supplier?.short_name }}
                                                         </template>
                                                         <template v-else-if="column.key === 'supplier'">
-                                                            <template v-if="row.subject.supplier_id">
-                                                                <span v-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ row.subject.supplier?.sup_name }}</span>
-                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ row.subject.supplier?.name  }}</span>
-                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Transport-TrVehicle'">{{ row.subject.supplier?.vehicle_no  }}</span>
-                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">
-                                                                    {{ row.subject.supplier?.short_name }}<br>
-                                                                    {{ row.subject.import_supplier }}
-                                                                </span>
-                                                                <!-- <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">{{ row.subject.import_supplier }}</span> -->
-                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ row.subject.supplier?.name }}</span>
-                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ row.subject.supplier?.company_name }}</span>
-                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ row.subject.supplier?.agent_name }}</span>
-                                                                <span v-else-if="(row.subject.supplier_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Suppliers'">{{ row.subject.supplier?.name }}</span>
-                                                                <span v-else>{{ row.subject.supplier_name }}</span>
-                                                            </template>
-                                                            <span v-if="row.subject.vehicle_no"><br>({{ row.subject.vehicle_no.vehicle_no }})</span>
+                                                          <template v-if="row.subject?.supplier_id">
+                                                            <span v-if="(row.subject?.supplier_type)?.replace(/\\/g, '-') == 'App-Models-Merch-Supplier'">{{ row.subject?.supplier?.sup_name }}</span>
+                                                            <span v-else-if="(row.subject?.supplier_type)?.replace(/\\/g, '-') == 'App-Models-Transport-TrSupplier'">{{ row.subject?.supplier?.name }}</span>
+                                                            <span v-else-if="(row.subject?.supplier_type)?.replace(/\\/g, '-') == 'App-Models-Transport-TrVehicle'">{{ row.subject?.supplier?.vehicle_no }}</span>
+                                                            <span v-else-if="(row.subject?.supplier_type)?.replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ShippingCompany'">
+                                                              {{ row.subject?.supplier?.short_name }}<br>
+                                                              {{ row.subject?.import_supplier }}
+                                                            </span>
+                                                            <span v-else-if="(row.subject?.supplier_type)?.replace(/\\/g, '-') == 'App-Models-Commercial-Setup-ExportForwarder'">{{ row.subject?.supplier?.name }}</span>
+                                                            <span v-else-if="(row.subject?.supplier_type)?.replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ row.subject?.supplier?.company_name }}</span>
+                                                            <span v-else-if="(row.subject?.supplier_type)?.replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ row.subject?.supplier?.agent_name }}</span>
+                                                            <span v-else-if="(row.subject?.supplier_type)?.replace(/\\/g, '-') == 'App-Models-PmsModels-Suppliers'">{{ row.subject?.supplier?.name }}</span>
+                                                            <span v-else>{{ row.subject?.supplier_name }}</span>
+                                                          </template>
+                                                          <span v-if="row.subject?.vehicle_no"><br>({{ row.subject?.vehicle_no?.vehicle_no }})</span>
                                                         </template>
                                                         <template v-else>
                                                             {{ row[column.key] }}
@@ -237,15 +240,40 @@
                                                     </template>
 
                                                     <template v-else-if="column.type === 'action'">
-                                                        <a class="btn btn-xs btn-primary text-white" @click="confirmBillReceive(row,  options.responseData.indexOf(row))" v-if="row.status == 0"><i class="fa fa-paper-plane-o bigger-120"></i></a>
+                                                          <!-- Button to confirm bill receive -->
+                                                          <!-- {{ row.status }} -->
+                                                          <a 
+                                                            class="btn btn-xs btn-primary text-white" 
+                                                            @click="confirmBillReceive(row, options.responseData.indexOf(row))" 
+                                                            v-if="parseInt(row.status) === 0">
+                                                            <i class="fa fa-paper-plane-o bigger-120"></i>
+                                                          </a>
 
-                                                        <a @click="viewBillReceive(row,  options.responseData.indexOf(row))" class="btn btn-xs text-white article-update btn-info"><i class="ace-icon fa fa-eye bigger-120"></i></a>
-                                                        <a  v-if="row.subject.file_path" type="button" class="btn btn-xs text-white article-update btn-success hidden-print"
-                                                            target="_blank" :href="row.subject.file_path ? '/billReceive/zipDownload/' +row.subject.id : '#'">
+                                                          <!-- Button to view bill receive -->
+                                                          <a 
+                                                            @click="viewBillReceive(row, options.responseData.indexOf(row))" 
+                                                            class="btn btn-xs text-white article-update btn-info">
+                                                            <i class="ace-icon fa fa-eye bigger-120"></i>
+                                                          </a>
+
+                                                          <!-- Button to download file if file_path exists -->
+                                                          <a 
+                                                            v-if="row.subject?.file_path" 
+                                                            type="button" 
+                                                            class="btn btn-xs text-white article-update btn-success hidden-print"
+                                                            target="_blank" 
+                                                            :href="row.subject?.file_path ? '/billReceive/zipDownload/' + row.subject.id : '#'">
                                                             <i class="ace-icon fa fa-download bigger-120"></i>
-                                                        </a>
-                                                        <a v-else type="button" class="btn btn-xs text-white article-update btn-secondary hidden-print" disabled><i class="ace-icon fa fa-download bigger-120"></i></a>
+                                                          </a>
 
+                                                          <!-- Button to disable download if no file_path -->
+                                                          <a 
+                                                            v-else 
+                                                            type="button" 
+                                                            class="btn btn-xs text-white article-update btn-secondary hidden-print" 
+                                                            disabled>
+                                                            <i class="ace-icon fa fa-download bigger-120"></i>
+                                                          </a>
                                                     </template>
                                                     <template v-else-if="column.type === 'custom-html'">
                                                         <span :class="column.className" v-html="column.modifier(row[column.key], row)"></span>

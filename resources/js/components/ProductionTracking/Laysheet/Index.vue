@@ -96,7 +96,35 @@
                                                         <template v-else-if="index == 10">
                                                             <input type="text" name="filter" id="filter_category" v-model="options.filter.cut_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:85px;" />
                                                         </template>
-
+                                                        <template v-else-if="index == 13">
+                                                            <div class="btn-group column-hide-show" role="group">
+                                                                <a id="per-page-dropdown" type="button" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                    {{ column.title }} <i class="fa fa-calendar"></i>
+                                                                </a>
+                                                                <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px;width:250px;">
+                                                                    <div class="dropdown-item">
+                                                                        <div class="row">
+                                                                            <div class="col-md-3">
+                                                                                <label for="from" class="text-dark" style="font-weight: bold;">From:</label>
+                                                                            </div>
+                                                                            <div class="col-md-9 text-right">
+                                                                                <input type="date" id="from" name="from" v-model="options.filter.from_date">
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="row my-2">
+                                                                            <div class="col-md-3">
+                                                                                <label for="to" class="text-dark" style="font-weight: bold;">To:</label>
+                                                                            </div>
+                                                                            <div class="col-md-9 text-right">
+                                                                                <input type="date" id="to" name="to" v-model="options.filter.to_date">
+                                                                            </div>
+                                                                        </div>
+                                                                        <button class="btn btn-sm btn-success float-left" type="button" @click="refreshTable()">Clear</button>
+                                                                        <button class="btn btn-sm btn-primary float-right" type="button" @click="getListData()">Submit</button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </template>
                                                         <template v-else-if="index == 14">
                                                             <v-select v-model="options.filter.status"
                                                                 :options="laysheet_status"
@@ -1147,7 +1175,9 @@ export default {
                     clr_qty:null,
                     marker_no:null,
                     cut_no:null,
-                    status:null
+                    status:null,
+                    from_date:null,
+                    to_date:null
                 },
             },
             rolls:"",
@@ -1209,7 +1239,31 @@ export default {
 
         this.getListData();
         this.currentDate = moment().format('YYYY-MM-DD');
+        // let touchStartY = 0;
 
+        // const onTouchStart = (e) => {
+        //     touchStartY = e.touches[0].clientY;
+        // };
+
+        // const onTouchMove = (e) => {
+        //     const currentY = e.touches[0].clientY;
+        //     const scrollTop = document.body.scrollTop || document.documentElement.scrollTop;
+
+        //     if (scrollTop <= 0 && currentY > touchStartY) {
+        //         // User is pulling down from top — block it
+        //         e.preventDefault();
+        //     }
+        // };
+
+        // // Add listeners to the body, not just window
+        // document.body.addEventListener('touchstart', onTouchStart, { passive: false });
+        // document.body.addEventListener('touchmove', onTouchMove, { passive: false });
+
+        // // Clean up to avoid memory leaks
+        // this.$once('hook:beforeDestroy', () => {
+        //     document.body.removeEventListener('touchstart', onTouchStart);
+        //     document.body.removeEventListener('touchmove', onTouchMove);
+        // });
     },
 
     watch: {
@@ -1415,11 +1469,7 @@ export default {
             this.options.request.search = "";
             for (let keyIndex in this.options.filter) {
                 if (this.options.filter.hasOwnProperty(keyIndex)) {
-                    if (keyIndex === "status") {
-                        this.options.filter[keyIndex] = 1;
-                    } else {
-                        this.options.filter[keyIndex] = "";
-                    }
+                    this.options.filter[keyIndex] = "";
                 }
             }
         },
@@ -1599,9 +1649,12 @@ export default {
 
         },
         hideEntryModal() {
-            this.dialog = false;
-            this.stopClock();
-            clearInterval(this.keepAliveInterval);
+            if(confirm("Are you sure to close this window?"))
+            {
+                this.dialog = false;
+                this.stopClock();
+                clearInterval(this.keepAliveInterval);
+            }
         },
         onOrderSearch(search, loading)
         {
@@ -2729,5 +2782,28 @@ tr.sticky-1 td,tr.sticky-2 td,tr.sticky-3 td,tr.sticky-4 td,tr.sticky-1 th,tr.st
 }
 .camera-icon:hover{
     background: #333;
+}
+.dropdown-menu {
+    margin: 0.4rem 0 0;
+    padding-left: 0px !important;
+}
+.dropdown-button-menu div:not(:last-child) {
+    border-bottom: 1px solid #ccc;
+}
+.dropdown-menu .btn i {
+    padding-right: 10px;
+    margin: 0;
+}
+.dropdown-menu span.text-black {
+    line-height: 35px;
+    font-size: 14px;
+}
+span.pull-right.cursor-pointer.position-absolute {
+    position: absolute;
+    right: 0;
+    top: 20%;
+}
+a.dropdown-item.btn:hover {
+    background: #f1f1f1;
 }
 </style>

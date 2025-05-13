@@ -486,7 +486,12 @@ class CutPlanController extends Controller
             })->all();
             return $marker;
         });
+        $statementDetails = array_column($markers->toArray(), 'statements');
+        $statementDetails = array_filter($statementDetails);
 
+        $statementDetails = $statementDetails 
+            ? array_flip(array_column(array_merge(...$statementDetails), 'id')) 
+            : [];
         $sizeColspan = [];
         if(count($sizeCategory) > 1){
             $sizeColspan = collect($inseam)->groupBy('size_category', true)->map(function($q){
@@ -533,6 +538,8 @@ class CutPlanController extends Controller
         $data['markerStatus'] = $markerStatus;
         $data['size_category'] = $sizeCategory;
         $data['size_colspan'] = $sizeColspan;
+        $data['statements_sl'] = $statementDetails;
+        $data['row_move_permission'] = auth()->user()->canany(['Cut Plan Row Movement']);
         if($request->has('excel') && $request->excel == 'download')
         {
             if($master_data->b_id == 49)

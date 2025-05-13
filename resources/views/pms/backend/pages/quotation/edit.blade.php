@@ -104,21 +104,29 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-
                                         @if(isset($quotation->relQuotationItems))
-
                                         @foreach($quotation->relQuotationItems as $key=>$item)
+                                            @php
+                                            $item_name = $item_uom = "";
+                                            if($item->product_type == 1){
+                                                $item_name = isset($item->relProduct->name) ? $item->relProduct->name.getProductAttributesFaster($item->relProduct) : '';
+                                                $item_uom = $item->relProduct->productUnit->unit_name;
+                                            } else if($item->product_type == 2){
+                                                $item_name = optional($item->relMaterial)->item_name;
+                                                $item_uom = "";
+                                            } else if($item->product_type == 3){
+                                                $item_name = $item->mconTradingItems->name;
+                                                $item_uom = @$item->mconTradingItems->productUnit->unit_name;
+                                            }
+                                            @endphp
                                         <tr>
                                             {{-- <td>{{$key+1}}</td>
-                                            <td>{{$item->product->category?$item->product->category->name:''}}</td> --}}
-                                            <td>
-                                             @if($item->product_type == 1) {{isset($item->relProduct->name)?$item->relProduct->name:''}} {{ getProductAttributesFaster($item->relProduct) }} @else {{ optional($item->relMaterial)->item_name }} @endif
+                                            <td>{{ $item->relProduct->product->category?$item->relProduct->product->category->name:'' }}</td> --}}
+                                            <td>{{ $item_name }}
                                                 <input type="hidden" name="form_data[{{$key+1}}][product_id]" class="form-control" value="{{$item->product_id}}">
                                                 <input type="hidden" name="form_data[{{$key+1}}][id]" class="form-control" value="{{$item->id}}">
                                             </td>
-                                            <td>
-                                                {{$item->product_type == 1 ? $item->relProduct->productUnit->unit_name : ''}}
-                                            </td>
+                                            <td> {{ $item_uom }} </td>
                                             <td>
                                                 <input type="text" name="form_data[{{$key+1}}][unit_price]" value="{{$item->unit_price}}" required class="form-control text-right"
                                                   min="0"  value="0.00"  id="unitPrice{{$key+1}}" placeholder="0.00"

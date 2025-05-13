@@ -2,11 +2,9 @@
 namespace App\Http\Controllers\Myaccounting;
 
 use Illuminate\Http\Request;
-use PhpParser\Node\Stmt\Foreach_;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\PmsModels\Accounts\Entry;
-use App\Services\Finance\FinanceService;
 use App\Models\PmsModels\MonthlyCommonSalary;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
@@ -159,7 +157,7 @@ class MonthlyCommonSalaryController extends Controller
                                     [
                                         'cost_centre_id' => $cost_center_id,
                                         'chart_of_account_id' => $coa['debit_acc_id'],
-                                        'debit' => $$total_amount,
+                                        'debit' => $total_amount,
                                         'credit' => 0,
                                         'narration' => 'Foreign Employee Salary',
                                         'type' => 'Foreign Employee Salary',
@@ -169,7 +167,7 @@ class MonthlyCommonSalaryController extends Controller
                                         'cost_centre_id' => $cost_center_id,
                                         'chart_of_account_id' => $coa['credit_acc_id'],
                                         'debit' => 0,
-                                        'credit' => $$total_amount,
+                                        'credit' => $total_amount,
                                         'narration' => 'Foreign Employee Salary',
                                         'type' => 'Foreign Employee Salary',
                                         'source' => $result->id
@@ -214,7 +212,7 @@ class MonthlyCommonSalaryController extends Controller
             $q ->where("h.as_department_id",53)
             ->orWhere('h.mkt_team_common_group',1);
         })
-        ->selectRaw("h.as_id as id,h.as_name as name,h.associate_id,h.as_unit_id,u.hr_unit_short_name as unit,d.hr_department_name as department,ds.hr_designation_name as designation")
+        ->selectRaw("h.as_id as id,h.as_name as name,h.associate_id,h.as_unit_id,u.hr_unit_short_name as unit,d.hr_department_name as department,ds.hr_designation_name as designation,h.mkt_team_common_group")
         ->orderBy('h.as_department_id','asc')
         ->orderBy('h.as_unit_id','asc')
         ->orderBy('h.as_designation_id','asc')
@@ -232,7 +230,7 @@ class MonthlyCommonSalaryController extends Controller
         )
         ->whereIn('s.as_id', $associate_ids)
         ->selectRaw("
-            (s.total_payable+s.stamp) as total_payable,s.unit_id,u.hr_unit_short_name as unit,
+            (s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) as total_payable,s.unit_id,u.hr_unit_short_name as unit,
             s.as_id,
             DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
             CONCAT_WS('_', s.as_id, DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
@@ -248,7 +246,7 @@ class MonthlyCommonSalaryController extends Controller
         )
         ->whereIn('s.as_id',$associate_ids)
         ->selectRaw("
-            (s.total_payable+IFNULL(s.stamp,0)) as total_payable,s.unit_id,u.hr_unit_short_name as unit,
+            (s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) as total_payable,s.unit_id,u.hr_unit_short_name as unit,
             s.as_id,
             DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
             CONCAT_WS('_', s.as_id, DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey

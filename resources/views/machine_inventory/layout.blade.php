@@ -22,11 +22,11 @@
    {{-- merchandising css --}}
    <!-- Responsive CSS -->
    <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}" media='screen,print'>
-   
+
 </head>
 
 <body
-   class="@if(request()->segment(3) =='bom' || request()->segment(3) =='costing' || request()->segment(2) =='po-costing' || request()->segment(2) =='po-bom' || request()->segment(2) =='reports') sidebar-main-menu @endif">
+   class="@if(request()->segment(3) =='bom' || request()->segment(3) =='costing' || request()->segment(2) =='po-costing' || request()->segment(2) =='po-bom' || request()->segment(2) =='reports' || request()->segment(2) =='skill-matrices-new' || request()->segment(2) == 'npt-process') sidebar-main-menu @endif">
    <!-- loader Start -->
    <div id="loading">
       <div id="loading-center">
@@ -201,13 +201,13 @@
    <script src="{{asset('assets/js/all.js')}}"></script>
    <script>
       var count = 0;
-        var refreshIntervalId =setInterval(function(){ 
+        var refreshIntervalId =setInterval(function(){
             count++;
             jQuery(document).ready(function() {
                 clearInterval(refreshIntervalId);
                 jQuery("#load").fadeOut();
                 jQuery("#loading").fadeOut("");
-                
+
             });
             if( count == 5){
                 clearInterval(refreshIntervalId);
@@ -230,7 +230,7 @@
             //"delay": {"show": 1000, "hide": 0},
         });
       });
-     
+
 
       var specialKeys = new Array();
       specialKeys.push(8,46); //Backspace

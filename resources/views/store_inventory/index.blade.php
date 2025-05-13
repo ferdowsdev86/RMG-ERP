@@ -31,10 +31,10 @@
 <body
    class="@if(request()->segment(3) =='fabric-inspection' || request()->segment(2) =='reports' || request()->segment(2) =='direct-issue-list' || request()->segment(2) =='checking-info' || request()->segment(2) =='material-receives'|| request()->segment(2) =='store-issue'|| request()->segment(2) =='inspection' || request()->segment(2) =='erp-stock'|| request()->segment(3) =='bin_inventory'|| request()->segment(2) =='raw-material') sidebar-main-menu @endif">
    <!-- loader Start -->
-   <div id="loading">
+   <!-- <div id="loading">
       <div id="loading-center">
       </div>
-   </div>
+   </div> -->
    <div id="main"></div>
    <!-- loader END -->
    <div id="app">

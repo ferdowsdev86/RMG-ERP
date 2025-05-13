@@ -279,7 +279,7 @@ export default {
                 total_qty: '0'
             },
             pi_categories: ['Foreign', 'Local'],
-            pi_types:[{name:'Direct PI',value:1},{name:'Chemical PI',value:2},{name:'Machinery PI',value:3},{name:'Others PI',value:4}],
+            pi_types:[{name:'Direct PI',value:1},{name:'Chemical PI',value:2},{name:'Machinery PI',value:3},{name:'Others PI',value:4},{name:'MCon Trading PI',value:5}],
             items:[],
             getItems:[],
             otherItems:[],
@@ -504,6 +504,8 @@ export default {
                 this.otherItems = this.attributes.machine_items;
             }else if(this.fields.pi_type === 4){
                 this.otherItems = this.attributes.other_items;
+            }else if(this.fields.pi_type === 5){
+                this.otherItems = this.attributes.mcon_items;
             }else{
                 this.otherItems = [];
             }

@@ -40,7 +40,7 @@
                                             </tr>
                                             <tr>
                                                 <td><b>Supplier</b></td>
-                                                <td>{{ item.supplier.sup_name  }} </td>
+                                                <td>{{ item.btb_type == 7 ? item.mcon_supplier.name : item.supplier.sup_name  }} </td>
                                                 <td><b>Payment By</b></td>
                                                 <td>{{ item.lc_currency }}</td>
                                             </tr>

@@ -18,6 +18,19 @@ $segment4 = request()->segment(4);
             <a href="{{ url('/mcontrading/categories') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Categories</span></a>
         </li>
         <li>
+            <a href="#mcon-pi" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
+                <i class="las la-image"></i><span>PI</span><i class="las la-angle-right iq-arrow-right"></i>
+            </a>
+            <ul id="mcon-pi" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                <li>
+                    <a href="{{ url('/merch/direct-pi/create?u=mcon') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Create PI</span></a>
+                </li>
+                <li>
+                    <a href="{{ url('/merch/proforma_invoice?u=mcon') }}" class="iq-waves-effect"><i class="las la-users"></i><span>PI List</span></a>
+                </li>
+            </ul>
+        </li>
+        <li>
             <a href="#mcon-contacts" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
                 <i class="las la-users"></i><span>Contacts</span><i class="las la-angle-right iq-arrow-right"></i>
             </a>

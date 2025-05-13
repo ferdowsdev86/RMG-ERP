@@ -188,7 +188,7 @@
                                                         ...
                                                     </template>
                                                 </v-select>
-                                                <label for="bank_id">ILC Number</label>
+                                                <label for="bank_id">ILC Number..</label>
                                                 <small v-if="errors.btb_master_id" class="text-danger">{{
                                                         errors.btb_master_id[0]
                                                     }}</small>

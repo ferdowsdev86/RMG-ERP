@@ -773,7 +773,7 @@ export default {
         },
         add_file(row) {
             if (row.btb_status == '0') {
-                if (row.pi_type == '1' || row.pi_type == '2' || row.pi_type == '3' || row.pi_type == '4') {
+                if (row.pi_type == '1' || row.pi_type == '2' || row.pi_type == '3' || row.pi_type == '4' || row.pi_type == '5') {
                     this.file_dialog_title = row.pi_no;
                     this.inputFile.pi_master_id = row.id;
                     this.onSearchFile(row.file_no);

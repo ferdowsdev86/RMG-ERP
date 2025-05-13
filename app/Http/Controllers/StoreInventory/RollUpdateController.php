@@ -521,7 +521,8 @@ class RollUpdateController extends Controller
                     $query->where('f.roll_no', 'LIKE', '%' . $request->roll_no . '%');
                 })
                 ->when(isset($request->sup_roll_no) && !is_null($request->sup_roll_no) && $request->sup_roll_no != "null", function ($query) use ($request) {
-                    $query->where('f.sup_roll_no', $request->sup_roll_no);
+                    // $query->where('f.sup_roll_no', $request->sup_roll_no);
+                    $query->where('f.sup_roll_no', 'LIKE', '%' . $request->sup_roll_no . '%');
                 })
                 ->when(isset($request->package) && !is_null($request->package) && $request->package != "null", function ($query) use ($request) {
                     $query->where('g.package', $request->package);

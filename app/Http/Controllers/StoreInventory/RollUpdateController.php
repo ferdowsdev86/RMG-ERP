@@ -521,7 +521,8 @@ class RollUpdateController extends Controller
                     $query->where('f.roll_no', 'LIKE', '%' . $request->roll_no . '%');
                 })
                 ->when(isset($request->sup_roll_no) && !is_null($request->sup_roll_no) && $request->sup_roll_no != "null", function ($query) use ($request) {
-                    $query->where('f.sup_roll_no', $request->sup_roll_no);
+                    // $query->where('f.sup_roll_no', $request->sup_roll_no);
+                    $query->where('f.sup_roll_no', 'LIKE', '%' . $request->sup_roll_no . '%');
                 })
                 ->when(isset($request->package) && !is_null($request->package) && $request->package != "null", function ($query) use ($request) {
                     $query->where('g.package', $request->package);
@@ -606,13 +607,14 @@ class RollUpdateController extends Controller
                 ->get()->first();
 
             // dd($issue);
-            $warehouseNBin = Cache::remember('warehouseNBin.' . auth()->user()->id, config('cache.ttl.day'),  function () {
+            $warehouseNBin = Cache::rememberForever('warehouseNBin',  function () {
                 return DB::table("mbm_store_inventory.st_warehouse as w")
-                    ->select("w.name as warehouse_name", "w.id as warehouse_id", "b.name as bin_name", "b.id as bin_id")
+                    ->select("w.unit_id", "w.name as warehouse_name", "w.id as warehouse_id", "b.name as bin_name", "b.id as bin_id")
                     ->leftJoin("mbm_store_inventory.st_bin as b", "b.warehouse_id", "w.id")
-                    ->whereIn("w.unit_id", auth()->user()->unit_permissions())
                     ->get();
             });
+            $warehouseNBin = $warehouseNBin->whereIn("unit_id", auth()->user()->unit_permissions());
+            
             $binKeyName = $warehouseNBin->pluck('bin_name', 'bin_id');
             $data = [];
             $rolls->map(function ($roll) use (&$data, $rollOnInventories, $requisition, $issue, $styles, $orders, $articles, $colors, $layInfos, $rollInfos, $binKeyName) {

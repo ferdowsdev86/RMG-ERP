@@ -22,7 +22,33 @@
             <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item"
                 class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5);">
                 <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 100% !important;">
-                    <div class="modal-content">
+                    <div class="modal-content" style="position: relative;">
+                        <div class="row m-1" v-if="warehouse_n_bin && parseInt(fields.packing_status) !== 2">
+                            <div class="col-sm-2 p-1" style="position: absolute; top: 20px; left: 200px; z-index: 2000;">
+                                <div class="form-group has-float-label">
+                                    <v-select
+                                        v-if="warehouse_n_bin.warehouses != undefined"
+                                        v-model="w_fields.warehouse_id"
+                                        :options="warehouse_n_bin.warehouses"
+                                        label="label"
+                                        :reduce="(item) => item.value"
+                                        placeholder="Choose a Warehouse"
+                                    ></v-select>
+                                </div>
+                            </div>
+                            <div class="col-sm-2 p-1" style="position: absolute; top: 20px; left: 500px; z-index: 2000;">
+                                <div class="form-group has-float-label">
+                                    <v-select
+                                        v-if="warehouse_n_bin.bins != undefined && warehouse_n_bin.bins[w_fields.warehouse_id] != undefined"
+                                        v-model="w_fields.bin_id"
+                                        :options="warehouse_n_bin.bins[w_fields.warehouse_id]"
+                                        label="label"
+                                        :reduce="(item) => item.value"
+                                        placeholder="Choose a Bin"
+                                    ></v-select>
+                                </div>
+                            </div>
+                        </div>
                         <div class="modal-header">
                             <div class="col-md-5 d-flex p-0">
                                 <a class="view prev_btn-job" @click="dialog = false" data-toggle="tooltip"
@@ -843,6 +869,11 @@ export default {
     },
     data() {
         return {
+            warehouse_n_bin: null,
+            w_fields: {
+                warehouse_id: null,
+                bin_id: null,
+            },
             url: window.location.origin,
             attributes:[],
             pageLoader: true,
@@ -1285,6 +1316,8 @@ export default {
                     this.data_colors = response.data.colors;
                     this.pi_colors = response.data.pi_clr_order;
                     this.pi_info = response.data.pi_info;
+                    this.warehouse_n_bin = response.data.attributes
+                    // this.warehouse_n_bin = response.data.attributes
                 });
         },
         saveRoll(type) {
@@ -1368,6 +1401,11 @@ export default {
                         flag = true;
                         $.notify('Color roll inv yds is required','error');
                     }
+                    if (parseInt(this.w_fields.bin_id) <= 0) {
+                        flag = true;
+
+                        $.notify('You must select warehouse and bin','error');
+                    } 
                 }
                 if (!flag) {
                     this.btnDisable = true;
@@ -1377,6 +1415,8 @@ export default {
                     }else{
                         this.btnLoader = true;
                     }
+                    formData.warehouse_id = this.w_fields.warehouse_id;
+                    formData.bin_id = this.w_fields.bin_id;
                     axios
                         .post("/store_inventory/initial-inventory-fabric-packing-data-store", formData)
                         .then((response) => {

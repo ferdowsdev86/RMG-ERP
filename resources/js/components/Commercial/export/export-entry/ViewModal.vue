@@ -1017,8 +1017,8 @@
                                     <tbody>
                                         <tr>
                                             <td colspan="2" style="text-align:left;border-right:0px;padding: 0 5px;"><b>Invoice No.</b></td>
-                                            <td :colspan="weightReportData.total_column+2" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.invoice_no }}</b></td>
-                                            <td colspan="5" rowspan="11" width="50%" style="text-transform:uppercase;vertical-align:middle !important;padding: 5px;border-bottom: 0px;">
+                                            <td :colspan="weightReportData.total_column+3" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.invoice_no }}</b></td>
+                                            <td colspan="4" rowspan="11" width="50%" style="text-transform:uppercase;vertical-align:middle !important;padding: 5px;border-bottom: 0px;">
                                                 <div style="width:200px;margin:0 auto;border: 1px solid black;padding: 10px;">
                                                     <p style="text-decoration:underline;text-decoration-thickness: 1.2px;"><b>SHIPPING MARKS</b></p>
                                                     <p style="margin:0;"><b>{{item.b_name}} {{item.destination}}</b></p>
@@ -1036,64 +1036,67 @@
                                         </tr>
                                         <tr>
                                             <td colspan="2" style="text-align:left;border-right:0px;padding: 0 5px;"><b>Date</b></td>
-                                            <td :colspan="weightReportData.total_column+2" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.invoice_date }}</b></td>
+                                            <td :colspan="weightReportData.total_column+3" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.invoice_date }}</b></td>
                                         </tr>
                                         <tr>
                                             <td colspan="2" style="text-align:left;border-bottom:0px;border-right:0px;padding: 0 5px;"><b>L/C Number</b></td>
-                                            <td :colspan="weightReportData.total_column+2" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.elc_no }}</b></td>
+                                            <td :colspan="weightReportData.total_column+3" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.elc_no }}</b></td>
                                         </tr>
                                         <tr>
                                             <td colspan="2" style="text-align:left;border-bottom:0px;border-right:0px;padding: 0 5px;"><b>Date</b></td>
-                                            <td :colspan="weightReportData.total_column+2" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.elc_date }}</b></td>
+                                            <td :colspan="weightReportData.total_column+3" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.elc_date }}</b></td>
                                         </tr>
 
                                         <tr v-if="item.file_id">
                                             <td colspan="2" style="text-align:left;border-bottom:0px;border-right:0px;padding: 0 5px;"><b>Exp No.</b></td>
-                                            <td :colspan="weightReportData.total_column+2" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.exp_no }}</b></td>
+                                            <td :colspan="weightReportData.total_column+3" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.exp_no }}</b></td>
                                         </tr>
                                         <tr>
                                             <td colspan="2" style="text-align:left;border-bottom:0px;border-right:0px;padding: 0 5px;"><b>Date</b></td>
-                                            <td :colspan="weightReportData.total_column+2" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.exp_date }}</b></td>
+                                            <td :colspan="weightReportData.total_column+3" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.exp_date }}</b></td>
                                         </tr>
                                         <tr>
                                             <td colspan="2" style="text-align:left;border-bottom:0px;border-right:0px;padding: 0 5px;"><b>B/L No.</b></td>
-                                            <td :colspan="weightReportData.total_column+2" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.bl_no }}</b></td>
+                                            <td :colspan="weightReportData.total_column+3" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.bl_no }}</b></td>
                                         </tr>
                                         <tr>
                                             <td colspan="2" style="text-align:left;border-bottom:0px;border-right:0px;padding: 0 5px;"><b>Date</b></td>
-                                            <td :colspan="weightReportData.total_column+2" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.vessel_sail }}</b></td>
+                                            <td :colspan="weightReportData.total_column+3" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.vessel_sail }}</b></td>
                                         </tr>
                                         <tr>
                                             <td colspan="2" style="text-align:left;border-bottom:0px;border-right:0px;padding: 0 5px;"><b>Port Of Loading</b></td>
-                                            <td :colspan="weightReportData.total_column+2" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;text-transform:uppercase;"><b>: {{ item.port_of_loading }}, Bangladesh</b></td>
+                                            <td :colspan="weightReportData.total_column+3" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;text-transform:uppercase;"><b>: {{ item.port_of_loading }}, Bangladesh</b></td>
                                         </tr>
                                         <tr>
                                             <td colspan="2" style="text-align:left;border-bottom:0px;border-right:0px;padding: 0 5px;"><b>Country Of Destination</b></td>
-                                            <td :colspan="weightReportData.total_column+2" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;text-transform:uppercase;"><b>: {{ item.destination }}</b></td>
+                                            <td :colspan="weightReportData.total_column+3" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;text-transform:uppercase;"><b>: {{ item.destination }}</b></td>
                                         </tr>
                                         <tr>
                                             <template v-if="item.delivery_address">
-                                            <td :colspan="weightReportData.total_column+4" style="text-transform:uppercase;vertical-align:top !important;padding: 5px; border-bottom: 0px;" width="50%">
-                                                <div style="width:50%;float:left;">
-  <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{parseInt(item.country_id) === 229 ? 'Delivery Address and Notify' : 'Notify'}}:</b></p>
+                                            <td :colspan="4" style="text-transform:uppercase;vertical-align:top !important;padding: 5px; border-bottom: 0px;" width="50%">
+
+                                                    <p style="margin:0;margin-bottom:2px;">
+                                                        <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{parseInt(item.country_id) === 229 ? 'Delivery Address and Notify' : 'Notify'}}:</b>
+                                                    </p>
                                                 <p style="margin:0;"><b v-html="item.np_address"></b></p>
-                                                </div>
-                                                <div style="width:50%;float:left;">
- <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Delivery Address:</b></p>
+                                            </td>
+                                            <td :colspan="weightReportData.total_column+1">
+                                                <p style="margin:0;margin-bottom:2px;">
+                                                    <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Delivery Address:</b>
+                                                </p>
                                                 <div style="margin:0;font-weight:bold;" v-html="item.delivery_address"></div>
-                                                </div>
-                                              
-                                            
-                                               
+
+
+
                                             </td>
                                             </template>
                                             <template v-else>
-                                            <td :colspan="weightReportData.total_column+4" style="text-transform:uppercase;vertical-align:top !important;padding: 5px; border-bottom: 0px;" width="50%">
+                                            <td :colspan="weightReportData.total_column+5" style="text-transform:uppercase;vertical-align:top !important;padding: 5px; border-bottom: 0px;" width="50%">
                                                 <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{parseInt(item.country_id) === 229 ? 'Delivery Address and Notify' : 'Notify'}}:</b></p>
                                                 <p style="margin:0;"><b v-html="item.np_address"></b></p>
                                             </td>
                                             </template>
-                                            
+
                                         </tr>
 
                                         <template v-for="(pdata,i) in weightReportData.packing_data">

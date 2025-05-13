@@ -2,29 +2,30 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use Exception;
-use Carbon\Carbon;
-use TableActivityLog;
-use Illuminate\Support\Str;
-use Illuminate\Http\Request;
-use Barryvdh\DomPDF\Facade as PDF;
-use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
-use Maatwebsite\Excel\Facades\Excel;
-use Illuminate\Support\Facades\Cache;
-use App\Services\Common\CommonService;
-use App\Models\StoreInventory\StStocks;
-use App\Packages\QueryExtra\QueryExtra;
-use Illuminate\Support\Facades\Storage;
-use App\Exports\StoreInventory\RollExcel;
-use App\Models\StoreInventory\StInventory;
 use App\Exceptions\UserDisplayableException;
-use App\Models\StoreInventory\GateInDetails;
-use App\Models\StoreInventory\FabricColorRoll;
-use Illuminate\Pagination\LengthAwarePaginator;
-use App\Models\StoreInventory\WarehouseInventory;
-use App\Exports\StoreInventory\WarehouseInventoryReportExport;
 use App\Exports\StoreInventory\ExportFabricInspectionCutMultiNew;
+use App\Exports\StoreInventory\RollExcel;
+use App\Exports\StoreInventory\WarehouseInventoryReportExport;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\StoreInventory\FabricColorRoll;
+use App\Models\StoreInventory\GateInDetails;
+use App\Models\StoreInventory\StInventory;
+use App\Models\StoreInventory\StStocks;
+use App\Models\StoreInventory\WarehouseInventory;
+use App\Packages\QueryExtra\QueryExtra;
+use App\Services\Common\CommonService;
+use Barryvdh\DomPDF\Facade as PDF;
+use Carbon\Carbon;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Maatwebsite\Excel\Facades\Excel;
+use TableActivityLog;
 
 class RollUpdateController extends Controller
 {
@@ -447,22 +448,24 @@ class RollUpdateController extends Controller
     {
         // dd($request->all());
         try {
-            // if (!$request->has('roll_no')) {
-            //     throw new UserDisplayableException('Roll no required!');
-            // }
-
-            // if (strlen($request->roll_no) == 0) {
-            //     throw new UserDisplayableException('Valid roll no required!');
-            // }
-
-            $rolls = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+            if (strlen($request->roll_no) == 0 && strlen($request->sup_roll_no) == 0 && strlen($request->package) == 0) {
+                throw new UserDisplayableException('Valid roll no/sup roll no/package required!');
+            }
+            if ($request->roll_no == 'null' && $request->sup_roll_no == 'null' && $request->package == 'null') {
+                throw new UserDisplayableException('Valid roll no/sup roll no/package required!');
+            }
+            $perPage = 30;
+            $page = $request->has('page') ? $request->page : 1;
+            
+            if ($request->has('per_page')) $perPage = $request->per_page;
+            $rollQuery = DB::table('mbm_store_inventory.fabric_color_rolls as f')
                 ->select(
                     // DB::raw("CASE WHEN f.checked = 0 THEN false WHEN f.checked = 1 THEN true END as checked"),
                     'f.bin_id',
                     'f.checked',
                     'f.checked_by',
                     'f.checked_at',
-                    'u.hr_unit_short_name as unit',
+                    'f.unit_id',
                     'g.challan_no',
                     'g.gate_in_code',
                     'g.package',
@@ -478,18 +481,6 @@ class RollUpdateController extends Controller
                     'f.inv_yds',
                     'f.inv_mtr',
                     'f.act_yds',
-                    'w.before_wash_width',
-                    'w.before_wash_length',
-                    'w.length_1',
-                    'w.length_2',
-                    'w.length_3',
-                    'w.width_1',
-                    'w.width_2',
-                    'w.width_3',
-                    'w.avg_length',
-                    'w.avg_width',
-                    'w.shrinkage_length',
-                    'w.shrinkage_width',
                     'f.wash_shrinkage_status',
                     'f.aw_clr_id',
                     'f.gi_clr_id',
@@ -527,86 +518,89 @@ class RollUpdateController extends Controller
                 ->when(isset($request->package) && !is_null($request->package) && $request->package != "null", function ($query) use ($request) {
                     $query->where('g.package', $request->package);
                 })
-                // ->leftJoin('mbm_store_inventory.st_inspection_master as m', 'm.id', 'f.inspection_id')
                 ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', 'f.gi_id')
-                ->leftJoin('mbm_store_inventory.fabric_wash_shrinkages as w', 'w.fcr_id', 'f.id')
-                ->leftJoin('hr_unit as u', 'u.hr_unit_id', 'f.unit_id')
-                // ->whereIn('f.unit_id', )
-                ->orderBy('f.roll_no', 'DESC')
-                ->get()->keyBy('roll_no');
+                ->orderBy('f.roll_no', 'DESC');
+            $rolls = $rollQuery->paginate($perPage);
+            // $rolls = $rollQuery->get();
+            $rollNos = collect($rolls->items())->pluck('roll_no')->toArray();
 
-            $rollNos = array_unique($rolls->pluck('roll_no')->toArray());
-
-            if ($rolls->count() == 0) {
+            if (count($rollNos) == 0) {
                 throw new UserDisplayableException('No roll found');
             }
 
             $layInfos = null;
-            $rollInfos = null;
-            if (count($rollNos) > 0) {
-                $rollInfos = DB::table("mbm_store_inventory.st_inventory as i")
-                                ->select('u.hr_unit_short_name as unit', 'roll', DB::raw("CASE WHEN roll_stage = 1 THEN 'Inventory' WHEN roll_stage = 2 THEN 'Stock' WHEN roll_stage = 3 THEN 'Leftover' END as roll_stage"))
-                                ->leftJoin('hr_unit as u', 'u.hr_unit_id', 'i.unit_id')
-                                ->whereIn("roll", $rollNos)
-                                ->get()->keyBy('roll');
-                // dd($rollInfos);
 
-                $query = DB::table('mbm_production.laysheet_rolls as lr')
-                    ->select(
-                        'lr.roll_no',
-                        'ls.laysheet_date',
-                        'cpm.marker_no',
-                        'cpm.cut_no',
-                        'lr.lay',
-                        'lr.used_qty'
-                    )
-                    ->join('mbm_production.laysheet as ls', 'lr.ls_id', '=', 'ls.id')
-                    ->join('mbm_production.cut_plan_marker as cpm', 'ls.cp_marker_id', '=', 'cpm.id')
-                    ->whereIn('lr.roll_no', $rollNos);
+            $rollInfos = DB::table("mbm_store_inventory.st_inventory as i")
+                ->select(
+                    // 'u.hr_unit_short_name as unit', 
+                    'i.qty', 'i.remaining_qty', 'i.laysheet_remaining_qty',
+                    'i.unit_id','roll', DB::raw("CASE WHEN roll_stage = 1 THEN 'Inventory' WHEN roll_stage = 2 THEN 'Stock' WHEN roll_stage = 3 THEN 'Leftover' END as roll_stage"))
+                // ->leftJoin('hr_unit as u', 'u.hr_unit_id', 'i.unit_id')
+                ->whereIn("roll", $rollNos)
+                ->get()->keyBy('roll');
 
-                $layInfos = $query->orderBy('lr.roll_no')
-                    ->orderBy('ls.laysheet_date')
-                    ->orderBy('cpm.marker_no')
-                    ->orderBy('cpm.cut_no')
-                    ->get()
-                    ->groupBy('roll_no');
-            }
+            $layQuery = DB::table('mbm_production.laysheet_rolls as lr')
+                ->select(
+                    'lr.roll_no', 'ls.laysheet_date', 'cpm.marker_no', 'cpm.cut_no', 'lr.lay', 'lr.used_qty'
+                )
+                ->join('mbm_production.laysheet as ls', 'lr.ls_id', '=', 'ls.id')
+                ->join('mbm_production.cut_plan_marker as cpm', 'ls.cp_marker_id', '=', 'cpm.id')
+                ->whereIn('lr.roll_no', $rollNos);
+
+            $layInfos = $layQuery->orderBy('lr.roll_no')
+                ->orderBy('ls.laysheet_date')
+                ->orderBy('cpm.marker_no')
+                ->orderBy('cpm.cut_no')
+                ->get()
+                ->groupBy('roll_no');
 
             $colors = material_color_by_id();
             $styles = collect(style_by_id())->keyBy('stl_id');
             $orders = collect(order_by_id())->keyBy('order_id');
             $pos = collect(po_by_id())->keyBy('po_id');
             $articles = article_by_id();
-
-            // Inventory
-            $rollOnInventories = DB::table('mbm_store_inventory.st_inventory as i')
-                ->select('i.roll', 'i.qty', 'i.remaining_qty', 'i.laysheet_remaining_qty')
-                ->where('roll', 'LIKE', '%' . $request->roll_no . '%')
-                ->get()->keyBy('roll');
-
-            // dd($rollOnInventories);
-
-            $rollNoInInventories = array_unique($rollOnInventories->pluck('roll')->toArray());
-            $rollNos = array_merge($rollNos, $rollNoInInventories);
-            unset($rollNoInInventories);
-
-            // Requisition
-            $requisition = DB::table('mbm_store_inventory.st_requisition_details as d')
-                ->select('r.requisition_no', 'r.requisition_date', 'u.name as requisition_by', DB::raw("CASE WHEN r.requisition_type = 1 THEN 'Initial' WHEN r.requisition_type = 2 THEN 'Bulk' WHEN r.requisition_type = 3 THEN 'Size Side' WHEN r.requisition_type = 4 THEN 'FTL' END as requisition_type"), 'r.requisition_qty', 'r.issue_qty')
-                ->leftJoin('mbm_store_inventory.st_requisition as r', 'r.id', 'd.requisition_id')
-                ->leftJoin('users as u', 'u.id', 'r.created_by')
-                ->where('d.qty_seg', 'LIKE', '%' . $request->roll_no . '%')
-                ->get()->first();
+            $units = DB::table('hr_unit')->select('hr_unit_short_name', 'hr_unit_id')->pluck('hr_unit_short_name', 'hr_unit_id');
 
             // Issue
-            $issue = DB::table('mbm_store_inventory.st_issue_roll as r')
-                ->select('i.issue_no', 'i.issue_date', 'i.issue_qty', 'u.name as issue_by')
-                ->leftJoin('mbm_store_inventory.st_issue as i', 'i.id', 'r.issue_id')
-                ->leftJoin('users as u', 'u.id', 'i.created_by')
-                ->where('r.roll_no', $request->roll_no)
-                ->get()->first();
+            $issueData = DB::table('mbm_store_inventory.st_issue_roll as ir')
+                ->select(
+                    'ir.roll_no',
+                    'i.issue_no',
+                    'i.issue_date',
+                    'i.issue_qty',
+                    'r.issue_qty as req_issue_qty',
+                    'i.created_by as issuer_id',
+                    'r.requisition_no',
+                    'r.requisition_date',
+                    'r.created_by as req_user_id',
+                    DB::raw("
+                        CASE 
+                            WHEN r.requisition_type = 1 THEN 'Initial'
+                            WHEN r.requisition_type = 2 THEN 'Bulk'
+                            WHEN r.requisition_type = 3 THEN 'Size Side'
+                            WHEN r.requisition_type = 4 THEN 'FTL'
+                            ELSE 'Unknown'
+                        END as requisition_type
+                    "),
+                    'r.requisition_qty'
+                )
+                ->leftJoin('mbm_store_inventory.st_issue as i', 'i.id', '=', 'ir.issue_id')
+                ->leftJoin('mbm_store_inventory.st_requisition as r', 'i.requisition_id', '=', 'r.id')
+                ->whereIn('ir.roll_no', $rollNos)
+                ->get()
+                ->keyBy('roll_no');
 
-            // dd($issue);
+            // Collect unique user IDs from issuer and requisitioner
+            $issuerIds = $issueData->pluck('issuer_id')->unique();
+            $reqUserIds = $issueData->pluck('req_user_id')->unique();
+
+            // Merge and de duplicate all user IDs
+            $allUserIds = $issuerIds->merge($reqUserIds)->unique()->values()->toArray();
+            $users = [];
+            if(count($allUserIds) > 0){
+                $users = DB::table('users')->whereIn('id', $allUserIds)->select('name', 'id')->pluck('name', 'id');
+            }
+            // dd($users);
             $warehouseNBin = Cache::rememberForever('warehouseNBin',  function () {
                 return DB::table("mbm_store_inventory.st_warehouse as w")
                     ->select("w.unit_id", "w.name as warehouse_name", "w.id as warehouse_id", "b.name as bin_name", "b.id as bin_id")
@@ -616,61 +610,56 @@ class RollUpdateController extends Controller
             $warehouseNBin = $warehouseNBin->whereIn("unit_id", auth()->user()->unit_permissions());
             
             $binKeyName = $warehouseNBin->pluck('bin_name', 'bin_id');
-            $data = [];
-            $rolls->map(function ($roll) use (&$data, $rollOnInventories, $requisition, $issue, $styles, $orders, $articles, $colors, $layInfos, $rollInfos, $binKeyName) {
-                $data[$roll->roll_no] = collect($roll)->toArray();
-                $data[$roll->roll_no]['checked'] = (int)$roll->checked == 0 ? false : true;
-                $data[$roll->roll_no]['checked_from_server'] = (int)$roll->checked == 0 ? false : true;
+            $rolls->getCollection()->transform(function ($q) use ($issueData, $styles, $orders, $articles, $colors, $layInfos, $rollInfos, $binKeyName, $units, $users) {
 
-                $data[$roll->roll_no]['bin_name'] = $binKeyName[$roll->bin_id]??null;
-                $data[$roll->roll_no]['is_bin'] = isset($rollInfos[$roll->roll_no]);
-            
-                $data[$roll->roll_no]['unit'] = isset($rollInfos[$roll->roll_no]) && isset($rollInfos[$roll->roll_no]->unit) ? $rollInfos[$roll->roll_no]->unit : $data[$roll->roll_no]['unit'];
-                $data[$roll->roll_no]['style'] = !is_null($roll->stl_id) && isset($styles[$roll->stl_id]) ? $styles[$roll->stl_id]['stl_no'] : 'N/a';
-                $data[$roll->roll_no]['order'] = !is_null($roll->order_id) && isset($orders[$roll->order_id]) ? $orders[$roll->order_id]['order_code'] : 'N/a';
-                $data[$roll->roll_no]['gi_order'] = !is_null($roll->gi_order_id) && isset($orders[$roll->gi_order_id]) ? $orders[$roll->gi_order_id]['order_code'] : 'N/a';
-                $data[$roll->roll_no]['article'] = !is_null($roll->art_id)
-                    && isset($articles[$roll->art_id])
-                    ? $articles[$roll->art_id]->art_name : 'N/a';
-                $data[$roll->roll_no]['after_color_grp'] = !is_null($roll->aw_clr_id) && isset($colors[$roll->aw_clr_id]) ? $colors[$roll->aw_clr_id]->clr_name . '(' . $colors[$roll->aw_clr_id]->clr_addt_name . ')' : 'N/a';
-                $data[$roll->roll_no]['gi_color'] = !is_null($roll->gi_clr_id) && isset($colors[$roll->gi_clr_id]) ? $colors[$roll->gi_clr_id]->clr_name . '(' . $colors[$roll->gi_clr_id]->clr_addt_name . ')' : 'N/a';
+                $q->checked = (int)$q->checked == 0 ? false : true;
+                $q->checked_from_server = (int)$q->checked == 0 ? false : true;
 
-                $data[$roll->roll_no]['supplier_roll'] = isset($roll->sup_roll_no) ? $roll->sup_roll_no : '-';
-                $data[$roll->roll_no]['shade'] = isset($roll->shade) ? $roll->shade : '';
-                $data[$roll->roll_no]['shrinkage_group'] = isset($roll->shrinkage_group) ? $roll->shrinkage_group : '';
-                $data[$roll->roll_no]['cutable_width'] = isset($roll->cutable_width) ? $roll->cutable_width : '';
+                $q->bin_name = $binKeyName[$q->bin_id]??null;
+                $q->is_bin = isset($rollInfos[$q->roll_no]);
+                if(isset($rollInfos[$q->roll_no]) && isset($rollInfos[$q->roll_no]->unit_id)){
+                    $unitId = $rollInfos[$q->roll_no]->unit_id;
+                } else {
+                    $unitId = $q->unit_id;
+                }
+                $q->unit = $units[$unitId]??null;
 
-                $data[$roll->roll_no]['inv_qty'] = isset($rollOnInventories[$roll->roll_no]) ? $rollOnInventories[$roll->roll_no]->qty : 0;
-                $data[$roll->roll_no]['inv_remaining_qty'] = isset($rollOnInventories[$roll->roll_no]) ? $rollOnInventories[$roll->roll_no]->remaining_qty : 0;
-                $data[$roll->roll_no]['laysheet_remaining_qty'] = isset($rollOnInventories[$roll->roll_no]) ? $rollOnInventories[$roll->roll_no]->laysheet_remaining_qty : 0;
-                $data[$roll->roll_no]['requisition_no'] = isset($requisition) && isset($requisition->requisition_no) ? $requisition->requisition_no : '-';
-                $data[$roll->roll_no]['requisition_date'] = isset($requisition) && isset($requisition->requisition_date) ? $requisition->requisition_date : '-';
-                $data[$roll->roll_no]['requisition_type'] = isset($requisition) && isset($requisition->requisition_type) ? $requisition->requisition_type : '-';
-                $data[$roll->roll_no]['requisition_qty'] = isset($requisition) && isset($requisition->requisition_qty) ? $requisition->requisition_qty : 0;
-                $data[$roll->roll_no]['requisition_by'] = isset($requisition) && isset($requisition->requisition_by) ? $requisition->requisition_by : '-';
-                $data[$roll->roll_no]['r_issue_qty'] = isset($requisition) && isset($requisition->issue_qty) ? $requisition->issue_qty : 0;
-                $data[$roll->roll_no]['issue_no'] = isset($issue) && isset($issue->issue_no) ? $issue->issue_no : '-';
-                $data[$roll->roll_no]['issue_date'] = isset($issue) && isset($issue->issue_date) ? $issue->issue_date : '-';
-                $data[$roll->roll_no]['i_issue_qty'] = isset($issue) && isset($issue->issue_qty) ? $issue->issue_qty : 0;
-                $data[$roll->roll_no]['issue_by'] = isset($issue) && isset($issue->issue_by) ? $issue->issue_by : '-';
-                $data[$roll->roll_no]['lay_infos'] = !is_null($layInfos) && isset($layInfos[$roll->roll_no]) ? $layInfos[$roll->roll_no] : [];
-                $data[$roll->roll_no]['roll_stage'] = !is_null($rollInfos) && isset($rollInfos[$roll->roll_no]) ? $rollInfos[$roll->roll_no]->roll_stage : '';
+                $q->style = !is_null($q->stl_id) && isset($styles[$q->stl_id]) ? $styles[$q->stl_id]['stl_no'] : 'N/a';
+                $q->order = !is_null($q->order_id) && isset($orders[$q->order_id]) ? $orders[$q->order_id]['order_code'] : 'N/a';
+                $q->gi_order = !is_null($q->gi_order_id) && isset($orders[$q->gi_order_id]) ? $orders[$q->gi_order_id]['order_code'] : 'N/a';
+                $q->article = !is_null($q->art_id)
+                    && isset($articles[$q->art_id])
+                    ? $articles[$q->art_id]->art_name : 'N/a';
+                $q->after_color_grp = !is_null($q->aw_clr_id) && isset($colors[$q->aw_clr_id]) ? $colors[$q->aw_clr_id]->clr_name . '(' . $colors[$q->aw_clr_id]->clr_addt_name . ')' : 'N/a';
+                $q->gi_color = !is_null($q->gi_clr_id) && isset($colors[$q->gi_clr_id]) ? $colors[$q->gi_clr_id]->clr_name . '(' . $colors[$q->gi_clr_id]->clr_addt_name . ')' : 'N/a';
+
+                $q->supplier_roll = isset($q->sup_roll_no) ? $q->sup_roll_no : '-';
+                $q->shade = isset($q->shade) ? $q->shade : '';
+                $q->shrinkage_group = isset($q->shrinkage_group) ? $q->shrinkage_group : '';
+                $q->cutable_width = isset($q->cutable_width) ? $q->cutable_width : '';
+
+                $q->inv_qty = isset($rollInfos[$q->roll_no]) ? $rollInfos[$q->roll_no]->qty : 0;
+                $q->inv_remaining_qty = isset($rollInfos[$q->roll_no]) ? $rollInfos[$q->roll_no]->remaining_qty : 0;
+                $q->laysheet_remaining_qty = isset($rollInfos[$q->roll_no]) ? $rollInfos[$q->roll_no]->laysheet_remaining_qty : 0;
+                // issue requisition
+                $issue = $issueData[$q->roll_no]??false;
+                $q->requisition_no = $issue && isset($issue->requisition_no) ? $issue->requisition_no : '-';
+                $q->requisition_date = $issue && isset($issue->requisition_date) ? $issue->requisition_date : '-';
+                $q->requisition_type = $issue && isset($issue->requisition_type) ? $issue->requisition_type : '-';
+                $q->requisition_qty = $issue && isset($issue->requisition_qty) ? $issue->requisition_qty : 0;
+                $q->requisition_by = $issue && isset($issue->req_user_id) ? ($users[$issue->req_user_id]??'-') : '-';
+                $q->r_issue_qty = $issue && isset($issue->req_issue_qty) ? $issue->req_issue_qty : 0;
+                
+                $q->issue_no = $issue && isset($issue->issue_no) ? $issue->issue_no : '-';
+                $q->issue_date = $issue && isset($issue->issue_date) ? $issue->issue_date : '-';
+                $q->i_issue_qty = $issue && isset($issue->issue_qty) ? $issue->issue_qty : 0;
+                $q->issue_by = $issue && isset($issue->issuer_id) ? ($users[$issue->issuer_id]??'-') : '-';
+                $q->lay_infos = !is_null($layInfos) && isset($layInfos[$q->roll_no]) ? $layInfos[$q->roll_no] : [];
+                $q->roll_stage = !is_null($rollInfos) && isset($rollInfos[$q->roll_no]) ? $rollInfos[$q->roll_no]->roll_stage : '';
+                return $q;
             });
-            // dd($data);
-            
-            unset($rolls);
+
             unset($layInfos);
-
-            $page = $request->has('page') ? $request->page : 1;
-            $perPage = 30;
-            if ($request->has('per_page')) $perPage = $request->per_page;
-
-            $offset = max(0, ($page - 1) * $perPage);
-            $resultArray = array_slice($data, $offset, $perPage);
-            $paginator = new LengthAwarePaginator($resultArray, count($data), $perPage, $page);
-            $paginator->setPath(url()->current());
-            $paginator->appends(['per_page' => $perPage]);
-            
             $warehouses = [];
 
             collect($warehouseNBin)->map(function ($item) use (&$warehouses) {
@@ -678,7 +667,6 @@ class RollUpdateController extends Controller
                     'label' => $item->warehouse_name,
                     'value' => $item->warehouse_id
                 ];
-
                 return $item;
             });
             // dd($warehouses);
@@ -706,7 +694,7 @@ class RollUpdateController extends Controller
                     'warehouses' => $warehouses,
                     'bins' => $bins,
                 ],
-                'data' => extract_paginated_response($paginator->toArray()),
+                'data' => new QueryBuilderBaseDataTableCollection($rolls),
                 'prev_request' => $request->all()
             ];
 
@@ -720,29 +708,28 @@ class RollUpdateController extends Controller
     {
         DB::beginTransaction();
         try {
+            // dd($request->all());
             $operationId = Str::uuid();
             if (!$request->has('rolls')) {
-                throw new UserDisplayableException("Please atleast one roll!");
+                throw new UserDisplayableException("Please at least one roll!");
             }
 
             if (!$request->has('fields')) {
                 throw new UserDisplayableException("Please select warehouse and bin");
             }
 
-            if (!isset($request->fields['bin_id'])) {
+            if (!isset($request->fields['bin']) && !isset($request->fields['bin']['value'])) {
                 throw new UserDisplayableException("Please select a bin");
             }
-
-            $checkedRolls = collect($request->rolls)->where('checked', true)->pluck('roll_no')->toArray();
-
+            $checkedRolls = $request->rolls;
             // get Initial rolls
             $initialRolls = DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn("roll_no", $checkedRolls)->get();
 
-            DB::table("mbm_store_inventory.fabric_color_rolls as f")->whereIn("roll_no", $checkedRolls)->where('f.checked', false)->update([
+            DB::table("mbm_store_inventory.fabric_color_rolls as f")->whereIn("roll_no", $request->rolls)->where('f.checked', false)->update([
                     'checked' => true,
                     'checked_at' => Carbon::now(),
                     'checked_by' => auth()->user()->id,
-                    'bin_id' => $request->fields['bin_id'],
+                    'bin_id' => $request->fields['bin']['value'],
                 ]);
 
             // get mutate rolls

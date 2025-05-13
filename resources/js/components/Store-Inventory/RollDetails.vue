@@ -38,7 +38,7 @@
                                 </div>
                             </div>
                             <div class="col-sm-2 col-xx-6 p-1">
-                                <a class="btn btn-sm btn-primary" @click="searchRollDetails"><i class="fa fa-search"></i> Search</a>
+                                <a class="btn btn-sm btn-primary" @click="searchRollDetails"><i class="fa fa-search"></i></a>&nbsp;
                                 <button type="button" @click="closeModal" class="btn btn-danger btn-sm pull-right" style="position: absolute; top: 3px; right: 3px;"><i class="fa fa-close"></i>Close</button>
                             </div>
                         </div>
@@ -201,7 +201,7 @@
                                                         {{ d.bin_name }}
                                                     </td>
                                                     <td style="min-width: 100px;">
-                                                        <span style="cursor: pointer;" @click="copyContent('roll_no', d)">{{ d.roll_no }} /</span>
+                                                        <span style="cursor: pointer;" @click="copyContent('roll_no', d)">{{ d.roll_no }}</span>
                                                         <br />
                                                         <small style="cursor: pointer; color: #dd769a;" @click="copyContent('sup_roll_no', d)">{{ d.sup_roll_no }}</small>
                                                     </td>
@@ -210,15 +210,16 @@
                                                         <br />
                                                         <small style="cursor: pointer; color: #dd769a; display:inline-block;" @click="copyContent('gate_in_code', d)">{{ d.gate_in_code }}</small><small style="color: #020787; font-weight: 700; display:inline-block;"> / {{ d.package }}</small>
                                                     </td>
-                                                    <!-- <td></td> -->
-                                                    <br>{{ d.act_width ?? d.inv_width }} / <br /> <small style="color: #dd769a;">{{ d.cutable_width }}</small></td>
+                                                    <td>
+                                                        {{ d.act_width ?? d.inv_width }}<br /> <small style="color: #dd769a;">{{ d.cutable_width }}</small>
+                                                    </td>
                                                     <td style="min-width: 140px;"><span style="cursor: pointer;" @click="copyContent('style', d)">{{ d.style }}</span> <br /> <code>{{ d.article }}</code></td>
                                                     <td title="Gate in order to assigned order">
                                                         <span v-if="d.order == d.gi_order" style="cursor: pointer;" @click="copyContent('order', d)">{{ d.order }}</span>
                                                         <template v-else>
                                                             <span style="cursor: pointer;" @click="copyContent('gi_order', d)">{{ d.gi_order }}</span>
-                                                            <i class="las la-arrow-right"></i>
-                                                            <span style="cursor: pointer;" @click="copyContent('order', d)">{{ d.order }}</span>
+                                                            
+                                                            <span class="nowrap" style="cursor: pointer;" @click="copyContent('order', d)"><i class="las la-arrow-right"></i> {{ d.order }}</span>
                                                         </template>
                                                     </td>
                                                     <td style="min-width: 100px;" title="Gate in color to assigned color">
@@ -230,7 +231,7 @@
                                                             <span class="nowrap" style="cursor: pointer;" @click="copyContent('after_color_grp', d)">{{ d.after_color_grp }}</span>
                                                         </template>
                                                     </td>
-                                                    <td><span style="font-size: 24px;">{{ d.shade }}</span> / <br /> <code>{{ d.shrinkage_group }}</code></td>
+                                                    <td><span style="font-size: 15px;">{{ d.shade }}</span> / <br /> <code>{{ d.shrinkage_group }}</code></td>
                                                     <td>{{ d.inv_mtr }}</td>
                                                     <td>{{ d.inv_yds }}</td>
                                                     <td>{{ d.inv_remaining_qty }}</td>

@@ -42,57 +42,9 @@
                                 <button type="button" @click="closeModal" class="btn btn-danger btn-sm pull-right" style="position: absolute; top: 3px; right: 3px;"><i class="fa fa-close"></i>Close</button>
                             </div>
                         </div>
-
-                        <!-- <div class="row">
-                            <div class="col-md-2 p-0">
-                                <h4 class="modal-title text-primary">Roll Details</h4>
-                            </div>
-                            
-                            <template v-if="editMode">
-                                <div class="col-md-2 p-0">
-                                    <div class="form-group has-float-label">
-                                        <v-select
-                                            v-if="attributes != undefined && attributes.warehouses != undefined"
-                                            v-model="fields.warehouse_id"
-                                            :options="attributes.warehouses"
-                                            label="label"
-                                            :reduce="(item) => item.value"
-                                            placeholder="Choose a Warehouse"
-                                        ></v-select>
-                                    </div>
-                                </div>
-                                
-                                <div class="col-md-2">
-                                    <div class="form-group has-float-label">
-                                        <v-select
-                                                v-if="fields.warehouse_id != null && attributes != undefined && attributes.bins[fields.warehouse_id] != undefined"
-                                            v-model="fields.bin_id"
-                                            :options="attributes.bins[fields.warehouse_id]"
-                                            label="label"
-                                            :reduce="(item) => item.value"
-                                            placeholder="Choose a Bin"
-                                        ></v-select>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-2"></div>
-                                <div class="col-md-2"></div>
-                                
-                            </template>
-                                    
-                            <button 
-                                v-if="canAny(['Check Rolls']), data.length > 0" 
-                                type="button" 
-                                class="btn btn-sm pull-right" :class="editMode ? 'btn-success' : 'btn-info'" 
-                                style="position: absolute; top: 15px; right: 130px;"
-                                @click="saveCheckedRolls">
-                                <i class="las" :class="editMode ? 'la-save' : 'la-edit'"></i>
-                            </button>
-                            <button type="button" @click="closeModal" class="btn btn-danger btn-sm pull-right" style="position: absolute; top: 15px; right: 28px;">Close</button>
-                        </div> -->
                     </div>
                     <div class="modal-body" style="padding: 0px 15px;">
-                        <div v-if="editMode" class="row m-1">
+                        <div v-if="editMode && data.length > 0" class="row m-1">
                             <div class="col-sm-4 p-1">
                                 <div class="form-group has-float-label">
                                     <v-select
@@ -109,10 +61,10 @@
                                 <div class="form-group has-float-label">
                                     <v-select
                                             v-if="fields.warehouse_id != null && attributes != undefined && attributes.bins[fields.warehouse_id] != undefined"
-                                        v-model="fields.bin_id"
+                                        v-model="fields.bin"
                                         :options="attributes.bins[fields.warehouse_id]"
                                         label="label"
-                                        :reduce="(item) => item.value"
+                                        :reduce="(item) => item"
                                         placeholder="Choose a Bin"
                                     ></v-select>
                                 </div>
@@ -133,28 +85,6 @@
                             <div class="row">
                                 <div class="col-12 table-responsive" style="position: relative; background-color: white;">
                                     <table class="table table-bordered roll-details-table" style=" background-color: white;">
-                                        <!-- <thead>
-                                            <tr>
-                                                <td colspan="22">
-                                                    <div class="row">
-                                                        <div class="col-md-2">
-                                                            <input style="border-radius: 4px;" type="text" class="form-control my-2 text-center" placeholder="Supplier Roll No" @keyup.enter="searchRollDetails" v-model="sup_roll_no">
-                                                        </div>
-                                                        <div class="col-md-2">
-                                                            <input style="border-radius: 4px;" type="text" class="form-control my-2 text-center" placeholder="ERP Roll No" @keyup.enter="searchRollDetails" v-model="roll_no">
-                                                        </div>
-                                                        <div class="col-md-2">
-                                                            <input style="border-radius: 4px;" type="text" class="form-control my-2 text-center" placeholder="Package" @keyup.enter="searchRollDetails" v-model="package">
-                                                        </div>
-                                                        <div class="col-md-2">
-                                                            <input type="button" class="btn btn-sm btn-primary my-2" @click="searchRollDetails" value="Search">
-                                                        </div>
-                                                    </div>
-                                                    
-                                                </td>
-                                               
-                                            </tr>
-                                        </thead> -->
                                         <template v-if="!loading && data.length > 0">
                                             <thead>
                                                 <tr>
@@ -189,7 +119,8 @@
                                             <tbody>
                                                 <tr v-for="(d, k) in data" :key="`${k}_1`">
                                                     <td v-if="editMode">
-                                                        <input style="width: 25px; height: 25px;" v-if="!d.checked_from_server" type="checkbox" v-model="d.checked" :name="`check_${k}`" :id="`check_${k}`">
+                                                        <!-- <input style="width: 25px; height: 25px;" v-if="!d.checked_from_server" type="checkbox" v-model="d.checked" :name="`check_${k}`" :id="`check_${k}`"> -->
+                                                        <input style="width: 25px; height: 25px;" v-if="!d.checked_from_server" type="checkbox" v-model="selectd_roll" :value="d.roll_no" :name="`check_${k}`" :id="`check_${k}`">
                                                         <button v-if="d.checked_from_server" @click="uncheckedToServer(d)" type="button" class="btn btn-xs btn-danger" title="unchecked">
                                                             <i class="las la-times-circle"></i>
                                                         </button>
@@ -291,22 +222,6 @@
                 </div>
             </div>
         </div>
-        <!-- <v-dialog v-model="layInfoDialog" width="auto">
-            <v-card
-                max-width="400"
-                prepend-icon="mdi-update"
-                text="Your application will relaunch automatically after the update is complete."
-                title="Update in progress">
-                {{ layInfo }}
-                <template v-slot:actions>
-                <v-btn
-                    class="ms-auto"
-                    text="Ok"
-                    @click="layInfo = null"
-                ></v-btn>
-                </template>
-            </v-card>
-        </v-dialog> -->
 
         <div id="roll-lay-info" v-if="layInfoDialog" role="dialog" aria-labelledby="roll-lay-info" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
             <div role="document" class="modal-dialog modal-xl" style="max-width: 1600px">
@@ -373,18 +288,24 @@
                 layInfoDialog: false,
                 fields: {
                     warehouse_id: null,
-                    bin_id: null,
+                    bin: null,
                 },
                 attributes: {
                     warehouses: [],
                     bins: [],
-                }
+                },
+                selectd_roll: []
             }
         },
         watch: {
             'roll_no': function (p, n) {
                 this.page = 1;
             }
+        },
+        computed: {
+            // checkedRolls() {
+            //     return this.data.filter(item => item.checked && !item.checked_from_server);
+            // }
         },
         methods: {
             async searchRollDetails() {
@@ -408,28 +329,34 @@
 
             async saveCheckedRolls() {
                 if (this.editMode) {
+                    if(this.selectd_roll.length === 0){
+                        $.notify('Please select at least one roll', 'error');
+                        return ;
+                    }
                     // if (confirm("Are you sure you want to save?")) {
-                        await http.post('store_inventory/save-checked-rolls', {
-                                rolls: this.data,
-                                fields: this.fields
-                            })
-                            .then(res => {
-                                if (res.status == 200) {
-                                    res.data.impacted_rolls.map(roll => {
-                                        let index = this.data.findIndex(_data => _data.roll_no == roll)
+                    await http.post('store_inventory/save-checked-rolls', {
+                            rolls: this.selectd_roll,
+                            fields: this.fields
+                        })
+                        .then(res => {
+                            if (res.status == 200) {
+                                this.selectd_roll = [];
+                                res.data.impacted_rolls.map(roll => {
+                                    let index = this.data.findIndex(_data => _data.roll_no == roll)
 
-                                        if (index != -1) {
-                                            this.data[index].checked_from_server = true;
-                                            this.data[index].checked = true;
-                                        }
-                                    });
+                                    if (index != -1) {
+                                        this.data[index].checked_from_server = true;
+                                        this.data[index].checked = true;
+                                        this.data[index].bin_name = this.fields.bin.label;
+                                    }
+                                });
 
-                                    $.notify(res.data.message, res.data.status);
-                                }
-                            })
-                            .catch(err => {
-                                this.editMode = !this.editMode
-                            })
+                                $.notify(res.data.message, res.data.status);
+                            }
+                        })
+                        .catch(err => {
+                            this.editMode = !this.editMode
+                        })
                     // }
                 }
 
@@ -448,6 +375,7 @@
                                 if (index != -1) {
                                     this.data[index].checked_from_server = false;
                                     this.data[index].checked = false;
+                                    this.data[index].bin_name = null;
                                 }
 
                                 $.notify(res.data.message, res.data.status);
@@ -457,7 +385,7 @@
             },
 
             copyContent(key, data) {
-                console.log(data[key])
+                // console.log(data[key])
                 navigator.clipboard.writeText(data[key]);
 
                 $.notify(`${key.charAt(0).toUpperCase() + key.slice(1).replaceAll('_', ' ')} '${data[key]}' copy successful!`, 'success');

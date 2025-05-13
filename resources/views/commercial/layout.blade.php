@@ -72,7 +72,8 @@
 </head>
 
 <body
-   class="@if(request()->segment(3) =='bom' || request()->segment(3) =='costing' || request()->segment(2) =='po-costing' || request()->segment(2) =='po-bom') sidebar-main-menu @endif">
+   class="@if(request()->segment(3) =='bom' || request()->segment(3) =='costing' || request()->segment(2) =='po-costing' ||
+   request()->segment(2) =='po-bom' || request()->segment(4) == 'sales_contract_list') sidebar-main-menu @endif">
    <!-- loader Start -->
    <div id="loading">
       <div id="loading-center">
@@ -247,13 +248,13 @@
    <script src="{{asset('assets/js/all.js')}}"></script>
    <script>
       var count = 0;
-        var refreshIntervalId =setInterval(function(){ 
+        var refreshIntervalId =setInterval(function(){
             count++;
             jQuery(document).ready(function() {
                 clearInterval(refreshIntervalId);
                 jQuery("#load").fadeOut();
                 jQuery("#loading").fadeOut("");
-                
+
             });
             if( count == 5){
                 clearInterval(refreshIntervalId);

@@ -35,7 +35,6 @@ class BankSubmissionController extends Controller
          DB::raw("COALESCE(b.id,leanb.id) as bank_id"),
         DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank_name"),'byr.b_name')
         ->whereNotNull('e.payment_inv_sd_date')
-        ->whereNotNull('e.type')
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('e.invoice_no', 'like', "%{$request->search}%")

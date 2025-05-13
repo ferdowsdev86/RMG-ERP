@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\StoreInventory;
 
 use Exception;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\Merch\CmPiDetail;
@@ -13,18 +14,19 @@ use Maatwebsite\Excel\Facades\Excel;
 use Rap2hpoutre\FastExcel\FastExcel;
 use App\Models\Commercial\CmPiMaster;
 use App\Models\StoreInventory\GateIn;
+use Illuminate\Support\Facades\Cache;
 use App\Packages\Pagination\Paginator;
 use App\Services\Common\CommonService;
 use App\Exports\StoreInventory\HeadCut;
+use App\Models\StoreInventory\StStocks;
 use App\Models\PmsModels\Accounts\Entry;
 use App\Models\StoreInventory\GateInGrn;
 use App\Services\Finance\FinanceService;
 use App\Models\Commercial\ImportCfCharge;
 use App\Models\StoreInventory\FabricColor;
+
 use App\Exceptions\UserDisplayableException;
 use App\Models\StoreInventory\GateInDetails;
-use App\Models\StoreInventory\StStocks;
-
 use App\Models\StoreInventory\FabricColorRoll;
 use App\Models\PmsModels\Accounts\ExchangeRate;
 use App\Models\StoreInventory\InspectionFabric;
@@ -407,6 +409,47 @@ class FabricInitialInventoryController extends Controller
             ->get()
             ->keyBy('order_color');
 
+        $warehouseNBin = Cache::rememberForever('warehouseNBin',  function () {
+            return DB::table("mbm_store_inventory.st_warehouse as w")
+                ->select("w.unit_id", "w.name as warehouse_name", "w.id as warehouse_id", "b.name as bin_name", "b.id as bin_id")
+                ->leftJoin("mbm_store_inventory.st_bin as b", "b.warehouse_id", "w.id")
+                ->get();
+        });
+        $warehouseNBin = $warehouseNBin->whereIn("unit_id", auth()->user()->unit_permissions());
+
+        $warehouses = [];
+
+        collect($warehouseNBin)->map(function ($item) use (&$warehouses) {
+            $warehouses[$item->warehouse_id] = [
+                'label' => $item->warehouse_name,
+                'value' => $item->warehouse_id
+            ];
+            return $item;
+        });
+        // dd($warehouses);
+        $bins = [];
+        $warehouseNBin->map(function ($item) use (&$bins) {
+            if (!is_null($item->bin_id)) {
+                if (!isset($bins[$item->warehouse_id])) {
+                    $bins[$item->warehouse_id] = [];
+                }
+                $bins[$item->warehouse_id][] = [
+                    'label' => $item->bin_name,
+                    'value' => $item->bin_id
+                ];
+
+                return $item;
+            }
+            
+        });
+
+        // dd($warehouses, $bins);
+        $warehouses = collect($warehouses)->values()->toArray();
+        $data['attributes'] = [
+            'warehouses' => $warehouses,
+            'bins' => $bins,
+        ];
+
             // dd(empty($gateIn->import_master_id));
         if (empty($gateIn->import_master_id)) { // Direct Gate in
             $pi_clr_order = DB::table('cm_pi_details as pid')
@@ -587,9 +630,13 @@ class FabricInitialInventoryController extends Controller
 
     public function packingDataStore(Request $request)
     {
+        // dd($request->bin_id);
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
+            if (!$request->has('bin_id') || is_null($request->bin_id) || $request->bin_id == '' || $request->bin_id == 'null') {
+                throw new UserDisplayableException("Please select a bin");
+            }
             $total_color        = count($request->colors);
             $count_color        = 0;
             $gateIn             = GateIn::find($request->gi_id);
@@ -936,6 +983,10 @@ class FabricInitialInventoryController extends Controller
                                                 'gi_order_id' => $gi_order_id,
                                                 'gi_clr_id' => $gi_clr_id,
                                                 'item_id' => $item_name,
+                                                'bin_id' => $request->bin_id,
+                                                'checked' => true,
+                                                'checked_by' => auth()->user()->id,
+                                                'checked_at' => Carbon::now()
                                             ])->all());
                                         }
                                     } else {
@@ -963,7 +1014,11 @@ class FabricInitialInventoryController extends Controller
                                             'gi_pi_id' => $gi_pi_id,
                                             'gi_order_id' => $gi_order_id,
                                             'gi_clr_id' => $gi_clr_id,
-                                            'item_id' => $item_name
+                                            'item_id' => $item_name,
+                                            'bin_id' => $request->bin_id,
+                                            'checked' => true,
+                                            'checked_by' => auth()->user()->id,
+                                            'checked_at' => Carbon::now()
                                         ])->all();
                                         $dataTest[] = $rollData;
                                         $roll = FabricColorRoll::create($rollData);

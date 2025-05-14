@@ -303,15 +303,15 @@ class PaymentPlanningController extends Controller
                                 ->orderBy('b.id','asc')
                                 ->get();
 
-            $export_bills = $export_bills->map(function($bill) {
-                if (intval($bill->type) == ExportMaster::DISCOUNTING && intval($bill->discounting_status) == 1) {
-                    return $bill;
-                }
+            // $export_bills = $export_bills->map(function($bill) {
+            //     if (intval($bill->type) == ExportMaster::DISCOUNTING && intval($bill->discounting_status) == 1) {
+            //         return $bill;
+            //     }
 
-                if (intval($bill->type) == ExportMaster::FACTORING) {
-                    return $bill;
-                }
-            });
+            //     if (intval($bill->type) == ExportMaster::FACTORING) {
+            //         return $bill;
+            //     }
+            // });
 
             $export_master_id = DB::table('mbmcomm.cm_export_payment_planning_child')
                                     ->when(!empty($master_id), function ($q) use ($master_id){

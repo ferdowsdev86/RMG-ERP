@@ -53,6 +53,12 @@ class CWIPtoAssetController extends Controller
         ->when(isset($request->from_date) && isset($request->to_date),function($q) use ($request){
             $q->whereBetween('gris.assign_date', [$request->from_date, $request->to_date]);
         })
+        ->when(isset($request->from_grn_date),function($q) use ($request){
+            $q->where('grn.grn_date', '>', $request->from_grn_date);
+        })
+        ->when(isset($request->from_grn_date) && isset($request->to_grn_date),function($q) use ($request){
+            $q->whereBetween('grn.grn_date', [$request->from_grn_date, $request->to_grn_date]);
+        })
         ->when(isset($request->project_id),function($q) use ($request){
             $q->where('po.project_id', $request->project_id);
         })

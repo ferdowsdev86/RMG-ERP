@@ -43,6 +43,7 @@
                                             <label for="name">Product</label>
                                         </div>
                                     </div>
+
                                     <div class="col-md-2">
                                         <div class="form-group has-float-label">
                                             <input type="date" v-model="getFilter.from_date" id="fromDate" class="form-control">
@@ -53,6 +54,19 @@
                                         <div class="form-group has-float-label">
                                             <input type="date" v-model="getFilter.to_date" id="toDate" class="form-control">
                                             <label for="toDate">To Assign Date</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <div class="form-group has-float-label">
+                                            <input type="date" v-model="getFilter.from_grn_date" id="fromDate" class="form-control">
+                                            <label for="fromDate">From GRN Date</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group has-float-label">
+                                            <input type="date" v-model="getFilter.to_grn_date" id="toDate" class="form-control">
+                                            <label for="toDate">To GRN Date</label>
                                         </div>
                                     </div>
                                     <div class="col-md-2">
@@ -188,7 +202,9 @@ export default {
             getFilter:{
                 from_date:null,
                 to_date:null,
-                project_id:null
+                project_id:null,
+                from_grn_date:null,
+                to_grn_date:null
             },
             search_params:{
                 unit_name:null,
@@ -265,6 +281,12 @@ export default {
             this.fetchProducts();
         },
         "getFilter.to_date": function () {
+            this.fetchProducts();
+        },
+        "getFilter.from_grn_date": function () {
+            this.fetchProducts();
+        },
+        "getFilter.to_grn_date": function () {
             this.fetchProducts();
         },
         "getFilter.project_id": function () {

@@ -1,5 +1,5 @@
 <div class="row">
-    	
+
 	<div class="col">
 		<br>
 		<form class="form-horizontal" id="itemForm" role="form" method="post">
@@ -21,22 +21,22 @@
                       @else
                        {{ Form::select('module', module_name(),$process->module??'HR', ['id'=>'module', 'class'=> 'form-control select-search no-select', 'data-validation'=>'required', 'placeholder'=>'Choose Module', $readonly]) }}
                       @endif
-                      <label for="module">Module</label> 
+                      <label for="module">Module</label>
                     </div>
                 </div>
-                
+
                 <div class="col-md-12 ml-auto mr-auto">
                     <div class="form-group has-float-label has-required">
                         <input type="text" name="name" id="process-name" class="form-control" placeholder="Enter process name" value="{{ $process->name??''}}" required="required" autocomplete="off" {{ $readonly }}>
-                        <label for="process-name">Process Name</label> 
+                        <label for="process-name">Process Name</label>
                     </div>
                 </div>
             </div>
-		                                             
+
 					</div>
 	    	</div>
 			<div class='row'>
-	            <div class='col-sm-12 table-wrapper-scroll-y table-custom-scrollbar'>
+	            <div class='col-sm-12 table-wrapper-scroll-y table-custom-scrollbar table-responsiv'>
 	                <table class="table table-bordered table-hover table-fixed table-head" id="itemList">
 	                    <thead>
 	                        <tr class="text-center active">
@@ -58,6 +58,7 @@
 								<th width="15%" >Access Employee Type</th>
 								@endif
 	                            <th width="20%" >Final Stage <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Employee Type approval final step marking" class="btn btn-sm pl-0 pr-0" ><i class="fa fa-info-circle" style="font-size: 22px;"></i></a></th>
+                                <th width="80%" >Assigning to User</th>
 	                        </tr>
 	                    </thead>
 	                    <tbody class="xyz-body">
@@ -74,11 +75,11 @@
 												<li>
 												<a class="textblack arrows-context add-arrows" data-catid=""><i class="las la-cart-plus"></i> Add Row</a>
 												</li>
-												
+
 											</ul>
 										</div>
 									</td>
-									
+
 									<td>
 										<input type="hidden" name="process_id" value="{{$process->id}}">
 										<input type="hidden" name="label_id[]" value="{{ $p->id }}">
@@ -105,7 +106,7 @@
 												<input type="radio" id="inactive_{{$rowNo}}" name="status{{$index}}" class="custom-control-input bg-danger" @if($p->status == '0') {{'checked'}} @endif value="0">
 												<label class="custom-control-label" for="inactive_{{$rowNo}}"> Inactive </label>
 											</div>
-											
+
 											</div>
 									</td>
 									@if ($process->module == 'HR')
@@ -113,7 +114,7 @@
 										<div class="access_label">
 													@foreach($emp_type as $key => $emp)
 													<div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
-														
+
 													<input type="checkbox" name="access_emp_type{{ $index }}[]" class="custom-control-input bg-primary" value="{{ $key }}" id="accesslabel{{ $rowNo }}-{{$key}}" {{ collect(explode(',',$p->access_emp_type))->contains($key) ? 'checked' : '' }}>
 													<label class="custom-control-label" for="accesslabel{{ $rowNo }}-{{$key}}"> {{ $emp }} </label>
 													</div>
@@ -137,6 +138,12 @@
 											@endif
 										</div>
 									</td>
+                                    <td>
+                                        <?php $users = collect($UserAccess)->where('label_name',$p->permission)->toArray(); ?>
+                                        @foreach ($users as $access)
+                                            <span class="label label-info label-many">{{ $access->id_name ?? '' }}</span>
+                                        @endforeach
+                                    </td>
 								</tr>
 								@endforeach
 	                    	@else
@@ -151,7 +158,7 @@
 											<li>
 											<a class="textblack arrows-context remove-arrows"  data-catid="" ><i class="las la-trash"></i> Remove Row</a>
 											</li>
-											
+
 										</ul>
 									</div>
 
@@ -177,7 +184,7 @@
 											<input type="radio" id="inactive_0" name="status0" class="custom-control-input bg-danger" value="0">
 											<label class="custom-control-label" for="inactive_0"> Inactive </label>
 										</div>
-										
+
 										</div>
 								</td>
 								<td>

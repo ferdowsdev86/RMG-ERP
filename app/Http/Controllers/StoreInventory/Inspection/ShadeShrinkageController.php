@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\StoreInventory\GateIn;
+use App\Packages\QueryExtra\QueryExtra;
+use App\Models\StoreInventory\StStocks;
 use App\Packages\Pagination\Paginator;
 use Illuminate\Support\Facades\Storage;
 use App\Exceptions\UserDisplayableException;
@@ -181,12 +183,13 @@ class ShadeShrinkageController extends Controller
 
     /**
      * Save Shade Shrinkage as file
-     * 
+     *
      * @param \Illuminate\Http\Request $request
      * @return mixed
      */
     public function saveAsFile(Request $request)
     {
+
         DB::beginTransaction();
         try {
             $checkedRolls = collect($request->inspection_data)->filter(function ($_data) {
@@ -274,7 +277,7 @@ class ShadeShrinkageController extends Controller
     }
 
     /**
-     * Return paginated response 
+     * Return paginated response
      *
      * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
@@ -357,12 +360,13 @@ class ShadeShrinkageController extends Controller
 
     /**
      * Gather and return all the folls for shade shrinkage
-     * 
+     *
      * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Contracts\View\Factory|\Illuminate\View\View|\Illuminate\Http\Response
      */
     public function create(Request $request)
     {
+
         if ($request->has('action') && $request->action == 'download') { // return download response
             return $this->_excelDownload($request);
         }
@@ -500,7 +504,7 @@ class ShadeShrinkageController extends Controller
 
             $data['inspection_data'] = $data['inspection_data']->map(function ($_data) use ($washBiStretch) {
                 $_data->wash_type = $washBiStretch;
-    
+
                 return $_data;
             });
         }
@@ -899,7 +903,7 @@ class ShadeShrinkageController extends Controller
         //                             ->where('art_id', $articleId)
         //                             ->get()->first();
 
-        // dd(DB::getQueryLog());            
+        // dd(DB::getQueryLog());
 
         // dd($data['additional_info']);
         // $data['inspection_data'] = $paginator->extract_paginated_response($results->toArray());
@@ -1103,7 +1107,7 @@ class ShadeShrinkageController extends Controller
                 $data_shrinkage_group = DB::table('mbm_store_inventory.st_shrinkage_group')
                     ->select('min_length_percentage', 'max_length_percentage', 'min_width_percentage', 'max_width_percentage', 'group')
                     ->whereIn('group', $shrinkage_group_id);
-                
+
                 if ($no_of_wash == 1) {
                     $data_shrinkage_group->where('stage', 'one');
                 } else {
@@ -1254,19 +1258,20 @@ class ShadeShrinkageController extends Controller
 
     /**
      * Return the bin roll from given array
-     * 
+     *
      * @param array $rolls
      * @return array
      */
-    private function _rollExistsInInventory(Array $rolls) 
+    private function _rollExistsInInventory(Array $rolls)
     {
         return DB::table("mbm_store_inventory.st_inventory")->select('roll')->whereIn('roll', $rolls)->get()->pluck('roll')->toArray();
     }
 
     public function saveShadeShrinkage(Request $request, $response = 'http')
     {
-        // dd($request->all());
-        DB::beginTransaction();
+        // dd($request->shrinkage_color);
+        // dd($request->inspection_data[0]);
+        // DB::beginTransaction();
         try {
             $operationId = Str::uuid();
             $fabricColorRolls = $request->inspection_data;
@@ -1288,7 +1293,7 @@ class ShadeShrinkageController extends Controller
             $rolls = array_values(array_diff($rolls, $alreadyBinnedRolls));
             // $giIds = DB::table('mbm_store_inventory.fabric_color_rolls')->select('gi_id')->whereIn('roll_no', $rolls)->get()->pluck('gi_id')->unique()->toArray();
             // dd($giIds);
-            
+
             $initialGateIn = DB::table("mbm_store_inventory.gate_in as g")
                 ->select("g.*")
                 ->leftJoin('mbm_store_inventory.fabric_color_rolls as r', 'r.gi_id', 'g.id')
@@ -1311,7 +1316,7 @@ class ShadeShrinkageController extends Controller
             //         }
             //     }
             // });
-            
+
             // DB::table("mbm_store_inventory.gate_in as g")
             //     ->leftJoin('mbm_store_inventory.fabric_color_rolls as r', 'r.gi_id', 'g.id')
             //     ->whereIn('roll_no', $rolls)
@@ -1344,13 +1349,131 @@ class ShadeShrinkageController extends Controller
             if (intval(collect($request->inspection_data)->first()['unit_id']) == 2) {
                 DB::table("mbm_store_inventory.fabric_wash_shrinkages")->whereIn('fcr_id', $fcrIds)->where('serial' , '>', 0)->delete();
             }
-            
+
+            $colorFromCache = material_color_by_id();
+            if (isset($colorFromCache[$request->shrinkage_color])) {
+                $colorId = $colorFromCache[$request->shrinkage_color];
+            } else {
+                $colorId = null; // or handle fallback
+            }
+
+            $ordIds = collect($request->inspection_data)->pluck('order_id')->unique()->toArray();
+            $stQuery = StStocks::whereIn('order_id', $ordIds)
+            ->select('id', 'qty', 'receive_qty', 'garment_qty', 'order_qty', DB::raw("CONCAT(unit_id, '-', bom_id) as unit_bom_id"), 'bom_id', DB::raw("CONCAT(CONCAT(CONCAT(order_id, '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as item_clr"), DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(unit_id, '-', order_id), '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as unit_item_clr"))
+            //->whereIn('item_id', $itemIds)
+            ->get();
+
+            $stItemClr = $stQuery->groupBy('unit_item_clr', true);
+            // dd($initialStocks);
+            $stockInsert = [];
+            $stockUpdate = [];
+            // dd(->where('roll_no','2410009967'));
             foreach ($request->inspection_data as $data) {
+
                 $roll = DB::table('mbm_store_inventory.fabric_color_rolls')->where('roll_no', $data['roll_no'])->first();
-                $clrCode = $roll->aw_clr_code;;
+
+                $clrCode = $roll->aw_clr_code;
                 if ($roll->aw_clr_id != $data['aw_clr_id']) {
                     $clrCode = DB::table('mbm_store_inventory.fabric_color_rolls')->where('roll_no', $data['roll_no'])->max('aw_clr_code') + 1;
                 }
+
+                if (!empty($colorId) && $data['checked'] === true && $roll) {
+                    $preGroupKey = $roll->unit_id . '-' . $roll->order_id . '-' . $roll->item_id . '-' . $roll->aw_clr_id . '-' . $roll->art_id;
+                    $groupKey = $roll->unit_id . '-' . $roll->order_id . '-' . $roll->item_id . '-' . $colorId->clr_id . '-' . $roll->art_id;
+                    $aw_clr_id = $colorId->clr_id;
+                    $aw_clr_name = $colorId->clr_name;
+                    $aw_clr_addt_name = $colorId->clr_addt_name;
+                    $aw_clr_code = $colorId->clr_code;
+                    DB::table('mbm_store_inventory.st_inventory')->where('roll', $data['roll_no'])->update([
+                        'clr_id' => $aw_clr_id,
+                    ]);
+                    $inventory = DB::table('mbm_store_inventory.st_inventory')->where('roll', $data['roll_no'])->first();
+                    $oldStock = isset($stItemClr[$preGroupKey]) ? $stItemClr[$preGroupKey]->first() : null;
+                    if ($oldStock && $inventory->remaining_qty > 0) { //update olde stock
+                        if($inventory->roll_stage == 1){
+                            $updateQty = max(0, $oldStock->qty - $inventory->remaining_qty);
+                            $updateStock = 0;
+                            $leftover_qty = 0;
+                        }else if($inventory->roll_stage == 2){
+                            $updateQty = 0;
+                            $updateStock =  max(0, $oldStock->stock - $inventory->remaining_qty);
+                            $leftover_qty = 0;
+                        }else if($inventory->roll_stage == 3){
+                            $updateQty = 0;
+                            $updateStock = 0;
+                            $leftover_qty = max(0, $oldStock->leftover_qty - $inventory->remaining_qty);
+                        }
+
+                        DB::table('mbm_store_inventory.st_stocks')
+                            ->where('id', $oldStock->id)
+                            ->update(['stock' => $updateStock,'qty' => $updateQty, 'leftover_qty' => $leftover_qty]);
+                    }
+
+                    $newstock =  isset($stItemClr[$groupKey]) ? $stItemClr[$groupKey]->first() : null;
+                    if ($newstock) { //update New stock
+                        if($inventory->roll_stage == 1){
+                            $updateQty = max(0, $newstock->qty + $inventory->remaining_qty);
+                            $updateStock = 0;
+                            $leftover_qty = 0;
+                        }else if($inventory->roll_stage == 2){
+                            $updateQty = 0;
+                            $updateStock =  max(0, $newstock->stock + $inventory->remaining_qty);
+                            $leftover_qty = 0;
+                        }else if($inventory->roll_stage == 3){
+                            $updateQty = 0;
+                            $updateStock = 0;
+                            $leftover_qty = max(0, $newstock->leftover_qty + $inventory->remaining_qty);
+                        }
+                        DB::table('mbm_store_inventory.st_stocks')
+                            ->where('id', $newstock->id)
+                            ->update(['stock' => $updateStock,'qty' => $updateQty, 'leftover_qty' => $leftover_qty]);
+                    }else{
+                        if (!empty($inventory && $inventory->remaining_qty > 0)) {  // st_stocks insert or update
+                            if($inventory->roll_stage == 1){
+                                $stock = 0;
+                                $qty = $inventory->remaining_qty ?? 0;
+                                $leftover_qty = 0;
+                            }else if($inventory->roll_stage == 2){
+                                $stock = $inventory->remaining_qty ?? 0;
+                                $qty = 0;
+                                $leftover_qty = 0;
+                            }else if($inventory->roll_stage == 3){
+                                $leftover_qty = $inventory->remaining_qty ?? 0;
+                                $qty = 0;
+                                $stock = 0;
+                            }
+                            $st = [
+                                'order_id'        => $data['order_id'],
+                                'item_id'         => $roll->item_id,
+                                'qty'             => $qty,
+                                'leftover_qty'    => $leftover_qty,
+                                'clr_id'          => $aw_clr_id,
+                                'art_id'          => $data['art_id'] ?? null,
+                                'garment_qty'     => $data['garment_qty'] ?? 0,
+                                'pi_consumption'  => $data['pi_consumption'] ?? '',
+                                'uom_id'          => $data['uom_id'] ?? '',
+                                'item_type'       => 1,
+                                'acc_type'        => '',
+                                'bin_id'          => $data['bin_id'] ?? '',
+                                'unit_id'         => $data['unit_id'],
+                                'created_by'      => auth()->id(),
+                                'receive_qty'     => $data['inv_yds'] ?? 0,
+                                'issued_qty'      => 0,
+                                'order_qty'       => $data['order_qty'],
+                                'bom_id'          => $data['bom_id'] ?? '',
+                                'stock'           => $stock,
+                            ];
+                            DB::table('mbm_store_inventory.st_stocks')->insert($st);
+                        }
+                    }
+
+                }else{   //st_stocks insert or Update
+                    $aw_clr_id = $data['aw_clr_id'];
+                    $aw_clr_name = isset($colors[$data['aw_clr_id']]) ? $colors[$data['aw_clr_id']]->clr_name : '';
+                    $aw_clr_addt_name = isset($colors[$data['aw_clr_id']]) ? $colors[$data['aw_clr_id']]->clr_addt_name : '';
+                    $aw_clr_code = $clrCode;
+                }
+
                 // dd($clrCode);
                 DB::table('mbm_store_inventory.fabric_color_rolls')->where('roll_no', $data['roll_no'])->update([
                     'wash_type' => $request->shrinkage_sheet,
@@ -1363,14 +1486,16 @@ class ShadeShrinkageController extends Controller
                     'avg_shrinkage_length' => $data['avg_shrinkage_length'],
                     'avg_shrinkage_width' => $data['avg_shrinkage_width'],
                     'art_id' => $data['art_id'],
-                    'aw_clr_id' => $data['aw_clr_id'],
-                    'aw_clr_name' => isset($colors[$data['aw_clr_id']]) ? $colors[$data['aw_clr_id']]->clr_name : '',
-                    'aw_clr_addt_name' => isset($colors[$data['aw_clr_id']]) ? $colors[$data['aw_clr_id']]->clr_addt_name : '',
-                    'aw_clr_code' => $clrCode,
+                    'aw_clr_id' => $aw_clr_id,
+                    'aw_clr_name' => $aw_clr_name,
+                    'aw_clr_addt_name' => $aw_clr_addt_name,
+                    'aw_clr_code' => $aw_clr_code,
                     'wash_shrinkage_status' => 1,
                     'updated_by' => auth()->user()->id,
                     'updated_at' => Carbon::now(),
                 ]);
+
+
 
                 // update fabric wash shrinkage
                 foreach ($data['wash_data'] as $wKey => $wData) {
@@ -1432,7 +1557,7 @@ class ShadeShrinkageController extends Controller
 
     /**
      * Response success after creation
-     * 
+     *
      * @param \Illuminate\Http\Request $request
      * @return mixed|\Illuminate\Http\JsonResponse
      */
@@ -1447,7 +1572,7 @@ class ShadeShrinkageController extends Controller
 
     /**
      * Download the shade shrinkage file
-     * 
+     *
      * @param mixed $hash
      * @return mixed
      */
@@ -1658,7 +1783,7 @@ class ShadeShrinkageController extends Controller
 
             $receiverUnitId = $data['inspection_data'][0]->unit_id;
 
-            $unit_data = unit_by_id()[$receiverUnitId] ?? null;            
+            $unit_data = unit_by_id()[$receiverUnitId] ?? null;
 
             $washType = $data['inspection_data']->pluck('wash_type')->unique()->toArray();
             if (count($washType) > 1) {

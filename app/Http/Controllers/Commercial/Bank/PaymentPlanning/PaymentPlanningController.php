@@ -288,7 +288,7 @@ class PaymentPlanningController extends Controller
                                 })
                                 ->when($type == 1, function ($q) {
                                     $q->where('b.pp_status', '<>',1);
-                                    $q->whereIn('b.type', [ExportMaster::FACTORING, ExportMaster::DISCOUNTING]);
+                                    // $q->whereIn('b.type', [ExportMaster::FACTORING, ExportMaster::DISCOUNTING]);
                                 })
                                 ->where('b.statement_date', '!=', null)
                                 ->select('b.type', 'b.discounting_status', 'b.pp_status', 'f.hr_unit', 'b.id as export_master_id','b.elc_no as lc_contract_no', 'b.invoice_no', 'b.invoice_date', 'b.bank_bill_no as bill_no',

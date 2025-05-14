@@ -1,7 +1,8 @@
 <template>
-    <div class="">
+    <div class="table-wrapper">
         <div class="col-md-12 px-0 " style="overflow-x: auto;">
-            <table class="table table-bordered table-fixed table-head table-sm table-quick" style="width: auto;">
+            <table class="table table-bordered table-fixed table-head table-sm table-quick" style="width: auto;transform: scale(0.84);
+    transform-origin: top left;">
                 <thead>
                     <tr class="text-center sticky-head">
                         <th class="bg-primary text-white">Color</th>
@@ -694,6 +695,25 @@ export default {
                             Object.values(po.shades).forEach((shade) => {
                                 Object.values(shade.texes).forEach((tex) => {
                                     if(tex.tex_id){
+                                        let qty = parseFloat(po.qty||0);
+                                        // if (this.fields.buyer_id === '49') {
+                                        //     const extra_gmt_qty = parseFloat(qty) + 100;
+                                        //     const pct = this.gstar_range.find(r => extra_gmt_qty >= r.min && (r.max === null || extra_gmt_qty <= r.max))?.pct || 0;
+                                        //     qty = Math.round(parseFloat(qty) + (parseFloat(qty) * parseFloat(pct)));
+                                        // }
+                                        const bk_qty = parseInt(tex.length) > 0 ? ((parseFloat(qty||0) * parseFloat(tex.unit_consumption||0)) / parseInt(tex.length)) : 0;
+                                        tex.booking_req_qty = bk_qty < 1 && bk_qty > 0 ? 1 : Math.round(bk_qty);
+                                        if(parseFloat(tex.percentage) > 0)
+                                        {
+                                            let extra_qty = parseFloat(tex.booking_req_qty) * (parseFloat(tex.percentage)/100);
+                                            extra_qty =  extra_qty < 1 && extra_qty > 0 ? 1 : Math.round(extra_qty);
+                                            tex.booking_req_qty = parseFloat(tex.booking_req_qty) - parseFloat(tex.extra_qty||0) + parseFloat(extra_qty);
+                                            tex.extra_qty = extra_qty;
+                                        }
+                                        tex.req_qty  = parseFloat(tex.booking_req_qty) - parseFloat(tex.stock_booking_qty||0);
+                                        // tex.booking_price = parseInt(tex.length) > 0 ? ((parseFloat(tex.unit_consumption) * parseFloat(tex.price||0)) / parseInt(tex.length)).toFixed(2) : 0;
+                                        tex.total_value = (parseFloat(tex.req_qty) * parseFloat(tex.price||0)).toFixed(2);
+
                                         order_req_qty += parseInt(tex.req_qty||0);
                                         total_req_qty += parseInt(tex.req_qty||0);
                                         bom_req_qty += parseInt(tex.req_qty||0);

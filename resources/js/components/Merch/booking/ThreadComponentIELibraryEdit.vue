@@ -1,7 +1,10 @@
 <template>
-    <div class="">
-        <div class="col-md-12 px-0 " style="overflow-x: auto;">
-            <table class="table table-bordered table-fixed table-head table-sm table-quick" style="width: auto;">
+    <div class="table-wraper" style="overflow-x: auto;
+  max-width: 100%;">
+        <div class="col-md-12 px-0 " style="display: inline-block; /* Ensure width wraps the scaled table */
+  transform: scale(0.9);
+  transform-origin: top left;">
+            <table class="table table-bordered table-fixed table-head table-sm table-quick" >
                 <thead>
                     <tr class="text-center sticky-head">
                         <th class="bg-primary text-white">Color</th>

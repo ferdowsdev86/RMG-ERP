@@ -440,6 +440,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::resource('shipping_info', ShippingController::class);
         Route::get('shipping_info_list','ShippingController@dataTable');
         Route::get('unlock-ex-fty-date/{id}', 'ShippingController@unlock_ex_fty_date');
+        Route::get('unlock-vessel-sail-date/{id}', 'ShippingController@unlock_vessel_sail_date');
         Route::get('air-freight-authorization-data/{id}', 'ShippingController@air_freight_authorization_data');
         Route::get('merchant-user-list', 'ShippingController@merchant_user_list');
         Route::post('store-air-freight-authorization', 'ShippingController@store_air_freight_authorization');

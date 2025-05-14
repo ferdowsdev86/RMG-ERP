@@ -10,7 +10,7 @@
                                 <h4 class="modal-title modal-roll-info text-primary">
                                     Details &nbsp; 
                                     <button 
-                                        v-if="canAny(['Check Rolls']), data.length > 0, !editMode" 
+                                        v-if="canAny(['Check Rolls', 'Modify Roll Details']) && data.length > 0 && !editMode" 
                                         type="button" 
                                         class="btn btn-sm pull-right" :class="editMode ? 'btn-success' : 'btn-info'" 
                                         style=""

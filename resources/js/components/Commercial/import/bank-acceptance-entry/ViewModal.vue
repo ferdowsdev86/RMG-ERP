@@ -96,7 +96,7 @@
                                             </tr>
                                         </tbody>
                                     </table>
-                                    <button v-if="item.import_payment_due_date_approver" class="btn btn-primary mt-3" @click="unlockPaymentDueDate(item.id)" :disabled="btnDisable">
+                                    <button v-if="item.import_payment_due_date_approver && item.dat_lock_status == 1" class="btn btn-primary mt-3" @click="unlockPaymentDueDate(item.id)" :disabled="btnDisable">
                                         <i class="fa fa-spinner fa-spin" v-if="btnLoader"></i>
                                         <i class="fa fa-unlock" v-else></i> Unlock the Payment Due Date
                                     </button>

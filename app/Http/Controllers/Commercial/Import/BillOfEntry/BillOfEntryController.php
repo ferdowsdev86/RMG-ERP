@@ -46,6 +46,7 @@ class BillOfEntryController extends Controller
             $data['bill_entry'] = [];
             $data['entry_date'] = date('Y-m-d');
             $data['suppliers'] = DB::table('mr_supplier')->select('sup_id as id','sup_name as name')->get();
+            $data['mcon_suppliers'] = DB::table('mcontrading.suppliers')->select('id','name')->get();
             $data['shipmodes'] = DB::table('mbmcomm.setup_shipping_mode')->select('id','shipping_mode_name as name')->get();
             return view('commercial/import/Bill_Of_Entry/index', compact('data'));
         } catch (\Exception $e) {
@@ -304,6 +305,7 @@ class BillOfEntryController extends Controller
             // 's.sup_code',
             'bill.id as bill_id',
             'bill.control_bank_sub_date','bill.entry_no','bill.entry_date','bill.hs_code',
+            'b.btb_type',
             DB::raw("CASE WHEN b.btb_type = 3 THEN true ELSE false END as is_chemical"),
         )
         ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')

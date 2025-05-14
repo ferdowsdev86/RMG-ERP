@@ -77,10 +77,9 @@
                                                                 <button type="button" class="btn btn-sm btn-outline-success" v-else>Opened</button>
                                                             </template>
                                                             <template v-else>
-                                                                <span v-if="parseInt(row.btb_type) === 7">MCON</span>
+                                                                <span v-if="parseInt(row.btb_type) === 7 && column.key == 'item'">MCON</span>
                                                                 <span v-else>{{ row[column.key] }}</span>
                                                             </template>
-
                                                         </template>
                                                         <template v-else-if="column.type === 'link'">
                                                             <a :href="column.url">{{ row[column.key] }}</a>

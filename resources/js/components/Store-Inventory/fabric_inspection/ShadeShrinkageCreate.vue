@@ -35,7 +35,7 @@
                                         </div>
                                         <div class="col-5">
                                             <!-- <div class="row">
-                                                
+
                                             </div> -->
                                             <div class="row">
                                                 <div class="col-4" style="position: relative; padding-bottom: 0;">
@@ -48,12 +48,18 @@
                                                         <i class="fa fa-clipboard" aria-hidden="true"></i>
                                                     </button>
                                                 </div>
-                                                <div class="col-4" style="padding-bottom: 0;">
+                                                <div class="col-4" style="padding-bottom: 0; margin-bottom: 15px;">
                                                     <div class="form-group has-float-label select-search-group" style="background:red">
                                                         <v-select @input="shrinkageGroupOnChange" v-model="shrinkage_sheet" :options="shrinkage_sheets" label="name" :reduce="(sheet) => sheet.id" id="shrinkage_sheet" placeholder=""> </v-select>
                                                         <label for="shrinkage_sheet">Sheet </label>
                                                     </div>
+                                                    <br>
+                                                    <div v-if="canAny(['Color Change on Shade Shrinkage'])" class="form-group has-float-label select-search-group" style="background:#24SSOVS037; margin-top: -5px;">
+                                                        <v-select @input="shrinkageColorGroupOnChange" v-model="shrinkage_color" :options="attributes.color" label="label" :reduce="(color) => color.value" id="shrinkage_color" placeholder=""> </v-select>
+                                                        <label for="shrinkage_color">Color </label>
+                                                    </div>
                                                 </div>
+
                                                 <div class="col-3" style="position: relative; padding-bottom: 0;">
                                                     <div class="form-group has-float-label ">
                                                         <input style="height: 40px;" type="number" v-model="number_of_wash" class="form-control text-center" id="number_of_wash"
@@ -69,11 +75,11 @@
                                                     <a target="_blank" type="button" class="btn btn-sm btn-danger text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="MBM Shrinkage Report" :href="`${currentUrl}&action=download&type=3`"> <i class="las la-file-excel"></i></a>
 
                                                     <a target="_blank" type="button" class="btn btn-sm btn-info text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="MBM Shrinkage Report" :href="`${currentUrl}&action=download&type=2`"> <i class="las la-file-excel"></i></a>
-                                                    
+
                                                     <a target="_blank" type="button" class="btn btn-sm btn-success text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="Shrinkage Report" :href="`${currentUrl}&action=download&type=1`"> <i class="las la-file-excel"></i></a>
-                                                    
+
                                                     <a target="_blank" type="button" class="btn btn-sm btn-warning text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="CEIL Shrinkage Report" :href="`${currentUrl}&action=download&type=4`"> <i class="las la-file-excel"></i></a>
-                                                    
+
                                                     <a @click="allPrint = true" class="btn btn-sm btn-secondary hidden-print text-white" id="slip" data-toggle="tooltip" data-placement="bottom" title="Slip Print" data-original-title="Slip Print">
                                                         <i class="fa fa-barcode" aria-hidden="true"></i>
                                                     </a>
@@ -94,13 +100,13 @@
                                             <template v-for="(c, k) in  colorList">
                                                 <button :style="c.is_active ? 'background: green; color: white' : ''" :disable="c.is_active" style="border: 1px solid gray; padding: 5px 8px; text-align: center; display: inline-block; border-radius: 4px; margin-right: 4px; margin-bottom: 4px; cursor: pointer;" @click="getRollByColor(c)">{{ c.label }}</button>
                                             </template>
-                                            
+
                                         </ul>
                                     </div>
                                     <div class="row" style="margin-bottom: 10px; border: 1px solid #ccc; border-radius: 5px;">
                                         <div class="col" style="padding: 7px;">
                                             <h4 @click="expand_summary = !expand_summary" style="cursor: pointer;">
-                                                <i class="las" :class="expand_summary ? 'la-minus-square text-danger' : 'la-plus-square text-success'" style="font-size: 18px; margin-right: 5px; background: #ececec;"></i> 
+                                                <i class="las" :class="expand_summary ? 'la-minus-square text-danger' : 'la-plus-square text-success'" style="font-size: 18px; margin-right: 5px; background: #ececec;"></i>
                                                 Summary
                                             </h4>
                                         </div>
@@ -204,7 +210,7 @@
                                                     <th scope="col" rowspan="2" class="text-center bg-primary first_column fixed-column" style="min-width: 60px; max-width: 60px;position: sticky;left: 60px;top: 0;" :style="!additional_info_dialog?'z-index: 1;' : ''">
                                                         Sl&nbsp;NO
                                                     </th>
-                                                    
+
                                                     <th scope="col" rowspan="2" class="text-center fixed-column" style="min-width: 148px; max-width: 148px; background-color: #0db5c8;position: sticky;left: 120px;z-index: 1;top: 0;">
                                                         <v-select v-model="filter.roll" :options="filters.rolls" label="label" :reduce="(sheet) => sheet.value" id="roll_list" placeholder="Select a roll" autocomplete="off">
                                                             <template v-slot:option="option">
@@ -236,7 +242,7 @@
                                                     </th>
                                                     <th scope="col" rowspan="2" class="text-center fixed-column" style="min-width: 200px;max-width: 200px; position: relative; background-color: #0cb1c4;position: sticky;top: 0;z-index: 0;">
                                                         <div>
-                                                            <v-select id="article-id_bulk" name="article-id_bulk" v-model="blukArticle" :options="Object.values(attributes.articles)" label="label" :style="{ width: '100%' }" 
+                                                            <v-select id="article-id_bulk" name="article-id_bulk" v-model="blukArticle" :options="Object.values(attributes.articles)" label="label" :style="{ width: '100%' }"
                                                             :reduce="(art) => art.value" placeholder="Article" @input="changeBulkArticle" autocomplete="off"></v-select>
                                                         </div>
                                                         <div class="custom-control custom-checkbox d-inline">
@@ -244,7 +250,7 @@
                                                             <label class="custom-control-label" for="checkall-article">&nbsp;</label>
                                                         </div><span style="color: white;">| &nbsp; Article |</span> <a @click="unSetCheck('article')" class="text-red">UNSET</a>
                                                     </th>
-                                                
+
                                                     <th scope="col" rowspan="2" class="text-center" style="min-width: 150px;max-width: 150px;background-color: #0cb1c4;">
                                                         <span class="text-white">Actual Width</span>
                                                         <v-select v-model="filter.act_width" :options="Object.values(filters.act_width)" label="label" :reduce="(sheet) => sheet.value" id="act_width" placeholder="Select an actual width" autocomplete="off"></v-select>
@@ -269,7 +275,7 @@
                                                         :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'">
                                                         <span class="text-white">Wash {{ wash_index }}</span>
                                                     </th>
-                                                    
+
                                                     <th scope="col" rowspan="2" class="text-center bg-primary" style="min-width: 150px;max-width: 150px;">
                                                         Shrinkage Avg.&nbsp;Len
                                                     </th>
@@ -315,7 +321,7 @@
                                                         Supplier Len&nbsp;(Mtr.)
                                                     </th>
 
-                                                    
+
                                                     <template v-for="(wash_index,m) in number_of_wash">
                                                         <th scope="col" class="text-center" :key="m+'_1'"
                                                             :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
@@ -437,7 +443,7 @@
                                                             :options="Object.values(attributes.articles)" label="label"
                                                             :reduce="(art) => art.value" placeholder="Article"></v-select>
                                                         </div>
-                                                        
+
                                                     </td>
 
                                                     <td :class="row.act_width ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
@@ -581,7 +587,7 @@
                                                             {{ wash.shrinkage_width }}
                                                         </td>
                                                     </template>
-                                                    
+
                                                     <td class="text-center" :class="row.avg_shrinkage_length ? '' : 'table-danger'" style="min-width: 150px;max-width: 150px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
                                                         {{ row.avg_shrinkage_length }}
                                                     </td>
@@ -617,7 +623,7 @@
                                         <button class="btn btn-sm" :class="current_page === 0 ? 'btn-secondary' : 'btn-info'"  @click="current_page--" :disabled="current_page === 0">Prev</button>
                                         <button class="btn btn-sm" :class="current_page === (parseInt(total_page) - 1) ? 'btn-secondary' : 'btn-info'" @click="current_page++" :disabled="current_page === (parseInt(total_page) - 1)">Next</button>
                                     </div>
-                                    
+
                                 </div>
                             </v-col>
                         </v-row>
@@ -719,7 +725,7 @@
                             </button>
                         </div>
                     </div>
-               
+
                 </div>
             </div>
         </div>
@@ -730,7 +736,7 @@
         <!-- <all-roll-slip-print :item="{rolls:filteredInspectionData}" :gate_in_data="gate_in_data" :gi_type="''" v-if="allPrint" class="slippart" style="display: none;" /> -->
         <all-roll-slip-print-new :item="{rolls:filteredInspectionData}" :gate_in_data="gate_in_data" :gi_type="''" v-if="allPrint" class="slippart" style="display: none;" />
     </div>
-    
+
 </template>
 
 <script>
@@ -743,10 +749,10 @@ import { defaultsDeep } from 'lodash';
     export default {
         name: "ShadeShrinkageCreate",
         props: ['attributes'],
-        components: { 
-            ShrinkageFileSaveDialog, 
-            Pagination, 
-            slip_print 
+        components: {
+            ShrinkageFileSaveDialog,
+            Pagination,
+            slip_print
         },
         data() {
             return {
@@ -776,6 +782,7 @@ import { defaultsDeep } from 'lodash';
                 },
                 number_of_wash: 1,
                 shrinkage_sheet: 0,
+                shrinkage_color:'',
                 shrinkage_sheets:[
                     {'id':'0','name':'All Cotton & Spandex'},
                     {'id':'1','name':'Bi-stretch'},
@@ -911,18 +918,18 @@ import { defaultsDeep } from 'lodash';
 
             const washTypes = [...new Set(this.attributes.inspection_data.map(item => item.wash_type))];
             // console.log(washTypes);
-            
+
             if (washTypes.length > 1) {
                 this.attentionMsg = "This shrinkage sheet contains multiple Shrinkage Sheet data. It is allowed only either all cotton or bi stretch.";
             }
 
             this.filters.remarks = remarks.filter((item, index) => remarks.indexOf(item) === index);
-            
+
 
             let rolls = this.tableData.map(data => {
                 return data.roll_no;
             })
-            
+
             // get params from url
             let paramGrp = window.location.search.replace('?','').split('&');
 
@@ -947,7 +954,7 @@ import { defaultsDeep } from 'lodash';
                     {'id':'1','name':'Bi-stretch'},
                 ];
             }
-            
+
             this.shrinkage_sheet = this.inspection_data[0].wash_type;
             this.shrinkage_group = this.attributes.shrinkage_group;
             this.shrinkage_group_data = this.attributes.shrinkage_group;
@@ -1014,7 +1021,7 @@ import { defaultsDeep } from 'lodash';
                 // console.log(params)
 
                 this.params = params;
-            
+
                 return `${x}?${$.param({
                     unit_id: window.location.search.replace('?', '').split("&")[0].split("=")[1],
                     challan_id: _gis,
@@ -1028,7 +1035,7 @@ import { defaultsDeep } from 'lodash';
                 let rolls = this.inspection_data.map(data => {
                     return data.roll_no;
                 })
-                
+
                 return rolls;
             },
 
@@ -1058,7 +1065,7 @@ import { defaultsDeep } from 'lodash';
                                 colors[key] = [];
                                 colors[key].push(roll.aw_clr_name)
                             }
-                            
+
                             // colors[key] = colors[key] != undefined ? ', ' + roll.aw_clr_name : roll.aw_clr_name;
 
                             rollCount[key] = rollCount[key] != undefined ? rollCount[key] + 1 : 1;
@@ -1115,7 +1122,7 @@ import { defaultsDeep } from 'lodash';
 
                     return orderSummary;
                 }
-                
+
                 return [];
             },
             shrinkageGroupSummary: function() {
@@ -1172,7 +1179,7 @@ import { defaultsDeep } from 'lodash';
 
                         let x = shrinkage_group.filter((ss) => {
                             // console.log(ss);
-                        
+
                             for (let i = 0; i <= shrinkageGrps.length - 1; i++) {
                                 if (shrinkageGrps[i] != null) {
                                     if (ss.group == shrinkageGrps[i]) {
@@ -1205,13 +1212,13 @@ import { defaultsDeep } from 'lodash';
 
                     return ssSummary;
                 }
-                
+
                 return [];
             },
 
             filteredInspectionData: function () {
                 let filteredInspection = this.inspection_data;
-                
+
                 // console.log(this.filter.roll)
                 // if (this.filter.roll != null) {
                 //     console.log(this.filter.roll.replace(/\s/g, ""))
@@ -1259,11 +1266,11 @@ import { defaultsDeep } from 'lodash';
                             if (value.shrinkage_group == null) {
                                 return true;
                             }
-                            
+
                         } else {
                             return value.shrinkage_group?.toLowerCase().includes(this.filter.shrinkage_group.replace(/\s/g, ""));
                         }
-                        
+
                     });
                 }
                 // console.log(this.filter != null && this.filter.shade && this.filter.shade != null && this.filter.shade.trim().length != 0);
@@ -1273,7 +1280,7 @@ import { defaultsDeep } from 'lodash';
                             if (value.shade == null) {
                                 return true;
                             }
-                            
+
                         } else {
                             return value.shade?.toLowerCase().includes(this.filter.shade?.toLowerCase().replace(/\s/g, ""));
                         }
@@ -1287,7 +1294,7 @@ import { defaultsDeep } from 'lodash';
                             if (value.act_width == null) {
                                 return true;
                             }
-                            
+
                         } else {
                             return value.act_width?.toLowerCase().includes(this.filter.act_width.replace(/\s/g, ""));
                         }
@@ -1300,7 +1307,7 @@ import { defaultsDeep } from 'lodash';
                             if (value.length_1 == null) {
                                 return true;
                             }
-                            
+
                         } else {
                             return value.length_1?.toLowerCase().includes(this.filter.length_1.replace(/\s/g, ""));
                         }
@@ -1313,7 +1320,7 @@ import { defaultsDeep } from 'lodash';
                             if (value.width_1 == null) {
                                 return true;
                             }
-                            
+
                         } else {
                             return value.width_1?.toLowerCase().includes(this.filter.width_1.replace(/\s/g, ""));
                         }
@@ -1339,7 +1346,7 @@ import { defaultsDeep } from 'lodash';
 
             filteredInspectionDataWithPagination: function () {
                 let filteredInspection = this.inspection_data;
-                
+
                 // console.log(this.filter.roll)
                 // if (this.filter.roll != null) {
                 //     console.log(this.filter.roll.replace(/\s/g, ""))
@@ -1387,11 +1394,11 @@ import { defaultsDeep } from 'lodash';
                             if (value.shrinkage_group == null) {
                                 return true;
                             }
-                            
+
                         } else {
                             return value.shrinkage_group?.toLowerCase().includes(this.filter.shrinkage_group.replace(/\s/g, ""));
                         }
-                        
+
                     });
                 }
                 // console.log(this.filter != null && this.filter.shade && this.filter.shade != null && this.filter.shade.trim().length != 0);
@@ -1401,7 +1408,7 @@ import { defaultsDeep } from 'lodash';
                             if (value.shade == null) {
                                 return true;
                             }
-                            
+
                         } else {
                             return value.shade?.toLowerCase().includes(this.filter.shade?.toLowerCase().replace(/\s/g, ""));
                         }
@@ -1413,7 +1420,7 @@ import { defaultsDeep } from 'lodash';
                             if (value.act_width == null) {
                                 return true;
                             }
-                            
+
                         } else {
                             return value.act_width?.toLowerCase().includes(this.filter.act_width.replace(/\s/g, ""));
                         }
@@ -1426,7 +1433,7 @@ import { defaultsDeep } from 'lodash';
                             if (value.length_1 == null) {
                                 return true;
                             }
-                            
+
                         } else {
                             return value.length_1?.toLowerCase().includes(this.filter.length_1.replace(/\s/g, ""));
                         }
@@ -1439,7 +1446,7 @@ import { defaultsDeep } from 'lodash';
                             if (value.width_1 == null) {
                                 return true;
                             }
-                            
+
                         } else {
                             return value.width_1?.toLowerCase().includes(this.filter.width_1.replace(/\s/g, ""));
                         }
@@ -1461,7 +1468,7 @@ import { defaultsDeep } from 'lodash';
             checkAllRolls(p, n) {
                 // console.log("checked all");
                 let filteredInspection = this.attributes.inspection_data;
-                
+
                 // console.log(this.filter.roll)
                 // if (this.filter.roll != null) {
                 //     console.log(this.filter.roll.replace(/\s/g, ""))
@@ -1509,11 +1516,11 @@ import { defaultsDeep } from 'lodash';
                             if (value.shrinkage_group == null) {
                                 return true;
                             }
-                            
+
                         } else {
                             return value.shrinkage_group?.toLowerCase().includes(this.filter.shrinkage_group.replace(/\s/g, ""));
                         }
-                        
+
                     });
                 }
                 if (this.filter != null && this.filter.shade != null) {
@@ -1522,7 +1529,7 @@ import { defaultsDeep } from 'lodash';
                             if (value.shade == null) {
                                 return true;
                             }
-                            
+
                         } else {
                             return value.shade?.toLowerCase().includes(this.filter.shade?.toLowerCase().replace(/\s/g, ""));
                         }
@@ -1534,7 +1541,7 @@ import { defaultsDeep } from 'lodash';
                             if (value.act_width == null) {
                                 return true;
                             }
-                            
+
                         } else {
                             return value.act_width?.toLowerCase().includes(this.filter.act_width.replace(/\s/g, ""));
                         }
@@ -1546,7 +1553,7 @@ import { defaultsDeep } from 'lodash';
                             if (value.length_1 == null) {
                                 return true;
                             }
-                            
+
                         } else {
                             return value.length_1?.toLowerCase().includes(this.filter.length_1.replace(/\s/g, ""));
                         }
@@ -1558,7 +1565,7 @@ import { defaultsDeep } from 'lodash';
                             if (value.width_1 == null) {
                                 return true;
                             }
-                            
+
                         } else {
                             return value.width_1?.toLowerCase().includes(this.filter.width_1.replace(/\s/g, ""));
                         }
@@ -1592,14 +1599,19 @@ import { defaultsDeep } from 'lodash';
             enableSSInput() {
                 if (this.hasBinRollSSBlank) {
                     this.isBinRollSSBlankFieldEnabled = true;
-
                     let status = "enabled";
                     this.inspection_data.map(item => {
                         // if (item.original_shade == null || item.original_shade.length == 0) {
                             status = item.is_disabled_shade ? 'enabled' : 'disabled';
-                            item.is_disabled_shade = !item.is_disabled_shade
+                            item.is_disabled_shade = !item.is_disabled_shade;
+                            // item.is_disabled = item.is_disabled ? 'true' : 'false';
+                            // console.log(item.is_disabled);
                         // }
-
+                        if(item.is_disabled){
+                            item.is_disabled = false;
+                        }else{
+                            item.is_disabled = true;
+                        }
                         // if (item.original_shrinkage_group == null || item.original_shrinkage_group.length > 0) {
                             // status = item.is_disabled_shrinkage_group ? 'enabled' : 'disabled';
                             item.is_disabled_shrinkage_group = !item.is_disabled_shrinkage_group
@@ -1703,10 +1715,11 @@ import { defaultsDeep } from 'lodash';
             },
 
             async saveShadeShrinkageFile(fileName) {
+                alert('s');
                 $('.app-loader').show();
                 this.shadeShrinkageSavingAttributes.disabledSaveBtn = true;
-                await http.post(`store_inventory/inspection/shade-shrinkages/save-as-file?filename=${fileName}&${$.param(this.attributes.file_settings)}`, { inspection_data: this.inspection_data, shrinkage_sheet: this.shrinkage_sheet })
-                        .then(res => { 
+                await http.post(`store_inventory/inspection/shade-shrinkages/save-as-file?filename=${fileName}&${$.param(this.attributes.file_settings)}`, { inspection_data: this.inspection_data, shrinkage_color: this.shrinkage_color, shrinkage_sheet: this.shrinkage_sheet })
+                        .then(res => {
                             $('.app-loader').hide();
                             if (res.status == 201) {
                                 this.shadeShrinkageSavingAttributes.disabledSaveBtn = false;
@@ -1885,7 +1898,10 @@ import { defaultsDeep } from 'lodash';
                 }
             },
             common_before_wash_length_calc(index) {
+                // console.log('saving');
+                // console.log(index);
                 Object.values(this.inspection_data).forEach(item => {
+                    // console.log(item);
                     if (!item.is_disabled) {
                         item.wash_data[index].before_wash_length = this.common_before_wash_length[index];
                         this.calculate_avg_length(item, index);
@@ -2104,7 +2120,7 @@ import { defaultsDeep } from 'lodash';
                     // } else {
                     //     shrinkage_group = Object.values(this.shrinkage_group).filter(stage => stage.stage == "many");
                     // }
-                    let filteredShrinkageGroup = Object.values(this.shrinkage_group).filter(stage => 
+                    let filteredShrinkageGroup = Object.values(this.shrinkage_group).filter(stage =>
                         this.number_of_wash == 1 ? stage.stage == "one" : stage.stage == "many"
                     );
 // console.log(filteredShrinkageGroup.length)
@@ -2122,7 +2138,7 @@ import { defaultsDeep } from 'lodash';
                         }
                     }
                     // console.log(this.shrinkage_sheet)
-                    
+
                     // if(this.inspection_data.length > 0 && buyer == '68' && shrinkage_sheet == '1'){
                     //     console.log('bi-stretch');
                     //     this.shrinkage_group = Object.values(this.shrinkage_group_data).filter(stage => stage.buyer_id == "68");
@@ -2150,7 +2166,7 @@ import { defaultsDeep } from 'lodash';
                 }
             },
             save(event) {
-                
+
                 // console.log('saving');
                 $(".app-loader").show();
                 event.preventDefault();
@@ -2169,9 +2185,9 @@ import { defaultsDeep } from 'lodash';
                 // console.log(parseInt(this.inspection_data[0].unit_id) == 2, this.inspection_data[0].wash_data.length > 1)
                 // // counter = 1;
                 if (counter === 0) {
-                    
+
                     self.btnLoader = true;
-                    http.post("/store_inventory/inspection/shade-shrinkages/save-shade-shrinkage", { inspection_data: this.inspection_data, shrinkage_sheet: this.shrinkage_sheet })
+                    http.post("/store_inventory/inspection/shade-shrinkages/save-shade-shrinkage", { inspection_data: this.inspection_data, shrinkage_sheet: this.shrinkage_sheet,shrinkage_color: this.shrinkage_color })
                         .then(function (response) {
                             $(".app-loader").hide();
                             $.notify(response.data.message, response.data.type);
@@ -2181,7 +2197,7 @@ import { defaultsDeep } from 'lodash';
                                 setTimeout(function () {
                                     window.location.reload();
                                 }, 700);
-                            }    
+                            }
                         })
                         .catch(err => {
                             $(".app-loader").hide();
@@ -2216,6 +2232,9 @@ import { defaultsDeep } from 'lodash';
                 // $('.app-loader').show();
                 this.filterShrinkageGroup('change');
                 // $('.app-loader').hide();
+            },
+            shrinkageColorGroupOnChange(){
+                //
             },
             printSlipSingle(roll_no, roll, color) {
                 let clr = color[0];

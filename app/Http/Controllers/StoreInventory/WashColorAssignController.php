@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
+use Carbon\Carbon;
 use TableActivityLog;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Cache;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Models\StoreInventory\FabricColorRoll;
 
@@ -325,10 +327,54 @@ class WashColorAssignController extends Controller
                 return $p;
             })->all();
             $data['pi_info'] = $piInfo;
+
+            $warehouseNBin = Cache::rememberForever('warehouseNBin',  function () {
+                return DB::table("mbm_store_inventory.st_warehouse as w")
+                    ->select("w.unit_id", "w.name as warehouse_name", "w.id as warehouse_id", "b.name as bin_name", "b.id as bin_id")
+                    ->leftJoin("mbm_store_inventory.st_bin as b", "b.warehouse_id", "w.id")
+                    ->get();
+            });
+            $warehouseNBin = $warehouseNBin->whereIn("unit_id", auth()->user()->unit_permissions());
+
+            $warehouses = [];
+
+            collect($warehouseNBin)->map(function ($item) use (&$warehouses) {
+                $warehouses[$item->warehouse_id] = [
+                    'label' => $item->warehouse_name,
+                    'value' => $item->warehouse_id
+                ];
+                return $item;
+            });
+            
+            $bins = [];
+            $warehouseNBin->map(function ($item) use (&$bins) {
+                if (!is_null($item->bin_id)) {
+                    if (!isset($bins[$item->warehouse_id])) {
+                        $bins[$item->warehouse_id] = [];
+                    }
+                    $bins[$item->warehouse_id][] = [
+                        'label' => $item->bin_name,
+                        'value' => $item->bin_id
+                    ];
+
+                    return $item;
+                }
+                
+            });
+
+            $warehouses = collect($warehouses)->values()->toArray();
+
+            $data['warehouse_n_bins'] = [
+                'warehouses' => $warehouses,
+                'bins' => $bins,
+            ];
+            
+            return response()->json($data, 200);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
+
+            return response()->json($data, 400);
         }
-        return response()->json($data);
     }
 
     public function rollFilter(Request $request)
@@ -437,6 +483,10 @@ class WashColorAssignController extends Controller
                     $p['aw_clr_id'] = $input['clr_id'];
                     $p['aw_clr_name'] = $clr->clr_name;
                     $p['aw_clr_addt_name'] = $clr->clr_addt_name ?? null;
+                    $p['bin_id'] = $request->fields['bin_id'];
+                    $p['checked'] = true;
+                    $p['checked_by'] = auth()->user()->id;
+                    $p['checked_at'] = Carbon::now();
                     $fabId = $getFab[$roll['roll_no']] ?? '';
                     // update/create fabric
                     if ($fabId != '') {
@@ -447,6 +497,8 @@ class WashColorAssignController extends Controller
                     }
                 }
             }
+
+            // dd($updateFab);
             
             // INITIAL ROLL INFOS
             $initialRollInfos = DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn('roll_no', $getRolls)->get()->keyBy('roll_no');

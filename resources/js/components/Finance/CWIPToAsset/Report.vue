@@ -13,9 +13,7 @@
                                         placeholder="Select Please...">
                                     </v-select>
                                 </div>
-                                <div class="col-md-6 text-right">
-
-                                </div>
+                                <div class="col-md-6 text-right"></div>
                             </div>
                             <div class="col-md-12">
                                 <div class="row">
@@ -82,6 +80,11 @@
                                     <div class="col-md-2">
                                         <div class="form-group">
                                             <button class="btn btn-outline-danger btn-sm" @click="resetSerach()"><i class="fa fa-undo"></i></button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 text-right">
+                                        <div class="form-group">
+                                            <button @click="exportTableToExcel" class="btn btn-primary">Export to Excel</button>
                                         </div>
                                     </div>
                                 </div>
@@ -161,8 +164,11 @@
                                                 <tr><td colspan="12"></td></tr>
                                             </template>
                                             <tr v-if="productList.length > 0" class="sticky-footer">
-                                                <td colspan="6">
+                                                <td colspan="3">
                                                     <b style="text-align: left;">Total Records {{ total_products }}</b>
+                                                </td>
+                                                <td colspan="3">
+                                                    <b style="text-align: left;">Total Value {{ totalValue }}</b>
                                                 </td>
                                                 <td colspan="7" class="text-right">
                                                     <b style="text-align: left;margin-right: 5px;">Total Page {{ total_page }}</b>
@@ -187,6 +193,7 @@
 </template>
 
 <script>
+import * as XLSX from 'xlsx';
 import PaymentJournal from '../../Purchase/SupplierPayments/PaymentJournal.vue';
 export default {
     name:'CWIPGrnList',
@@ -199,6 +206,7 @@ export default {
             inventory_account_id:null,
             cwip_asset_account_id:null,
             product_list:[],
+            totalValue: 0,
             getFilter:{
                 from_date:null,
                 to_date:null,
@@ -294,7 +302,30 @@ export default {
         },
     },
     methods: {
+        exportTableToExcel() {
+            const table = document.getElementById('product-table')
+            const wb = XLSX.utils.table_to_book(table, { sheet: 'Sheet1' })
+            const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'base64' })
 
+            // Create a downloadable link
+            const blob = this.base64ToBlob(wbout, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+            const url = URL.createObjectURL(blob)
+            const a = document.createElement('a')
+            a.href = url
+            a.download = 'table-data.xlsx'
+            document.body.appendChild(a)
+            a.click()
+            document.body.removeChild(a)
+        },
+        base64ToBlob(base64, type) {
+            const binary = atob(base64)
+            const len = binary.length
+            const bytes = new Uint8Array(len)
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binary.charCodeAt(i)
+            }
+            return new Blob([bytes], { type })
+        },
         async fetchCostCenters() {
             this.cost_centers      = [];
             await axios.get(`/accounting/cost-center-list`)
@@ -346,7 +377,6 @@ export default {
                     this.errors = true;
                 });
         },
-
         async fetchProducts() {
             this.product_list      = [];
             this.searchBtnLoader   = true;
@@ -354,6 +384,10 @@ export default {
                 .then((res) => {
                     this.searchBtnLoader  = false;
                     this.product_list = res.data;
+                    const totalValue2 = this.product_list.reduce((sum, item) => {
+                        return sum + Number(item.value || 0);
+                    }, 0);
+                    this.totalValue = totalValue2.toFixed(2);
                 })
                 .catch((error) => {
                     this.errors = true;

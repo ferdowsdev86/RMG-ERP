@@ -302,6 +302,31 @@
                                             <label for="clr_name">Color </label>
                                         </div>
                                     </div>
+
+                                    <div class="col-md-3 pr-0">
+                                        <div class="form-group has-float-label">
+                                            <v-select
+                                                v-if="warehouseNBin != undefined && warehouseNBin.warehouses != undefined"
+                                                v-model="fields.warehouse_id"
+                                                :options="warehouseNBin.warehouses"
+                                                label="label"
+                                                :reduce="(item) => item.value"
+                                                placeholder="Choose a Warehouse"
+                                            ></v-select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 pr-0">
+                                        <div class="form-group has-float-label">
+                                            <v-select
+                                                    v-if="fields.warehouse_id != null && warehouseNBin != undefined && warehouseNBin.bins[fields.warehouse_id] != undefined"
+                                                v-model="fields.bin_id"
+                                                :options="warehouseNBin.bins[fields.warehouse_id]"
+                                                label="label"
+                                                :reduce="(item) => item.value"
+                                                placeholder="Choose a Bin"
+                                            ></v-select>
+                                        </div>
+                                    </div>
                                     <!-- <div class="col-sm-1 pr-0">
                                         <div class="form-group has-float-label mb-0">
                                             <input type="text" class="form-control" id="group_name" placeholder="Group" v-model="fields.group">
@@ -373,10 +398,13 @@
                 isCheckAll: false,
                 resultFlag: false,
                 challans:[],
+                warehouseNBin: null,
                 fields: {
                     unit_id:null,
                     clr_id: null,
                     remarks: null,
+                    warehouse_id: null,
+                    bin_id: null,
                 },
                 search: {
                     rolls: null,
@@ -575,6 +603,7 @@
                             this.result = JSON.parse(JSON.stringify(this.base_result));
                             this.po_color_allocation = response.data.po_color_allocation;
                             this.pi_info = response.data.pi_info;
+                            this.warehouseNBin = response.data.warehouse_n_bins;
                             // this.onChangeSearch();
                             this.itemLoading = false;
                         }else{

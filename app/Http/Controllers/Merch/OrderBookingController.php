@@ -216,6 +216,7 @@ class OrderBookingController extends Controller
                                 'booking_status' => $amendment > 0 ? 4 : ($bookingdetail['total_booking_require_qty'] <= $order_booking_qty ? 1 : 2),
                                 'zipper_std_data' => json_encode($zipper_std_data)
                             ]);
+
                         if(isset($pi_master_id)){
                             // pi details create
                             $pi_details_id = DB::table('cm_pi_details')->insertGetId([
@@ -311,6 +312,7 @@ class OrderBookingController extends Controller
                                                                 return response()->json($result);
                                                             }
                                                         }
+                                                        dd('ok');
                                                         $booking_details = MrBookingDetail::create([
                                                             'booking_id' => $id,
                                                             'po_id' => $po['po_id'],
@@ -429,16 +431,20 @@ class OrderBookingController extends Controller
                                         }
                                     }else{
                                         foreach ($po['shades'] as $key => $shade) {
+
                                             if (!empty($shade['shade_id'])) {
                                                 $texes = collect($shade['texes'])->filter(function ($item) {
                                                     return $item['req_qty'] > 0 || $item['stock_booking_qty'] > 0;
                                                 });
                                                 foreach ($texes as $key => $value) {
                                                     if (!empty($value['req_qty']) || $value['stock_booking_qty'] > 0) {
+
                                                         $poids[] = $po['po_id'];
                                                         $stockData = [];
+
                                                         if(isset($value['stock_data']) && $value['stock_booking_qty'] > 0)
                                                         {
+
                                                             $stockBookingQty = $value['stock_booking_qty'];
                                                             $store_stock_data = DB::table('mbm_store_inventory.st_stocks as ss')
                                                             ->join('mr_order_entry as o','ss.order_id','o.order_id')
@@ -472,6 +478,7 @@ class OrderBookingController extends Controller
                                                                 return response()->json($result);
                                                             }
                                                         }
+
                                                         $booking_details = MrBookingDetail::create([
                                                             'booking_id' => $id,
                                                             'po_id' => $po['po_id'],
@@ -494,6 +501,7 @@ class OrderBookingController extends Controller
                                                             'stock_data' => json_encode($stockData),
                                                             'stock_booking_qty' => $value['stock_booking_qty'],
                                                         ]);
+
                                                         if(count($stockData) > 0)
                                                         {
                                                             foreach ($stockData as $stData) {
@@ -529,7 +537,7 @@ class OrderBookingController extends Controller
                                                                 'clr_id' => $po['clr_id'],
                                                                 'shade_id' => $shade['shade_id'],
                                                                 'brand' => $value['brand'],
-                                                                'tex_id' => $value['id'],
+                                                                'tex_id' => $value['tex_id'],
                                                                 'remarks' => $value['remarks'],
                                                                 'bk_unit_consumption' => $value['unit_consumption'],
                                                                 'pi_unit_consumption' => $value['unit_consumption'],

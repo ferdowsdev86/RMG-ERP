@@ -203,11 +203,13 @@ class ThreadTexConsumptionController extends Controller
                             $color_data = [];
                             $new_tswc_id = [];
                             $date = date('Y-m-d H:i:s');
+
                             foreach ($supplier['colors'] as $color) {
                                 if(isset($color['id']) && !empty($color['id']))
                                 {
                                     $tswc = ThreadSupplierWiseColor::findOrFail($color['id']);
                                     $tswc->update([
+                                        'clr_id'  => $color['clr_id'],
                                         'color_data' => json_encode($color['shades']),
                                         'updated_at' => $date
                                     ]);
@@ -277,7 +279,6 @@ class ThreadTexConsumptionController extends Controller
             // dd($counter,count($request->stl_data));
             if($counter == count($request->stl_data))
             {
-
                 DB::commit();
                 $data['status'] = 'success';
                 $data['message'] = 'Data has been saved successfully';

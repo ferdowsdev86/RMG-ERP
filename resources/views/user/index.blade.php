@@ -1332,13 +1332,13 @@
                                             @endif
                                             @if($user->can('BL Date Approve'))
                                             <div class="col-sm-25 ml-4 mr-0">
-                                              <a href="{{ url('commercial/export/bl-date-approval-list') }}">
+                                              <a href="{{ url('commercial/export/vessel-sail-date-approval-list') }}">
                                                 <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                                   <div class="feature-i-small iq-bg-warning d-block mauto">
                                                     <i class="fa fa-warning"></i>
                                                   </div>
                                                   <div class="feature-icon-small">
-                                                      <h5>BL Date Approval Pending</h5>
+                                                      <h5>Vessel Sail Date Approval Pending</h5>
                                                   </div>
                                                 </div>
                                               </a>

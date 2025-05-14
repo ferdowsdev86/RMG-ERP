@@ -50,16 +50,16 @@ class ShippingController extends Controller
         //
     }
 
-    public function get_bl_date_approval_list(Request $request){
+    public function get_vessel_sail_date_approval_list(Request $request){
         $data['permission'] = auth()->user()->hasRole('C&F Admin');
         $data['ex_fty_unlock'] = auth()->user()->hasRole('Super Admin') || auth()->user()->canany(['Unlock Ex Factory Date']) ? true : false;
         $data['files']= DB::table('cm_file')->where('status',1)->get();
         $data['buyers']= DB::table('mr_buyer')->get();
         $data['country']= DB::table('mr_country')->get();            
-        return view('commercial.export.shipping.bl-date-pending', compact('data'));
+        return view('commercial.export.shipping.vessel-sail-date-pending', compact('data'));
     }
 
-    public function get_bl_date_approval_list_dataTable(Request $request){
+    public function vessel_sail_date_approval_list_dataTable(Request $request){
         $query = DB::table('mbmcomm.export_master as e')
         ->join('cm_file as f', 'e.file_id', '=', 'f.id')
         ->join('mr_buyer as byr', 'e.buyer_id', '=', 'byr.b_id')
@@ -134,7 +134,8 @@ class ShippingController extends Controller
             $q->orderByDesc('e.id');
         });
 
-        $query = $query->where('e.bl_date_approve_status', 'pending');
+        $query = $query->where('e.vessel_sail_approve_status', 'pending')
+        ->where('e.vessel_sail', '!=', '')->whereNotNull('e.vessel_sail');
         if ($request->per_page == 'All' && $query->count() > 0) {
             $per_page = $query->count();
         } else if ($request->per_page == 'All' && $query->count() == 0) {
@@ -335,15 +336,15 @@ class ShippingController extends Controller
         return sprintf('%sGS%04d', $yearPrefix, $newNumber);
     }
 
-    public function approve_multi_bl_date(Request $e){
+    public function approve_multi_vessel_sail_date(Request $e){
         DB::beginTransaction();
         try {
             $export_masters = ExportMaster::whereIn('id', $e->ids)->get();
             foreach($export_masters as $export_master_info){
                 $export_master = ExportMaster::find($export_master_info->id);
-                $export_master->bl_date_approve_status = 'approved';
-                $export_master->bl_date_approved_by = auth()->user()->id;
-                $export_master->bl_date_approved_at = now();
+                $export_master->vessel_sail_approve_status = 'approved';
+                $export_master->vessel_sail_approved_by = auth()->user()->id;
+                $export_master->vessel_sail_approved_at = now();
                 $export_master->save();
 
                 $default_coa = accountDefaultSettings();
@@ -363,7 +364,7 @@ class ShippingController extends Controller
 
             DB::commit();
             $data['type'] = 'success';
-            $data['message'] = 'Bl Date has been approved.';
+            $data['message'] = 'Vessel Sail Date has been approved.';
         } catch (\Exception $e) {
             DB::rollback();
             $data['type'] = 'error';
@@ -373,13 +374,13 @@ class ShippingController extends Controller
         return $data;
     }
 
-    public function approve_bl_date($id){
+    public function approve_vessel_sail_date($id){
         DB::beginTransaction();
         try {
             $export_master = ExportMaster::find($id);
-            if($export_master->bl_date == null){
+            if($export_master->vessel_sail == null){
                 $data['type'] = 'error';
-                $data['message'] = 'BL date is missing, please check BL Date is already available or not!';
+                $data['message'] = 'Ship on board (Vessel Sail) is missing, please check date is already available or not!';
                 return $data;
             }     
 
@@ -398,9 +399,9 @@ class ShippingController extends Controller
             }
 
             $export_master->fill([
-                'bl_date_approve_status' => 'approved',
-                'bl_date_approved_by' => auth()->user()->id,
-                'bl_date_approved_at' => now()
+                'vessel_sail_approve_status' => 'approved',
+                'vessel_sail_approved_by' => auth()->user()->id,
+                'vessel_sail_approved_at' => now()
             ]);
         } catch (\Exception $e) {
             DB::rollback();
@@ -768,8 +769,8 @@ class ShippingController extends Controller
                 'key' => 'BL No',
                 'value' => $data->bl_no??''
             ],[
-                'key' => 'BL Date',
-                'value' => date('d-M-y',strtotime($data->bl_date))??''
+                'key' => 'Ship On Board (Vessel Sail) Date',
+                'value' => date('d-M-y',strtotime($data->vessel_sail))??''
             ],
             ['key'=> 'INVOICE QTY','value'=> $data->total_invoice_qty.' Pcs'],
             ['key'=> 'INVOICE VALUE','value'=> 'USD '.$data->total_invoice_value],
@@ -816,11 +817,11 @@ class ShippingController extends Controller
             'source' => $data->id,
         ]);
 
-        $result = $this->financeService->saveLedgerEntries(5, ($data->bl_date ? date('Y-m-d H:i:s',strtotime($data->bl_date)) : date('Y-m-d H:i:s')), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
+        $result = $this->financeService->saveLedgerEntries(5, ($data->vessel_sail ? date('Y-m-d H:i:s',strtotime($data->vessel_sail)) : date('Y-m-d H:i:s')), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
         if($result['success'] == true){
             $buyer_ledger = (object)[
                 'supplier_id' => $data->buyer_id,
-                'date' => $data->bl_date,
+                'date' => $data->vessel_sail,
                 'debit' => $total_amount,
                 'credit' => 0,
                 'payment_type' => 'bank-transfer',

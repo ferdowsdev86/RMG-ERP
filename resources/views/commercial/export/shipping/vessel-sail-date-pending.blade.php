@@ -12,11 +12,11 @@
                 <li>
                     <a href="#"> Export </a>
                 </li>
-                <li class="active"> BL Date Approval List</li>
+                <li class="active"> Vessel Sail Date Approval List</li>
             </ul><!-- /.breadcrumb -->
         </div>
         @include('inc/message')
-        <bl-date-approval-list  :attributes="{{ json_encode($data) }}" />
+        <vessel-sail-date-approval-list  :attributes="{{ json_encode($data) }}" />
     </div>
 </div>
 @endsection

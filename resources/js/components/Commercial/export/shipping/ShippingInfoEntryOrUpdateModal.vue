@@ -450,10 +450,15 @@
                                             <!--10-->
                                             <div class="col-md-3 py-0">
                                                 <div class="form-group has-float-label">
-                                                    <input type="date" id="vessel_sail" :disabled="data.vsl_sail_edit" v-model="
-                                                        inputField.vessel_sail
-                                                    " class="form-control" autocomplete="off" />
-                                                    <label for="vessel_sail">Vessel Sail</label>
+                                                    <template v-if="data.value.vessel_sail_approve_status !== 'approved'">
+                                                        <input type="date" id="vessel_sail" :disabled="parseInt(data.value.vessel_sail_lock_status) === 1 ? true  : false" v-model="
+                                                        inputField.vessel_sail" class="form-control" autocomplete="off" />
+                                                    </template>
+                                                    <template v-else>
+                                                        <input type="date" id="vessel_sail" disabled :value="inputField.vessel_sail" class="form-control" autocomplete="off" />
+                                                    </template>
+
+                                                    <label for="vessel_sail">Ship on Board (Vessel Sail)</label>
                                                 </div>
                                             </div>
                                              <!--15-->

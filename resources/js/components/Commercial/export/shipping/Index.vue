@@ -227,6 +227,11 @@
                                                                     <a type="button" v-if="parseInt(row.ex_fty_dt_status) === 1 && attributes.ex_fty_unlock" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="unlockExFty(row)">
                                                                         <i class="text-danger fa fa-lock bigger-120"></i> <span class="text-black">Unlock Ex Factory Date</span>
                                                                     </a>
+                                                                    <template v-if="row.vessel_sail_approve_status !== 'approved'">
+                                                                    <a type="button" v-if="parseInt(row.vessel_sail_lock_status) === 1 && attributes.vessel_sail_unlock" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="unlockVslSail(row)">
+                                                                        <i class="text-danger fa fa-lock bigger-120"></i> <span class="text-black">Unlock Vessel Sail Date</span>
+                                                                    </a>
+                                                                    </template>
                                                                     <!-- <a type="button" v-if="[1,11].includes(parseInt(row.ship_mode_id))" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="airFreightAuthorization(row)">
                                                                         <i class="text-success fa fa-file-o bigger-120"></i> <span class="text-black">Air Freight Authorization</span>
                                                                     </a> -->
@@ -855,6 +860,19 @@
                 if(confirm(`Are you sure to unlock ${row.invoice_no} ex factory date?`))
                 {
                     axios.get("/commercial/export/unlock-ex-fty-date/" + row.id).then((response) => {
+                        $.notify(response.data.message,response.data.status);
+                        if (response.data.status === "success") {
+                            this.getListData();
+                        }
+                    });
+                }
+            },
+            unlockVslSail(row)
+            {
+                if(confirm(`Are you sure to unlock ${row.invoice_no} vessel sail date?`))
+                {
+                    axios.get("/commercial/export/unlock-vessel-sail-date/" + row.id).then((response) => {
+                        $.notify(response.data.message,response.data.status);
                         if (response.data.status === "success") {
                             this.getListData();
                         }

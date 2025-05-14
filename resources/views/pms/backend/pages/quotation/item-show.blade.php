@@ -76,15 +76,19 @@
             @foreach($quotationItems as $key=>$item)
             <tr>
                 <td>{{$key+1}}</td>
-                <td>{{$item->product_type == 1 ? (isset($item->relProduct->category->name)?$item->relProduct->category->name:'') : 'Material'}}</td>
-                <td>
-                    @if($item->product_type == 1)
-                    {{isset($item->relProduct->name)?$item->relProduct->name:''}} {{ getProductAttributesFaster($item->relProduct) }}
-                    @else
-                    {{ optional($item->relMaterial)->item_name }}
-                    @endif
-                </td>
-                <td>{{$item->product_type == 1 ? (isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:'') : ''}}</td>
+                @if($item->product_type == 1)
+                <td>{{ (isset($item->relProduct->category->name)?$item->relProduct->category->name:'') }}</td>
+                <td>{{ isset($item->relProduct->name)?$item->relProduct->name:''}} {{ getProductAttributesFaster($item->relProduct) }}</td>
+                <td>{{ isset($item->relProduct->productUnit->unit_name) ? $item->relProduct->productUnit->unit_name:'' }}</td>
+                @elseif($item->product_type == 3)
+                <td>{{ isset($item->mconTradingItems->category->name)?$item->mconTradingItems->category->name:'' }}</td>
+                <td>{{ isset($item->mconTradingItems->name) ? $item->mconTradingItems->name : '' }}</td>
+                <td>{{ isset($item->mconTradingItems->productUnit->unit_name) ? $item->mconTradingItems->productUnit->unit_name : '' }}</td>
+                @else
+                <td>Material</td>
+                <td>{{ optional($item->relMaterial)->item_name }}</td>
+                <td></td>
+                @endif
                 <td class="text-right">{{number_format($item->unit_price,2)}}</td>
                 <td class="text-center">{{$item->qty}}</td>
                 <td class="text-right">{{number_format($item->sub_total_price,2)}}</td>
@@ -93,7 +97,6 @@
                 @endif
             </tr>
             @endforeach
-
             <tr>
                 <td colspan="5" class="text-right">Total</td>
                 <td colspan="" class="text-center">{{number_format($quotations->relQuotationItems->sum('qty'),0)}}</td>

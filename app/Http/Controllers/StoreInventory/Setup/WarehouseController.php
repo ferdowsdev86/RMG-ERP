@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\StoreInventory\Setup;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\StoreInventory\Setup\Warehouse;
+use Validator;
 use App\Models\Hr\Location;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Cache;
 use App\Services\Common\CommonService;
-use Validator,DB;
+use App\Models\StoreInventory\Setup\Warehouse;
 
 
 class WarehouseController extends Controller
@@ -98,10 +100,14 @@ class WarehouseController extends Controller
                 $warehouse->name = $val['name'];
                 $warehouse->created_by = auth()->user()->id;
                 $warehouse->save();
-              }
+
+                Cache::forget('warehouseNBin');
+            }
+
+            DB::commit();
+
             $data['status'] = true;
             $data['message'] = 'Data Saved Successfully';
-            DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
             $data['message'] = $th->getMessage();
@@ -177,7 +183,10 @@ class WarehouseController extends Controller
             $data['message'] = 'Data Update Successfully';
             
             $data["value"] = Warehouse::with('location')->findOrFail($id);
+            
             DB::commit();
+
+            Cache::forget('warehouseNBin');
         } catch (\Throwable $th) {
             DB::rollback();
             $data['message'] = $th->getMessage();
@@ -198,6 +207,9 @@ class WarehouseController extends Controller
         try {
             $warehouse = Warehouse::findOrFail($id);
             $warehouse->delete();
+
+            Cache::forget('warehouseNBin');
+
             $data["type"] = "success";
             $data["message"] = "Successfully Deleted";
             return response($data);

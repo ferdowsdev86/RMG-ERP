@@ -97,8 +97,9 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
 });
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
     Route::resource('tt-payment', 'TT\TTPaymentController');
+    Route::get('tt-payment-pi-data/{id}/{type}', 'TT\TTPaymentController@pi_data');
     Route::get('tt-payment-list', 'TT\TTPaymentController@dataTable');
-    Route::get('btb-lc-list/{search_text}', 'TT\TTPaymentController@btb_lc_list');
+    Route::get('btb-lc-list', 'TT\TTPaymentController@btb_lc_list');
 });
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
     Route::resource('bank-acceptance-entry', 'BankAcceptanceEntry\BankAcceptanceEntryController');
@@ -110,6 +111,7 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
     Route::get('import-bill-entry-file', 'ImportBillEntry\ImportBillEntryController@file_wise_bill_list');
     Route::post('bill_payment_store', 'BankAcceptanceEntry\BankAcceptanceEntryController@bill_payment_store');
     Route::get('get_bill_payment/{bnk_acpt_id}', 'BankAcceptanceEntry\BankAcceptanceEntryController@get_bill_payment');
+    Route::get('unlock-payment-due-date/{bnk_acpt_id}', 'BankAcceptanceEntry\BankAcceptanceEntryController@unlockPaymentDueDate');
 });
 
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import\Tracking'], function () {
@@ -121,6 +123,7 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
 /*----------- Local Chalan Data Entry Routes -------------------*/
 Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Commercial\Import\ChalanData'], function () {
     Route::post('generate-local-challan-register-docx', 'ChalanController@generateLocalChallanRegisterExcel');
+    Route::post('send-marine-policy-mail', 'ChalanController@sendMarinePolicyMail');
 
     Route::get('entry', 'ChalanController@showForm');
     Route::get('search/btb_list', 'ChalanController@searchBtb');
@@ -268,6 +271,7 @@ Route::group(['prefix' => 'commercial/cash-incentive', 'namespace' => 'Commercia
 
 // Export bill
 Route::get('commercial/import/pi/pi-forwarding-list', 'Commercial\Import\PI\PiForwardingController@showList');
+Route::post('commercial/import/pi-tt-no-update', 'Commercial\Import\PI\PiForwardingController@piPostTTNoUpdate');
 // Route::get('commercial/import/pi/view/{pi_id}', 'Commercial\Import\PI\PiForwardingController@view');
 Route::get('commercial/import/pi/view/{pi_id}', 'Merch\ProformaInvoice\ProformaInvoiceController@pIReport');
 Route::get('commercial/import/tracking_view/{booking_no}', "Merch\OrderBooking\OrderPoBookingController@bookingReport");
@@ -419,6 +423,10 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('bill_of_exchanges/edit/{id}', 'BillOfExchangeController@edit');
     });
 
+    Route::get("factoring-discounting","FactoringDiscounting\InvoiceFactoringDiscountingController@index");
+    Route::get("factoring-discounting-list","FactoringDiscounting\InvoiceFactoringDiscountingController@dataTable");
+    Route::post("factoring-discounting-update","FactoringDiscounting\InvoiceFactoringDiscountingController@update");
+
     Route::group(['prefix' => 'cf_export_bill', 'namespace' => 'CFExportBill'], function () {
         Route::resource('/', 'CFExportBillController');
         Route::get('/list', 'CFExportBillController@list');
@@ -432,12 +440,14 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::resource('shipping_info', ShippingController::class);
         Route::get('shipping_info_list','ShippingController@dataTable');
         Route::get('unlock-ex-fty-date/{id}', 'ShippingController@unlock_ex_fty_date');
+        Route::get('unlock-vessel-sail-date/{id}', 'ShippingController@unlock_vessel_sail_date');
         Route::get('air-freight-authorization-data/{id}', 'ShippingController@air_freight_authorization_data');
         Route::get('merchant-user-list', 'ShippingController@merchant_user_list');
         Route::post('store-air-freight-authorization', 'ShippingController@store_air_freight_authorization');
-        Route::get('bl-date-approval-list', 'ShippingController@get_bl_date_approval_list');
-        Route::get('bl-date-approval-list-dataTable', 'ShippingController@get_bl_date_approval_list_dataTable');
-        Route::put('approve-bl-date/{export_master_id}', 'ShippingController@approve_bl_date');
+        Route::get('vessel-sail-date-approval-list', 'ShippingController@get_vessel_sail_date_approval_list');
+        Route::get('vessel-sail-date-approval-list-dataTable', 'ShippingController@vessel_sail_date_approval_list_dataTable');
+        Route::put('approve-vessel-sail-date/{export_master_id}', 'ShippingController@approve_vessel_sail_date');
+        Route::post('approve-multi-vessel-sail-date', 'ShippingController@approve_multi_vessel_sail_date');
     });
     Route::group(['prefix' => 'export-entry'], function () {
         Route::get('invoice-list', 'ExportEntry\ExportEntryController@dataTable');

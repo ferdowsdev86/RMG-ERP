@@ -219,11 +219,17 @@ $segment5 = request()->segment(5);
                     </a>
                 </li>
                 @endif
-				@if (auth()->user()->can('Commercial Bank Submission'))
+                @if (auth()->user()->can('Commercial Bank Submission'))
                 <li class="@if ($segment2 == 'export' && $segment3 == 'bank_submission') active @endif">
                     <a href="{{ url('commercial/export/bank_submission') }}"><i class="fa fa-university"></i>Bank Submission</a>
                 </li>
                 @endif
+				@if (auth()->user()->can('Factoring & Discounting'))
+                <li class="@if ($segment2 == 'export' && $segment3 == 'factoring-discounting') active @endif">
+                    <a href="{{ url('commercial/export/factoring-discounting') }}"><i class="fa fa-file"></i>Factoring & Discounting</a>
+                </li>
+                @endif
+				
 
                 @if (auth()->user()->can('Bill of Exchange'))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'bill_of_exchanges') active @endif">

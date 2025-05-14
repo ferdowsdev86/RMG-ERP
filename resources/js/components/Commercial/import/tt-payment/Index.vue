@@ -2,9 +2,6 @@
     <div class="row">
         <div class="col-md-12">
             <div class="panel panel-info">
-                <div class="col-md-12 text-right">
-                    <button class="btn btn-primary btn-sm" @click="addTTpayment"><i class="las la-plus-circle"></i> Add New</button>
-                </div>
                 <div class="panel panel-info">
                     <div class="panel-body">
                         <div class="row">
@@ -20,12 +17,13 @@
                                 <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh </a>
                             </div>
 
-                            <div class="col-sm-12 col-md-2">
-                                <div class="form-group has-search">
+                            <div class="col-sm-12 col-md-2 text-right">
+                                <button class="btn btn-primary btn-sm" @click="addTTpayment"><i class="las la-plus-circle"></i> Add New</button>
+                                <!-- <div class="form-group has-search">
                                     <span class="fa fa-search form-control-feedback"></span>
                                     <input type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Type here to search..." />
-                                    <!--<span class="fa fa-times form-control-clear"></span>-->
-                                </div>
+
+                                </div> -->
                             </div>
                         </div>
                         <br/>
@@ -37,18 +35,58 @@
                                             <thead>
                                                 <tr>
                                                     <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
-                                                        {{ column.title }}
-
-                                                        <template v-if="column.orderable">
-                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
-                                                                &#8595;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
-                                                                &#8593;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
-                                                                &#8593; &#8595;
-                                                            </span>
+                                                        <template v-if="index == 1">
+                                                            <v-select v-model="options.filter.unit_id"
+                                                                :options="Object.values(attributes.units)"
+                                                                label="hr_unit_short_name"
+                                                                :reduce="(u) => u.hr_unit_id" id="hr_unit_short_name"
+                                                                placeholder="Unit"
+                                                                style="font-weight: normal;color: #758489;width: 120px;height: 39px;padding: 0;">
+                                                            </v-select>
+                                                        </template>
+                                                        <template v-else-if="index == 2">
+                                                            <input type="text" id="bank_name" v-model="options.filter.bank_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                        </template>
+                                                        <template v-else-if="index == 3">
+                                                            <input type="text" id="file_no" v-model="options.filter.file_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                        </template>
+                                                        <template v-else-if="index == 4">
+                                                            <input type="text" id="sup_name" v-model="options.filter.sup_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                        </template>
+                                                        <template v-else-if="index == 5">
+                                                            <input type="text" id="tt_no" v-model="options.filter.tt_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                        </template>
+                                                        <template v-else-if="index == 6">
+                                                            <div class="btn-group column-hide-show" role="group">
+                                                                <a id="per-page-dropdown" type="button" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                    {{ column.title }} <i class="fa fa-calendar"></i>
+                                                                </a>
+                                                                <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px;width:250px;">
+                                                                    <div class="dropdown-item">
+                                                                        <div class="row">
+                                                                            <div class="col-md-3">
+                                                                                <label for="from" class="text-dark" style="font-weight: bold;">From:</label>
+                                                                            </div>
+                                                                            <div class="col-md-9 text-right">
+                                                                                <input type="date" id="from" name="from" v-model="options.filter.from_date">
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="row my-2">
+                                                                            <div class="col-md-3">
+                                                                                <label for="to" class="text-dark" style="font-weight: bold;">To:</label>
+                                                                            </div>
+                                                                            <div class="col-md-9 text-right">
+                                                                                <input type="date" id="to" name="to" v-model="options.filter.to_date">
+                                                                            </div>
+                                                                        </div>
+                                                                        <button class="btn btn-sm btn-success float-left" type="button" @click="refreshTable()">Clear</button>
+                                                                        <button class="btn btn-sm btn-primary float-right" type="button" @click="getListData()">Submit</button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </template>
+                                                        <template v-else>
+                                                            {{ column.title }}
                                                         </template>
                                                     </th>
                                                 </tr>
@@ -61,7 +99,32 @@
                                                             {{ (parseInt(row_index) + parseInt(1)) }}
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
+                                                            <template v-if="column.key == 'unit'">
+                                                                {{ attributes.units[row.file.hr_unit]?.hr_unit_short_name }}
+                                                            </template>
+                                                            <template v-else-if="column.key == 'bank'">
+                                                                {{ row.bank?.bank_name }}
+                                                            </template>
+                                                            <template v-else-if="column.key == 'file'">
+                                                                {{ row.file?.file_no }}
+                                                            </template>
+                                                            <template v-else-if="column.key == 'supplier'">
+                                                                {{ row.supplier?.sup_name }}
+                                                            </template>
+                                                            <template v-else-if="column.key == 'transaction_date'">
+                                                                {{ dateFormat(row.transaction_date) }}
+                                                            </template>
+                                                            <template v-else-if="column.key == 'tt_no'">
+                                                                {{ (row.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-BTBMaster' ? row.subject.lc_number : row.subject.post_tt_no }}
+                                                            </template>
+                                                            <template v-else-if="column.key == 'amount'">
+                                                               <span style="float:left;"> {{ (row.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-BTBMaster' ? attributes.currencies[row.subject.lc_currency]?.currency_symbol : '$' }}</span>
+                                                               <span> {{ numberFormat(row.amount) }}</span>
+                                                            </template>
+                                                            <template v-else>
                                                                 {{ row[column.key] }}
+                                                            </template>
+
                                                         </template>
                                                         <template v-else-if="column.type === 'link'">
                                                             <a :href="column.url">{{ row[column.key] }}</a>
@@ -80,7 +143,7 @@
                                                                 </a>
                                                                 <div class="dropdown-menu dropdown-button-menu">
 
-                                                                    <a v-if="parseInt(row.oracle_status) === 0" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="editTTPayment(row, options.responseData.indexOf(row))"><i class="ace-icon fa fa-pencil bigger-120"></i> <span class="text-black">Edit</span>
                                                                     </a>
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -164,50 +227,65 @@
                                             <div class="card" style="z-index: 9 !important;z-index:999;">
                                                 <div class="card-body bordered">
                                                     <h5 class="floating-title">TT Information</h5>
-                                                    <div class="row pt-3 pb-2">
-
-                                                        <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
+                                                    <div class="row pt-3 pb-2 mx-1">
+                                                        <div class="col-md-2 py-0 pb-3">
+                                                            <div class="form-group has-float-label select-search-group has-required">
+                                                                <label for="tt"> Type </label>
+                                                                <div class="custom-input-div">
+                                                                    <template v-for="(tt,i) in tt_types">
+                                                                        <input type="radio" :id="`tt_${i}`" :disabled="fields.id ? true  :false" :style="i !== 0 ? 'margin-left:7px;margin-right:2px;' : 'margin-right:2px;'"
+                                                                            v-model="fields.subject_type" :value="tt.value"  :key="`tt_${i}`">
+                                                                        {{ tt.key }}
+                                                                    </template>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-2 col-sm-4  py-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
-                                                                <v-select :disabled="fields.id ? true : false" v-model="fields.btb_master_id" :filterable="false" @input="setData" :options="lc_list" label="lc_number"
-                                                                 :reduce="lc=>lc.id" @search="onSearch" id="btb_master_id" placeholder="Type to search TT No. ...">
-                                                                <template slot="no-options">
-                                                                Type to search TT No. ...
+                                                                <template v-if="fields.id">
+                                                                    <input type="text" id="tt_no" v-model="fields.tt_no" class="form-control" disabled>
                                                                 </template>
-                                                                </v-select>
-                                                                <label for="btb_master_id" >TT No.</label>
+                                                                <template v-else>
+                                                                     <v-select :disabled="!fields.subject_type ? true : false" v-model="fields.subject_id" :filterable="false" @input="setData" :options="lc_list" label="tt_no"
+                                                                    :reduce="lc=>lc.id" @search="onSearch" id="btb_master_id" placeholder="Type to search TT No. ...">
+                                                                    <template slot="no-options">
+                                                                    Type to search TT No. ...
+                                                                    </template>
+                                                                    </v-select>
+                                                                </template>
 
+                                                                <label for="btb_master_id" >TT No.</label>
                                                             </div>
                                                         </div>
 
-                                                        <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
+                                                        <div class="col-md-2 col-sm-4  py-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
                                                                 <input type="text" id="bank" class="form-control" v-model="fields.file_no" autocomplete="off" readonly />
                                                                 <label for="bank">File No.</label>
 
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
+                                                        <div class="col-md-2 col-sm-4  py-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
                                                                 <input type="text" id="bank" class="form-control" v-model="fields.bank" autocomplete="off" readonly />
                                                                 <label for="bank">Bank</label>
 
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
+                                                        <div class="col-md-2 col-sm-4  py-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
                                                                 <input type="text" id="mr_supplier_id" class="form-control" v-model="fields.supplier" autocomplete="off" readonly />
                                                                 <label for="mr_supplier_id" >Supplier</label>
 
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
+                                                        <div class="col-md-2 col-sm-4  py-0 pb-3" v-if="parseInt(fields.subject_type) === 1">
                                                             <div class="form-group has-required has-float-label">
                                                                 <input type="text" id="lc_number" class="form-control" v-model="fields.bacpt_no" autocomplete="off" />
                                                                 <label for="lc_number" >Bank Acceptance No.</label>
-
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
+                                                        <div class="col-md-2 col-sm-4  py-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
                                                                 <input type="date" id="transaction_date" class="form-control" v-model="fields.transaction_date" autocomplete="off" />
                                                                 <label for="transaction_date" >Date</label>
@@ -222,7 +300,7 @@
                                             <div class="card" style="z-index:99;">
                                                 <div class="card-body bordered">
                                                     <h5 class="floating-title">PI Information</h5>
-                                                    <div class="row py-3 px-2">
+                                                    <div class="row py-3 mx-1">
                                                         <table class="table table-sm table-bordered" id="amendment_section">
                                                             <thead class="bg-primary">
                                                                 <tr>
@@ -244,14 +322,10 @@
                                                                     <td class="text-right"><b>${{ fields.amount }}</b></td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <td colspan="3" class="text-right"><b>Bank Charge</b></td>
+                                                                    <td colspan="3" class="text-right"><b>Bank Charge (BDT)</b></td>
                                                                     <td class="text-right">
                                                                         <input type="number" min="0" class="form-control text-right" @input="calculateTotal" v-model="fields.bank_charge">
                                                                     </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td colspan="3" class="text-right"><b>Grand Total</b></td>
-                                                                    <td class="text-right"><b>${{ fields.grand_total }}</b></td>
                                                                 </tr>
                                                             </tbody>
                                                         </table>
@@ -295,12 +369,12 @@
                                             <div class="card" style="z-index: 9 !important;z-index:999;">
                                                 <div class="card-body bordered">
                                                     <h5 class="floating-title">TT Information</h5>
-                                                    <div class="row pt-3 pb-2">
+                                                    <div class="row pt-3 pb-2 mx-1">
                                                         <table class="table table-bordered table-sm">
                                                             <tbody>
                                                                 <tr>
                                                                     <th width="20%">TT NO.</th>
-                                                                    <td width="30%">{{ viewData.lc_number }}</td>
+                                                                    <td width="30%">{{ viewData.tt_no }}</td>
                                                                     <th width="20%">File NO.</th>
                                                                     <td width="30%">{{ viewData.file_no }}</td>
                                                                 </tr>
@@ -327,7 +401,7 @@
                                             <div class="card" style="z-index:99;">
                                                 <div class="card-body bordered">
                                                     <h5 class="floating-title">PI Information</h5>
-                                                    <div class="row py-3 px-2">
+                                                    <div class="row py-3 mx-1">
                                                         <table class="table table-sm table-bordered" id="amendment_section">
                                                             <thead class="bg-primary">
                                                                 <tr>
@@ -348,13 +422,9 @@
                                                                     <td colspan="3" class="text-right"><b>Total</b></td>
                                                                     <td class="text-right"><b>${{ viewData.amount }}</b></td>
                                                                 </tr>
-                                                                <tr>
-                                                                    <td colspan="3" class="text-right"><b>Bank Charge</b></td>
-                                                                    <td class="text-right"><b>${{ viewData.bank_charge }}</b></td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td colspan="3" class="text-right"><b>Grand Total</b></td>
-                                                                    <td class="text-right"><b>${{ viewData.grand_total }}</b></td>
+                                                                <tr v-if="parseFloat(viewData.bank_charge) > 0">
+                                                                    <td colspan="3" class="text-right"><b>Bank Charge (BDT)</b></td>
+                                                                    <td class="text-right"><b>{{ viewData.bank_charge }}</b></td>
                                                                 </tr>
                                                             </tbody>
                                                         </table>
@@ -417,9 +487,9 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "File No.",
+                        title: "Unit",
                         type: "text",
-                        key: "file_no",
+                        key: "unit",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'
@@ -427,32 +497,41 @@ export default {
                     {
                         title: "Bank",
                         type: "text",
-                        key: "short_code",
+                        key: "bank",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'
                     },
                     {
+                        title: "File No.",
+                        type: "text",
+                        key: "file",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+
+                    {
                         title: "Supplier",
                         type: "text",
-                        key: "sup_name",
+                        key: "supplier",
                         isVisible: true,
                         orderable: true,
                         textAlign:'left'
                     },
                     {
-                        title: "TT Number",
+                        title: "TT NO.",
                         type: "text",
-                        key: "lc_number",
+                        key: "tt_no",
                         isVisible: true,
                         orderable: true,
-                        textAlign:'left'
+                        textAlign:'center'
                     },
 
                     {
                         title: "Date",
                         type: "text",
-                        key: "dad_date",
+                        key: "transaction_date",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'
@@ -467,17 +546,9 @@ export default {
                         textAlign:'right'
                     },
                     {
-                        title: "Bank Charge",
+                        title: "Bank Charge (BDT)",
                         type: "text",
                         key: "bank_charge",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign:'right'
-                    },
-                    {
-                        title: "Total",
-                        type: "text",
-                        key: "grand_total",
                         isVisible: true,
                         orderable: true,
                         textAlign:'right'
@@ -506,8 +577,17 @@ export default {
                     pdf: "",
                     print: "",
                 },
-                filter: {},
+                filter: {
+                    sup_name:'',
+                    file_no:'',
+                    bank_name:'',
+                    unit_id:'',
+                    from_date:'',
+                    to_date:'',
+                    tt_no:''
+                },
             },
+            tt_types:[{key:"TT",value:1},{key:"POST TT",value:2}]
         };
     },
     props: ['attributes'],
@@ -519,16 +599,19 @@ export default {
         "options.request.per_page": function () {
             this.getListData();
         },
-        "options.request.search": function () {
+        "options.filter.sup_name": function () {
             this.getListData();
         },
-        "options.filter.lc_code": function () {
+        "options.filter.file_no": function () {
             this.getListData();
         },
-        "options.filter.file_id": function () {
+        "options.filter.bank_name": function () {
             this.getListData();
         },
-        "options.filter.buyer_id": function () {
+        "options.filter.unit_id": function () {
+            this.getListData();
+        },
+        "options.filter.tt_no": function () {
             this.getListData();
         },
     },
@@ -585,13 +668,10 @@ export default {
             this.options.request.search = "";
             for (let keyIndex in this.options.filter) {
                 if (this.options.filter.hasOwnProperty(keyIndex)) {
-                    if (keyIndex === "status") {
-                        this.options.filter[keyIndex] = 1;
-                    } else {
-                        this.options.filter[keyIndex] = "";
-                    }
+                    this.options.filter[keyIndex] = "";
                 }
             }
+            this.getListData();
         },
         orderable(column) {
             if (this.defaultOrder === "") {
@@ -627,14 +707,17 @@ export default {
             this.lc_list = [];
             this.fields = {
                 id:"",
+                tt_no:'',
+                subject_type:"",
                 bacpt_no:"",
                 file_id:"",
                 file_no:"",
                 bank:"",
                 bank_id:"",
-                btb_master_id:"",
+                subject_id:"",
                 transaction_date:"",
                 supplier:"",
+                supplier_id:"",
                 amount:"",
                 bank_charge:"",
                 grand_total:"",
@@ -650,7 +733,7 @@ export default {
         onSearch(search, loading){
             if(search.length) {
                 loading(true);
-                axios.get(`/commercial/import/btb-lc-list/${search}`)
+                axios.get(`/commercial/import/btb-lc-list?search=${search}&type=${this.fields.subject_type}`)
                 .then(response => {
                     this.lc_list = [];
                     this.lc_list = response.data;
@@ -673,7 +756,7 @@ export default {
             this.fields.supplier="";
             this.fields.pi_list=[];
             let btb_data = this.lc_list.filter((lc) => {
-                        return parseInt(lc.id) == parseInt(this.fields.btb_master_id);
+                        return parseInt(lc.id) == parseInt(this.fields.subject_id);
                     })[0];
 
             this.fields.file_id=btb_data.file_id;
@@ -682,7 +765,9 @@ export default {
             this.fields.bank_id=btb_data.bank_id;
             this.fields.supplier=btb_data.supplier;
             this.fields.pi_list=btb_data.pi_list;
-            this.fields.amount=btb_data.total_amend_amount;
+            this.fields.amount=btb_data.value;
+            this.fields.tt_no=btb_data.tt_no;
+            this.fields.supplier_id=btb_data.sup_id;
 
         },
         calculateTotal()
@@ -692,7 +777,7 @@ export default {
             this.fields.grand_total = parseFloat(amount + bank_charge).toFixed(2);
         },
         save(){
-            if(this.fields.btb_master_id)
+            if(this.fields.subject_id)
             {
                 if(this.fields.transaction_date)
                 {
@@ -721,39 +806,76 @@ export default {
         },
         editTTPayment(data, k)
         {
+            this.fields = {
+                id:data.id,
+                tt_no:(data.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-BTBMaster' ? data.subject.lc_number : data.subject.post_tt_no,
+                subject_type:(data.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-BTBMaster' ? 1 : 2,
+                bacpt_no:data.bacpt_no,
+                file_id:data.file_id,
+                file_no:data.file?.file_no,
+                bank:data.bank?.bank_name,
+                bank_id:data.bank_id,
+                subject_id:data.subject_id,
+                transaction_date:data.transaction_date,
+                supplier:data.supplier?.sup_name,
+                supplier_id:data.supplier_id,
+                amount:data.amount,
+                bank_charge:data.bank_charge,
+                pi_list:[]
+            };
+            this.dialog = true;
+            this.modalType = 'Edit';
+            this.modalTitle = this.fields.tt_no+` - Edit TT Payment`;
             try{
-                axios.get(`tt-payment/${data.id}/edit`)
+                axios.get(`tt-payment-pi-data/${data.subject_id}/${(data.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-BTBMaster' ? 1 : 2}`)
                 .then(response => {
-                        this.fields = response.data;
-                        this.lc_list = [{id:this.fields.btb_master_id,lc_number:this.fields.lc_number}];
-                        this.dialog = true;
-                        this.modalType = 'Edit';
-                        this.modalTitle = this.fields.lc_number+` - Edit TT Payment`;
-                    })
-            } catch (e){
-                console.log(e)
-            }
-        },
-        update(data)
-        {
-            this.editModal = false;
-            this.getListData();
-        },
-        viewTTPayment(data)
-        {
-            this.viewData = [];
-            try{
-                axios.get(`tt-payment/${data.id}/edit`)
-                .then(response => {
-                        this.viewData = response.data;
-                        this.viewModal = true;
-                        this.modalTitle = this.fields.lc_number+` - TT Payment Details`;
+                        this.fields.pi_list = response.data;
 
                     })
             } catch (e){
                 console.log(e)
             }
         },
+
+        viewTTPayment(data)
+        {
+            this.viewData = {
+                id:data.id,
+                tt_no:(data.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-BTBMaster' ? data.subject.lc_number : data.subject.post_tt_no,
+                subject_type:(data.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-BTBMaster' ? 1 : 2,
+                bacpt_no:data.bacpt_no,
+                file_id:data.file_id,
+                file_no:data.file?.file_no,
+                bank:data.bank?.bank_name,
+                bank_id:data.bank_id,
+                subject_id:data.subject_id,
+                transaction_date:data.transaction_date,
+                supplier:data.supplier?.sup_name,
+                supplier_id:data.supplier_id,
+                amount:data.amount,
+                bank_charge:data.bank_charge,
+                pi_list:[]
+            };
+            this.viewModal = true;
+            this.modalTitle = this.fields.tt_no+` - TT Payment Details`;
+            try{
+                axios.get(`tt-payment-pi-data/${data.subject_id}/${(data.subject_type).replace(/\\/g, '-') == 'App-Models-Commercial-BTBMaster' ? 1 : 2}`)
+                .then(response => {
+                        this.viewData.pi_list = response.data;
+
+                    })
+            } catch (e){
+                console.log(e)
+            }
+        },
+        numberFormat(value,decimal)
+        {
+            return new Intl.NumberFormat('en-IN',{ minimumFractionDigits: decimal }).format(value);
+        },
+        dateFormat(date)
+        {
+            return date ? moment(date).format('DD-MMM-YY') : null;
+        }
 
     }
 };
@@ -1035,5 +1157,35 @@ table#app-table tr th {
 .custom-label-success {
     background: #2fa360 !important;
     color: #fff !important;
+}
+.custom-input-div {
+    border: 1px solid #d7dbda;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    padding: 5px;
+}
+.dropdown-menu {
+    margin: 0.4rem 0 0;
+    padding-left: 0px !important;
+}
+.dropdown-button-menu div:not(:last-child) {
+    border-bottom: 1px solid #ccc;
+}
+.dropdown-menu .btn i {
+    padding-right: 10px;
+    margin: 0;
+}
+.dropdown-menu span.text-black {
+    line-height: 35px;
+    font-size: 14px;
+}
+span.pull-right.cursor-pointer.position-absolute {
+    position: absolute;
+    right: 0;
+    top: 20%;
+}
+a.dropdown-item.btn:hover {
+    background: #f1f1f1;
 }
 </style>

@@ -393,7 +393,7 @@ class LaysheetController extends Controller
             // dd($request->all());
             $cut_plan   = CutPlanMaster::find($request->cpm_id);
             $orders     = DB::table('mr_order_entry')->whereIn('order_id',collect($cut_plan->order_data)->pluck('order_id')->unique()->values()->all())->pluck('prod_unit')->toArray();
-            $unit_id    = collect($orders)->first();
+            $unit_id    = $cut_plan->unit_id;
             $start_time = date('H:i:s',strtotime($request->start_time));
             $end_time   = date('H:i:s',strtotime($request->end_time));
 

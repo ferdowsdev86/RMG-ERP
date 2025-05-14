@@ -5,7 +5,7 @@
         <div class="card-header d-flex justify-content-between align-items-center">
           <h3 class="card-title mb-0"><i class="fa fa-users"></i> Supplier List</h3>
           <div class="card-tool">
-            <a class="btn btn-sm btn-primary text-white" @click="showSupplierModal">
+            <a class="btn btn-sm btn-primary text-white" @click.prevent="showSupplierModal()">
               <i class="fa fa-plus-circle"></i> Add New
             </a>
           </div>
@@ -71,9 +71,9 @@
                       <a href="#" @click.prevent="showSupplierModal(supplier, index)" class="btn btn-sm btn-primary">
                         <i class="las la-edit"></i>
                       </a>
-                      <a href="#" @click.prevent="deleteSupplier(index)" class="btn btn-sm btn-danger">
+                      <!-- <a href="#" @click.prevent="deleteSupplier(index)" class="btn btn-sm btn-danger">
                         <i class="las la-trash"></i>
-                      </a>
+                      </a> -->
                     </td>
                   </tr>
                   <tr class="text-center text-danger" v-if="dataLoading == false && rspData.length == 0">
@@ -276,6 +276,7 @@ export default {
           await axios.post('/mcontrading/suppliers', this.newSupplier);
         }
         this.supplierModal = false;
+        this.btnDisable = this.btnLoader = false;
         this.getSupplierList(); // Refresh the list after saving
       } catch (error) {
         console.error("Error saving supplier:", error);

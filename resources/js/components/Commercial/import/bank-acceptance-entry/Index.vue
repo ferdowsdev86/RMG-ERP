@@ -6,6 +6,8 @@
                     <button class="btn btn-primary btn-sm" @click="addItem">
                         <i class="las la-plus-circle"></i> Add New
                     </button>
+
+                    <!-- <v-select v-if="attributes.import_payment_due_date_approver" v-model="payment_due_date_lock_status" :options="paymentDueDateLockedStatus" label="name"></v-select> -->
                 </div>
                 <v-app>
                     <v-main>
@@ -31,22 +33,9 @@
 
                                 <div class="panel-body" id="printArea">
                                     <div class="col-md-12 report-header">
-                                        <div
-                                            style="
-                                                text-align: center;
-                                                width: 100%;
-                                            "
-                                        >
-                                            <h5
-                                                style="
-                                                    margin: 0;
-                                                    font-size: 16px;
-                                                "
-                                            >
-                                                <b
-                                                    >Bank Acceptance Entry
-                                                    List</b
-                                                >
+                                        <div style="text-align: center; width: 100%;">
+                                            <h5 style="margin: 0;font-size: 16px;">
+                                                <b>Bank Acceptance Entry List</b>
                                             </h5>
                                         </div>
                                     </div>
@@ -74,15 +63,15 @@
                                                             ? 'color: black'
                                                             : 'color: #1976d2'
                                                     "
-                                                    @click="
+                                                    @click="parseInt(item.dad_lock_status) !== 1 ?
                                                         get_bill_payment(
                                                             item,
                                                             tableData.indexOf(
                                                                 item
                                                             )
-                                                        )
+                                                        ) : null
                                                     "
-                                                    >{{ item.lc_number }}</a
+                                                    >{{ item.lc_number }} <i v-if="parseInt(item.dad_lock_status) === 1" class="fa fa-lock text-danger" title="Dad Entry Locked! Contact with supervisor to unlock the dad entry."></i></a
                                                 >
                                             </td>
                                         </template>
@@ -981,11 +970,16 @@ export default {
             btnLoader:false,
             fields: {},
             yes_no: ["Yes", "No"],
+            paymentDueDateLockedStatus: [
+                { id: 1, name: 'Payment Due Date Locked Data' },
+                { id: 2, name: 'Payment Due Date Unlocked Data' }
+            ],
             bank_calculate: ["Bank", "Calculate"],
             lcList: [],
             invoice_list: [],
             errors: {},
             search: "",
+            payment_due_date_lock_status: "",
             selected_bill_payment_index: null,
             target:null,
             headers: [
@@ -1141,6 +1135,9 @@ export default {
         },
         "inputPaymentBillField.dad_amount": function (value) {
             this.inputPaymentBillField.dad_amount = parseFloat(String(value).replace(/,/g, ""));
+        },
+        payment_due_date_lock_status: function (value) {
+            this.inputPaymentBillField.dad_lock_status = parseFloat(String(value).replace(/,/g, ""));
         },
         search(value) {
             this.search = String(value).replace(/,/g, "");
@@ -1350,6 +1347,8 @@ export default {
         viewItem(data) {
             this.viewData = [];
             this.viewData = data;
+            this.viewData.import_payment_due_date_approver = this.attributes.import_payment_due_date_approver;   
+            // console.log(this.attributes.import_payment_due_date_approver, this.viewData);
             this.viewModal = true;
         },
 

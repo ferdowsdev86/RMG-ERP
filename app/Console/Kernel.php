@@ -13,12 +13,10 @@ use App\Console\Commands\OrderChangeLog;
 use App\Jobs\RollLaysheetMonitoringEmail;
 use App\Console\Commands\DailyStockReport;
 use App\Console\Commands\StlSmvIncomplete;
-use App\Jobs\NptProcessFactoryHeadEmailJob;
 use App\Jobs\PoShortCuttingMonitoringEmail;
 use Illuminate\Console\Scheduling\Schedule;
 use App\Console\Commands\AttDeviceToDataSyn;
 use App\Console\Commands\ShortLeadTimeOrder;
-use App\Jobs\NptProcessElectricianHeadEmail;
 use App\Console\Commands\DailyProdTargetCreate;
 use App\Console\Commands\DailyStoreReceiveReport;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
@@ -53,15 +51,17 @@ class Kernel extends ConsoleKernel
         Commands\SupplierLoan::class,
         Commands\UpasInterest::class,
         Commands\DailyProdTargetCreate::class,
-        Commands\ExportPaymentDataOracleTransfer::class,
-        Commands\ImportPaymentDataOracleTransfer::class,
-        Commands\ImportTTPaymentDataOracleTransfer::class,
-        Commands\ExportRmgOracleTransfer::class,
-        Commands\ExportTaxOracleTransfer::class,
-        Commands\DadOracleTransfer::class,
+        // Commands\ExportPaymentDataOracleTransfer::class,
+        // Commands\ImportPaymentDataOracleTransfer::class,
+        // Commands\ImportTTPaymentDataOracleTransfer::class,
+        // Commands\ExportRmgOracleTransfer::class,
+        // Commands\ExportTaxOracleTransfer::class,
+        // Commands\DadOracleTransfer::class,
         Commands\LeaseProvisionJournal::class,
         Commands\CheckUnsatisfiedComplaints::class,
         Commands\AssetDepreciation::class,
+        Commands\DispatchNptElectricianHeadMailJob::class,
+        Commands\DispatchNptFactoryHeadMailJob::class,
 
         // Commands\InsertProductStatusReportData::class,
         // Commands\FundPositionReport::class,
@@ -91,8 +91,9 @@ class Kernel extends ConsoleKernel
         ->weeklyOn(6, '8:30');
         $schedule->job(new PoShortCuttingMonitoringEmail())
         ->weeklyOn(3, '7:40');
-        $schedule->job(new NptProcessElectricianHeadEmail())->everyMinute();
-        $schedule->job(new NptProcessFactoryHeadEmailJob())->everyMinute();
+
+        $schedule->command('npt:dispatch-electrical-head-email')->everyMinute();
+        $schedule->command('npt:dispatch-factory-head-email')->everyMinute();
         // // dispatch daily oracle data syn job
         /*$schedule->job((new ProcessOraSynStlOrd())->onQueue('default'))->twiceDaily(7, 12);
         $schedule->job((new ProcessOraSynPo())->onQueue('default'))->twiceDaily(6, 14, 35);*/
@@ -146,12 +147,12 @@ class Kernel extends ConsoleKernel
         $schedule->command('stl:smv-null')->dailyAt('7:00');
         $schedule->command('supplier:loan')->dailyAt(6, 23);//Import Supplier Loan Creation
         $schedule->command('upas:interest')->monthlyOn(date('t'), '20:00');//Import Payment Bank Loan Interest
-        $schedule->command('oracle:export-payment')->dailyAt('22:00');//Transfer Export Bank Advice Data To Oracle Server
-        $schedule->command('oracle:import-payment')->dailyAt('22:15');//Transfer Import Bank Payment Data To Oracle Server
-        $schedule->command('oracle:import-tt-payment')->dailyAt('22:30');//Transfer Import TT Payment Data To Oracle Server
-        $schedule->command('oracle:bank-rmg')->dailyAt('22:40');//Transfer Import TT Payment Data To Oracle Server
-        $schedule->command('oracle:bank-tax')->dailyAt('22:50');//Transfer Import TT Payment Data To Oracle Server
-        $schedule->command('oracle:dad')->dailyAt('23:00');//Transfer Import TT Payment Data To Oracle Server
+        // $schedule->command('oracle:export-payment')->dailyAt('22:00');//Transfer Export Bank Advice Data To Oracle Server
+        // $schedule->command('oracle:import-payment')->dailyAt('22:15');//Transfer Import Bank Payment Data To Oracle Server
+        // $schedule->command('oracle:import-tt-payment')->dailyAt('22:30');//Transfer Import TT Payment Data To Oracle Server
+        // $schedule->command('oracle:bank-rmg')->dailyAt('22:40');//Transfer Import TT Payment Data To Oracle Server
+        // $schedule->command('oracle:bank-tax')->dailyAt('22:50');//Transfer Import TT Payment Data To Oracle Server
+        // $schedule->command('oracle:dad')->dailyAt('23:00');//Transfer Import TT Payment Data To Oracle Server
 
         //  $schedule->command('email:fund-position-report')
         // ->dailyAt('9:00');
@@ -173,6 +174,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('ord:short-leadtime')->dailyAt('06:30');
 
         $schedule->command('attendance:manual-log')->dailyAt('06:05');
+        $schedule->command('schedule:import-payment-due-date-alert-mail')->dailyAt('09:00');
+        $schedule->command('schedule:import-payment-due-date-lock')->dailyAt('22:00');
 
         // salary provisions
         // $schedule->command('provisions:salary')->monthlyOn(1, '15:00');

@@ -117,7 +117,6 @@
                                             {{$key + 1}}
                                         </td>
                                         <td rowspan="{{ $requisition->requisitionItems->where('is_send','no')->count()}}">
-
                                             <a href="javascript:void(0)" data-src="{{route('pms.requisition.list.view.show',$requisition->id)}}" class="btn btn-link requisition m-1 rounded showRequistionDetails">{{ $requisition->reference_no }}</a>
                                         </td>
                                         @endif
@@ -125,15 +124,16 @@
                                         <td>
                                             @if($requisition->type == 3)
                                             {{isset($values->material->item_name) ? $values->material->item_name : ''}}
+                                            @elseif($requisition->type == 5)
+                                            {{ isset($values->mconTradingItems->name) ? $values->mconTradingItems->name : '' }}
+                                            <input type="hidden" name="product_type[]" value="3">
                                             @else
                                             {{isset($values->product->name)?$values->product->name: ''}} {{ getProductAttributesFaster($values->product) }}
                                             @endif
-
                                         </td>
 
                                         <td>
                                             <input type="number" name="request_qty[{{$values->product_id}}&{{$values->id}}][]" min="1" max="99999999" value="{{($sumOfSendRFP>0)?number_format($values->qty-$sumOfSendRFP,0): $values->qty}}" disabled class="form-control rounded request_qty text-center" onchange="calculateTotal()" readonly onkeyup="calculateTotal()">
-
                                             @if($sumOfSendRFP >0)
                                             <input type="hidden" name="qty[{{$values->product_id}}&{{$values->id}}][]" value="{{$values->qty-$sumOfSendRFP}}">
                                             @else
@@ -141,7 +141,11 @@
                                             @endif
                                         </td>
                                         <td>
+                                        @if($requisition->type == 5)
+                                            {{ isset($values->mconTradingItems->unit) ? $values->mconTradingItems->unit : '' }}
+                                        @else
                                             {{isset($values->product->productUnit->unit_name)?$values->product->productUnit->unit_name:''}}
+                                        @endif
                                         </td>
                                         <!-- <td class="text-center">
                                             <input type="checkbox" name="requisition_item_id[]"
@@ -158,12 +162,10 @@
 
                                     <tr>
                                         <td colspan="3">Total:</td>
-
                                         <td class="text-center" id="request_qty"></td>
                                         <td></td>
                                         <td></td>
                                     </tr>
-
                                 </tbody>
                             </table>
                         </div>

@@ -286,7 +286,7 @@
                                                                 <input type="text" id="lc_number" :disabled="fields.is_dummy" class="form-control" v-model="fields.lc_number" autocomplete="off" />
                                                                 <label for="lc_number" >{{ parseInt(fields.lc_type_id) === 4 ? 'TT' : 'L/C' }} number</label>
                                                                 <small v-if="errors.lc_number" class="text-danger">{{ errors.lc_number[0] }}</small>
-                                                                <input type="checkbox" v-model="fields.is_dummy" /> Dummy L/C No.
+                                                                <input type="checkbox" v-model="fields.is_dummy" /> Dummy {{ parseInt(fields.lc_type_id) === 4 ? 'TT' : 'L/C' }} No.
                                                             </div>
                                                         </div>
                                                         <div class="col-md-2 col-sm-4 py-0 pb-3">

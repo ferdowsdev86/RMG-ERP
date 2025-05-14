@@ -48,7 +48,7 @@ Vue.component('vessel-setup', require('./../components/Commercial/Setup/Vessel.v
 Vue.component('export-forwarder-setup', require('./../components/Commercial/Setup/ExportForwarder.vue').default);
 Vue.component('shipping-company', require('./../components/Commercial/Setup/ShippingCompany.vue').default);
 Vue.component('shipping-list', require('./../components/Commercial/export/shipping/Index.vue').default);
-Vue.component('bl-date-approval-list', require('./../components/Commercial/export/shipping/BlDateApprovalList.vue').default);
+Vue.component('vessel-sail-date-approval-list', require('../components/Commercial/export/shipping/VesselSailDateApprovalList.vue').default);
 
 Vue.component('buyer-payment-terms', require('./../components/Commercial/Setup/BuyerPaymentTerms.vue').default);
 Vue.component('lc-charge-setup', require('./../components/Commercial/Setup/LCCharge.vue').default);
@@ -108,3 +108,4 @@ Vue.component('pi-revision', require('./../components/Commercial/import/pi/Revis
 Vue.component('import-insurance-submission', require('./../components/Commercial/import/insurance_submission/Index.vue').default);
 
 Vue.component('apparel-invoice', require('./../components/Commercial/Bank/ApparelInvoice/Index.vue').default);
+Vue.component('factoring-discounting', require('./../components/Commercial/export/factoring-discounting/Index.vue').default);

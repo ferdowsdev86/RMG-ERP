@@ -539,6 +539,7 @@ class CutPlanController extends Controller
         $data['size_category'] = $sizeCategory;
         $data['size_colspan'] = $sizeColspan;
         $data['statements_sl'] = $statementDetails;
+        $data['row_move_permission'] = auth()->user()->canany(['Cut Plan Row Movement']);
         if($request->has('excel') && $request->excel == 'download')
         {
             if($master_data->b_id == 49)

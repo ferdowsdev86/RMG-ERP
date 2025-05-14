@@ -374,7 +374,7 @@ class BTBController extends Controller
                     "cancel_amount","cancel_date","close_date","total_amend_amount","lc_open_charge","stamp_charge","credit_report_charge",
                     "vat_on_credit_report_charge","lc_clause_charge","dc_amendment_charge","minimum_charge","insurance_company_id",
                     "from_port_id", "to_port_id","total_ic","total_lc_charge","epz_status"
-                ])->merge(['updated_by'=>auth()->user()->id,'updated_at' => date('Y-m-d H:i:s')])->all();
+                ])->merge(['is_dummy' => $request->is_dummy == "true" ? 1 : 2,'updated_by'=>auth()->user()->id,'updated_at' => date('Y-m-d H:i:s')])->all();
 
                 $btb_master = BTBMaster::with(['has_btb_child','supplier','ins_comp','currency','lc_type','file'])->find($request->id);
                 $lc_type = $btb_master->lc_type->lc_type_name;
@@ -836,7 +836,7 @@ class BTBController extends Controller
                                                     }
                                                     $insuranceData = BTBChildInsurance::create([
                                                         'btb_master_id' => $btb_master->id,
-                                                        'btb_child_id' => $value['id'],
+                                                        'btb_child_id' => $btb_child->id,
                                                         'mc_code' => $mc_code,
                                                         'mc_prefix' => $value['amend_no'] == 0 ? 'MC' : 'ADDN',
                                                         "marine_cover_no" => $insurance['marine_cover_no'],
@@ -1085,7 +1085,7 @@ class BTBController extends Controller
         ")
         // ->where('pim.audit_status',1)
         ->when($lc_type == 1 || $lc_type == 2, function($q) use ($file_id,$lc_type){
-            $q->whereIn('pim.tt_foc_type',[1,2])//1=TT,2=FOC TT PI
+            $q->where('pim.tt_foc_type',1)//1=TT,2=FOC TT PI
             ->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]])
             ->when($lc_type == 1,function($p){
                 $p->where('pim.tt_approval_status',1);
@@ -1235,7 +1235,7 @@ class BTBController extends Controller
         ")
         // ->where('pim.audit_status',1)
         ->when($request->btb_type == 1 || $request->btb_type == 2, function($q) use ($request){
-            $q->whereIn('pim.tt_foc_type',[1,2])//1=TT,2=FOC TT PI
+            $q->where('pim.tt_foc_type',1)//1=TT,2=FOC TT PI
             ->where('sc.file_no_id',$request->file_id)
             ->when($request->btb_type == 1,function($p){
                 $p->where('pim.tt_approval_status',1);

@@ -30,7 +30,7 @@ class CustomerController extends Controller
 
     public function data(Request $request)
     {
-        $query = Customer::query();
+        $query = Customer::orderBy('id', 'desc');
     
         if ($request->filled('name')) {
             $query->where('name', 'like', '%' . $request->name . '%');

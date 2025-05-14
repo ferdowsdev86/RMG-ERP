@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\StoreInventory;
 
 use Exception;
-use TableActivityLog;
 use Carbon\Carbon;
+use TableActivityLog;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Gate;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\Cache;
 use App\Models\StoreInventory\StStocks;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Models\StoreInventory\StInventory;
@@ -29,53 +30,99 @@ class GateIn2InventoryController extends Controller
      *
      * @return \Illuminate\Http\Response|\Illuminate\Contracts\View\Factory|\Illuminate\View\View
      */
-    public function index(Request $request)
+    // public function index(Request $request)
+    // {
+    //     $units = [];
+    //     unit_by_id()->map(function ($unit) use (&$units) {
+    //         if (in_array($unit['hr_unit_id'], [1, 2, 3])) {
+    //             $units[] = [
+    //                 'label' => $unit['hr_unit_short_name'],
+    //                 'value' => $unit['hr_unit_id'],
+    //             ];
+    //         }
+    //     });
+
+    //     $data = [
+    //         'units' => $units,
+    //         'categories' => [
+    //             [
+    //                 'label' => 'Fabric',
+    //                 'value' => 1,
+    //             ],
+    //             [
+    //                 'label' => 'Accessories',
+    //                 'value' => 2,
+    //             ]
+    //         ],
+    //         'reportTypes' => [
+    //             [
+    //                 'label' => 'All',
+    //                 'value' => 1,
+    //             ],
+    //             [
+    //                 'label' => 'Bulk',
+    //                 'value' => 2,
+    //             ],
+    //             [
+    //                 'label' => 'Replenishment',
+    //                 'value' => 3,
+    //             ],
+    //             [
+    //                 'label' => 'Sample',
+    //                 'value' => 4,
+    //             ]
+    //         ],
+    //         'inventory_modify' => auth()->user()->can('Store Inventory Modify'),
+    //     ];
+    //     $data['request'] = $request->all();
+
+    //     return view("store_inventory.gate-in-to-inventory.list", compact('data'));
+    // }
+
+    public function getWarehouseNBins()
     {
-        $units = [];
-        unit_by_id()->map(function ($unit) use (&$units) {
-            if (in_array($unit['hr_unit_id'], [1, 2, 3])) {
-                $units[] = [
-                    'label' => $unit['hr_unit_short_name'],
-                    'value' => $unit['hr_unit_id'],
+        $warehouseNBin = Cache::rememberForever('warehouseNBin',  function () {
+            return DB::table("mbm_store_inventory.st_warehouse as w")
+                ->select("w.unit_id", "w.name as warehouse_name", "w.id as warehouse_id", "b.name as bin_name", "b.id as bin_id")
+                ->leftJoin("mbm_store_inventory.st_bin as b", "b.warehouse_id", "w.id")
+                ->get();
+        });
+        $warehouseNBin = $warehouseNBin->whereIn("unit_id", auth()->user()->unit_permissions());
+
+        $warehouses = [];
+
+        collect($warehouseNBin)->map(function ($item) use (&$warehouses) {
+            $warehouses[$item->warehouse_id] = [
+                'label' => $item->warehouse_name,
+                'value' => $item->warehouse_id
+            ];
+            return $item;
+        });
+        // dd($warehouses);
+        $bins = [];
+        $warehouseNBin->map(function ($item) use (&$bins) {
+            if (!is_null($item->bin_id)) {
+                if (!isset($bins[$item->warehouse_id])) {
+                    $bins[$item->warehouse_id] = [];
+                }
+                $bins[$item->warehouse_id][] = [
+                    'label' => $item->bin_name,
+                    'value' => $item->bin_id
                 ];
+
+                return $item;
             }
+            
         });
 
-        $data = [
-            'units' => $units,
-            'categories' => [
-                [
-                    'label' => 'Fabric',
-                    'value' => 1,
-                ],
-                [
-                    'label' => 'Accessories',
-                    'value' => 2,
-                ]
-            ],
-            'reportTypes' => [
-                [
-                    'label' => 'All',
-                    'value' => 1,
-                ],
-                [
-                    'label' => 'Bulk',
-                    'value' => 2,
-                ],
-                [
-                    'label' => 'Replenishment',
-                    'value' => 3,
-                ],
-                [
-                    'label' => 'Sample',
-                    'value' => 4,
-                ]
-            ],
-            'inventory_modify' => auth()->user()->can('Store Inventory Modify'),
-        ];
-        $data['request'] = $request->all();
+        // dd($warehouses, $bins);
+        $warehouses = collect($warehouses)->values()->toArray();
 
-        return view("store_inventory.gate-in-to-inventory.list", compact('data'));
+        return response()->json(
+            [
+                'warehouses' => $warehouses,
+                'bins' => $bins
+            ], 200);
     }
 
     public function attributes(Request $request)
@@ -5084,8 +5131,9 @@ class GateIn2InventoryController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            $stData = $request->data;
-            $fields = $request->fields;
+            $stData = $request->roll_info['data'];
+            $fields = $request->roll_info['fields'];
+            $wFields = $request->fields;
             // dd($fields['clr_id']);
             $clrId = null;
             if (isset($fields['clr_id'])) {
@@ -5194,6 +5242,10 @@ class GateIn2InventoryController extends Controller
                     $insFab = $getFabIns[$value['fab_id']] ?? null;
 
                     if (is_null($value['fab_id']) || is_null($insFab)) {
+                        if (!$request->has('fields') || is_null($request->fields['bin_id']) || $request->fields['bin_id'] == '' || $request->fields['bin_id'] == 'null') {
+                            throw new UserDisplayableException("Bin required!");
+                        }
+                        
                         // insert gate in
                         // DB::enableQueryLog();
                         $alreadySimilarRoll = DB::table("mbm_store_inventory.fabric_color_rolls")->select('gi_id', 'fc_id', 'inspection_result_id', 'cutable_width', 'inv_width', 'aw_clr_code', 'gi_order_id', 'gi_clr_id', 'gi_pi_id')
@@ -5249,7 +5301,7 @@ class GateIn2InventoryController extends Controller
                                 'ref_gi_id' => null,
                                 'packing_status' => 2,
                                 'color_source' => 2,
-                                'transfer_history' => null
+                                'transfer_history' => null,
                             ]);
 
                             // insert fabric colors
@@ -5318,8 +5370,14 @@ class GateIn2InventoryController extends Controller
                             'gi_clr_id' => $giClrId,
                             'gi_pi_id' => $giPiId,
                             'inspection_result_id' => $inspectionResultId,
+                            'checked_by' => auth()->user()->id,
+                            'checked_at' => Carbon::now(),
                             'created_by' => auth()->user()->id,
                             'created_at' => Carbon::now(),
+                            'bin_id' => $wFields['bin_id'],
+                            'checked' => true,
+                            'checked_by' => auth()->user()->id,
+                            'checked_at' => Carbon::now(),
                         ];
 
                         $fabInsert[] = $fabRoll;
@@ -5538,11 +5596,14 @@ class GateIn2InventoryController extends Controller
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Successfully updated!';
+
+            return response()->json($data, 200);
         } catch (\Exception $e) {
             DB::rollBack();
             $data['message'] = $e->getMessage();
+
+            return response()->json($data, 400);
         }
-        return response()->json($data);
     }
 
     // public function moveToInprocess(Request $request)

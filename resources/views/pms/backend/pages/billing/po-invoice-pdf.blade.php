@@ -357,13 +357,21 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                     $i=1;
                 @endphp
                 @foreach($products as $key=>$item)
+                    @php 
+                        $item_name = isset($item->relProduct->name) ? $item->relProduct->name : '';
+                        $item_name .= getProductAttributesFaster($item->relProduct);
+                        $item_uom = isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:'';
+                        $item_cat = isset($item->relProduct->category->name)?$item->relProduct->category->name:'';
+                        if($requisition->type == 5){
+                            $item_name = isset($item->mconTradingItems->name) ? $item->mconTradingItems->name : '';
+                            $item_uom = isset($item->mconTradingItems->productUnit->unit_name)?$item->mconTradingItems->productUnit->unit_name:'';
+                            $item_cat = isset($item->mconTradingItems->category->name)?$item->mconTradingItems->category->name:'';
+                        }
+                    @endphp
                 <tr>
                     <td class="text-center">{{$i++}}</td>
-                    <td>{{isset($item->relProduct->name)?$item->relProduct->name:''}}
-                        {{ getProductAttributesFaster($item->relProduct) }}</td>
-                    <td style="text-align: center;">
-                        {{isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:''}}
-                    </td>
+                    <td>{{ $item_name }}</td>
+                    <td style="text-align: center;"> {{ $item_uom }} </td>
                     <td style="text-align: center;">{{number_format($item->qty, 2)}}</td>
                     <td class="text-right">{{ $item->unit_price }}</td>
                     @if($products->sum('discount') > 0 || $products->sum('vat') > 0)

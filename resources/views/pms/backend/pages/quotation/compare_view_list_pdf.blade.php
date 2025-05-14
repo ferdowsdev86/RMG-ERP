@@ -131,14 +131,26 @@
             @endphp
             @if(isset($quotation->id))
             @foreach($quotation->relQuotationItems as $key=>$item)
+                @php
+                $item_uom = "";
+                if($item->product_type == 1){
+                    $item_name = isset($item->relProduct->name)?$item->relProduct->name.getProductAttributesFaster($item->relProduct):'';
+                    $item_category = isset($item->relProduct->category->name)?$item->relProduct->category->name:'';
+                    $item_uom = $item->relProduct->productUnit->unit_name;
+                } else if($item->product_type == 3){
+                    $item_name = $item->mconTradingItems->name;
+                    $item_uom = @$item->mconTradingItems->productUnit->unit_name;
+                    $item_category = $item->mconTradingItems->category?$item->mconTradingItems->category->name:'';
+                } else {
+                    $item_name = optional($item->relMaterial)->item_name;
+                    $item_category = 'Material';
+                }
+                @endphp
             <tr>
                 <td class="text-center">{{$key+1}}</td>
-                <td>{{isset($item->relProduct->category->name)?$item->relProduct->category->name:''}}</td>
-                <td>{{isset($item->relProduct->name)?$item->relProduct->name:''}}
-                    {{getProductAttributesFaster($item->relProduct)}}
-                </td>
-                <td>{{isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:''}}
-                </td>
+                <td>{{ $item_category }}</td>
+                <td>{{ $item_name }}</td>
+                <td>{{ $item_uom }}</td>
                 <td class="text-center">{{$item->qty}}</td>
 
                 @foreach($quotations as $key=>$quotation)

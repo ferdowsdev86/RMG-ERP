@@ -24,6 +24,11 @@ class PurchaseOrderItem extends Model
         return $this->belongsTo(\App\Models\PmsModels\Product::class, 'product_id', 'id');
     }
 
+    public function mconTradingItems()
+    {
+        return $this->belongsTo(\App\Models\MconTrading\Product::class, 'product_id', 'id');
+    }
+
     public function relMaterial()
     {
         return $this->belongsTo(MrCatItem::class, 'product_id', 'id');

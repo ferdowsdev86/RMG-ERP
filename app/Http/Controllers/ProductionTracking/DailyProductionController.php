@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use App\Exceptions\UserDisplayableException;
+use Illuminate\Http\Resources\Json\JsonResource;
 use App\Models\ProductionTracking\ProductionOutputAction;
 use App\Models\ProductionTracking\Sewing\DailyLineTarget;
 use App\Models\ProductionTracking\Sewing\DailyProduction;
@@ -545,17 +546,6 @@ class DailyProductionController extends Controller
     }
 
     /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
-
-    /**
      * Update the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -566,18 +556,6 @@ class DailyProductionController extends Controller
     {
         return $this->productionService->updateProcess($request);
     }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
-    }
-
     public function deleteDailyProductions(Request $request)
     {
         DB::beginTransaction();
@@ -2818,6 +2796,146 @@ class DailyProductionController extends Controller
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);
+    }
+
+    public function getExchangeData(Request $request) 
+    {
+        try {
+            // find targets
+            $targets = DB::table("pt_sewing_daily_line_targets as pt")
+                        ->select("hl.hr_line_name", "hl.hr_line_id", "pt.id as pt_id", "hl.serial", "hl.opr_id")
+                        ->leftJoin("hr_line as hl", "hl.hr_line_id", "pt.hr_line_id")
+                        ->where("pt.hr_unit_id", $request->prod_unit_id)
+                        ->where("pt.production_date", $request->prod_date)
+                        ->where('hl.opr_id', LINE::OPR_FINISHING)
+                        ->orderBy('hl.serial', 'asc')
+                        ->get();
+
+            $targetIds = $targets->pluck('pt_id')->unique()->toArray();
+
+            $productions = DB::table("daily_productions as dp")
+                            ->select("dp.id as dp_id", "dp.prod_qty", "dp.pt_daily_line_target_id as pt_id", "po.po_no", "dp.prod_date", "dp.prod_unit_id", "dp.po_id", "o.order_id", "o.order_code", "s.stl_id", "s.stl_no", "po.clr_id", "po.po_qty", "c.clr_name", "dp.prod_date", "dp.prod_unit_id")
+                            ->leftJoin("mr_purchase_order as po", "po.po_id", "dp.po_id")
+                            ->leftJoin("mr_order_entry as o", "o.order_id", "po.mr_order_entry_order_id")
+                            ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
+                            ->leftJoin("mr_material_color as c", "c.clr_id", "po.clr_id")
+                            ->where("dp.status", "In")
+                            ->whereIn("dp.pt_daily_line_target_id", $targetIds)
+                            ->where("dp.po_id", $request->po_id)
+                            ->get()
+                            ->keyBy("pt_id");
+
+            $stlId = (int)$productions->pluck("stl_id")->unique()->first();
+            $stlNo = $productions->pluck("stl_no")->unique()->first();
+            $orderId = (int)$productions->pluck("order_id")->unique()->first();
+            $orderCode = $productions->pluck("order_code")->unique()->first();
+            $poNo = $productions->pluck("po_no")->unique()->first();
+            $poId = (int)$productions->pluck("po_id")->unique()->first();
+            $clrQty = (int)$productions->pluck("po_qty")->unique()->first();
+            $clrIn = (int)$productions->pluck("clr_id")->unique()->first();
+            $clrName = $productions->pluck("clr_name")->unique()->first();
+            $prodDate = $productions->pluck("prod_date")->unique()->first();
+            $prodUnit = $productions->pluck("prod_unit_id")->unique()->first();
+
+            $targets->map(function ($target) use ($productions, $stlId, $stlNo, $orderId, $orderCode, $poNo, $poId, $clrQty, $clrIn, $clrName, $prodDate, $prodUnit) {
+                $target->dp_id = isset($productions[$target->pt_id]) ? $productions[$target->pt_id]->dp_id : null;
+                $target->prod_qty = isset($productions[$target->pt_id]) ? $productions[$target->pt_id]->prod_qty : 0;
+                $target->clr_qty = $clrQty;
+                $target->clr_id = $clrIn;
+                $target->clr_name = $clrName;
+                $target->po_id = $poId;
+                $target->po_no = $poNo;
+                $target->order_id = $orderId;
+                $target->order_code = $orderCode;
+                $target->stl_id = $stlId;
+                $target->stl_no = $stlNo;
+                $target->prod_date = $prodDate;
+                $target->prod_unit_id = $prodUnit;
+
+                return $target;
+            });
+
+            return response()->json([
+                'data' => [
+                    'data' => $targets,
+                    'po_no' => $poNo,
+                    'total_in' => $targets->sum('prod_qty'),
+                ], 
+                'status' => 'success'
+            ], 200);
+        } catch (Exception $exception) {
+            return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
+        }
+    }
+
+    public function saveExchangeData(Request $request)
+    {
+        DB::beginTransaction();
+
+        try {
+            collect($request->data)->map(function ($data) {
+                if (!is_null($data['dp_id'])) {
+                    DB::table("daily_productions")
+                        ->where("id", $data['dp_id'])
+                        ->update([
+                            'hr_unit_id' => $data['prod_unit_id'],
+                            'prod_unit_id' => $data['prod_unit_id'],
+                            'prod_date' => $data['prod_date'],
+                            'prod_qty' => $data['prod_qty'],
+                            'pt_daily_line_target_id' => $data['pt_id'],
+                            'stl_id' => $data['stl_id'],
+                            'e_stl_no' => $data['stl_no'],
+                            'order_id' => $data['order_id'],
+                            'e_order_code' => $data['order_code'],
+                            'po_id' => $data['po_id'],
+                            'e_po_no' => $data['po_no'],
+                            'clr_id' => $data['clr_id'],
+                            'clr_qty' => $data['clr_qty'],
+                            'e_clr_name' => $data['clr_name'],
+                            'mr_operation_type_id' => $data['opr_id'],
+                            'status' => 'In',
+                            'updated_by' => auth()->user()->id,
+                            'updated_at' => Carbon::now(),
+                            'hr_line_id' => $data['hr_line_id']
+                        ]);
+                } else {
+                    DB::table("daily_productions")->insert([
+                            'hr_unit_id' => $data['prod_unit_id'],
+                        'prod_unit_id' => $data['prod_unit_id'],
+                        'prod_date' => $data['prod_date'],
+                        'prod_qty' => $data['prod_qty'],
+                        'pt_daily_line_target_id' => $data['pt_id'],
+                        'stl_id' => $data['stl_id'],
+                        'e_stl_no' => $data['stl_no'],
+                        'order_id' => $data['order_id'],
+                        'e_order_code' => $data['order_code'],
+                        'po_id' => $data['po_id'],
+                        'e_po_no' => $data['po_no'],
+                        'clr_id' => $data['clr_id'],
+                        'clr_qty' => $data['clr_qty'],
+                        'e_clr_name' => $data['clr_name'],
+                        'mr_operation_type_id' => $data['opr_id'],
+                        'status' => 'In',
+                        'created_by' => auth()->user()->id,
+                        'created_at' => Carbon::now(),
+                        'hr_line_id' => $data['hr_line_id']
+                    ]);
+                }
+            });
+
+            DB::commit();
+
+            return response()->json([
+                'message' => 'In quantity has been successfully distributed!',
+                'status' => 'success'
+            ], 200);
+        } catch (Exception $exception) {
+            DB::rollBack(); // rollback, not commit
+            return response()->json([
+                'message' => $exception->getMessage(),
+                'status' => 'error'
+            ], 400);
+        }
     }
 
 }

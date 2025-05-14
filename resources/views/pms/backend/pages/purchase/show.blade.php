@@ -174,11 +174,22 @@
 
                     @endphp
                     @foreach($products as $key=>$item)
+                        @php 
+                            $item_name = isset($item->relProduct->name) ? $item->relProduct->name : '';
+                            $item_name .= getProductAttributesFaster($item->relProduct);
+                            $item_uom = isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:'';
+                            $item_cat = isset($item->relProduct->category->name)?$item->relProduct->category->name:'';
+                            if($requisition->type == 5){
+                                $item_name = isset($item->mconTradingItems->name) ? $item->mconTradingItems->name : '';
+                                $item_uom = isset($item->mconTradingItems->productUnit->unit_name)?$item->mconTradingItems->productUnit->unit_name:'';
+                                $item_cat = isset($item->mconTradingItems->category->name)?$item->mconTradingItems->category->name:'';
+                            }
+                        @endphp
                     <tr>
                         <td class="text-center" style="text-align: center;">{{$key+1}}</td>
-                        <td style="text-align: center;">{{isset($item->relProduct->category->name)?$item->relProduct->category->name:''}}</td>
-                        <td>{{isset($item->relProduct->name)?$item->relProduct->name:''}} {{ getProductAttributesFaster($item->relProduct) }}</td>
-                        <td style="text-align: center;">{{isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:''}}</td>
+                        <td style="text-align: center;">{{ $item_cat }}</td>
+                        <td>{{ $item_name }} </td>
+                        <td style="text-align: center;">{{ $item_uom }}</td>
                         @if($item->estimate_unit_price > 0)<td class="text-right" style="text-align: right;">{{systemMoneyFormat($item->estimate_unit_price)}}</td>@endif
                         <td class="text-right" style="text-align: right;">{{systemMoneyFormat($item->unit_price)}}</td>
                         @if($item->estimate_qty > 0)<td class="text-center" style="text-align: center;">{{systemMoneyFormat($item->qty)}}</td>@endif

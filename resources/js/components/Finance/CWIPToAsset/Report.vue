@@ -384,9 +384,16 @@ export default {
                 .then((res) => {
                     this.searchBtnLoader  = false;
                     this.product_list = res.data;
+/*************  ✨ Windsurf Command 🌟  *************/
+                    // Calculate the total value of all products
+                    // This is done by summing up the 'value' property of each product
+                    // The initial value is set to 0
                     const totalValue2 = this.product_list.reduce((sum, item) => {
+                        // Return the sum plus the value of the current item
+                        // If the value of the current item is null or undefined, use 0
                         return sum + Number(item.value || 0);
                     }, 0);
+/*******  d8c6f3f8-4145-448d-b23b-1ed0bed9a7c8  *******/
                     this.totalValue = totalValue2.toFixed(2);
                 })
                 .catch((error) => {

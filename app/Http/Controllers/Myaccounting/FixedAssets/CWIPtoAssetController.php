@@ -191,9 +191,9 @@ class CWIPtoAssetController extends Controller
             ];
         }
 
-        if($type == 'report' && $request->pdf == 1){
-            return (new FastExcel(collect($product_data)))->download('abc.xlsx');
-        }
+        // if($type == 'report' && $request->pdf == 1){
+        //     return (new FastExcel(collect($product_data)))->download('abc.xlsx');
+        // }
         return response()->json($product_data);
 
     }

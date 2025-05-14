@@ -362,7 +362,7 @@
                 checkPerPage: "",
                 oldRowIndex: "",
                 showPerPage: [10, 15, 25, 50, 100, "All"],
-                dataUrl: window.location.origin + "/commercial/export/bl-date-approval-list-dataTable",
+                dataUrl: window.location.origin + "/commercial/export/vessel-sail-date-approval-list-dataTable",
                 options: {
                     loader: false,
                     title: "Custom Datatable",
@@ -810,7 +810,7 @@
                 
                 this.approvalStatusBtnDisable = true;
                 this.approvalStatusBtnLoader = true;
-                axios.post("/commercial/export/approve-multi-bl-date",this.approvalData)
+                axios.post("/commercial/export/approve-multi-vessel-sail-date",this.approvalData)
                 .then((rsp) => {
                     console.log(rsp);
                     this.approvalStatusBtnLoader = false;

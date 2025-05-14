@@ -125,7 +125,7 @@ class SupplierLoan extends Command
                                 ]);
 
                                 $entry_type_id = 5;
-                                $datetime = date('Y-m-d H:i:s');
+                                $datetime = date('Y-m-d H:i:s',strtotime($loan->supplier_due_date));
                                 $tag_id = 1;
                                 $number = '';
                                 $notes = 'SPLC';
@@ -187,7 +187,7 @@ class SupplierLoan extends Command
                                 {
                                     $supplier_ledger = (object)[
                                         'supplier_id' => $loan->sup_id,
-                                        'date' => date('Y-m-d'),
+                                        'date' => $loan->supplier_due_date,
                                         'debit' => $total_amount,
                                         'credit' => 0,
                                         'payment_type' => 'bank-transfer',

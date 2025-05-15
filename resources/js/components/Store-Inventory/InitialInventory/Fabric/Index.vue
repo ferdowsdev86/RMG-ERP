@@ -23,7 +23,7 @@
                 class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5);">
                 <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 100% !important;">
                     <div class="modal-content" style="position: relative;">
-                        <div class="row m-1" style="max-height: 0px;" v-if="warehouse_n_bin">
+                        <!-- <div class="row m-1" style="max-height: 0px;" v-if="warehouse_n_bin">
                             <div class="col-sm-2 p-1" style="position: absolute; top: 20px; left: 200px; z-index: 2000;">
                                 <div class="form-group has-float-label">
                                     <span style="padding: 14px; font-weight: 700;">Warehouse: {{ warehouse_name??'N/a' }}</span>
@@ -50,7 +50,7 @@
                                     ></v-select>
                                 </div>
                             </div>
-                        </div>
+                        </div> -->
                         <div class="modal-header">
                             <div class="col-md-5 d-flex p-0">
                                 <a class="view prev_btn-job" @click="dialog = false; closeModal()" data-toggle="tooltip"
@@ -1412,11 +1412,11 @@ export default {
                         flag = true;
                         $.notify('Color roll inv yds is required','error');
                     }
-                    if (parseInt(this.w_fields.bin_id) <= 0) {
-                        flag = true;
+                    // if (parseInt(this.w_fields.bin_id) <= 0) {
+                    //     flag = true;
 
-                        $.notify('You must select warehouse and bin','error');
-                    } 
+                    //     $.notify('You must select warehouse and bin','error');
+                    // } 
                 }
                 if (!flag) {
                     this.btnDisable = true;

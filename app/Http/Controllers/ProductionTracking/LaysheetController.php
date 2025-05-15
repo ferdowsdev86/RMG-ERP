@@ -580,219 +580,227 @@ class LaysheetController extends Controller
         DB::beginTransaction();
         try {
             $laysheet       = Laysheet::findOrFail($id);
-            $bundle_cut_size = DB::table('mbm_production.bundle_cut_size as bcs')
-            ->join('mbm_production.bundle_cut_master as bcm','bcs.bcm_id','bcm.id')
-            ->where('bcm.st_marker_id',$laysheet->cpms_id)
-            ->selectRaw("SUM(bcs.bundle_qty) as cut_qty,bcs.size_no,bcs.po_id,CONCAT_WS('_',bcs.po_id,bcs.size_no) as gkey")
-            ->groupBy('bcs.size_no','bcs.po_id')
-            ->get()
-            ->groupBy('po_id');
-            $po_ids = $bundle_cut_size->keys()->all();
-
-            $history = $laysheet->history;
-            $history[] = (Object)[
-                'status' => (String) $status,
-                'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',
-                'message' => $status == 2 ? 'Approved' : 'Rejected',
-                'remarks' => '',
-                'notified' => null,
-                'date' => date('d-M-Y h:i:s A')
-            ];
-            $laysheet->status = $status;
-            $laysheet->causer_id = auth()->user()->id;
-            $laysheet->history = $history;
-            if($laysheet->update() && $status == 2)
+            if($laysheet->status != 2)
             {
-                //Fetch PO Order,Style,Color Information
-                $purchaseOrders = DB::table('mr_purchase_order as p')
-                ->join('mr_order_entry as o','p.mr_order_entry_order_id','o.order_id')
-                ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
-                ->join('mr_material_color as c','p.clr_id','c.clr_id')
-                ->selectRaw("p.po_id,p.po_no,o.order_id,o.order_code,s.stl_id,s.stl_no,c.clr_id,p.po_qty,o.unit_id,CASE WHEN o.mr_buyer_b_id = 68 THEN CONCAT_WS(' | ',c.clr_name,c.clr_addt_name) ELSE c.clr_name END as clr_name")
-                ->whereIn('p.po_id',$po_ids)
+                $bundle_cut_size = DB::table('mbm_production.bundle_cut_size as bcs')
+                ->join('mbm_production.bundle_cut_master as bcm','bcs.bcm_id','bcm.id')
+                ->where('bcm.st_marker_id',$laysheet->cpms_id)
+                ->selectRaw("SUM(bcs.bundle_qty) as cut_qty,bcs.size_no,bcs.po_id,CONCAT_WS('_',bcs.po_id,bcs.size_no) as gkey")
+                ->groupBy('bcs.size_no','bcs.po_id')
                 ->get()
-                ->keyBy('po_id');
-                //Fetch PO Size List
-                $po_size_list = collect(DB::table('mr_po_size_qty as psq')
-                ->join('mr_product_size as ps','psq.mr_product_size_id','ps.id')
-                ->whereIn('psq.po_id',$po_ids)
-                ->where('psq.qty', '>', 0)
-                ->selectRaw("psq.po_id,ps.id as size_id,REPLACE(ps.mr_product_pallete_name,'/P','') as size_no")
-                ->get())->groupBy('po_id')->map(function($q){
-                    return $q->pluck('size_id','size_no')->all();
-                })->all();
+                ->groupBy('po_id');
+                $po_ids = $bundle_cut_size->keys()->all();
 
-                $prod_unit_id = $laysheet->unit_id;
-                $prod_date    = $laysheet->laysheet_date;
-
-                $hr_line = DB::table('hr_line')->where([['hr_line_unit_id',$prod_unit_id],['opr_id',1]])->first();
-                $line_target = DB::table('pt_sewing_daily_line_targets')->where([
-                    'hr_unit_id' => $prod_unit_id,
-                    'production_date' => $prod_date,
-                    'opr_id' => 1 //1=Cutting
-                ])->first();
-
-                if(!$line_target)
+                $history = $laysheet->history;
+                $history[] = (Object)[
+                    'status' => (String) $status,
+                    'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',
+                    'message' => $status == 2 ? 'Approved' : 'Rejected',
+                    'remarks' => '',
+                    'notified' => null,
+                    'date' => date('d-M-Y h:i:s A')
+                ];
+                $laysheet->status = $status;
+                $laysheet->causer_id = auth()->user()->id;
+                $laysheet->history = $history;
+                if($laysheet->update() && $status == 2)
                 {
-                    $line_target_id = DB::table('pt_sewing_daily_line_targets')->insertGetId([
+                    //Fetch PO Order,Style,Color Information
+                    $purchaseOrders = DB::table('mr_purchase_order as p')
+                    ->join('mr_order_entry as o','p.mr_order_entry_order_id','o.order_id')
+                    ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+                    ->join('mr_material_color as c','p.clr_id','c.clr_id')
+                    ->selectRaw("p.po_id,p.po_no,o.order_id,o.order_code,s.stl_id,s.stl_no,c.clr_id,p.po_qty,o.unit_id,CASE WHEN o.mr_buyer_b_id = 68 THEN CONCAT_WS(' | ',c.clr_name,c.clr_addt_name) ELSE c.clr_name END as clr_name")
+                    ->whereIn('p.po_id',$po_ids)
+                    ->get()
+                    ->keyBy('po_id');
+                    //Fetch PO Size List
+                    $po_size_list = collect(DB::table('mr_po_size_qty as psq')
+                    ->join('mr_product_size as ps','psq.mr_product_size_id','ps.id')
+                    ->whereIn('psq.po_id',$po_ids)
+                    ->where('psq.qty', '>', 0)
+                    ->selectRaw("psq.po_id,ps.id as size_id,REPLACE(ps.mr_product_pallete_name,'/P','') as size_no")
+                    ->get())->groupBy('po_id')->map(function($q){
+                        return $q->pluck('size_id','size_no')->all();
+                    })->all();
+
+                    $prod_unit_id = $laysheet->unit_id;
+                    $prod_date    = $laysheet->laysheet_date;
+
+                    $hr_line = DB::table('hr_line')->where([['hr_line_unit_id',$prod_unit_id],['opr_id',1]])->first();
+                    $line_target = DB::table('pt_sewing_daily_line_targets')->where([
                         'hr_unit_id' => $prod_unit_id,
-                        'hr_floor_id' => $hr_line->hr_line_floor_id,
-                        'hr_line_id' => $hr_line->hr_line_id,
                         'production_date' => $prod_date,
-                        'hour' => 0,
-                        'target_qty' => 0,
-                        'number_worker' => 0,
-                        'plan_target' => 0,
-                        'monthly_target' => 0,
-                        'created_by' => auth()->user()->id,
-                        'updated_by' => auth()->user()->id,
-                        'created_at' => date('Y-m-d H:i:s'),
-                        'updated_at' => date('Y-m-d H:i:s'),
-                        'opr_id' => 1,
-                        'act_hour' => 0,
-                        'act_worker' => 0,
-                        'line_Style_smv' => 0,
-                        'allocated_qty' => 0,
-                        'temp_target_qty' => 0,
-                        'total_man_hrs' => 0,
-                    ]);
-                }else{
-                    $line_target_id = $line_target->id;
-                }
-
-
-                $total_production_qty = 0;
-                // dd($bundle_cut_size);
-                foreach ($bundle_cut_size as $po_id => $po) {
-
-                    //Daily Production Data Insert/Update
-                    $order_id   = $purchaseOrders[$po_id]->order_id;
-                    $order_code = $purchaseOrders[$po_id]->order_code;
-                    $stl_id     = $purchaseOrders[$po_id]->stl_id;
-                    $stl_no     = $purchaseOrders[$po_id]->stl_no;
-                    $clr_id     = $purchaseOrders[$po_id]->clr_id;
-                    $clr_name   = $purchaseOrders[$po_id]->clr_name;
-                    $po_qty     = $purchaseOrders[$po_id]->po_qty;
-                    $dproduction = DailyProduction::where([
-                        'pt_daily_line_target_id' => $line_target_id,
-                        'prod_unit_id' => $prod_unit_id,
-                        'stl_id' => $stl_id,
-                        'order_id' => $order_id,
-                        'mr_operation_type_id' => 1,
-                        'po_id' => $po_id,
-                        'clr_id' => $clr_id,
-                        'status' =>  'Out',
-                        'prod_date' => $prod_date
+                        'opr_id' => 1 //1=Cutting
                     ])->first();
-                    $cut_qty = $po->sum('cut_qty');
-                    if($dproduction)
+
+                    if(!$line_target)
                     {
-                        $newProdQty = $dproduction->prod_qty + $cut_qty;
-                        $cutting_history = $dproduction->cutting_history ? json_decode($dproduction->cutting_history) : [];
-
-                        $cutting_history[] = [
-                            'laysheet_code' => 'LS-'.$id,
-                            'cut_qty' => $cut_qty,
-                            'prev_qty' => $dproduction->prod_qty,
-                            'new_qty' => $newProdQty,
-                            'laysheet_date' => date('d-M-Y',strtotime($laysheet->laysheet_date)),
-                            'status' => 'Updated',
-                            'author' => auth()->user()->name,
-                            'datetime' => date('d-M-Y h:i:s A')
-
-                        ];
-
-                        $dproduction->prod_qty = $newProdQty;
-                        $dproduction->updated_by = auth()->user()->id;
-                        $dproduction->updated_at = date('Y-m-d H:i:s');
-                        $dproduction->cutting_history = json_encode($cutting_history);
-                        $result = $dproduction->save();
-                        if($result)
-                        {
-                            $total_production_qty += $cut_qty;
-                        }
+                        $line_target_id = DB::table('pt_sewing_daily_line_targets')->insertGetId([
+                            'hr_unit_id' => $prod_unit_id,
+                            'hr_floor_id' => $hr_line->hr_line_floor_id,
+                            'hr_line_id' => $hr_line->hr_line_id,
+                            'production_date' => $prod_date,
+                            'hour' => 0,
+                            'target_qty' => 0,
+                            'number_worker' => 0,
+                            'plan_target' => 0,
+                            'monthly_target' => 0,
+                            'created_by' => auth()->user()->id,
+                            'updated_by' => auth()->user()->id,
+                            'created_at' => date('Y-m-d H:i:s'),
+                            'updated_at' => date('Y-m-d H:i:s'),
+                            'opr_id' => 1,
+                            'act_hour' => 0,
+                            'act_worker' => 0,
+                            'line_Style_smv' => 0,
+                            'allocated_qty' => 0,
+                            'temp_target_qty' => 0,
+                            'total_man_hrs' => 0,
+                        ]);
                     }else{
-                        $cutting_history[] = [
-                            'laysheet_code' => 'LS-'.$id,
-                            'cut_qty' => $cut_qty,
-                            'prev_qty' => 0,
-                            'new_qty' => $cut_qty,
-                            'laysheet_date' => date('d-M-Y',strtotime($laysheet->laysheet_date)),
-                            'status' => 'Created',
-                            'author' => auth()->user()->name,
-                            'datetime' => date('d-M-Y h:i:s A')
-                        ];
+                        $line_target_id = $line_target->id;
+                    }
 
-                        $daily_production = [
+
+                    $total_production_qty = 0;
+                    // dd($bundle_cut_size);
+                    foreach ($bundle_cut_size as $po_id => $po) {
+                        $cut_qty = 0;
+                        //Daily Production Data Insert/Update
+                        $order_id   = $purchaseOrders[$po_id]->order_id;
+                        $order_code = $purchaseOrders[$po_id]->order_code;
+                        $stl_id     = $purchaseOrders[$po_id]->stl_id;
+                        $stl_no     = $purchaseOrders[$po_id]->stl_no;
+                        $clr_id     = $purchaseOrders[$po_id]->clr_id;
+                        $clr_name   = $purchaseOrders[$po_id]->clr_name;
+                        $po_qty     = $purchaseOrders[$po_id]->po_qty;
+                        $dproduction = DailyProduction::where([
                             'pt_daily_line_target_id' => $line_target_id,
-                            'hr_unit_id' => $purchaseOrders[$po_id]->unit_id,
+                            'prod_unit_id' => $prod_unit_id,
                             'stl_id' => $stl_id,
                             'order_id' => $order_id,
                             'mr_operation_type_id' => 1,
                             'po_id' => $po_id,
                             'clr_id' => $clr_id,
-                            'clr_qty' => $po_qty,
-                            'prod_qty' => $cut_qty ?? 0,
-                            'defect_qty' => 0,
-                            'reject_qty' => 0,
-                            'status' => 'Out',
-                            'created_by' => auth()->user()->id,
-                            'created_at' => date('Y-m-d H:i:s'),
-                            'prod_date' => $prod_date,
-                            'prod_unit_id' => $prod_unit_id,
-                            'total_plan_target' => 0,
-                            'e_stl_no' => $stl_no,
-                            'e_order_code' => $order_code,
-                            'e_po_no' => $purchaseOrders[$po_id]->po_no,
-                            'e_clr_name' => $clr_name,
-                            'cutting_history' => json_encode($cutting_history)
-                        ];
-                        $dproduction = DailyProduction::create($daily_production);
+                            'status' =>  'Out',
+                            'prod_date' => $prod_date
+                        ])->first();
+                        $cut_qty = $po->sum('cut_qty');
                         if($dproduction)
                         {
-                            $total_production_qty += $cut_qty ?? 0;
-                        }
-                    }
+                            $newProdQty = $dproduction->prod_qty + $cut_qty;
+                            $cutting_history = $dproduction->cutting_history ? json_decode($dproduction->cutting_history) : [];
 
-                    //Daily Production PO Size wise Data Insert/Update
-                    foreach ($po as $size) {
-                        $size_id = $po_size_list[$po_id][$size->size_no] ?? null;
-                        if($size_id)
-                        {
-                            $productionSize = DailyProductionSize::where([
-                                'production_id' => $dproduction->id,
+                            $cutting_history[] = [
+                                'laysheet_code' => 'LS-'.$id,
                                 'po_id' => $po_id,
-                                'size_id' => $size_id,
-                            ])->first();
-                            if($productionSize)
+                                'cut_qty' => $cut_qty,
+                                'prev_qty' => $dproduction->prod_qty,
+                                'new_qty' => $newProdQty,
+                                'laysheet_date' => date('d-M-Y',strtotime($laysheet->laysheet_date)),
+                                'status' => 'Updated',
+                                'author' => auth()->user()->name,
+                                'datetime' => date('d-M-Y h:i:s A')
+
+                            ];
+
+                            $dproduction->prod_qty = $newProdQty;
+                            $dproduction->updated_by = auth()->user()->id;
+                            $dproduction->updated_at = date('Y-m-d H:i:s');
+                            $dproduction->cutting_history = json_encode($cutting_history);
+                            $result = $dproduction->save();
+                            if($result)
                             {
-                                $productionSize->qty = $productionSize->qty + ($size->cut_qty ?? 0);
-                                $productionSize->update();
-                            }else{
-                                $productionSize = DailyProductionSize::create([
+                                $total_production_qty += $cut_qty;
+                            }
+                        }else{
+                            $cutting_history = [];
+                            $cutting_history[] = [
+                                'laysheet_code' => 'LS-'.$id,
+                                'po_id' => $po_id,
+                                'cut_qty' => $cut_qty,
+                                'prev_qty' => 0,
+                                'new_qty' => $cut_qty,
+                                'laysheet_date' => date('d-M-Y',strtotime($laysheet->laysheet_date)),
+                                'status' => 'Created',
+                                'author' => auth()->user()->name,
+                                'datetime' => date('d-M-Y h:i:s A')
+                            ];
+
+                            $daily_production = [
+                                'pt_daily_line_target_id' => $line_target_id,
+                                'hr_unit_id' => $purchaseOrders[$po_id]->unit_id,
+                                'stl_id' => $stl_id,
+                                'order_id' => $order_id,
+                                'mr_operation_type_id' => 1,
+                                'po_id' => $po_id,
+                                'clr_id' => $clr_id,
+                                'clr_qty' => $po_qty,
+                                'prod_qty' => $cut_qty ?? 0,
+                                'defect_qty' => 0,
+                                'reject_qty' => 0,
+                                'status' => 'Out',
+                                'created_by' => auth()->user()->id,
+                                'created_at' => date('Y-m-d H:i:s'),
+                                'prod_date' => $prod_date,
+                                'prod_unit_id' => $prod_unit_id,
+                                'total_plan_target' => 0,
+                                'e_stl_no' => $stl_no,
+                                'e_order_code' => $order_code,
+                                'e_po_no' => $purchaseOrders[$po_id]->po_no,
+                                'e_clr_name' => $clr_name,
+                                'cutting_history' => json_encode($cutting_history)
+                            ];
+                            $dproduction = DailyProduction::create($daily_production);
+                            if($dproduction)
+                            {
+                                $total_production_qty += $cut_qty ?? 0;
+                            }
+                        }
+
+                        //Daily Production PO Size wise Data Insert/Update
+                        foreach ($po as $size) {
+                            $size_id = $po_size_list[$po_id][$size->size_no] ?? null;
+                            if($size_id)
+                            {
+                                $productionSize = DailyProductionSize::where([
                                     'production_id' => $dproduction->id,
                                     'po_id' => $po_id,
                                     'size_id' => $size_id,
-                                    'po_qty' => $po_qty,
-                                    'qty' => ($size->cut_qty ?? 0)
-                                ]);
+                                ])->first();
+                                if($productionSize)
+                                {
+                                    $productionSize->qty = $productionSize->qty + ($size->cut_qty ?? 0);
+                                    $productionSize->update();
+                                }else{
+                                    $productionSize = DailyProductionSize::create([
+                                        'production_id' => $dproduction->id,
+                                        'po_id' => $po_id,
+                                        'size_id' => $size_id,
+                                        'po_qty' => $po_qty,
+                                        'qty' => ($size->cut_qty ?? 0)
+                                    ]);
+                                }
                             }
                         }
                     }
-                }
 
-                if((int) $total_production_qty == (int) $laysheet->total_fabric_cutting_qty)
-                {
-                    DB::commit();
-                    $data['status'] = 'success';
-                    $data['message'] = 'Status updated successfully';
+                    if((int) $total_production_qty == (int) $laysheet->total_fabric_cutting_qty)
+                    {
+                        DB::commit();
+                        $data['status'] = 'success';
+                        $data['message'] = 'Status updated successfully';
+                    }else{
+                        DB::rollBack();
+                        $data['message'] = "Bundle record is {$total_production_qty} and laysheet cut qty is {$laysheet->total_fabric_cutting_qty} which is mismatched";
+                    }
                 }else{
                     DB::rollBack();
-                    $data['message'] = "Bundle record is {$total_production_qty} and laysheet cut qty is {$laysheet->total_fabric_cutting_qty} which is mismatched";
+                    $data['message'] = 'Failed to update status';
                 }
             }else{
-                DB::rollBack();
-                $data['message'] = 'Failed to update status';
+                $data['message'] = 'Double btn clicked';
             }
 
         } catch (\Throwable $th) {

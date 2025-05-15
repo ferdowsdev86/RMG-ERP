@@ -19,6 +19,29 @@ $segment4 = request()->segment(4);
         </li>
         <li>
             <a href="#mcon-pi" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
+                <i class="las la-book"></i><span>Bookings</span><i class="las la-angle-right iq-arrow-right"></i>
+            </a>
+            <ul id="mcon-pi" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                <li>
+                    <a href="{{ url('/mcontrading/bookings/create') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Create PI</span></a>
+                </li>
+                <li>
+                    <a href="{{ url('/mcontrading/bookings') }}" class="iq-waves-effect"><i class="las la-users"></i><span>PI List</span></a>
+                </li>
+            </ul>
+        </li>
+        <li>
+            <a href="#mcon-pi" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
+                <i class="las la-shopping-chart"></i><span>Sales</span><i class="las la-angle-right iq-arrow-right"></i>
+            </a>
+            <ul id="mcon-pi" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                <li>
+                    <a href="{{ url('/mcontrading/sales') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Create PI</span></a>
+                </li>
+            </ul>
+        </li>
+        <li>
+            <a href="#mcon-pi" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
                 <i class="las la-image"></i><span>PI</span><i class="las la-angle-right iq-arrow-right"></i>
             </a>
             <ul id="mcon-pi" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">

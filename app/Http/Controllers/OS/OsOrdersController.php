@@ -488,14 +488,17 @@ class OsOrdersController extends Controller
     {
         $data['type'] = 'error';
         try {
-            $getOrd = DB::table('mbm_os.os_orders as o')
+            $ordQuery = DB::table('mbm_os.os_orders as o')
                 ->select('o.os_unit_id', 'o.os_order_code', 'o.mr_order_code', 'o.buyer_id', 'o.style', 'o.season', 'o.product_type', 'o.order_qty', 'o.month_year', 'o.odd', 'o.pcd', 'o.cm', 'o.order_fob', 'oc.delivery_date', 'oc.clr_id', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty',
                     DB::raw('order_qty * order_fob as fob'),
                     DB::raw('order_qty * cm as ord_cm')
                 )
                 ->leftJoin('mbm_os.os_order_color as oc', 'o.id', 'oc.os_order_id')
-                ->where('o.month_year', $request->month_year)
-                ->cursor();
+                ->where('o.status', 1);
+            if(isset($request->month_year) && $request->month_year != ''){
+                $ordQuery->where('o.month_year', $request->month_year);
+            }
+            $getOrd = $ordQuery->cursor();
             $collection = collect($getOrd);
             // generate summary
             function generateSummary($collection): array {
@@ -520,26 +523,44 @@ class OsOrdersController extends Controller
             
             $groupedData = $collection->groupBy('buyer_id')->mapWithKeys(function ($buyerOrders, $buyerId) use ($buyerNames, $unitNames) {
                 $units = $buyerOrders->groupBy('os_unit_id')->mapWithKeys(function ($unitOrders, $unitId) use ($unitNames) {
+                    $clrMnGroup = collect($unitOrders)->groupBy('month_year', true)
+                        ->map(function($mc, $k) {
+                            $mg = (object)[];
+                            $mg->summary = generateSummary($mc);
+                            $mg->month_year = $k;
+                            $mg->data = $mc;
+                            return $mg;
+                        });
                     return [$unitId => [
                         'name'        => $unitNames[$unitId] ?? null,
-                        'color_data'  => $unitOrders,
+                        'color_data'  => $clrMnGroup,
+                        'data'  => $unitOrders,
                         'summary'     => generateSummary($unitOrders)
                     ]];
                 })->values();
-                $clrData = $units->pluck('color_data')->flatten()->values();
+                // dd($units);
+                $clrData = $units->pluck('data')->flatten()->values();
+                $gClrMnGroup = collect($clrData)->groupBy('month_year', true)
+                    ->map(function($mc, $k) {
+                        $mg = (object)[];
+                        $mg->summary = generateSummary($mc);
+                        $mg->month_year = $k;
+                        $mg->data = $mc;
+                        return $mg;
+                    });
                 return [$buyerId => (object)[
                     'name' => $buyerNames[$buyerId] ?? null,
                     'data' => $units,
-                    'color_data'  => $clrData,
+                    'color_data'  => $gClrMnGroup,
                     'summary' => generateSummary($clrData)
                 ]];
             })->values();
+            // dd($groupedData);
             $data['type'] = 'success';
             $data['values'] = [
                 'summary' => $summary,
                 'buyer_data' => $groupedData->values(),
             ];
-            // dd($groupedData);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();   
         }

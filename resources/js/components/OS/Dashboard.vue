@@ -265,28 +265,45 @@
                                             </thead>
 
                                             <tbody class="xyz-body">
-                                                <tr v-for="(item, f) in modal_result.data" :key="f" class="">
-                                                    <td class="bg-custom1">{{ item.mr_order_code }}</td>
-                                                    <td class="bg-custom1">{{ item.delivery_date }}</td>
-                                                    <td class="bg-custom1" nowrap>
-                                                        <a data-toggle="tooltip" data-placement="top" :title="item.style" :data-original-title="item.style">{{ item.style.length >= 15 ? item.style.substring(0,15) + ".." : item.style }}</a>
-                                                    </td>
-                                                    <td class="bg-custom1">{{ item.season }}</td>
-                                                    <td class="bg-custom1">{{ item.product_type }}</td>
-                                                    <!-- <td>{{ item.os_unit_id }}</td> -->
-                                                    <!-- <td>{{ item.buyer_id }}</td> -->
-                                                    <td class="bg-custom1">{{ item.order_qty }}</td>
-                                                    <td class="bg-custom1">{{ item.clr_id }}</td>
-                                                    <td class="bg-custom1">{{ item.cm }}</td>
-                                                    <td class="bg-custom1">{{ item.order_fob }}</td>
-                                                    <td class="bg-custom1">{{ item.clr_qty }}</td>
-                                                    <td class="bg-custom1">{{ item.cutting_qty }}</td>
-                                                    <td class="bg-custom1">{{ item.sewing_qty }}</td>
-                                                    <td class="bg-custom1">{{ item.wash_qty }}</td>
-                                                    <td class="bg-custom1">{{ item.finish_qty }}</td>
-                                                    <td class="bg-custom1">{{ item.packing_qty }}</td>
-                                                    <td class="bg-custom1">{{ item.ship_qty }}</td>
-                                                </tr>
+                                                <template v-for="mn_data in modal_result.data">
+                                                    <tr class="fwb text-center">
+                                                        <td>{{ mn_data.month_year }}</td>
+                                                        <td colspan="4"></td>
+                                                        <td>{{ mn_data.summary.total_order }}</td>
+                                                        <td></td>
+                                                        <td>{{ mn_data.summary.total_cm }}</td>
+                                                        <td colspan="2"></td>
+                                                        <td>{{ mn_data.summary.total_cutting }}</td>
+                                                        <td>{{ mn_data.summary.total_sewing }}</td>
+                                                        <td>{{ mn_data.summary.total_wash }}</td>
+                                                        <td>{{ mn_data.summary.total_finish }}</td>
+                                                        <td>{{ mn_data.summary.total_packing }}</td>
+                                                        <td>{{ mn_data.summary.total_ship }}</td>
+                                                    </tr>
+                                                    <tr v-for="(item, f) in mn_data.data" :key="f" class="">
+                                                        <td class="bg-custom1">{{ item.mr_order_code }}</td>
+                                                        <td class="bg-custom1">{{ item.delivery_date }}</td>
+                                                        <td class="bg-custom1" nowrap>
+                                                            <a data-toggle="tooltip" data-placement="top" :title="item.style" :data-original-title="item.style">{{ item.style.length >= 15 ? item.style.substring(0,15) + ".." : item.style }}</a>
+                                                        </td>
+                                                        <td class="bg-custom1">{{ item.season }}</td>
+                                                        <td class="bg-custom1">{{ item.product_type }}</td>
+                                                        <!-- <td>{{ item.os_unit_id }}</td> -->
+                                                        <!-- <td>{{ item.buyer_id }}</td> -->
+                                                        <td class="bg-custom1">{{ item.order_qty }}</td>
+                                                        <td class="bg-custom1">{{ item.clr_id }}</td>
+                                                        <td class="bg-custom1">{{ item.cm }}</td>
+                                                        <td class="bg-custom1">{{ item.order_fob }}</td>
+                                                        <td class="bg-custom1">{{ item.clr_qty }}</td>
+                                                        <td class="bg-custom1">{{ item.cutting_qty }}</td>
+                                                        <td class="bg-custom1">{{ item.sewing_qty }}</td>
+                                                        <td class="bg-custom1">{{ item.wash_qty }}</td>
+                                                        <td class="bg-custom1">{{ item.finish_qty }}</td>
+                                                        <td class="bg-custom1">{{ item.packing_qty }}</td>
+                                                        <td class="bg-custom1">{{ item.ship_qty }}</td>
+                                                    </tr>
+                                                </template>
+                                                
                                             </tbody>
                                         </table>
                                         </div>
@@ -332,7 +349,7 @@ export default {
     },
     created() {
         var now = moment(new Date());
-        this.fields.month_year = moment(now).format('YYYY-MM');
+        // this.fields.month_year = moment(now).format('YYYY-MM');
         this.loadData();
     },
     mounted() {
@@ -360,6 +377,7 @@ export default {
             })
         },
         onClickDetails(data, byr, summary){
+            console.log(data)
             this.modal_result.data = data;
             this.modal_result.buyer = byr;
             this.modal_result.summary = summary;

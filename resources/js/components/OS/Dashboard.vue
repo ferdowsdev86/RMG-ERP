@@ -332,7 +332,7 @@ export default {
     },
     created() {
         var now = moment(new Date());
-        this.fields.month_year = moment(now).format('YYYY-MM');
+        // this.fields.month_year = moment(now).format('YYYY-MM');
         this.loadData();
     },
     mounted() {

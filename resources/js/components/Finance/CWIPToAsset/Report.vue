@@ -19,10 +19,20 @@
                                 <div class="row">
                                     <div class="col-md-2">
                                         <div class="form-group has-float-label">
+                                            <v-select v-model="getFilter.unit_id"
+                                                :options="Object.values(units)" label="name"
+                                                :reduce="(unit) => parseInt(unit.id)"
+                                                placeholder="Select Please...">
+                                            </v-select>
+                                            <label for="unit_id">Unit</label>
+                                        </div>
+                                    </div>
+                                    <!-- <div class="col-md-2">
+                                        <div class="form-group has-float-label">
                                             <input type="text" v-model="search_params.unit_name" id="unit_name" class="form-control">
                                             <label for="unit_name">Unit</label>
                                         </div>
-                                    </div>
+                                    </div> -->
                                     <div class="col-md-2">
                                         <div class="form-group has-float-label">
                                             <input type="text" v-model="search_params.po_no" id="po_no" class="form-control">
@@ -97,6 +107,7 @@
                                             <th class="sticky-head bg-primary text-center" style="width:80px;">Unit</th>
                                             <th class="sticky-head bg-primary text-center" style="width:160px;">Reference No</th>
                                             <th class="sticky-head bg-primary text-center" style="width: 250px;">Product</th>
+                                            <th class="sticky-head bg-primary text-center" style="width: 250px;">CWIP Head</th>
                                             <th class="sticky-head bg-primary text-center">Quantity</th>
                                             <th class="sticky-head bg-primary text-center">Asset Value (BDT)</th>
                                             <th class="sticky-head bg-primary text-center">Assign Type</th>
@@ -132,8 +143,8 @@
                                                             <br><small><strong style="font-size: 11px;">SKU:</strong>{{ item.sku }}</small>
                                                             <br><small><strong style="font-size: 11px;">Category:</strong>{{ item.category_name }}</small>
                                                             <br><small><strong style="font-size: 11px;">Sub Category:</strong>{{ item.sub_category_name }}</small>
-                                                            <br><small><strong style="font-size: 11px;">CWIP:</strong> {{ item.cwip_acc }}</small>
                                                         </td>
+                                                        <td>{{ item.cwip_acc }}</td>
                                                         <td style="font-size: 11px;text-align: center;">{{item.qty}} {{ item.uom }}</td>
                                                         <td style="font-size: 11px;text-align: right;">{{item.value}}</td>
                                                         <td class="text-center">{{ item.subject_type }}</td>
@@ -212,7 +223,8 @@ export default {
                 to_date:null,
                 project_id:null,
                 from_grn_date:null,
-                to_grn_date:null
+                to_grn_date:null,
+                unit_id: null
             },
             search_params:{
                 unit_name:null,
@@ -235,7 +247,8 @@ export default {
             journalModal: false,
             journal_data:{},
             locations:[],
-            projects:[]
+            projects:[],
+            units: []
         };
     },
     created() {
@@ -245,6 +258,7 @@ export default {
         this.fetchLines();
         this.fetchLocations();
         this.fetchProjects();
+        this.fetchUnits();
     },
     mounted() {
         this.fetchProducts();
@@ -300,22 +314,34 @@ export default {
         "getFilter.project_id": function () {
             this.fetchProducts();
         },
+        "getFilter.unit_id": function () {
+            this.fetchProducts();
+        },
     },
     methods: {
         exportTableToExcel() {
-            const table = document.getElementById('product-table')
-            const wb = XLSX.utils.table_to_book(table, { sheet: 'Sheet1' })
-            const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'base64' })
-
-            // Create a downloadable link
-            const blob = this.base64ToBlob(wbout, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-            const url = URL.createObjectURL(blob)
-            const a = document.createElement('a')
-            a.href = url
-            a.download = 'table-data.xlsx'
-            document.body.appendChild(a)
-            a.click()
-            document.body.removeChild(a)
+            // 1. Example data
+            const table = document.getElementById('product-table');
+            // 2. Convert JSON to worksheet
+            const worksheet = XLSX.utils.table_to_sheet(table);
+            // 3. Create a new workbook and append worksheet
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
+            // 4. Write workbook to binary buffer
+            const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+            // 5. Create a Blob
+            const blob = new Blob([excelBuffer], {
+                type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            });
+            // 6. Trigger download manually
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'cwip-to-asset-report.xlsx';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
         },
         base64ToBlob(base64, type) {
             const binary = atob(base64)
@@ -361,6 +387,16 @@ export default {
             await axios.get(`/accounting/project-list`)
             .then((res) => {
                 this.projects = res.data;
+            })
+            .catch((error) => {
+                this.errors = true;
+            });
+        },
+        async fetchUnits(){
+            this.units = [];
+            await axios.get(`/accounting/unit-list`)
+            .then((res) => {
+                this.units = res.data;
             })
             .catch((error) => {
                 this.errors = true;

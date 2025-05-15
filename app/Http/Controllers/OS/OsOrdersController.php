@@ -523,26 +523,44 @@ class OsOrdersController extends Controller
             
             $groupedData = $collection->groupBy('buyer_id')->mapWithKeys(function ($buyerOrders, $buyerId) use ($buyerNames, $unitNames) {
                 $units = $buyerOrders->groupBy('os_unit_id')->mapWithKeys(function ($unitOrders, $unitId) use ($unitNames) {
+                    $clrMnGroup = collect($unitOrders)->groupBy('month_year', true)
+                        ->map(function($mc, $k) {
+                            $mg = (object)[];
+                            $mg->summary = generateSummary($mc);
+                            $mg->month_year = $k;
+                            $mg->data = $mc;
+                            return $mg;
+                        });
                     return [$unitId => [
                         'name'        => $unitNames[$unitId] ?? null,
-                        'color_data'  => $unitOrders,
+                        'color_data'  => $clrMnGroup,
+                        'data'  => $unitOrders,
                         'summary'     => generateSummary($unitOrders)
                     ]];
                 })->values();
-                $clrData = $units->pluck('color_data')->flatten()->values();
+                // dd($units);
+                $clrData = $units->pluck('data')->flatten()->values();
+                $gClrMnGroup = collect($clrData)->groupBy('month_year', true)
+                    ->map(function($mc, $k) {
+                        $mg = (object)[];
+                        $mg->summary = generateSummary($mc);
+                        $mg->month_year = $k;
+                        $mg->data = $mc;
+                        return $mg;
+                    });
                 return [$buyerId => (object)[
                     'name' => $buyerNames[$buyerId] ?? null,
                     'data' => $units,
-                    'color_data'  => $clrData,
+                    'color_data'  => $gClrMnGroup,
                     'summary' => generateSummary($clrData)
                 ]];
             })->values();
+            // dd($groupedData);
             $data['type'] = 'success';
             $data['values'] = [
                 'summary' => $summary,
                 'buyer_data' => $groupedData->values(),
             ];
-            // dd($groupedData);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();   
         }

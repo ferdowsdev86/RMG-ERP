@@ -63,6 +63,9 @@ class CWIPtoAssetController extends Controller
         ->when(isset($request->project_id),function($q) use ($request){
             $q->where('po.project_id', $request->project_id);
         })
+        ->when(isset($request->unit_id),function($q) use ($request){
+            $q->where('po.hr_unit_id', $request->unit_id);
+        })
         ->selectRaw(
             "gris.subject_type,
             gris.subject_id,

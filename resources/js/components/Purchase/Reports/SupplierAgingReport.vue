@@ -13,10 +13,21 @@
                         <label class="font-weight-bold">Date as on</label>
                         <input type="date" class="form-control" v-model="filter.date" placeholder="Date as on">
                     </div>
-                    <div class="col-lg-4">
+                    <div class="col-lg-3">
                         <label class="font-weight-bold">Supplier</label>
                         <v-select v-model="filter.supplier_id" id="supplier_id" label="name" :reduce="sups=>sups.id" :options="options.getSuppliers">
                         </v-select>
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="font-weight-bold">Types</label>
+                        <v-select v-model="filter.bill_type" label="key" :reduce="gbills=>gbills.value" :options="bill_types">
+                        </v-select>
+                    </div>
+                    <div class="col-lg-1">
+                        <label class="text-white">Bangladesh</label>
+                        <button class="btn btn-primary btn-sm" @click="getDataLoad">
+                            <i class="fa fa-search"></i>
+                        </button>
                     </div>
                     <!-- <div class="col-lg-4">
                         <label class="font-weight-bold">Suppliers</label>
@@ -40,11 +51,11 @@
                             </tr>
                             <tr class="text-center">
                                 <td class="font-weight-bold">Amount</td>
-                                <td>{{ options.getTotal.due_30 }}</td>
-                                <td>{{ options.getTotal.due_60 }}</td>
-                                <td>{{ options.getTotal.due_90 }}</td>
-                                <td>{{ options.getTotal.due_120 }}</td>
-                                <td class="font-weight-bold double-underline">{{ options.getTotal.total_due }}</td>
+                                <td>{{ formattedNumber(options.getTotal.due_30) }}</td>
+                                <td>{{ formattedNumber(options.getTotal.due_60) }}</td>
+                                <td>{{ formattedNumber(options.getTotal.due_90) }}</td>
+                                <td>{{ formattedNumber(options.getTotal.due_120) }}</td>
+                                <td class="font-weight-bold double-underline">{{ formattedNumber(options.getTotal.total_due) }}</td>
                             </tr>
                         </table>
                     </div>
@@ -83,11 +94,11 @@
                         <tr v-for="(supplier, k) in options.getData" :key="k">
                             <td class="text-center">{{ ++k }}</td>
                             <td>{{ supplier.name }}</td>
-                            <td class="text-right" width="175">{{ supplier.total }}</td>
-                            <td class="text-right" width="125">{{ supplier.due_30 }}</td>
-                            <td class="text-right" width="125">{{ supplier.due_60 }}</td>
-                            <td class="text-right" width="125">{{ supplier.due_90 }}</td>
-                            <td class="text-right" width="125">{{ supplier.due_120 }}</td>
+                            <td class="text-right" width="175">{{ formattedNumber(supplier.total) }}</td>
+                            <td class="text-right" width="125">{{ formattedNumber(supplier.due_30) }}</td>
+                            <td class="text-right" width="125">{{ formattedNumber(supplier.due_60) }}</td>
+                            <td class="text-right" width="125">{{ formattedNumber(supplier.due_90) }}</td>
+                            <td class="text-right" width="125">{{ formattedNumber(supplier.due_120) }}</td>
                             <td class="text-center">
                                 <label @click="bill_details(supplier)" class="btn btn-primary btn-sm mb-0">
                                     <i class="fa fa-eye"></i>
@@ -99,11 +110,11 @@
                         <tr class="text-right bg-aliceblue">
                             <th class="py-1"></th>
                             <th class="py-1">Total</th>
-                            <th class="py-1">{{ options.getTotal.total_due }}</th>
-                            <th class="py-1">{{ options.getTotal.due_30 }}</th>
-                            <th class="py-1">{{ options.getTotal.due_60 }}</th>
-                            <th class="py-1">{{ options.getTotal.due_90 }}</th>
-                            <th class="py-1">{{ options.getTotal.due_120 }}</th>
+                            <th class="py-1">{{ formattedNumber(options.getTotal.total_due) }}</th>
+                            <th class="py-1">{{ formattedNumber(options.getTotal.due_30) }}</th>
+                            <th class="py-1">{{ formattedNumber(options.getTotal.due_60) }}</th>
+                            <th class="py-1">{{ formattedNumber(options.getTotal.due_90) }}</th>
+                            <th class="py-1">{{ formattedNumber(options.getTotal.due_120) }}</th>
                             <th class="py-1"></th>
                         </tr>
                     </tfoot>
@@ -136,7 +147,7 @@
                             </div>
                         </div>
                         <template v-if="billingData">
-                            <!-- <div class="form-group row">
+                            <div class="form-group row">
                                 <div class="col-lg-8">
                                     <h3 class="font-weight-bold bg-aliceblue px-2 mb-2 text-center">Statement of Accounts</h3>
                                     <h4 class="font-weight-bold">{{ supplierInfo.name }}</h4>
@@ -146,26 +157,26 @@
                                     <label class="font-weight-bold w-100 bg-aliceblue px-2 py-1 mb-0">Account Summary</label>
                                     <table class="table table-bordered mb-0">
                                         <tr>
-                                            <td>Invoice Amount</td>
+                                            <td>Bill Amount</td>
                                             <td class="text-right">
-                                                {{ formattedNumber(responseData.data.invoice_info.invoice_amount) }}
+                                                {{ formattedNumber(responseData.total.bill_amount) }}
                                             </td>
                                         </tr>
                                         <tr>
                                             <td>Paid Amount</td>
                                             <td class="text-right">
-                                                {{ formattedNumber(responseData.data.invoice_info.paid_amount) }}
+                                                {{ formattedNumber(responseData.total.paid_amount) }}
                                             </td>
                                         </tr>
                                         <tr class="font-weight-bold">
-                                            <td>Balance</td>
+                                            <td>Due Amount</td>
                                             <td class="text-right double-underline">
-                                                {{ formattedNumber(responseData.data.invoice_info.due_amount) }}
+                                                {{ formattedNumber(responseData.total.bill_amount - responseData.total.paid_amount) }}
                                             </td>
                                         </tr>
                                     </table>
                                 </div>
-                            </div> -->
+                            </div>
 
                             <table class="table table-bordered mb-0 table-striped table-hover">
                                 <tr class="bg-aliceblue text-center">
@@ -180,11 +191,11 @@
                                     <td>{{ b_data.po_no }}</td>
                                     <td>{{ b_data.notes }}</td>
                                     <td class="text-center">
-                                        <label v-if="parseInt(b_data.project) > 0" class="text-success mb-0">
-                                            <i class="fa fa-check"></i>
+                                        <label v-if="parseInt(b_data.project_id) > 0" class="text-success mb-0">
+                                            <i class="fa fa-check-square-o"></i>
                                         </label>
                                         <label v-else class="text-danger mb-0">
-                                            <i class="fa fa-times"></i>
+                                            <i class="fa fa-times-circle"></i>
                                         </label>
                                     </td>
                                     <td class="text-right">{{ formattedNumber(b_data.amount) }}</td>
@@ -194,7 +205,7 @@
                                     <th class="py-1"></th>
                                     <th class="py-1"></th>
                                     <th class="py-1">Total</th>
-                                    <th class="py-1 double-underline">{{ ind_supplier_total_due_bill }}</th>
+                                    <th class="py-1 double-underline">{{ formattedNumber(ind_supplier_total_due_bill) }}</th>
                                 </tr>
                             </table>
 
@@ -210,11 +221,11 @@
                                 </tr>
                                 <tr class=" text-center">
                                     <th class="py-1 text-left bg-aliceblue">Amount</th>
-                                    <td class="py-1">{{ responseData.total.due_30 }}</td>
-                                    <td class="py-1">{{ responseData.total.due_60 }}</td>
-                                    <td class="py-1">{{ responseData.total.due_90 }}</td>
-                                    <td class="py-1">{{ responseData.total.due_120 }}</td>
-                                    <td class="py-1 double-underline">{{ responseData.total.total_due }}</td>
+                                    <td class="py-1">{{ formattedNumber(responseData.total.due_30) }}</td>
+                                    <td class="py-1">{{ formattedNumber(responseData.total.due_60) }}</td>
+                                    <td class="py-1">{{ formattedNumber(responseData.total.due_90) }}</td>
+                                    <td class="py-1">{{ formattedNumber(responseData.total.due_120) }}</td>
+                                    <td class="py-1 double-underline">{{ formattedNumber(responseData.total.due_30 + responseData.total.due_60 + responseData.total.due_90 + responseData.total.due_120) }}</td>
                                 </tr>
                             </table>
                         </template>
@@ -246,10 +257,12 @@ export default {
             formatCurrency: 'USD',
             ind_supplier_total_due_bill: 0,
             unit_summary_total: 0,
+            bill_types: [{key:'Show All',value:1},{key:'Project Only',value:2},{key:'Local Only',value:3}],
             filter:{
                 date: '',
                 supplier_id: '',
-                get_supplier_id: ''
+                get_supplier_id: '',
+                bill_type: ''
             },
             options: {
                 getData: [],
@@ -279,17 +292,22 @@ export default {
         setInterval(this.getNow, 1000);
     },
     watch: {
-        "filter.date": function () {
-            this.getDataLoad();
-        },
-        "filter.supplier_id": function () {
-            this.getDataLoad();
-        }
+        // "filter.date": function () {
+        //     this.getDataLoad();
+        // },
+        // "filter.supplier_id": function () {
+        //     this.getDataLoad();
+        // },
+        // "filter.bill_type": function () {
+        //     this.getDataLoad();
+        // },
     },
     methods: {
         getDataLoad() {
+            this.options.getData = [];
             axios.get(this.dataUrl , {params: Object.assign(this.filter)})
             .then((rsp) => {
+                console.log(rsp);
                 this.options.getData = rsp.data.rslt;
                 this.options.getTotal = rsp.data.total;
                 this.options.getUnitSummary = rsp.data.unit_summary;
@@ -310,7 +328,8 @@ export default {
             axios.get('/accounting/supplier-aging-report/get-info', {
                 params: {
                     supplier_id: supplier.id,
-                    date: this.filter.date
+                    date: this.filter.date,
+                    bill_type: this.filter.bill_type
                 }
             })
             .then((rsp) => {
@@ -320,9 +339,11 @@ export default {
                 this.billingData = true;
                 this.loader = false;
                 this.getNow;
+                let sum_total = 0;
                 this.ind_supplier_total_due_bill = Object.values(this.responseData.rslt).reduce((sum, item) => {
-                    return sum + item.amount;
+                    return sum + parseFloat(item.amount);
                 }, 0);
+                console.log(this.ind_supplier_total_due_bill);
             })
             .catch((error) => {
                 console.log(error);

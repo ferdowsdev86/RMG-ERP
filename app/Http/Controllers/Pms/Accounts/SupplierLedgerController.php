@@ -31,6 +31,8 @@ use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\BillTracking\BillReceive;
 use App\Models\PmsModels\BillingMaster;
 
+use App\Models\PmsModels\BillingMaster;
+
 class SupplierLedgerController extends Controller
 {
     /**
@@ -445,6 +447,8 @@ class SupplierLedgerController extends Controller
 
         $unit_summary = DB::table('pms.billing_master as bm')
         ->join('pms.purchase_orders as po', 'po.id', 'bm.po_id')
+        $unit_summary = DB::table('pms.billing_master as bm')
+        ->join('pms.purchase_orders as po', 'po.id', 'bm.po_id')
         ->join('hr_unit as unit', 'unit.hr_unit_id', 'po.hr_unit_id')
         ->select(
             'unit.hr_unit_short_name as unit',
@@ -525,6 +529,13 @@ class SupplierLedgerController extends Controller
             ->where('bm.status', '2')
             ->where('bm.supplier_id', '>', 0)
             ->where('bm.supplier_id', '<>', 12)
+        $rslt = DB::table('pms.billing_master as bm')
+            ->join('pms.suppliers as s', 's.id', 'bm.supplier_id')
+            ->join('pms.purchase_orders as po', 'po.id', 'bm.po_id')
+            ->join('hr_unit as unit', 'unit.hr_unit_id', 'po.hr_unit_id')
+            ->where('bm.status', '2')
+            ->where('bm.supplier_id', '>', 0)
+            ->where('bm.supplier_id', '<>', 12)
             ->where('bm.supplier_id', $supplier_id)
             ->where('bm.audit_date', '>', '2024-10-30')
             ->when($bill_type && in_array($bill_type, [2, 3]), function($q) use($bill_type){
@@ -535,6 +546,47 @@ class SupplierLedgerController extends Controller
                 }
             })
             ->select(
+                's.name',
+                'unit.hr_unit_short_name as unit',
+                'po.reference_no as po_no',
+                'po.project_id',
+                'bm.bill_no as notes',
+                'bm.audit_date as date',
+                DB::raw("CONCAT_WS('_',supplier_id,'2') as id"),
+                DB::raw('sum(bm.bill_amount) as bill_amount'),
+                DB::raw('sum(bm.paid_amount) as paid_amount'),
+                DB::raw("sum(case when bm.audit_date > '". $_30days ."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_30"),
+                DB::raw("sum(case when bm.audit_date > '". $_60days ."' and bm.audit_date < '". $_30days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_60"),
+                DB::raw("sum(case when bm.audit_date >= '". $_90days ."' and bm.audit_date < '". $_60days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_90"),
+                DB::raw("sum(case when bm.audit_date < '". $_90days ."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_120"),
+                DB::raw('sum(bm.bill_amount - bm.paid_amount) as due_amount'),
+            )
+            ->havingRaw('due_amount > 0')            
+            ->groupBy('bm.audit_date')
+            ->orderBy('bm.audit_date', 'asc')
+            ->get();
+
+        $data['rslt'] = $rslt->map(function ($row) {
+            $row->bill_amount = $row->bill_amount;
+            $row->paid_amount = $row->paid_amount;
+            $row->due_30 = $row->due_30;
+            $row->due_60 = $row->due_60;
+            $row->due_90 = $row->due_90;
+            $row->due_120 = $row->due_120;
+            $row->amount = $row->due_amount;
+            return $row;
+        });
+
+        $clc = collect($data['rslt']);
+        $data['total'] = [            
+            'due_30' => $clc->sum('due_30'),
+            'due_60' => $clc->sum('due_60'),
+            'due_90' => $clc->sum('due_90'),
+            'due_120' => $clc->sum('due_120'),
+            'bill_amount' => $clc->sum('bill_amount'),
+            'paid_amount' => $clc->sum('paid_amount'),
+            'due_amount' => $clc->sum('due_amount'),
+        ];
                 's.name',
                 'unit.hr_unit_short_name as unit',
                 'po.reference_no as po_no',

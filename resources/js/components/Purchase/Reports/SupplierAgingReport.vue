@@ -6,6 +6,11 @@
                 <div class="card-toolbar float-right">
                     <button class="btn btn-primary btn-sm" @click="downloadExcel">Excel</button>
                 </div>
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h3 class="card-title mb-0 float-left"><i class="fa fa-book"></i> Supplier Aging Ledger Report</h3>
+                <div class="card-toolbar float-right">
+                    <button class="btn btn-primary btn-sm" @click="downloadExcel">Excel</button>
+                </div>
             </div>
             <div class="card-body">
                 <div class="row">
@@ -56,6 +61,11 @@
                                 <td>{{ formattedNumber(options.getTotal.due_90) }}</td>
                                 <td>{{ formattedNumber(options.getTotal.due_120) }}</td>
                                 <td class="font-weight-bold double-underline">{{ formattedNumber(options.getTotal.total_due) }}</td>
+                                <td>{{ formattedNumber(options.getTotal.due_30) }}</td>
+                                <td>{{ formattedNumber(options.getTotal.due_60) }}</td>
+                                <td>{{ formattedNumber(options.getTotal.due_90) }}</td>
+                                <td>{{ formattedNumber(options.getTotal.due_120) }}</td>
+                                <td class="font-weight-bold double-underline">{{ formattedNumber(options.getTotal.total_due) }}</td>
                             </tr>
                         </table>
                     </div>
@@ -69,14 +79,17 @@
                             <tr v-for="(row, r) in options.getUnitSummary" :key="r">
                                 <td class="bg-aliceblue font-weight-bold text-center">{{ row.unit }}</td>
                                 <td class="text-right">{{ formattedNumber(row.due_amount) }}</td>
+                                <td class="text-right">{{ formattedNumber(row.due_amount) }}</td>
                             </tr>
                             <tr class="font-weight-bold">
                                 <td class="bg-lightblue text-center">Total</td>
+                                <td class="text-right double-underline">{{ formattedNumber(unit_summary_total) }}</td>
                                 <td class="text-right double-underline">{{ formattedNumber(unit_summary_total) }}</td>
                             </tr>
                         </table>
                     </div>
                 </div>
+                <table class="table table-bordered mb-0" id="exportTable">
                 <table class="table table-bordered mb-0" id="exportTable">
                     <thead>
                         <tr class="text-center bg-aliceblue">
@@ -99,6 +112,11 @@
                             <td class="text-right" width="125">{{ formattedNumber(supplier.due_60) }}</td>
                             <td class="text-right" width="125">{{ formattedNumber(supplier.due_90) }}</td>
                             <td class="text-right" width="125">{{ formattedNumber(supplier.due_120) }}</td>
+                            <td class="text-right" width="175">{{ formattedNumber(supplier.total) }}</td>
+                            <td class="text-right" width="125">{{ formattedNumber(supplier.due_30) }}</td>
+                            <td class="text-right" width="125">{{ formattedNumber(supplier.due_60) }}</td>
+                            <td class="text-right" width="125">{{ formattedNumber(supplier.due_90) }}</td>
+                            <td class="text-right" width="125">{{ formattedNumber(supplier.due_120) }}</td>
                             <td class="text-center">
                                 <label @click="bill_details(supplier)" class="btn btn-primary btn-sm mb-0">
                                     <i class="fa fa-eye"></i>
@@ -110,6 +128,11 @@
                         <tr class="text-right bg-aliceblue">
                             <th class="py-1"></th>
                             <th class="py-1">Total</th>
+                            <th class="py-1">{{ formattedNumber(options.getTotal.total_due) }}</th>
+                            <th class="py-1">{{ formattedNumber(options.getTotal.due_30) }}</th>
+                            <th class="py-1">{{ formattedNumber(options.getTotal.due_60) }}</th>
+                            <th class="py-1">{{ formattedNumber(options.getTotal.due_90) }}</th>
+                            <th class="py-1">{{ formattedNumber(options.getTotal.due_120) }}</th>
                             <th class="py-1">{{ formattedNumber(options.getTotal.total_due) }}</th>
                             <th class="py-1">{{ formattedNumber(options.getTotal.due_30) }}</th>
                             <th class="py-1">{{ formattedNumber(options.getTotal.due_60) }}</th>
@@ -158,7 +181,9 @@
                                     <table class="table table-bordered mb-0">
                                         <tr>
                                             <td>Bill Amount</td>
+                                            <td>Bill Amount</td>
                                             <td class="text-right">
+                                                {{ formattedNumber(responseData.total.bill_amount) }}
                                                 {{ formattedNumber(responseData.total.bill_amount) }}
                                             </td>
                                         </tr>
@@ -166,11 +191,14 @@
                                             <td>Paid Amount</td>
                                             <td class="text-right">
                                                 {{ formattedNumber(responseData.total.paid_amount) }}
+                                                {{ formattedNumber(responseData.total.paid_amount) }}
                                             </td>
                                         </tr>
                                         <tr class="font-weight-bold">
                                             <td>Due Amount</td>
+                                            <td>Due Amount</td>
                                             <td class="text-right double-underline">
+                                                {{ formattedNumber(responseData.total.bill_amount - responseData.total.paid_amount) }}
                                                 {{ formattedNumber(responseData.total.bill_amount - responseData.total.paid_amount) }}
                                             </td>
                                         </tr>
@@ -181,6 +209,9 @@
                             <table class="table table-bordered mb-0 table-striped table-hover">
                                 <tr class="bg-aliceblue text-center">
                                     <th class="py-1" width="250">Date</th>
+                                    <th class="py-1">PO ID</th>
+                                    <th class="py-1">Bill No</th>
+                                    <th class="py-1">iS Project</th>
                                     <th class="py-1">PO ID</th>
                                     <th class="py-1">Bill No</th>
                                     <th class="py-1">iS Project</th>
@@ -204,7 +235,10 @@
                                     <th class="py-1"></th>
                                     <th class="py-1"></th>
                                     <th class="py-1"></th>
+                                    <th class="py-1"></th>
+                                    <th class="py-1"></th>
                                     <th class="py-1">Total</th>
+                                    <th class="py-1 double-underline">{{ formattedNumber(ind_supplier_total_due_bill) }}</th>
                                     <th class="py-1 double-underline">{{ formattedNumber(ind_supplier_total_due_bill) }}</th>
                                 </tr>
                             </table>
@@ -217,10 +251,16 @@
                                     <th class="py-1">31-60</th>
                                     <th class="py-1">61-90</th>
                                     <th class="py-1">> 90</th>
+                                    <th class="py-1">> 90</th>
                                     <th class="py-1">Total</th>
                                 </tr>
                                 <tr class=" text-center">
                                     <th class="py-1 text-left bg-aliceblue">Amount</th>
+                                    <td class="py-1">{{ formattedNumber(responseData.total.due_30) }}</td>
+                                    <td class="py-1">{{ formattedNumber(responseData.total.due_60) }}</td>
+                                    <td class="py-1">{{ formattedNumber(responseData.total.due_90) }}</td>
+                                    <td class="py-1">{{ formattedNumber(responseData.total.due_120) }}</td>
+                                    <td class="py-1 double-underline">{{ formattedNumber(responseData.total.due_30 + responseData.total.due_60 + responseData.total.due_90 + responseData.total.due_120) }}</td>
                                     <td class="py-1">{{ formattedNumber(responseData.total.due_30) }}</td>
                                     <td class="py-1">{{ formattedNumber(responseData.total.due_60) }}</td>
                                     <td class="py-1">{{ formattedNumber(responseData.total.due_90) }}</td>
@@ -239,6 +279,7 @@
 <script lang="js">
 import axios from 'axios';
 import * as XLSX from 'xlsx';
+import * as XLSX from 'xlsx';
 export default {
     name: "supplierAgingReport",
     components: {
@@ -250,6 +291,7 @@ export default {
             modalView: false,
             billingData: false,
             supplierInfo: '',
+            responseData: [],
             responseData: [],
             timestamp: "",
             formatLang: 'en-EN',
@@ -274,15 +316,21 @@ export default {
         }
     },
     props: ["rslt", "total", "unit_summary", "supplier_data", "get_suppliers"],
+    props: ["rslt", "total", "unit_summary", "supplier_data", "get_suppliers"],
     computed: {
         
     },
     mounted() {
         //this.getDataLoad();
         this.options.getData = this.rslt;
+        this.options.getData = this.rslt;
         this.options.getTotal = this.total;
         this.options.getUnitSummary = this.unit_summary;
         this.options.getSuppliers = this.supplier_data;
+
+        this.unit_summary_total = Object.values(this.unit_summary).reduce((sum, item) => {
+            return sum + item.due_amount;
+        }, 0);
 
         this.unit_summary_total = Object.values(this.unit_summary).reduce((sum, item) => {
             return sum + item.due_amount;
@@ -325,6 +373,7 @@ export default {
             this.billingData = false;
             this.supplierInfo = supplier;
             this.responseData = [];
+            this.responseData = [];
             axios.get('/accounting/supplier-aging-report/get-info', {
                 params: {
                     supplier_id: supplier.id,
@@ -336,9 +385,17 @@ export default {
                 // console.log(rsp.data);
                 this.responseData = rsp.data;
                 console.log(this.responseData);
+                // console.log(rsp.data);
+                this.responseData = rsp.data;
+                console.log(this.responseData);
                 this.billingData = true;
                 this.loader = false;
                 this.getNow;
+                let sum_total = 0;
+                this.ind_supplier_total_due_bill = Object.values(this.responseData.rslt).reduce((sum, item) => {
+                    return sum + parseFloat(item.amount);
+                }, 0);
+                console.log(this.ind_supplier_total_due_bill);
                 let sum_total = 0;
                 this.ind_supplier_total_due_bill = Object.values(this.responseData.rslt).reduce((sum, item) => {
                     return sum + parseFloat(item.amount);
@@ -368,6 +425,31 @@ export default {
                 x1 = x1.replace(rgx, '$1' + ',' + '$2');
             }
             return x1 + x2;
+        },
+
+        downloadExcel() {
+            // 1. Example data
+            const table = document.getElementById('exportTable');
+            // 2. Convert JSON to worksheet
+            const worksheet = XLSX.utils.table_to_sheet(table);
+            // 3. Create a new workbook and append worksheet
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
+            // 4. Write workbook to binary buffer
+            const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+            // 5. Create a Blob
+            const blob = new Blob([excelBuffer], {
+                type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            });
+            // 6. Trigger download manually
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'report.xlsx';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
         },
 
         downloadExcel() {

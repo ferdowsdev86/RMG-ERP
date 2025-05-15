@@ -38,7 +38,7 @@
                         <div class="col-sm-3 pb-0">
                             <div class="form-group has-float-label has-required">
                                 <input type="date" v-model="fields.production_date"
-                                    class="form-control" id="incentive-date" required>
+                                    class="form-control" @input="onChangeOperation" id="incentive-date" required>
                                 <label for="incentive-date">Date</label>
                             </div>
                         </div>

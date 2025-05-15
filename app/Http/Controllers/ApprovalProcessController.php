@@ -25,7 +25,7 @@ class ApprovalProcessController extends Controller
         return view('approval_process.index', $data);
     }
 
-    
+
     public function list()
     {
         $data = ApprovalProcess::with('process_label')->get();
@@ -82,12 +82,12 @@ class ApprovalProcessController extends Controller
             }
             return $data;
         }
-        
+
         $input = $request->all();
         // return $input;
         DB::beginTransaction();
         try {
-            
+
             // check process exists
             $getProcess = ApprovalProcess::getApprovalProcessByNameModule($input);
             if($getProcess != null){
@@ -103,7 +103,7 @@ class ApprovalProcessController extends Controller
             // create, label
             $totalRow = count($input['label_name']);
             $serial = 1;
-            for ($i=0; $i < $totalRow; $i++) { 
+            for ($i=0; $i < $totalRow; $i++) {
                 if($input['label_name'][$i] != ''){
 
                     // create permission
@@ -138,11 +138,11 @@ class ApprovalProcessController extends Controller
                         'created_by' => auth()->user()->id
                     ]);
 
-                    
+
                     $serial++;
                 }
             }
-            
+
             DB::commit();
             $data['type'] = 'success';
             $data['message'][] = 'Successfully Created';
@@ -173,15 +173,75 @@ class ApprovalProcessController extends Controller
      */
     public function edit($id)
     {
-        try {
+        // try {
+            // $data['process'] = ApprovalProcess::with('process_label')->findOrFail($id);
+            // $permissions = $data['process']->process_label->pluck('permission')->unique();
+
+            // $permissionsIds = DB::table('permissions')->whereIn('name',$permissions)->get()->pluck('id')->unique();
+            // $userAccess = DB::table('model_has_permissions as mhp')
+            //             ->select(
+            //                 "u.name",
+            //                 "mhp.permission_id",
+            //                 "mhp.model_id",
+            //                 DB::raw("CONCAT_WS('-', u.associate_id, u.name) as id_name")
+            //             )
+            //             ->leftJoin('users as u', 'u.id', '=', 'mhp.model_id')
+            //             ->whereIn('mhp.permission_id', $permissionsIds)
+            //             ->get();
+
+            // $userAccess1 = DB::table('role_has_permissions as rhp')
+            // ->select(
+            //     "u.name",
+            //     "rhp.permission_id",
+            //     "mhr.model_id",
+            //     DB::raw("CONCAT_WS('-', u.associate_id, u.name) as id_name")
+            // )
+            // ->leftJoin('model_has_roles as mhr', 'mhr.role_id', '=', 'rhp.role_id')
+            // ->leftJoin('users as u', 'u.id', '=', 'mhr.model_id')
+            // ->whereIn('rhp.permission_id', $permissionsIds)
+            // ->get();
+
+            // $alluserAccess =  array_marge($userAccess,$userAccess1);
+
             $data['process'] = ApprovalProcess::with('process_label')->findOrFail($id);
+            $permissionNames = $data['process']->process_label->pluck('permission')->filter()->unique();
+            $permissionInfo = DB::table('permissions')->whereIn('name', $permissionNames)->get()->keyBy('id');
+            $permissionIds = $permissionInfo->keys();
+            $userAccess = DB::table('model_has_permissions as mhp')
+                ->select(
+                    "u.name",
+                    "mhp.permission_id",
+                    "mhp.model_id",
+                    DB::raw("CONCAT_WS('-', u.associate_id, u.name) as id_name")
+                )
+                ->leftJoin('users as u', 'u.id', '=', 'mhp.model_id')
+                ->whereIn('mhp.permission_id', $permissionIds)
+                ->get();
+            $userAccess1 = DB::table('role_has_permissions as rhp')
+                ->select(
+                    "u.name",
+                    "rhp.permission_id",
+                    "mhr.model_id",
+                    DB::raw("CONCAT_WS('-', u.associate_id, u.name) as id_name")
+                )
+                ->leftJoin('model_has_roles as mhr', 'mhr.role_id', '=', 'rhp.role_id')
+                ->leftJoin('users as u', 'u.id', '=', 'mhr.model_id')
+                ->whereIn('rhp.permission_id', $permissionIds)
+                ->get();
+            $allUserAccess = $userAccess->merge($userAccess1)->unique('id_name')->values();
+            $allUserAccess->map(function ($d) use ($permissionInfo) {
+                $d->label_name = isset($permissionInfo[$d->permission_id]) ? $permissionInfo[$d->permission_id]->name : '';
+                return $d;
+            })->toArray();
+
+            $data['UserAccess'] = $allUserAccess;
             $data['emp_type'] = collect(emp_type_by_id())->pluck('hr_emp_type_name', 'emp_type_id');
             $data['designation'] = collect(designation_by_id())->whereIn('hr_designation_emp_type', [1,2])->pluck('hr_designation_name', 'hr_designation_id');
             $data['flag'] = 1;
             return view('approval_process.create', $data);
-        } catch (\Exception $e) {
-            return 'error';
-        }
+        // } catch (\Exception $e) {
+        //     return 'error';
+        // }
     }
 
     /**
@@ -206,13 +266,13 @@ class ApprovalProcessController extends Controller
             }
             return $data;
         }
-        
+
         $input = $request->all();
         DB::beginTransaction();
         try{
             $totalRow = count($input['label_name']);
             $serial = 1;
-            for ($i=0; $i < $totalRow; $i++) { 
+            for ($i=0; $i < $totalRow; $i++) {
                 if($input['label_name'][$i] != ''){
                     $permissionName = $input['name'].' '.$input['label_name'][$i];
                     $permissionName = preg_replace( '/\s+/', ' ', $permissionName );

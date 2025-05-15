@@ -1351,7 +1351,7 @@
                             </div>
                             <div v-else class="item_section">
                                 <div class="panel">
-                                    <div class="panel-body pl-0 pr-0">
+                                    <div class="panel-body pl-0 pr-0" style="position: relative;">
                                         <div class="table-responsive">
                                             <table class="table table-borderless" border="1">
                                               <tr>
@@ -1378,6 +1378,41 @@
                                                 </td>
                                               </tr>
                                             </table>
+                                            <div v-if="displayWarehouseNBin" class="row m-1">
+                                                <div class="col-sm-2 p-1" style="position: absolute; top: 70px; right: 550px;">
+                                                    <div class="form-group has-float-label">
+                                                        <v-select
+                                                            v-if="warehouseNBins != undefined && warehouseNBins.warehouses != undefined"
+                                                            v-model="w_fields.warehouse_id"
+                                                            :options="warehouseNBins.warehouses"
+                                                            label="label"
+                                                            :reduce="(item) => item.value"
+                                                            placeholder="Choose a Warehouse"
+                                                        ></v-select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-2 p-1" style="position: absolute; top: 70px; right: 300px;">
+                                                    <div class="form-group has-float-label">
+                                                        <v-select
+                                                                v-if="w_fields.warehouse_id != null && warehouseNBins != undefined && warehouseNBins.bins[w_fields.warehouse_id] != undefined"
+                                                            v-model="w_fields.bin_id"
+                                                            :options="warehouseNBins.bins[w_fields.warehouse_id]"
+                                                            label="label"
+                                                            :reduce="(item) => item.value"
+                                                            placeholder="Choose a Bin"
+                                                        ></v-select>
+                                                    </div>
+                                                </div>
+                                                
+                                            </div>
+                                            <div class="inner_buttons" v-if="viewType == 'edit'" style="position: absolute; right: 0;">
+
+                                                    <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" @click="updateRollInfo">
+                                                    <i class="las la-check"></i> Done
+                                                    </button>
+                                                    <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal" ref="rightModalClose"><i class="las la-times"></i> Cancel </a>
+
+                                            </div>
                                             <ul class="nav nav-tabs modal-nav" role="tablist" v-if="!enablePrintStyle">
                                                 <li role="presentation" :class="tab_active == 'inventory'?'active':''" @click="tab_active = 'inventory'"><a href="#inventory-tab" aria-controls="inventory-tab"     role="tab" data-toggle="tab">Inventory</a></li>
                                                 <li role="presentation" :class="tab_active == 'stock'?'active':''" @click="tab_active = 'stock'"><a href="#stock-tab" aria-controls="stock-tab" role="tab" data-toggle="tab">Stock</a></li>
@@ -1502,6 +1537,7 @@
 
                                             </div>
 
+                                            
                                             <!--  -->
                                         </div>
                                     </div>
@@ -1512,20 +1548,14 @@
                         </div>
                     </div>
                     <div class="modal-footer">
+                        
                         <div style="display: flex; justify-content: center;">
 
                         </div>
                         <div style="display: flex; justify-content: center;">
-
+                            
                         </div>
-                      <div class="inner_buttons" v-if="viewType == 'edit'">
-
-                        <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" @click="updateRollInfo">
-                         <i class="las la-check"></i> Done
-                        </button>
-                        <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal" ref="rightModalClose"><i class="las la-times"></i> Cancel </a>
-
-                      </div>
+                      
                     </div>
                 </div>
               </div>
@@ -1631,6 +1661,8 @@
         components: { Pagination, FabricInspectionDetails },
         data() {
             return {
+                warehouseNBins: null,
+                displayWarehouseNBin: false,
                 url: window.location.origin,
                 attributes:[],
                 isCollapsed: false,
@@ -1676,6 +1708,10 @@
                     has_receive: true,
                     has_issue: true,
                     has_booking: true,
+                },
+                w_fields: {
+                    warehouse_id: null,
+                    bin_id: null
                 },
                 links: {},
                 meta: {
@@ -1812,6 +1848,10 @@
         },
         created() {
             this.loadAttributes();
+            http.get('store_inventory/get-warehouse-n-bins')
+                .then(res => {
+                    this.warehouseNBins = res.data
+                })
         },
         mounted() {
             new Tooltip(this.$refs.tooltipButton, {
@@ -2391,7 +2431,8 @@
                     roll.roll_stage = '3';
                 }
                 roll.stage_name = this.tab_active;
-                this.roll_info.data[this.tab_active].push(roll);
+                this.roll_info.data[this.tab_active].unshift(roll);
+                this.displayWarehouseNBin = true;
             },
             setEmptyRoll(data){
                 this.emptyRoll.art_id = data.art_id;
@@ -2539,12 +2580,24 @@
             async updateRollInfo(){
                 $('.app-loader').show();
                 // console.log(this.roll_info);
-                await axios.post(this.url+'/store_inventory/order-wise-roll-update', this.roll_info)
+                await axios.post(this.url+'/store_inventory/order-wise-roll-update', {roll_info: this.roll_info, fields: this.w_fields})
                 .then(response => {
+                    this.w_fields = {
+                        warehouse_id: null,
+                        bin_id: null
+                    };
+                    this.viewType = 'view';
                     $('.app-loader').hide();
                     $('.close').click();
                     this.getReport('web', 1, true)
                     $.notify(response.data.message, response.data.type);
+                })
+                .catch(err => {
+                    $('.app-loader').hide();
+                    
+                    if (err && err.response && err.response.data && err.response.data.message) {
+                        $.notify(err.response.data.message, "error");
+                    }
                 });
             },
             resetRoll(){

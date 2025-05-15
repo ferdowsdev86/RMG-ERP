@@ -1,14 +1,11 @@
 <template>
     <div class="app-container">
-        <!-- Left Side: Product Section -->
+        <!-- Left: Product Search and Cart -->
         <div class="left">
             <div class="form-group">
                 <label>Warehouse</label>
-                <select v-model="form.warehouse">
-                    <option v-for="warehouse in warehouses" :key="warehouse.id" :value="warehouse.id">
-                        {{ warehouse.name }}
-                    </option>
-                </select>
+                <v-select :options="attrs.warehouses" :reduce="(i) => i.id" label="name" v-model="form.warehouse_id"
+                    placeholder="Select Warehouse"></v-select>
             </div>
 
             <div class="form-group">
@@ -20,7 +17,7 @@
                     <ul class="autocomplete-results" v-if="filteredProducts.length > 0 && searchText">
                         <li v-for="(product, index) in filteredProducts" :key="product.id"
                             @click="selectProductFromList(product)"
-                            :class="{ 'highlighted': highlightedIndex === index }">
+                            :class="{ highlighted: highlightedIndex === index }">
                             {{ product.name }} (Stock: {{ product.stock }} kg, Margin: {{ product.margin }})
                         </li>
                     </ul>
@@ -29,7 +26,7 @@
 
             <div class="product-list" v-if="form.products.length > 0">
                 <h4>Added Products ({{ form.products.length }})</h4>
-                <div style="max-height: 500px; overflow-y: auto; mt-4">
+                <div style="max-height: 500px; overflow-y: auto; margin-top: 1rem;">
                     <div class="product-card" v-for="(product, index) in form.products" :key="index">
                         <div class="product-info">
                             <div class="product-header">
@@ -40,8 +37,7 @@
                             <div class="product-controls">
                                 <div class="control-group">
                                     <label>Qty (kg)</label>
-                                    <input type="number" v-model.number="product.qty" min="0" :max="product.stock"
-                                        @change="validateQty(product)" />
+                                    <input type="number" v-model.number="product.qty" min="0" :max="product.stock" />
                                 </div>
                                 <div class="control-group">
                                     <label>Price</label>
@@ -59,27 +55,24 @@
                         </div>
                     </div>
                 </div>
-
             </div>
+
             <div v-else class="empty-state">
                 <p>No products added yet. Search and select products to add them.</p>
             </div>
         </div>
 
-        <!-- Right Side: Customer and Summary -->
+        <!-- Right: Customer Info and Summary -->
         <div class="right">
             <div class="form-section">
                 <div class="form-group">
                     <label>Customer Name</label>
-                    <input type="text" v-model="form.customerName" />
+                    <v-select :options="attrs.customers" :reduce="(i) => i.id" label="name" v-model="form.customer_id"
+                        placeholder="Select Customer"></v-select>
                 </div>
                 <div class="form-group">
                     <label>Customer Address</label>
-                    <input type="text" v-model="form.customerAddress" />
-                </div>
-                <div class="form-group">
-                    <label>BIN</label>
-                    <input type="text" v-model="form.bin" />
+                    <input type="text" v-model="form.customerAddress" disabled />
                 </div>
             </div>
 
@@ -111,7 +104,6 @@
                     </h4>
                 </div>
 
-
                 <button class="checkout-btn" @click="checkout" :disabled="form.products.length === 0">
                     <i class="fa fa-cart-plus"></i> CHECKOUT ({{ total.toFixed(2) }})
                 </button>
@@ -120,134 +112,100 @@
     </div>
 </template>
 
-<script setup>
-import { reactive, ref, computed } from 'vue'
-
-// Sample data (would come from API in real app)
-const warehouses = [
-    { id: 1, name: 'Warehouse 1' },
-    { id: 2, name: 'Warehouse 2' },
-    { id: 3, name: 'Warehouse 3' }
-]
-
-const allProducts = [
-    { id: 1, name: 'Elam 109', stock: 3.4, margin: 320, price: 380 },
-    { id: 2, name: 'Elam 110', stock: 5.2, margin: 350, price: 420 },
-    { id: 3, name: 'Cotton 201', stock: 12.8, margin: 280, price: 320 },
-    { id: 4, name: 'Silk 301', stock: 2.1, margin: 450, price: 520 },
-    { id: 5, name: 'Wool 401', stock: 8.5, margin: 380, price: 450 }
-]
-
-const searchText = ref('')
-const filteredProducts = ref([])
-const highlightedIndex = ref(-1)
-
-const form = reactive({
-    warehouse: 1,
-    customerName: '',
-    customerAddress: '',
-    bin: '',
-    salesPersonName: '',
-    remarks: '',
-    vat: 0,
-    totalDiscount: 0,
-    products: []
-})
-
-function searchProducts() {
-    if (!searchText.value) {
-        filteredProducts.value = []
-        highlightedIndex.value = -1
-        return
+<script>
+export default {
+    data() {
+        return {
+            searchText: '',
+            highlightedIndex: -1,
+            allProducts: [
+                { id: 1, name: 'Shirt 101', stock: 3.4, margin: 320, price: 380 },
+                { id: 2, name: 'Pant 101', stock: 5.2, margin: 350, price: 420 },
+                { id: 3, name: 'Cotton 201', stock: 12.8, margin: 280, price: 320 },
+                { id: 4, name: 'Silk 301', stock: 2.1, margin: 450, price: 520 },
+                { id: 5, name: 'Wool 401', stock: 8.5, margin: 380, price: 450 }
+            ],
+            filteredProducts: [],
+            form: {
+                warehouse_id: '',
+                customer_id: '',
+                vat: 0,
+                totalDiscount: 0,
+                products: []
+            }
+        }
+    },
+    props: ['attrs'],
+    created() {
+        console.log(this.attrs);
+    },
+    computed: {
+        subtotal() {
+            return this.form.products.reduce((sum, product) => sum + this.calculateProductSubtotal(product), 0)
+        },
+        vatAmount() {
+            return this.subtotal * (this.form.vat / 100)
+        },
+        totalDiscountAmount() {
+            return Math.min(this.form.totalDiscount, this.subtotal + this.vatAmount)
+        },
+        total() {
+            return this.subtotal + this.vatAmount - this.totalDiscountAmount
+        }
+    },
+    methods: {
+        searchProducts() {
+            if (!this.searchText) {
+                this.filteredProducts = []
+                this.highlightedIndex = -1
+                return
+            }
+            const query = this.searchText.toLowerCase()
+            this.filteredProducts = this.allProducts.filter(product =>
+                product.name.toLowerCase().includes(query)
+            )
+        },
+        moveDown() {
+            if (this.highlightedIndex < this.filteredProducts.length - 1) {
+                this.highlightedIndex++
+            }
+        },
+        moveUp() {
+            if (this.highlightedIndex > 0) {
+                this.highlightedIndex--
+            }
+        },
+        selectProduct() {
+            if (this.highlightedIndex >= 0) {
+                this.selectProductFromList(this.filteredProducts[this.highlightedIndex])
+            }
+        },
+        selectProductFromList(product) {
+            const exists = this.form.products.find(p => p.id === product.id)
+            if (!exists) {
+                this.form.products.push({ ...product, qty: 1, discount: 0 })
+            }
+            this.searchText = ''
+            this.filteredProducts = []
+            this.highlightedIndex = -1
+        },
+        removeProduct(index) {
+            this.form.products.splice(index, 1)
+        },
+        calculateProductSubtotal(product) {
+            const priceAfterDiscount = product.price * (1 - product.discount / 100)
+            return priceAfterDiscount * product.qty
+        },
+        checkout() {
+            console.log(this.form)
+        }
+    },
+    watch: {
+        'form.customer_id'(newVal) {
+            const selectedCustomer = this.attrs.customers.find(c => c.id === newVal);
+            this.form.customerAddress = selectedCustomer ? selectedCustomer.address : '';
+        }
     }
-    filteredProducts.value = allProducts.filter(product =>
-        product.name.toLowerCase().includes(searchText.value.toLowerCase())
-    )
-}
-
-function selectProductFromList(product) {
-    addProduct(product)
-    searchText.value = ''
-    filteredProducts.value = []
-    highlightedIndex.value = -1
-}
-
-function moveDown() {
-    if (highlightedIndex.value < filteredProducts.value.length - 1) {
-        highlightedIndex.value++
-    }
-}
-
-function moveUp() {
-    if (highlightedIndex.value > 0) {
-        highlightedIndex.value--
-    }
-}
-
-function selectProduct() {
-    if (highlightedIndex.value >= 0 && filteredProducts.value[highlightedIndex.value]) {
-        selectProductFromList(filteredProducts.value[highlightedIndex.value])
-    }
-}
-
-function addProduct(product) {
-    const exists = form.products.some(p => p.id === product.id)
-    if (exists) {
-        alert('This product is already added')
-        return
-    }
-
-    form.products.push({
-        ...product,
-        qty: 1,
-        discount: 0
-    })
-}
-
-function removeProduct(index) {
-    form.products.splice(index, 1)
-}
-
-function validateQty(product) {
-    if (product.qty > product.stock) {
-        alert(`Cannot order more than available stock (${product.stock} kg)`)
-        product.qty = product.stock
-    }
-}
-
-function calculateProductSubtotal(product) {
-    return product.qty * product.price * (1 - product.discount / 100)
-}
-
-const subtotal = computed(() => {
-    return form.products.reduce((sum, product) => sum + calculateProductSubtotal(product), 0)
-})
-
-const vatAmount = computed(() => {
-    return subtotal.value * (form.vat / 100)
-})
-
-const totalDiscountAmount = computed(() => {
-    return Math.min(form.totalDiscount, subtotal.value + vatAmount.value)
-})
-
-const total = computed(() => {
-    return subtotal.value + vatAmount.value - totalDiscountAmount.value
-})
-
-function checkout() {
-    const orderData = {
-        ...form,
-        total: total.value,
-        date: new Date().toISOString()
-    }
-
-    console.log('Order submitted:', orderData)
-    alert(`Order submitted successfully!\nTotal: ${total.value.toFixed(2)}`)
-
-    form.products = []
-    form.vat = 0
-    form.totalDiscount = 0
 }
 </script>
 

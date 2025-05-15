@@ -545,10 +545,10 @@ export default {
         },
         defaultSetValue()
         {
-            this.fields.to_date = moment().format('YYYY-MM-DD');
+            this.fields.to_date = moment().subtract(1, 'months').endOf('month').format('YYYY-MM-DD');
             this.fields.from_date = moment(this.fields.to_date).subtract(5, 'months').startOf('month').format('YYYY-MM-DD');
             this.fields.currency = 'USD';
-            this.month = moment().format('YYYY-MM');
+            this.month = moment().subtract(1, 'months').format('YYYY-MM');
         },
         async getData() {
             let flag = false;
@@ -594,7 +594,7 @@ export default {
         },
         getFromDate()
         {
-            this.fields.to_date =  moment().format('YYYY-MM') === this.month ? moment().format('YYYY-MM-DD') : moment(this.month, 'YYYY-MM').endOf('month').format('YYYY-MM-DD');
+            this.fields.to_date =  moment().subtract(1, 'months').format('YYYY-MM') === this.month ? moment().subtract(1, 'months').endOf('month').format('YYYY-MM-DD') : moment(this.month, 'YYYY-MM').endOf('month').format('YYYY-MM-DD');
             this.fields.from_date = moment(this.fields.to_date).subtract(5, 'months').startOf('month').format('YYYY-MM-DD');
         },
         dateFormat(date)

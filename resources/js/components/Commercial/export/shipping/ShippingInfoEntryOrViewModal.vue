@@ -178,8 +178,8 @@
                                                 </table>
                                             </div>
                                         </div>
-                                        <div class="col-12 text-right">
-                                            <button type="button" class="btn btn-primary" @click="BlDateApprove">Confirm BL Date</button>
+                                        <div class="col-12 text-right" v-if="inputField.vessel_sail_approve_status == 'pending'">
+                                            <button type="button" class="btn btn-primary" @click="VesselSailDateApprove">Confirm Vessel Sail Date</button>
                                         </div>
                                     </div>
 
@@ -344,6 +344,7 @@ export default {
             ? this.resultData.feederVessel
             : "";
         this.inputField.vessel_sail = this.resultData.value.vessel_sail;
+        this.inputField.vessel_sail_approve_status = this.resultData.value.vessel_sail_approve_status;
         this.inputField.forwarder_name = this.resultData.value.forwarder_name;
         this.inputField.hub = this.resultData.hub
             ? this.resultData.hub
@@ -427,12 +428,12 @@ export default {
                 console.log(e);
             }
         },
-        BlDateApprove(){
+        VesselSailDateApprove(){
             let self = this;
             try {
                 axios
                     .put(
-                        "/commercial/export/approve-bl-date/" +
+                        "/commercial/export/approve-vessel-sail-date/" +
                         this.inputField.export_master_id
                     )
                     .then(function (response) {

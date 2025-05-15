@@ -15,6 +15,7 @@ use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
 use App\Models\PmsModels\ProductAttribute;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\MyProject\Project;
+use Rap2hpoutre\FastExcel\FastExcel;
 class CWIPtoAssetController extends Controller
 {
 
@@ -52,6 +53,12 @@ class CWIPtoAssetController extends Controller
         })
         ->when(isset($request->from_date) && isset($request->to_date),function($q) use ($request){
             $q->whereBetween('gris.assign_date', [$request->from_date, $request->to_date]);
+        })
+        ->when(isset($request->from_grn_date),function($q) use ($request){
+            $q->where('grn.grn_date', '>', $request->from_grn_date);
+        })
+        ->when(isset($request->from_grn_date) && isset($request->to_grn_date),function($q) use ($request){
+            $q->whereBetween('grn.grn_date', [$request->from_grn_date, $request->to_grn_date]);
         })
         ->when(isset($request->project_id),function($q) use ($request){
             $q->where('po.project_id', $request->project_id);
@@ -172,7 +179,7 @@ class CWIPtoAssetController extends Controller
                 'subject_type'    => $product->subject_type,
                 'subject_id'    => $product->subject_id ? (int) $product->subject_id : null,                
                 'qty'    => $product->qty,
-                'value'    => $product->value,
+                'value'    => number_format($product->value,2,'.',''),
                 'assign_date'    => $product->assign_date || $type ? $product->assign_date : $date,
                 'project'    => $product->project_id,
                 'prj_name' => $product->prj_name,
@@ -182,8 +189,11 @@ class CWIPtoAssetController extends Controller
                 'hr_location' => $product->hr_location_name,
                 'costCenterName' => $product->costCenterName
             ];
-
         }
+
+        // if($type == 'report' && $request->pdf == 1){
+        //     return (new FastExcel(collect($product_data)))->download('abc.xlsx');
+        // }
         return response()->json($product_data);
 
     }

@@ -48,7 +48,7 @@
                                     <tr>
                                         <td><b>No Bank</b></td>
                                         <template v-for="(month,i) in months">
-                                            <td class="text-right text-primary" style="cursor: pointer;vertical-align: top;" @click="showOtherDetails(month,3)" :key="i+'_1'">{{ parseFloat(without_bank_po_data[month.month].po_value) + parseFloat(order_data[month.month].length > 0 ? order_data[month.month].reduce((total,{po_value}) => parseFloat(total) + parseFloat(po_value||0),0) : 0) }}</td>
+                                            <td class="text-right text-primary" style="cursor: pointer;vertical-align: top;" @click="showOtherDetails(month,3)" :key="i+'_1'">{{ numberFormat(parseFloat(without_bank_po_data[month.month].po_value) + parseFloat(Array.isArray(order_data[month.month]) ? order_data[month.month].reduce((total,{po_value}) => parseFloat(total) + parseFloat(po_value||0),0) : 0),0) }}</td>
                                             <td class="text-right"  style="vertical-align: top;" :key="i+'_2'">0.00</td>
                                         </template>
                                     </tr>
@@ -56,7 +56,7 @@
                                 <tr v-if="Object.values(bankData).length > 0 || Object.values(without_bank_po_data).length > 0 || Object.values(order_data).length > 0">
                                     <td><b>Total</b></td>
                                     <template v-for="(month,i) in months">
-                                        <td :key="i+'_t1'" class="text-right"><b>{{ numberFormat(parseFloat(totals[month.month]?.total_receivable||0) + parseFloat(without_bank_po_data[month.month].po_value) + parseFloat(order_data[month.month].length > 0 ? order_data[month.month].reduce((total,{po_value}) => parseFloat(total) + parseFloat(po_value||0),0) : 0),0) }}</b></td>
+                                        <td :key="i+'_t1'" class="text-right"><b>{{ numberFormat(parseFloat(totals[month.month]?.total_receivable||0) + parseFloat(without_bank_po_data[month.month]?.po_value) + parseFloat(Array.isArray(order_data[month.month]) ? order_data[month.month]?.reduce((total,{po_value}) => parseFloat(total) + parseFloat(po_value||0),0) : 0),0) }}</b></td>
                                         <td :key="i+'_t2'" class="text-right"><b>{{ numberFormat(totals[month.month]?.total_payable,0) }}</b></td>
                                     </template>
                                 </tr>
@@ -77,11 +77,11 @@
                                     <td><b>Grand Total</b></td>
                                     <template v-for="(month,i) in months">
                                         <template v-if="i===0">
-                                            <td :key="i+'_t1'" class="text-right"><b>{{ numberFormat(parseFloat(current_month_received) + parseFloat(totals[month.month]?.total_receivable||0) + parseFloat(without_bank_po_data[month.month].po_value) + parseFloat(order_data[month.month].length > 0 ? order_data[month.month].reduce((total,{po_value}) => parseFloat(total) + parseFloat(po_value||0),0) : 0),0) }}</b></td>
+                                            <td :key="i+'_t1'" class="text-right"><b>{{ numberFormat(parseFloat(current_month_received) + parseFloat(totals[month.month]?.total_receivable||0) + parseFloat(without_bank_po_data[month.month].po_value) + parseFloat(Array.isArray(order_data[month.month]) > 0 ? order_data[month.month].reduce((total,{po_value}) => parseFloat(total) + parseFloat(po_value||0),0) : 0),0) }}</b></td>
                                             <td :key="i+'_t2'" class="text-right"><b>{{ numberFormat(totals[month.month]?.total_payable,0) }}</b></td>
                                         </template>
                                         <template v-else>
-                                            <td :key="i+'_t1'" class="text-right"><b>{{ numberFormat(parseFloat(totals[month.month]?.total_receivable||0) + parseFloat(without_bank_po_data[month.month].po_value) + parseFloat(order_data[month.month].length > 0 ? order_data[month.month].reduce((total,{po_value}) => parseFloat(total) + parseFloat(po_value||0),0) : 0),0) }}</b></td>
+                                            <td :key="i+'_t1'" class="text-right"><b>{{ numberFormat(parseFloat(totals[month.month]?.total_receivable||0) + parseFloat(without_bank_po_data[month.month].po_value) + parseFloat(Array.isArray(order_data[month.month]) > 0 ? order_data[month.month].reduce((total,{po_value}) => parseFloat(total) + parseFloat(po_value||0),0) : 0),0) }}</b></td>
                                             <td :key="i+'_t2'" class="text-right"><b>{{ numberFormat(totals[month.month]?.total_payable,0) }}</b></td>
                                         </template>
 

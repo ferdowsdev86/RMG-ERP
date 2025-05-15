@@ -206,13 +206,15 @@ class FabricInitialInventoryController extends Controller
 
     public function package_roll_list(int $id)
     {
-        $rolls = DB::table('mbm_store_inventory.fabric_color_rolls')
-            ->selectRaw("id, gi_id, fc_id,roll_no, sup_roll_no, cutable_width, inv_width,act_width, inv_yds, inv_mtr, lot_no,art_id,order_id,shrinkage_group,shade, CASE WHEN roll_type = 1 THEN 'Regular' WHEN roll_type = 2 THEN 'Claimed' WHEN roll_type = 3 THEN 'Replace' WHEN roll_type = 4 THEN 'Delete' END as roll_type_name, CASE WHEN roll_type = 1 THEN 'badge-success' WHEN roll_type = 2 THEN 'badge border border-danger text-danger' WHEN roll_type = 3 THEN 'badge-info' WHEN roll_type = 4 THEN 'badge-danger' END as roll_type_badge_color, roll_type")
-            ->where('gi_id', $id)
-            ->whereIn('unit_id', auth()->user()->unit_permissions())
+        $rolls = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+            ->selectRaw("f.id, f.gi_id, f.fc_id, f.roll_no, f.sup_roll_no, f.cutable_width, f.inv_width, f.act_width, f.inv_yds, f.inv_mtr, f.lot_no, f.art_id, f.order_id, f.shrinkage_group, f.shade, CASE WHEN f.roll_type = 1 THEN 'Regular' WHEN f.roll_type = 2 THEN 'Claimed' WHEN f.roll_type = 3 THEN 'Replace' WHEN f.roll_type = 4 THEN 'Delete' END as roll_type_name, CASE WHEN roll_type = 1 THEN 'badge-success' WHEN roll_type = 2 THEN 'badge border border-danger text-danger' WHEN roll_type = 3 THEN 'badge-info' WHEN f.roll_type = 4 THEN 'badge-danger' END as roll_type_badge_color, f.roll_type, f.bin_id, b.name as bin_name, b.warehouse_id, w.name as warehouse_name")
+            ->leftJoin("mbm_store_inventory.st_bin as b", "b.id", "f.bin_id")
+            ->leftJoin("mbm_store_inventory.st_warehouse as w", "w.id", "b.warehouse_id")
+            ->where('f.gi_id', $id)
+            ->whereIn('f.unit_id', auth()->user()->unit_permissions())
             // ->whereIn('roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE])
-            ->orderBy('roll_type', 'asc')
-            ->orderBy('id', 'asc')
+            ->orderBy('f.roll_type', 'asc')
+            ->orderBy('f.id', 'asc')
             ->get()->groupBy('fc_id');
 
         $colors = collect(DB::table('mbm_store_inventory.fabric_colors')
@@ -222,6 +224,12 @@ class FabricInitialInventoryController extends Controller
             ->whereIn('id', array_keys(collect($rolls)->all()))
             ->orderBy('id', 'asc')
             ->get())->map(function ($q) use ($rolls) {
+            $firstRoll = collect($rolls->first()->first());
+            // dd($firstRoll);
+            $q->bin_id = $firstRoll['bin_id'];
+            $q->bin_name = $firstRoll['bin_name'];
+            $q->warehouse_id = $firstRoll['warehouse_id'];
+            $q->warehouse_name = $firstRoll['warehouse_name'];
             $q->rolls = isset($rolls[$q->id]) ?  collect($rolls[$q->id])->values()->all() : [];
             $q->claimed_roll_count = collect($q->rolls)->where('roll_type', FabricColorRoll::FABRIC_CLAIMED)->count();
             $q->deleted_roll_count = collect($q->rolls)->where('roll_type', FabricColorRoll::FABRIC_DELETE)->count();

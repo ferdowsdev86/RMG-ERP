@@ -17,7 +17,7 @@
                             </div>
                         </div>
                         <div class="col-sm-3 pr-0 pb-0">
-                            
+
                             <div class="form-group has-float-label has-required">
                                 <v-select v-model="fields.challan_id" :filterable="false" :options="challan_list" label="challan_key"
                                     :reduce="(challan) =>challan" id="challan_id" @search="onChallanSearch" @input="getColorsByChallans" placeholder="Search challan/invoice No. ..." multiple>
@@ -28,7 +28,7 @@
                                 <label for="challan_id">Challan/Invoice No.</label>
                             </div>
                         </div>
-                        
+
                         <!-- <div class="col-sm-1 pb-0">
                             <button type="button" class="btn btn-outline-success btn-sm" @click="getAllRolls" :disabled="disableGetRollBtn"><i class="fa fa-search"></i></button>
                         </div> -->
@@ -54,7 +54,7 @@
                         </div>
                         <div class="col-sm-1 pb-0">
                             <a target="_blank" :href="shadeShrinkageUrl" class="btn btn-outline-success btn-sm" @click="shadeShrinkage"><i class="fa fa-search"></i></a>
-                        </div> 
+                        </div>
                     </div>
                 </div>
             <!-- <div class="modal-footer">

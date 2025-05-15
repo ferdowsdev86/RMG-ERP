@@ -129,9 +129,9 @@ class SupplierLedgerController extends Controller
                 sort($unit_ids);
                 $get_units = Unit::whereIn('hr_unit_id', $unit_ids)->orderBy('hr_unit_short_name', 'asc')->pluck('hr_unit_short_name')->implode(', ');
             }
-            
+
             $queries = SupplierLedgers::with(['entry.unit'])
-            ->when($unit_ids && !empty($unit_ids), function($q) use ($unit_ids){                
+            ->when($unit_ids && !empty($unit_ids), function($q) use ($unit_ids){
                 $q->whereHas('entry', function($p) use ($unit_ids){
                     $p->whereIn('unit_id', $unit_ids);
                 });
@@ -197,7 +197,7 @@ class SupplierLedgerController extends Controller
             }
 
             $merch_supplier = MrSupplier::where('status', 1)->whereHas('supplierLedgers')->select('sup_id as id', 'sup_name as name', 'sup_code as code')->selectRaw("'1' AS supplier_type")->get()->toArray();
-            $pms_suppliers = Suppliers::where('status', 'Active')->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();            
+            $pms_suppliers = Suppliers::where('status', 'Active')->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();
             $transport_supplier = TrSupplier::where('status', 1)->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'3' AS supplier_type")->get()->toArray();
             $shipping_supplier = ShippingCompany::whereHas('supplierLedgers')->select('id', 'short_name as name', DB::raw("null as code"))->selectRaw("'4' AS supplier_type")->get()->toArray();
             $export_forwarder = ExportForwarder::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'5' AS supplier_type")->get()->toArray();
@@ -214,7 +214,7 @@ class SupplierLedgerController extends Controller
             $suppliers = array_merge($merch_supplier, $pms_suppliers, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder,$vehicles,$cnf_agents+$buyers, $sub_contract_suppliers, $fcl_customers, $utlity_bills, $office_factory_rent_suppliers, $LicenseRenewalSupplier);
 
             $ledgers = SupplierLedgers::with(['entry', 'entry.unit', 'entry.entryType'])
-            ->when($unit_ids && !empty($unit_ids), function($q) use ($unit_ids){                            
+            ->when($unit_ids && !empty($unit_ids), function($q) use ($unit_ids){
                 $q->whereHas('entry', function($p) use ($unit_ids){
                     $p->whereIn('unit_id', $unit_ids);
                 });
@@ -232,7 +232,7 @@ class SupplierLedgerController extends Controller
             $ledgerHeads = SupplierLedgers::with('coa')->select('coa_id')->where('coa_id', '>', 0)->groupBy('coa_id')->get();
             //return $ledgerHeads;
             $ledger_balance = SupplierLedgers::with(['entry', 'entry.unit'])
-            ->when($unit_ids && !empty($unit_ids), function($q) use ($unit_ids){                            
+            ->when($unit_ids && !empty($unit_ids), function($q) use ($unit_ids){
                 $q->whereHas('entry', function($p) use ($unit_ids){
                     $p->whereIn('unit_id', $unit_ids);
                 });
@@ -252,7 +252,7 @@ class SupplierLedgerController extends Controller
             $total_debit = $total_credit = $cb = 0;
             foreach($ledgers as $k => $ledger){
                 $total_debit += $ledger->debit;
-                $total_credit += $ledger->credit;                
+                $total_credit += $ledger->credit;
                 if($k == 0){
                     $cb = $supplier_ob + $ledger->debit - $ledger->credit;
                 } else {
@@ -351,7 +351,7 @@ class SupplierLedgerController extends Controller
             ->groupBy('supplier_id')
             ->get()
             ->keyBy('supplier_id');
-            
+
         $data['qry'] = [];
         $sl = 1;
         foreach($fcl_customers as $ftc){
@@ -552,7 +552,7 @@ class SupplierLedgerController extends Controller
     public function get_supplier_aging_report(){
         $date = request()->has('date') ? request()->date : '';
         $supplier_id = request()->has('supplier_id') ? request()->supplier_id : '';
-        
+
         $_30days = date('Y-m-d', strtotime('-30 days'));
         $_30days1 = date('Y-m-d', strtotime('-31 days'));
         $_60days = date('Y-m-d', strtotime('-60 days'));
@@ -632,7 +632,7 @@ class SupplierLedgerController extends Controller
             ];
         }
 
-        $data['suppliers'] = $data;        
+        $data['suppliers'] = $data;
         $data['total'] = [
             'total_due' => number_format($total_due),
             'due_30' => number_format($total_due_30),
@@ -747,7 +747,7 @@ class SupplierLedgerController extends Controller
     //     ->orHavingRaw('due_120 > 0')
     //     ->groupBy(['supplier_type', 'supplier_id'])
     //     ->get();
-        
+
     //     $arr = [];
     //     $total_due_30 = $total_due_60 = $total_due_90 = $total_due_gt_90 = $total_due = 0;
     //     foreach($qry as $ftc){
@@ -814,7 +814,7 @@ class SupplierLedgerController extends Controller
     //     if(request()->has('nk') && request()->nk == 1){
     //         return $data;
     //     }
-        
+
     //     return view('accounting.backend.pages.reports.supplier-aging-report', $data);
     // }
 }

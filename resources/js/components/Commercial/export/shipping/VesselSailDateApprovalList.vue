@@ -207,7 +207,7 @@
                                                 <loader v-if="options.loader" :columns="options.columns" />
                                                 <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
                                                     <td :key="row_index+'_checkbox'" class="text-center">
-                                                        <div class="custom-control custom-checkbox" v-if="row.bl_date_approve_status == 'pending'">
+                                                        <div class="custom-control custom-checkbox" v-if="row.vessel_sail_approve_status == 'pending'">
                                                             <input type="checkbox" class="custom-control-input" :id="`select_all_${row.id}`" @change="select_single_item()" v-model="approvalData.ids" :value="row.id">
                                                             <label class="custom-control-label" :for="`select_all_${row.id}`"></label>
                                                         </div>
@@ -311,9 +311,9 @@
                                                 <i v-if="approvalStatusBtnLoader" class="fa fa-spinner fa-spin"></i>
                                                 <i v-else class="las la-check"></i> Yes, Proceed
                                             </button>
-                                        </div>    
+                                        </div>
                                     </div>
-                                    
+
                                 </div>
                             </div>
 
@@ -321,7 +321,7 @@
                     </div>
                 </div>
                 <!-- End :: All Approval/Reject Modal -->
-                
+
                 <UpdateModal v-if="viewModalUpdate" :data="shippingInfoData" @hideModal="viewModalUpdate = false" @refreshTable="getListData" />
                 <ViewModal v-if="viewModal" :data="shippingInfoData" @hideModalview="viewModal = false" />
                 <BillOfDraftModal v-if="BillOfDraftModal" :item="billOfDraftData" @hideModal="BillOfDraftModal = false" />
@@ -362,7 +362,7 @@
                 checkPerPage: "",
                 oldRowIndex: "",
                 showPerPage: [10, 15, 25, 50, 100, "All"],
-                dataUrl: window.location.origin + "/commercial/export/bl-date-approval-list-dataTable",
+                dataUrl: window.location.origin + "/commercial/export/vessel-sail-date-approval-list-dataTable",
                 options: {
                     loader: false,
                     title: "Custom Datatable",
@@ -807,10 +807,10 @@
                 if(this.approvalStatusBtnDisable){
                     return;
                 }
-                
+
                 this.approvalStatusBtnDisable = true;
                 this.approvalStatusBtnLoader = true;
-                axios.post("/commercial/export/approve-multi-bl-date",this.approvalData)
+                axios.post("/commercial/export/approve-multi-vessel-sail-date",this.approvalData)
                 .then((rsp) => {
                     console.log(rsp);
                     this.approvalStatusBtnLoader = false;

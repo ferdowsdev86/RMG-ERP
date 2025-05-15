@@ -642,9 +642,7 @@ class FabricInitialInventoryController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            if (!$request->has('bin_id') || is_null($request->bin_id) || $request->bin_id == '' || $request->bin_id == 'null') {
-                throw new UserDisplayableException("Please select a bin");
-            }
+            
             $total_color        = count($request->colors);
             $count_color        = 0;
             $gateIn             = GateIn::find($request->gi_id);
@@ -980,7 +978,8 @@ class FabricInitialInventoryController extends Controller
                                             //     'gi_clr_id' => $gi_clr_id,
                                             //     'item_id' => $item_name,
                                             // ]);
-                                            $roll->update(collect($rollInfo)->only(['cutable_width', 'inv_mtr', 'inv_width', 'inv_yds', 'lot_no', 'sup_roll_no'])->merge([
+
+                                            $_data = [
                                                 'art_id' => $value['art_id'],
                                                 'aw_clr_id' =>  $color->pm_clr_id,
                                                 'aw_clr_name' => $color->pm_clr_name,
@@ -990,12 +989,17 @@ class FabricInitialInventoryController extends Controller
                                                 'gi_pi_id' => $gi_pi_id,
                                                 'gi_order_id' => $gi_order_id,
                                                 'gi_clr_id' => $gi_clr_id,
-                                                'item_id' => $item_name,
-                                                'bin_id' => $request->bin_id,
-                                                'checked' => true,
-                                                'checked_by' => auth()->user()->id,
-                                                'checked_at' => Carbon::now()
-                                            ])->all());
+                                                'item_id' => $item_name
+                                            ];
+
+                                            if ($request->has('bin_id') && (int)$request->bin_id > 0) {
+                                                $_data['bin_id'] = $request->bin_id;
+                                                $_data['checked'] = true;
+                                                $_data['checked_by'] = auth()->user()->id;
+                                                $_data['checked_at'] = Carbon::now();
+                                            }
+
+                                            $roll->update(collect($rollInfo)->only(['cutable_width', 'inv_mtr', 'inv_width', 'inv_yds', 'lot_no', 'sup_roll_no'])->merge($_data)->all());
                                         }
                                     } else {
                                         // dd('else');
@@ -1005,7 +1009,7 @@ class FabricInitialInventoryController extends Controller
                                             ->max('roll_no_unique')) + 1;
 
                                         $newRollNo = $rollMonthYear . str_pad($maxUniqueNumber, 6, 00, STR_PAD_LEFT);
-                                        $rollData = collect($rollInfo)->only(['cutable_width', 'inv_mtr', 'inv_width', 'inv_yds', 'lot_no', 'sup_roll_no'])->merge([
+                                        $_data = [
                                             'gi_id' => $gateIn->id,
                                             'unit_id' => $gateIn->receiver_unit_id,
                                             'fc_id' => $color->id,
@@ -1022,12 +1026,17 @@ class FabricInitialInventoryController extends Controller
                                             'gi_pi_id' => $gi_pi_id,
                                             'gi_order_id' => $gi_order_id,
                                             'gi_clr_id' => $gi_clr_id,
-                                            'item_id' => $item_name,
-                                            'bin_id' => $request->bin_id,
-                                            'checked' => true,
-                                            'checked_by' => auth()->user()->id,
-                                            'checked_at' => Carbon::now()
-                                        ])->all();
+                                            'item_id' => $item_name
+                                        ];
+
+                                        if ($request->has('bin_id') && (int)$request->bin_id > 0) {
+                                            $_data['bin_id'] = $request->bin_id;
+                                            $_data['checked'] = true;
+                                            $_data['checked_by'] = auth()->user()->id;
+                                            $_data['checked_at'] = Carbon::now();
+                                        }
+
+                                        $rollData = collect($rollInfo)->only(['cutable_width', 'inv_mtr', 'inv_width', 'inv_yds', 'lot_no', 'sup_roll_no'])->merge($_data)->all();
                                         $dataTest[] = $rollData;
                                         $roll = FabricColorRoll::create($rollData);
                                         $rollId [] = $roll;

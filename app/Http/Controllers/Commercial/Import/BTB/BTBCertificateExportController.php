@@ -497,7 +497,7 @@ class BTBCertificateExportController extends Controller
                 $table->addCell(2000)->addText(htmlspecialchars($btbItem['lc_number']), ['size' => $fontSize, 'lineHeight' => $lineHeight]);
                 $table->addCell(1300)->addText($btbItem['lc_date'], ['size' => $fontSize, 'lineHeight' => $lineHeight]);
                 $table->addCell(1500)->addText($btbItem['currency_symbol'] . ' ' . number_format($btbItem['total_amend_amount'], 2, '.', ','), ['size' => $fontSize, 'lineHeight' => $lineHeight], ['alignment' => Jc::RIGHT]);
-                $table->addCell(3500)->addText($btbItem['sup_name'], ['size' => $fontSize, 'lineHeight' => $lineHeight]);
+                $table->addCell(3500)->addText(str_replace('&', '&amp;', $btbItem['sup_name']), ['size' => $fontSize, 'lineHeight' => $lineHeight]);
             }
         }
         

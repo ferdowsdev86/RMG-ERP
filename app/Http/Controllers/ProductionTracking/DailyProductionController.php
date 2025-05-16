@@ -123,12 +123,14 @@ class DailyProductionController extends Controller
                     // $ignoreLines[] = 471;
                     $ignoreLines[] = 431;
                     $ignoreLines[] = 430;
+                    $ignoreLines[] = 369;
                 }
                 if (!auth()->user()->hasPermissionTo('Special Production Entry', 'web')) {
                     $ignoreLines[] = 480;
                     // $ignoreLines[] = 471;
                     $ignoreLines[] = 431;
                     $ignoreLines[] = 430;
+                    $ignoreLines[] = 369;
                 }
 
                 $ignoreLines = array_unique($ignoreLines);

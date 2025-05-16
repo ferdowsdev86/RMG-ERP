@@ -229,6 +229,7 @@ class DailyProductionListService extends BaseService
                 // $ignoreLines[] = 471;
                 $ignoreLines[] = 431;
                 $ignoreLines[] = 430;
+                $ignoreLines[] = 369;
             }
 
             foreach ($request['data'] as $key => $floorWise) {

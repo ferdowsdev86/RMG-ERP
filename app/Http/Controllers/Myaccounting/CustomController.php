@@ -38,6 +38,7 @@ class CustomController extends Controller{
     ];
 
     public function index(){
+
         // SELECT s.name, po.reference_no as po_no, bm.po_id, bm.bill_no, bm.bill_date, bm.id as bm_id, bm.bill_amount, bm.audit_date, bm.updated_at 
         // FROM pms.billing_master AS bm
         // JOIN pms.suppliers s ON s.id = bm.supplier_id

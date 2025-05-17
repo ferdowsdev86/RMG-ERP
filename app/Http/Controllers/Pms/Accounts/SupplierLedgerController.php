@@ -562,7 +562,7 @@ class SupplierLedgerController extends Controller
                 DB::raw('sum(bm.bill_amount - bm.paid_amount) as due_amount'),
             )
             ->havingRaw('due_amount > 0')            
-            ->groupBy('bm.audit_date')
+            ->groupBy('bm.id')
             ->orderBy('bm.audit_date', 'asc')
             ->get();
 

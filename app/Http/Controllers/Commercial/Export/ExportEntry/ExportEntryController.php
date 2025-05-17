@@ -347,6 +347,20 @@ class ExportEntryController extends Controller
         DB::beginTransaction();
         try {
             $invoice_no = $this->invoice_no($request);
+            $lsa_status = $actual_invoice_value = $total_actual_invoice_value =  0;
+            $ref_buyer_id = $ref_unit_id = null;
+            if(count($request->po_list) > 0)
+            {
+                if(collect($request->po_list)->where('lsa_status','LSA')->count() > 0 )
+                {
+                    $lsa_status = 1;
+                    $sc = DB::table('cm_sales_contract')->where('id',$request->elc_id)->first();
+                    $ref_buyer_id = $sc->ref_buyer_id;
+                    $ref_unit_id = $sc->ref_unit_id;
+                    $actual_invoice_value = $request->actual_invoice_value;
+                    $total_actual_invoice_value = $request->total_actual_invoice_value;
+                }
+            }
             $collection = collect($request->all())->only([
                  "invoice_date", "exp_no", "exp_date", "ship_mode_id", "port_of_loading", "inco_term_id", "country_id",
                 "fabric_description", "garment_description", "mr_port_id", "total_po_qty", "pli_discount", "spl_discount", "total_discount_amount","discount_remarks",
@@ -362,8 +376,13 @@ class ExportEntryController extends Controller
                 'created_by' => auth()->user()->id,
                 'created_at' => date('Y-m-d H:i:s'),
                 'is_hub' => isset($request->is_hub) && !isset($request->hub_new_invoice) ? ($request->is_hub == true ? 1 : 0) : 0,
-                'lsa_status' => count($request->po_list) > 0 ? (collect($request->po_list)->where('lsa_status','LSA')->count() > 0 ? 1 : 0) : 0,
-                'generated_from_hub' => isset($request->hub_new_invoice) ? 1 : 0
+                'generated_from_hub' => isset($request->hub_new_invoice) ? 1 : 0,
+                'lsa_status' => $lsa_status,
+                'ref_buyer_id' => $ref_buyer_id,
+                'ref_unit_id' => $ref_unit_id,
+                'actual_invoice_value' => $actual_invoice_value,
+                'total_actual_invoice_value' => $total_actual_invoice_value,
+
             ])->all();
 
             $export = ExportMaster::create($collection);
@@ -624,7 +643,8 @@ class ExportEntryController extends Controller
             epo.carton_qty, epo.value, epo.gs_unit_price as gs_upx, epo.gs_value, epo.type, epo.clr_code, epo.size, epo.hs_code_id, epo.fabric_code,epo.lot_no,
             epo.mon, epo.cat_no, epo.ware_id, epo.production_unit_id as unit_id,epo.old_inv_qty,epo.lock_status,
             epo.discount_amount,c.cnt_name,st.stl_no,m.clr_name,po.selling_fob,epo.fabric_description,epo.garment_description,epo.delivery_id,
-            epo.material_group,epo.inr,epo.sl_no,epo.tc_status,epo.custom_price,epo.pk_status,o.lsa_status,epo.actual_unit_price as actual_upx,epo.transfer_qty,epo.transfer_ctn_qty")
+            epo.material_group,epo.inr,epo.sl_no,epo.tc_status,epo.custom_price,epo.pk_status,o.lsa_status,
+            epo.actual_unit_price as actual_upx,epo.transfer_qty,epo.transfer_ctn_qty,epo.actual_value")
             ->join('mr_purchase_order as po', 'epo.mr_purchase_order_id', '=', 'po.po_id')
             ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
             ->join('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
@@ -761,6 +781,21 @@ class ExportEntryController extends Controller
                 $export = ExportMaster::with('export_po')->findOrFail($request->id);
                 $po_log_activity = [];
                 $po_log_activity = $export->po_log_activity ? json_decode($export->po_log_activity) : [];
+                $lsa_status = $actual_invoice_value = $total_actual_invoice_value =  0;
+                $ref_buyer_id = $ref_unit_id = null;
+                if(count($request->po_list) > 0)
+                {
+                    if(collect($request->po_list)->where('lsa_status','LSA')->count() > 0 )
+                    {
+                        $lsa_status = 1;
+                        $sc = DB::table('cm_sales_contract')->where('id',$request->elc_id)->first();
+                        $ref_buyer_id = $sc->ref_buyer_id;
+                        $ref_unit_id = $sc->ref_unit_id;
+                        $actual_invoice_value = $request->actual_invoice_value;
+                        $total_actual_invoice_value = $request->total_actual_invoice_value;
+
+                    }
+                }
                 $collection = collect($request->all())->only([
                     "invoice_date", "exp_no", "exp_date", "ship_mode_id", "inco_term_id", "country_id", "port_of_loading",
                     "fabric_description", "garment_description", "mr_port_id", "total_po_qty", "pli_discount", "spl_discount", "total_discount_amount","discount_remarks",
@@ -772,8 +807,12 @@ class ExportEntryController extends Controller
                     'notify_party_contact_id' => rtrim(implode(',', $request->notify_party_contact_id), ','),
                     'updated_by' => auth()->user()->id,
                     'updated_at' => date('Y-m-d H:i:s'),
-                    'lsa_status' => count($request->po_list) > 0 ? (collect($request->po_list)->where('lsa_status','LSA')->count() > 0 ? 1 : 0) : 0,
-                    'is_hub' => isset($request->is_hub) ? ($request->is_hub == true ? 1 : 0) : 0
+                    'is_hub' => isset($request->is_hub) ? ($request->is_hub == true ? 1 : 0) : 0,
+                    'lsa_status' => $lsa_status,
+                    'ref_buyer_id' => $ref_buyer_id,
+                    'ref_unit_id' => $ref_unit_id,
+                    'actual_invoice_value' => $actual_invoice_value,
+                    'total_actual_invoice_value' => $total_actual_invoice_value,
                 ])->all();
                 // $export_old_po = collect($export->export_po)->pluck('mr_purchase_order_id')->all();
                 if ($export->update($collection)) {
@@ -2964,6 +3003,7 @@ class ExportEntryController extends Controller
                 $po->invoice_qty = $export_po_details ? $export_po_details->inv_qty : $p->po_qty;
                 $po->carton_qty = $export_po_details ? $export_po_details->carton_qty : $p->carton_qty;
                 $po->value = number_format($po->invoice_qty * $po->upx, 2, '.', '');
+                $po->actual_value = number_format($po->invoice_qty * $po->actual_upx, 2, '.', '');
                 $po->discount_amount = 0;
                 $po->gs_upx = '';
                 $po->gs_value = '';

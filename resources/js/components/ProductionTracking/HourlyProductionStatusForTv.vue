@@ -1179,7 +1179,7 @@ export default {
                     }
                     // this.fields.production_date = '2025-05-04'
                     const query = $.param(this.fields);
-
+                    console.log(this.fields);
                     axios
                     .post(this.url + "/production-tracking/hourly-production-status", this.fields)
                         .then((response) => {

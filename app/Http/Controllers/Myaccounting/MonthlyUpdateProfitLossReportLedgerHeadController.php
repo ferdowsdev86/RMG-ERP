@@ -166,6 +166,7 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
         $common_cost_centers = DB::table('pms.cost_centres')->whereNull('account_group_id')->pluck('id')->toArray();
 
         $expense_groups_ids = $this->getRelatedGroups(165, DB::table('pms.account_groups')->get());
+        $expense_groups_ids = array_merge($expense_groups_ids,[137,139]);
         $expense_ledgers = DB::table('pms.chart_of_accounts as coa')
             ->leftJoin('pms.expense_groups as eg', 'coa.expense_group_id', 'eg.id')
             ->leftJoin('pms.account_groups as ag', 'coa.account_group_id', 'ag.id')
@@ -393,6 +394,7 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
                 'id' => $group_data->expense_group_id == 0 ? 1000 : $group_data->expense_group_id,
                 'code' => null,
                 'name' => $group_data->expense_group,
+                'serial' =>  $group_data->expense_group_id == 0 ? 1000 : $group_data->serial,
                 // 'months' => [],
                 'ledgers' => [],
                 'total_expense' => 0,
@@ -580,7 +582,7 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
             }
 
             return $expense_head;
-        })->sortBy('id')->values()->toArray();
+        })->sortBy('serial')->values()->toArray();
 
         // Calculate month-wise total expenses
         // $month_wise_total_expense = array_reduce($expense_heads, function ($totals, $head) {

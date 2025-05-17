@@ -80,7 +80,7 @@ class DirectPiController extends Controller
                     $arr[] = [
                         'item_id' => (int) $item->product_id,
                         'qty' => $item->qty,
-                        'uom_id' => (int) $item->product ? $item->product->product_unit_id : null,
+                        'uom_id' =>$item->product ? (int) $item->product->product_unit_id : null,
                     ];
                 }
                 

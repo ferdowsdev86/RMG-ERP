@@ -13,7 +13,7 @@ use App\Models\StoreInventory\InspectionFabricDefectInstructionPoint;
 
 class FabricDefectInstructionPointController extends Controller
 {
-    
+
     protected $commService;
 
     public function __construct(CommonService $commService)
@@ -23,7 +23,7 @@ class FabricDefectInstructionPointController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response|\Illuminate\Contracts\View\Factory|Illuminate\View\View 
+     * @return \Illuminate\Http\Response|\Illuminate\Contracts\View\Factory|Illuminate\View\View
      */
     public function index()
     {
@@ -42,7 +42,6 @@ class FabricDefectInstructionPointController extends Controller
             $from_date = $to_date = "";
             $challan_no = $request->has('challan_no') && !empty($request->challan_no) ? $request->challan_no : '';
             $lot_no = $request->has('lot_no') && !empty($request->lot_no) ? $request->lot_no : '';
-           
             if($request->has('from_date') && $request->has('to_date'))
             {
                 if(!empty($request->from_date) && !empty($request->to_date))
@@ -51,7 +50,7 @@ class FabricDefectInstructionPointController extends Controller
                     $to_date = $request->to_date;
                 }
             }
-            
+
             $query = DB::table('mbm_store_inventory.st_inspection_fabric as f')
                         ->leftJoin('mbm_store_inventory.st_inspection_master as m','f.inspection_id','m.id')
                         ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
@@ -79,15 +78,15 @@ class FabricDefectInstructionPointController extends Controller
             if($limit == -1) {
                 $limit = $query->count();
             }
-            
+
             $query = $query->paginate($limit);
-            
+
             return FabricRollResource::collection($query);
         }catch (\Throwable $th) {
-            $data['message'] = $th->getMessage();     
+            $data['message'] = $th->getMessage();
             return response()->json($data);
         }
-        
+
     }
 
     public function inspection_data($challanNo = false)
@@ -160,12 +159,12 @@ class FabricDefectInstructionPointController extends Controller
                                     })
                                     ->where('f.inspection_status', 1)
                                     ->first();
-                                    
+            // dd($inspection_fabrics);
             if($inspection_fabrics) {
                 $inspection_fabrics->inspection_date = $inspection_fabrics->inspection_date ?? date('Y-m-d');
 
                 $inspection_fabrics->relaxation_time = $inspection_fabrics->relaxation_time == null ? 0 : $inspection_fabrics->relaxation_time;
-            
+
                 $fabric_defects = DB::table('mbm_store_inventory.st_defect_point as dp')
                                     ->leftJoin('mbm_store_inventory.st_inspection_fabric_defect as fd','dp.id','fd.defect_point_id')
                                     ->leftJoin('mbm_store_inventory.st_inspection_fabric as ins', 'ins.id', 'fd.ins_fab_id')
@@ -177,7 +176,7 @@ class FabricDefectInstructionPointController extends Controller
                                     })
                                     ->orderBy('dp.id', 'asc')
                                     ->get();
-               
+
                 $inspection_fabrics->defect_points = $fabric_defects;
 
                 $data['inspection_fabrics'] = $inspection_fabrics;
@@ -201,38 +200,38 @@ class FabricDefectInstructionPointController extends Controller
      */
     public function store(Request $request)
     {
-
+        // dd():
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
             $inspectionFabric = InspectionFabricDefectInstructionPoint::updateOrCreate(['id' => $request->fdip_id],[
                                 'relaxation_time' => $request->relaxation_time,
-                                'inspection_id' => $request->inspection_id,
-                                'ins_fab_id' => $request->id,
-                                'running_shading' => $request->running_shading,
-                                'selvedge_wavy' => $request->selvedge_wavy,
-                                'shade_color' => $request->shade_color,
-                                'print_check_bowing' => $request->print_check_bowing,
-                                'selvedge_center_shading' => $request->selvedge_center_shading,
-                                'selvedge_wavy_remarks' => $request->selvedge_wavy_remarks,
-                                'shade_color_remarks' => $request->shade_color_remarks,
-                                'print_check_bowing_remarks' => $request->print_check_bowing_remarks,
-                                'running_shading_remarks' => $request->running_shading_remarks,
-                                'selvedge_center_shading_remarks' => $request->selvedge_center_shading_remarks,
-                                'defect_instruction_point_date' => $request->defect_instruction_point_date,
-                                "relaxations->$request->clr_id" => $request->relaxation_time,
-                                "selvedge_center_shadings->color->$request->clr_id" => $request->selvedge_center_shading,
-                                "selvedge_center_shadings->remarks->$request->clr_id" => $request->selvedge_center_shading_remarks,
-                                "running_shadings->color->$request->clr_id" => $request->running_shading,
-                                "running_shadings->remarks->$request->clr_id" => $request->running_shading_remarks,
-                                "print_check_bowings->color->$request->clr_id" => $request->print_check_bowing,
-                                "print_check_bowings->remarks->$request->clr_id" => $request->print_check_bowing_remarks,
-                                "shade_colors->color->$request->clr_id" => $request->shade_color,
-                                "shade_colors->remarks->$request->clr_id" => $request->shade_color_remarks,
-                                "selvedge_wavys->color->$request->clr_id" => $request->selvedge_wavy,
-                                "selvedge_wavys->remarks->$request->clr_id" => $request->selvedge_wavy_remarks,
+                                'inspection_id' => $request->inspection_id ?? '',
+                                'ins_fab_id' => $request->id ?? '',
+                                'running_shading' => $request->running_shading ?? '',
+                                'selvedge_wavy' => $request->selvedge_wavy ?? 0,
+                                'shade_color' => $request->shade_color ?? '',
+                                'print_check_bowing' => $request->print_check_bowing ?? '',
+                                'selvedge_center_shading' => $request->selvedge_center_shading ?? '',
+                                'selvedge_wavy_remarks' => $request->selvedge_wavy_remarks ?? '',
+                                'shade_color_remarks' => $request->shade_color_remarks ?? '',
+                                'print_check_bowing_remarks' => $request->print_check_bowing_remarks ?? '',
+                                'running_shading_remarks' => $request->running_shading_remarks ?? '',
+                                'selvedge_center_shading_remarks' => $request->selvedge_center_shading_remarks ?? '',
+                                'defect_instruction_point_date' => $request->defect_instruction_point_date ?? '',
+                                "relaxations->$request->clr_id" => $request->relaxation_time ?? '',
+                                "selvedge_center_shadings->color->$request->clr_id" => $request->selvedge_center_shading ?? '',
+                                "selvedge_center_shadings->remarks->$request->clr_id" => $request->selvedge_center_shading_remarks ?? '',
+                                "running_shadings->color->$request->clr_id" => $request->running_shading ?? '',
+                                "running_shadings->remarks->$request->clr_id" => $request->running_shading_remarks ?? '',
+                                "print_check_bowings->color->$request->clr_id" => $request->print_check_bowing ?? '',
+                                "print_check_bowings->remarks->$request->clr_id" => $request->print_check_bowing_remarks ?? '',
+                                "shade_colors->color->$request->clr_id" => $request->shade_color ?? '',
+                                "shade_colors->remarks->$request->clr_id" => $request->shade_color_remarks ?? '',
+                                "selvedge_wavys->color->$request->clr_id" => $request->selvedge_wavy ?? '',
+                                "selvedge_wavys->remarks->$request->clr_id" => $request->selvedge_wavy_remarks ?? '',
                             ]);
-         
+
             foreach($request->defect_points as $val) {
                 $inspectionFabricDefect = InspectionFabricDefect::findOrFail($val['fabric_defect_id']);
                 $inspectionFabricDefect->solution = $val['solution'];

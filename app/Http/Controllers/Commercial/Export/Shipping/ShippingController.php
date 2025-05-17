@@ -430,15 +430,15 @@ class ShippingController extends Controller
         try {
             $journalFlag = 0;
             $export_master = ExportMaster::find($id);
-            $bl_date_approve_status = null;
-            if($export_master->bl_date == null){
-                if($request->bl_date != null){
+            $vessel_sail_approve_status = null;
+            if($export_master->vessel_sail == null){
+                if($request->vessel_sail != null){
                     // $journalFlag = 1;
-                    $bl_date_approve_status = 'pending';
+                    $vessel_sail_approve_status = 'pending';
                 }
-            }elseif($request->bl_date == null){
+            }elseif($request->vessel_sail == null){
                 $data['type'] = 'error';
-                $data['message'] = 'BL date is required, because BL date has been assigned earlier!';
+                $data['message'] = 'Vessel Sail is required!';
                 return $data;
             }
 
@@ -493,7 +493,7 @@ class ShippingController extends Controller
                 'mbl_no' => $request->mbl_no,
                 'mbl_date' => $request->mbl_date,
                 'certificate_origin_date' => $request->certificate_origin_date,
-                'bl_date_approve_status' => $bl_date_approve_status,
+                'vessel_sail_approve_status' => $vessel_sail_approve_status,
                 // 'etd_feeder' => $request->etd_feeder,
             ]);
 
@@ -587,22 +587,21 @@ class ShippingController extends Controller
                     ]);
             }
 
-            if($journalFlag == 1){
-                // journal create
-                $default_coa = accountDefaultSettings();
-                $accountInfo = [];
-                $accountInfo['debit_account_id'] = $default_coa['dmc_acc_id'];//Direct materials consumed 292
-                $accountInfo['credit_account_id'] = $default_coa['gite_acc_id'];//Goods in transit-Export 288
-                $accountInfo['des'] = 'GITE to COGS';
-                $journal = $this->createChallanJournal($export_master, $accountInfo);
-                if($journal['status'] == 'error')
-                {
-                    DB::rollback();
-                    $data['type'] = 'error';
-                    $data['message'] = $journal['message'];
-                    return $data;
-                }
-            }
+            // if($journalFlag == 1){
+            //     $default_coa = accountDefaultSettings();
+            //     $accountInfo = [];
+            //     $accountInfo['debit_account_id'] = $default_coa['dmc_acc_id'];//Direct materials consumed 292
+            //     $accountInfo['credit_account_id'] = $default_coa['gite_acc_id'];//Goods in transit-Export 288
+            //     $accountInfo['des'] = 'GITE to COGS';
+            //     $journal = $this->createChallanJournal($export_master, $accountInfo);
+            //     if($journal['status'] == 'error')
+            //     {
+            //         DB::rollback();
+            //         $data['type'] = 'error';
+            //         $data['message'] = $journal['message'];
+            //         return $data;
+            //     }
+            // }
 
             if($request->weight_record_status != 1 && count($request->po_list) > 0)
             {

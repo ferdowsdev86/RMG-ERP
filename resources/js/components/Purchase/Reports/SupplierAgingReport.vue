@@ -8,7 +8,7 @@
                 </div>
             </div>
             <div class="card-body">
-                <div class="row">
+                <div class="row"> 
                     <div class="col-lg-2">
                         <label class="font-weight-bold">Date as on</label>
                         <input type="date" class="form-control" v-model="filter.date" placeholder="Date as on">
@@ -216,7 +216,6 @@
                                     <th class="py-1">01-30</th>
                                     <th class="py-1">31-60</th>
                                     <th class="py-1">61-90</th>
-                                    <th class="py-1">> 90</th>
                                     <th class="py-1">> 90</th>
                                     <th class="py-1">Total</th>
                                 </tr>

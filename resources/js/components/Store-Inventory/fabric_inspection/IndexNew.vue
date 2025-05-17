@@ -82,20 +82,20 @@
 
                                         <template v-if="column.isFilter">
                                             <input
-                                                v-if="column.type === 'text' || column.type === 'date'" 
+                                                v-if="column.type === 'text' || column.type === 'date'"
                                                 :type="column.type"
-                                                :placeholder="column.title" 
+                                                :placeholder="column.title"
                                                 :style="{ width: column.width || '100%' }"
-                                                class="bg-white filter-input" 
+                                                class="bg-white filter-input"
                                                 @input="filter(column.key, $event.target.value)"
                                                 ref="inputRef"
                                             />
                                             <input
                                                 v-else-if="column.type === 'custom-link' || column.type === 'custom-html'"
                                                 type="text"
-                                                :placeholder="column.title" 
+                                                :placeholder="column.title"
                                                 :style="{ width: column.width || '100%' }"
-                                                class="bg-white filter-input" 
+                                                class="bg-white filter-input"
                                                 @input="filter(column.key, $event.target.value)"
                                                 ref="inputRef"
                                             />
@@ -140,7 +140,7 @@
                                         <template v-else>
                                             {{ column.title }}
                                         </template>
-                                        
+
                                         <template v-if="column.orderable">
                                             <span class="pull-right cursor-pointer position-absolute"
                                                 v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
@@ -215,7 +215,7 @@
                                                 </a>
                                                 <div class="dropdown-menu dropdown-button-menu" :id="'open-dropdown-' + row_index">
                                                     <div class="text-black" v-for="(action, action_index) in column.actions" :key="action_index">
-                                                        <a  
+                                                        <a
                                                             v-if="(typeof action.visible === 'function' ? action.visible(row) : true) && action.url" :href="baseUrl + '/' + action.url(row)"
                                                             :target="action.target || '_self'"
                                                             class="dropdown-item btn btn-sm hidden-print"
@@ -274,7 +274,7 @@
             </div>
 
             <pagination v-if="options.data.length > 0" v-model="options.request.page" :records="options.meta.total" :per-page="options.meta.per_page" @paginate="getData"/>
-            
+
             <template v-if="groupShadeSirinkage && checkedRows.length > 0">
                 <h3 class="header-title mt-1 mb-1" style="width: 200px; display: inline-block;">Selected Rows</h3>
                 <button type="button" class="btn btn-sm btn-danger pull-right mb-2" @click="removeAllFromCheckedRows"><i class="las la-times-circle"></i> Remove All</button>
@@ -321,7 +321,7 @@
                 </table>
             </template>
         </div>
-        
+
         <FabricInspectionModal v-if="fabricInspectionModal" :item="fabricInspectionData" @hideModal="fabricInspectionModal = false" />
         <GroupFabricInspectionModal v-if="enableGrpShadeShrinkage" :data="grpShadeShrinkageData" :checked_rows="checkedRows" @hideModal="enableGrpShadeShrinkage = false"></GroupFabricInspectionModal>
     </div>
@@ -536,11 +536,11 @@ export default {
     // mounted() {
     //     // adding eventBus listener
     //     eventBus.$on('checked', (x) => {
-            
+
     //         console.log('checked', x)
     //     })
     //     eventBus.$on('unchecked', (x) => {
-            
+
     //         console.log('unchecned', x)
     //     })
     // },
@@ -554,14 +554,14 @@ export default {
     },
     computed: {
         grpShadeShrinkage() {
-            let index = this.columns.findIndex(c => c.key == 'checked'); 
+            let index = this.columns.findIndex(c => c.key == 'checked');
             if (index != -1) {
                 return true;
             }
             return false;
         },
         grpShadeShrinkageBtnTxt() {
-            let index = this.columns.findIndex(c => c.key == 'checked'); 
+            let index = this.columns.findIndex(c => c.key == 'checked');
             if (index != -1) {
                 return 'Back Group Shade Shrinkage';
             }
@@ -591,7 +591,7 @@ export default {
             //         return orders;
             //     }
             // }
-            
+
             // this.checkedOrders = [];
             // return [];
         },
@@ -658,7 +658,7 @@ export default {
                 _data.checked = false;
 
                 return _data;
-            })) 
+            }))
         },
         removeFromCheckedRows(index) {
             let removableRow = Object.assign({}, this.checkedRows[index]);
@@ -695,7 +695,7 @@ export default {
                 })
         },
         updateChecked(row) {
-            
+
             let rowIndex = this.checkedRows.findIndex(x => {
                 return x.gcaso == row.gcaso;
             })
@@ -721,7 +721,7 @@ export default {
             //     let index = this.gcas.findIndex(r => r == gca);
             //     // console.log(index);
             //     // if (index != -1) {
-                    
+
             //         console.log(this.gcas)
             //     // }
             // } else {
@@ -731,7 +731,7 @@ export default {
         refreshTable() {
             this.options.request.search = "";
             this.options.request.filter = {};
-            let elements = document.getElementsByClassName("filter-input"); 
+            let elements = document.getElementsByClassName("filter-input");
             for (let i = 0; i < elements.length; i++) {
                 elements[i].value = "";
             }
@@ -769,7 +769,7 @@ export default {
                             }
 
                             // console.log(_data)
-                            
+
                             return _data;
                         })
                     }
@@ -791,7 +791,7 @@ export default {
             if (!this.options.request.filter) {
                 this.options.request.filter = {};
             }
-            this.options.request.filter[name] = value; 
+            this.options.request.filter[name] = value;
             clearTimeout(this.delayTimeout);
             this.delayTimeout = setTimeout(() => {
                 this.getData();

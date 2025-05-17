@@ -1,225 +1,493 @@
 <template>
     <div>
-        <div class="iq-card iq-accordion-block accordion-active" v-if="displayForm">
-            <div class="active-mat clearfix">
-                <div class="container-fluid">
-                    <div class="row">
-                        <div class="col pb-0">
-                            <span class="header-title"> Hourly Production Status</span>
-                        </div>
-                        <div class="col pb-0">
-                            <div class="form-group has-float-label has-required select-search-group">
-                                <v-select
-                                    v-model="fields.unit_id"
-                                    
-                                    label="hr_unit_short_name"
-                                    :reduce="hr_unit_short_name => hr_unit_short_name.hr_unit_id"
-                                    :filterable="false"
-                                    :options="attributes.units"
-                                    id="unit"
-                                    placeholder="Type to search unit ..."
-                                >
-                                </v-select>
-                                <label for="unit"> Unit</label>
+          <!-- Desktop only block -->
+        <div class="col-md pb-0 d-none d-md-block" v-if="!isMobile">
+            <!-- Desktop content here -->
+            <div class="iq-card iq-accordion-block accordion-active" v-if="displayForm">
+                <div class="active-mat clearfix">
+                    <div class="container-fluid">
+                        <div class="row">
+                            <div class="col pb-0">
+                                <span class="header-title"> Hourly Production Status</span>
                             </div>
-                        </div>
-                        <div class="col pb-0">
-                            <div class="form-group has-float-label has-required">
-                                <input type="date" v-model="fields.production_date" class="form-control" id="incentive-date" required />
-                                <label for="incentive-date">Production Date</label>
-                            </div>
-                        </div>
-                        <div class="col-2 pb-0 pr-0">
-                            <div class="form-group has-float-label has-required select-search-group">
-                                <v-select v-model="fields.opr_id" label="label"
-                                    :reduce="item => item.value" :filterable="false"
-                                    :options="[{'label': 'Cutting', 'value': 1}, {'label': 'Sewing', 'value': 2}, {'label': 'Finish', 'value': 3}]" id="operation-type"
-                                    placeholder="Type to search operation ...">
-                                </v-select>
-                                <label for="operation-type"> Operation Type</label>
-                            </div>
-                        </div>
-                        <div class="col pb-0">
-                            <div class="form-group has-float-label has-required select-search-group" v-if="fields.unit_id && fields.opr_id">
-                                <v-select
-                                    v-model="fields.floor_id"
-                                    label="label"
-                                    :reduce="floor => floor.value"
-                                    :filterable="false"
-                                    :options="attributes.floors_n_lines[fields.opr_id][fields.unit_id].floors"
-                                    id="unit_floor"
-                                    placeholder="Type to search unit floor..."
-                                >
-                                </v-select>
-                                <label for="unit_floor"> Floors</label>
-                            </div>
-                        </div>
-                        <div class="col pb-0" v-if="isSuperAdmin()">
-                            <div class="custom-control custom-switch">
-                                <input type="checkbox" class="custom-control-input" id="new_method" v-model="fields.new" checked="">
-                                <label class="custom-control-label" for="new_method">New Method</label>
-                            </div>
-                        </div>
-                        <div class="col pb-0">
-                            <div class="form-group text-center pull-right">
-                                <button type="button" class="btn btn-success" @click="filter()"><i class="fa fa-search"></i> Generate</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <hr />
-            <div class="accordion-details">
-                <div class="panel">
-                    <div class="panel-body">
-                        
-                    </div>
-                </div>
-            </div>
-        </div>
+                            <div class="col pb-0">
+                                <div class="form-group has-float-label has-required select-search-group">
+                                    <v-select
+                                        v-model="fields.unit_id"
 
-        <div class="row" v-if="loading" id="report-section-container">
-            <div class="col">
-                <div class="panel">
-                    <div class="panel-body pt-5">
-                        <div class="pageload report-section-fixed">
-                            <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                                        label="hr_unit_short_name"
+                                        :reduce="hr_unit_short_name => hr_unit_short_name.hr_unit_id"
+                                        :filterable="false"
+                                        :options="attributes.units"
+                                        id="unit"
+                                        placeholder="Type to search unit ..."
+                                    >
+                                    </v-select>
+                                    <label for="unit"> Unit</label>
+                                </div>
+                            </div>
+                            <div class="col pb-0">
+                                <div class="form-group has-float-label has-required">
+                                    <input type="date" v-model="fields.production_date" class="form-control" id="incentive-date" required />
+                                    <label for="incentive-date">Production Date</label>
+                                </div>
+                            </div>
+                            <div class="col-2 pb-0 pr-0">
+                                <div class="form-group has-float-label has-required select-search-group">
+                                    <v-select v-model="fields.opr_id" label="label"
+                                        :reduce="item => item.value" :filterable="false"
+                                        :options="[{'label': 'Cutting', 'value': 1}, {'label': 'Sewing', 'value': 2}, {'label': 'Finish', 'value': 3}]" id="operation-type"
+                                        placeholder="Type to search operation ...">
+                                    </v-select>
+                                    <label for="operation-type"> Operation Type</label>
+                                </div>
+                            </div>
+                            <div class="col pb-0">
+                                <div class="form-group has-float-label has-required select-search-group" v-if="fields.unit_id && fields.opr_id">
+                                    <v-select
+                                        v-model="fields.floor_id"
+                                        label="label"
+                                        :reduce="floor => floor.value"
+                                        :filterable="false"
+                                        :options="attributes.floors_n_lines[fields.opr_id][fields.unit_id].floors"
+                                        id="unit_floor"
+                                        placeholder="Type to search unit floor..."
+                                    >
+                                    </v-select>
+                                    <label for="unit_floor"> Floors</label>
+                                </div>
+                            </div>
+                            <div class="col pb-0" v-if="isSuperAdmin()">
+                                <div class="custom-control custom-switch">
+                                    <input type="checkbox" class="custom-control-input" id="new_method" v-model="fields.new" checked="">
+                                    <label class="custom-control-label" for="new_method">New Method</label>
+                                </div>
+                            </div>
+                            <div class="col pb-0">
+                                <div class="form-group text-center pull-right">
+                                    <button type="button" class="btn btn-success" @click="filter()"><i class="fa fa-search"></i> Generate</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <hr />
+                <div class="accordion-details">
+                    <div class="panel">
+                        <div class="panel-body">
+
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-        <div v-if="!displayForm && !loading" class="row">
-            <div class="col-sm-12">
-                <div class="panel">
-                    <div class="panel-body" id="report-section">
-                        <div class="headline">
-                            <div class="row">
-                                
-                                <div class="col-md-3 col-xs-6" style="width: 25%; float:left">
-                                    <div class="panel-heading" style="padding: 0;">
-                                        <v-card-title class="custom-header">
-                                            <button @click="displayForm = true; backgroundFetch = false; clearInterval(backgroundFetchInterval)" :disabled="!displayBackFlag">
-                                                <i class="las la-chevron-circle-left" style="margin: 5px 2px; font-size: 10px;"></i>
-                                            </button>
-                                            <button @click="fullScreenBoard = !fullScreenBoard">
-                                                <i class="las" :class="fullScreenBoard?'la-compress-arrows-alt':'la-expand-arrows-alt'" style="margin: 5px 2px; font-size: 10px;"></i>
-                                            </button>
-                                            <div class="" style="display:inline">
-                                                <button
-                                                        style="font-size: 10px;"
-                                                        class="btn btn-sm btn-outline-success dropdown-toggle"
-                                                        type="button" data-toggle="dropdown" aria-expanded="false">
-                                                    Choose Table Columns
+
+            <div class="row" v-if="loading" id="report-section-container">
+                <div class="col">
+                    <div class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-if="!displayForm && !loading" class="row">
+                <div class="col-sm-12">
+                    <div class="panel">
+                        <div class="panel-body" id="report-section">
+                            <div class="headline">
+                                <div class="row">
+
+                                    <div class="col-md-3 col-xs-6" style="width: 25%; float:left">
+                                        <div class="panel-heading" style="padding: 0;">
+                                            <v-card-title class="custom-header">
+                                                <button @click="displayForm = true; backgroundFetch = false; clearInterval(backgroundFetchInterval)" :disabled="!displayBackFlag">
+                                                    <i class="las la-chevron-circle-left" style="margin: 5px 2px; font-size: 10px;"></i>
                                                 </button>
-                                                <div class="dropdown-menu" style="overflow: auto; width: 100%; height: 300px; padding: 10px 20px;">
-                                                    <div v-for="column in availcolumn" class="form-check">
-                                                        <input type="checkbox" v-model="fields.columns" :value="column" :id="column.sl" checked="checked" class="custom-control-input bg-primary sta" @change="availableColumnChagne">
-                                                        <label :for="column.sl" class="custom-control-label capitalize" v-html="columnName(column)"></label>
+                                                <button @click="fullScreenBoard = !fullScreenBoard">
+                                                    <i class="las" :class="fullScreenBoard?'la-compress-arrows-alt':'la-expand-arrows-alt'" style="margin: 5px 2px; font-size: 10px;"></i>
+                                                </button>
+                                                <div class="" style="display:inline">
+                                                    <button
+                                                            style="font-size: 10px;"
+                                                            class="btn btn-sm btn-outline-success dropdown-toggle"
+                                                            type="button" data-toggle="dropdown" aria-expanded="false">
+                                                        Choose Table Columns
+                                                    </button>
+                                                    <div class="dropdown-menu" style="overflow: auto; width: 100%; height: 300px; padding: 10px 20px;">
+                                                        <div v-for="column in availcolumn" class="form-check">
+                                                            <input type="checkbox" v-model="fields.columns" :value="column" :id="column.sl" checked="checked" class="custom-control-input bg-primary sta" @change="availableColumnChagne">
+                                                            <label :for="column.sl" class="custom-control-label capitalize" v-html="columnName(column)"></label>
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                        </v-card-title>
+                                            </v-card-title>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-7 hidden-xs" style="width: 50%; float:left; display: inline-flex;">
+                                        <h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize; width: max-content; font-size: 1rem;" class="h1 pb-2">Hourly Production Report {{ this.fields.opr_id == 3 ? ' | Finishing' : this.fields.opr_id == 2 ? ' | Sewing' : '' }} </h4>
+                                        <table class="table table-borderless" style="width: 200px; margin: 5px auto 0px; display: inline-flex;">
+                                            <tbody>
+                                                <tr>
+                                                    <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center table-success">>= 100%</td>
+                                                    <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-warning text-danger font-weight-bold">>90%</td>
+                                                    <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-danger text-default font-weight-bold"><90%</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="col-md-2 col-xs-6" style="width: 25%; float:left">
+                                        <div class="text-center pb-3">
+                                            <span class="clock" v-text="date"></span>
+                                            <span class="clock" v-text="time"></span>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="col-md-7 hidden-xs" style="width: 50%; float:left; display: inline-flex;">
-                                    <h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize; width: max-content; font-size: 1rem;" class="h1 pb-2">Hourly Production Report {{ this.fields.opr_id == 3 ? ' | Finishing' : this.fields.opr_id == 2 ? ' | Sewing' : '' }} </h4>
-                                    <table class="table table-borderless" style="width: 200px; margin: 5px auto 0px; display: inline-flex;">
-                                        <tbody>
-                                            <tr>
-                                                <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center table-success">>= 100%</td>
-                                                <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-warning text-danger font-weight-bold">>90%</td>
-                                                <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-danger text-default font-weight-bold"><90%</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <div class="col-md-2 col-xs-6" style="width: 25%; float:left">
-                                    <div class="text-center pb-3">
-                                        <span class="clock" v-text="date"></span>
-                                        <span class="clock" v-text="time"></span>
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- <div class="row">
-                                
-                            </div> -->
-                        </div>
-                        
-                        <div class="report-section-fixed table-responsive" v-on:scroll="onScroll" style="margin-bottom: 40px;">
-                            <table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">   
-                                <thead>
-                                    <tr>
-                                      <th v-for="col in columnSequence" :style="nthColumns.includes(col.name) == false ? 'width: 100px;' : ''" class="capitalize cursor-pointer text-center"> 
-                                            <span :class="nthColumns.includes(col.name) == false ? 'display-on-board2' : 'display-on-board1'" v-html="columnName(col).replace(' ', '<br />')"></span> 
+                                <!-- <div class="row">
 
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <template v-if="isAllReport">
-                                        
-                                        <tr v-for="(d, i) in sortedData" :key="i">
-                                            <!-- <td>{{ d }}</td> -->
-                                            <template v-if="d.floor_name && d.floor_daily_target && d.floor_total_prod && d.floor_balance_prod">
-                                                <template v-if="d.floor_name">
-                                                    <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_name }}</td>
+                                </div> -->
+                            </div>
+
+                            <div class="report-section-fixed table-responsive" v-on:scroll="onScroll" style="margin-bottom: 40px;">
+                                <table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
+                                    <thead>
+                                        <tr>
+                                        <th v-for="col in columnSequence" :style="nthColumns.includes(col.name) == false ? 'width: 100px;' : ''" class="capitalize cursor-pointer text-center">
+                                                <span :class="nthColumns.includes(col.name) == false ? 'display-on-board2' : 'display-on-board1'" v-html="columnName(col).replace(' ', '<br />')"></span>
+
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template v-if="isAllReport">
+
+                                            <tr v-for="(d, i) in sortedData" :key="i">
+                                                <!-- <td>{{ d }}</td> -->
+                                                <template v-if="d.floor_name && d.floor_daily_target && d.floor_total_prod && d.floor_balance_prod">
+                                                    <template v-if="d.floor_name">
+                                                        <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_name }}</td>
+                                                    </template>
+                                                    <template v-if="d.floor_daily_target">
+                                                        <td colspan="13" class="display-on-board1" style="height: 61.16px;">{{ d.floor_daily_target }}</td>
+                                                    </template>
+                                                    <template v-if="d.floor_total_prod">
+                                                        <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_total_prod }}</td>
+                                                    </template>
+                                                    <template v-if="d.floor_balance_prod">
+                                                        <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_balance_prod }}</td>
+                                                    </template>
+                                                    <template v-if="d.floor_lags_prod">
+                                                        <td v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="height: 61.16px;">{{ d.floor_lags_prod }} dddd</td>
+                                                        <td v-else> - </td>
+                                                    </template>
                                                 </template>
-                                                <template v-if="d.floor_daily_target">
-                                                    <td colspan="13" class="display-on-board1" style="height: 61.16px;">{{ d.floor_daily_target }}</td>
+
+                                                <template v-else>
+                                                    <td v-for="(col, k) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="k">
+
+                                                        <!-- <span class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span> -->
+                                                        <template v-if="col.name == 'lags_behind_the_target'">
+                                                            <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'"  :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
+                                                            <span v-else> - </span>
+                                                        </template>
+
+                                                        <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
+                                                    </td>
                                                 </template>
-                                                <template v-if="d.floor_total_prod">
-                                                    <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_total_prod }}</td>
-                                                </template>
-                                                <template v-if="d.floor_balance_prod">
-                                                    <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_balance_prod }}</td>
-                                                </template>
-                                                <template v-if="d.floor_lags_prod">
-                                                    <td v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="height: 61.16px;">{{ d.floor_lags_prod }} dddd</td>
-                                                    <td v-else> - </td>
-                                                </template>
-                                            </template>
-                                           
-                                            <template v-else>
-                                                <td v-for="(col, k) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="k">
-                                                  
-                                                    <!-- <span class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span> -->
+                                            </tr>
+                                            <tr v-if="resultData.length > 0 && resultData[0]['1st'] == -1">
+                                                <td :colspan="fields.columns.length" class="text-center">No Record Found!</td>
+                                            </tr>
+                                        </template>
+                                        <template v-else>
+                                            <tr v-for="(d, i) in sortedData" :key="i">
+                                                <td v-for="(col, c) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="c">
                                                     <template v-if="col.name == 'lags_behind_the_target'">
-                                                        <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'"  :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
+                                                        <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'" :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
                                                         <span v-else> - </span>
                                                     </template>
-                                                    
+
                                                     <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
                                                 </td>
-                                            </template>
+                                            </tr>
+                                        </template>
+
+                                        <tr v-if="resultData.length === 0">
+                                            <td :colspan="fields.columns.length"> <p class="text-center">No Data Found!</p> </td>
                                         </tr>
-                                        <tr v-if="resultData.length > 0 && resultData[0]['1st'] == -1">
-                                            <td :colspan="fields.columns.length" class="text-center">No Record Found!</td>
-                                        </tr>
-                                    </template>
-                                    <template v-else>
-                                        <tr v-for="(d, i) in sortedData" :key="i">
-                                            <td v-for="(col, c) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="c">
-                                                <template v-if="col.name == 'lags_behind_the_target'">
-                                                    <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'" :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
-                                                    <span v-else> - </span>
-                                                </template>
-                                                
-                                                <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
-                                            </td>
-                                        </tr>
-                                    </template>
-                                    
-                                    <tr v-if="resultData.length === 0">
-                                        <td :colspan="fields.columns.length"> <p class="text-center">No Data Found!</p> </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>  
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
+        <!-- Mobile only block -->
+        <div class="col-12 d-block d-md-none d-flex justify-content-center align-items-center" v-if="isMobile" style="min-height: 100vh;">
+                <!-- Mobile content -->
+            <div class="panel" v-if="displayForm">
+                <div class="panel-body pb-0" id="report-section">
+                    <div class="row justify-content-center text-center">
+                        <!-- CUTTING -->
+                        <!-- <div class="form-group has-float-label has-required select-search-group">
+                                    <v-select v-model="fields.opr_id" label="label"
+                                        :reduce="item => item.value" :filterable="false"
+                                        :options="[{'label': 'Cutting', 'value': 1}, {'label': 'Sewing', 'value': 2}, {'label': 'Finish', 'value': 3}]" id="operation-type"
+                                        placeholder="Type to search operation ...">
+                                    </v-select>
+                                    <label for="operation-type"> Operation Type</label>
+                                </div> -->
+                        <div class="col-6 mb-3" @click="operatioType(1)">
+                            <div class="iq-card h-100">
+                                <div class="iq-card-body iq-bg-primary rounded-4 h-100 d-flex flex-column align-items-center justify-content-center">
+                                    <div class="rounded-circle iq-card-icon mb-2">
+                                        <img :src="url+'/assets/images/operation/cutting-opr-clr.png'" alt="">
+                                    </div>
+                                    <h5 class="icon-btn-font">CUTTING</h5>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SEWING -->
+                        <div class="col-6 mb-3" @click="operatioType(2)">
+                            <div class="iq-card h-100">
+                                <div class="iq-card-body iq-bg-success rounded-4 h-100 d-flex flex-column align-items-center justify-content-center">
+                                    <div class="rounded-circle iq-card-icon mb-2">
+                                        <img :src="url+'/assets/images/operation/sewing-opr-clr.png'" alt="">
+                                    </div>
+                                    <h5 class="icon-btn-font">SEWING</h5>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- WASH -->
+                        <div class="col-6 mb-3" @click="operatioType(3)">
+                            <div class="iq-card h-100">
+                                <div class="iq-card-body iq-bg-danger rounded-4 h-100 d-flex flex-column align-items-center justify-content-center">
+                                    <div class="rounded-circle iq-card-icon mb-2">
+                                        <img :src="url+'/assets/images/operation/washing-opr-clr.png'" alt="">
+                                    </div>
+                                    <h5 class="icon-btn-font">WASH</h5>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- FINISHING -->
+                        <div class="col-6 mb-3" @click="operatioType(4)">
+                            <div class="iq-card h-100">
+                                <div class="iq-card-body iq-bg-primary rounded-4 h-100 d-flex flex-column align-items-center justify-content-center">
+                                    <div class="rounded-circle iq-card-icon mb-2">
+                                        <img :src="url+'/assets/images/operation/finishing-opr-clr.png'" alt="">
+                                    </div>
+                                    <h5 class="icon-btn-font">FINISHING</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row" v-if="loading" id="report-section-container">
+                <div class="col">
+                    <div class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="!displayForm && !loading" class="row tabel-data">
+                <div class="col-sm-12" style="padding: 0px;">
+                    <div class="panel">
+                        <div class="panel-body" id="report-section">
+                            <div class="headline">
+                                <div class="row">
+
+                                    <!-- <div class="col-md-3 col-xs-6" style="width: 25%; float:left">
+                                        <div class="panel-heading" style="padding: 0;">
+                                            <v-card-title class="custom-header">
+                                                <button @click="displayForm = true; backgroundFetch = false; clearInterval(backgroundFetchInterval)" :disabled="!displayBackFlag">
+                                                    <i class="las la-chevron-circle-left" style="margin: 5px 2px; font-size: 10px;"></i>
+                                                </button>
+                                                <button @click="fullScreenBoard = !fullScreenBoard">
+                                                    <i class="las" :class="fullScreenBoard?'la-compress-arrows-alt':'la-expand-arrows-alt'" style="margin: 5px 2px; font-size: 10px;"></i>
+                                                </button>
+                                                <div class="" style="display:inline">
+                                                    <button
+                                                            style="font-size: 10px;"
+                                                            class="btn btn-sm btn-outline-success dropdown-toggle"
+                                                            type="button" data-toggle="dropdown" aria-expanded="false">
+                                                        Choose Table Columns
+                                                    </button>
+                                                    <div class="dropdown-menu" style="overflow: auto; width: 100%; height: 300px; padding: 10px 20px;">
+                                                        <div v-for="column in availcolumn" class="form-check">
+                                                            <input type="checkbox" v-model="fields.columns" :value="column" :id="column.sl" checked="checked" class="custom-control-input bg-primary sta" @change="availableColumnChagne">
+                                                            <label :for="column.sl" class="custom-control-label capitalize" v-html="columnName(column)"></label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </v-card-title>
+                                        </div>
+                                    </div> -->
+                                    <!-- <div class="col-md-7 hidden-xs" style="width: 50%; float:left; display: inline-flex;"> -->
+                                        <!-- <h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize; width: max-content; font-size: 1rem;" class="h1 pb-2">Hourly Production Report {{ this.fields.opr_id == 3 ? ' | Finishing' : this.fields.opr_id == 2 ? ' | Sewing' : '' }} </h4> -->
+                                        <!-- <table class="table table-borderless" style="width: 200px; margin: 5px auto 0px; display: inline-flex;">
+                                            <tbody>
+
+                                                <tr>
+                                                    <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center table-success">>= 100%</td>
+                                                    <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-warning text-danger font-weight-bold">>90%</td>
+                                                    <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-danger text-default font-weight-bold"><90%</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="col-md-2 col-xs-6" style="width: 25%; float:left">
+                                        <div class="text-center pb-3">
+                                            <span class="clock" v-text="date"></span>
+                                            <span class="clock" v-text="time"></span>
+                                        </div>
+                                    </div>  -->
+                                </div>
+                                <!-- <div class="row">
+
+                                </div> -->
+                            </div>
+                            <!-- col-6 mb-3 -->
+                            <div class="report-section-fixed table-responsive" v-on:scroll="onScroll" style="margin-bottom: 40px;">
+                                <div class="row" style="padding: 10px 5px 5px 5px;">
+                                    <div class="col-1 col-md pb-0" style="padding: 10px 0px 0px 12px;">
+                                        <button @click="displayForm = true; backgroundFetch = false; clearInterval(backgroundFetchInterval)" :disabled="!displayBackFlag">
+                                            <i class="las la-chevron-circle-left" style="margin: 5px 2px; font-size: 24px;"></i>
+                                        </button>
+                                    </div>
+                                    <div class="col-4 col-md pb-0" style="padding: 10px 0px 0px 12px;">
+                                        <div class="form-group has-float-label has-required select-search-group">
+                                            <v-select
+                                                v-model="fields.unit_id"
+                                                label="hr_unit_short_name"
+                                                :reduce="hr_unit_short_name => hr_unit_short_name.hr_unit_id"
+                                                :filterable="false"
+                                                :options="attributes.units"
+                                                id="unit"
+                                                placeholder="Type to search unit ..."
+                                            ></v-select>
+                                            <label for="unit">Unit</label>
+                                        </div>
+                                    </div>
+                                    <!-- Production Date -->
+                                    <div class="col-3 col-md pb-0" style="padding: 12px 0px 0px 5px;"  title="Production Date">
+                                        <div class="form-group has-float-label has-required">
+                                            <input type="date" v-model="fields.production_date" class="form-control" id="incentive-date" required />
+                                            <label for="incentive-date">P Date</label>
+                                        </div>
+                                    </div>
+
+                                    <!-- Floors -->
+                                    <div class="col-4 col-md pb-0"  style="padding: 12px 18px 0px 5px;" v-if="fields.unit_id && fields.opr_id">
+                                        <div class="form-group has-float-label has-required select-search-group">
+                                            <v-select
+                                                v-model="fields.floor_id"
+                                                label="label"
+                                                :reduce="floor => floor.value"
+                                                :filterable="false"
+                                                :options="attributes.floors_n_lines[fields.opr_id][fields.unit_id].floors"
+                                                id="unit_floor"
+                                                placeholder="Type to search unit floor..."
+                                            ></v-select>
+                                            <label for="unit_floor">Floors</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row" style="padding: 12px 0px 0px 5px;">
+                                    <div class="col-8 font-bold text-xl text-left">{{ this.fields.opr_id == 3 ? 'Finishing' : this.fields.opr_id == 2 ? 'Sewing' : '' }} Hourly Production Report of MBM</div>
+                                    <div class="col-4 text-sm text-left">Date: <span class="clock" v-text="date"></span> </div>
+                                </div>
+                                <table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
+                                    <thead>
+
+                                        <tr>
+                                        <th v-for="col in columnSequence" :style="nthColumns.includes(col.name) == false ? 'width: 100px;' : ''" class="capitalize cursor-pointer text-center">
+                                                <span :class="nthColumns.includes(col.name) == false ? 'display-on-board2' : 'display-on-board1'" v-html="columnName(col).replace(' ', '<br />')"></span>
+
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template v-if="isAllReport">
+
+                                            <tr v-for="(d, i) in sortedData" :key="i">
+                                                <!-- <td>{{ d }}</td> -->
+                                                <template v-if="d.floor_name && d.floor_daily_target && d.floor_total_prod && d.floor_balance_prod">
+                                                    <template v-if="d.floor_name">
+                                                        <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_name }}</td>
+                                                    </template>
+                                                    <template v-if="d.floor_daily_target">
+                                                        <td colspan="13" class="display-on-board1" style="height: 61.16px;">{{ d.floor_daily_target }}</td>
+                                                    </template>
+                                                    <template v-if="d.floor_total_prod">
+                                                        <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_total_prod }}</td>
+                                                    </template>
+                                                    <template v-if="d.floor_balance_prod">
+                                                        <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_balance_prod }}</td>
+                                                    </template>
+                                                    <template v-if="d.floor_lags_prod">
+                                                        <td v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="height: 61.16px;">{{ d.floor_lags_prod }} dddd</td>
+                                                        <td v-else> - </td>
+                                                    </template>
+                                                </template>
+
+                                                <template v-else>
+                                                    <td v-for="(col, k) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="k">
+
+                                                        <!-- <span class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span> -->
+                                                        <template v-if="col.name == 'lags_behind_the_target'">
+                                                            <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'"  :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
+                                                            <span v-else> - </span>
+                                                        </template>
+
+                                                        <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
+                                                    </td>
+                                                </template>
+                                            </tr>
+                                            <tr v-if="resultData.length > 0 && resultData[0]['1st'] == -1">
+                                                <td :colspan="fields.columns.length" class="text-center">No Record Found!</td>
+                                            </tr>
+                                        </template>
+                                        <template v-else>
+                                            <tr v-for="(d, i) in sortedData" :key="i">
+                                                <td v-for="(col, c) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="c">
+                                                    <template v-if="col.name == 'lags_behind_the_target'">
+                                                        <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'" :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
+                                                        <span v-else> - </span>
+                                                    </template>
+
+                                                    <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
+                                                </td>
+                                            </tr>
+                                        </template>
+
+                                        <tr v-if="resultData.length === 0">
+                                            <td :colspan="fields.columns.length"> <p class="text-center">No Data Found!</p> </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+        </div>
+
+
     </div>
 </template>
 
@@ -232,6 +500,7 @@ export default {
         props: ["attributes"],
         data() {
             return {
+                isMobile: window.innerWidth < 768,
                 url: window.location.origin,
                 loading: false,
                 po_loading: false,
@@ -274,7 +543,7 @@ export default {
                     balance_prod:{'show':false},
                     lags_behind_the_target:{'show':false},
                     production_hours:{'show':false},
-                    
+
                     desigConShow: true,
                     designationToShow: false,
                     availcolumn: []
@@ -286,7 +555,7 @@ export default {
                 sort: {
                     field: '',
                     format: 'text',
-                    desc: false       
+                    desc: false
                 },
                 nthColumns: [],
                 nthClass: [],
@@ -320,10 +589,10 @@ export default {
                 return _.orderBy(this.fields.columns, 'sl', 'asc');
             },
             sortedData: function() {
-                
+
                 let self = this;
                 let field = self.sort.field;
-                
+
                 $('.app-loader').hide();
                 this.$nextTick(() => {
                     $('[data-toggle="tooltip"]').tooltip()
@@ -332,7 +601,7 @@ export default {
                     let resultArray = $.map(self.resultData, function(value, index) { return [value]; });
                     // return resultArray;
                     $('.app-loader').hide();
-                    
+
                     let resultDataArray = [];
                     let _resultDataArray = [];
                     let _r = [];
@@ -347,7 +616,7 @@ export default {
                             let modifier = 1;
 
                             if (a.isItTotal) return 0;
-                            
+
                             if (isNaN(firstOperand) || isNaN(secondOperand)) { // as digit
                                 if(a.serial < b.serial) return -1 * modifier;
                                 if(a.serial > b.serial) return 1 * modifier;
@@ -355,7 +624,7 @@ export default {
                                 if(firstOperand < secondOperand) return -1 * modifier;
                                 if(firstOperand > secondOperand) return 1 * modifier;
                             }
-                            
+
                             return 0;
                         })
 
@@ -385,9 +654,9 @@ export default {
                                     if (i == 3) suffix = 'rd';
                                     if (i > 3) suffix = 'th';
                                     let hKey = `${i}${suffix}`;
-                                    
+
                                     let percentageMeet = Math.round((100/avgTrg) * parseFloat(item[hKey]));
-                                                            
+
                                     if (percentageMeet < 90) {
                                         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
                                     } else if (percentageMeet >= 90 && percentageMeet < 100) {
@@ -409,9 +678,9 @@ export default {
                         return resultDataArray;
                     } else {
                         let allFloorTotalRow = resultArray.filter(res => res.floorId == undefined);
-                        
+
                         let allRowsWithoutAllFloorTotal = resultArray.filter(res => res.floorId != undefined);
-                        
+
                         allRowsWithoutAllFloorTotal =  allRowsWithoutAllFloorTotal.sort((a,b) => {
                             let modifier = 1;
                             let firstOperand = parseInt(a.serial);
@@ -426,15 +695,15 @@ export default {
                             }
                             return 0;
                         });
-                        
+
                         let onlyFloorTotalRow = allRowsWithoutAllFloorTotal.filter(row => {
                             return row.isItTotal && row.isFloor
                         })
-                        
+
                         let allRowsWithoutAllFloorTotalGrp = allRowsWithoutAllFloorTotal.filter(res => {
                             return !res.isItTotal;
                         }).reduce((acc, obj) => {
-                            
+
                             if(obj._floorName === undefined)  return ;
 
                             const key = obj._floorName;
@@ -444,9 +713,9 @@ export default {
                             acc[key].push(obj);
 
                             return acc;
-                            
+
                         }, {});
-                        
+
                         let grpKeys = Object.keys(allRowsWithoutAllFloorTotalGrp);
 
                         grpKeys.forEach(key => {
@@ -461,7 +730,7 @@ export default {
                                 let modifier = 1;
 
                                 if (a.isItTotal) return 0;
-                                
+
                                 if (isNaN(firstOperand) || isNaN(secondOperand)) { // as digit
                                     if(a.serial < b.serial) return -1 * modifier;
                                     if(a.serial > b.serial) return 1 * modifier;
@@ -469,7 +738,7 @@ export default {
                                     if(firstOperand < secondOperand) return -1 * modifier;
                                     if(firstOperand > secondOperand) return 1 * modifier;
                                 }
-                                
+
                                 return 0;
                             })
 
@@ -480,7 +749,7 @@ export default {
                             _resultDataArray = _resultDataArray.concat(resArray);
                             _r.push(_resultDataArray);
                         })
-                        
+
                         _r.map(_y => {
                             _y.map(p => {
                                 resultDataArray.push(p)
@@ -489,11 +758,11 @@ export default {
 
                         let finalResultArray = [];
                         let legacy = null;
-                        
+
                         resultDataArray.map(item => {
                             if (legacy != null && legacy != item._floorName) {
                                 let floorTotalIndex = onlyFloorTotalRow.findIndex(i => i.line_no == legacy);
-                                
+
                                 finalResultArray.push(onlyFloorTotalRow[floorTotalIndex]);
                             }
 
@@ -503,7 +772,7 @@ export default {
                         })
 
                         let floorTotalIndex = onlyFloorTotalRow.findIndex(i => i.line_no == legacy);
-                        
+
                         finalResultArray.push(onlyFloorTotalRow[floorTotalIndex]);
 
                         finalResultArray.push(allFloorTotalRow[0]);
@@ -535,9 +804,9 @@ export default {
                                     if (i == 3) suffix = 'rd';
                                     if (i > 3) suffix = 'th';
                                     let hKey = `${i}${suffix}`;
-                                    
+
                                     let percentageMeet = Math.round((100/avgTrg) * parseFloat(item[hKey]));
-                                                            
+
                                     if (percentageMeet < 90) {
                                         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
                                     } else if (percentageMeet >= 90 && percentageMeet < 100) {
@@ -586,7 +855,7 @@ export default {
         },
         created() {
             let uriParamsInString = window.location.search.replace('?', '').split('&');
-            
+
             let z = {};
             uriParamsInString.map(x => {
                 let y = x.split("=");
@@ -619,9 +888,11 @@ export default {
                 // this.getFloors();
             }
 
-            
+
         },
         mounted() {
+            window.addEventListener("resize", this.handleResize);
+            this.closeSidebarOnMobile();
             if (this.tableData == undefined) {
                 this.tableData = [];
             }
@@ -635,14 +906,14 @@ export default {
                     this.fields.floor_id = 'all';
                 }
                 // if (isNaN(this.fields.floor_id)) {
-                    
+
                 // }
-                
+
                 // if (isNaN(this.fields.opr_id)) {
                 //     setTimeout(() => {
                 //         this.fields.opr_id = '2';
                 //     }, 2000);
-                    
+
                 // }
 
                 // this.getFloors();
@@ -668,7 +939,26 @@ export default {
                 this.updateUri();
             }
         },
+        beforeDestroy() {
+            window.removeEventListener("resize", this.handleResize);
+        },
         methods: {
+            operatioType(id){
+                this.fields.opr_id = id;
+                this.filter();
+            },
+            handleResize() {
+                this.isMobile = window.innerWidth < 768;
+            },
+            closeSidebarOnMobile() {
+                if (window.innerWidth <= 479) {
+                    const wrapper = document.querySelector('.sidebar-main-menu');
+                    if (wrapper && wrapper.classList.contains('sidebar-main')) {
+                    wrapper.classList.remove('sidebar-main');
+                        $('.iq-menu-bt-sidebar').click();
+                    }
+                }
+            },
             updateUri() {
                 window.history.replaceState(window.history.state, '', this.newFQDN.href)
             },
@@ -691,7 +981,7 @@ export default {
                 let index = resultData.findIndex((res) => {
                     return res.line_id == e.hr_line_id && res.production_date == e.production_date;
                 });
-                
+
                 if (index == -1) {
                     return;
                 }
@@ -699,16 +989,16 @@ export default {
                 let floorIndex = resultData.findIndex((res) => {
                     return res.isFloor && parseInt(res.floorId) == e.hr_floor_id;
                 });
-                
+
                 let nthHr = parseInt(e.nth_hour);
                 let key = `${e.nth_hour}${nthHr == 1 ? 'st' : nthHr == 2 ? 'nd' : nthHr == 3? 'rd' : 'th'}`;
                 let preQty = isNaN(parseInt(this.resultData[index][key])) ? 0 : parseInt(this.resultData[index][key]);
                 this.resultData[index][key] = parseInt(e.prod_qty) > 0 ? e.prod_qty : '-';
-                
+
                 this.resultData[index].total_prod = e.daily_total;
                 this.resultData[index].balance_prod = parseInt(e.target_qty) - parseInt(e.daily_total)
                 let largestNthHour = parseInt(e.production_hrs);
-                
+
                 let suffix = 'th';
                 let currentHour = this.getCurrentHour(tableRow.production_hours);
                 let hKey = `${i}${suffix}`;
@@ -731,7 +1021,7 @@ export default {
 
                 let prevDailyTarget = parseInt(this.resultData[index].daily_target??0);
                 this.resultData[index].daily_target = parseInt(e.target_qty);
-                
+
                 this.resultData[index].current_target = Math.abs(Math.round(parseInt(this.resultData[index].balance_prod) / (parseInt(e.nth_hour) - largestNthHour)))
 
                 if (!this.isAllReport) {
@@ -742,11 +1032,11 @@ export default {
                     this.resultData[lastRowKey][key] = (isNaN(parseInt(this.resultData[lastRowKey][key])) ? 0 : parseInt(this.resultData[lastRowKey][key])) - preQty + (isNaN(parseInt(this.resultData[index][key])) ? 0 : parseInt(this.resultData[index][key]));
                     this.resultData[lastRowKey].total_prod = (isNaN(parseInt(this.resultData[lastRowKey].total_prod)) ? 0 : parseInt(this.resultData[lastRowKey].total_prod)) - preQty + (isNaN(parseInt(this.resultData[index][key])) ? 0 : parseInt(this.resultData[index][key]));
                     this.resultData[lastRowKey].balance_prod = (isNaN(parseInt(this.resultData[lastRowKey].daily_target)) ? 0 : parseInt(this.resultData[lastRowKey].daily_target)) - (isNaN(parseInt(this.resultData[lastRowKey].total_prod)) ? 0 : parseInt(this.resultData[lastRowKey].total_prod));
-                    
+
                     this.resultData[index].lags_behind_the_target = (this.resultData[index].average_target * currentHour) - this.resultData[lastRowKey].total_prod;
-                    
+
                 }
-                
+
                 if (this.isAllReport) {
                     if (floorIndex != -1) {
                         this.resultData[floorIndex].daily_target = (isNaN(parseInt(this.resultData[floorIndex].daily_target)) ? 0 : parseInt(this.resultData[floorIndex].daily_target)) - prevDailyTarget + (isNaN(parseInt(e.target_qty)) ? 0 : parseInt(e.target_qty));
@@ -754,7 +1044,7 @@ export default {
                         this.resultData[floorIndex].total_prod = (isNaN(parseInt(this.resultData[floorIndex].total_prod)) ? 0 : parseInt(this.resultData[floorIndex].total_prod)) - preQty + (isNaN(parseInt(this.resultData[index][key])) ? 0 : parseInt(this.resultData[index][key]));
                         this.resultData[floorIndex].balance_prod = (isNaN(parseInt(this.resultData[floorIndex].daily_target)) ? 0 : parseInt(this.resultData[floorIndex].daily_target)) - (isNaN(parseInt(this.resultData[floorIndex].total_prod)) ? 0 : parseInt(this.resultData[floorIndex].total_prod));
                     }
-                    
+
                     // all floor total
                     let onlyFloorTotal = this.resultData.filter(res => {
                         return res.isFloor;
@@ -867,10 +1157,10 @@ export default {
                 return i + "th";
             },
             filter() {
-                
+
                 // if (this.floorCount == 0) {
                 //     $.notify("No record found!", 'warning');
-                // } 
+                // }
 
                 // if (this.fields.floor_id === null) {
                 //     $.notify("Please Select Floor", "error");
@@ -889,7 +1179,7 @@ export default {
                     }
                     // this.fields.production_date = '2025-05-04'
                     const query = $.param(this.fields);
-
+                    console.log(this.fields);
                     axios
                     .post(this.url + "/production-tracking/hourly-production-status", this.fields)
                         .then((response) => {
@@ -898,7 +1188,7 @@ export default {
                             this.sync = true;
                             this.isAllReport = this.fields.floor_id == 'all' ? true : false;
                             this.hourSummary = response.data.summary && response.data.summary.hours ? response.data.summary.hours : [];
-                            
+
                             this.hourData = [];
                             this.nthClass = [];
                             this.tableData = [];
@@ -909,11 +1199,11 @@ export default {
                                 if (this.backgroundFetchInterval == null) {
                                     this.runIn5Mins();
                                 }
-                                
+
                                 this.tableData = response.data.value;
-                
+
                                 this.nthClass = [];
-                                if(!this.backgroundFetch) { 
+                                if(!this.backgroundFetch) {
                                     // do the following operation in case of initial request and ignore in case of background fetch
                                     // this.largestNthHour = response.data.largest_nth_hour;
                                     this.largestNthHour = 23;
@@ -950,11 +1240,11 @@ export default {
 
                                 this.totalProd = response.data.total_prod;
                                 this.lines = response.data.lines;
-                                
+
                                 let floors = response.data.floors;
                                 this.daily_target = response.data.daily_target;
                                 let responseDataValues = Object.values(this.tableData);
-                                
+
                                 let responseDataKeys = Object.keys(this.tableData)
 
                                 this.resultData = [];
@@ -964,7 +1254,7 @@ export default {
                                 let dailyTargetFloorWise = [];
                                 let totalProductionFloorWise = [];
                                 let balanceProductionFloorWise = [];
-                                
+
                                 if (this.isAllReport == true) {
                                     // console.log('is all report true')
                                     this.hourSummary = response.data.summary.hours;
@@ -992,7 +1282,7 @@ export default {
                                         // console.log(this.hourData)
                                         this.hourData[floorKey] = [];
                                         // console.log(floor, floorK, floorKey, this.hourData)
-                                        
+
                                         let floorValues = Object.values(floor);
                                         let floorKeys = Object.keys(floor);
                                         // console.log(floorValues, floorKeys)
@@ -1002,7 +1292,7 @@ export default {
                                         floorValues.map((line, lineK) => {
                                             let lineKey = floorKeys[lineK];
                                             // console.log(line)
-                                        
+
                                             this.hourData[floorKey][lineKey] = [];
 
                                             let tableRow = {};
@@ -1036,11 +1326,11 @@ export default {
 
                                                 this.hourData[floorKey][lineKey][i] = line.hours[i] ? line.hours[i] : 0;
                                                 tableRow[this.ordinal_suffix_of(parseInt(i))] = line.hours[i] ? line.hours[i] : '-';
-                                                
+
                                                 // if (line.hours[i]) {
                                                 //     let avgTrg = parseFloat(line.average_target);
                                                 //     let percentageMeet = Math.round((100/avgTrg) * parseFloat(line.hours[i]));
-                                                    
+
                                                 //     if (percentageMeet < 80) {
                                                 //         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
                                                 //     } else if (percentageMeet >= 80 && percentageMeet < 100) {
@@ -1069,16 +1359,16 @@ export default {
                                         //     newClass[col.name] = 'table-info';
                                         // })
                                         // this.nthClass.push(newClass);
-                                        
+
                                         let ind = this.floors.findIndex(f => {
                                             return f.value == floorKey
                                         })
-                                        
+
                                         let floorName = '';
                                         if (ind != -1) {
                                             floorName = this.floors[ind].label;
                                         }
-                                        
+
                                         // total row calculation
                                         let tableRow = {};
                                         tableRow.isItTotal = true;
@@ -1086,11 +1376,11 @@ export default {
                                         tableRow.isFloor = true;
                                         tableRow.floorId = floorKey;
                                         tableRow.daily_target = daily_target; // Object.keys(this.daily_target[floorKey]).reduce((sum,key)=>sum+parseFloat(this.daily_target[floorKey][key].target_qty||0),0)
-                                        
+
                                         for (let i = 1; i <= this.largestNthHour; i++) {
                                             tableRow[this.ordinal_suffix_of(parseInt(i))] = this.hourSummary[floorKey][i];
                                         }
-                                        
+
                                         tableRow.total_prod = this.totalProductionSummary[floorKey];
                                         tableRow.balance_prod = this.balanceProductionSummary[floorKey];
                                         tableRow.lags_behind_the_target = lags_behind_the_target;
@@ -1109,7 +1399,7 @@ export default {
                                     for (let i = 1; i <= this.largestNthHour; i++) {
                                         tableRow[this.ordinal_suffix_of(parseInt(i))] = this.totalHourSummary[i]??-1;
                                     }
-                                    
+
                                     // console.log('pushing total row')
                                     this.resultData.push(tableRow);
                                     // console.log('pushed total row')
@@ -1134,9 +1424,9 @@ export default {
                                     let lags_behind_the_target = 0;
                                     responseDataValues.map((line, lineK) => {
                                         let key = responseDataKeys[lineK];
-                                        
+
                                         this.hourData[key] = [];
-                                        
+
                                         let tableRow = {};
                                         tableRow.line_no = this.lines[key];
                                         tableRow.serial = line.line_serial;
@@ -1150,9 +1440,9 @@ export default {
                                         tableRow.line_id = responseDataKeys[lineK];
                                         tableRow.production_date = this.fields.production_date;
                                         tableRow.isItTotal = false;
-                                        
+
                                         // let newNthClass = [];
-                                        
+
                                         for (let i = 1; i <= this.largestNthHour; i++) {
                                             this.hourData[key][i] = line.hours[i] ? line.hours[i] : 0;
                                             tableRow[this.ordinal_suffix_of(parseInt(i))] = line.hours[i] ? line.hours[i] : '-';
@@ -1160,7 +1450,7 @@ export default {
                                             // if (line.hours[i]) {
                                             //     let avgTrg = parseFloat(line.average_target);
                                             //     let percentageMeet = Math.round((100/avgTrg) * parseFloat(line.hours[i]));
-                                                
+
                                             //     if (percentageMeet < 80) {
                                             //         newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
                                             //     } else if (percentageMeet >= 80 && percentageMeet < 100) {
@@ -1179,13 +1469,13 @@ export default {
                                         lags_behind_the_target += tableRow.lags_behind_the_target;
                                         this.resultData.push(tableRow);
                                     });
-                                    
+
                                     // total row calculation
                                     let tableRow = {};
                                     tableRow.isItTotal = true;
                                     tableRow.line_no = this.attributes.floors[this.fields.floor_id]
                                     tableRow.daily_target = daily_target
-                                    
+
                                     for (let i = 1; i <= this.largestNthHour; i++) {
                                         tableRow[this.ordinal_suffix_of(parseInt(i))] = Object.keys(this.hourData).reduce((sum,key)=>sum+parseFloat(typeof this.hourData[key][i]!='undefined'?this.hourData[key][i]:0||0),0);
                                     }
@@ -1197,11 +1487,11 @@ export default {
 
                                     // let newNthClass = [];
                                     // nth row
-                                    
+
                                     // for (let i = 0; i <= this.availableColumn.length -1; i++) {
                                     //     newNthClass[this.availableColumn[i].name] = 'table-info';
                                     // }
-                                    
+
                                     // this.nthClass.push(newNthClass);
                                 }
 
@@ -1223,7 +1513,7 @@ export default {
                                 $.notify(error.response.data.message, error.response.data.error);
                             }
                             this.errors = true;
-                        });      
+                        });
                 }
             },
             getCurrentHour(hour) {
@@ -1236,7 +1526,7 @@ export default {
                 if (this.paramFromUri == null) {
                     this.fields.floor_id = 'all';
                 }
-                
+
                 let unit_id = this.fields.unit_id;
                 let production_date = this.fields.production_date;
                 let opr_id = this.fields.opr_id;
@@ -1318,13 +1608,56 @@ export default {
                 return value;
             },
             clearInterval(val){
-                
+
             }
         },
     };
 </script>
+<style>
+ @media (max-width: 768px) {
+        .form-group {
+            margin-bottom: 0.5rem;
+        }
+
+        .btn {
+            width: 100%;
+        }
+        .content-page {
+            padding-top: 80px !important;
+        }
+        .iq-top-navbar{
+            display: block !important;
+        }
+        /* .iq-sidebar{
+            display: none !important;
+        } */
+        .col-xl-6{
+            padding: 6px !important;
+        }
+        .iq-card-icon img {
+            width: 40px;
+            height: 40px;
+        }
+       .icon-btn-font {
+            font-size: 1rem;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .iq-card-body{
+            border-radius: 5px;
+        }
+        /* .col-sm-12{
+            padding:0px
+        } */
+        .tabel-data > .col-sm-12 > .panel > .panel-body{
+            padding: 35px 0px 10px 0px;
+        }
+
+
+    }
+</style>
 <style scoped>
-    
+
     .add-new-line {
         padding-top: 4px !important;
     }

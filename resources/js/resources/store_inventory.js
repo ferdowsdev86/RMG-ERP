@@ -135,5 +135,5 @@ Vue.component("internal-roll-transfer", require("../components/Store-Inventory/R
 
 // Vue.component("thread-stock-exzcel-format",require("../components/Store-Inventory/ThreadStockExcelFormat/Index.vue").default);
 
-// 
+//
 Vue.component("order-allocation-dashboard", require("../components/Store-Inventory/OrderAllocation/Dashboard.vue").default);

@@ -126,6 +126,11 @@
             <a href="https://erpreport.fcltdbd.com/fcl/?referrer=ERP&associateID={{ auth()->user()->associate_id }}&name={{ auth()->user()->name }}&photo={{ url('/') }}{{ auth()->user()->employee->as_pic??'' }}" class="iq-waves-effect"><i class="las la-bong"></i><span>FCL</span></a>
          </li>
          @endif
+         @if(auth()->user()->module_permission('MconTrading'))
+         <li>
+            <a href="{{ url('mcontrading') }}" class="iq-waves-effect"><i class="las la-shopping-cart"></i><span>Mcon Trading Ltd</span></a>
+         </li>
+         @endif
          @if(auth()->user()->module_permission('Needle'))
          <li>
             <a href="https://erpreport.fcltdbd.com/needle/dashboard/?referrer=ERP&associateID={{ auth()->user()->associate_id }}&name={{ auth()->user()->name }}&photo={{ url('/') }}{{ auth()->user()->employee->as_pic??'/assets/images/user/09.jpg' }}" class="iq-waves-effect"><i class="las la-pencil-alt"></i><span>Needle</span></a>
@@ -157,9 +162,12 @@
                 @if($user->hasRole('Super Admin') || auth()->user()->can('Bank Coa'))
                 <li class="@if($segment1 == 'bank-coa') active @endif"><a href="{{ url('bank-coa') }}"><i class="las la-folder-plus"></i>Bank COA</a></li>
                 @endif
-                @if($user->hasRole('Super Admin') || auth()->user()->can('Monthly Expense'))
-                <li class="@if($segment1 == 'monthly-expense') active @endif"><a href="{{ url('monthly-expense') }}"><i class="las la-folder-plus"></i>Monthly Expense Budget</a></li>
+                @if($user->hasRole('Super Admin') || auth()->user()->can('Bank Coa'))
+                <li class="@if($segment1 == 'mgmt-monthly-salary-pf-report') active @endif"><a href="{{ url('mgmt-monthly-salary-pf-report') }}"><i class="las la-folder-plus"></i>Profit & Loss Report MGMT Monthly Salary</a></li>
                 @endif
+                {{-- @if($user->hasRole('Super Admin') || auth()->user()->can('Monthly Expense'))
+                <li class="@if($segment1 == 'monthly-expense') active @endif"><a href="{{ url('monthly-expense') }}"><i class="las la-folder-plus"></i>Monthly Expense Budget</a></li>
+                @endif --}}
             </ul>
         </li>
         @endif

@@ -23,11 +23,12 @@
                 class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5);">
                 <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 100% !important;">
                     <div class="modal-content" style="position: relative;">
-                        <div class="row m-1" v-if="warehouse_n_bin && parseInt(fields.packing_status) !== 2">
+                        <div class="row m-1" style="max-height: 0px;" v-if="warehouse_n_bin">
                             <div class="col-sm-2 p-1" style="position: absolute; top: 20px; left: 200px; z-index: 2000;">
                                 <div class="form-group has-float-label">
+                                    <span style="padding: 14px; font-weight: 700;">Warehouse: {{ warehouse_name??'N/a' }}</span>
                                     <v-select
-                                        v-if="warehouse_n_bin.warehouses != undefined"
+                                        v-if="parseInt(fields.packing_status) !== 2 && warehouse_n_bin.warehouses != undefined"
                                         v-model="w_fields.warehouse_id"
                                         :options="warehouse_n_bin.warehouses"
                                         label="label"
@@ -38,8 +39,9 @@
                             </div>
                             <div class="col-sm-2 p-1" style="position: absolute; top: 20px; left: 500px; z-index: 2000;">
                                 <div class="form-group has-float-label">
+                                    <span style="padding: 14px; font-weight: 700;">Bin: {{ bin_name??'N/a' }}</span>
                                     <v-select
-                                        v-if="warehouse_n_bin.bins != undefined && warehouse_n_bin.bins[w_fields.warehouse_id] != undefined"
+                                        v-if="parseInt(fields.packing_status) !== 2 && warehouse_n_bin.bins != undefined && warehouse_n_bin.bins[w_fields.warehouse_id] != undefined"
                                         v-model="w_fields.bin_id"
                                         :options="warehouse_n_bin.bins[w_fields.warehouse_id]"
                                         label="label"
@@ -51,7 +53,7 @@
                         </div>
                         <div class="modal-header">
                             <div class="col-md-5 d-flex p-0">
-                                <a class="view prev_btn-job" @click="dialog = false" data-toggle="tooltip"
+                                <a class="view prev_btn-job" @click="dialog = false; closeModal()" data-toggle="tooltip"
                                     data-dismiss="modal" data-placement="top" title=""
                                     data-original-title="Freight Certificate">
                                     <i class="las la-chevron-left"></i>
@@ -874,6 +876,8 @@ export default {
                 warehouse_id: null,
                 bin_id: null,
             },
+            warehouse_name: null,
+            bin_name: null,
             url: window.location.origin,
             attributes:[],
             pageLoader: true,
@@ -1160,6 +1164,13 @@ export default {
         },
     },
     methods: {
+        closeModal() {
+            this.warehouse_name = null;
+            this.bin_name = null;
+            this.w_fields.warehouse_id = null;
+            this.w_fields.bin_id = null;
+            this.warehouse_n_bin = null;
+        },
         openFormula() {
             window.open('/assets/images/kg-to-yds-formula.png', '_blank');
         },
@@ -1401,11 +1412,11 @@ export default {
                         flag = true;
                         $.notify('Color roll inv yds is required','error');
                     }
-                    if (parseInt(this.w_fields.bin_id) <= 0) {
-                        flag = true;
+                    // if (parseInt(this.w_fields.bin_id) <= 0) {
+                    //     flag = true;
 
-                        $.notify('You must select warehouse and bin','error');
-                    } 
+                    //     $.notify('You must select warehouse and bin','error');
+                    // } 
                 }
                 if (!flag) {
                     this.btnDisable = true;
@@ -1485,6 +1496,10 @@ export default {
                     this.colorLoader = false;
                     if (response.data.length > 0) {
                         this.colors = response.data;
+                        this.warehouse_name = response.data[0]?.warehouse_name;
+                        this.bin_name = response.data[0]?.bin_name;
+                        this.w_fields.warehouse_id = response.data[0]?.warehouse_id;
+                        this.w_fields.bin_id = response.data[0]?.bin_id;
                         if(this.colors.length === 0)
                         {
                             this.colors = [{ id:'',clr_id: '', clr_name: '',clr_addt_name:'',clr_combine_name:'',art_id:'', width: '', total_roll: 0, rolls: [],pi_colors:[],deletable:true}];

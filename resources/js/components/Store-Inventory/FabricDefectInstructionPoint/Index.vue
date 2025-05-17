@@ -208,28 +208,28 @@
                                                                         <label class="custom-control-label" for="relax48"> 48 Hrs </label>
                                                                     </div>
                                                                 </td>
-                                                                
+
                                                                 <td style="width: 20%;" colspan="2">
                                                                     <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
                                                                         <input type="radio" id="relax24" name="relaxation_time" v-model="fabricInputs.relaxation_time" class="custom-control-input bg-primary me-1" value="24 hrs">
                                                                         <label class="custom-control-label" for="relax24"> 24 Hrs </label>
                                                                     </div>
                                                                 </td>
-                                                                
+
                                                                 <td style="width: 20%;" colspan="2">
                                                                     <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
                                                                         <input type="radio" id="relax12" name="relaxation_time" v-model="fabricInputs.relaxation_time" class="custom-control-input bg-primary me-1" value="12 hrs">
                                                                         <label class="custom-control-label" for="relax12"> 12 Hrs </label>
                                                                     </div>
                                                                 </td>
-                                                                
+
                                                                 <td style="width: 20%;" colspan="2">
                                                                     <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
                                                                         <input type="radio" id="relax6" name="relaxation_time" v-model="fabricInputs.relaxation_time" class="custom-control-input bg-primary me-1" value="6 hrs">
                                                                         <label class="custom-control-label" for="relax6"> 6 Hrs </label>
                                                                     </div>
                                                                 </td>
-                                                                
+
                                                                 <td style="width: 20%;" colspan="2">
                                                                     <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
                                                                         <input type="radio" id="relaxNa" name="relaxation_time" v-model="fabricInputs.relaxation_time" class="custom-control-input bg-primary me-1" value="n/a">
@@ -431,28 +431,28 @@
                                                                 <label class="custom-control-label" for="relax48"> 48 Hrs </label>
                                                             </div>
                                                         </td>
-                                                        
+
                                                         <td style="width: 20%;" colspan="2">
                                                             <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
                                                                 <input type="radio" id="relax24" name="relaxation_time" v-model="viewData.relaxation_time" class="custom-control-input bg-primary me-1" value="24 hrs" disabled>
                                                                 <label class="custom-control-label" for="relax24"> 24 Hrs </label>
                                                             </div>
                                                         </td>
-                                                        
+
                                                         <td style="width: 20%;" colspan="2">
                                                             <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
                                                                 <input type="radio" id="relax12" name="relaxation_time" v-model="viewData.relaxation_time" class="custom-control-input bg-primary me-1" value="12 hrs" disabled>
                                                                 <label class="custom-control-label" for="relax12"> 12 Hrs </label>
                                                             </div>
                                                         </td>
-                                                        
+
                                                         <td style="width: 20%;" colspan="2">
                                                             <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
                                                                 <input type="radio" id="relax6" name="relaxation_time" v-model="viewData.relaxation_time" class="custom-control-input bg-primary me-1" value="6 hrs" disabled>
                                                                 <label class="custom-control-label" for="relax6"> 6 Hrs </label>
                                                             </div>
                                                         </td>
-                                                        
+
                                                         <td style="width: 20%;" colspan="2">
                                                             <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
                                                                 <input type="radio" id="relaxNa" name="relaxation_time" v-model="viewData.relaxation_time" class="custom-control-input bg-primary me-1" value="n/a" disabled>

@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use DB, Auth, DataTables;
 use Illuminate\Http\Request;
 use App\Models\PmsModels\Product;
+use App\Models\MconTrading\Product as MConItem;
 use App\Models\Inventory\MrCatItem;
 use App\Http\Controllers\Controller;
 use App\Models\PmsModels\Warehouses;
@@ -342,6 +343,7 @@ class GRNStockInController extends Controller
             $grn_stock_in_lists = GoodsReceivedItemStockIn::with([
                 'relGoodsReceivedItems.relGoodsReceivedNote',
                 'relGoodsReceivedItems.relMaterial',
+                'relGoodsReceivedItems.mconTradingItem',
                 'relGoodsReceivedItems.relProduct.productUnit',
                 'relGoodsReceivedItems.relProduct.category.category',
                 'relGoodsReceivedItems.relProduct.attributes.attributeOption.attribute'
@@ -363,11 +365,18 @@ class GRNStockInController extends Controller
                 $purchaseOrder = PurchaseOrder::with(['purchaseOrderRequisitions' ])->find($grn->purchase_order_id);
 
                 $requisition = Requisition::with('requisitionItems')->find($purchaseOrder->purchaseOrderRequisitions[0]['requisition_id']);
-
                 if (count($warehouse_ids) > 0) {
-                    $warehouses = Warehouses::whereIn('id', $warehouse_ids)->select('name', 'id')->get();
+                    if($requisition->type == 5){
+                        $warehouses = DB::table('mcontrading.warehouses')->select('name', 'id')->get();
+                    } else {
+                        $warehouses = Warehouses::whereIn('id', $warehouse_ids)->select('name', 'id')->get();
+                    }
                 } else {
-                    $warehouses = Warehouses::select('name', 'id')->get();
+                    if($requisition->type == 5){
+                        $warehouses = DB::table('mcontrading.warehouses')->select('name', 'id')->get();
+                    } else {
+                        $warehouses = Warehouses::select('name', 'id')->get();
+                    }                    
                 }
 
                 return view('pms.backend.pages.grn-stock-in.grn-stock-in-list', compact('grn_stock_in_lists', 'title', 'warehouses', 'id', 'grn','requisition'));
@@ -422,19 +431,29 @@ class GRNStockInController extends Controller
             $stockIns = [];
             $credit = 0;
             foreach ($request->id as $key => $value) {
+                $model = GoodsReceivedItemStockIn::where('id', $key)->where('is_grn_complete', 'no')->first();
+
+                $purchaseOrder = PurchaseOrder::with(['purchaseOrderRequisitions' ])->find($model->purchase_order_id);
+                $requisition = Requisition::with('requisitionItems')->find( $purchaseOrder->purchaseOrderRequisitions[0]['requisition_id']);
 
                 if ($request->warehouse_id[$key]) {
-                    $wareHouse = Warehouses::findOrFail($request->warehouse_id[$key]);
+                    if($requisition->type == 5){
+                        $wareHouse = DB::table('mcontrading.warehouses')->where('id', $request->warehouse_id[$key])->first();
+                    } else {
+                        $wareHouse = Warehouses::findOrFail($request->warehouse_id[$key]);
+                    }
                 }
-
-                $model = GoodsReceivedItemStockIn::where('id', $key)->where('is_grn_complete', 'no')->first();
 
                 if (count((array)$model) > 0) {
                     if($is_material == 1)
                     {
                         $product = MrCatItem::findOrFail($model->relGoodsReceivedItems->product_id);
                     }else{
-                        $product = Product::findOrFail($model->relGoodsReceivedItems->product_id);
+                        if($requisition->type == 5){
+                            $product = MConItem::findOrFail($model->relGoodsReceivedItems->product_id);
+                        } else {
+                            $product = Product::findOrFail($model->relGoodsReceivedItems->product_id);
+                        }
                     }
 
                     new InventoryActionControl($product, $wareHouse, $model->total_amount, $model->received_qty, 'active', $model->relGoodsReceivedItems->relGoodsReceivedNote->grn_reference_no,$is_material);
@@ -457,9 +476,14 @@ class GRNStockInController extends Controller
                         }
 
                         if($model->relGoodsReceivedItems->relProduct->category->is_fixed_asset == 1 || $model->relGoodsReceivedItems->relProduct->category->is_cwip == 1 || $project){
+                            if($requisition->type == 5){
+                                $category_id = $model->relGoodsReceivedItems->mconTradingItem->category->id;
+                            } else {
+                                $category_id = $model->relGoodsReceivedItems->relProduct->category->parent_id;
+                            }
                             $fixedAssetLocation = \App\Models\FixedAssets\FixedAssetLocation::where([
                                 'unit_id' => $model->relPurchaseOrder->hr_unit_id,
-                                'category_id' => $model->relGoodsReceivedItems->relProduct->category->parent_id,
+                                'category_id' => $category_id,
                             ])->first();
                             $model->fixed_asset_location_id = (isset($fixedAssetLocation->id) ? $fixedAssetLocation->id : 0);
                         }
@@ -526,15 +550,18 @@ class GRNStockInController extends Controller
                     foreach($stockIns as $key => $stock_in_id){
                         $stockIn = GoodsReceivedItemStockIn::where('id', $stock_in_id)->where('is_grn_complete', 'yes')->first();
                         $capitalize = true;
-                        if($project){
-                            if($stockIn->relGoodsReceivedItems->relProduct->category->is_cwip == 1){
-                                $capitalize = false;
-                            }
-                        }else{
-                            if($stockIn->relGoodsReceivedItems->relProduct->category->is_fixed_asset == 0){
-                                $capitalize = false;
-                            }
+                        if($requisition->type <> 5){
+                            if($project){
+                                if($stockIn->relGoodsReceivedItems->relProduct->category->is_cwip == 1){
+                                    $capitalize = false;
+                                }
+                            }else{
+                                if($stockIn->relGoodsReceivedItems->relProduct->category->is_fixed_asset == 0){
+                                    $capitalize = false;
+                                }
+                            }    
                         }
+                        
 
                         // return [
                         //     'project' => $project,
@@ -543,7 +570,7 @@ class GRNStockInController extends Controller
                         //     'capitalize' => $capitalize,
                         // ];
 
-                        if($capitalize && $stockIn->received_qty > 0){
+                        if($requisition->type <> 5 && $capitalize && $stockIn->received_qty > 0){
                             $batch = FixedAssetBatch::create([
                                 'goods_received_items_stock_in_id' => $stockIn->id,
                                 'batch' => uniqueCodeWithoutPrefix(8, 'pms.fixed_asset_batches', 'batch'),

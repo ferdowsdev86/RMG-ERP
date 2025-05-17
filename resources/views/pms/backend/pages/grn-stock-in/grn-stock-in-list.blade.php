@@ -75,6 +75,9 @@
                                         @if($requisition->type == 3)
                                         <td>{{isset($values->relGoodsReceivedItems->relMaterial->category)?$values->relGoodsReceivedItems->relMaterial->category->mcat_name:''}}</td>
                                         <td>{{isset($values->relGoodsReceivedItems->relMaterial)?$values->relGoodsReceivedItems->relMaterial->item_name:''}}</td>
+										@elseif($requisition->type == 5)
+										<td>{{isset($values->relGoodsReceivedItems->mconTradingItem->category->name)?$values->relGoodsReceivedItems->mconTradingItem->category->name:''}}</td>
+										<td>{{isset($values->relGoodsReceivedItems->mconTradingItem->name)?$values->relGoodsReceivedItems->mconTradingItem->name:''}}</td>
                                         @else
 										<td>{{isset($values->relGoodsReceivedItems->relProduct->category->name)?$values->relGoodsReceivedItems->relProduct->category->name:''}}</td>
 										<td>{{isset($values->relGoodsReceivedItems->relProduct->name)?$values->relGoodsReceivedItems->relProduct->name:''}} {{ getProductAttributesFaster($values->relGoodsReceivedItems->relProduct) }}</td>

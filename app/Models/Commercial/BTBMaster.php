@@ -4,6 +4,7 @@ namespace App\Models\Commercial;
 
 use App\Models\Merch\McatItem;
 use App\Models\Merch\Supplier;
+use App\Models\MconTrading\Supplier as MConSupplier;
 
 use App\Models\Commercial\CmFile;
 use App\Models\Commercial\Setup\LcType;
@@ -60,7 +61,7 @@ class BTBMaster extends Model
 
     public function getSupNameAttribute()
     {
-        return $this->supplier->sup_name;
+        return @$this->supplier->sup_name;
     }
 
     public function has_btb_child()
@@ -95,6 +96,10 @@ class BTBMaster extends Model
     public function supplier()
     {
         return $this->belongsTo(Supplier::class,'mr_supplier_id','sup_id');
+    }
+    public function mcon_supplier()
+    {
+        return $this->belongsTo(MConSupplier::class,'mr_supplier_id','id');
     }
     public function from_date()
     {

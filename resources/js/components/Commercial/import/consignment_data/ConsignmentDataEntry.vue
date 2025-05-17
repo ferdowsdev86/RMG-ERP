@@ -1479,7 +1479,7 @@ export default {
                             this.inputField.ship_mode = "";
                             this.inputField.country = "";
                         }
-                        this.inputField.supplier = val.sup_name;
+                        this.inputField.supplier = val.btb_type == 7 ? val.name : val.sup_name;
                         this.inputField.unit = val.hr_unit_short_name;
                         this.inputField.file = val.file_no;
                         this.inputField.item = val.item_name;

@@ -49,10 +49,12 @@ class BTBController extends Controller
     public function lc_list(Request $request)
     {
         $query = DB::table('mbmcomm.btb_master as btb')
-        ->select('btb.*','f.file_no','b.short_code','s.sup_name',DB::raw("DATE_FORMAT(btb.lc_date,'%d-%b-%Y') as lc_date"),
+        ->select('btb.*','f.file_no','b.short_code',DB::raw("DATE_FORMAT(btb.lc_date,'%d-%b-%Y') as lc_date"),
         'l.lc_type_name','fd.name as from_date_name',
+        DB::raw("CASE WHEN btb.btb_type = '7' THEN mcons.name ELSE s.sup_name END AS sup_name"),
         DB::raw("CASE WHEN btb.interest_type = '1' THEN 'Interest'
-         ELSE 'Without Interest' END AS interest"), DB::raw("CASE WHEN btb.mr_cat_id = '2,3' OR btb.mr_cat_id = '3,2' THEN 'ACC'
+         ELSE 'Without Interest' END AS interest"),
+        DB::raw("CASE WHEN btb.mr_cat_id = '2,3' OR btb.mr_cat_id = '3,2' THEN 'ACC'
          WHEN btb.mr_cat_id = '1' THEN 'FAB'
          WHEN btb.mr_cat_id = '2' THEN 'ACC'
          WHEN btb.mr_cat_id = '3' THEN 'ACC'
@@ -62,6 +64,7 @@ class BTBController extends Controller
         ->leftJoin('cm_file as f','btb.file_id','=','f.id')
         ->leftJoin('bank as b','btb.bank_id','=','b.id')
         ->leftJoin('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
+        ->leftJoin('mcontrading.suppliers as mcons','btb.mr_supplier_id','=','mcons.id')
         ->leftJoin('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
         ->leftJoin('mbmcomm.setup_btb_from_date as fd','btb.from_date_id','=','fd.id')
         ->where('btb.status',1)
@@ -72,6 +75,7 @@ class BTBController extends Controller
                 ->orWhere('f.file_no', 'like', "%{$request->search}%")
                 ->orWhere('b.short_code', 'like', "%{$request->search}%")
                 ->orWhere('s.sup_name', 'like', "%{$request->search}%")
+                ->orWhere('mcons.name', 'like', "%{$request->search}%")
                 ->orWhere('l.lc_type_name', 'like', "%{$request->search}%")
                 ->orWhereRaw("CASE WHEN btb.mr_cat_id = '2,3' OR btb.mr_cat_id = '3,2' THEN 'ACC'
          WHEN btb.mr_cat_id = '1' THEN 'FAB'
@@ -139,6 +143,7 @@ class BTBController extends Controller
                         $file_info = $this->financeService->file_info($request->file_id);
                         $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
                         $bank_coa = BankCoa::where([['bank_id',$request->bank_id],['unit_id',$file_info->hr_unit]])->first();
+                        // dd($bank_coa, $request->bank_id, $file_info->hr_unit);
                         // $this->financeService->bank_accounts($request->bank_id);
                         //1	= CD, 2=ERQ, 3=DAD,4=FCY,5=FDR,6=FCC,7=CD-NONDEG,8=NONE
                         // $bank_coa = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$file_info->hr_unit)->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
@@ -293,9 +298,13 @@ class BTBController extends Controller
     public function show($id)
     {
         $data['status']=false;
-        $btb_master = BTBMaster::with('file','bank','supplier','from_date','lc_type','has_btb_child')->findOrFail($id);
+        $btb_master = BTBMaster::with('file','bank','supplier','mcon_supplier','from_date','lc_type','has_btb_child')->findOrFail($id);
         $item_name = "";
-        $items = DB::table('mr_material_category')->whereIn('mcat_id',explode(',',$btb_master->mr_cat_id))->pluck('mcat_name');
+        if($btb_master->btb_type == 7){
+            $items = DB::table('mcontrading.products')->whereIn('id',explode(',',$btb_master->mr_cat_id))->pluck('name');
+        } else {
+            $items = DB::table('mr_material_category')->whereIn('mcat_id',explode(',',$btb_master->mr_cat_id))->pluck('mcat_name');
+        }
         if(count($items) > 0)
         {
             $item_name = rtrim(implode(',',collect($items)->all()),',');
@@ -313,9 +322,14 @@ class BTBController extends Controller
     public function edit($id)
     {
         $data['status']=false;
-        $btb_master = BTBMaster::with('file','bank','supplier','from_date','lc_type','has_btb_child','has_btb_child_insurance','has_btb_child_pi','bank_branch')->findOrFail($id);
+        $btb_master = BTBMaster::with('file','bank','supplier','mcon_supplier','from_date','lc_type','has_btb_child','has_btb_child_insurance','has_btb_child_pi','bank_branch')->findOrFail($id);
         $item_name = "";
-        $items = DB::table('mr_material_category')->whereIn('mcat_id',explode(',',$btb_master->mr_cat_id))->pluck('mcat_name');
+        if($btb_master->btb_type == 7){
+            $items = DB::table('mcontrading.products')->whereIn('id',explode(',',$btb_master->mr_cat_id))->pluck('name');
+        } else {
+            $items = DB::table('mr_material_category')->whereIn('mcat_id',explode(',',$btb_master->mr_cat_id))->pluck('mcat_name');
+        }
+
         if(count($items) > 0)
         {
             $item_name = rtrim(implode(',',collect($items)->all()),',');
@@ -1052,7 +1066,7 @@ class BTBController extends Controller
 
     public function file_information(int $file_id, int $lc_type)
     {
-
+        // dd($file_id, $lc_type);
         //LC Type 0=Regular,1=TT,2=FOC TT,3=Chemical,4=Machinaris,5=Others
         $pi_data = DB::table("cm_pi_master as pim")
         ->leftJoin('cm_sales_contract as sc','pim.contract_id','=','sc.id')
@@ -1068,7 +1082,10 @@ class BTBController extends Controller
         ->leftJoin('cm_file as fi','pim.file_id','=','fi.id')
         ->leftJoin('bank as bnk','fi.bank_id','=','bnk.id')
         ->leftJoin('bank_branch as bnbr','pim.branch_id','=','bnbr.id')
-        ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
+
+        ->leftJoin('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
+        ->leftJoin('mcontrading.suppliers as mcons','pim.mr_supplier_sup_id', 'mcons.id')
+
         ->leftJoin('cm_pi_master as rpm','pim.ref_pi_id','=','rpm.id')
         ->whereIn('pim.status',[1,6])
         ->whereRaw("
@@ -1117,9 +1134,12 @@ class BTBController extends Controller
         ->when($lc_type == 6, function($q) use ($file_id){
             $q->where('pim.tt_foc_type',0)->where('pim.pi_type',4)->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]]);//Others PI
         })
+        ->when($lc_type == 7, function($q) use ($file_id){
+            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',5)->where([['pim.btb_status','<>',1]]);//MCon Trading PI
+        })
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
-            'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day',
+            'pim.mr_supplier_sup_id','s.tenor_day',DB::raw("COALESCE(s.sup_name,mcons.name) as sup_name"),
             DB::raw("COALESCE(f.file_no,efile.file_no,fi.file_no) as file_no"),
             DB::raw("COALESCE(sc.lc_open_bank_id,elc.lean_bank_id,fi.bank_id) as lc_open_bank_id"),
             DB::raw("COALESCE(b.bank_name,eb.bank_name,bnk.bank_name) as bank_name"),
@@ -1131,16 +1151,30 @@ class BTBController extends Controller
             'rpm.pi_no as ref_pi_no','pim.tt_foc_type','pim.block_status','pim.pi_type','pim.audit_status')
         ->orderBy('pim.id','asc')
         ->get();
+        // dd($pi_data);
 
-        $pi_details = DB::table('cm_pi_details as pid')
-        ->join('mr_material_category as i','pid.mr_cat_item_mcat_id','=','i.mcat_id')
-        ->join('cm_pi_master as pim','pid.pi_id','=','pim.id')
-        ->select('pim.id as pi_id','i.mcat_id as item_id','pim.audit_status',
-        DB::raw("(CASE WHEN i.mcat_id = 1 THEN 'Fabric' WHEN i.mcat_id = 4 THEN 'Machine' WHEN i.mcat_id = 5 THEN 'Chemical'  ELSE 'Accessories' END) as item_name"))
-        ->whereIn('pim.id',collect($pi_data)->pluck('pi_id')->all())
-        ->orderBy('pid.id','asc')
-        ->get()
-        ->groupBy('pi_id');
+        if($lc_type == 7){
+            $pi_details = DB::table('cm_pi_details as pid')
+            ->join('mcontrading.products as p','pid.mr_cat_item_id','=','p.id')
+            ->join('cm_pi_master as pim','pid.pi_id','=','pim.id')
+            ->select('pim.id as pi_id','p.id as item_id','pim.audit_status','p.name as item_name')
+            ->whereIn('pim.id',collect($pi_data)->pluck('pi_id')->all())
+            ->orderBy('pid.id','asc')
+            ->get()
+            ->groupBy('pi_id');
+        } else {
+            $pi_details = DB::table('cm_pi_details as pid')
+            ->join('mr_material_category as i','pid.mr_cat_item_mcat_id','=','i.mcat_id')
+            ->join('cm_pi_master as pim','pid.pi_id','=','pim.id')
+            ->select('pim.id as pi_id','i.mcat_id as item_id','pim.audit_status',
+            DB::raw("(CASE WHEN i.mcat_id = 1 THEN 'Fabric' WHEN i.mcat_id = 4 THEN 'Machine' WHEN i.mcat_id = 5 THEN 'Chemical'  ELSE 'Accessories' END) as item_name"))
+            ->whereIn('pim.id',collect($pi_data)->pluck('pi_id')->all())
+            ->orderBy('pid.id','asc')
+            ->get()
+            ->groupBy('pi_id');
+        }
+        // dd($pi_details);
+
 
         $pi_data = collect($pi_data)->map(function($q) use ($pi_details){
             $q->pi_value = $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;//pi value only for showing

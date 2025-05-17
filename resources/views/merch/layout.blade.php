@@ -84,7 +84,11 @@
 
                 </div>
                 <div id="sidebar-scrollbar">
+                  @if(request()->has('u') && request()->u == 'mcon')
+                     @include('mcontrading.menu')
+                  @else
                     @include('merch.menu')
+                  @endif
                     <div class="p-3"></div>
                 </div>
             </div>

@@ -7,6 +7,9 @@ use App\Repository\Merch\BookingPiRepository;
 use App\Services\Merch\BookingPiService;
 use DB, Validator;
 use Illuminate\Http\Request;
+use App\Models\MconTrading\Supplier as MConSupplier;
+use App\Models\MconTrading\BookingMaster;
+use App\Models\MconTrading\BookingChild;
 
 class DirectPiController extends Controller
 {
@@ -50,11 +53,53 @@ class DirectPiController extends Controller
             // ->whereIn('mcat_id', [4,5,6])
             ->get()
             ->toArray();
+
+        $mcon_items = DB::table('mcontrading.products')
+            ->select('id as mr_cat_item_id', 'name as item_name', 'category_id as item_cat_id')
+            ->get()
+            ->toArray();
         $chemicalItems = collect($otherItems)->where('item_cat_id', 5)->toArray();
         $data['chemical_items'] = array_values($chemicalItems);
         $data['machine_items'] = collect($otherItems)->where('item_cat_id', 4)->all();
         $data['other_items'] = collect($otherItems)->all();
+        $data['mcon_items'] = collect($mcon_items)->all();
+        $data['req_u'] = request()->has('u') ? request()->u : '';
+        if($data['req_u'] == 'mcon'){
+            $data['supplier'] = MConSupplier::orderBy('name', 'asc')->select('id as sup_id', 'name as sup_name')->get();
+        }
         return view('merch.direct_pi.create', compact('data'));
+    }
+
+    public function bookingSearch(Request $req){
+        $query =  BookingMaster::with(['bookingChild.product'])->where('booking_id', $req->terms)->first();
+        if($query){  
+            
+            if($query->bookingChild){
+                $arr = [];
+                foreach($query->bookingChild as $item){
+                    $arr[] = [
+                        'item_id' => (int) $item->product_id,
+                        'qty' => $item->qty,
+                        'uom_id' => (int) $item->product->product_unit_id,
+                    ];
+                }
+                
+                return [
+                    'type' => 'success',
+                    'data' => $arr
+                ];
+            }
+            
+            return [
+                'type' => 'error',
+                'msg' => 'No record found'
+            ];
+        }
+        
+        return [
+            'type' => 'error',
+            'msg' => 'No record found'
+        ];
     }
 
     /**
@@ -65,8 +110,10 @@ class DirectPiController extends Controller
      */
     public function store(Request $request)
     {
+        // dd($request->all());
         $result['type'] = 'error';
         $input = json_decode($request->fields);
+        // dd($input);
         $validator = Validator::make(collect($input)->all(), [
             'pi_no' => 'required',
             'ship_mode' => 'required',

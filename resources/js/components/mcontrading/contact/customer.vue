@@ -144,10 +144,19 @@
                 <div class="form-group has-float-label has-required" style="">
                   <input type="text" class="form-control" id="name" v-model="newCustomer.name" placeholder="Name"
                     autocomplete="off" />
-                  <label for="name">Name</label>
+                  <label for="name">Business/Trade Name</label>
                 </div>
               </div>
             </div>
+            <div class="row">
+              <div class="col-md-12">
+                <div class="form-group has-float-label has-required" style="">
+                  <input type="text" class="form-control" id="contact_person" v-model="newCustomer.owner_name"
+                    placeholder="Contact Name" autocomplete="off" />
+                  <label for="contact_person">Contact Person</label>
+                </div>
+              </div>  
+            </div>            
             <div class="row">
               <div class="col-md-12">
                 <div class="form-group has-float-label" style="">

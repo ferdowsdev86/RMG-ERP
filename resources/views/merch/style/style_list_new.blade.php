@@ -130,8 +130,8 @@
               </div>
               <hr>
               <div class="submit-invoice invoice-save-btn text-center">
-                <button type="button" onclick="$('.unlock-modal').modal('hide');" class="btn btn-outline-danger mr-3"> <i class="lar la-times-circle"></i> Cancel</button> 
-                <button type="button" onclick="unlockStyle()" class="btn btn-outline-success"> <i class="las la-check-circle"></i> Yes</button> 
+                <button type="button" onclick="$('.unlock-modal').modal('hide');" class="btn btn-outline-danger mr-3"> <i class="lar la-times-circle"></i> Cancel</button>
+                <button type="button" onclick="unlockStyle()" class="btn btn-outline-success"> <i class="las la-check-circle"></i> Yes</button>
               </div>
 
             </form>
@@ -146,7 +146,7 @@
 @include('common.drop-down-menu')
 
 <div class="modal right fade" id="right_modal_child" tabindex="-1" role="dialog" aria-labelledby="right_modal_child">
-  <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+  <div class="modal-dialog modal-lg right-modal-width" role="document" >
     <div class="modal-content">
       <div class="modal-header">
         <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back">
@@ -161,7 +161,7 @@
         <div class="modal-content-result-child" id="content-result-child"></div>
 
       </div>
-      
+
     </div>
   </div>
 </div>
@@ -318,7 +318,7 @@ $(document).ready(function(){
                             var val = $.fn.dataTable.util.escapeRegex(
                                 $(this).val()
                             );
-                            
+
                             column.search(val ? '^'+val+'$' : '', true, false ).draw();
                             column.search(val ? val.toUpperCase().replace("'S","").replace( /&/g, '&amp;' ): '', true, false ).draw();
                             e.stopPropagation();
@@ -329,7 +329,7 @@ $(document).ready(function(){
                     });
                 // }, 1000);
                 });
-                
+
              }
        });
     dt.on( 'draw', function () {
@@ -367,7 +367,7 @@ function showUnlockStyleModal(style_id)
     keyboard: false,
         backdrop: 'static',
   });
-  
+
 }
 
 function unlockStyle()

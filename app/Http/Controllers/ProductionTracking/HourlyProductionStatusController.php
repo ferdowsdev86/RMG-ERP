@@ -110,8 +110,9 @@ class HourlyProductionStatusController extends Controller
                 
 
             ];
+            
             if(isset($request->unit_id)){
-                $data['unit_id'] = $request->unit_id??1;
+                $data['unit_id'] = $request->unit_id??(auth()->user()->employee->as_unit_id??1);
             }
         
             return view('production.hourly-production-report.index-for-tv', compact('data'));

@@ -217,7 +217,6 @@
                                     <th class="py-1">31-60</th>
                                     <th class="py-1">61-90</th>
                                     <th class="py-1">> 90</th>
-                                    <th class="py-1">> 90</th>
                                     <th class="py-1">Total</th>
                                 </tr>
                                 <tr class=" text-center">

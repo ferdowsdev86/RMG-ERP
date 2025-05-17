@@ -385,6 +385,10 @@
                                                                                 class="las la-cog icon-action action-icon-group"></i>
                                                                         </a>
                                                                         <div class="dropdown-menu dropdown-button-menu">
+                                                                            <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip" data-placement="top"
+                                                                                title="MCon Dispatch" v-if="row.delivery && parseInt(row.btb_type) === 7" :href="`/commercial/import/local_chalan/dispatch/${row.id}`"><i
+                                                                                    class="ace-icon fa fa-eye bigger-120"></i>
+                                                                                <span class="text-black">Dispatch</span> </a>
                                                                             <a type="button"
                                                                                 class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                                 data-toggle="tooltip" data-placement="top"
@@ -606,7 +610,10 @@
                                                             </template>
                                                             <template v-else-if="column.type === 'text'">
                                                                 <template v-if="column.key === 'sup_name'">
-                                                                    {{ supplier_list[parseInt(row.mr_supplier_id)]?.sup_name }}
+                                                                    <span v-if="row.btb_type == 7">
+                                                                        {{ mcon_suppliers_list[parseInt(row.mr_supplier_id)]?.sup_name }}
+                                                                    </span>
+                                                                    <span v-else>{{ supplier_list[parseInt(row.mr_supplier_id)]?.sup_name }}</span>
                                                                 </template>
                                                                 <template v-else-if="column.key === 'inco_term'">
                                                                     {{ row.inco_term_id ? incoterm_list[parseInt(row.inco_term_id)]?.name : '' }}
@@ -1122,7 +1129,7 @@ import CartonEntryModal from "./cartonEntryModal";
 
 export default {
     name: "Consignment_Data_List",
-    props: ["ship_modes", "suppliers", "permission",'incoterms'],
+    props: ["ship_modes", "suppliers", "mcon_suppliers", "permission",'incoterms'],
     components: {
         ShippingGuaranteeModal,
         OriginalDocumentModal,
@@ -1150,6 +1157,7 @@ export default {
                 10, 20, 30, 50, 100, 'All'
             ],
             supplier_list:[],
+            mcon_suppliers_list: [],
             shiiping_mode_list:[],
             incoterm_list:[],
             packingEntryModal: false,
@@ -1375,6 +1383,10 @@ export default {
         console.log('ok');
 
         this.supplier_list = this.suppliers.reduce((acc, item) => {
+            acc[item.sup_id] = item;
+            return acc;
+        }, {});
+        this.mcon_suppliers_list = this.mcon_suppliers.reduce((acc, item) => {
             acc[item.sup_id] = item;
             return acc;
         }, {});

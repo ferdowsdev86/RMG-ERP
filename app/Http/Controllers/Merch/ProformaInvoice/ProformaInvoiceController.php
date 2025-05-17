@@ -13,6 +13,7 @@ use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\PoBooking;
 use App\Models\Merch\PoBookingPi;
 use App\Models\Merch\Supplier;
+use App\Models\MconTrading\Supplier as MConSupplier;
 use App\Notifications\Commercial\PiReturn;
 use App\Notifications\Merch\NotifyWithEmail;
 use App\User;
@@ -2203,8 +2204,8 @@ class ProformaInvoiceController extends Controller
 
     public function pIReport(Request $request, $pi_id)
     {
+        // return $pi_id;
         $data = $this->pIReportData($pi_id);
-        // return $data;
 
         $piOrders = $data['pi_order'];
         $view_type = $request["view_type"];
@@ -2832,6 +2833,7 @@ class ProformaInvoiceController extends Controller
         $pi_details_info = DB::table("cm_pi_details as a")
             ->where("a.pi_id", $pi_id)
             ->get();
+        // dd($pi_details_info);
 
         // $booking_type = $pi_details_info->booking_type;
         $pi_cat_id = $pi_details_info->first()->mr_cat_item_mcat_id ?? null;
@@ -2854,7 +2856,7 @@ class ProformaInvoiceController extends Controller
                 //Others
                 $reportType = "Others";
         }
-        // dd($pi_id);
+        // dd($reportType);
 
         $query = DB::table("cm_pi_details as a")
             ->leftJoin("mr_order_entry as b", "a.order_id", "b.order_id")
@@ -2957,7 +2959,6 @@ class ProformaInvoiceController extends Controller
             ->pluck("wash_name")
             ->toArray();
         $styleWash = implode(",", $styleWash);
-
         $supplier_id = $pIMaster->first()->mr_supplier_sup_id;
         if (!empty($pIMaster->first()->mr_supplier_sup_id)) {
             $supplier_id = $pIMaster->first()->mr_supplier_sup_id;
@@ -2966,8 +2967,13 @@ class ProformaInvoiceController extends Controller
         }
         $delivery_date = isset($piDetails->first()->delivery_date) ?
             date("d-M-y", strtotime($piDetails->first()->delivery_date)) : "";
-
-        $supplier_data = Supplier::findOrFail($supplier_id);
+        
+        if($pIMaster->first()->pi_type == 5){
+            $supplier_data = MConSupplier::findOrFail($supplier_id);
+        } else {
+            $supplier_data = Supplier::findOrFail($supplier_id);
+        }
+        
         $supplier_bank = DB::table("supplier_bank_accounts as sb")
             ->select(
                 "sb.*",

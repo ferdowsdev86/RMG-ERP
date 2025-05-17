@@ -376,7 +376,8 @@ class GRNController extends Controller
                     'relPurchaseOrderItems.relProduct.productUnit',
                     'relPurchaseOrderItems.relProduct.attributes.attributeOption.attribute',
                     'relQuotation.relSuppliers',
-                    'purchaseOrderRequisitions','amends'
+                    'purchaseOrderRequisitions','amends',
+                    'relPurchaseOrderItems.mconTradingItems'
                 ])->findOrFail($id);
             }else{
                 $last_amend = [];
@@ -392,7 +393,8 @@ class GRNController extends Controller
                     'relPurchaseOrderItems.relProduct.productUnit',
                     'relPurchaseOrderItems.relProduct.attributes.attributeOption.attribute',
                     'relQuotation.relSuppliers',
-                    'purchaseOrderRequisitions','amends'
+                    'purchaseOrderRequisitions','amends',
+                    'relPurchaseOrderItems.mconTradingItems'
                 ])->findOrFail($id);
 
             }

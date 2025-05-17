@@ -889,6 +889,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     // direct pi
     Route::resource('direct-pi', 'DirectPiController');
     Route::get('search-order-po-autocomplete', 'DirectPiController@searchOrder');
+    Route::get('booking/search', 'DirectPiController@bookingSearch');
     Route::get('style-ex-factory-wise-search', 'DirectPiController@searchStlOrder');
     // pi copy
     Route::get('pi-revise/{id}', 'PIController@reviseIndex');

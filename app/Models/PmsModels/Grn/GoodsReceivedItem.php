@@ -3,6 +3,7 @@
 namespace App\Models\PmsModels\Grn;
 
 use App\Models\PmsModels\Product;
+use App\Models\MconTrading\Product as MConItem;
 use App\Models\Inventory\MrCatItem;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\PmsModels\PurchaseReturn;
@@ -37,6 +38,10 @@ class GoodsReceivedItem extends Model
     public function relMaterial()
     {
         return $this->hasOne(MrCatItem::class, 'id', 'product_id');
+    }
+    public function mconTradingItem()
+    {
+        return $this->hasOne(MConItem::class, 'id', 'product_id');
     }
 
     public function relGoodsReceivedItemStockIn()

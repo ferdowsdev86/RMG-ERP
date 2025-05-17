@@ -501,7 +501,7 @@ class PurchaseController extends BaseController
             $purchaseOrder = PurchaseOrder::with('purchaseOrderRequisitions.requisition.requisitionItems')->find($request->update_id);
             $is_payment_term_changed = 0;
             $new_payment_terms = [];
-            $notified_to = $new_payment_terms_status = $new_payment_terms_request_by = $new_payment_terms_requested_at = $new_payment_terms_id = $new_payment_terms_status = $new_payment_terms_approved_by = $new_payment_terms_approved_at = NULL;
+            $notified_to = $new_payment_terms_request_by = $new_payment_terms_requested_at = $new_payment_terms_id = $new_payment_terms_status = $new_payment_terms_approved_by = $new_payment_terms_approved_at = NULL;
             if($request->new_payment_terms_id){
                 $is_payment_term_changed = 1;
                 $new_payment_terms_id = $request->new_payment_terms_id;
@@ -536,7 +536,7 @@ class PurchaseController extends BaseController
                 $new_payment_terms_approved_by = auth()->user()->id;
                 $new_payment_terms_approved_at = now();
             }
-            // dd((int) $request->ex_payment_terms_id, (int) $request->new_payment_terms_id);
+            
             $purchaseOrder->update([
                 'hr_unit_id' => $request->hr_unit_id,
                 'receiver_id' => $request->receiver_id,
@@ -546,7 +546,6 @@ class PurchaseController extends BaseController
                 'updated_at' => date('Y-m-d H:i:s'),
                 'is_payment_term_changed' => $is_payment_term_changed,
                 'notified_to' => $notified_to,
-                'new_payment_terms_status' => $new_payment_terms_status,
                 'new_payment_terms_request_by' => $new_payment_terms_request_by,
                 'new_payment_terms_requested_at' => $new_payment_terms_requested_at,
                 'new_payment_terms' => json_encode($new_payment_terms),

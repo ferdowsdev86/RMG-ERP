@@ -69,6 +69,7 @@
                                                                 <span v-else-if="parseInt(row.btb_type) === 4"  class="label label-info"  style="background:chocolate !important;">MACHINARIS</span>
                                                                 <span v-else-if="parseInt(row.btb_type) === 5"  class="label label-secondary"  style="background:#00b0ff !important">RTGS</span>
                                                                 <span v-else-if="parseInt(row.btb_type) === 6"  class="label label-secondary"  style="background:grey !important;">OTHERS</span>
+                                                                <span v-else-if="parseInt(row.btb_type) === 7"  class="label label-secondary"  style="background:grey !important;">MCon Trading</span>
                                                             </template>
                                                             <template v-else-if="column.key === 'btb_status'">
                                                                 <button type="button" class="btn btn-sm btn-outline-danger" v-if="row.cancel_date" :title="row.cancel_date">Cancelled</button>
@@ -76,9 +77,9 @@
                                                                 <button type="button" class="btn btn-sm btn-outline-success" v-else>Opened</button>
                                                             </template>
                                                             <template v-else>
-                                                                {{ row[column.key] }}
+                                                                <span v-if="parseInt(row.btb_type) === 7 && column.key == 'item'">TRADING</span>
+                                                                <span v-else>{{ row[column.key] }}</span>
                                                             </template>
-
                                                         </template>
                                                         <template v-else-if="column.type === 'link'">
                                                             <a :href="column.url">{{ row[column.key] }}</a>
@@ -228,7 +229,7 @@
                                                                 Type to search File No. ...
                                                                 </template>
                                                                 </v-select>
-                                                                <label for="file_no" >File No.</label>
+                                                                <label for="file_no" >File No..</label>
                                                                 <small v-if="errors.file_id" class="text-danger">{{ errors.file_id[0] }}</small>
                                                             </div>
                                                         </div>
@@ -807,9 +808,8 @@
                                                     <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 2"  class="label label-primary" style="background:darkred !important;">CHEMICAL PI</span>
                                                     <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 3"  class="label label-primary" style="background:chocolate !important;">MACHINARIS PI</span>
                                                     <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 4"  class="label label-primary" style="background:grey !important;">OTHERS PI</span>
+                                                    <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 5"  class="label label-primary" style="background:grey !important;">MCon Trading PI</span>
                                                 </template>
-
-
                                             </td>
                                             <td class="text-center">
                                                 <input type="checkbox" v-model="checkedPI" :value="pi.pi_id" @change="updateCheckAll"
@@ -1118,6 +1118,7 @@ export default {
                 {key:'Machinaris',value:4},
                 {key:'RTGS',value:5},
                 {key:'Others',value:6},
+                {key:'MCon Trading',value:7},
             ],
             epz_status:[{key:'Yes',value:1},{key:'No',value:2}],
             fields:{
@@ -1529,7 +1530,7 @@ export default {
                 .includes(this.filterLCNumberInput.toLowerCase());
         },
 
-        setLCType(){
+        setLCType(){            
             if( parseInt(this.fields.btb_type) === 1 || parseInt(this.fields.btb_type) === 2)
             {
                 this.fields.lc_type_id = '7';
@@ -1539,6 +1540,7 @@ export default {
             }else{
                 this.fields.lc_type_id = '';
             }
+            console.log(this.fields.btb_type+', '+this.fields.lc_type_id);
         },
 
         addBTB(){
@@ -1764,6 +1766,7 @@ export default {
 
             axios.get(`/commercial/import/btb/file_information/${this.fields.file_id}/${this.fields.btb_type}`)
                 .then(response => {
+                    console.log(response);
                     if(response.data.bank_id)
                     {
                         this.selectdFileData = response.data;
@@ -1948,6 +1951,7 @@ export default {
                 .then(response => {
                         if(response.data.status === true){
                             this.editData = response.data.data;
+                            console.log(this.editData);
                             this.editIndex = k;
                             this.editModal = true;
                         }

@@ -188,7 +188,7 @@
                                                         ...
                                                     </template>
                                                 </v-select>
-                                                <label for="bank_id">ILC Number</label>
+                                                <label for="bank_id">ILC Number..</label>
                                                 <small v-if="errors.btb_master_id" class="text-danger">{{
                                                         errors.btb_master_id[0]
                                                     }}</small>
@@ -1518,6 +1518,7 @@ export default {
             this.inputPaymentBillField.dad_erq = data.value;
         },
         get_bill_payment(item, index) {
+            console.log(item);
             this.saveBtnDisable = this.saveBtnLoading = false;
             this.inputPaymentBillField =  {
                 id: item.id,
@@ -1541,7 +1542,6 @@ export default {
                 sup_name:item.sup_name,
                 reimbursement_charge:item.reimbursement_charge ?? null,
                 accounts: item.accounts ? JSON.parse(item.accounts) : [{coa_id:null,dad_amount:null,interest_include:false,type:null}]
-
             };
             this.bill_payment_dialog = true;
         },

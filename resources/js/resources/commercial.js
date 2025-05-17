@@ -23,6 +23,7 @@ Vue.component('pi-forwarding-list', require('./../components/Commercial/import/p
 Vue.component('consignment-data-entry', require('./../components/Commercial/import/consignment_data/ConsignmentDataEntry.vue').default);
 Vue.component('consignment-data-edit', require('./../components/Commercial/import/consignment_data/ConsignmentDataEdit.vue').default);
 Vue.component('consignment-data-view', require('./../components/Commercial/import/consignment_data/ConsignmentDataView.vue').default);
+Vue.component('consignment-data-dispatch', require('./../components/Commercial/import/consignment_data/ConsignmentDataDispatch.vue').default);
 Vue.component('consignment-data-list', require('./../components/Commercial/import/consignment_data/ConsignmentDataList.vue').default);
 Vue.component('sales-contact-edit', require('./../components/Commercial/export/salescontract/SalesContractEdit.vue').default);
 Vue.component('sales-contact-view', require('./../components/Commercial/export/salescontract/SalesContractView.vue').default);

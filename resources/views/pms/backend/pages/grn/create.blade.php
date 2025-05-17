@@ -148,6 +148,19 @@
                                             class="form-control text-right"   min="0.0"  id="unit_price_{{isset($item->relMaterial->id)?$item->relMaterial->id:0}}"
                                             value="{{$item->unit_price}}" readonly placeholder="0">
                                         </td>
+                                        @elseif($requisition->type == 5)
+                                        <td>{{isset($item->mconTradingItems->category)?$item->mconTradingItems->category->name:''}}</td>
+                                        <td>
+                                            {{isset($item->mconTradingItems->name)?$item->mconTradingItems->name:''}}
+                                            <input type="hidden" name="product_id[]" class="form-control" value="{{$product_id}}">
+
+                                        </td>
+                                        <td>
+                                            {{isset($item->mconTradingItems->productUnit->unit_name)?$item->mconTradingItems->productUnit->unit_name:''}}
+                                            <input type="hidden" name="unit_price[{{isset($item->mconTradingItems->id)?$item->mconTradingItems->id:0}}]"
+                                            class="form-control text-right"   min="0.0"  id="unit_price_{{isset($item->mconTradingItems->id)?$item->mconTradingItems->id:0}}"
+                                            value="{{$item->unit_price}}" readonly placeholder="0">
+                                        </td>
                                         @else
                                         <td>{{isset($item->relProduct->category)?$item->relProduct->category->name:''}}</td>
                                         <td>

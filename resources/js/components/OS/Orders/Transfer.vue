@@ -416,8 +416,9 @@
                                             <th class="capitalize cursor-pointer text-center bg-custom">CM</th>
                                             <th nowrap class="capitalize cursor-pointer text-center bg-custom">Order Qty</th>
                                             <th nowrap class="capitalize cursor-pointer text-center bg-custom">Order Fob</th>
-                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">Delivery Date</th>
                                             <th nowrap class="capitalize cursor-pointer text-center bg-custom">Order PCD</th>
+                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">Prod Month</th>
+                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">Delivery Date</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -448,8 +449,9 @@
                                                 </td>
                                                 <td class="text-center">{{ item.order_qty }}</td>
                                                 <td class="text-center">{{ item.order_fob }}</td>
-                                                <td nowrap class="text-center">{{ item.order_delivery_date }}</td>
                                                 <td nowrap class="text-center">{{ item.pcd }}</td>
+                                                <td nowrap class="text-center">{{ item.month_year }}</td>
+                                                <td nowrap class="text-center">{{ item.order_delivery_date }}</td>
                                             </tr>
                                         </template>
                                     </tbody>
@@ -457,7 +459,7 @@
                                         <tr class="tsticky-bottom">
                                             <td colspan="9"><h5 class="text-right">Total Order Qty</h5></td>
                                             <td><h5 class="text-right">{{ total_order_qty }}</h5></td>
-                                            <td colspan="28"></td>
+                                            <td colspan="29"></td>
                                         </tr>
                                     </tfoot>
                                 </table>

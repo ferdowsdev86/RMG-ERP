@@ -13,18 +13,26 @@
                                         placeholder="Select Please...">
                                     </v-select>
                                 </div>
-                                <div class="col-md-6 text-right">
-
-                                </div>
+                                <div class="col-md-6 text-right"></div>
                             </div>
                             <div class="col-md-12">
                                 <div class="row">
                                     <div class="col-md-2">
                                         <div class="form-group has-float-label">
+                                            <v-select v-model="getFilter.unit_id"
+                                                :options="Object.values(units)" label="name"
+                                                :reduce="(unit) => parseInt(unit.id)"
+                                                placeholder="Select Please...">
+                                            </v-select>
+                                            <label for="unit_id">Unit</label>
+                                        </div>
+                                    </div>
+                                    <!-- <div class="col-md-2">
+                                        <div class="form-group has-float-label">
                                             <input type="text" v-model="search_params.unit_name" id="unit_name" class="form-control">
                                             <label for="unit_name">Unit</label>
                                         </div>
-                                    </div>
+                                    </div> -->
                                     <div class="col-md-2">
                                         <div class="form-group has-float-label">
                                             <input type="text" v-model="search_params.po_no" id="po_no" class="form-control">
@@ -84,6 +92,11 @@
                                             <button class="btn btn-outline-danger btn-sm" @click="resetSerach()"><i class="fa fa-undo"></i></button>
                                         </div>
                                     </div>
+                                    <div class="col-md-4 text-right">
+                                        <div class="form-group">
+                                            <button @click="exportTableToExcel" class="btn btn-primary">Export to Excel</button>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             <div class="col-md-12 table-responsive" style="height:70vh;overflow-y:scroll;">
@@ -94,6 +107,7 @@
                                             <th class="sticky-head bg-primary text-center" style="width:80px;">Unit</th>
                                             <th class="sticky-head bg-primary text-center" style="width:160px;">Reference No</th>
                                             <th class="sticky-head bg-primary text-center" style="width: 250px;">Product</th>
+                                            <th class="sticky-head bg-primary text-center" style="width: 250px;">CWIP Head</th>
                                             <th class="sticky-head bg-primary text-center">Quantity</th>
                                             <th class="sticky-head bg-primary text-center">Asset Value (BDT)</th>
                                             <th class="sticky-head bg-primary text-center">Assign Type</th>
@@ -129,8 +143,8 @@
                                                             <br><small><strong style="font-size: 11px;">SKU:</strong>{{ item.sku }}</small>
                                                             <br><small><strong style="font-size: 11px;">Category:</strong>{{ item.category_name }}</small>
                                                             <br><small><strong style="font-size: 11px;">Sub Category:</strong>{{ item.sub_category_name }}</small>
-                                                            <br><small><strong style="font-size: 11px;">CWIP:</strong> {{ item.cwip_acc }}</small>
                                                         </td>
+                                                        <td>{{ item.cwip_acc }}</td>
                                                         <td style="font-size: 11px;text-align: center;">{{item.qty}} {{ item.uom }}</td>
                                                         <td style="font-size: 11px;text-align: right;">{{item.value}}</td>
                                                         <td class="text-center">{{ item.subject_type }}</td>
@@ -161,8 +175,11 @@
                                                 <tr><td colspan="12"></td></tr>
                                             </template>
                                             <tr v-if="productList.length > 0" class="sticky-footer">
-                                                <td colspan="6">
+                                                <td colspan="3">
                                                     <b style="text-align: left;">Total Records {{ total_products }}</b>
+                                                </td>
+                                                <td colspan="3">
+                                                    <b style="text-align: left;">Total Value {{ totalValue }}</b>
                                                 </td>
                                                 <td colspan="7" class="text-right">
                                                     <b style="text-align: left;margin-right: 5px;">Total Page {{ total_page }}</b>
@@ -187,6 +204,7 @@
 </template>
 
 <script>
+import * as XLSX from 'xlsx';
 import PaymentJournal from '../../Purchase/SupplierPayments/PaymentJournal.vue';
 export default {
     name:'CWIPGrnList',
@@ -199,12 +217,14 @@ export default {
             inventory_account_id:null,
             cwip_asset_account_id:null,
             product_list:[],
+            totalValue: 0,
             getFilter:{
                 from_date:null,
                 to_date:null,
                 project_id:null,
                 from_grn_date:null,
-                to_grn_date:null
+                to_grn_date:null,
+                unit_id: null
             },
             search_params:{
                 unit_name:null,
@@ -227,7 +247,8 @@ export default {
             journalModal: false,
             journal_data:{},
             locations:[],
-            projects:[]
+            projects:[],
+            units: []
         };
     },
     created() {
@@ -237,6 +258,7 @@ export default {
         this.fetchLines();
         this.fetchLocations();
         this.fetchProjects();
+        this.fetchUnits();
     },
     mounted() {
         this.fetchProducts();
@@ -292,9 +314,44 @@ export default {
         "getFilter.project_id": function () {
             this.fetchProducts();
         },
+        "getFilter.unit_id": function () {
+            this.fetchProducts();
+        },
     },
     methods: {
-
+        exportTableToExcel() {
+            // 1. Example data
+            const table = document.getElementById('product-table');
+            // 2. Convert JSON to worksheet
+            const worksheet = XLSX.utils.table_to_sheet(table);
+            // 3. Create a new workbook and append worksheet
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
+            // 4. Write workbook to binary buffer
+            const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+            // 5. Create a Blob
+            const blob = new Blob([excelBuffer], {
+                type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            });
+            // 6. Trigger download manually
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'cwip-to-asset-report.xlsx';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        },
+        base64ToBlob(base64, type) {
+            const binary = atob(base64)
+            const len = binary.length
+            const bytes = new Uint8Array(len)
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binary.charCodeAt(i)
+            }
+            return new Blob([bytes], { type })
+        },
         async fetchCostCenters() {
             this.cost_centers      = [];
             await axios.get(`/accounting/cost-center-list`)
@@ -335,6 +392,16 @@ export default {
                 this.errors = true;
             });
         },
+        async fetchUnits(){
+            this.units = [];
+            await axios.get(`/accounting/unit-list`)
+            .then((res) => {
+                this.units = res.data;
+            })
+            .catch((error) => {
+                this.errors = true;
+            });
+        },
 
         async fetchLocations() {
             this.locations      = [];
@@ -346,7 +413,6 @@ export default {
                     this.errors = true;
                 });
         },
-
         async fetchProducts() {
             this.product_list      = [];
             this.searchBtnLoader   = true;
@@ -354,6 +420,17 @@ export default {
                 .then((res) => {
                     this.searchBtnLoader  = false;
                     this.product_list = res.data;
+/*************  ✨ Windsurf Command 🌟  *************/
+                    // Calculate the total value of all products
+                    // This is done by summing up the 'value' property of each product
+                    // The initial value is set to 0
+                    const totalValue2 = this.product_list.reduce((sum, item) => {
+                        // Return the sum plus the value of the current item
+                        // If the value of the current item is null or undefined, use 0
+                        return sum + Number(item.value || 0);
+                    }, 0);
+/*******  d8c6f3f8-4145-448d-b23b-1ed0bed9a7c8  *******/
+                    this.totalValue = totalValue2.toFixed(2);
                 })
                 .catch((error) => {
                     this.errors = true;

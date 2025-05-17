@@ -46,6 +46,7 @@ class BillOfEntryController extends Controller
             $data['bill_entry'] = [];
             $data['entry_date'] = date('Y-m-d');
             $data['suppliers'] = DB::table('mr_supplier')->select('sup_id as id','sup_name as name')->get();
+            $data['mcon_suppliers'] = DB::table('mcontrading.suppliers')->select('id','name')->get();
             $data['shipmodes'] = DB::table('mbmcomm.setup_shipping_mode')->select('id','shipping_mode_name as name')->get();
             return view('commercial/import/Bill_Of_Entry/index', compact('data'));
         } catch (\Exception $e) {
@@ -162,14 +163,21 @@ class BillOfEntryController extends Controller
     public function getPiNDutyInfo(ImportMaster $import_id)
     {
         // Ensure correct eager loading
-        $import = $import_id->load('import_child.import_child_pi.item');
+        // $imp_type = ImportMaster::with('btb_master')->find($import_id);
+        // return $imp_type;
+        // if($imp_type->btb_master->btb_type == '7'){
+            // $import = $import_id->load('import_child.import_child_pi.mcon_item');
+            // return $import;
+        // } else {
+            $import = $import_id->load('import_child.import_child_pi.item');
+        // }        
 
         // Extract the PI list
         $piList = $import->import_child->flatMap->import_child_pi;
-
+        // return $piList;
         // Debugging: Check if the item relationship is loaded
         foreach ($piList as $pi) {
-            logger()->info('Item:', ['mr_cat_item_id' => $pi->mr_cat_item_id, 'item' => $pi->item]);
+            logger()->info('Item:', ['mr_cat_item_id' => $pi->mr_cat_item_id, 'item' => $pi->item]);//, 'mcon_item' => $pi->mcon_item]);
         }
 
         // Extract only required data
@@ -177,7 +185,8 @@ class BillOfEntryController extends Controller
             return [
                 'cm_pi_details_id' => $pi->cm_pi_details_id,
                 'mr_cat_item_id'   => $pi->mr_cat_item_id,
-                'item_name'        => $pi->item ? $pi->item->item_name : NULL, // Debugging fallback
+                // 'item_name'        => $pi->item ? $pi->item->item_name : ($pi->mcon_item ? $pi->mcon_item->name : NULL), // Debugging fallback
+                'item_name'        => $pi->item ? $pi->item->item_name :  NULL, // Debugging fallback
                 'pi_item_key'      => $pi->cm_pi_details_id . '-' . $pi->mr_cat_item_id
             ];
         })->keyBy('pi_item_key');
@@ -304,6 +313,7 @@ class BillOfEntryController extends Controller
             // 's.sup_code',
             'bill.id as bill_id',
             'bill.control_bank_sub_date','bill.entry_no','bill.entry_date','bill.hs_code',
+            'b.btb_type',
             DB::raw("CASE WHEN b.btb_type = 3 THEN true ELSE false END as is_chemical"),
         )
         ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')

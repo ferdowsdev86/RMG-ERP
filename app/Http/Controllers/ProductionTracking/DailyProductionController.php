@@ -1485,7 +1485,7 @@ class DailyProductionController extends Controller
                     //         return $_q->hr_line_id == $request['data']->hr_line_id;
                     //     })??0;
                     // });
-// dd($request->data['hr_line_id']);
+                    // dd($request->data['hr_line_id']);
                     $groupProdSum['line_finish_in'] = collect($getDailyProductionAllData)
                         ->where('mr_operation_type_id', 3)
                         ->where('status', 'In')
@@ -1997,6 +1997,63 @@ class DailyProductionController extends Controller
         return $result;
     }
 
+    public function scanInputProcess(Request $request)
+    {
+        $data = $request->all();
+        $data["unitList"] = DB::table("hr_unit")
+            ->select("hr_unit_id", "hr_unit_short_name")
+            ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+            ->whereIn('hr_unit_id', [1,2,3,8])
+            ->get();
+        $unitIds = array_column($data["unitList"]->toArray(), 'hr_unit_id');
+        
+        $data['unit_id'] = '';
+        if(in_array(1, $unitIds)){
+            $data['unit_id'] = '1';
+        }elseif(in_array(2, $unitIds)){
+            $data['unit_id'] = '2';
+        }elseif(in_array(3, $unitIds)){
+            $data['unit_id'] = '3';
+        }elseif(in_array(8, $unitIds)){
+            $data['unit_id'] = '8';
+        }
+        $floorData = DB::table('hr_floor')
+            ->select(
+                'hr_floor.hr_floor_name',
+                'hr_floor.hr_floor_id',
+                'hr_floor.hr_floor_unit_id',
+                'hr_line.hr_line_name',
+                'hr_line.hr_line_id'
+            )
+            ->join('hr_line', 'hr_line.hr_line_floor_id', 'hr_floor.hr_floor_id')
+            ->whereIn('hr_floor.hr_floor_unit_id', [1, 2, 3, 8])
+            ->where('hr_line.opr_id', $request->opr_id)
+            ->get();
+
+        // Group unique floors by unit_id
+        $data['floorList'] = collect($floorData)
+            ->unique('hr_floor_id')
+            ->groupBy('hr_floor_unit_id')
+            ->toArray();
+
+        // Group unique lines by floor_id
+        $data['lineList'] = collect($floorData)
+            ->unique('hr_line_id')
+            ->groupBy('hr_floor_id')
+            ->toArray();
+
+        /*$data['floorList'] = DB::table('hr_floor')
+            ->select('hr_floor.hr_floor_name', 'hr_floor.hr_floor_id', 'hr_floor.hr_floor_unit_id')
+            ->join('hr_line', 'hr_line.hr_line_floor_id', 'hr_floor.hr_floor_id')
+            ->whereIn('hr_floor.hr_floor_unit_id', [1, 2, 3, 8])
+            ->where('hr_line.opr_id', $request->opr_id)
+            ->distinct()
+            ->get()
+            ->groupBy('hr_floor_unit_id')
+            ->toArray();*/
+        return view('production.daily-production.scan-input', compact('data'));
+    }
+
     public function scanProcess(Request $request)
     {
         $data['fields'] = $request->all();
@@ -2012,8 +2069,13 @@ class DailyProductionController extends Controller
             $data['fields']['status'] = 'Out';
         }
         // check line
-        $lineId = auth()->user()->associate_id;
+        if(!empty($request->line_id)){
+            $lineId = $request->line_id;
+        }else{
+            $lineId = auth()->user()->associate_id;
+        }
         $line = line_by_id()[$lineId]??'';
+        
         // $prod_date = date('Y-m-d',strtotime('-3 day'));
         $prod_date = date('Y-m-d');
         $getDailyProd = [];

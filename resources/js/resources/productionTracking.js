@@ -30,6 +30,7 @@ Vue.component('wash-send-receive-report', require('../components/ProductionTrack
 Vue.component('finishing-production-report', require('../components/ProductionTracking/FinishingProductionReport.vue').default);
 Vue.component('finishing-wip-report', require('../components/ProductionTracking/FinishingWIPReport.vue').default);
 
+Vue.component('daily-production-scan-input', require('../components/ProductionTracking/DailyProductionScanInput.vue').default);
 Vue.component('daily-production-scan-qrcode', require('../components/ProductionTracking/DailyProductionScan.vue').default);
 Vue.component('daily-production-scan-barcode', require('../components/ProductionTracking/DailyProductionBarcodeScan.vue').default);
 

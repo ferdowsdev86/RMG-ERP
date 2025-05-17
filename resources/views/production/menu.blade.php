@@ -454,8 +454,8 @@ $segment5 = request()->segment(5);
 
 
         @if (auth()->user()->canany(['Production Scan Sewing']))
-        <li class="{{ $segment2 == 'production-scan-process?opr_id=2&status=In' ? 'active' : '' }}">
-            <a href="{{ url('production/production-scan-process?opr_id=2&status=In') }}" class="iq-waves-effect">
+        <li class="{{ $segment2 == 'production-scan-input' ? 'active' : '' }}">
+            <a href="{{ url('production/production-scan-input?opr_id=2') }}" class="iq-waves-effect">
                 <i class="las la-barcode"></i><span>Sewing In </span>
             </a>
         </li>

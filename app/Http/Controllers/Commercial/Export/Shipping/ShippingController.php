@@ -627,7 +627,7 @@ class ShippingController extends Controller
             $data['message'] = $e->getMessage();
         }
 
-        return $data;
+        return $data;
     }
 
     public function unlock_ex_fty_date(int $id)

@@ -457,7 +457,8 @@ class ProfitLossReportController extends Controller
                         $costomData = isset($profit_loss_report_custom_data[$month['month_year']]) ? collect($profit_loss_report_custom_data[$month['month_year']]->ledger_data['expense_ledger_data'])->keyBy('id') : [];
                         if(empty($ledger->account_group_id))
                         {
-                            $lg_exp_amount = isset($costomData[$expense_head['id']]['ledgers'][$ledger->id]) && $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ? $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] : (($bank_charge_transaction[$gkey]->amount ?? 0)  * ($other_charges_unit_ratio[$month['month_year']]['units'][$unit_id]['pct'] ?? 0));
+                            // $lg_exp_amount = isset($costomData[$expense_head['id']]['ledgers'][$ledger->id]) && $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ? $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] : (($bank_charge_transaction[$gkey]->amount ?? 0)  * ($other_charges_unit_ratio[$month['month_year']]['units'][$unit_id]['pct'] ?? 0));
+                            $lg_exp_amount = isset($costomData[$expense_head['id']]['ledgers'][$ledger->id]) && $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ? $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] : (($bank_charge_transaction[$gkey]->amount ?? 0)  * ($unit_pct_ratio[$unit_id] ?? 0));
                             $expense_amount = $month['rate'] > 0 ? round($lg_exp_amount / $month['rate']) : 0;
                         }else{
                             $dollar_rate = $month_year_rates[date('M-Y',strtotime($month['start']))] ?? 0;

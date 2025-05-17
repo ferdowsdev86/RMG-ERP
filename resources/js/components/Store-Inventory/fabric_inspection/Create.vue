@@ -26,7 +26,7 @@
 	                    			<table class="table table-bordered table-hover table-fixed table-head item-table-head">
 	                            		<thead>
 		                                    <tr>
-		                                        <th style="vertical-align: middle;" width="2%"> 
+		                                        <th style="vertical-align: middle;" width="2%">
 		                                        	<div class="add_item_new">
 		                                    			<button class="btn btn-sm btn-outline-success" @click="addRoll"><i class="ace-icon fa fa-plus "></i> </button>
 		                                    		</div>
@@ -40,7 +40,7 @@
 		                                        <th style="vertical-align: middle;" width="10%">Width</th>
 		                                        <th style="vertical-align: middle;" width="10%">Average Length</th>
 		                                        <th style="vertical-align: middle;" width="10%">Average width</th>
-		                                        
+
 		                                        <th style="vertical-align: middle;" width="8%"> Shrinkage Group</th>
 		                                        <th style="vertical-align: middle;" width="8%">Shade</th>
 		                                    </tr>
@@ -52,13 +52,13 @@
 		                                    			<button class="btn btn-sm btn-outline-danger" @click="deleteRoll"><i class="las la-trash "></i> </button>
 		                                    		</div>
 		                                    	</td>
-		                                    	<td> 
+		                                    	<td>
 		                                    		{{ roll.sup_roll_no }}
 		                                    	</td>
 		                                    	<td>
 		                                    		<a data-toggle="tooltip" data-placement="top" title="" :data-original-title="roll.item_description"  class="blue" @click="updateRoll">{{ roll.roll_no }}</a>
 		                                    	</td>
-		                                    	<td> 
+		                                    	<td>
 		                                    		{{ data.color[roll.clr_id]?data.color[roll.clr_id].clr_name:'' }}
 		                                    	</td>
 		                                    	<td>{{ roll.inv_yds }}</td>
@@ -74,7 +74,7 @@
 		                            </table>
 	                    		</div>
 	                    	</div>
-	                    	
+
 	                    </div>
 	                </div>
 	            </div>
@@ -107,17 +107,17 @@
 		                    	<div class="col-sm-3"></div>
 		                    	<div class="col-sm-3"></div>
 		                    </div>
-		                </div> 
+		                </div>
 		                <hr>
 		                <div class="row">
 		                    <div class="col-sm-3">
 		                    </div>
 		                    <div class="col-sm-6 pr-0">
-                                
+
 		                    </div>
 		                    <div class="col-sm-3 pl-0">
 		                        <div class="submit-invoice invoice-save-btn pull-right">
-		                            <button type="button" class="btn btn-outline-success" @click="okModal"> <i class="fa fa-check"></i> OK &nbsp; </button> 
+		                            <button type="button" class="btn btn-outline-success" @click="okModal"> <i class="fa fa-check"></i> OK &nbsp; </button>
 		                        </div>
 		                    </div>
 		                </div>
@@ -176,11 +176,11 @@
         },
         props:['data'],
         components: {
-            
+
         },
         computed: {
-	        
-	        
+
+
 	    },
 	    created(){
           	if(this.data.inspection.color.length === 1){
@@ -194,7 +194,7 @@
             addRoll(){
             	let self = this;
             	self.fields = JSON.parse(JSON.stringify(self.emptyRoll));
-            	
+
             	$("#addRollModal").modal('show');
             },
             deleteRoll(){
@@ -206,12 +206,12 @@
             okModal(){
 
             }
-            
+
         },
         mounted(){
 
         }
-       		
+
     }
 </script>
 <style scoped>

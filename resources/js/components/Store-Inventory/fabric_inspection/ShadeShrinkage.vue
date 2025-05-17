@@ -63,10 +63,10 @@
                 </v-app>
             </div>
         </div>
-            
+
         <createShadeShrinkage v-if="modalVisible" :attributes="attributes" />
     </div>
-    
+
 </template>
 
 <script>

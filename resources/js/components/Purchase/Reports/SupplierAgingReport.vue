@@ -7,12 +7,6 @@
                     <button class="btn btn-primary btn-sm" @click="downloadExcel">Excel</button>
                 </div>
             </div>
-            <div class="card-header d-flex align-items-center justify-content-between">
-                <h3 class="card-title mb-0 float-left"><i class="fa fa-book"></i> Supplier Aging Ledger Report</h3>
-                <div class="card-toolbar float-right">
-                    <button class="btn btn-primary btn-sm" @click="downloadExcel">Excel</button>
-                </div>
-            </div>
             <div class="card-body">
                 <div class="row">
                     <div class="col-lg-2">
@@ -62,11 +56,6 @@
                                 <td>{{ formattedNumber(options.getTotal.due_90) }}</td>
                                 <td>{{ formattedNumber(options.getTotal.due_120) }}</td>
                                 <td class="font-weight-bold double-underline">{{ formattedNumber(options.getTotal.total_due) }}</td>
-                                <td>{{ formattedNumber(options.getTotal.due_30) }}</td>
-                                <td>{{ formattedNumber(options.getTotal.due_60) }}</td>
-                                <td>{{ formattedNumber(options.getTotal.due_90) }}</td>
-                                <td>{{ formattedNumber(options.getTotal.due_120) }}</td>
-                                <td class="font-weight-bold double-underline">{{ formattedNumber(options.getTotal.total_due) }}</td>
                             </tr>
                         </table>
                     </div>
@@ -80,11 +69,9 @@
                             <tr v-for="(row, r) in options.getUnitSummary" :key="r">
                                 <td class="bg-aliceblue font-weight-bold text-center">{{ row.unit }}</td>
                                 <td class="text-right">{{ formattedNumber(row.due_amount) }}</td>
-                                <td class="text-right">{{ formattedNumber(row.due_amount) }}</td>
                             </tr>
                             <tr class="font-weight-bold">
                                 <td class="bg-lightblue text-center">Total</td>
-                                <td class="text-right double-underline">{{ formattedNumber(unit_summary_total) }}</td>
                                 <td class="text-right double-underline">{{ formattedNumber(unit_summary_total) }}</td>
                             </tr>
                         </table>
@@ -112,11 +99,6 @@
                             <td class="text-right" width="125">{{ formattedNumber(supplier.due_60) }}</td>
                             <td class="text-right" width="125">{{ formattedNumber(supplier.due_90) }}</td>
                             <td class="text-right" width="125">{{ formattedNumber(supplier.due_120) }}</td>
-                            <td class="text-right" width="175">{{ formattedNumber(supplier.total) }}</td>
-                            <td class="text-right" width="125">{{ formattedNumber(supplier.due_30) }}</td>
-                            <td class="text-right" width="125">{{ formattedNumber(supplier.due_60) }}</td>
-                            <td class="text-right" width="125">{{ formattedNumber(supplier.due_90) }}</td>
-                            <td class="text-right" width="125">{{ formattedNumber(supplier.due_120) }}</td>
                             <td class="text-center">
                                 <label @click="bill_details(supplier)" class="btn btn-primary btn-sm mb-0">
                                     <i class="fa fa-eye"></i>
@@ -128,11 +110,6 @@
                         <tr class="text-right bg-aliceblue">
                             <th class="py-1"></th>
                             <th class="py-1">Total</th>
-                            <th class="py-1">{{ formattedNumber(options.getTotal.total_due) }}</th>
-                            <th class="py-1">{{ formattedNumber(options.getTotal.due_30) }}</th>
-                            <th class="py-1">{{ formattedNumber(options.getTotal.due_60) }}</th>
-                            <th class="py-1">{{ formattedNumber(options.getTotal.due_90) }}</th>
-                            <th class="py-1">{{ formattedNumber(options.getTotal.due_120) }}</th>
                             <th class="py-1">{{ formattedNumber(options.getTotal.total_due) }}</th>
                             <th class="py-1">{{ formattedNumber(options.getTotal.due_30) }}</th>
                             <th class="py-1">{{ formattedNumber(options.getTotal.due_60) }}</th>
@@ -181,9 +158,7 @@
                                     <table class="table table-bordered mb-0">
                                         <tr>
                                             <td>Bill Amount</td>
-                                            <td>Bill Amount</td>
                                             <td class="text-right">
-                                                {{ formattedNumber(responseData.total.bill_amount) }}
                                                 {{ formattedNumber(responseData.total.bill_amount) }}
                                             </td>
                                         </tr>
@@ -191,14 +166,11 @@
                                             <td>Paid Amount</td>
                                             <td class="text-right">
                                                 {{ formattedNumber(responseData.total.paid_amount) }}
-                                                {{ formattedNumber(responseData.total.paid_amount) }}
                                             </td>
                                         </tr>
                                         <tr class="font-weight-bold">
                                             <td>Due Amount</td>
-                                            <td>Due Amount</td>
                                             <td class="text-right double-underline">
-                                                {{ formattedNumber(responseData.total.bill_amount - responseData.total.paid_amount) }}
                                                 {{ formattedNumber(responseData.total.bill_amount - responseData.total.paid_amount) }}
                                             </td>
                                         </tr>
@@ -209,9 +181,6 @@
                             <table class="table table-bordered mb-0 table-striped table-hover">
                                 <tr class="bg-aliceblue text-center">
                                     <th class="py-1" width="250">Date</th>
-                                    <th class="py-1">PO ID</th>
-                                    <th class="py-1">Bill No</th>
-                                    <th class="py-1">iS Project</th>
                                     <th class="py-1">PO ID</th>
                                     <th class="py-1">Bill No</th>
                                     <th class="py-1">iS Project</th>
@@ -235,10 +204,7 @@
                                     <th class="py-1"></th>
                                     <th class="py-1"></th>
                                     <th class="py-1"></th>
-                                    <th class="py-1"></th>
-                                    <th class="py-1"></th>
                                     <th class="py-1">Total</th>
-                                    <th class="py-1 double-underline">{{ formattedNumber(ind_supplier_total_due_bill) }}</th>
                                     <th class="py-1 double-underline">{{ formattedNumber(ind_supplier_total_due_bill) }}</th>
                                 </tr>
                             </table>
@@ -256,11 +222,6 @@
                                 </tr>
                                 <tr class=" text-center">
                                     <th class="py-1 text-left bg-aliceblue">Amount</th>
-                                    <td class="py-1">{{ formattedNumber(responseData.total.due_30) }}</td>
-                                    <td class="py-1">{{ formattedNumber(responseData.total.due_60) }}</td>
-                                    <td class="py-1">{{ formattedNumber(responseData.total.due_90) }}</td>
-                                    <td class="py-1">{{ formattedNumber(responseData.total.due_120) }}</td>
-                                    <td class="py-1 double-underline">{{ formattedNumber(responseData.total.due_30 + responseData.total.due_60 + responseData.total.due_90 + responseData.total.due_120) }}</td>
                                     <td class="py-1">{{ formattedNumber(responseData.total.due_30) }}</td>
                                     <td class="py-1">{{ formattedNumber(responseData.total.due_60) }}</td>
                                     <td class="py-1">{{ formattedNumber(responseData.total.due_90) }}</td>

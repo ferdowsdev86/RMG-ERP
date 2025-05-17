@@ -6,6 +6,7 @@
                 <div class="card-toolbar float-right">
                     <button class="btn btn-primary btn-sm" @click="downloadExcel">Excel</button>
                 </div>
+            </div>
             <div class="card-header d-flex align-items-center justify-content-between">
                 <h3 class="card-title mb-0 float-left"><i class="fa fa-book"></i> Supplier Aging Ledger Report</h3>
                 <div class="card-toolbar float-right">
@@ -89,7 +90,6 @@
                         </table>
                     </div>
                 </div>
-                <table class="table table-bordered mb-0" id="exportTable">
                 <table class="table table-bordered mb-0" id="exportTable">
                     <thead>
                         <tr class="text-center bg-aliceblue">
@@ -279,7 +279,6 @@
 <script lang="js">
 import axios from 'axios';
 import * as XLSX from 'xlsx';
-import * as XLSX from 'xlsx';
 export default {
     name: "supplierAgingReport",
     components: {
@@ -391,16 +390,9 @@ export default {
                 this.billingData = true;
                 this.loader = false;
                 this.getNow;
-                let sum_total = 0;
                 this.ind_supplier_total_due_bill = Object.values(this.responseData.rslt).reduce((sum, item) => {
                     return sum + parseFloat(item.amount);
                 }, 0);
-                console.log(this.ind_supplier_total_due_bill);
-                let sum_total = 0;
-                this.ind_supplier_total_due_bill = Object.values(this.responseData.rslt).reduce((sum, item) => {
-                    return sum + parseFloat(item.amount);
-                }, 0);
-                console.log(this.ind_supplier_total_due_bill);
             })
             .catch((error) => {
                 console.log(error);

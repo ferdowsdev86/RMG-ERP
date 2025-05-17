@@ -1,8 +1,20 @@
 <template>
     <div>
-        <div class="panel panel-info border-panel">
-            <div class="panel-heading"><b>Direct PI</b></div>
-            <div class="panel-body">
+        <div class="card card-info border-panel">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="card-title mb-0">Direct PI</h4>
+                <div class="card-tools">
+                    <div class="input-group" v-if="attributes.req_u == 'mcon'">
+                        <input placeholder="Booking ID" v-model="booking.search" class="form-control bg-white">
+                        <div class="input-group-append">
+                            <div class="input-group-text p-0">
+                                <a type="button" @click="bookingSearch" class="btn btn-sm btn-primary"><i class="fa fa-search"></i></a>
+                            </div>                            
+                        </div>
+                    </div>                    
+                </div>
+            </div>
+            <div class="card-body">
                 <div class="item_section">
                     <div class="row">
                         <div class="col-sm-2">
@@ -301,6 +313,9 @@ export default {
                 value:"0",
                 hs_code:"0"
             },
+            booking: {
+                search: ''
+            }
         }
     },
 
@@ -328,8 +343,45 @@ export default {
         this.fields.pi_date = this.attributes.date;
         let emptyItem = JSON.parse(JSON.stringify(this.emptyItem));
         this.items.push(emptyItem)
+        if(this.attributes.req_u == 'mcon'){
+            this.fields.pi_type = 5;
+            this.changePiType();
+        }
     },
     methods:{
+        bookingSearch(){
+            axios.get(this.url+'/merch/booking/search', {
+                params: {terms: this.booking.search}
+            })
+            .then(rsp => {
+                // console.log(rsp);
+                if(rsp.data.type === 'success'){
+                    // console.log(rsp.data.data);
+                    rsp.data.data.forEach((row, index) => {
+                        // console.log(`Row ${index + 1}:`, row);
+                        console.log(row.item_id);
+                        this.items.push({
+                            order_po: '',
+                            order_id: '',
+                            item_id: parseInt(row.item_id),
+                            bom_id: '',
+                            uom_id: parseInt(row.uom_id),
+                            additional_item: "",
+                            price:"",
+                            qty: row.qty,
+                            garments_qty: row.qty,
+                            price:"0",
+                            value:"0",
+                            hs_code:"0"
+                        });
+                        console.log(this.items);
+                    });
+                    console.log(this.items);
+                }else{
+                    $.notify(rsp.data.msg, rsp.data.type);
+                }
+            });
+        },
         addRow(){
             let k = this.items.length-1;
             let itemLength = this.items.length;

@@ -77,7 +77,7 @@
                                                                 <button type="button" class="btn btn-sm btn-outline-success" v-else>Opened</button>
                                                             </template>
                                                             <template v-else>
-                                                                <span v-if="parseInt(row.btb_type) === 7 && column.key == 'item'">MCON</span>
+                                                                <span v-if="parseInt(row.btb_type) === 7 && column.key == 'item'">TRADING</span>
                                                                 <span v-else>{{ row[column.key] }}</span>
                                                             </template>
                                                         </template>

@@ -832,11 +832,13 @@
                 return item.sup_name?.toLowerCase().includes(this.filterSupplierNameInput.toLowerCase());
             },
             formData(item) {
+                console.log(item);
                 this.chemicalBillOfEntry = false;
-                if (item.is_chemical == '1') {
+                if (item.is_chemical == '1' || item.btb_type == '7') {
                     this.chemicalBillOfEntry = true;
                     http.get(`/commercial/import/bill-of-entry/${item.id}/get-pi-n-duty-info`)
                         .then(res => {
+                            console.log(res);
                             this.piNDutyInfo = res.data.data;
                         })
                         .catch(err => {

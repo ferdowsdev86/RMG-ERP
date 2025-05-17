@@ -8,6 +8,8 @@ use App\Services\Merch\BookingPiService;
 use DB, Validator;
 use Illuminate\Http\Request;
 use App\Models\MconTrading\Supplier as MConSupplier;
+use App\Models\MconTrading\BookingMaster;
+use App\Models\MconTrading\BookingChild;
 
 class DirectPiController extends Controller
 {
@@ -66,6 +68,38 @@ class DirectPiController extends Controller
             $data['supplier'] = MConSupplier::orderBy('name', 'asc')->select('id as sup_id', 'name as sup_name')->get();
         }
         return view('merch.direct_pi.create', compact('data'));
+    }
+
+    public function bookingSearch(Request $req){
+        $query =  BookingMaster::with(['bookingChild.product'])->where('booking_id', $req->terms)->first();
+        if($query){  
+            
+            if($query->bookingChild){
+                $arr = [];
+                foreach($query->bookingChild as $item){
+                    $arr[] = [
+                        'item_id' => (int) $item->product_id,
+                        'qty' => $item->qty,
+                        'uom_id' => (int) $item->product->product_unit_id,
+                    ];
+                }
+                
+                return [
+                    'type' => 'success',
+                    'data' => $arr
+                ];
+            }
+            
+            return [
+                'type' => 'error',
+                'msg' => 'No record found'
+            ];
+        }
+        
+        return [
+            'type' => 'error',
+            'msg' => 'No record found'
+        ];
     }
 
     /**

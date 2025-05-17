@@ -18,25 +18,25 @@ $segment4 = request()->segment(4);
             <a href="{{ url('/mcontrading/categories') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Categories</span></a>
         </li>
         <li>
-            <a href="#mcon-pi" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
+            <a href="#mcon-bookings" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
                 <i class="las la-book"></i><span>Bookings</span><i class="las la-angle-right iq-arrow-right"></i>
             </a>
-            <ul id="mcon-pi" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+            <ul id="mcon-bookings" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 <li>
-                    <a href="{{ url('/mcontrading/bookings/create') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Create PI</span></a>
+                    <a href="{{ url('/mcontrading/bookings/create') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Create New</span></a>
                 </li>
                 <li>
-                    <a href="{{ url('/mcontrading/bookings') }}" class="iq-waves-effect"><i class="las la-users"></i><span>PI List</span></a>
+                    <a href="{{ url('/mcontrading/bookings') }}" class="iq-waves-effect"><i class="las la-users"></i><span>View List</span></a>
                 </li>
             </ul>
         </li>
         <li>
-            <a href="#mcon-pi" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
-                <i class="las la-shopping-chart"></i><span>Sales</span><i class="las la-angle-right iq-arrow-right"></i>
+            <a href="#mcon-sales" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
+                <i class="las la-shopping-cart"></i><span>Sales</span><i class="las la-angle-right iq-arrow-right"></i>
             </a>
-            <ul id="mcon-pi" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+            <ul id="mcon-sales" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 <li>
-                    <a href="{{ url('/mcontrading/sales') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Create PI</span></a>
+                    <a href="{{ url('/mcontrading/sales') }}" class="iq-waves-effect"><i class="las la-users"></i><span>View List</span></a>
                 </li>
             </ul>
         </li>

@@ -121,7 +121,12 @@
                                                     $product_name = isset($item->relMaterial)?$item->relMaterial->item_name:'';
                                                     $unit_name =  isset($item->relMaterial->item_uom->uom)?$item->relMaterial->item_uom->uom->measurement_name:'';
                                                     $is_material = 1;
-                                                }else{
+                                                }elseif($requisition->type == 5){
+                                                    $category_id = $item->mconTradingItem->category_id;
+                                                    $category_name = isset($item->mconTradingItem->category->name)?$item->mconTradingItem->category->name:'';
+                                                    $product_name = (isset($item->mconTradingItem->name)?$item->mconTradingItem->name:'');
+                                                    $unit_name = isset($item->mconTradingItem->productUnit->unit_name)?$item->mconTradingItem->productUnit->unit_name:'';
+                                                } else{
                                                     $category_id = $item->relProduct->category_id;
                                                     $category_name = isset($item->relProduct->category->name)?$item->relProduct->category->name:'';
                                                     $product_name = (isset($item->relProduct->name)?$item->relProduct->name:'').getProductAttributesFaster($item->relProduct);

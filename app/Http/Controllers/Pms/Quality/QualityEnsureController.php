@@ -199,7 +199,7 @@ class QualityEnsureController extends Controller
                 'relGoodsReceivedItems.relProduct.category.category',
                 'relGoodsReceivedItems.relProduct.attributes.attributeOption.attribute',
                 'relGoodsReceivedItems.relPurchaseOrderReturns',
-
+                'relGoodsReceivedItems.mconTradingItem',
             ])
             ->where('id',$id)
             ->first();

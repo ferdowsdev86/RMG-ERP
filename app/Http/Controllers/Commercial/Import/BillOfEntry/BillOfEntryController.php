@@ -163,14 +163,21 @@ class BillOfEntryController extends Controller
     public function getPiNDutyInfo(ImportMaster $import_id)
     {
         // Ensure correct eager loading
-        $import = $import_id->load('import_child.import_child_pi.item');
+        // $imp_type = ImportMaster::with('btb_master')->find($import_id);
+        // return $imp_type;
+        // if($imp_type->btb_master->btb_type == '7'){
+            // $import = $import_id->load('import_child.import_child_pi.mcon_item');
+            // return $import;
+        // } else {
+            $import = $import_id->load('import_child.import_child_pi.item');
+        // }        
 
         // Extract the PI list
         $piList = $import->import_child->flatMap->import_child_pi;
-
+        // return $piList;
         // Debugging: Check if the item relationship is loaded
         foreach ($piList as $pi) {
-            logger()->info('Item:', ['mr_cat_item_id' => $pi->mr_cat_item_id, 'item' => $pi->item]);
+            logger()->info('Item:', ['mr_cat_item_id' => $pi->mr_cat_item_id, 'item' => $pi->item]);//, 'mcon_item' => $pi->mcon_item]);
         }
 
         // Extract only required data
@@ -178,7 +185,8 @@ class BillOfEntryController extends Controller
             return [
                 'cm_pi_details_id' => $pi->cm_pi_details_id,
                 'mr_cat_item_id'   => $pi->mr_cat_item_id,
-                'item_name'        => $pi->item ? $pi->item->item_name : NULL, // Debugging fallback
+                // 'item_name'        => $pi->item ? $pi->item->item_name : ($pi->mcon_item ? $pi->mcon_item->name : NULL), // Debugging fallback
+                'item_name'        => $pi->item ? $pi->item->item_name :  NULL, // Debugging fallback
                 'pi_item_key'      => $pi->cm_pi_details_id . '-' . $pi->mr_cat_item_id
             ];
         })->keyBy('pi_item_key');

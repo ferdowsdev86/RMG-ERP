@@ -412,7 +412,8 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
                         if(empty($ledger->account_group_id))
                         {
 
-                            $expense_amount = $month['rate'] > 0 ? round((($bank_charge_transaction[$gkey]->amount ?? 0)  * ($other_charges_unit_ratio[$month['month_year']]['units'][$unit_id]['pct'] ?? 0)) / $month['rate']) : 0;
+                            // $expense_amount = $month['rate'] > 0 ? round((($bank_charge_transaction[$gkey]->amount ?? 0)  * ($other_charges_unit_ratio[$month['month_year']]['units'][$unit_id]['pct'] ?? 0)) / $month['rate']) : 0;
+                            $expense_amount = $month['rate'] > 0 ? round((($bank_charge_transaction[$gkey]->amount ?? 0)  * ($unit_pct_ratio[$unit_id] ?? 0)) / $month['rate']) : 0;
                         }else{
                             $dollar_rate = $month_year_rates[date('M-Y',strtotime($month['start']))] ?? 0;
                             if(in_array($ledger->code,['501010201','501010301','5020101','5020201']))

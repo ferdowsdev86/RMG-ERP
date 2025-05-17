@@ -31,7 +31,7 @@
         </div>
         @include('inc/message')
         <consignment-data-list :data="{{ json_encode($data) }}" :ship_modes="{{ $shipModes }}"
-            :suppliers="{{ $suppliers }}" :incoterms="{{$incoterms}}" :permission="{{ json_encode($permission) }}" />
+            :suppliers="{{ $suppliers }}" :mcon_suppliers="{{ $mcon_suppliers }}" :incoterms="{{$incoterms}}" :permission="{{ json_encode($permission) }}" />
     </div>
 </div>
 <!--main-content-->

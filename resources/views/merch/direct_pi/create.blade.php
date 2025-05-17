@@ -1,6 +1,5 @@
 @extends('merch.layout')
 @section('title', 'Direct Pi')
-
 @section('main-content')
 @push('css')
     {{-- <link href="{{ asset('assets/css/jquery-ui.min.css') }}" rel="stylesheet"> --}}
@@ -20,22 +19,19 @@
               
               <li class="top-nav-btn">
                 @if (!isset(request()->query()['referrer']))
-                <a href="{{ url('/merch/proforma_invoice')}}" class="btn btn-outline-primary btn-sm pull-right"> <i class="fa fa-list"></i> PI List </a> &nbsp;
+                <a href="{{ url('/merch/proforma_invoice'.($data['req_u'] ? '?u=mcon' : '')) }}" class="btn btn-outline-primary btn-sm pull-right"> <i class="fa fa-list"></i> PI List </a> &nbsp;
                 @endif
               </li>
-            </ul><!-- /.breadcrumb -->
-            
+            </ul><!-- /.breadcrumb -->            
         </div>
              
         <div class="page-content">
             <div class="row">
-                <div class="col-md-12">
-               
+                <div class="col-md-12">               
                     <direct-pi-create :attributes="{{ json_encode($data)}}"></direct-pi-create>
                 </div>
             </div>
         </div><!-- /.page-content -->
     </div>
 </div>
-
 @endsection

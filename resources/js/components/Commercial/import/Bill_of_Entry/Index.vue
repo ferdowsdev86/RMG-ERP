@@ -113,7 +113,12 @@
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
                                                             <template v-if="column.key === 'supplier'">
-                                                                {{ attributes.suppliers.find(sup => parseInt(sup.id) === parseInt(row.mr_supplier_id))?.name }}
+                                                                <span v-if="parseInt(row.btb_type) === 7">
+                                                                    {{ attributes.mcon_suppliers.find(sup => parseInt(sup.id) === parseInt(row.mr_supplier_id))?.name }}
+                                                                </span>
+                                                                <span v-else>
+                                                                    {{ attributes.suppliers.find(sup => parseInt(sup.id) === parseInt(row.mr_supplier_id))?.name }}
+                                                                </span>
                                                             </template>
                                                             <template v-else-if="column.key === 'shipping_mode'">
                                                                 {{ attributes.shipmodes.find(s => parseInt(s.id) === parseInt(row.ship_mode_id))?.name }}
@@ -135,8 +140,6 @@
                                                         <template v-else-if="column.type === 'object'">
                                                             {{ column.modifier(row[column.key], row) }}
                                                         </template>
-
-
                                                         <template v-else-if="column.type === 'action'">
                                                             <div class="btn-group">
                                                                 <a type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" title="Action" @click.prevent="closeAction">
@@ -146,7 +149,6 @@
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="formData(row)">
                                                                         <i class="ace-icon fa fa-pencil bigger-120"></i> <span class="text-black">Edit</span>
                                                                     </a>
-
                                                                     <a v-if="row.bill_id" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="viewData(row)">
                                                                         <i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
                                                                     </a>
@@ -830,13 +832,13 @@
                 return item.sup_name?.toLowerCase().includes(this.filterSupplierNameInput.toLowerCase());
             },
             formData(item) {
-                this.chemicalBillOfEntry = false;
                 console.log(item);
-                if (item.is_chemical == '1') {
+                this.chemicalBillOfEntry = false;
+                if (item.is_chemical == '1' || item.btb_type == '7') {
                     this.chemicalBillOfEntry = true;
-
                     http.get(`/commercial/import/bill-of-entry/${item.id}/get-pi-n-duty-info`)
                         .then(res => {
+                            console.log(res);
                             this.piNDutyInfo = res.data.data;
                         })
                         .catch(err => {
@@ -865,7 +867,12 @@
                     (this.errors = {});
                 this.file_no = item.file_no;
                 this.lc_no = item.lc_number;
-                this.sup_name = this.attributes.suppliers.find(sup => parseInt(sup.id) === parseInt(item.mr_supplier_id))?.name;
+                if(parseInt(item.btb_type) === 7){
+                    this.sup_name = this.attributes.mcon_suppliers.find(sup => parseInt(sup.id) === parseInt(item.mr_supplier_id))?.name;
+                } else {
+                    this.sup_name = this.attributes.suppliers.find(sup => parseInt(sup.id) === parseInt(item.mr_supplier_id))?.name;
+                }
+                
                 this.value = item.value;
                 this.fields.import_master_id = item.id;
                 axios

@@ -832,6 +832,7 @@
                     {key:'Machinaris',value:4},
                     {key:'RTGS',value:5},
                     {key:'Others',value:6},
+                    {key:'MCon Trading',value:7},
                 ],
                 epz_status:[{key:'Yes',value:1},{key:'No',value:2}],
                 fields:{
@@ -912,7 +913,7 @@
             this.fields.item_id = this.item.item_id;
             this.fields.item= this.item.item;
             this.fields.mr_supplier_id= this.item.mr_supplier_id;
-            this.fields.mr_supplier= this.item.supplier.sup_name;
+            this.fields.mr_supplier= this.item.btb_type == 7 ? this.item.mcon_supplier.name : this.item.supplier.sup_name;
             this.fields.lc_currency= this.item.lc_currency;
             this.fields.lc_period= this.item.lc_period;
             this.fields.from_date_id= this.item.from_date_id;

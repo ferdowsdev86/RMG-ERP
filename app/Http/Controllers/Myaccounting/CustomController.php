@@ -4,11 +4,12 @@ namespace App\Http\Controllers\Myaccounting;
 
 use App\Http\Controllers\Controller;
 use App\Models\BillTracking\BillReceive;
+use App\Models\PmsModels\Accounts\Entry;
 use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\PmsModels\SupplierLedgers;
 use App\Services\Finance\FinanceService;
 use DB;
-
+use Rap2hpoutre\FastExcel\FastExcel;
 class CustomController extends Controller{
     protected $financeService;
     public function __construct(FinanceService $financeService)
@@ -37,6 +38,75 @@ class CustomController extends Controller{
     ];
 
     public function index(){
+
+        // SELECT s.name, po.reference_no as po_no, bm.po_id, bm.bill_no, bm.bill_date, bm.id as bm_id, bm.bill_amount, bm.audit_date, bm.updated_at 
+        // FROM pms.billing_master AS bm
+        // JOIN pms.suppliers s ON s.id = bm.supplier_id
+        // JOIN pms.purchase_orders po on po.id = bm.po_id
+        // WHERE bm.payment_status ='2' 
+        // and bm.supplier_id <> 12 
+        // and bm.supplier_id > 0 
+        // and bm.audit_date < '2024-11-01'
+        // and bm.updated_at > '2024-10-30 23:59:59'
+        // and po.project_id > 0
+        // ORDER BY bm.updated_at DESC
+
+        $data = DB::table('pms.billing_master as bm')
+        ->join('pms.suppliers as s', 's.id', '=', 'bm.supplier_id')
+        ->join('pms.purchase_orders as po', 'po.id', '=', 'bm.po_id')
+        ->where('bm.payment_status', '=', '2')
+        ->where('bm.supplier_id', '<>', 12)
+        ->where('bm.supplier_id', '>', 0)
+        ->where('bm.audit_date', '>', '2024-10-30')
+        ->where('bm.updated_at', '>', '2024-10-30 23:59:59')
+        ->where('po.project_id', '>', 0)
+        ->orderByDesc('bm.updated_at')
+        ->select(
+            's.name',
+            'po.reference_no as po_no',
+            'bm.po_id',
+            'bm.bill_no',
+            'bm.bill_date',
+            'bm.id as bm_id',
+            'bm.bill_amount',
+            'bm.audit_date',
+            'bm.updated_at'
+        )
+        ->get();
+        
+        $arr = [];
+        foreach($data as $ftc){
+            $code = Entry::where('subject_id', $ftc->bm_id)->where('subject_type', 'po-bill')->first();
+            $likeQuery = DB::table('pms.bill_adjustment');
+            $billIds = [$ftc->bm_id];
+            foreach ($billIds as $key =>  $billId) {
+                if($key == 0)
+                {
+                    $likeQuery->where('bills', 'LIKE', '%"bill_id":"' . $billId . '"%');
+                }else{
+                    $likeQuery->orWhere('bills', 'LIKE', '%"bill_id":"' . $billId . '"%');
+                }
+            }
+            $likeQuery = $likeQuery->get();
+            $bcode = $likeQuery->pluck('id')->toArray();
+            $pcode = Entry::whereIn('subject_id', $bcode)->whereIn('subject_type', ['bill_vat_tax', 'supplier-payment'])->pluck('code')->implode(', ');
+            $arr[] = [
+                // 'bm_id' => $ftc->bm_id,
+                'supplier' => $ftc->name,
+                'po_no' => $ftc->po_no,
+                'bill_no' => $ftc->bill_no,
+                'bill_date' => $ftc->bill_date,
+                'bill_amount' => $ftc->bill_amount,
+                'audit_date' => $ftc->audit_date,
+                'audit_journal_code' => $code ? $code->code : '',
+                'payment_date' => $ftc->updated_at,
+                'payment_journal_code' => $pcode,
+            ];
+        }
+
+        return (new FastExcel(collect($arr)))->download('project.xlsx');
+        return $arr;
+
         // $qry = EntryItem::with(['entry','billRcv'])->whereIn('chart_of_account_id', [585, 586])->where('source', '>', 0)->where('type', 'Bill Vat & Tax')->select(
         //     '*',
         //     DB::raw("sum(amount) as ait")

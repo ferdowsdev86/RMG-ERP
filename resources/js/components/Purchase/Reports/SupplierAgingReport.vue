@@ -13,10 +13,21 @@
                         <label class="font-weight-bold">Date as on</label>
                         <input type="date" class="form-control" v-model="filter.date" placeholder="Date as on">
                     </div>
-                    <div class="col-lg-4">
+                    <div class="col-lg-3">
                         <label class="font-weight-bold">Supplier</label>
                         <v-select v-model="filter.supplier_id" id="supplier_id" label="name" :reduce="sups=>sups.id" :options="options.getSuppliers">
                         </v-select>
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="font-weight-bold">Types</label>
+                        <v-select v-model="filter.bill_type" label="key" :reduce="gbills=>gbills.value" :options="bill_types">
+                        </v-select>
+                    </div>
+                    <div class="col-lg-1">
+                        <label class="text-white">Bangladesh</label>
+                        <button class="btn btn-primary btn-sm" @click="getDataLoad">
+                            <i class="fa fa-search"></i>
+                        </button>
                     </div>
                     <!-- <div class="col-lg-4">
                         <label class="font-weight-bold">Suppliers</label>
@@ -180,11 +191,11 @@
                                     <td>{{ b_data.po_no }}</td>
                                     <td>{{ b_data.notes }}</td>
                                     <td class="text-center">
-                                        <label v-if="parseInt(b_data.project) > 0" class="text-success mb-0">
-                                            <i class="fa fa-check"></i>
+                                        <label v-if="parseInt(b_data.project_id) > 0" class="text-success mb-0">
+                                            <i class="fa fa-check-square-o"></i>
                                         </label>
                                         <label v-else class="text-danger mb-0">
-                                            <i class="fa fa-times"></i>
+                                            <i class="fa fa-times-circle"></i>
                                         </label>
                                     </td>
                                     <td class="text-right">{{ formattedNumber(b_data.amount) }}</td>
@@ -205,6 +216,7 @@
                                     <th class="py-1">01-30</th>
                                     <th class="py-1">31-60</th>
                                     <th class="py-1">61-90</th>
+                                    <th class="py-1">> 90</th>
                                     <th class="py-1">> 90</th>
                                     <th class="py-1">Total</th>
                                 </tr>
@@ -240,16 +252,19 @@ export default {
             billingData: false,
             supplierInfo: '',
             responseData: [],
+            responseData: [],
             timestamp: "",
             formatLang: 'en-EN',
             formatStyle: 'currency',
             formatCurrency: 'USD',
             ind_supplier_total_due_bill: 0,
             unit_summary_total: 0,
+            bill_types: [{key:'Show All',value:1},{key:'Project Only',value:2},{key:'Local Only',value:3}],
             filter:{
                 date: '',
                 supplier_id: '',
-                get_supplier_id: ''
+                get_supplier_id: '',
+                bill_type: ''
             },
             options: {
                 getData: [],
@@ -261,15 +276,21 @@ export default {
         }
     },
     props: ["rslt", "total", "unit_summary", "supplier_data", "get_suppliers"],
+    props: ["rslt", "total", "unit_summary", "supplier_data", "get_suppliers"],
     computed: {
         
     },
     mounted() {
         //this.getDataLoad();
         this.options.getData = this.rslt;
+        this.options.getData = this.rslt;
         this.options.getTotal = this.total;
         this.options.getUnitSummary = this.unit_summary;
         this.options.getSuppliers = this.supplier_data;
+
+        this.unit_summary_total = Object.values(this.unit_summary).reduce((sum, item) => {
+            return sum + item.due_amount;
+        }, 0);
 
         this.unit_summary_total = Object.values(this.unit_summary).reduce((sum, item) => {
             return sum + item.due_amount;
@@ -279,17 +300,22 @@ export default {
         setInterval(this.getNow, 1000);
     },
     watch: {
-        "filter.date": function () {
-            this.getDataLoad();
-        },
-        "filter.supplier_id": function () {
-            this.getDataLoad();
-        }
+        // "filter.date": function () {
+        //     this.getDataLoad();
+        // },
+        // "filter.supplier_id": function () {
+        //     this.getDataLoad();
+        // },
+        // "filter.bill_type": function () {
+        //     this.getDataLoad();
+        // },
     },
     methods: {
         getDataLoad() {
+            this.options.getData = [];
             axios.get(this.dataUrl , {params: Object.assign(this.filter)})
             .then((rsp) => {
+                console.log(rsp);
                 this.options.getData = rsp.data.rslt;
                 this.options.getTotal = rsp.data.total;
                 this.options.getUnitSummary = rsp.data.unit_summary;
@@ -307,24 +333,27 @@ export default {
             this.billingData = false;
             this.supplierInfo = supplier;
             this.responseData = [];
+            this.responseData = [];
             axios.get('/accounting/supplier-aging-report/get-info', {
                 params: {
                     supplier_id: supplier.id,
-                    date: this.filter.date
+                    date: this.filter.date,
+                    bill_type: this.filter.bill_type
                 }
             })
             .then((rsp) => {
                 // console.log(rsp.data);
                 this.responseData = rsp.data;
                 console.log(this.responseData);
+                // console.log(rsp.data);
+                this.responseData = rsp.data;
+                console.log(this.responseData);
                 this.billingData = true;
                 this.loader = false;
                 this.getNow;
-                let sum_total = 0;
                 this.ind_supplier_total_due_bill = Object.values(this.responseData.rslt).reduce((sum, item) => {
                     return sum + parseFloat(item.amount);
                 }, 0);
-                console.log(this.ind_supplier_total_due_bill);
             })
             .catch((error) => {
                 console.log(error);
@@ -349,6 +378,31 @@ export default {
                 x1 = x1.replace(rgx, '$1' + ',' + '$2');
             }
             return x1 + x2;
+        },
+
+        downloadExcel() {
+            // 1. Example data
+            const table = document.getElementById('exportTable');
+            // 2. Convert JSON to worksheet
+            const worksheet = XLSX.utils.table_to_sheet(table);
+            // 3. Create a new workbook and append worksheet
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
+            // 4. Write workbook to binary buffer
+            const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+            // 5. Create a Blob
+            const blob = new Blob([excelBuffer], {
+                type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            });
+            // 6. Trigger download manually
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'report.xlsx';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
         },
 
         downloadExcel() {

@@ -185,6 +185,7 @@ Route::prefix('production')->namespace('Production\Finance')->group(function (Ro
 });
 
 // scan qr code
+Route::get('production/production-scan-input', 'ProductionTracking\DailyProductionController@scanInputProcess');
 Route::get('production/production-scan-process', 'ProductionTracking\DailyProductionController@scanProcess');
 Route::get('production/po-qrcode-scan-data', 'ProductionTracking\DailyProductionController@poData');
 Route::get('production/line-qrcode-scan-data', 'ProductionTracking\DailyProductionController@lineData');

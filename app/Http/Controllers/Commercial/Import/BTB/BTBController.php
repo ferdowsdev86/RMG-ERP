@@ -53,7 +53,7 @@ class BTBController extends Controller
         'l.lc_type_name','fd.name as from_date_name',
         DB::raw("CASE WHEN btb.btb_type = '7' THEN mcons.name ELSE s.sup_name END AS sup_name"),
         DB::raw("CASE WHEN btb.interest_type = '1' THEN 'Interest'
-         ELSE 'Without Interest' END AS interest"), 
+         ELSE 'Without Interest' END AS interest"),
         DB::raw("CASE WHEN btb.mr_cat_id = '2,3' OR btb.mr_cat_id = '3,2' THEN 'ACC'
          WHEN btb.mr_cat_id = '1' THEN 'FAB'
          WHEN btb.mr_cat_id = '2' THEN 'ACC'
@@ -329,7 +329,7 @@ class BTBController extends Controller
         } else {
             $items = DB::table('mr_material_category')->whereIn('mcat_id',explode(',',$btb_master->mr_cat_id))->pluck('mcat_name');
         }
-        
+
         if(count($items) > 0)
         {
             $item_name = rtrim(implode(',',collect($items)->all()),',');
@@ -1139,7 +1139,7 @@ class BTBController extends Controller
         })
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
-            'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','mcons.name as sup_name',
+            'pim.mr_supplier_sup_id','s.tenor_day',DB::raw("COALESCE(s.sup_name,mcons.name) as sup_name"),
             DB::raw("COALESCE(f.file_no,efile.file_no,fi.file_no) as file_no"),
             DB::raw("COALESCE(sc.lc_open_bank_id,elc.lean_bank_id,fi.bank_id) as lc_open_bank_id"),
             DB::raw("COALESCE(b.bank_name,eb.bank_name,bnk.bank_name) as bank_name"),
@@ -1152,7 +1152,7 @@ class BTBController extends Controller
         ->orderBy('pim.id','asc')
         ->get();
         // dd($pi_data);
-        
+
         if($lc_type == 7){
             $pi_details = DB::table('cm_pi_details as pid')
             ->join('mcontrading.products as p','pid.mr_cat_item_id','=','p.id')
@@ -1171,10 +1171,10 @@ class BTBController extends Controller
             ->whereIn('pim.id',collect($pi_data)->pluck('pi_id')->all())
             ->orderBy('pid.id','asc')
             ->get()
-            ->groupBy('pi_id');    
+            ->groupBy('pi_id');
         }
         // dd($pi_details);
-        
+
 
         $pi_data = collect($pi_data)->map(function($q) use ($pi_details){
             $q->pi_value = $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;//pi value only for showing

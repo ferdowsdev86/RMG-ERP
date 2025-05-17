@@ -744,7 +744,7 @@
     import ShrinkageFileSaveDialog from './ShrinkageFileSaveDialog.vue';
     import Pagination from 'vue-pagination-2';
     import slip_print from "./../InitialInventory/SlipPrint.vue";
-import { defaultsDeep } from 'lodash';
+    import { defaultsDeep } from 'lodash';
 
     export default {
         name: "ShadeShrinkageCreate",

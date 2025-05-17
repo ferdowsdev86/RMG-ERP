@@ -312,7 +312,7 @@ class OrderBookingController extends Controller
                                                                 return response()->json($result);
                                                             }
                                                         }
-                                                        dd('ok');
+                                                        // dd('ok');
                                                         $booking_details = MrBookingDetail::create([
                                                             'booking_id' => $id,
                                                             'po_id' => $po['po_id'],

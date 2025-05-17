@@ -68,7 +68,7 @@ class ShippingController extends Controller
         ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'e.ship_mode_id', '=', 'ssm.id')
         ->leftJoin('mbmcomm.setup_shipping_company_name as sc', 'e.shipping_company_id', '=', 'sc.id')
         ->leftJoin('mbmcomm.export_forwarder as ef', 'e.forwarder_id', '=', 'ef.id')
-        ->select('e.id','e.invoice_no','e.ex_factory_date','e.vessel_sail', 'e.bl_date_approve_status',
+        ->select('e.id','e.invoice_no','e.ex_factory_date','e.vessel_sail',
         DB::raw("DATE_ADD(e.vessel_sail, INTERVAL 4 DAY) as vsl_sail_tolerance_dt"),
         DB::raw("COALESCE(ef.name,e.forwarder_name) as forwarder_name"),
         'e.forwarder_id','e.vessel_berth','e.feeder_vessel',
@@ -430,13 +430,13 @@ class ShippingController extends Controller
         try {
             $journalFlag = 0;
             $export_master = ExportMaster::find($id);
-            $bl_date_approve_status = null;
-            if($export_master->bl_date == null){
-                if($request->bl_date != null){
+            $vessel_sail_approve_status = null;
+            if($export_master->vessel_sail == null){
+                if($request->vessel_sail != null){
                     // $journalFlag = 1;
-                    $bl_date_approve_status = 'pending';
+                    $vessel_sail_approve_status = 'pending';
                 }
-            }elseif($request->bl_date == null){
+            }elseif($request->vessel_sail == null){
                 $data['type'] = 'error';
                 $data['message'] = 'BL date is required, because BL date has been assigned earlier!';
                 return $data;
@@ -493,7 +493,7 @@ class ShippingController extends Controller
                 'mbl_no' => $request->mbl_no,
                 'mbl_date' => $request->mbl_date,
                 'certificate_origin_date' => $request->certificate_origin_date,
-                'bl_date_approve_status' => $bl_date_approve_status,
+                'vessel_sail_approve_status' => $vessel_sail_approve_status,
                 // 'etd_feeder' => $request->etd_feeder,
             ]);
 
@@ -587,22 +587,21 @@ class ShippingController extends Controller
                     ]);
             }
 
-            if($journalFlag == 1){
-                // journal create
-                $default_coa = accountDefaultSettings();
-                $accountInfo = [];
-                $accountInfo['debit_account_id'] = $default_coa['dmc_acc_id'];//Direct materials consumed 292
-                $accountInfo['credit_account_id'] = $default_coa['gite_acc_id'];//Goods in transit-Export 288
-                $accountInfo['des'] = 'GITE to COGS';
-                $journal = $this->createChallanJournal($export_master, $accountInfo);
-                if($journal['status'] == 'error')
-                {
-                    DB::rollback();
-                    $data['type'] = 'error';
-                    $data['message'] = $journal['message'];
-                    return $data;
-                }
-            }
+            // if($journalFlag == 1){
+            //     $default_coa = accountDefaultSettings();
+            //     $accountInfo = [];
+            //     $accountInfo['debit_account_id'] = $default_coa['dmc_acc_id'];//Direct materials consumed 292
+            //     $accountInfo['credit_account_id'] = $default_coa['gite_acc_id'];//Goods in transit-Export 288
+            //     $accountInfo['des'] = 'GITE to COGS';
+            //     $journal = $this->createChallanJournal($export_master, $accountInfo);
+            //     if($journal['status'] == 'error')
+            //     {
+            //         DB::rollback();
+            //         $data['type'] = 'error';
+            //         $data['message'] = $journal['message'];
+            //         return $data;
+            //     }
+            // }
 
             if($request->weight_record_status != 1 && count($request->po_list) > 0)
             {
@@ -676,9 +675,12 @@ class ShippingController extends Controller
         $invoiceBank = DB::table('mbmcomm.export_master as a')
         ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
         ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
+        ->leftJoin('bank as ref_bnk', 'b.ref_lien_bank_id', '=', 'ref_bnk.id')
         ->leftJoin('mbmcomm.elc as elc', 'a.elc_id', '=', 'elc.id')
         ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
-        ->select(DB::raw("COALESCE(lean_bnk.short_code,leanb.short_code) as bank"))
+        ->select(DB::raw("COALESCE(lean_bnk.bank_name,leanb.bank_name) as bank_name,COALESCE(lean_bnk.short_code,leanb.short_code) as bank,
+        ref_bnk.bank_name as apparel_bank_name,
+        ref_bnk.short_code as apparel_bank,b.ref_contract_no,b.apparel_issue_date"))
         ->where('a.id',$data->id)
         ->first();
 
@@ -725,152 +727,290 @@ class ShippingController extends Controller
         //     $journalInfo['price'] = $data->total_invoice_value;
         // }
 
-        $journalInfo['debit_account_id'] = $accountInfo['debit_account_id'];
-        $journalInfo['credit_account_id'] = $accountInfo['credit_account_id'];
-        $journalInfo['details_id'] = $data->id;
-        $journalInfo['name'] = 'TRE to RE';
-        $journalInfo['des'] = $accountInfo['des'];
-        // get unit by file id
-        $unit_id = DB::table('cm_file')->where('id', $data->file_id)->pluck('hr_unit')->first();
-
-        if($unit_id == null){
-            $data['type'] = 'error';
-            $data['message'] = 'This File '.$data->file_id.' id unit not found, Please contract IT team';
-            return $data;
-        }
-        $costCenter = $this->financeService->cost_center_by_unit_dept($unit_id, 56); // 56 = commercial department
-
-        if($costCenter == null){
-            $data['type'] = 'error';
-            $data['message'] = 'This Unit '.$unit_id.' and Department commercial cost center not found, Please contract Finance/IT team';
-            return $data;
-        }
-        $costCenterId = $costCenter->id;
-        $companyId = $costCenter->company_id??0;
-        $total_amount = number_format($data->total_invoice_value * $exchangeRate, 2, '.', '');
-        $journalInfo['item_details'] = [
-            [
-                'key' => 'Bank',
-                'value' =>  $invoiceBank->bank
-            ],
-            [
-                'key' => 'File No.',
-                'value' => $file->file_no
-            ],
-            [
-                'key' => 'Buyer',
-                'value' => $buyer[$data->buyer_id] ??''
-            ],
-            [
-                'key' => 'Invoice No',
-                'value' => $data->invoice_no??''
-            ],[
-                'key' => 'Invoice Date',
-                'value' => $data->invoice_date??''
-            ],[
-                'key' => 'ELC No',
-                'value' => $data->elc_no??''
-            ],[
-                'key' => 'ELC Date',
-                'value' => $data->elc_date??''
-            ],[
-                'key' => 'Export No',
-                'value' => $data->exp_no??''
-            ],[
-                'key' => 'Export Date',
-                'value' => $data->exp_date??''
-            ],[
-                'key' => 'Item',
-                'value' => $data->item??''
-            ],[
-                'key' => 'BL No',
-                'value' => $data->bl_no??''
-            ],[
-                'key' => 'Ship On Board (Vessel Sail) Date',
-                'value' => date('d-M-y',strtotime($data->vessel_sail))??''
-            ],
-            ['key'=> 'INVOICE QTY','value'=> $data->total_invoice_qty.' Pcs'],
-            ['key'=> 'INVOICE VALUE','value'=> 'USD '.$data->total_invoice_value],
-            ['key'=> 'INVOICE VALUE','value'=> 'BDT '.$total_amount],
-            ['key'=> 'EXCHANGE RATE','value'=> 'BDT '.$exchangeRate],
-        ];
-
-        // if($accountInfo['des'] == 'GITE to COGS'){
-        //     $total_amount = number_format($journalInfo['price'], 2, '.', '');
-        // }else{
-
-        // }
-        $json_details = $journalInfo['item_details'];
         $default_coa = accountDefaultSettings();
-        $journalInfo['debit_account_id'] = $default_coa['tre_acc_id'];
-        $journalInfo['credit_account_id'] = $default_coa['re_acc_id'];
-        $journalInfo['des'] = 'TRE to RE';
-        $item_data = [];
-        $json_data = (object)[
-            'source_point' => $journalInfo['des'],
-            'show_json_data' => 1,
-            'details' => $json_details,
-            'subject_id' => $data->id,
-            'subject_type' => 'export_receivable',
-            'unit_id' => $unit_id
-        ];
-        array_push($item_data, [
-            'cost_centre_id' => $costCenterId,
-            'chart_of_account_id' => $journalInfo['debit_account_id'],
-            'debit' => $total_amount,
-            'credit' => 0,
-            'narration' => "Goods sold to ".($buyer[$data->buyer_id] ?? null).", $".$data->total_invoice_value."@$exchangeRate Fno: $file->file_no, Invno# $data->invoice_no, Bank: $invoiceBank->bank",
-            'type' => 'export_receivable',
-            'source' => $data->id,
-        ]);
+        // if($data->lsa_status  == 1 && $data->buyer_id == 68)
+        // {
 
-        array_push($item_data, [
-            'cost_centre_id' => $costCenterId,
-            'chart_of_account_id' => $journalInfo['credit_account_id'],
-            'debit' => 0,
-            'credit' => $total_amount,
-            'narration' => "Goods sold to ".($buyer[$data->buyer_id] ?? null).", $".$data->total_invoice_value."@$exchangeRate Fno: $file->file_no, Invno# $data->invoice_no, Bank: $invoiceBank->bank",
-            'type' => 'export_receivable',
-            'source' => $data->id,
-        ]);
+        //     $units = DB::table('hr_unit')->pluck('hr_unit_short_name','hr_unit_id')->toArray();
 
-        $result = $this->financeService->saveLedgerEntries(5, ($data->vessel_sail ? date('Y-m-d H:i:s',strtotime($data->vessel_sail)) : date('Y-m-d H:i:s')), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
-        if($result['success'] == true){
-            $buyer_ledger = (object)[
-                'supplier_id' => $data->buyer_id,
-                'date' => $data->vessel_sail,
+        //     $buyers = [
+        //         [
+        //             'details_id' => $data->id,
+        //             'buyer_id' => $data->buyer_id,
+        //             'buyer_name' => $buyer[$data->buyer_id] ?? null,
+        //             'unit_id'  => $data->ref_unit_id,
+        //             'unit_name'  => $units[$data->ref_unit_id] ?? null,
+        //             'bank_name' => $invoiceBank->apparel_bank_name,
+        //             'bank_short_code' => $invoiceBank->apparel_bank,
+        //             'elc_no' => $data->ref_contract_no,
+        //             'elc_date' => date('d-M-Y',strtotime($data->apparel_issue_date)),
+        //             'name'  => 'TRE to RE (APPAREL)',
+        //             'des'  => 'TRE to RE (APPAREL)',
+        //             'subject_type'  => 'export_receivable_apparel',
+        //             'debit_account_id' => $default_coa['tre_acc_id'],
+        //             'credit_account_id' =>  $default_coa['re_acc_id'],
+        //             'usd_value' => $data->total_actual_invoice_value,
+        //             'total_amount' =>  number_format($data->total_actual_invoice_value * $exchangeRate, 2, '.', ''),
+        //             'narration' => "Goods sold to ".($buyer[$data->buyer_id] ?? null).", $".$data->total_actual_invoice_value."@$exchangeRate Fno: $file->file_no, Invno# $data->invoice_no, Bank: $invoiceBank->apparel_bank",
+        //         ],
+        //         [
+        //             'details_id' => $data->id,
+        //             'buyer_id' => $data->ref_buyer_id,
+        //             'buyer_name' => $buyer[$data->ref_buyer_id] ?? null,
+        //             'unit_id'  => $file->hr_unit,
+        //             'unit_name'  => $units[$file->hr_unit] ?? null,
+        //             'bank_name' => $invoiceBank->bank_name,
+        //             'bank_short_code' => $invoiceBank->bank,
+        //             'elc_no' => $data->elc_no,
+        //             'elc_date' => date('d-M-Y',strtotime($data->elc_date)),
+        //             'name'  => 'TRE to RE',
+        //             'des'  => 'TRE to RE',
+        //             'subject_type'  => 'export_receivable',
+        //             'debit_account_id' => $default_coa['tre_acc_id'],
+        //             'credit_account_id' =>  $default_coa['re_acc_id'],
+        //             'usd_value' => $data->total_invoice_value,
+        //             'total_amount' =>  number_format($data->total_invoice_value * $exchangeRate, 2, '.', ''),
+        //             'narration' => "Goods sold to ".($buyer[$data->ref_buyer_id] ?? null).", $".$data->total_invoice_value."@$exchangeRate Fno: $file->file_no, Invno# $data->invoice_no, Bank: $invoiceBank->bank",
+        //         ]
+
+        //     ];
+        //     $counter  = 0 ;
+        //     foreach ($buyers as $key => $item) {
+        //         $json_details = [
+        //             ['key' => 'Bank','value' =>  $item['bank_name']],
+        //             ['key' => 'File No.', 'value' => $file->file_no],
+        //             ['key' => 'Buyer','value' => $item['buyer_name']],
+        //             ['key' => 'Invoice No', 'value' => $data->invoice_no??''],
+        //             ['key' => 'Invoice Date','value' => $data->invoice_date??''],
+        //             ['key' => 'ELC No','value' => $item['elc_no']],
+        //             ['key' => 'ELC Date','value' => $item['elc_date']??''],
+        //             ['key' => 'Export No','value' => $data->exp_no??''],
+        //             ['key' => 'Export Date','value' => $data->exp_date??''],
+        //             ['key' => 'Item','value' => $data->item??''],
+        //             ['key' => 'BL No','value' => $data->bl_no??''],
+        //             ['key' => 'Ship On Board (Vessel Sail) Date','value' => date('d-M-y',strtotime($data->vessel_sail))??''],
+        //             ['key'=> 'Invoice Qty','value'=> $data->total_invoice_qty.' Pcs'],
+        //             ['key'=> 'Invoice Value','value'=> 'USD '.$item['usd_value']],
+        //             ['key'=> 'Invoice Value','value'=> 'BDT '.$item['total_amount']],
+        //             ['key'=> 'Exchange Rate','value'=> 'BDT '.$exchangeRate],
+        //         ];
+        //         $item_data = [];
+        //         $json_data = (object)[
+        //             'source_point' => $item['des'],
+        //             'show_json_data' => 1,
+        //             'details' => $json_details,
+        //             'subject_id' => $data->id,
+        //             'subject_type' => $item['subject_type'],
+        //             'unit_id' => $item['unit_id']
+        //         ];
+        //         $costCenter = $this->financeService->cost_center_by_unit_dept($item['unit_id'], 56); // 56 = commercial department
+        //         $costCenterId = $costCenter->id;
+        //         $companyId = $costCenter->company_id??0;
+        //         array_push($item_data, [
+        //             'cost_centre_id' => $costCenterId,
+        //             'chart_of_account_id' => $item['debit_account_id'],
+        //             'debit' => $item['total_amount'],
+        //             'credit' => 0,
+        //             'narration' => $item['narration'],
+        //             'type' => $item['subject_type'],
+        //             'source' => $data->id,
+        //         ]);
+
+        //         array_push($item_data, [
+        //             'cost_centre_id' => $costCenterId,
+        //             'chart_of_account_id' => $item['credit_account_id'],
+        //             'debit' => 0,
+        //             'credit' => $item['total_amount'],
+        //             'narration' => $item['narration'],
+        //             'type' => $item['subject_type'],
+        //             'source' => $data->id,
+        //         ]);
+
+        //         $result = $this->financeService->saveLedgerEntries(5, ($data->vessel_sail ? date('Y-m-d H:i:s',strtotime($data->vessel_sail)) : date('Y-m-d H:i:s')), 1, '', $item['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
+        //         if($result['success'] == true){
+        //             $buyer_ledger = (object)[
+        //                 'supplier_id' => $item['buyer_id'],
+        //                 'date' => $data->vessel_sail,
+        //                 'debit' => $item['total_amount'],
+        //                 'credit' => 0,
+        //                 'payment_type' => 'bank-transfer',
+        //                 'payment_details' => 'Trade Receivable',
+        //                 'notes' => "Invoice No. $data->invoice_no",
+        //                 'bank_account_id' => 0,
+        //                 'supplier_payment_id' => 0,
+        //                 'exchange_rate_id' =>  $exchangeRateId,
+        //                 'supplier_type'=> 9,
+        //                 'entry_id' => $result['entry']->id
+        //             ];
+        //             $buyer_ledger_data =  $this->financeService->saveSupplierLedger($buyer_ledger,9);
+        //             if(!$buyer_ledger_data)
+        //             {
+        //                 return [
+        //                     'status' => 'error',
+        //                     'message' => 'Failed to insert buyer ledger data'
+        //                 ];
+        //             }else{
+        //                 $counter++;
+        //             }
+        //         }else{
+        //             return [
+        //                 'status' => 'error',
+        //                 'message' => 'Failed to create journal'
+        //             ];
+        //         }
+        //     }
+        //     if( $counter == 2)
+        //     {
+        //         return [
+        //             'status' => 'success',
+        //             'message' => 'Success',
+        //         ];
+        //     }
+        // }else{
+            $journalInfo['details_id'] = $data->id;
+            $journalInfo['name'] = 'TRE to RE';
+            $journalInfo['des'] = $accountInfo['des'];
+            // get unit by file id
+            $unit_id = DB::table('cm_file')->where('id', $data->file_id)->pluck('hr_unit')->first();
+
+            if($unit_id == null){
+                $data['type'] = 'error';
+                $data['message'] = 'This File '.$data->file_id.' id unit not found, Please contract IT team';
+                return $data;
+            }
+            $costCenter = $this->financeService->cost_center_by_unit_dept($unit_id, 56); // 56 = commercial department
+
+            if($costCenter == null){
+                $data['type'] = 'error';
+                $data['message'] = 'This Unit '.$unit_id.' and Department commercial cost center not found, Please contract Finance/IT team';
+                return $data;
+            }
+            $costCenterId = $costCenter->id;
+            $companyId = $costCenter->company_id??0;
+            $total_amount = number_format($data->total_invoice_value * $exchangeRate, 2, '.', '');
+            $journalInfo['item_details'] = [
+                [
+                    'key' => 'Bank',
+                    'value' =>  $invoiceBank->bank
+                ],
+                [
+                    'key' => 'File No.',
+                    'value' => $file->file_no
+                ],
+                [
+                    'key' => 'Buyer',
+                    'value' => $buyer[$data->buyer_id] ??''
+                ],
+                [
+                    'key' => 'Invoice No',
+                    'value' => $data->invoice_no??''
+                ],[
+                    'key' => 'Invoice Date',
+                    'value' => $data->invoice_date??''
+                ],[
+                    'key' => 'ELC No',
+                    'value' => $data->elc_no??''
+                ],[
+                    'key' => 'ELC Date',
+                    'value' => $data->elc_date??''
+                ],[
+                    'key' => 'Export No',
+                    'value' => $data->exp_no??''
+                ],[
+                    'key' => 'Export Date',
+                    'value' => $data->exp_date??''
+                ],[
+                    'key' => 'Item',
+                    'value' => $data->item??''
+                ],[
+                    'key' => 'BL No',
+                    'value' => $data->bl_no??''
+                ],[
+                    'key' => 'Ship On Board (Vessel Sail) Date',
+                    'value' => date('d-M-y',strtotime($data->vessel_sail))??''
+                ],
+                ['key'=> 'INVOICE QTY','value'=> $data->total_invoice_qty.' Pcs'],
+                ['key'=> 'INVOICE VALUE','value'=> 'USD '.$data->total_invoice_value],
+                ['key'=> 'INVOICE VALUE','value'=> 'BDT '.$total_amount],
+                ['key'=> 'EXCHANGE RATE','value'=> 'BDT '.$exchangeRate],
+            ];
+
+            // if($accountInfo['des'] == 'GITE to COGS'){
+            //     $total_amount = number_format($journalInfo['price'], 2, '.', '');
+            // }else{
+
+            // }
+            $json_details = $journalInfo['item_details'];
+
+            $journalInfo['debit_account_id'] = $default_coa['tre_acc_id'];
+            $journalInfo['credit_account_id'] = $default_coa['re_acc_id'];
+            $journalInfo['des'] = 'TRE to RE';
+            $item_data = [];
+            $json_data = (object)[
+                'source_point' => $journalInfo['des'],
+                'show_json_data' => 1,
+                'details' => $json_details,
+                'subject_id' => $data->id,
+                'subject_type' => 'export_receivable',
+                'unit_id' => $unit_id
+            ];
+            array_push($item_data, [
+                'cost_centre_id' => $costCenterId,
+                'chart_of_account_id' => $journalInfo['debit_account_id'],
                 'debit' => $total_amount,
                 'credit' => 0,
-                'payment_type' => 'bank-transfer',
-                'payment_details' => 'Trade Receivable',
-                'notes' => "Invoice No. $data->invoice_no",
-                'bank_account_id' => 0,
-                'supplier_payment_id' => 0,
-                'exchange_rate_id' =>  $exchangeRateId,
-                'supplier_type'=> 9,
-                'entry_id' => $result['entry']->id
-            ];
-            $buyer_ledger_data =  $this->financeService->saveSupplierLedger($buyer_ledger,9);
-            if(!$buyer_ledger_data)
-            {
-                return [
-                    'status' => 'error',
-                    'message' => 'Failed to insert buyer ledger data'
+                'narration' => "Goods sold to ".($buyer[$data->buyer_id] ?? null).", $".$data->total_invoice_value."@$exchangeRate Fno: $file->file_no, Invno# $data->invoice_no, Bank: $invoiceBank->bank",
+                'type' => 'export_receivable',
+                'source' => $data->id,
+            ]);
+
+            array_push($item_data, [
+                'cost_centre_id' => $costCenterId,
+                'chart_of_account_id' => $journalInfo['credit_account_id'],
+                'debit' => 0,
+                'credit' => $total_amount,
+                'narration' => "Goods sold to ".($buyer[$data->buyer_id] ?? null).", $".$data->total_invoice_value."@$exchangeRate Fno: $file->file_no, Invno# $data->invoice_no, Bank: $invoiceBank->bank",
+                'type' => 'export_receivable',
+                'source' => $data->id,
+            ]);
+
+            $result = $this->financeService->saveLedgerEntries(5, ($data->vessel_sail ? date('Y-m-d H:i:s',strtotime($data->vessel_sail)) : date('Y-m-d H:i:s')), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
+            if($result['success'] == true){
+                $buyer_ledger = (object)[
+                    'supplier_id' => $data->buyer_id,
+                    'date' => $data->vessel_sail,
+                    'debit' => $total_amount,
+                    'credit' => 0,
+                    'payment_type' => 'bank-transfer',
+                    'payment_details' => 'Trade Receivable',
+                    'notes' => "Invoice No. $data->invoice_no",
+                    'bank_account_id' => 0,
+                    'supplier_payment_id' => 0,
+                    'exchange_rate_id' =>  $exchangeRateId,
+                    'supplier_type'=> 9,
+                    'entry_id' => $result['entry']->id
                 ];
+                $buyer_ledger_data =  $this->financeService->saveSupplierLedger($buyer_ledger,9);
+                if(!$buyer_ledger_data)
+                {
+                    return [
+                        'status' => 'error',
+                        'message' => 'Failed to insert buyer ledger data'
+                    ];
+                }else{
+                    return [
+                        'status' => 'success',
+                        'message' => 'Success',
+                    ];
+                }
             }else{
                 return [
-                    'status' => 'success',
-                    'message' => 'Success',
+                    'status' => 'error',
+                    'message' => 'Failed to create journal'
                 ];
             }
-        }else{
-            return [
-                'status' => 'error',
-                'message' => 'Failed to create journal'
-            ];
-        }
 
-
+        // }
         // if($accountInfo['des'] == 'GITE to COGS'){
         //     $default_coa = accountDefaultSettings();
         //     $accountInfo['debit_account_id'] = $default_coa['tre_acc_id'];

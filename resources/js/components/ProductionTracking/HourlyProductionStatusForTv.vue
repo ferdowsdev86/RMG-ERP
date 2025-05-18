@@ -1629,7 +1629,31 @@ export default {
     };
 </script>
 <style>
-    .table th, .table td {
+ @media (max-width: 768px) {
+    .iq-top-navbar{
+        display: block !important;
+    }
+    .vs__selected-options {
+            display: flex;
+            flex-basis: 100%;
+            flex-grow: 1;
+            flex-wrap: wrap;
+            padding: 0px !important;
+            position: relative;
+        }
+        .vs__search, .vs__search:focus {
+            padding: 0px !important;
+        }
+          .vs__selected{
+            padding: 0px !important;
+         }
+    }
+</style>
+<style >
+  
+</style>
+<style scoped>
+  .table th, .table td {
         padding: 0.2rem !important;
         font-size: 9px !important;
         vertical-align: middle !important;
@@ -1691,7 +1715,7 @@ export default {
     .cancel-btn:hover {
     background-color: #e2e6ea; /* slight hover effect */
     }
- @media (max-width: 768px) {
+    @media (max-width: 768px) {
          th {
             font-size: 9px !important;
             text-align: center !important;
@@ -1744,9 +1768,7 @@ export default {
         .content-page {
             padding-top: 80px !important;
         }
-        .iq-top-navbar{
-            display: block !important;
-        }
+        
         /* .iq-sidebar{
             display: none !important;
         } */
@@ -1765,12 +1787,7 @@ export default {
         .iq-card-body{
             border-radius: 5px !important;
         }
-        /* .vs__selected-options {
-            padding: 0 0px !important
-        } */
-        /* .col-sm-12{
-            padding:0px
-        } */
+       
          .vs__selected{
             padding: 0px !important;
          }
@@ -1803,14 +1820,7 @@ export default {
 
 
     }
-</style>
-<style scoped>
-/* @media (max-width: 479px) {
-    .table th {
-        padding: 3px 1px;
-        font-size: 8px !important;
-    }
-} */
+
     .add-new-line {
         padding-top: 4px !important;
     }

@@ -233,15 +233,7 @@
                 <div class="panel-body pb-0" id="report-section">
                     <div class="row justify-content-center text-center">
                         <!-- CUTTING -->
-                        <!-- <div class="form-group has-float-label has-required select-search-group">
-                                    <v-select v-model="fields.opr_id" label="label"
-                                        :reduce="item => item.value" :filterable="false"
-                                        :options="[{'label': 'Cutting', 'value': 1}, {'label': 'Sewing', 'value': 2}, {'label': 'Finish', 'value': 3}]" id="operation-type"
-                                        placeholder="Type to search operation ...">
-                                    </v-select>
-                                    <label for="operation-type"> Operation Type</label>
-                                </div> -->
-                                
+
                                 
                         <div class="col-6 mb-3" @click="operatioType(1)">
                             <div class="iq-card h-100">
@@ -364,77 +356,104 @@
                                     <div class="col-8 font-bold text-xl text-left pd-0" style="font-size: 11px;font-weight: 600;margin: 0px;padding-top: 0px;padding-bottom: 10px;">{{ this.fields.opr_id == 3 ? 'Finishing' : this.fields.opr_id == 2 ? 'Sewing' : '' }} Hourly Production Report of MBM</div>
                                     <div class="col-4 text-sm text-left pd-0" style="font-size: 11px;font-weight: 600;margin: 0px;padding-top: 0px;padding-bottom: 10px;">Date: <span   style="font-size: 11px;font-weight: 600;margin: 0px;"class="clock" v-text="date"></span> </div>
                                 </div>
-                                <table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
-                                    <thead>
-                                        <tr>
-                                            <th v-for="col in columnSequence" :style="nthColumns.includes(col.name) == false ? 'width: 100px;' : ''" class="capitalize cursor-pointer text-center">
+                                <div class="report-section-fixed table-responsive" v-on:scroll="onScroll" style="margin-bottom: 0px;">
+                                    <table border="1">
+                                        <thead>
+                                            <tr style="background: #dbdbdb;">
+                                                 <th v-for="col in columnSequence" :style="nthColumns.includes(col.name) == false ? 'width: 100px;' : ''" class="capitalize cursor-pointer text-center">
                                                     <span :class="nthColumns.includes(col.name) == false ? 'display-on-board2' : 'display-on-board1'" v-html="columnName(col).replace(' ', '<br />')"></span>
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <template v-if="isAllReport">
+                                                </th>
+                                                <!-- <th>Line No</th>
+                                                <th>Day Target</th>
+                                                <th>Working Hour</th>
+                                                <th>Avg Target/Hour</th>
+                                                <th>Required Target</th>
+                                                <th>Hourly Target</th>
+                                                <th>1st</th>
+                                                <th>2nd</th>
+                                                <th>3rd</th>
+                                                <th>4th</th>
+                                                <th>5th</th>
+                                                <th>6th</th>
+                                                <th>7th</th>
+                                                <th>8th</th>
+                                                <th>9th</th>
+                                                <th>10th</th>
+                                                <th>11th</th>
+                                                <th>12th</th>
+                                                <th>13th</th>
+                                                <th>14th</th>
+                                                <th>15th</th>
+                                                <th>16th</th>
+                                                <th>Total Achieve</th>
+                                                <th>Short/ Deviation</th>
+                                                <th>Dev.%</th>
+                                                <th>Balance Prod</th> -->
+                                            </tr>
+                                            <tr style="background: #dbdbdb;">
+                                            
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-if="isAllReport">
+                                                <tr v-for="(d, i) in sortedData" :key="i">
+                                                    <template v-if="d.floor_name && d.floor_daily_target && d.floor_total_prod && d.floor_balance_prod">
+                                                        <template v-if="d.floor_name">
+                                                            <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_name }}</td>
+                                                        </template>
+                                                        <template v-if="d.floor_daily_target">
+                                                            <td colspan="13" class="display-on-board1" style="height: 61.16px;">{{ d.floor_daily_target }}</td>
+                                                        </template>
+                                                        <template v-if="d.floor_total_prod">
+                                                            <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_total_prod }}</td>
+                                                        </template>
+                                                        <template v-if="d.floor_balance_prod">
+                                                            <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_balance_prod }}</td>
+                                                        </template>
+                                                        <template v-if="d.floor_lags_prod">
+                                                            <td v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="height: 61.16px;">{{ d.floor_lags_prod }} dddd</td>
+                                                            <td v-else> - </td>
+                                                        </template>
+                                                    </template>
 
-                                            <tr v-for="(d, i) in sortedData" :key="i">
-                                                <template v-if="d.floor_name && d.floor_daily_target && d.floor_total_prod && d.floor_balance_prod">
-                                                    <template v-if="d.floor_name">
-                                                        <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_name }}</td>
+                                                    <template v-else>
+                                                        <td v-for="(col, k) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="k">
+                                                            <template v-if="col.name == 'lags_behind_the_target'">
+                                                                <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'"  :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
+                                                                <span v-else> - </span>
+                                                            </template>
+                                                            <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
+                                                        </td>
                                                     </template>
-                                                    <template v-if="d.floor_daily_target">
-                                                        <td colspan="13" class="display-on-board1" style="height: 61.16px;">{{ d.floor_daily_target }}</td>
-                                                    </template>
-                                                    <template v-if="d.floor_total_prod">
-                                                        <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_total_prod }}</td>
-                                                    </template>
-                                                    <template v-if="d.floor_balance_prod">
-                                                        <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_balance_prod }}</td>
-                                                    </template>
-                                                    <template v-if="d.floor_lags_prod">
-                                                        <td v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="height: 61.16px;">{{ d.floor_lags_prod }} dddd</td>
-                                                        <td v-else> - </td>
-                                                    </template>
-                                                </template>
-
-                                                <template v-else>
-                                                    <td v-for="(col, k) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="k">
+                                                </tr>
+                                                <tr v-if="resultData.length > 0 && resultData[0]['1st'] == -1">
+                                                    <td :colspan="fields.columns.length" class="text-center">No Record Found!</td>
+                                                </tr>
+                                            </template>
+                                            <template v-else>
+                                                <tr v-for="(d, i) in sortedData" :key="i">
+                                                    <td v-for="(col, c) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="c">
                                                         <template v-if="col.name == 'lags_behind_the_target'">
-                                                            <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'"  :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
+                                                            <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'" :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
                                                             <span v-else> - </span>
                                                         </template>
+
                                                         <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
                                                     </td>
-                                                </template>
-                                            </tr>
-                                            <tr v-if="resultData.length > 0 && resultData[0]['1st'] == -1">
-                                                <td :colspan="fields.columns.length" class="text-center">No Record Found!</td>
-                                            </tr>
-                                        </template>
-                                        <template v-else>
-                                            <tr v-for="(d, i) in sortedData" :key="i">
-                                                <td v-for="(col, c) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="c">
-                                                    <template v-if="col.name == 'lags_behind_the_target'">
-                                                        <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'" :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
-                                                        <span v-else> - </span>
-                                                    </template>
+                                                </tr>
+                                            </template>
 
-                                                    <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
-                                                </td>
+                                            <tr v-if="resultData.length === 0">
+                                                <td :colspan="fields.columns.length"> <p class="text-center">No Data Found!</p> </td>
                                             </tr>
-                                        </template>
-
-                                        <tr v-if="resultData.length === 0">
-                                            <td :colspan="fields.columns.length"> <p class="text-center">No Data Found!</p> </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-
-
-
         </div>
 
 
@@ -1579,10 +1598,10 @@ export default {
         },
     };
 </script>
-<style>
+<style scoped>
     .table th, .table td {
         padding: 0.2rem !important;
-        font-size: 10px !important;
+        font-size: 9px !important;
         vertical-align: middle !important;
         text-align: center;
     }
@@ -1606,6 +1625,35 @@ export default {
         border-right: none !important;
     }
  @media (max-width: 768px) {
+         th {
+            font-size: 9px !important;
+            text-align: center !important;
+            font-weight: 600 !important;
+            padding: 1.5px !important;
+             vertical-align: middle !important;
+        }
+         td {
+            font-size: 9px !important;
+            text-align: center !important;
+            font-weight: 400 !important;
+            padding: 1.5px !important;
+             vertical-align: middle !important;
+        }
+        .display-on-board1{
+            font-size: 9px !important;
+            text-align: center !important;
+            font-weight: 400 !important;
+            padding: 1px !important;
+             vertical-align: middle !important;
+             /* font-weight: 500; */
+        }
+        .display-on-board2{
+              font-size: 9px !important;
+            text-align: center !important;
+            font-weight: 400 !important;
+            padding: 1px !important;
+             vertical-align: middle !important;
+        }
         .form-group {
             margin-bottom: 0.5rem !important;;
         }

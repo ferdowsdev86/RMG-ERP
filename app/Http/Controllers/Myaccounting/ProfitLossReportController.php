@@ -199,9 +199,9 @@ class ProfitLossReportController extends Controller
             DATE_FORMAT(e.date, '%b-%y') as month,c.account_group_id,CONCAT_WS('-',c.account_group_id,DATE_FORMAT(e.date, '%b-%y')) as group_key,
             COALESCE(ROUND(ABS(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount))),0), 0) as amount
         ")
-        ->when($unit_id != -1,function($q){
-            $q->whereIn('e.unit_id', [1,2,3]);
-        })
+        // ->when($unit_id != -1,function($q){
+        //     $q->whereIn('e.unit_id', [1,2,3,8,17]);
+        // })
         ->whereIn('c.account_group_id', [191,205,219,190,206])
         ->whereNotIn('ei.chart_of_account_id',$other_charge_ledger_ids)
         ->whereBetween('e.date', [$startDate, $endDate])

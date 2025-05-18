@@ -119,10 +119,10 @@ class DailyProductionController extends Controller
                 $ignoreLines = [];
                 // as on current date it is not permitted to update record on daily production entry screen
                 if ($request->production_date == Carbon::now()->format('Y-m-d')) {
-                    $ignoreLines[] = 480;
+                    $ignoreLines[] = 480; // 23
                     // $ignoreLines[] = 471;
-                    $ignoreLines[] = 431;
-                    $ignoreLines[] = 430;
+                    $ignoreLines[] = 431; // 22
+                    $ignoreLines[] = 430; // 21
                     $ignoreLines[] = 369;
                 }
                 if (!auth()->user()->hasPermissionTo('Special Production Entry', 'web')) {

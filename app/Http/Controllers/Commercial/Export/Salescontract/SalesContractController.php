@@ -858,16 +858,18 @@ class SalesContractController extends Controller
                 'buyer_bank_branch_id' => $request->buyer_bank_branch_id,
                 'file_no_id' => $request->file,
                 'btb_bank_id' => $request->buyer_bank,
-                 'lc_open_bank_id' => $request->supplier_bank,
-                  'initial_value' => $request->value,
-                   'currency_id' => $request->currency,
-                   'ud_no' => $request->ud_no,
-                   'ud_date' => $request->ud_date,
-                   'buyer_apparel_bank_id' => $request->buyer_apparel_bank_id,
-                   'buyer_apparel_bank_branch_id' => $request->buyer_apparel_bank_branch_id,
-                   'apparel_issue_date' => $request->apparel_issue_date,
-                   'hs_code' => json_encode($request->hs_codes),
-                ]);
+                'lc_open_bank_id' => $request->supplier_bank,
+                'initial_value' => $request->value,
+                'currency_id' => $request->currency,
+                'ud_no' => $request->ud_no,
+                'ud_date' => $request->ud_date,
+                'buyer_apparel_bank_id' => $request->buyer_apparel_bank_id,
+                'buyer_apparel_bank_branch_id' => $request->buyer_apparel_bank_branch_id,
+                'ref_lien_bank_id' => $request->ref_lien_bank_id,
+                'ref_lien_bank_branch_id' => $request->ref_lien_bank_branch_id,
+                'apparel_issue_date' => $request->apparel_issue_date,
+                'hs_code' => json_encode($request->hs_codes),
+            ]);
             foreach($request->amends as $amend)
             {
                 if(!empty($amend['amend_apparel_date']) && !empty($amend['id']))

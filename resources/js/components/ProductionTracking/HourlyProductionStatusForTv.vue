@@ -12,6 +12,7 @@
                             </div>
                             <div class="col pb-0">
                               <!-- {{ attributes.unitId }} -->
+                                                                   
                                 <div class="form-group has-float-label has-required select-search-group">
                                     <v-select
                                         v-model="fields.unit_id"
@@ -100,7 +101,6 @@
                         <div class="panel-body" id="report-section">
                             <div class="headline">
                                 <div class="row">
-
                                     <div class="col-md-3 col-xs-6" style="width: 25%; float:left">
                                         <div class="panel-heading" style="padding: 0;">
                                             <v-card-title class="custom-header">
@@ -305,14 +305,14 @@
                                 <div class="row">
                                 </div>
                             </div>
-                            <div class="report-section-fixed table-responsive" v-on:scroll="onScroll" style="margin-bottom: 40px;">
+                            <div class="report-section-fixed table-responsive1" v-on:scroll="onScroll" style="margin-bottom: 4px;">
                                 <div class="row" style="padding: 10px 5px 5px 5px;">
                                     <div class="col-1 col-md pb-0" style="padding: 10px 0px 0px 12px;">
                                         <button @click="displayForm = true; backgroundFetch = false; clearInterval(backgroundFetchInterval)" :disabled="!displayBackFlag">
                                             <i class="las la-chevron-circle-left" style="margin: 5px 2px; font-size: 24px;"></i>
                                         </button>
                                     </div>
-                                    <div class="col-4 col-md pb-0" style="padding: 10px 0px 0px 12px;">
+                                    <div class="col-4 col-md pb-0 coustom-div" style="padding: 10px 0px 0px 0px;margin-left: 1px !important;">
                                         <div class="form-group has-float-label has-required select-search-group">
                                             <v-select
                                                 v-model="fields.unit_id"
@@ -328,7 +328,7 @@
                                         </div>
                                     </div>
                                     <!-- Production Date -->
-                                    <div class="col-3 col-md pb-0" style="padding: 12px 0px 0px 5px;"  title="Production Date">
+                                    <div class="col-3 col-md pb-0 coustom-div" style="padding: 12px 0px 0px 0px;margin-left: -3px !important;"  title="Production Date">
                                         <div class="form-group has-float-label has-required">
                                             <input type="date" v-model="fields.production_date" @change="filter()" class="form-control" id="incentive-date" required />
                                             <label for="incentive-date">P Date</label>
@@ -336,7 +336,7 @@
                                     </div>
 
                                     <!-- Floors -->
-                                    <div class="col-4 col-md pb-0"  style="padding: 12px 18px 0px 5px;" v-if="fields.unit_id && fields.opr_id">
+                                    <div class="col-4 col-md pb-0 coustom-div"  style="padding: 12px 0px 0px 0px; margin-left: -4px !important;" v-if="fields.unit_id && fields.opr_id">
                                         <div class="form-group has-float-label has-required select-search-group">
                                             <v-select
                                                 v-model="fields.floor_id"
@@ -351,8 +351,18 @@
                                             <label for="unit_floor">Floors</label>
                                         </div>
                                     </div>
+                                    <div class="col-1 col-md pb-0" style="padding: 10px 0px 0px 6px;">
+                                        <button  v-if="displayColForm" @click="closePanel"  style="position: relative; z-index: 10;">
+                                           <i class="las la-chevron-circle-close" style="margin: 5px 2px; font-size: 24px;"></i>
+                                        </button>
+                                         <button  v-else  @click="openPanel"  style="position: relative; z-index: 10;">
+                                            <i class="las la-chevron-circle-right" style="margin: 5px 2px; font-size: 24px;"></i>
+                                        </button>
+                                         
+                                        
+                                    </div>
                                 </div>
-                                <div class="row" style="padding: 0px 0px 0px 5px; margin-top: 0px;" >
+                                <div class="row " style="padding: 0px 0px 0px 5px; margin-top: 0px;" >
                                     <div class="col-8 font-bold text-xl text-left pd-0" style="font-size: 11px;font-weight: 600;margin: 0px;padding-top: 0px;padding-bottom: 10px;">{{ this.fields.opr_id == 3 ? 'Finishing' : this.fields.opr_id == 2 ? 'Sewing' : '' }} Hourly Production Report of MBM</div>
                                     <div class="col-4 text-sm text-left pd-0" style="font-size: 11px;font-weight: 600;margin: 0px;padding-top: 0px;padding-bottom: 10px;">Date: <span   style="font-size: 11px;font-weight: 600;margin: 0px;"class="clock" v-text="date"></span> </div>
                                 </div>
@@ -363,36 +373,8 @@
                                                  <th v-for="col in columnSequence" :style="nthColumns.includes(col.name) == false ? 'width: 100px;' : ''" class="capitalize cursor-pointer text-center">
                                                     <span :class="nthColumns.includes(col.name) == false ? 'display-on-board2' : 'display-on-board1'" v-html="columnName(col).replace(' ', '<br />')"></span>
                                                 </th>
-                                                <!-- <th>Line No</th>
-                                                <th>Day Target</th>
-                                                <th>Working Hour</th>
-                                                <th>Avg Target/Hour</th>
-                                                <th>Required Target</th>
-                                                <th>Hourly Target</th>
-                                                <th>1st</th>
-                                                <th>2nd</th>
-                                                <th>3rd</th>
-                                                <th>4th</th>
-                                                <th>5th</th>
-                                                <th>6th</th>
-                                                <th>7th</th>
-                                                <th>8th</th>
-                                                <th>9th</th>
-                                                <th>10th</th>
-                                                <th>11th</th>
-                                                <th>12th</th>
-                                                <th>13th</th>
-                                                <th>14th</th>
-                                                <th>15th</th>
-                                                <th>16th</th>
-                                                <th>Total Achieve</th>
-                                                <th>Short/ Deviation</th>
-                                                <th>Dev.%</th>
-                                                <th>Balance Prod</th> -->
                                             </tr>
-                                            <tr style="background: #dbdbdb;">
                                             
-                                            </tr>
                                         </thead>
                                         <tbody>
                                             <template v-if="isAllReport">
@@ -454,6 +436,42 @@
                     </div>
                 </div>
             </div>
+
+                 <div v-if="displayColForm" class="slide-panel">
+                    <div class="panel-container">
+                        <!-- Header -->
+                        <div class="panel-header">
+                            <button @click="closePanel"  style="position: relative; z-index: 10;    float: left; margin-right: 5px;">
+                                <i class="las la-chevron-circle-right" style="margin: 5px 2px; font-size: 24px;"></i>
+                            </button>
+                            <h5 style=" float: left;margin-top: 6px;">Label list</h5>
+                        </div>
+
+                        <!-- Body -->
+                        <div class="panel-body" style="max-height: 400px; overflow-y: auto; width: 100%;">
+                            <div class="row" >
+                                <div class="col-121" style="padding: 0px;margin-top: 5px;margin-left: 24px;">
+                                    <!-- <div class="form-group1"> -->
+                                        <!-- <div class="form-check1"> -->
+                                            <div v-for="column in availcolumn" class="form-check">
+                                                <input type="checkbox" v-model="fields.columns" :value="column" :id="column.sl" checked="checked" class="custom-control-input bg-primary sta" @change="availableColumnChagne">
+                                                <label :for="column.sl" class="custom-control-label capitalize" v-html="columnName(column)"></label>
+                                            </div>
+                                        <!-- </div> -->
+                                    <!-- </div> -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer -->
+                        <div class="panel-footer">
+                            <!-- <button @click="submitForm" class="save-btn">Save</button> -->
+                            <button @click="closePanel" class="cancel-btn">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+
+
         </div>
 
 
@@ -469,6 +487,9 @@ export default {
         props: ["attributes"],
         data() {
             return {
+                displayColForm: false,
+                displayBackFlag: true,
+
                 isMobile: window.innerWidth < 768,
                 url: window.location.origin,
                 loading: false,
@@ -826,8 +847,10 @@ export default {
         created() {
             let uriParamsInString = window.location.search.replace('?', '').split('&');
             // this.fields.unit_id = parseInt(this.attributes.unitId);
+
             this.unitFilter();
             let z = {};
+
             uriParamsInString.map(x => {
                 let y = x.split("=");
 
@@ -914,7 +937,12 @@ export default {
             window.removeEventListener("resize", this.handleResize);
         },
         methods: {
-            
+            openPanel() {
+                this.displayColForm = true;
+            },
+            closePanel() {
+                this.displayColForm = false;
+            },
             operatioType(id){
                 this.fields.opr_id = id;
                 this.filter();
@@ -1108,10 +1136,12 @@ export default {
             },
 
             columnName(text){
+                
+            
                 if(typeof text.label !== 'undefined'){
                     return text.label.replace(/(?:_)/g, ' ');
                 }else{
-                    return text.name.replace(/(?:_)/g, ' ');
+                        return text.name.replace(/(?:_)/g, ' ');
                 }
             },
 
@@ -1598,13 +1628,14 @@ export default {
         },
     };
 </script>
-<style scoped>
+<style>
     .table th, .table td {
         padding: 0.2rem !important;
         font-size: 9px !important;
         vertical-align: middle !important;
         text-align: center;
     }
+  
     .table th {
         font-weight: 400 !important;
     }
@@ -1623,6 +1654,42 @@ export default {
     }
     .table thead tr th:last-child, .table tbody tr td:last-child {
         border-right: none !important;
+    }
+    .form-check{
+        padding-left: 0rem !important;
+        padding-top: 5px;
+    }
+    .slide-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 170px;
+    height: 80vh;
+    margin-top: 20%;
+    background: #ceebee;
+    box-shadow: -2px 0 10px rgba(0,0,0,0.2);
+    padding: 10px;
+    transition: all 0.3s ease-in-out;
+    z-index: 9;
+    }
+
+    .panel-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    }
+    .cancel-btn {
+    padding: 6px 12px;
+    background-color: #f8f9fa; /* dull light gray */
+    color: #333;
+    border: 1px solid #ccc; /* thin border */
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    }
+
+    .cancel-btn:hover {
+    background-color: #e2e6ea; /* slight hover effect */
     }
  @media (max-width: 768px) {
          th {
@@ -1654,6 +1721,19 @@ export default {
             padding: 1px !important;
              vertical-align: middle !important;
         }
+        .coustom-div{
+            width: 90% !important;
+            /* padding: 0px !important; */
+            max-width: 27.333333%;
+            padding-right: 0px !important;
+            padding-left: 7px !important;
+            margin: 0px !important;
+            padding: 12px 0px 0px 0px;
+            margin-left: -11px !important;
+        }
+        /* .select-search-group {
+            width: 90% !important;
+        } */
         .form-group {
             margin-bottom: 0.5rem !important;;
         }
@@ -1683,11 +1763,17 @@ export default {
             margin-left: 10px !important;;
         }
         .iq-card-body{
-            border-radius: 5px !important;;
+            border-radius: 5px !important;
         }
+        /* .vs__selected-options {
+            padding: 0 0px !important
+        } */
         /* .col-sm-12{
             padding:0px
         } */
+         .vs__selected{
+            padding: 0px !important;
+         }
         .tabel-data > .col-sm-12 > .panel > .panel-body{
             padding: 35px 0px 10px 0px !important;;
         }

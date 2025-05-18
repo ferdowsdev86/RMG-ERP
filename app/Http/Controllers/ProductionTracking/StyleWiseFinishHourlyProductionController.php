@@ -40,7 +40,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
             ->select("l.hr_line_unit_id", "f.hr_floor_name", "f.hr_floor_id", "l.hr_line_id", "l.hr_line_name", "l.serial")
             ->leftJoin("hr_line as l", "l.hr_line_floor_id", "f.hr_floor_id")
             ->whereIn("l.opr_id", [$oprId])
-            ->whereIn("l.hr_line_unit_id", [1,2,3])->get();
+            ->whereIn("l.hr_line_unit_id", [1,2,3])->whereIn("f.hr_floor_unit_id", [1,2,3])->get();
 
         return $floorNLines
             ->groupBy('hr_line_unit_id')

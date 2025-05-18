@@ -776,7 +776,7 @@ class ProfitLossReportController extends Controller
                         }
 
                     }
-
+                    $amount = $month['rate'] > 0 ? round($amount/$month['rate']) : 0;
 
                 }else{
                     $amount = $revenue_cost_transactions[$ledger->id.'-'.$month['month_year']]->amount ?? 0;

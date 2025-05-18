@@ -206,7 +206,7 @@
                                                         <tr>
                                                             <td colspan="2"><b>Cost Of Sales</b></td>
                                                             <td  style="text-align: right;font-weight:bold;">
-                                                                {{ numberFormat(Object.values(fields.ledger_data.shipment_ledger_data.ledgers).reduce((total,{previous_amount}) => parseFloat(total)+parseFloat(previous_amount||0),0)) }}
+                                                                {{ numberFormat(Object.values(fields.ledger_data.cost_ledger_data.ledgers).reduce((total,{previous_amount}) => parseFloat(total)+parseFloat(previous_amount||0),0)) }}
                                                             </td>
                                                             <td></td>
                                                             <td  style="text-align: right;font-weight:bold;">
@@ -216,7 +216,7 @@
                                                             <td  style="text-align: right;font-weight:bold;">
                                                                 {{ numberFormat(fields.ledger_data.cost_ledger_data.remaining_amount) }}</td>
                                                             <td  style="text-align: right;font-weight:bold;">
-                                                                {{ numberFormat(Object.values(fields.ledger_data.shipment_ledger_data.ledgers).reduce((total,{final_amount}) => parseFloat(total)+parseFloat(final_amount||0),0)) }}
+                                                                {{ numberFormat(Object.values(fields.ledger_data.cost_ledger_data.ledgers).reduce((total,{final_amount}) => parseFloat(total)+parseFloat(final_amount||0),0)) }}
                                                             </td>
                                                         </tr>
                                                         <tr>
@@ -464,6 +464,7 @@ export default {
             const final_amount = parseFloat(ledger.adjust_amount||0) + (parseInt(ledger.calculation) === 2 ? parseFloat(ledger.previous_amount||0) : 0);
             ledger.final_amount = final_amount.toFixed(2);
         },
+
         expandAllGroup()
         {
             this.expand_all = !this.expand_all;

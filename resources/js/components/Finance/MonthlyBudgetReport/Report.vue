@@ -323,7 +323,7 @@
                                                                     <b style="text-transform: capitalize;position: relative;">
                                                                         <i class="fa hidden-print cursor-pointer fs-18"
                                                                         :class="group.expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"
-                                                                        @click="group.expand = !group.expand"></i> {{ group.name }}
+                                                                        @click="group.expand = !group.expand"></i> {{ group.name }} <span v-if="parseInt(group.id) === 29" class="text-danger">(Not Include In Total Expense)</span>
                                                                     </b>
                                                                 </td>
                                                                 <td style="text-align: right;white-space: nowrap;border-right: none;"

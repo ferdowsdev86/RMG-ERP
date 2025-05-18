@@ -2412,9 +2412,9 @@
                                     </tr>
                                     <tr v-if="item.file_id">
                                         <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;white-space: nowrap;"><b>{{ parseInt(item.lc_type) === 2 ?  'L/C No.':'Contract No.' }}</b></td>
-                                        <td colspan="2" style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;white-space: nowrap;"><b>: {{ item.elc_no }}</b></td>
+                                        <td colspan="2" style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;white-space: nowrap;"><b>: {{ item.ref_contract_no }}</b></td>
                                         <td style="text-align:right;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>Date</b></td>
-                                        <td style="text-align:left;border-bottom:0px;border-left:0px;padding: 5px 5px 0px 5px;"><b>: {{ item.elc_date }}</b></td>
+                                        <td style="text-align:left;border-bottom:0px;border-left:0px;padding: 5px 5px 0px 5px;"><b>: {{ item.apparel_issue_date }}</b></td>
                                     </tr>
                                     <tr v-if="item.file_id">
                                         <td colspan="6" style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%">
@@ -3551,18 +3551,18 @@
                                             <td style="text-align:center;" class="pt-6">{{ parseInt(po.inv_qty) }}</td>
 
                                             <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(po.actual_unit_price).toFixed(2) }}</td>
-                                            <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ (parseFloat(po.actual_unit_price) * parseFloat(po.inv_qty)).toFixed(2) }}</td>
+                                            <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(po.actual_value) > 0 ? po.actual_value : (parseFloat(po.actual_unit_price) * parseFloat(po.inv_qty)).toFixed(2) }}</td>
                                         </tr>
                                         <tr>
                                             <td style="text-align:right;" colspan="6"><b>TOTAL</b></td>
                                             <td style="text-align:center;"><b>{{ parseInt(item.total_ctn_qty) }}</b></td>
                                             <td style="text-align:center;"><b>{{ parseInt(item.total_invoice_qty) }}</b></td>
                                             <td></td>
-                                            <td style="text-align:right;padding-right:3px;"><b>{{ item.currency_symbol }} {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(item.po_info.reduce((total,po) => parseFloat(total) + parseFloat((parseFloat(po.actual_unit_price) * parseFloat(po.inv_qty)).toFixed(2)||0),0)) }}</b></td>
+                                            <td style="text-align:right;padding-right:3px;"><b>{{ item.currency_symbol }} {{ parseFloat(item.total_actual_invoice_value) > 0 ? new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(item.total_actual_invoice_value)  : new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(item.po_info.reduce((total,po) => parseFloat(total) + parseFloat((parseFloat(po.actual_unit_price) * parseFloat(po.inv_qty)).toFixed(2)||0),0)) }}</b></td>
                                         </tr>
                                         <tr>
                                             <td colspan="10" style="text-transform:uppercase;text-align:center;">
-                                                <b>INVOICE VALUE IN WORDS: U.S. DOLLARS {{ convertNumberToWords(item.po_info.reduce((total,po) => parseFloat(total) + parseFloat((parseFloat(po.actual_unit_price) * parseFloat(po.inv_qty)).toFixed(2)||0),0),'USD') }}</b>
+                                                <b>INVOICE VALUE IN WORDS: U.S. DOLLARS {{ parseFloat(item.total_actual_invoice_value) > 0 ? convertNumberToWords(item.total_actual_invoice_value,'USD') : convertNumberToWords(item.po_info.reduce((total,po) => parseFloat(total) + parseFloat((parseFloat(po.actual_unit_price) * parseFloat(po.inv_qty)).toFixed(2)||0),0),'USD') }}</b>
                                             </td>
                                         </tr>
                                     </tbody>

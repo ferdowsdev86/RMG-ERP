@@ -2,17 +2,12 @@
     <div class="row">
         <div class="col-md-12">
             <div class="panel panel-info">
-                <div class="col-md-12 text-right">
-                    <button class="btn btn-primary btn-sm" @click="addItem" v-if="attributes.invoice_add">
-                        <i class="las la-plus-circle"></i> Add New
-                    </button>
-                </div>
 
                 <!-- Start :: DataTable -->
                 <div class="panel panel-info">
                     <div class="panel-body">
                         <div class="row">
-                            <div class="col-sm-12 col-md-10">
+                            <div class="col-sm-12 col-md-7">
                                 <div class="btn-group" role="group">
                                     <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                         {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
@@ -24,7 +19,12 @@
                                 <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh </a>
                             </div>
 
-                            <div class="col-sm-12 col-md-2">
+                            <div class="col-sm-12 col-md-5 d-flex justify-content-end">
+                                <div class="form-group has-search mr-3">
+                                    <button class="btn btn-primary btn-sm" @click="addItem" v-if="attributes.invoice_add">
+                                        <i class="las la-plus-circle"></i> Add New
+                                    </button>
+                                </div>
                                 <div class="form-group has-search">
                                     <span class="fa fa-search form-control-feedback"></span>
                                     <input type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Type here to search..." />
@@ -968,6 +968,7 @@
                                                                     <th class="text-center" style="width: 100px;" v-if="fields.id && fields.is_hub">Remaining<br> Ctn Qty</th>
                                                                     <th class="text-center" style="width: 100px;" v-if="fields.id && fields.is_hub">Transfer Ctn <br>Qty</th>
                                                                     <th class="text-center" style="width: 105px;">Value $</th>
+                                                                    <th class="text-center" style="width: 105px;" v-if="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0">Actual Value $</th>
                                                                     <th class="text-center" style="width: 120px;">Action</th>
                                                                 </tr>
                                                             </thead>
@@ -1165,6 +1166,22 @@
                                                                                     ][0]
                                                                                 }}</small>
                                                                         </td>
+                                                                        <td class="text-right" v-if="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0">
+                                                                            <input type="text"
+                                                                                class="form-control wd100 text-right"
+                                                                                v-model="
+                                                                                    po_list.actual_value
+                                                                                " readonly />
+                                                                            <small v-if="
+                                                                                    errors[
+                                                                                        `po_list.${i}.value`
+                                                                                    ]
+                                                                                " class="text-danger">{{
+                                                                                    errors[
+                                                                                        `po_list.${i}.value`
+                                                                                    ][0]
+                                                                                }}</small>
+                                                                        </td>
                                                                         <td class="text-center" style="white-space: nowrap;">
 
                                                                             <button v-if="[49,171].includes(parseInt(fields.buyer_id))" @click="po_list.tc_status = (parseInt(po_list.tc_status) === 1 ? 0 : 1)" type="button"
@@ -1341,6 +1358,13 @@
                                                                                         fields.invoice_value
                                                                                     " readonly />
                                                                             </td>
+                                                                            <td>
+                                                                                <input type="text"
+                                                                                    class="form-control wd100 text-right"
+                                                                                    v-model="
+                                                                                        fields.actual_invoice_value
+                                                                                    " readonly />
+                                                                            </td>
                                                                             <td></td>
                                                                         </tr>
                                                                         <tr>
@@ -1352,7 +1376,7 @@
                                                                             <td>
                                                                                 <input type="text"
                                                                                     class="form-control wd100 text-right"
-                                                                                    v-model="fields.total_discount_amount" @input="fields.total_invoice_value = parseFloat(fields.total_discount_amount) > 0 ? parseFloat(fields.invoice_value) - parseFloat(fields.total_discount_amount) : fields.invoice_value" />
+                                                                                    v-model="fields.total_discount_amount" @input="discountValue()" />
                                                                             </td>
                                                                             <td></td>
                                                                         </tr>
@@ -1420,6 +1444,11 @@
                                                                         <input type="text"
                                                                             class="form-control wd100 text-right"
                                                                             v-model="fields.total_invoice_value" readonly />
+                                                                    </td>
+                                                                    <td v-if="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0">
+                                                                        <input type="text"
+                                                                            class="form-control wd100 text-right"
+                                                                            v-model="fields.total_actual_invoice_value" readonly />
                                                                     </td>
                                                                     <td></td>
                                                                 </tr>
@@ -3369,7 +3398,9 @@ export default {
                 total_export_qty: 0,
                 total_invoice_qty: 0,
                 total_invoice_value: 0,
+                total_actual_invoice_value: 0,
                 invoice_value: 0,
+                actual_invoice_value: 0,
                 discount_remarks: '',
                 total_discount_amount: 0,
                 prc_remarks: '',
@@ -3448,7 +3479,9 @@ export default {
             this.fields.total_export_qty = 0;
             this.fields.total_invoice_qty = 0;
             this.fields.total_invoice_value = 0;
+            this.fields.total_actual_invoice_value = 0;
             this.fields.invoice_value = 0;
+            this.fields.actual_invoice_value = 0;
             this.fields.total_discount_amount= 0;
             this.fields.pli_discount_amount= 0;
             this.fields.spl_discount_amount= 0;
@@ -3755,6 +3788,8 @@ export default {
                 discount_remarks: data.discount_remarks,
                 total_invoice_value: parseFloat(data.total_invoice_value).toFixed(2),
                 invoice_value: parseFloat(data.invoice_value).toFixed(2),
+                total_actual_invoice_value: parseFloat(data.total_invoice_value).toFixed(2),
+                actual_invoice_value: parseFloat(data.actual_invoice_value).toFixed(2),
                 total_discount_amount: parseFloat(data.total_discount_amount).toFixed(2),
                 pli_discount_amount: parseFloat(data.pli_discount_amount).toFixed(2),
                 spl_discount_amount: parseFloat(data.spl_discount_amount).toFixed(2),
@@ -4293,6 +4328,7 @@ export default {
 
         calculateValue(index, type) {
             let value = 0;
+            let actual_value = 0;
             let discount_amount = 0;
             if (type === 1) {
                 if (this.fields.po_list[index].invoice_qty) {
@@ -4309,17 +4345,13 @@ export default {
                         );
                     }
 
-                    value =
-                        (this.fields.po_list[index].upx
-                            ? parseFloat(this.fields.po_list[index].upx)
-                            : 0) *
-                        (this.fields.po_list[index].invoice_qty
-                            ? parseFloat(this.fields.po_list[index].invoice_qty)
-                            : 0);
+                    value = parseFloat(this.fields.po_list[index].upx || 0) * parseFloat(this.fields.po_list[index].invoice_qty || 0);
+                    actual_value = parseFloat(this.fields.po_list[index].actual_upx || 0) * parseFloat(this.fields.po_list[index].invoice_qty || 0);
 
                 }
 
                 this.fields.po_list[index].value = value.toFixed(2);
+                this.fields.po_list[index].actual_value = actual_value.toFixed(2);
                 this.fields.po_list[index].discount_amount = discount_amount;
             } else {
                 if (this.editRowData.invoice_qty) {
@@ -4331,24 +4363,27 @@ export default {
                         );
                     }
 
-                    value = (this.editRowData.upx
-                            ? parseFloat(this.editRowData.upx)
-                            : 0) *
-                        (this.editRowData.invoice_qty
-                            ? parseFloat(this.editRowData.invoice_qty)
-                            : 0);
+                    value = parseFloat(this.editRowData.upx || 0) * parseFloat(this.editRowData.invoice_qty || 0);
+                    actual_value = parseFloat(this.editRowData.actual_upx || 0) * parseFloat(this.editRowData.invoice_qty || 0);
 
                 }
                 this.editRowData.value = value.toFixed(2);
+                this.editRowData.actual_value = actual_value.toFixed(2);
                 this.editRowData.discount_amount = discount_amount;
             }
             this.calculateTotalValue();
+        },
+        discountValue()
+        {
+            this.fields.total_invoice_value = parseFloat(this.fields.total_discount_amount) > 0 ? parseFloat(this.fields.invoice_value) - parseFloat(this.fields.total_discount_amount) : this.fields.invoice_value
+            this.fields.total_actual_invoice_value = parseFloat(this.fields.total_discount_amount) > 0 ? parseFloat(this.fields.actual_invoice_value) - parseFloat(this.fields.total_discount_amount) : this.fields.actual_invoice_value
         },
         calculateTotalValue() {
             let total_po_qty = 0;
             let total_export_qty = 0;
             let total_invoice_qty = 0;
             let total_invoice_value = 0;
+            let total_invoice_actual_value = 0;
             let total_discount_amount = 0;
             let total_spl_discount_amount = 0;
             let total_pli_discount_amount = 0;
@@ -4364,6 +4399,9 @@ export default {
                     total_invoice_value += item.value
                         ? parseFloat(item.value)
                         : 0;
+                    total_invoice_actual_value += item.actual_value
+                        ? parseFloat(item.actual_value)
+                        : 0;
                     // total_discount_amount += item.discount_amount
                     //     ? parseFloat(item.discount_amount)
                     //     : 0;
@@ -4372,6 +4410,7 @@ export default {
             let pli_discount = parseFloat(this.fields.pli_discount) > 0 ? parseFloat(this.fields.pli_discount)/100 : 0;
             let spl_discount = parseFloat(this.fields.spl_discount) > 0 ? parseFloat(this.fields.spl_discount)/100 : 0;
             this.fields.invoice_value = total_invoice_value.toFixed(2);
+            this.fields.actual_invoice_value = total_invoice_actual_value.toFixed(2);
             this.fields.total_po_qty = total_po_qty;
             this.fields.total_export_qty = total_export_qty;
             this.fields.total_invoice_qty = total_invoice_qty;
@@ -4388,7 +4427,8 @@ export default {
             console.log(this.fields.invoice_value,this.fields.total_discount_amount,this.fields.total_prc_amount,this.fields.transport_value);
 
             this.fields.total_invoice_value = (parseFloat(this.fields.invoice_value) - (parseFloat(this.fields.total_discount_amount || 0) + parseFloat(this.fields.total_prc_amount||0)) + parseFloat(this.fields.transport_value||0)).toFixed(2);
-            console.log(this.fields.total_invoice_value);
+            this.fields.total_actual_invoice_value = (parseFloat(this.fields.actual_invoice_value) - parseFloat(this.fields.total_discount_amount || 0)).toFixed(2);
+
 
             if(parseInt(this.fields.buyer_id) === 51)
             {

@@ -208,7 +208,7 @@ class HourlyProductionStatusController extends Controller
                             if ($largestNthHour < $maxNthHrOnThisItr) {
                                 $largestNthHour = $maxNthHrOnThisItr;
                             }
-    
+                        
                             return $hQ;
                         });
     
@@ -1067,7 +1067,6 @@ class HourlyProductionStatusController extends Controller
                 
             }
         }
-        // dd($data);
         return response()->json($data, $statusCode);
     }
 }

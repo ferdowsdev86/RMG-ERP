@@ -324,7 +324,11 @@
                 <td colspan="2" style="text-transform: capitalize;{{$group['expand'] == true ? 'border-top: none;' : ''}}">
                     <b style="text-transform: capitalize;">
                         {{ $group['name'] }}
-                    </b>
+
+                    </b><br>
+                    @if($group['id'] == 29)
+                    <b style="color:red;">(Not Include In Total Expense)</b>
+                    @endif
                 </td>
                 @foreach ($data['months'] as $j => $month)
                 <td style="text-align: right;white-space: nowrap;border-right: none;{{$j !== 0 ? 'border-left: none;' : ''}}">

@@ -1543,7 +1543,7 @@
                           </div>
                         @endif
 
-                        @if($user->canany(['Sewing WIP Report','Cutting Production Report','Daily Production List', 'Wash Production Report', 'Finishing Production Report','Production Management Report','Import & Export Weight Report','Export Challan & Invoice Tracking Report','PO Short Cutting Monitoring']))
+                        @if($user->canany(['Sewing WIP Report','Cutting Production Report','Daily Production List', 'Wash Production Report', 'Finishing Production Report','Production Management Report','Import & Export Weight Report','Export Challan & Invoice Tracking Report','PO Short Cutting Monitoring', 'Production Scan Sewing', '']))
                           <div class="col-lg-12">
                            <div class="iq-card iq-accordion-block m-2">
                               <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -1780,7 +1780,20 @@
                                               </a>
                                             </div>
                                             @endif
-                                            @if($user->can('Production Scan'))
+                                            
+                                            @if($user->can('Production Scan Sewing'))
+                                            <div class="col-sm-25 ml-4 mr-0">
+                                              <a href="{{ url('/production/production-scan-input?opr_id=2') }}">
+                                                <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                  <div class="feature-i-small iq-bg-success d-block mauto">
+                                                    <i class="las la-barcode"></i>
+                                                  </div>
+                                                  <div class="feature-icon-small">
+                                                      <h5>Sewing In</h5>
+                                                  </div>
+                                                </div>
+                                              </a>
+                                            </div>
                                             <div class="col-sm-25 ml-4 mr-0">
                                               <a href="{{ url('/production/production-scan-process?opr_id=2&status=Out&scan_category=machine') }}">
                                                 <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -1794,6 +1807,7 @@
                                               </a>
                                             </div>
                                             @endif
+
                                         </div>
                                       </div>
                                   </section>

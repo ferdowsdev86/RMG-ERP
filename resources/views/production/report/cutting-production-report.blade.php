@@ -137,6 +137,8 @@
                             $cuttingDay = !empty($cuttingInColor)  ? $cuttingInColor->prod_qty : 0;
                             $poNo =  $colorWiseData->first()->first()->po_no;
                             $cuttingTotal = $colorWiseData->first()->first()->totalProdQty;
+                            
+                            $dayOutCutting = $colorWiseData->first()->first()->dayOutCutting;
 
 
                             $dayInputSewing = $colorWiseData->first()->first()->dayInputSewing;
@@ -145,9 +147,10 @@
                             $totalDayInputSewing += $dayInputSewing;
                             $totalDayInputTotalSewing += $dayInputTotalSewing;
 
-                            $cuttingPercent = number_format((float)((int)$cuttingTotal / (int) $orderQty)*100, 2, '.', '');
+                            $cuttingPercent = (int)$orderQty > 0 ? number_format((float)((int)$cuttingTotal / (int) $orderQty)*100, 2, '.', '') : 0;
                             $cuttingTotalBalance = (int) $cuttingTotal - (int) $planQty;
-                            $totalCuttingDayQty += $cuttingDay;
+                            // $totalCuttingDayQty += $cuttingDay;
+                            $totalCuttingDayQty += $dayOutCutting;
                             $totalCuttingQty += $cuttingTotal;
                             $totalCuttingQtyPercent += (float) $cuttingPercent;
 
@@ -160,9 +163,11 @@
                             {
                                 if($toleranceDate > date('Y-m-d'))
                                 {
-                                    if($cuttingDay > 0)
+                                    // if($cuttingDay > 0)
+                                    if($dayOutCutting > 0)
                                     {
-                                        $totalRequiredDays = ceil($cuttingTotalBalance/$cuttingDay);
+                                        // $totalRequiredDays = ceil($cuttingTotalBalance/$cuttingDay);
+                                        $totalRequiredDays = ceil($cuttingTotalBalance/$dayOutCutting);
                                         $expectedDate = date('d-m-y',strtotime(date('Y-m-d').' +'.$totalRequiredDays.' days'));
                                         if(($expectedDate <= $toleranceDate))
                                         {
@@ -265,7 +270,8 @@
                                     <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;">{{ $orderQty }}</td>
                                     <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;">{{ $planQty  }}</td>
                                     <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;">{{ $planPercent }}%</td>
-                                    <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center; background: #fff6db;">{{ $cuttingDay }}</td>
+                                    <!-- <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center; background: #fff6db;">{{ $cuttingDay }}</td> -->
+                                    <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center; background: #fff6db;">{{ $dayOutCutting }}</td>
                                     <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;">{{ $cuttingTotal }}</td>
                                     <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;">{{ $cuttingTotalBalance }}</td>
                                     <td style="font-family: Poppins, sans-serif;white-space:nowrap;font-size:11px ;vertical-align: top; text-align: center;">{{ $cuttingPercent }}%</td>

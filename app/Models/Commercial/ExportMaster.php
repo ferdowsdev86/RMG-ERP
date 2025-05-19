@@ -85,7 +85,7 @@ class ExportMaster extends Model
             ->leftJoin('hr_designation as designation', 'info.as_designation_id', '=', 'designation.hr_designation_id')
             ->select(
                 'a.file_id',
-                'a.gs_invoice_no',
+                'a.gs_invoice_no','b.ref_contract_no',DB::raw('CASE WHEN b.apparel_issue_date THEN DATE_FORMAT(b.apparel_issue_date,"%d-%m-%Y") ELSE NULL END as apparel_issue_date'),
                 'a.id','a.lc_type','a.apparel_inv_no','a.apparel_inv_date',
                 'a.staffing_date',
                 'a.invoice_no', DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),

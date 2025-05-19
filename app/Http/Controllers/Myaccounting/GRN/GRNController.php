@@ -114,23 +114,23 @@ class GRNController extends Controller{
             $company_id = getCostCentreCompany($grn->relPurchaseOrder->cost_centre_id); 
             $entry      = saveLedgerEntries(5, date('Y-m-d H:i:s', strtotime($grn->grn_date)), 1, '', 'GRN Expense :: '.$cont, $items, $exc_rate, 0, 0, 0, $company_id, $json_data);
             
-            if($supplierLedgerHit){
-                $supplier_ledger = (object)[
-                    'supplier_id' => $supplier->supplier_id,
-                    'date' => date('Y-m-d', strtotime($grn->grn_date)),
-                    'debit' => $entry['entry']->debit,
-                    'credit' => 0,
-                    'payment_type' => NULL,
-                    'payment_details' => 'GRN Expense',
-                    'notes' => "GRN NO :: ".$grn->grn_reference_no,
-                    'bank_account_id' => 0,
-                    'supplier_payment_id' => 0,
-                    'exchange_rate_id' => $exc_rate,
-                    'supplier_type'=> 2,
-                    'entry_id' => $entry['entry']->id
-                ];
-                $this->financeService->saveSupplierLedger($supplier_ledger, 2);
-            }
+            // if($supplierLedgerHit){
+            //     $supplier_ledger = (object)[
+            //         'supplier_id' => $supplier->supplier_id,
+            //         'date' => date('Y-m-d', strtotime($grn->grn_date)),
+            //         'debit' => $entry['entry']->debit,
+            //         'credit' => 0,
+            //         'payment_type' => NULL,
+            //         'payment_details' => 'GRN Expense',
+            //         'notes' => "GRN NO :: ".$grn->grn_reference_no,
+            //         'bank_account_id' => 0,
+            //         'supplier_payment_id' => 0,
+            //         'exchange_rate_id' => $exc_rate,
+            //         'supplier_type'=> 2,
+            //         'entry_id' => $entry['entry']->id
+            //     ];
+            //     $this->financeService->saveSupplierLedger($supplier_ledger, 2);
+            // }
 
             if($entry['success'] == true){
                 GoodsReceivedNote::where('id', $e->grn_id)->update([

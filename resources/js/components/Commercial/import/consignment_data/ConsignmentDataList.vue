@@ -385,10 +385,10 @@
                                                                                 class="las la-cog icon-action action-icon-group"></i>
                                                                         </a>
                                                                         <div class="dropdown-menu dropdown-button-menu">
-                                                                            <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip" data-placement="top"
+                                                                            <!-- <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip" data-placement="top"
                                                                                 title="MCon Dispatch" v-if="row.delivery && parseInt(row.btb_type) === 7" :href="`/commercial/import/local_chalan/dispatch/${row.id}`"><i
                                                                                     class="ace-icon fa fa-eye bigger-120"></i>
-                                                                                <span class="text-black">Dispatch</span> </a>
+                                                                                <span class="text-black">Dispatch</span> </a> -->
                                                                             <a type="button"
                                                                                 class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                                 data-toggle="tooltip" data-placement="top"

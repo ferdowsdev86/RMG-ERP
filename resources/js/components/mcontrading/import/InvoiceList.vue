@@ -20,6 +20,7 @@
                                     <th>UOM</th>
                                     <th>Value</th>
                                     <th>Supplier</th>
+                                    <th></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -34,10 +35,13 @@
                                             {{ dt.inv_no }}
                                         </a>                                        
                                     </td>
-                                    <td>{{ dt.package }}</td>
+                                    <td class="text-center">{{ dt.package }}</td>
                                     <td class="text-center">{{ dt.uom?.measurement_short_name }}</td>
-                                    <td>{{ dt.fab_value }}</td>
+                                    <td class="text-right">{{ dt.fab_value }}</td>
                                     <td>{{ dt.mcon_supplier?.name }}</td>
+                                    <td class="text-center">
+                                        <a :href="`/commercial/import/local_chalan/dispatch/${dt.id}?terms=mcon`">Challan Generate</a>
+                                    </td>
                                 </tr>
                                 <tr class="text-center text-danger" v-if="dataLoading == false && rspData.length == 0">
                                     <th colspan="7"><i class="fa fa-times"></i> No Record Found! <i class="fa fa-times"></i></th>

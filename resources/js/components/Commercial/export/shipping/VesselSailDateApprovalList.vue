@@ -178,7 +178,7 @@
                                         <table class="table table-bordered table-sm" id="app-table">
                                             <thead>
                                                 <tr>
-                                                    <th class="text-center">
+                                                    <th class="text-center" v-if="attributes.vessel_sail_date_approval_permission">
                                                         <div class="custom-control custom-checkbox">
                                                             <div class="custom-control custom-checkbox">
                                                                 <input type="checkbox" class="custom-control-input" id="select_all" v-model="selectAll" @click="select_all()">
@@ -206,8 +206,8 @@
                                             <tbody>
                                                 <loader v-if="options.loader" :columns="options.columns" />
                                                 <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
-                                                    <td :key="row_index+'_checkbox'" class="text-center">
-                                                        <div class="custom-control custom-checkbox" v-if="row.vessel_sail_approve_status == 'pending'">
+                                                    <td :key="row_index+'_checkbox'" class="text-center" v-if="row.vessel_sail_approve_status == 'pending' && attributes.vessel_sail_date_approval_permission">
+                                                        <div class="custom-control custom-checkbox">
                                                             <input type="checkbox" class="custom-control-input" :id="`select_all_${row.id}`" @change="select_single_item()" v-model="approvalData.ids" :value="row.id">
                                                             <label class="custom-control-label" :for="`select_all_${row.id}`"></label>
                                                         </div>
@@ -797,7 +797,7 @@
                 this.selectAll = !this.selectAll;
                 this.approvalData.ids = [];
                 if(this.selectAll && this.options.responseData.length > 0){
-                    this.approvalData.ids = this.options.responseData.filter(item => (item.bl_date_approve_status == 'pending')).map(item => item.id);
+                    this.approvalData.ids = this.options.responseData.filter(item => (item.vessel_sail_approve_status == 'pending')).map(item => item.id);
                 }
             },
             select_single_item(){

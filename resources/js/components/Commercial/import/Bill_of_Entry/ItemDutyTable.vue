@@ -318,6 +318,7 @@ import { parse } from 'dotenv';
                 // perform calculation
                 this.data.duties[0].base = parseFloat(this.data.ass_value);
                 this.data.duties[0].amount = (this.data.duties[0].base / 100) * parseFloat(this.data.duties[0].rate);
+                console.log(this.data.duties[0].base, this.data.duties[0].rate);
 
                 this.data.duties[1].base = parseFloat(this.data.ass_value);
                 this.data.duties[1].amount = (this.data.duties[1].base / 100) * parseFloat(this.data.duties[1].rate);

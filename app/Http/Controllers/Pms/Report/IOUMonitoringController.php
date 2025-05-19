@@ -235,7 +235,7 @@ class IOUMonitoringController extends Controller
 
     public function employee_ijo_list(Request $request)
     {
-
+        // dd($request->type);
         if($request->type == 1)
         {
             $ijo_list = PurchaseOrder::with(['unit','iou'])

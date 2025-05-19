@@ -70,7 +70,12 @@
 
             </div>
             <div id="sidebar-scrollbar">
-               @include('store.menu')
+               <!-- mcontrading menu needs here to generate barcode, please don't remove this, otherwise barcode will not generate and you will get lomba bash -->
+               @if(request()->has('terms') && request()->terms == 'mcon')
+                  @include('mcontrading.menu')
+               @else
+                  @include('store.menu')
+               @endif
                <div class="p-3"></div>
             </div>
          </div>

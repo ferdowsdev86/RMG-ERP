@@ -13,4 +13,9 @@ class BillOfEntry extends Model
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    public function custom_duty()
+    {
+        return $this->hasMany(BillOfEntryChemicalDuty::class, 'be_id', 'id');
+    }
 }

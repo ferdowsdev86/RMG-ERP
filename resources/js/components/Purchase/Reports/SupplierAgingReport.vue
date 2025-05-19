@@ -23,6 +23,13 @@
                         <v-select v-model="filter.bill_type" label="key" :reduce="gbills=>gbills.value" :options="bill_types">
                         </v-select>
                     </div>
+                    <div class="col-md-3">
+                        <label class="font-weight-bold">Unit</label>
+                        <v-select v-model="filter.unit" multiple label="hr_unit_short_name" 
+                            :options="units"
+                            :reduce="unit=>unit.hr_unit_id"
+                            :id="'unit_id'"></v-select>
+                    </div>
                     <div class="col-lg-1">
                         <label class="text-white">Bangladesh</label>
                         <button class="btn btn-primary btn-sm" @click="getDataLoad">
@@ -263,7 +270,8 @@ export default {
                 date: '',
                 supplier_id: '',
                 get_supplier_id: '',
-                bill_type: ''
+                bill_type: '',
+                unit: ''
             },
             options: {
                 getData: [],
@@ -274,8 +282,7 @@ export default {
             dataUrl: window.location.origin + '/accounting/get-supplier-aging-report'
         }
     },
-    props: ["rslt", "total", "unit_summary", "supplier_data", "get_suppliers"],
-    props: ["rslt", "total", "unit_summary", "supplier_data", "get_suppliers"],
+    props: ["rslt", "total", "unit_summary", "supplier_data", "get_suppliers", "units"],
     computed: {
         
     },
@@ -337,7 +344,8 @@ export default {
                 params: {
                     supplier_id: supplier.id,
                     date: this.filter.date,
-                    bill_type: this.filter.bill_type
+                    bill_type: this.filter.bill_type,
+                    unit: this.filter.unit
                 }
             })
             .then((rsp) => {

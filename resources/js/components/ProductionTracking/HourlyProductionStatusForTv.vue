@@ -105,10 +105,10 @@
                                         <div class="panel-heading" style="padding: 0;">
                                             <v-card-title class="custom-header">
                                                 <button class="back-button" @click="displayForm = true; backgroundFetch = false; clearInterval(backgroundFetchInterval)" :disabled="!displayBackFlag">
-                                                    <i class="las la-chevron-circle-left" style="margin: 5px 2px; font-size: 10px;"></i>
+                                                    <i class="las la-chevron-circle-left" style="margin: 5px 2px; font-size: 20px;"></i>
                                                 </button>
                                                 <button @click="toggleFullscreen" class="expand-button">
-                                                    <i class="las" :class="isFullScreen?'la-compress-arrows-alt':'la-expand-arrows-alt'" style="margin: 5px 2px; font-size: 10px;"></i>
+                                                    <i class="las" :class="isFullScreen?'la-compress-arrows-alt':'la-expand-arrows-alt'" style="margin: 5px 2px; font-size: 20px;"></i>
                                                 </button>
                                                 <div class="" style="display:inline">
                                                     <button
@@ -127,8 +127,8 @@
                                             </v-card-title>
                                         </div>
                                     </div>
-                                    <div class="col-md-7 hidden-xs" style="width: 50%; float:left; display: inline-flex;">
-                                        <h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize; width: max-content; font-size: 1rem;" class="h1 pb-2">Hourly Production Report {{ this.fields.opr_id == 3 ? ' | Finishing' : this.fields.opr_id == 2 ? ' | Sewing' : '' }} </h4>
+                                    <div class="col-md-6 hidden-xs" style="width: 50%; float:left; display: inline-flex;">
+                                        <h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize; width: max-content; font-size: 0.6rem;" class="h1 pb-2 rtp-title">Hourly Production Report {{ this.fields.opr_id == 3 ? ' | Finishing' : this.fields.opr_id == 2 ? ' | Sewing' : '' }} </h4>
                                         <table class="table table-borderless" style="width: 200px; margin: 5px auto 0px; display: inline-flex;">
                                             <tbody>
                                                 <tr>
@@ -139,7 +139,7 @@
                                             </tbody>
                                         </table>
                                     </div>
-                                    <div class="col-md-2 col-xs-6" style="width: 25%; float:left">
+                                    <div class="col-md-3 col-xs-6" style="width: 25%; float:left">
                                         <div class="text-center pb-3">
                                             <span class="clock" v-text="date"></span>
                                             <span class="clock" v-text="time"></span>
@@ -1051,6 +1051,12 @@ export default {
                 if (backButton) {
                     backButton.style.fontSize = "20px";
                 }
+
+                const rtpTitle = document.querySelector(".rtp-title");
+                if (rtpTitle) {
+                    rtpTitle.style.fontSize = "0.6rem";
+                }
+
             },
 
 
@@ -1310,16 +1316,6 @@ export default {
                 return i + "th";
             },
             filter() {
-
-                const expandButton = document.querySelector(".expand-button > i");
-                if (expandButton) {
-                    expandButton.style.fontSize = "20px";
-                }
-
-                const backButton = document.querySelector(".back-button > i");
-                if (backButton) {
-                    backButton.style.fontSize = "20px";
-                }
 
                 // if (this.floorCount == 0) {
                 //     $.notify("No record found!", 'warning');
@@ -1678,6 +1674,25 @@ export default {
                             this.errors = true;
                         });
                 }
+
+
+
+                const expandButton = document.querySelector(".expand-button > i");
+                if (expandButton) {
+                    expandButton.style.fontSize = "20px";
+                }
+
+                const backButton = document.querySelector(".back-button > i");
+                if (backButton) {
+                    backButton.style.fontSize = "20px";
+                }
+
+                const rtpTitle = document.querySelector(".rtp-title");
+                if (rtpTitle) {
+                    rtpTitle.style.fontSize = "0.6rem";
+                }
+
+                this.updateFullscreenState();
             },
             getCurrentHour(hour) {
                 let calHour = (moment().hour() - 8) + 1;

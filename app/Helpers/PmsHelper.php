@@ -1,6 +1,7 @@
 <?php
 
 use App\User;
+use App\Models\Hr\Unit;
 use Carbon\Carbon;
 use App\Models\MyProject\Program;
 use App\Models\PmsModels\Product;
@@ -27,6 +28,41 @@ use App\Models\PmsModels\Accounts\Menu\AccountsSubMenu;
 use App\Models\PmsModels\InventoryModels\InventoryLogs;
 
 include 'DashboardHelper.php';
+
+function combineUnits(){
+	$units1 = Unit::where('hr_unit_id', '<>', 5)->orderBy('hr_unit_short_name', 'asc')->get(['hr_unit_id', 'hr_unit_short_name']);
+	$units2 = Unit::where('hr_unit_id', '<>', 5)->orderBy('hr_unit_short_name', 'asc')->whereIn('hr_unit_id', [2, 8, 17])->get(['hr_unit_id', 'hr_unit_short_name']);
+	$units3 = Unit::where('hr_unit_id', '<>', 5)->orderBy('hr_unit_short_name', 'asc')->whereNotIn('hr_unit_id', [2, 8, 17])->get(['hr_unit_id', 'hr_unit_short_name']);
+	$get_units = [];
+	$get_units[] = [
+		'hr_unit_id' => -1,
+		'hr_unit_short_name' => 'All'
+	];
+	$group_unit_1 = '';
+	foreach($units2 as $units22){
+		$group_unit_1 .= $units22->hr_unit_short_name.', ';
+	}
+	$get_units[] = [
+		'hr_unit_id' => -2,
+		'hr_unit_short_name' => rtrim($group_unit_1, ', ')
+	];
+	$group_unit_2 = '';
+	foreach($units3 as $units33){
+		$group_unit_2 .= $units33->hr_unit_short_name.', ';
+	}
+	$get_units[] = [
+		'hr_unit_id' => -3,
+		'hr_unit_short_name' => rtrim($group_unit_2, ', ')
+	];
+	foreach($units1 as $unit){
+		$get_units[] = [
+			'hr_unit_id' => $unit->hr_unit_id,
+			'hr_unit_short_name' => $unit->hr_unit_short_name
+		];
+	}
+
+	return $get_units;
+}
 
 function saveSupplierLog($supplier_id, $date, $topic, $text, $id = 0){
 	$log = SupplierLog::find($id);

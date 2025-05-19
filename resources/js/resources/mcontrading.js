@@ -7,3 +7,5 @@ Vue.component('mcontrading-booking', require('./../components/mcontrading/bookin
 Vue.component('mcontrading-create-booking', require('./../components/mcontrading/booking/create.vue').default);
 Vue.component('mcontrading-edit-booking', require('./../components/mcontrading/booking/edit.vue').default);
 Vue.component('mcontrading-sales', require('./../components/mcontrading/sales/index.vue').default);
+Vue.component('mcontrading-invoice-list', require('../components/mcontrading/import/InvoiceList.vue').default); 
+Vue.component('mcontrading-gate-in-entry', require('../components/mcontrading/import/GateInEntry.vue').default); 

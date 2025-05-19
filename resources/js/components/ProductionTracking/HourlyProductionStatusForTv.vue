@@ -11,10 +11,11 @@
                                 <span class="header-title"> Hourly Production Status</span>
                             </div>
                             <div class="col pb-0">
+                              <!-- {{ attributes.unitId }} -->
+                                                                   
                                 <div class="form-group has-float-label has-required select-search-group">
                                     <v-select
                                         v-model="fields.unit_id"
-
                                         label="hr_unit_short_name"
                                         :reduce="hr_unit_short_name => hr_unit_short_name.hr_unit_id"
                                         :filterable="false"
@@ -36,13 +37,15 @@
                                 <div class="form-group has-float-label has-required select-search-group">
                                     <v-select v-model="fields.opr_id" label="label"
                                         :reduce="item => item.value" :filterable="false"
-                                        :options="[{'label': 'Cutting', 'value': 1}, {'label': 'Sewing', 'value': 2}, {'label': 'Finish', 'value': 3}]" id="operation-type"
+                                        :options="[{'label': 'Cutting', 'value': 1}, {'label': 'Sewing', 'value': 2}, {'label': 'Finish', 'value': 3}]"   @input="filter()" id="operation-type"
                                         placeholder="Type to search operation ...">
+                                        
                                     </v-select>
                                     <label for="operation-type"> Operation Type</label>
                                 </div>
                             </div>
                             <div class="col pb-0">
+                               
                                 <div class="form-group has-float-label has-required select-search-group" v-if="fields.unit_id && fields.opr_id">
                                     <v-select
                                         v-model="fields.floor_id"
@@ -98,15 +101,14 @@
                         <div class="panel-body" id="report-section">
                             <div class="headline">
                                 <div class="row">
-
                                     <div class="col-md-3 col-xs-6" style="width: 25%; float:left">
                                         <div class="panel-heading" style="padding: 0;">
                                             <v-card-title class="custom-header">
-                                                <button @click="displayForm = true; backgroundFetch = false; clearInterval(backgroundFetchInterval)" :disabled="!displayBackFlag">
-                                                    <i class="las la-chevron-circle-left" style="margin: 5px 2px; font-size: 10px;"></i>
+                                                <button class="back-button" @click="displayForm = true; backgroundFetch = false; clearInterval(backgroundFetchInterval)" :disabled="!displayBackFlag">
+                                                    <i class="las la-chevron-circle-left" style="margin: 5px 2px; font-size: 20px;"></i>
                                                 </button>
-                                                <button @click="fullScreenBoard = !fullScreenBoard">
-                                                    <i class="las" :class="fullScreenBoard?'la-compress-arrows-alt':'la-expand-arrows-alt'" style="margin: 5px 2px; font-size: 10px;"></i>
+                                                <button @click="toggleFullscreen" class="expand-button">
+                                                    <i class="las" :class="isFullScreen?'la-compress-arrows-alt':'la-expand-arrows-alt'" style="margin: 5px 2px; font-size: 20px;"></i>
                                                 </button>
                                                 <div class="" style="display:inline">
                                                     <button
@@ -125,19 +127,19 @@
                                             </v-card-title>
                                         </div>
                                     </div>
-                                    <div class="col-md-7 hidden-xs" style="width: 50%; float:left; display: inline-flex;">
-                                        <h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize; width: max-content; font-size: 1rem;" class="h1 pb-2">Hourly Production Report {{ this.fields.opr_id == 3 ? ' | Finishing' : this.fields.opr_id == 2 ? ' | Sewing' : '' }} </h4>
+                                    <div class="col-md-6 hidden-xs" style="width: 50%; float:left; display: inline-flex;">
+                                        <h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize; width: max-content; font-size: 0.6rem;" class="h1 pb-2 rtp-title">Hourly Production Report {{ this.fields.opr_id == 3 ? ' | Finishing' : this.fields.opr_id == 2 ? ' | Sewing' : '' }} </h4>
                                         <table class="table table-borderless" style="width: 200px; margin: 5px auto 0px; display: inline-flex;">
                                             <tbody>
                                                 <tr>
-                                                    <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center table-success">>= 100%</td>
+                                                    <td style="width: 140px; font-size: 10px; padding: 0 2px;" class="text-center trp-success">>= 100%</td>
                                                     <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-warning text-danger font-weight-bold">>90%</td>
                                                     <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-danger text-default font-weight-bold"><90%</td>
                                                 </tr>
                                             </tbody>
                                         </table>
                                     </div>
-                                    <div class="col-md-2 col-xs-6" style="width: 25%; float:left">
+                                    <div class="col-md-3 col-xs-6" style="width: 25%; float:left">
                                         <div class="text-center pb-3">
                                             <span class="clock" v-text="date"></span>
                                             <span class="clock" v-text="time"></span>
@@ -231,14 +233,8 @@
                 <div class="panel-body pb-0" id="report-section">
                     <div class="row justify-content-center text-center">
                         <!-- CUTTING -->
-                        <!-- <div class="form-group has-float-label has-required select-search-group">
-                                    <v-select v-model="fields.opr_id" label="label"
-                                        :reduce="item => item.value" :filterable="false"
-                                        :options="[{'label': 'Cutting', 'value': 1}, {'label': 'Sewing', 'value': 2}, {'label': 'Finish', 'value': 3}]" id="operation-type"
-                                        placeholder="Type to search operation ...">
-                                    </v-select>
-                                    <label for="operation-type"> Operation Type</label>
-                                </div> -->
+
+                                
                         <div class="col-6 mb-3" @click="operatioType(1)">
                             <div class="iq-card h-100">
                                 <div class="iq-card-body iq-bg-primary rounded-4 h-100 d-flex flex-column align-items-center justify-content-center">
@@ -307,66 +303,16 @@
                         <div class="panel-body" id="report-section">
                             <div class="headline">
                                 <div class="row">
-
-                                    <!-- <div class="col-md-3 col-xs-6" style="width: 25%; float:left">
-                                        <div class="panel-heading" style="padding: 0;">
-                                            <v-card-title class="custom-header">
-                                                <button @click="displayForm = true; backgroundFetch = false; clearInterval(backgroundFetchInterval)" :disabled="!displayBackFlag">
-                                                    <i class="las la-chevron-circle-left" style="margin: 5px 2px; font-size: 10px;"></i>
-                                                </button>
-                                                <button @click="fullScreenBoard = !fullScreenBoard">
-                                                    <i class="las" :class="fullScreenBoard?'la-compress-arrows-alt':'la-expand-arrows-alt'" style="margin: 5px 2px; font-size: 10px;"></i>
-                                                </button>
-                                                <div class="" style="display:inline">
-                                                    <button
-                                                            style="font-size: 10px;"
-                                                            class="btn btn-sm btn-outline-success dropdown-toggle"
-                                                            type="button" data-toggle="dropdown" aria-expanded="false">
-                                                        Choose Table Columns
-                                                    </button>
-                                                    <div class="dropdown-menu" style="overflow: auto; width: 100%; height: 300px; padding: 10px 20px;">
-                                                        <div v-for="column in availcolumn" class="form-check">
-                                                            <input type="checkbox" v-model="fields.columns" :value="column" :id="column.sl" checked="checked" class="custom-control-input bg-primary sta" @change="availableColumnChagne">
-                                                            <label :for="column.sl" class="custom-control-label capitalize" v-html="columnName(column)"></label>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </v-card-title>
-                                        </div>
-                                    </div> -->
-                                    <!-- <div class="col-md-7 hidden-xs" style="width: 50%; float:left; display: inline-flex;"> -->
-                                        <!-- <h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize; width: max-content; font-size: 1rem;" class="h1 pb-2">Hourly Production Report {{ this.fields.opr_id == 3 ? ' | Finishing' : this.fields.opr_id == 2 ? ' | Sewing' : '' }} </h4> -->
-                                        <!-- <table class="table table-borderless" style="width: 200px; margin: 5px auto 0px; display: inline-flex;">
-                                            <tbody>
-
-                                                <tr>
-                                                    <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center table-success">>= 100%</td>
-                                                    <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-warning text-danger font-weight-bold">>90%</td>
-                                                    <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-danger text-default font-weight-bold"><90%</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                    <div class="col-md-2 col-xs-6" style="width: 25%; float:left">
-                                        <div class="text-center pb-3">
-                                            <span class="clock" v-text="date"></span>
-                                            <span class="clock" v-text="time"></span>
-                                        </div>
-                                    </div>  -->
                                 </div>
-                                <!-- <div class="row">
-
-                                </div> -->
                             </div>
-                            <!-- col-6 mb-3 -->
-                            <div class="report-section-fixed table-responsive" v-on:scroll="onScroll" style="margin-bottom: 40px;">
+                            <div class="report-section-fixed table-responsive1" v-on:scroll="onScroll" style="margin-bottom: 4px;">
                                 <div class="row" style="padding: 10px 5px 5px 5px;">
                                     <div class="col-1 col-md pb-0" style="padding: 10px 0px 0px 12px;">
                                         <button @click="displayForm = true; backgroundFetch = false; clearInterval(backgroundFetchInterval)" :disabled="!displayBackFlag">
                                             <i class="las la-chevron-circle-left" style="margin: 5px 2px; font-size: 24px;"></i>
                                         </button>
                                     </div>
-                                    <div class="col-4 col-md pb-0" style="padding: 10px 0px 0px 12px;">
+                                    <div class="col-4 col-md pb-0 coustom-div" style="padding: 10px 0px 0px 0px;margin-left: 1px !important;">
                                         <div class="form-group has-float-label has-required select-search-group">
                                             <v-select
                                                 v-model="fields.unit_id"
@@ -375,21 +321,22 @@
                                                 :filterable="false"
                                                 :options="attributes.units"
                                                 id="unit"
+                                                @input="filter()"
                                                 placeholder="Type to search unit ..."
                                             ></v-select>
                                             <label for="unit">Unit</label>
                                         </div>
                                     </div>
                                     <!-- Production Date -->
-                                    <div class="col-3 col-md pb-0" style="padding: 12px 0px 0px 5px;"  title="Production Date">
+                                    <div class="col-3 col-md pb-0 coustom-div" style="padding: 12px 0px 0px 0px;margin-left: -3px !important;"  title="Production Date">
                                         <div class="form-group has-float-label has-required">
-                                            <input type="date" v-model="fields.production_date" class="form-control" id="incentive-date" required />
+                                            <input type="date" v-model="fields.production_date" @change="filter()" class="form-control" id="incentive-date" required />
                                             <label for="incentive-date">P Date</label>
                                         </div>
                                     </div>
 
                                     <!-- Floors -->
-                                    <div class="col-4 col-md pb-0"  style="padding: 12px 18px 0px 5px;" v-if="fields.unit_id && fields.opr_id">
+                                    <div class="col-4 col-md pb-0 coustom-div"  style="padding: 12px 0px 0px 0px; margin-left: -4px !important;" v-if="fields.unit_id && fields.opr_id">
                                         <div class="form-group has-float-label has-required select-search-group">
                                             <v-select
                                                 v-model="fields.floor_id"
@@ -398,91 +345,131 @@
                                                 :filterable="false"
                                                 :options="attributes.floors_n_lines[fields.opr_id][fields.unit_id].floors"
                                                 id="unit_floor"
+                                                @input="filter()"
                                                 placeholder="Type to search unit floor..."
                                             ></v-select>
                                             <label for="unit_floor">Floors</label>
                                         </div>
                                     </div>
+                                    <div class="col-1 col-md pb-0" style="padding: 10px 0px 0px 6px;">
+                                        <button  v-if="displayColForm" @click="closePanel"  style="position: relative; z-index: 10;">
+                                           <i class="las la-chevron-circle-close" style="margin: 5px 2px; font-size: 24px;"></i>
+                                        </button>
+                                         <button  v-else  @click="openPanel"  style="position: relative; z-index: 10;">
+                                            <i class="las la-chevron-circle-right" style="margin: 5px 2px; font-size: 24px;"></i>
+                                        </button>
+                                         
+                                        
+                                    </div>
                                 </div>
-                                <div class="row" style="padding: 12px 0px 0px 5px;">
-                                    <div class="col-8 font-bold text-xl text-left">{{ this.fields.opr_id == 3 ? 'Finishing' : this.fields.opr_id == 2 ? 'Sewing' : '' }} Hourly Production Report of MBM</div>
-                                    <div class="col-4 text-sm text-left">Date: <span class="clock" v-text="date"></span> </div>
+                                <div class="row " style="padding: 0px 0px 0px 5px; margin-top: 0px;" >
+                                    <div class="col-8 font-bold text-xl text-left pd-0" style="font-size: 11px;font-weight: 600;margin: 0px;padding-top: 0px;padding-bottom: 10px;">{{ this.fields.opr_id == 3 ? 'Finishing' : this.fields.opr_id == 2 ? 'Sewing' : '' }} Hourly Production Report of MBM</div>
+                                    <div class="col-4 text-sm text-left pd-0" style="font-size: 11px;font-weight: 600;margin: 0px;padding-top: 0px;padding-bottom: 10px;">Date: <span   style="font-size: 11px;font-weight: 600;margin: 0px;"class="clock" v-text="date"></span> </div>
                                 </div>
-                                <table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
-                                    <thead>
-
-                                        <tr>
-                                        <th v-for="col in columnSequence" :style="nthColumns.includes(col.name) == false ? 'width: 100px;' : ''" class="capitalize cursor-pointer text-center">
-                                                <span :class="nthColumns.includes(col.name) == false ? 'display-on-board2' : 'display-on-board1'" v-html="columnName(col).replace(' ', '<br />')"></span>
-
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <template v-if="isAllReport">
-
-                                            <tr v-for="(d, i) in sortedData" :key="i">
-                                                <!-- <td>{{ d }}</td> -->
-                                                <template v-if="d.floor_name && d.floor_daily_target && d.floor_total_prod && d.floor_balance_prod">
-                                                    <template v-if="d.floor_name">
-                                                        <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_name }}</td>
+                                <div class="report-section-fixed table-responsive" v-on:scroll="onScroll" style="margin-bottom: 0px;">
+                                    <table border="1">
+                                        <thead>
+                                            <tr style="background: #dbdbdb;">
+                                                 <th v-for="col in columnSequence" :style="nthColumns.includes(col.name) == false ? 'width: 100px;' : ''" class="capitalize cursor-pointer text-center">
+                                                    <span :class="nthColumns.includes(col.name) == false ? 'display-on-board2' : 'display-on-board1'" v-html="columnName(col).replace(' ', '<br />')"></span>
+                                                </th>
+                                            </tr>
+                                            
+                                        </thead>
+                                        <tbody>
+                                            <template v-if="isAllReport">
+                                                <tr v-for="(d, i) in sortedData" :key="i">
+                                                    <template v-if="d.floor_name && d.floor_daily_target && d.floor_total_prod && d.floor_balance_prod">
+                                                        <template v-if="d.floor_name">
+                                                            <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_name }}</td>
+                                                        </template>
+                                                        <template v-if="d.floor_daily_target">
+                                                            <td colspan="13" class="display-on-board1" style="height: 61.16px;">{{ d.floor_daily_target }}</td>
+                                                        </template>
+                                                        <template v-if="d.floor_total_prod">
+                                                            <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_total_prod }}</td>
+                                                        </template>
+                                                        <template v-if="d.floor_balance_prod">
+                                                            <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_balance_prod }}</td>
+                                                        </template>
+                                                        <template v-if="d.floor_lags_prod">
+                                                            <td v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="height: 61.16px;">{{ d.floor_lags_prod }} dddd</td>
+                                                            <td v-else> - </td>
+                                                        </template>
                                                     </template>
-                                                    <template v-if="d.floor_daily_target">
-                                                        <td colspan="13" class="display-on-board1" style="height: 61.16px;">{{ d.floor_daily_target }}</td>
-                                                    </template>
-                                                    <template v-if="d.floor_total_prod">
-                                                        <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_total_prod }}</td>
-                                                    </template>
-                                                    <template v-if="d.floor_balance_prod">
-                                                        <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_balance_prod }}</td>
-                                                    </template>
-                                                    <template v-if="d.floor_lags_prod">
-                                                        <td v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="height: 61.16px;">{{ d.floor_lags_prod }} dddd</td>
-                                                        <td v-else> - </td>
-                                                    </template>
-                                                </template>
 
-                                                <template v-else>
-                                                    <td v-for="(col, k) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="k">
-
-                                                        <!-- <span class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span> -->
+                                                    <template v-else>
+                                                        <td v-for="(col, k) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="k">
+                                                            <template v-if="col.name == 'lags_behind_the_target'">
+                                                                <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'"  :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
+                                                                <span v-else> - </span>
+                                                            </template>
+                                                            <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
+                                                        </td>
+                                                    </template>
+                                                </tr>
+                                                <tr v-if="resultData.length > 0 && resultData[0]['1st'] == -1">
+                                                    <td :colspan="fields.columns.length" class="text-center">No Record Found!</td>
+                                                </tr>
+                                            </template>
+                                            <template v-else>
+                                                <tr v-for="(d, i) in sortedData" :key="i">
+                                                    <td v-for="(col, c) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="c">
                                                         <template v-if="col.name == 'lags_behind_the_target'">
-                                                            <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'"  :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
+                                                            <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'" :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
                                                             <span v-else> - </span>
                                                         </template>
 
                                                         <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
                                                     </td>
-                                                </template>
-                                            </tr>
-                                            <tr v-if="resultData.length > 0 && resultData[0]['1st'] == -1">
-                                                <td :colspan="fields.columns.length" class="text-center">No Record Found!</td>
-                                            </tr>
-                                        </template>
-                                        <template v-else>
-                                            <tr v-for="(d, i) in sortedData" :key="i">
-                                                <td v-for="(col, c) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="c">
-                                                    <template v-if="col.name == 'lags_behind_the_target'">
-                                                        <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'" :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
-                                                        <span v-else> - </span>
-                                                    </template>
+                                                </tr>
+                                            </template>
 
-                                                    <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
-                                                </td>
+                                            <tr v-if="resultData.length === 0">
+                                                <td :colspan="fields.columns.length"> <p class="text-center">No Data Found!</p> </td>
                                             </tr>
-                                        </template>
-
-                                        <tr v-if="resultData.length === 0">
-                                            <td :colspan="fields.columns.length"> <p class="text-center">No Data Found!</p> </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
+                 <div v-if="displayColForm" class="slide-panel">
+                    <div class="panel-container">
+                        <!-- Header -->
+                        <div class="panel-header">
+                            <button @click="closePanel"  style="position: relative; z-index: 10;    float: left; margin-right: 5px;">
+                                <i class="las la-chevron-circle-right" style="margin: 5px 2px; font-size: 24px;"></i>
+                            </button>
+                            <h5 style=" float: left;margin-top: 6px;">Label list</h5>
+                        </div>
+
+                        <!-- Body -->
+                        <div class="panel-body" style="max-height: 400px; overflow-y: auto; width: 100%;">
+                            <div class="row" >
+                                <div class="col-121" style="padding: 0px;margin-top: 5px;margin-left: 24px;">
+                                    <!-- <div class="form-group1"> -->
+                                        <!-- <div class="form-check1"> -->
+                                            <div v-for="column in availcolumn" class="form-check">
+                                                <input type="checkbox" v-model="fields.columns" :value="column" :id="column.sl" checked="checked" class="custom-control-input bg-primary sta" @change="availableColumnChagne">
+                                                <label :for="column.sl" class="custom-control-label capitalize" v-html="columnName(column)"></label>
+                                            </div>
+                                        <!-- </div> -->
+                                    <!-- </div> -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer -->
+                        <div class="panel-footer">
+                            <!-- <button @click="submitForm" class="save-btn">Save</button> -->
+                            <button @click="closePanel" class="cancel-btn">Cancel</button>
+                        </div>
+                    </div>
+                </div>
 
 
         </div>
@@ -500,12 +487,15 @@ export default {
         props: ["attributes"],
         data() {
             return {
+                displayColForm: false,
+                displayBackFlag: true,
+
                 isMobile: window.innerWidth < 768,
                 url: window.location.origin,
                 loading: false,
                 po_loading: false,
                 fields: {
-                    unit_id: null,
+                    unit_id: '',
                     floor_id: 'all',
                     opr_id: null,
                     production_date: "",
@@ -581,6 +571,7 @@ export default {
                 sync: false,
                 floorCount: 0,
                 paramFromUri: null,
+                fullscreen: false
             };
         },
         computed: {
@@ -662,7 +653,7 @@ export default {
                                     } else if (percentageMeet >= 90 && percentageMeet < 100) {
                                         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
                                     } else if (percentageMeet >= 100) {
-                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
+                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'rtp-success';
                                     } else {
                                         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
                                     }
@@ -812,7 +803,7 @@ export default {
                                     } else if (percentageMeet >= 90 && percentageMeet < 100) {
                                         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
                                     } else if (percentageMeet >= 100) {
-                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
+                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'trp-success';
                                     } else {
                                         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
                                     }
@@ -831,9 +822,10 @@ export default {
                     console.log(error)
                 }
             },
+            
             params: function () {
                 let fields = {
-                    unit_id: this.fields.unit_id??'',
+                    unit_id: this.fields.unit_id??  parseInt(this.attributes.unitId),
                     floor_id: this.fields.floor_id,
                     opr_id: this.fields.opr_id
                 }
@@ -851,12 +843,18 @@ export default {
                     return this.attributes.floors_n_lines[this.fields.opr_id][this.fields.unit_id].floors
                 }
                 return [];
-            }
+            },
+            isFullScreen: function() {
+                return this.fullscreen;
+            },
         },
         created() {
             let uriParamsInString = window.location.search.replace('?', '').split('&');
+            // this.fields.unit_id = parseInt(this.attributes.unitId);
 
+            this.unitFilter();
             let z = {};
+
             uriParamsInString.map(x => {
                 let y = x.split("=");
 
@@ -884,7 +882,7 @@ export default {
 
             this.availcolumn = this.availableColumn;
             if(typeof this.attributes.unit_id !== 'undefined' && this.attributes.unit_id !== ''){
-                this.fields.unit_id = parseInt(this.attributes.unit_id);
+                this.fields.unit_id = parseInt(this.attributes.unitId);
                 // this.getFloors();
             }
 
@@ -900,8 +898,8 @@ export default {
             if (this.paramFromUri != null) {
                 // console.log(this.paramFromUri)
                 this.paramFromUri.columns = this.fields.columns;
-                this.fields = this.paramFromUri;
-
+                // this.fields = this.paramFromUri;
+                console.log(this.paramFromUri);
                 if (this.floors.length > 0 && isNaN(this.fields.floor_id)) {
                     this.fields.floor_id = 'all';
                 }
@@ -919,6 +917,18 @@ export default {
                 // this.getFloors();
             }
             // this.syncWithServer();
+
+            this.updateFullscreenState(); // check initial state
+            document.addEventListener("fullscreenchange", this.updateFullscreenState);
+            document.addEventListener("webkitfullscreenchange", this.updateFullscreenState);
+            document.addEventListener("msfullscreenchange", this.updateFullscreenState);
+
+            
+        },
+        beforeUnmount() {
+            document.removeEventListener("fullscreenchange", this.updateFullscreenState);
+            document.removeEventListener("webkitfullscreenchange", this.updateFullscreenState);
+            document.removeEventListener("msfullscreenchange", this.updateFullscreenState);
         },
         watch: {
             'fields.unit_id': function () {
@@ -943,10 +953,157 @@ export default {
             window.removeEventListener("resize", this.handleResize);
         },
         methods: {
+
+            updateFullscreenState() {
+                this.fullscreen =
+                    document.fullscreenElement != null ||
+                    document.webkitFullscreenElement != null ||
+                    document.msFullscreenElement != null;
+
+                this.applyContentPageStyles();
+            },
+            toggleFullscreen() {
+                const elem = document.documentElement;
+                if (!this.fullscreen) {
+                    if (elem.requestFullscreen) {
+                        elem.requestFullscreen();
+                    } else if (elem.webkitRequestFullscreen) {
+                        elem.webkitRequestFullscreen();
+                    } else if (elem.msRequestFullscreen) {
+                        elem.msRequestFullscreen();
+                    }
+
+                    // const wrapper = document.querySelector('.sidebar-main-menu');
+                    // if (wrapper && wrapper.classList.contains('sidebar-main')) {
+                    // wrapper.classList.remove('sidebar-main');
+                    //     $('.iq-menu-bt-sidebar').click();
+                    // }
+
+                    const wrapperMenu = document.querySelector('.wrapper-menu');
+
+                    if (wrapperMenu && wrapperMenu.classList.contains("open")) {
+                        wrapperMenu.classList.remove("open");
+                    }
+                } else {
+                    if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                    } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                    } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                    }
+                }
+            },
+
+            applyContentPageStyles() {
+                const contentPage = document.querySelector('.content-page');
+                if (contentPage) {
+                    if (this.fullscreen) {
+                        contentPage.style.paddingTop = '0px';
+                        contentPage.style.zIndex = '100';
+                        contentPage.style.marginLeft = '0px';
+                        contentPage.style.padding = '0px';
+                    } else {
+                        // contentPage.style.paddingTop = '20px';
+                        // contentPage.style.marginLeft = '80px';
+                        // contentPage.style.padding = '70px 0 0';
+                        // contentPage.style.zIndex = 'inherit';
+                    }
+                }
+
+                const mainBody = document.querySelector('#main-body');
+                if (mainBody) {
+                    if (this.fullscreen) {
+                        mainBody.style.paddingRight = '0px';
+                        mainBody.style.paddingLeft = '0px';
+                    } else {
+                        mainBody.style.paddingRight = '15px';
+                        mainBody.style.paddingLeft = '15px';
+                    }
+                }
+
+                const colSm12 = document.querySelector('.colSm12');
+                if (colSm12) {
+                    if (this.fullscreen) {
+                        colSm12.style.paddingRight = '0px !important';
+                        colSm12.style.paddingLeft = '0px !important';
+                    } else {
+                        colSm12.style.paddingRight = '15px';
+                        colSm12.style.paddingLeft = '15px';
+                    }
+                }
+
+                const reportSection = document.querySelector('#report-section');
+                if (reportSection) {
+                    if (this.fullscreen) {
+                        reportSection.style.padding = '0px !important';
+                    } else {
+                        reportSection.style.padding = '15px 20px';
+                    }
+                }
+
+                const expandButton = document.querySelector(".expand-button > i");
+                if (expandButton) {
+                    expandButton.style.fontSize = "20px";
+                }
+
+                const backButton = document.querySelector(".back-button > i");
+                if (backButton) {
+                    backButton.style.fontSize = "20px";
+                }
+
+                const rtpTitle = document.querySelector(".rtp-title");
+                if (rtpTitle) {
+                    rtpTitle.style.fontSize = "0.6rem";
+                }
+
+            },
+
+
+            // goFullScreen() {
+            //     const elem = document.documentElement; // or use a specific element like document.getElementById("myElement")
+
+            //     if (elem.requestFullscreen) {
+            //         elem.requestFullscreen();
+            //     } else if (elem.webkitRequestFullscreen) { // Safari
+            //         elem.webkitRequestFullscreen();
+            //     } else if (elem.msRequestFullscreen) { // IE11
+            //         elem.msRequestFullscreen();
+            //     }
+            // },
+
+            // exitFullScreen() {
+            //     if (document.exitFullscreen) {
+            //         document.exitFullscreen();
+            //     } else if (document.webkitExitFullscreen) { // Safari
+            //         document.webkitExitFullscreen();
+            //     } else if (document.msExitFullscreen) { // IE11
+            //         document.msExitFullscreen();
+            //     }
+            // },
+            openPanel() {
+                this.displayColForm = true;
+            },
+            closePanel() {
+                this.displayColForm = false;
+            },
             operatioType(id){
                 this.fields.opr_id = id;
                 this.filter();
             },
+            unitFilter(){
+                this.fields.unit_id =  parseInt(this.attributes.unitId);
+                // this.filter();
+            },
+            productionDateFilter(id){
+                this.fields.production_date = id;
+                this.filter();
+            },
+            floorFilter(id){
+                this.fields.floor_id = id;
+                this.filter();
+            },
+
             handleResize() {
                 this.isMobile = window.innerWidth < 768;
             },
@@ -1079,7 +1236,7 @@ export default {
                     } else if (percentageMeet >= 90 && percentageMeet < 100) {
                         this.nthClass[index][_nthHr] = 'bg-warning text-danger font-weight-bold';
                     } else {
-                        this.nthClass[index][_nthHr] = 'table-success';
+                        this.nthClass[index][_nthHr] = 'trp-success';
                     }
                 }
             },
@@ -1123,10 +1280,12 @@ export default {
             },
 
             columnName(text){
+                
+            
                 if(typeof text.label !== 'undefined'){
                     return text.label.replace(/(?:_)/g, ' ');
                 }else{
-                    return text.name.replace(/(?:_)/g, ' ');
+                        return text.name.replace(/(?:_)/g, ' ');
                 }
             },
 
@@ -1515,6 +1674,25 @@ export default {
                             this.errors = true;
                         });
                 }
+
+
+
+                const expandButton = document.querySelector(".expand-button > i");
+                if (expandButton) {
+                    expandButton.style.fontSize = "20px";
+                }
+
+                const backButton = document.querySelector(".back-button > i");
+                if (backButton) {
+                    backButton.style.fontSize = "20px";
+                }
+
+                const rtpTitle = document.querySelector(".rtp-title");
+                if (rtpTitle) {
+                    rtpTitle.style.fontSize = "0.6rem";
+                }
+
+                this.updateFullscreenState();
             },
             getCurrentHour(hour) {
                 let calHour = (moment().hour() - 8) + 1;
@@ -1615,8 +1793,133 @@ export default {
 </script>
 <style>
  @media (max-width: 768px) {
+    .iq-top-navbar{
+        display: block !important;
+    }
+    .vs__selected-options {
+            display: flex;
+            flex-basis: 100%;
+            flex-grow: 1;
+            flex-wrap: wrap;
+            padding: 0px !important;
+            position: relative;
+        }
+        .vs__search, .vs__search:focus {
+            padding: 0px !important;
+        }
+          .vs__selected{
+            padding: 0px !important;
+         }
+    }
+</style>
+<style scoped>
+  .table th, .table td {
+        padding: 0.2rem !important;
+        font-size: 9px !important;
+        vertical-align: middle !important;
+        text-align: center;
+    }
+  
+    .table th {
+        font-weight: 400;
+    }
+    .table td {
+        font-weight: 400;
+    }
+    .table thead tr th {
+        background: #089aa9 !important;;
+        color: white !important;;
+    }
+    .table thead tr th, .table tbody tr td {
+        border-bottom: 1px solid #ddd !important;
+    }
+    .table thead tr th:first-child, .table tbody tr td:first-child {
+        border-left: none !important;
+    }
+    .table thead tr th:last-child, .table tbody tr td:last-child {
+        border-right: none !important;
+    }
+    .form-check{
+        padding-left: 0rem !important;
+        padding-top: 5px;
+    }
+    .slide-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 170px;
+    height: 80vh;
+    margin-top: 20%;
+    background: #ceebee;
+    box-shadow: -2px 0 10px rgba(0,0,0,0.2);
+    padding: 10px;
+    transition: all 0.3s ease-in-out;
+    z-index: 9;
+    }
+
+    .panel-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    }
+    .cancel-btn {
+    padding: 6px 12px;
+    background-color: #f8f9fa; /* dull light gray */
+    color: #333;
+    border: 1px solid #ccc; /* thin border */
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    }
+
+    .cancel-btn:hover {
+    background-color: #e2e6ea; /* slight hover effect */
+    }
+    @media (max-width: 768px) {
+         th {
+            font-size: 9px !important;
+            text-align: center !important;
+            font-weight: 600 !important;
+            padding: 1.5px !important;
+             vertical-align: middle !important;
+        }
+         td {
+            font-size: 9px !important;
+            text-align: center !important;
+            font-weight: 400 !important;
+            padding: 1.5px !important;
+             vertical-align: middle !important;
+        }
+        .display-on-board1{
+            font-size: 9px !important;
+            text-align: center !important;
+            font-weight: 400 !important;
+            padding: 1px !important;
+             vertical-align: middle !important;
+             /* font-weight: 500; */
+        }
+        .display-on-board2{
+              font-size: 9px !important;
+            text-align: center !important;
+            font-weight: 400 !important;
+            padding: 1px !important;
+             vertical-align: middle !important;
+        }
+        .coustom-div{
+            width: 90% !important;
+            /* padding: 0px !important; */
+            max-width: 27.333333%;
+            padding-right: 0px !important;
+            padding-left: 7px !important;
+            margin: 0px !important;
+            padding: 12px 0px 0px 0px;
+            margin-left: -11px !important;
+        }
+        /* .select-search-group {
+            width: 90% !important;
+        } */
         .form-group {
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.5rem !important;;
         }
 
         .btn {
@@ -1625,9 +1928,7 @@ export default {
         .content-page {
             padding-top: 80px !important;
         }
-        .iq-top-navbar{
-            display: block !important;
-        }
+        
         /* .iq-sidebar{
             display: none !important;
         } */
@@ -1639,24 +1940,46 @@ export default {
             height: 40px;
         }
        .icon-btn-font {
-            font-size: 1rem;
-            font-weight: bold;
-            margin-left: 10px;
+            font-size: 1rem !important;;
+            font-weight: bold !important;;
+            margin-left: 10px !important;;
         }
         .iq-card-body{
-            border-radius: 5px;
+            border-radius: 5px !important;
         }
-        /* .col-sm-12{
-            padding:0px
-        } */
+       
+         .vs__selected{
+            padding: 0px !important;
+         }
         .tabel-data > .col-sm-12 > .panel > .panel-body{
-            padding: 35px 0px 10px 0px;
+            padding: 35px 0px 10px 0px !important;;
+        }
+        .table th{
+            padding: 0px 0px 0px 0px ;
+            width: 100px;
+            font-weight: 400;
+            padding: 2px;
+            font-size: small;
+            vertical-align: middle !important;
+            text-align: center;
+        }
+        .display-on-board2 {
+            font-size: 8px !important;
+        }
+        .vs__selected-options {
+            display: flex;
+            flex-basis: 100%;
+            flex-grow: 1;
+            flex-wrap: wrap;
+            padding: 0px !important;
+            position: relative;
+        }
+        .vs__search, .vs__search:focus {
+            padding: 0px !important;
         }
 
 
     }
-</style>
-<style scoped>
 
     .add-new-line {
         padding-top: 4px !important;
@@ -1745,4 +2068,18 @@ export default {
         background-color: yellow !important;
         background: yellow !important;
     }
+
+    .trp-success {
+        background-color: #025e2b;
+        color: white;
+        font-weight: 700 !important;
+    }
+    @media (width: 960px) {
+        
+    }
+
+    .expand-button i {
+        font-size: 20px;
+    }
+
 </style>

@@ -110,11 +110,12 @@ class HourlyProductionStatusController extends Controller
                 
 
             ];
-            
             if(isset($request->unit_id)){
-                $data['unit_id'] = $request->unit_id??(auth()->user()->employee->as_unit_id??1);
+                $data['unitId'] = $request->unit_id ?? 1;
+            }else{
+                $data['unitId'] = auth()->user()->employee->as_unit_id;
             }
-        
+            
             return view('production.hourly-production-report.index-for-tv', compact('data'));
         } catch (\Exception $exception) {
 
@@ -207,7 +208,7 @@ class HourlyProductionStatusController extends Controller
                             if ($largestNthHour < $maxNthHrOnThisItr) {
                                 $largestNthHour = $maxNthHrOnThisItr;
                             }
-    
+                        
                             return $hQ;
                         });
     
@@ -1066,7 +1067,6 @@ class HourlyProductionStatusController extends Controller
                 
             }
         }
-        // dd($data);
         return response()->json($data, $statusCode);
     }
 }

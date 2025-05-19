@@ -6,7 +6,7 @@
                     <div class="accordion-title" style="position: relative;">
                         <div class="row">
                             <div class="col-md-4 col-sm-4 pb-0 pr-0">
-                                <span class="header-title">Finish Hourly Production </span>
+                                <span class="header-title">Hourly Production </span>
                             </div>
                         </div>
                         <div class="row">

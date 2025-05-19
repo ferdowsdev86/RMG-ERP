@@ -40,7 +40,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
             ->select("l.hr_line_unit_id", "f.hr_floor_name", "f.hr_floor_id", "l.hr_line_id", "l.hr_line_name", "l.serial")
             ->leftJoin("hr_line as l", "l.hr_line_floor_id", "f.hr_floor_id")
             ->whereIn("l.opr_id", [$oprId])
-            ->whereIn("l.hr_line_unit_id", [1,2,3])->get();
+            ->whereIn("l.hr_line_unit_id", [1,2,3])->whereIn("f.hr_floor_unit_id", [1,2,3])->get();
 
         return $floorNLines
             ->groupBy('hr_line_unit_id')
@@ -166,11 +166,11 @@ class StyleWiseFinishHourlyProductionController extends Controller
 
         try {
             $targets = DB::table("pt_sewing_daily_line_targets")
-                            ->where(['hr_unit_id'=>$request->unit_id, 'production_date'=>$request->production_date])
-                            ->whereNotIn('hr_line_id', [
-                                480
-                                // 471
-                            ]);
+                            ->where(['hr_unit_id'=>$request->unit_id, 'production_date'=>$request->production_date]);
+                            // ->whereNotIn('hr_line_id', [
+                            //     // 480
+                            //     // 471
+                            // ]);
             
             if (request()->floors && count(request()->floors) > 0 && !in_array('all', request()->floors)) {
                 $targets = $targets->whereIn('hr_floor_id', request()->floors);

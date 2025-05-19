@@ -12,10 +12,38 @@ $segment4 = request()->segment(4);
             <a href="{{ url('/mcontrading') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
         </li>
         <li>
-            <a href="{{ url('/mcontrading/products') }}" class="iq-waves-effect"><i class="las la-image"></i><span>Products</span></a>
+            <a href="{{ url('/mcontrading/categories') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Categories</span></a>
         </li>
         <li>
-            <a href="{{ url('/mcontrading/categories') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Categories</span></a>
+            <a href="{{ url('/mcontrading/invoice-list') }}" class="iq-waves-effect"><i class="las la-list"></i><span>Invoice List</span></a>
+        </li>
+        <li>
+            <a href="#mcon-products" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
+                <i class="las la-image"></i><span>Products</span><i class="las la-angle-right iq-arrow-right"></i>
+            </a>
+            <ul id="mcon-products" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                <li>
+                    <a href="{{ url('/mcontrading/products') }}" class="iq-waves-effect"><i class="las la-image"></i><span>Product List</span></a>
+                </li>
+                <li>
+                    <a href="{{ url('/mcontrading/barcode-generate?terms=mcon') }}" class="iq-waves-effect">
+                        <i class="las la-barcode"></i><span>Barcode</span>
+                    </a>
+                </li>
+            </ul>
+        </li>
+        <li>
+            <a href="#mcon-gate-in" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
+                <i class="las la-unlock"></i><span>Gate In</span><i class="las la-angle-right iq-arrow-right"></i>
+            </a>
+            <ul id="mcon-gate-in" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                <li>
+                    <a href="{{ url('/mcontrading/gate-in-entry') }}" class="iq-waves-effect"><i class="las la-unlock"></i><span>Gate In Entry</span></a>
+                </li>
+                <li>
+                    <a href="{{ url('/mcontrading/gate-in-list') }}" class="iq-waves-effect"><i class="las la-list"></i><span>Gate In List</span></a>
+                </li>
+            </ul>
         </li>
         <li>
             <a href="#mcon-bookings" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">

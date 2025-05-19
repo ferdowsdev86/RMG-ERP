@@ -7,10 +7,17 @@ use App\Http\Controllers\Controller;
 use Rap2hpoutre\FastExcel\FastExcel;
 use App\Models\Commercial\ApparelInvoiceTracking;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Commercial\ExportChildPOInfo;
 use App\Models\Commercial\ExportMaster;
 
 class ApparelInvoiceController extends Controller
 {
+    public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+        ini_set('max_execution_time', 1500);
+    }
+
     public function index()
     {
         $data['permission'] = auth()->user()->canany(['Apparel Invoice']);
@@ -23,7 +30,7 @@ class ApparelInvoiceController extends Controller
         // DB::enableQueryLog();
         $invoice_no = isset($request->invoice_no) ? $request->invoice_no : null;
         $query = DB::table('mbmcomm.apparel_invoice_tracking as m')
-            ->selectRaw("m.id,m.code,m.payment_due_date,m.total_value,(SELECT GROUP_CONCAT(e.invoice_no SEPARATOR ', ')
+            ->selectRaw("m.*,(SELECT GROUP_CONCAT(e.invoice_no SEPARATOR ', ')
                     FROM mbmcomm.export_master as e WHERE e.ait_id = m.id) as invoices")
             ->when(isset($request->search) && !empty($request->search), function ($q) use ($request) {
                 $q->where(function ($o) use ($request) {
@@ -84,18 +91,49 @@ class ApparelInvoiceController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
+            // dd($request->all());
             $userId = auth()->user()->id;
             if(isset($request->id) && !empty($request->id))
             {
                 $master = ApparelInvoiceTracking::find($request->id);
-                $master->update(collect($request->all())->only(['code','payment_due_date','total_value'])->merge(['updated_by' => $userId])->all());
+                $master->update(collect($request->all())->only([
+                    "code","payment_due_date","total_value","tt_charge",
+                    "claimed_value","buyer_approved_value","ifc_received_value",
+                    "ifc_charge_value","apparel_value","apparel_paid_value"
+                ])->merge(['updated_by' => $userId])->all());
             }else{
-                $master = ApparelInvoiceTracking::create(collect($request->all())->only(['code','payment_due_date','total_value'])->merge(['created_by' => $userId])->all());
+                $master = ApparelInvoiceTracking::create(collect($request->all())->only([
+                    "code","payment_due_date","total_value","tt_charge",
+                    "claimed_value","buyer_approved_value","ifc_received_value",
+                    "ifc_charge_value","apparel_value","apparel_paid_value"
+                ])->merge(['created_by' => $userId])->all());
             }
             if($master)
             {
-                ExportMaster::where('ait_id',$master->id)->update(['ait_id'=>null,'payment_due_date' => null]);
-                ExportMaster::whereIn('id',$request->invoices)->update(['ait_id'=>$master->id,'payment_due_date' => $request->payment_due_date]);
+                if(isset($request->id) && !empty($request->id))
+                {
+                    ExportMaster::where('ait_id',$master->id)->update([
+                    'buyer_adjustment_value' => null,
+                    'buyer_approved_value' => null,
+                    'ifc_received_value' => null,
+                    'ifc_charge_value' => null,
+                    'apparel_adjustment_value' => null,
+                    'apparel_paid_value' => null,
+                    'buyer_adjustment_type' => null,
+                    'apparel_adjustment_type' => null,
+                    'ait_id'=>null,
+                    'ait_serial' => 0,
+                    'payment_due_date' => null]);
+                }
+                foreach ($request->invoices as $key => $inv) {
+                    ExportMaster::findOrFail($inv['id'])->update(collect($inv)->only(['buyer_adjustment_value','buyer_approved_value','ifc_received_value','ifc_charge_value',
+                    'apparel_adjustment_value','apparel_paid_value','buyer_adjustment_type','apparel_adjustment_type'])->merge([
+                        'ait_id'=>$master->id,
+                        'ait_serial' => $key+1,
+                        'payment_due_date' => $request->payment_due_date
+                    ])->all());
+                }
+
                 DB::commit();
                 $data['status'] = 'success';
                 $data['message'] = 'Data hsa been saved';
@@ -113,33 +151,50 @@ class ApparelInvoiceController extends Controller
     public function invoice_list(Request $request)
     {
         $id = isset($request->id) ? $request->id : null;
+        $countries = [80,230,55,110,384,44,99,167];
         $invoices = DB::table('mbmcomm.export_master as e')
         ->leftJoin('mr_buyer as b', 'e.buyer_id','b.b_id')
         ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id','s.id')
         ->leftJoin('bank as bn', 's.lc_open_bank_id', 'bn.id')
+        ->leftJoin('bank as rbn', 's.ref_lien_bank_id', 'rbn.id')
         ->leftJoin('cm_file as f', 'e.file_id','f.id')
         ->leftJoin('hr_unit as u', 'f.hr_unit','u.hr_unit_id')
         ->leftJoin('mr_country as des', 'e.country_id', '=', 'des.cnt_id')
-        ->selectRaw("e.id,e.invoice_no,e.invoice_date,e.ex_factory_date,b.b_shortname,e.elc_no,e.elc_date,
-        f.file_no,u.hr_unit_short_name as unit,e.total_invoice_value,des.cnt_name,bn.short_code as bank_name,e.ait_id,e.lsa_status")
+        ->selectRaw("e.id,e.invoice_no,
+        f.file_no,u.hr_unit_short_name as unit,des.cnt_name,bn.short_code as bank_name,
+        rbn.short_code as apparel_bank_name,e.ait_id,e.lsa_status,b.b_shortname,
+        e.total_actual_invoice_value,e.total_invoice_value,e.country_id,
+        e.buyer_adjustment_value,e.buyer_approved_value,e.ifc_received_value,e.ifc_charge_value,
+        e.apparel_adjustment_value,e.apparel_paid_value,e.ait_serial
+        ")
         ->when(!empty($id),function($q) use ($id){
-            $q->where(function($q) use ($id) {
-                $q->where('e.ait_id', $id)
-                  ->orWhereNull('e.ait_id');
-            })->where('e.lsa_status', 1)->orderByDesc('e.ait_id');
+            // $q->where(function($q) use ($id) {
+            //     $q->where('e.ait_id', $id)
+            //       ->orWhereNull('e.ait_id');
+            // })
+            $q->where('e.ait_id', $id)
+            ->where('e.lsa_status', 1)->orderBy('e.ait_serial','asc');
         })
         ->when(empty($id),function($q){
             $q->whereNull('e.ait_id')->where('e.lsa_status',1)->orderBy('e.id','asc');
         })
-
         ->get();
         if(!$invoices->isEmpty())
         {
-            $invoices = collect($invoices)->map(function($q){
+            $invoices = collect($invoices)->map(function($q) use ($countries){
                 $q->checked = $q->ait_id ? true : false;
+                $q->buyer_adjustment_type =  $q->buyer_adjustment_type ?? '2';
+                $q->buyer_adjustment_value = $q->buyer_adjustment_value;
+                $q->buyer_approved_value = $q->buyer_approved_value ?? $q->total_actual_invoice_value;
+                $q->ifc_received_value = $q->ifc_received_value ?? null;
+                $q->ifc_charge_value = $q->ifc_charge_value ?? null;
+                $q->apparel_adjustment_type = $q->apparel_adjustment_type ?? '2';
+                $q->apparel_adjustment_value = $q->ait_id ? $q->apparel_adjustment_value : (in_array($q->country_id,$countries) ? number_format(($q->total_invoice_value*0.03),2,'.','') : null);
+                $q->apparel_paid_value = $q->ait_id ? $q->apparel_paid_value : number_format($q->total_invoice_value - $q->apparel_adjustment_value,2,'.','');
                 return $q;
             });
         }
+
         return response()->json($invoices);
 
     }
@@ -154,7 +209,9 @@ class ApparelInvoiceController extends Controller
         ->join('hr_unit as u', 'f.hr_unit','u.hr_unit_id')
         ->leftJoin('mr_country as des', 'e.country_id', '=', 'des.cnt_id')
         ->selectRaw("a.id,a.code,a.total_value,a.payment_due_date,u.hr_unit_short_name as unit,bn.short_code as bank,e.invoice_no,e.elc_no,
-        e.elc_date,e.invoice_date,e.total_invoice_value,des.cnt_name")
+        e.elc_date,e.invoice_date,des.cnt_name,e.total_actual_invoice_value,e.total_invoice_value,e.buyer_adjustment_value,
+        e.buyer_approved_value,e.ifc_received_value,e.ifc_charge_value,
+        e.apparel_adjustment_value,e.apparel_paid_value,e.ait_serial")
         ->where('e.ait_id',$id)
         ->get()->groupBy('unit')->map(function($u,$ukey){
             $unit = (Object)[];
@@ -162,11 +219,25 @@ class ApparelInvoiceController extends Controller
             $unit->banks = collect($u)->groupBy('bank')->map(function($b,$bkey){
                 $bank = (Object)[];
                 $bank->name = $bkey;
-                $bank->invoices = collect($b)->values();
-                $bank->total_value = collect($b)->sum('total_invoice_value');
+                $bank->invoices = collect($b)->sortBy('ait_serial')->values();
+                $bank->total_actual_invoice_value = number_format(collect($b)->sum('total_actual_invoice_value'),2,'.','');
+                $bank->total_invoice_value = number_format(collect($b)->sum('total_invoice_value'),2,'.','');
+                $bank->buyer_adjustment_value = number_format(collect($b)->sum('buyer_adjustment_value'),2,'.','');
+                $bank->buyer_approved_value = number_format(collect($b)->sum('buyer_approved_value'),2,'.','');
+                $bank->ifc_received_value = number_format(collect($b)->sum('ifc_received_value'),2,'.','');
+                $bank->ifc_charge_value = number_format(collect($b)->sum('ifc_charge_value'),2,'.','');
+                $bank->apparel_adjustment_value = number_format(collect($b)->sum('apparel_adjustment_value'),2,'.','');
+                $bank->apparel_paid_value = number_format(collect($b)->sum('apparel_paid_value'),2,'.','');
                 return $bank;
             })->values();
-            $unit->total_value = collect($unit->banks)->sum('total_value');
+            $unit->total_actual_invoice_value = number_format(collect($unit->banks)->sum('total_actual_invoice_value'),2,'.','');
+            $unit->total_invoice_value = number_format(collect($unit->banks)->sum('total_invoice_value'),2,'.','');
+            $unit->buyer_adjustment_value = number_format(collect($unit->banks)->sum('buyer_adjustment_value'),2,'.','');
+            $unit->buyer_approved_value = number_format(collect($unit->banks)->sum('buyer_approved_value'),2,'.','');
+            $unit->ifc_received_value = number_format(collect($unit->banks)->sum('ifc_received_value'),2,'.','');
+            $unit->ifc_charge_value = number_format(collect($unit->banks)->sum('ifc_charge_value'),2,'.','');
+            $unit->apparel_adjustment_value = number_format(collect($unit->banks)->sum('apparel_adjustment_value'),2,'.','');
+            $unit->apparel_paid_value = number_format(collect($unit->banks)->sum('apparel_paid_value'),2,'.','');
             return $unit;
         })->values();
         return response()->json($data);

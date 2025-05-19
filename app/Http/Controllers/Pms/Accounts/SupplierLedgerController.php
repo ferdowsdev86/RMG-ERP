@@ -315,8 +315,9 @@ class SupplierLedgerController extends Controller
         $data['coas'] = SupplierLedgers::with('coa')->whereNotNull('coa_id')->where('coa_id', '!=', '')->groupBy('coa_id')->get();
         // return $data['coas'];
 
-        $fcl_customers = FCLCustomer::orderBy('name', 'asc')->get();
-        $fcl_cutomer_ids = $fcl_customers->pluck('id')->all();
+        // $fcl_customers = FCLCustomer::orderBy('name', 'asc')->get();
+        $suppliers = Suppliers::orderBy('name', 'asc')->get();
+        $fcl_cutomer_ids = $suppliers->pluck('id')->all();
         $openingBalance = $fdt ? SupplierLedgers::with(['entry.unit'])
             ->when($unit, function($q) use ($unit){
                 $q->whereHas('entry.unit', function($r) use ($unit){
@@ -354,7 +355,7 @@ class SupplierLedgerController extends Controller
 
         $data['qry'] = [];
         $sl = 1;
-        foreach($fcl_customers as $ftc){
+        foreach($suppliers as $ftc){
             $bt = $ftc->balance_type;
             $ob = ($ftc->opening_balance ?? 0)+($openingBalance[$ftc->id]??0);
             $dr = $supplierBalance[$ftc->id]->debit ?? 0;

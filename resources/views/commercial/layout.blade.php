@@ -103,7 +103,11 @@
 
             </div>
             <div id="sidebar-scrollbar">
-               @include('commercial.menu')
+               @if(request()->has('terms') && request()->terms == 'mcon')
+                  @include('mcontrading.menu')
+               @else
+                  @include('commercial.menu')
+               @endif
                <div class="p-3"></div>
             </div>
          </div>

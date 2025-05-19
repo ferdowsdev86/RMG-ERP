@@ -483,6 +483,7 @@ class ProfitLossReportController extends Controller
                                             // dd($ledger_amount);
                                         }else{
                                             $unit_common_wages_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_ot_employee'][$unit_id] ?? 0;
+
                                             // dd($ledger_amount,$unit_common_wages_amount,$group_common_wages_amount);
                                             $ledger_amount -= $unit_common_wages_amount;
                                             $ledger_amount += $group_common_wages_amount * ($unit_pct_ratio[$unit_id] ?? 0);
@@ -503,8 +504,9 @@ class ProfitLossReportController extends Controller
                                             $ledger_amount += (($group_common_amount + ($mgmt_salaries[$month['month_year']]->amount ?? 0)) * ($unit_pct_ratio[$unit_id] ?? 0)) * $cew_pct;
                                         }else{
                                             $unit_common_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_non_ot_employee'][$unit_id][$ledger->id] ?? 0;
-                                            // dd($ledger_amount,$unit_common_amount,$group_common_amount);
+                                            // dd($ledger_amount,$unit_common_amount,$group_common_amount,$mgmt_salaries[$month['month_year']]->amount);
                                             // $ledger_amount -= $unit_common_amount + ($unit_id == 1 ? 850000 : ($unit_id == 2 ? 750000 : 0));
+                                            $ledger_amount -= $unit_common_amount;
                                             $ledger_amount += ($group_common_amount + ($mgmt_salaries[$month['month_year']]->amount ?? 0)) * ($unit_pct_ratio[$unit_id] ?? 0);
                                         }
                                         $expense_amount = $month['rate'] > 0 ? round($ledger_amount / $month['rate']) : 0;
@@ -520,7 +522,7 @@ class ProfitLossReportController extends Controller
                                         }else{
                                             $unit_common_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_non_ot_employee'][$unit_id][$ledger->id] ?? 0;
                                             $mkt_team_unit_wise_salary = $marketing_salary_data_from_library[$month['month_year']]['unit_wise_total'][$unit_id] ?? ($hr_mkt_monthly_salary[$month['month_year']]['unit_wise_total'][$unit_id] ?? 0);
-                                            // dd($ledger_amount,$unit_common_amount,$mkt_team_unit_wise_salary,$group_common_amount,$unit_pct_ratio[$unit_id],$mkt_team_group_salary,$unit_mkt_pct_ratio[$unit_id]);
+                                            // dd('ledger = '.$ledger_amount,'unit common = '.$unit_common_amount,'unit mkt team = '.$mkt_team_unit_wise_salary,'group common = '.$group_common_amount,'ratio = '.$unit_pct_ratio[$unit_id],'mkt group salary'.$mkt_team_group_salary,'unit mkt ratio = '.$unit_mkt_pct_ratio[$unit_id]);
                                             $ledger_amount -= ($unit_common_amount + $mkt_team_unit_wise_salary);
                                             $ledger_amount = $ledger_amount + ($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)) + ($mkt_team_group_salary * ($unit_mkt_pct_ratio[$unit_id] ?? 0));
                                         }
@@ -542,6 +544,7 @@ class ProfitLossReportController extends Controller
                                             // dd($foreign_salary_amount,$foreign_salary_cash_amount);
                                             $unit_common_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_non_ot_employee'][$unit_id][$ledger->id] ?? 0;
                                             // $ledger_amount -= ($foreign_salary_amount + $foreign_salary_cash_amount + $unit_common_amount);
+                                            // dd('ledger = '.$ledger_amount,'unit common = '.$unit_common_amount,'group common = '.$group_common_amount);
                                             $ledger_amount -= $unit_common_amount;
                                             $ledger_amount = $ledger_amount + ($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0));
                                         }

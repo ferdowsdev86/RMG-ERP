@@ -1252,7 +1252,7 @@ export default {
                     // if (this.backgroundFetch) {
                         this.filter();
                     // }
-                }, 10000);
+                }, 300000);
             },
             updateTime() {
                 var cd = new Date();

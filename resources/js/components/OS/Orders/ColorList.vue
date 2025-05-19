@@ -242,7 +242,17 @@ export default {
                     width: '42px',
                 },
                 {
-                    title: "Wash",
+                    title: "Wash Send",
+                    type: "text",
+                    key: "wash_send",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '42px',
+                },
+                {
+                    title: "Wash Receive",
                     type: "text",
                     key: "wash_qty",
                     isVisible: true,

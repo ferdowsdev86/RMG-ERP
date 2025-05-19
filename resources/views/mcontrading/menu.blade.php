@@ -18,10 +18,10 @@ $segment4 = request()->segment(4);
             <a href="{{ url('/mcontrading/invoice-list') }}" class="iq-waves-effect"><i class="las la-list"></i><span>Invoice List</span></a>
         </li>
         <li>
-            <a href="#mcon-gate-in" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
+            <a href="#mcon-products" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
                 <i class="las la-image"></i><span>Products</span><i class="las la-angle-right iq-arrow-right"></i>
             </a>
-            <ul id="mcon-gate-in" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+            <ul id="mcon-products" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 <li>
                     <a href="{{ url('/mcontrading/products') }}" class="iq-waves-effect"><i class="las la-image"></i><span>Product List</span></a>
                 </li>

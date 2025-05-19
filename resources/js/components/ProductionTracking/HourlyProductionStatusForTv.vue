@@ -104,11 +104,11 @@
                                     <div class="col-md-3 col-xs-6" style="width: 25%; float:left">
                                         <div class="panel-heading" style="padding: 0;">
                                             <v-card-title class="custom-header">
-                                                <button @click="displayForm = true; backgroundFetch = false; clearInterval(backgroundFetchInterval)" :disabled="!displayBackFlag">
+                                                <button class="back-button" @click="displayForm = true; backgroundFetch = false; clearInterval(backgroundFetchInterval)" :disabled="!displayBackFlag">
                                                     <i class="las la-chevron-circle-left" style="margin: 5px 2px; font-size: 10px;"></i>
                                                 </button>
-                                                <button @click="fullScreenBoard = !fullScreenBoard">
-                                                    <i class="las" :class="fullScreenBoard?'la-compress-arrows-alt':'la-expand-arrows-alt'" style="margin: 5px 2px; font-size: 10px;"></i>
+                                                <button @click="toggleFullscreen" class="expand-button">
+                                                    <i class="las" :class="isFullScreen?'la-compress-arrows-alt':'la-expand-arrows-alt'" style="margin: 5px 2px; font-size: 10px;"></i>
                                                 </button>
                                                 <div class="" style="display:inline">
                                                     <button
@@ -132,7 +132,7 @@
                                         <table class="table table-borderless" style="width: 200px; margin: 5px auto 0px; display: inline-flex;">
                                             <tbody>
                                                 <tr>
-                                                    <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center table-success">>= 100%</td>
+                                                    <td style="width: 140px; font-size: 10px; padding: 0 2px;" class="text-center trp-success">>= 100%</td>
                                                     <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-warning text-danger font-weight-bold">>90%</td>
                                                     <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-danger text-default font-weight-bold"><90%</td>
                                                 </tr>
@@ -571,6 +571,7 @@ export default {
                 sync: false,
                 floorCount: 0,
                 paramFromUri: null,
+                fullscreen: false
             };
         },
         computed: {
@@ -652,7 +653,7 @@ export default {
                                     } else if (percentageMeet >= 90 && percentageMeet < 100) {
                                         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
                                     } else if (percentageMeet >= 100) {
-                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
+                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'rtp-success';
                                     } else {
                                         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
                                     }
@@ -802,7 +803,7 @@ export default {
                                     } else if (percentageMeet >= 90 && percentageMeet < 100) {
                                         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
                                     } else if (percentageMeet >= 100) {
-                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
+                                        _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'trp-success';
                                     } else {
                                         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
                                     }
@@ -842,7 +843,10 @@ export default {
                     return this.attributes.floors_n_lines[this.fields.opr_id][this.fields.unit_id].floors
                 }
                 return [];
-            }
+            },
+            isFullScreen: function() {
+                return this.fullscreen;
+            },
         },
         created() {
             let uriParamsInString = window.location.search.replace('?', '').split('&');
@@ -913,6 +917,18 @@ export default {
                 // this.getFloors();
             }
             // this.syncWithServer();
+
+            this.updateFullscreenState(); // check initial state
+            document.addEventListener("fullscreenchange", this.updateFullscreenState);
+            document.addEventListener("webkitfullscreenchange", this.updateFullscreenState);
+            document.addEventListener("msfullscreenchange", this.updateFullscreenState);
+
+            
+        },
+        beforeUnmount() {
+            document.removeEventListener("fullscreenchange", this.updateFullscreenState);
+            document.removeEventListener("webkitfullscreenchange", this.updateFullscreenState);
+            document.removeEventListener("msfullscreenchange", this.updateFullscreenState);
         },
         watch: {
             'fields.unit_id': function () {
@@ -937,6 +953,128 @@ export default {
             window.removeEventListener("resize", this.handleResize);
         },
         methods: {
+
+            updateFullscreenState() {
+                this.fullscreen =
+                    document.fullscreenElement != null ||
+                    document.webkitFullscreenElement != null ||
+                    document.msFullscreenElement != null;
+
+                this.applyContentPageStyles();
+            },
+            toggleFullscreen() {
+                const elem = document.documentElement;
+                if (!this.fullscreen) {
+                    if (elem.requestFullscreen) {
+                        elem.requestFullscreen();
+                    } else if (elem.webkitRequestFullscreen) {
+                        elem.webkitRequestFullscreen();
+                    } else if (elem.msRequestFullscreen) {
+                        elem.msRequestFullscreen();
+                    }
+
+                    // const wrapper = document.querySelector('.sidebar-main-menu');
+                    // if (wrapper && wrapper.classList.contains('sidebar-main')) {
+                    // wrapper.classList.remove('sidebar-main');
+                    //     $('.iq-menu-bt-sidebar').click();
+                    // }
+
+                    const wrapperMenu = document.querySelector('.wrapper-menu');
+
+                    if (wrapperMenu && wrapperMenu.classList.contains("open")) {
+                        wrapperMenu.classList.remove("open");
+                    }
+                } else {
+                    if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                    } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                    } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                    }
+                }
+            },
+
+            applyContentPageStyles() {
+                const contentPage = document.querySelector('.content-page');
+                if (contentPage) {
+                    if (this.fullscreen) {
+                        contentPage.style.paddingTop = '0px';
+                        contentPage.style.zIndex = '100';
+                        contentPage.style.marginLeft = '0px';
+                        contentPage.style.padding = '0px';
+                    } else {
+                        // contentPage.style.paddingTop = '20px';
+                        // contentPage.style.marginLeft = '80px';
+                        // contentPage.style.padding = '70px 0 0';
+                        // contentPage.style.zIndex = 'inherit';
+                    }
+                }
+
+                const mainBody = document.querySelector('#main-body');
+                if (mainBody) {
+                    if (this.fullscreen) {
+                        mainBody.style.paddingRight = '0px';
+                        mainBody.style.paddingLeft = '0px';
+                    } else {
+                        mainBody.style.paddingRight = '15px';
+                        mainBody.style.paddingLeft = '15px';
+                    }
+                }
+
+                const colSm12 = document.querySelector('.colSm12');
+                if (colSm12) {
+                    if (this.fullscreen) {
+                        colSm12.style.paddingRight = '0px !important';
+                        colSm12.style.paddingLeft = '0px !important';
+                    } else {
+                        colSm12.style.paddingRight = '15px';
+                        colSm12.style.paddingLeft = '15px';
+                    }
+                }
+
+                const reportSection = document.querySelector('#report-section');
+                if (reportSection) {
+                    if (this.fullscreen) {
+                        reportSection.style.padding = '0px !important';
+                    } else {
+                        reportSection.style.padding = '15px 20px';
+                    }
+                }
+
+                const expandButton = document.querySelector(".expand-button > i");
+                if (expandButton) {
+                    expandButton.style.fontSize = "20px";
+                }
+
+                const backButton = document.querySelector(".back-button > i");
+                if (backButton) {
+                    backButton.style.fontSize = "20px";
+                }
+            },
+
+
+            // goFullScreen() {
+            //     const elem = document.documentElement; // or use a specific element like document.getElementById("myElement")
+
+            //     if (elem.requestFullscreen) {
+            //         elem.requestFullscreen();
+            //     } else if (elem.webkitRequestFullscreen) { // Safari
+            //         elem.webkitRequestFullscreen();
+            //     } else if (elem.msRequestFullscreen) { // IE11
+            //         elem.msRequestFullscreen();
+            //     }
+            // },
+
+            // exitFullScreen() {
+            //     if (document.exitFullscreen) {
+            //         document.exitFullscreen();
+            //     } else if (document.webkitExitFullscreen) { // Safari
+            //         document.webkitExitFullscreen();
+            //     } else if (document.msExitFullscreen) { // IE11
+            //         document.msExitFullscreen();
+            //     }
+            // },
             openPanel() {
                 this.displayColForm = true;
             },
@@ -1092,7 +1230,7 @@ export default {
                     } else if (percentageMeet >= 90 && percentageMeet < 100) {
                         this.nthClass[index][_nthHr] = 'bg-warning text-danger font-weight-bold';
                     } else {
-                        this.nthClass[index][_nthHr] = 'table-success';
+                        this.nthClass[index][_nthHr] = 'trp-success';
                     }
                 }
             },
@@ -1114,7 +1252,7 @@ export default {
                     // if (this.backgroundFetch) {
                         this.filter();
                     // }
-                }, 300000);
+                }, 10000);
             },
             updateTime() {
                 var cd = new Date();
@@ -1172,6 +1310,16 @@ export default {
                 return i + "th";
             },
             filter() {
+
+                const expandButton = document.querySelector(".expand-button > i");
+                if (expandButton) {
+                    expandButton.style.fontSize = "20px";
+                }
+
+                const backButton = document.querySelector(".back-button > i");
+                if (backButton) {
+                    backButton.style.fontSize = "20px";
+                }
 
                 // if (this.floorCount == 0) {
                 //     $.notify("No record found!", 'warning');
@@ -1649,9 +1797,6 @@ export default {
          }
     }
 </style>
-<style >
-  
-</style>
 <style scoped>
   .table th, .table td {
         padding: 0.2rem !important;
@@ -1661,10 +1806,10 @@ export default {
     }
   
     .table th {
-        font-weight: 400 !important;
+        font-weight: 400;
     }
     .table td {
-        font-weight: 400 !important;
+        font-weight: 400;
     }
     .table thead tr th {
         background: #089aa9 !important;;
@@ -1908,4 +2053,18 @@ export default {
         background-color: yellow !important;
         background: yellow !important;
     }
+
+    .trp-success {
+        background-color: #025e2b;
+        color: white;
+        font-weight: 700 !important;
+    }
+    @media (width: 960px) {
+        
+    }
+
+    .expand-button i {
+        font-size: 20px;
+    }
+
 </style>

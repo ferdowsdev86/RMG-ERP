@@ -125,12 +125,15 @@
                                                                 <i class="las la-cog icon-action action-icon-group"></i>
                                                             </a>
                                                             <div class="dropdown-menu dropdown-button-menu">
-                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                <a type="button" v-if="!row.apparel_dad_date" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="edit(row)"><i class="text-primary fa fa-edit bigger-120"></i> <span class="text-black">Edit</span>
                                                                 </a>
                                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="view(row)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
                                                                 </a>
+                                                                <!-- <a type="button" v-if="!row.apparel_dad_date" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="dadEntry(row)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">Dad Entry</span>
+                                                                </a> -->
 
                                                             </div>
                                                         </div>

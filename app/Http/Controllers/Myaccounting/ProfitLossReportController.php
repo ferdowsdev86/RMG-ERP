@@ -585,8 +585,12 @@ class ProfitLossReportController extends Controller
                                 {
                                     $ledger_expense_amount = $ledger_expense_amount * ($sub_unit_id == 8 ? 0.55 : 0.45);
                                 }
-
+                            //    if($ledger->code == '501010304')
+                            //    {
+                            //         dd($ledger_expense_amount,$common_expense,$fcl2_expense);
+                            //    }
                                 $total_expense_amount = ($common_expense * ($unit_pct_ratio[$unit_id] ?? 0)) + ($fcl2_expense * ($unit_pct_ratio[$unit_id] ?? 0)) + $ledger_expense_amount;
+
                                 $lg_exp_amount = isset($costomData[$expense_head['id']]['ledgers'][$ledger->id]) && $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ? $costomData[$expense_head['id']]['ledgers'][$ledger->id]['final_amount'] : $total_expense_amount;
                                 $expense_amount = $month['rate'] > 0 ? round($lg_exp_amount / $month['rate']) : 0;
                             }
@@ -641,21 +645,28 @@ class ProfitLossReportController extends Controller
             return $totals;
         }, []);
 
-        $revenue_cost_ledgers = DB::table('pms.chart_of_accounts')
+        $revenue_ledgers = DB::table('pms.chart_of_accounts')
         ->selectRaw("id,name,code")
-        ->whereIn('code',array_merge($revenue_coa_code,$cost_coa_code))
+        ->whereIn('code',$revenue_coa_code)
+        ->get()
+        ->keyBy('code');
+        $cost_ledgers = DB::table('pms.chart_of_accounts')
+        ->selectRaw("id,name,code")
+        ->whereIn('code',$cost_coa_code)
         ->get()
         ->keyBy('code');
 
-        $revenue_cost_transactions = DB::table('pms.entry_items as ei')
+        $revenue_cost_ledgers = collect($revenue_ledgers)->merge($cost_ledgers)->keyBy('code');
+
+        $revenue_transactions = DB::table('pms.entry_items as ei')
             ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
             // ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
             ->selectRaw("
                 ei.chart_of_account_id as id,
                 DATE_FORMAT(e.date, '%b-%y') as month,
-                COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
+                COALESCE(ROUND(SUM(IF(ei.debit_credit = 'C', ei.amount, -ei.amount)), 0), 0) as amount
             ")
-            ->whereIn('ei.chart_of_account_id', $revenue_cost_ledgers->pluck('id')->toArray())
+            ->whereIn('ei.chart_of_account_id', $revenue_ledgers->pluck('id')->toArray())
             ->whereBetween('e.date', [$startDate, $endDate])
             ->when(!empty($unit_id) && !in_array($unit_id,[-1,-2]), function ($query) use ($unit_id) {
                 $query->where('e.unit_id', $unit_id);
@@ -671,6 +682,33 @@ class ProfitLossReportController extends Controller
             ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
             ->get()
             ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
+
+        $cost_transactions = DB::table('pms.entry_items as ei')
+            ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+            // ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
+            ->selectRaw("
+                ei.chart_of_account_id as id,
+                DATE_FORMAT(e.date, '%b-%y') as month,
+                COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
+            ")
+            ->whereIn('ei.chart_of_account_id', $cost_ledgers->pluck('id')->toArray())
+            ->whereBetween('e.date', [$startDate, $endDate])
+            ->when(!empty($unit_id) && !in_array($unit_id,[-1,-2]), function ($query) use ($unit_id) {
+                $query->where('e.unit_id', $unit_id);
+            })
+            ->when(!empty($unit_id) && $unit_id == -2, function ($query) use ($sub_unit_id,$wash_unit_ids){
+                if(!empty($sub_unit_id))
+                {
+                    $query->where('e.unit_id', $sub_unit_id);
+                }else{
+                    $query->whereIn('e.unit_id', $wash_unit_ids);
+                }
+            })
+            ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
+            ->get()
+            ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
+
+        $revenue_cost_transactions = collect($revenue_transactions)->merge($cost_transactions);
 
         $data['shipment_ledger_data'] = [
             'name' => 'Shipment Value',
@@ -784,6 +822,7 @@ class ProfitLossReportController extends Controller
 
                 }else{
                     $amount = $revenue_cost_transactions[$ledger->id.'-'.$month['month_year']]->amount ?? 0;
+
                     if($ledger->code == '40103' && $unit_id == -2)
                     {
                         $amount = $amount * 0.98;//40103=Deemed Export  For Cutting Edge Wash show 98%

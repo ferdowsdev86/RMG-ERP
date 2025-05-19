@@ -10,6 +10,7 @@ Route::prefix('/mcontrading')->as('mcontrading.')->group(function (){
     Route::get('customerData', 'MconTrading\Contacts\CustomerController@data');
     Route::resource('products', 'MconTrading\Product\ProductController');
     Route::get('productData', 'MconTrading\Product\ProductController@data');
+    Route::get('barcode-generate', 'MconTrading\Product\ProductController@BarcodeGenerate');
     Route::resource('warehouses', 'MconTrading\Warehouse\WarehouseController');
     Route::get('warehouseData', 'MconTrading\Warehouse\WarehouseController@data');
     Route::resource('categories', 'MconTrading\Category\CategoryController');
@@ -17,4 +18,8 @@ Route::prefix('/mcontrading')->as('mcontrading.')->group(function (){
     Route::resource('bookings', 'MconTrading\Booking\BookingController');
     Route::get('bookingData', 'MconTrading\Booking\BookingController@data');
     Route::resource('sales', 'MconTrading\Sales\SalesController');
+    Route::get('invoice-list', 'MconTrading\Import\InvoiceController@index');
+    Route::get('get-invoice-info/{id}', 'MconTrading\Import\InvoiceController@show');
+    Route::get('gate-in-entry', 'MconTrading\Import\InvoiceController@gateInEntry');
+    Route::get('get-challan-info', 'MconTrading\Import\InvoiceController@getChallanInfo');
 });

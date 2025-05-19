@@ -61,8 +61,9 @@ class ProductController extends Controller{
         return response()->json(['status' => 'error', 'message' => 'Unable to Save Product']);
     }
     
-    public function show(Product $product){
-        //
+    public function BarcodeGenerate(){
+        $items = Product::orderBy('name', 'asc')->get(['id', 'name as item_name', 'sku as item_code']);
+        return view('mcontrading.product.barcode', compact('items'));
     }
     
     public function edit(Product $product){

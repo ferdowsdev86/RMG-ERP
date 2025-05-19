@@ -32,9 +32,9 @@ class BookingController extends Controller
             $q->where('booking_id', 'like', '%' . $request->booking_id . '%');
         });
 
-        if($request->per_page == 'All' && $qry->count() > 0) {
-            $per_page = $qry->count();
-        } else if ($request->per_page == 'All' && $qry->count() == 0) {
+        if($request->per_page == 'All' && $query->count() > 0) {
+            $per_page = $query->count();
+        } else if ($request->per_page == 'All' && $query->count() == 0) {
             $per_page = 1;
         } else {
             $per_page = $request->per_page;

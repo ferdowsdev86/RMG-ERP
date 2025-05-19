@@ -1581,14 +1581,15 @@ if(!function_exists('bank_routing')){
 if(!function_exists('module_name')){
     function module_name()
     {
-        return [
-            'HR'=>'HR',
-            'Merchandising'=>'Merchandising',
-            'Store'=>'Store',
-            'Store-Inventory'=>'Store Inventory',
-            'Bill-Tracking' => 'Bill Tracking',
-            'PMS' => 'PMS',
-        ];
+        return DB::table('permissions')->pluck('module', 'module')->unique()->toArray();
+        // return [
+        //     'HR'=>'HR',
+        //     'Merchandising'=>'Merchandising',
+        //     'Store'=>'Store',
+        //     'Store-Inventory'=>'Store Inventory',
+        //     'Bill-Tracking' => 'Bill Tracking',
+        //     'PMS' => 'PMS',
+        // ];
     }
 }
 

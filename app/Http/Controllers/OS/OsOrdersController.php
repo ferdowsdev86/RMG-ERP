@@ -3,9 +3,13 @@
 namespace App\Http\Controllers\OS;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use DB;
+use App\Models\Merch\MrCommonApproval;
+use App\Models\OS\OsOrder;
+use App\Notifications\Merch\OrderCostingApprovalNotification;
+use App\User;
+use DB, Cache;
+use Illuminate\Http\Request;
 
 class OsOrdersController extends Controller
 {
@@ -46,7 +50,7 @@ class OsOrdersController extends Controller
         $query = DB::table('mbm_os.os_orders as ord')
             // ->leftJoin('mr_order_entry as moe', 'ord.mr_order_id', '=', 'moe.order_id')
             ->select(
-                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id'
+                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ord.order_status'
             )
             ->orderBy('ord.odd', 'DESC')
             ->when($request->filled('search'), function ($q) use ($request) {
@@ -111,7 +115,7 @@ class OsOrdersController extends Controller
             ->leftJoin('mbm_os.os_orders as ord', 'ordClr.os_order_id', '=', 'ord.id')
             // ->leftJoin('mr_order_entry as moe', 'ord.mr_order_id', '=', 'moe.order_id')
             ->select(
-                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ordClr.clr_id', 'ordClr.clr_qty', 'ordClr.delivery_date', 'ordClr.cutting_qty', 'ordClr.sewing_qty', 'ordClr.wash_qty', 'ordClr.finish_qty', 'ordClr.packing_qty', 'ordClr.ship_qty'
+                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ordClr.clr_id', 'ordClr.clr_qty', 'ordClr.delivery_date', 'ordClr.cutting_qty', 'ordClr.sewing_qty', 'ordClr.wash_qty', 'ordClr.wash_send', 'ordClr.finish_qty', 'ordClr.packing_qty', 'ordClr.ship_qty'
             )
             ->orderBy('ord.odd', 'DESC')
             ->when($request->filled('search'), function ($q) use ($request) {
@@ -290,22 +294,28 @@ class OsOrdersController extends Controller
                     DB::rollback();
                     return $data;
                 }
-                
-                $insOrd = collect($ord)->only(['style', 'season', 'product_type', 'order_qty', 'month_year', 'pcd', 'cm', 'order_fob'])
+                $style = $this->getStyleCode($ord);
+                $insOrd = collect($ord)->only(['season', 'product_type', 'order_qty', 'month_year', 'pcd', 'cm', 'order_fob', 'odd', ''])
                     ->merge([
+                        'style' => $style,
                         'os_unit_id' => $osUnit['id'],
                         'mr_order_id' => $ord['order_id'],
                         'mr_order_code' => $ord['order_code'],
-                        'buyer_id' => $ord['prod_unit'],
-                        'odd' => $ord['order_delivery_date'],
+                        'buyer_id' => 16, // 16 = GSL $ord['prod_unit'],
                         'status' => 1,
-                        'order_status' => 'Active',
+                        'order_status' => $ord['max_cm'] >= $ord['cm']?'Active':'Approval Pending',
                         'created_by' => auth()->user()->id
                     ]);
+
                 $orderCodeNo = $this->getOrderCode($osUnit);
                 $insOrd['os_order_code'] = $orderCodeNo['order_no'];
                 $insOrd['order_sl'] = $orderCodeNo['order_sl'];
                 $ordId = DB::table('mbm_os.os_orders')->insertGetId($insOrd->toArray());
+                // $ordId = 1;
+                if($ord['max_cm'] < $ord['cm']) {
+                    // approve process
+                    $this->orderProcessForApproval($ordId, $ord['order_code']);
+                }
                 $ordClrData = collect($ordsClr[$ord['order_id']])->map(function ($item) use($osUnit, $ordId){
                     $item['os_unit_id'] = $osUnit['id'];
                     $item['os_order_id'] = $ordId;
@@ -349,6 +359,61 @@ class OsOrdersController extends Controller
                     });
             });
         return $ordClr;
+    }
+
+    public function getStyleCode($ord)
+    {
+        $stlCode = 'GSL'.$ord['unit_code'].'-'.$ord['mr_buyer_b_id'].'-'.$ord['style'].'-';
+        $lastStlNo = DB::table('mbm_os.os_orders')->where('style', 'LIKE', $stlCode.'%')->orderByRaw('CAST(order_sl AS UNSIGNED) desc')
+            ->pluck('style')
+            ->first()??null;
+        $replaces = [$stlCode];
+        $repNo = (int)str_replace($replaces, '', $lastStlNo);
+        $baseOrderSl = $repNo + 1;
+        $baseOrderSl = str_pad($baseOrderSl, 3, "0", STR_PAD_LEFT);
+        return $stlCode.$baseOrderSl;
+    }
+
+    public function orderProcessForApproval($ordId, $ordCode)
+    {
+        $getProcess = OsOrder::getApprovalProcess();
+        if($getProcess != null && count($getProcess->active_process) > 0){
+            $firstStage = $getProcess->active_process[0];
+            $approval = [
+                'process_id' => $firstStage->id,
+                'approval_name' => 'os_orders',
+                'description' => 'OS Order CM Approval',
+                'subject_type' => 'App\Models\OS\OsOrder',
+                'subject_id' => $ordId,
+                'causer_type' => 'App\User',
+                // 'causer_id' => auth()->user()->id,
+                'position' => 1,
+                'stage_status' => $firstStage->serial,
+                'permission' => $firstStage->permission,
+                'created_by' => auth()->user()->id,
+                'created_at' => date('Y-m-d H:i:s')
+            ];
+
+            $mail_notification_data = $approval;
+            $mail_notification_data['notifiable_type'] = 'os_orders';
+            $mail_notification_data['mail_subject'] = 'Os Order CM Approval Notification - '.$ordCode;
+            $mail_notification_data['mail_body'] = 'This is to inform you that Order No.: <b>"'.$ordCode.'" CM pending for approval process. Please kindly click the below button to complete the approval process.';
+            $notified_users = [];
+
+            $users = User::permission($firstStage->permission)->get();
+            if(!$users->isEmpty())
+            {
+                foreach ($users as $user) {
+                    array_push($notified_users,$user->id);
+                    $mail_notification_data['btn_link'] = url('os-order-cm-approval-url?email='.$user->email.'&&_token='.base64_encode('os_orders'));
+                    $user->notify((new OrderCostingApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                }
+            }
+            $approval['notified_id'] = implode(",",$notified_users);
+            MrCommonApproval::insertOrIgnore($approval);
+
+            Cache::forget('typewise_approval_count');
+        }
     }
 
     public function getOrderCode($osUnit)
@@ -438,15 +503,21 @@ class OsOrdersController extends Controller
         // dd($request->all());
         try {
             $queryOrder = DB::table('mr_order_entry as o')
-                ->select('o.order_id', 'o.prod_unit', 'o.unit_id', 'o.order_code', 's.stl_no as style', 's.mr_season_se_id', 'o.order_qty', 'o.mr_buyer_b_id', 'o.order_delivery_date', 'o.pcd', 's.prd_type_id', 'o.mr_brand_br_id', 'ms.se_name as season', 'p.prd_type_name as product_type', 'oboc.cm', 'oboc.agent_fob as order_fob', 
-                    DB::raw("CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0')) as month_year"),
+                ->select('o.order_id', 'o.prod_unit', 'o.unit_id', 'o.order_code', 
+                    'o.order_qty', 'o.mr_buyer_b_id', 'o.order_delivery_date', 'o.pcd', 'o.mr_brand_br_id', 
+                    // 'ms.se_name as season', 
+                    // 'p.prd_type_name as product_type', 
+                    // 'oboc.cm', 'oboc.agent_fob as order_fob',
+                    's.stl_no', 's.stl_product_name', 's.mr_season_se_id', 's.prd_type_id',
+                    'ord.style', 'ord.season', 'ord.product_type', 'ord.cm','ord.order_fob', 'ord.odd', 'ord.month_year as month_year',
+                    DB::raw("CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0')) as ord_month_year"),
                     DB::raw("'0' as checked"),
                 )
-                ->leftJoin('mr_order_bom_other_costing as oboc', 'o.order_id', 'oboc.mr_order_entry_order_id')
+                // ->leftJoin('mr_order_bom_other_costing as oboc', 'o.order_id', 'oboc.mr_order_entry_order_id')
                 ->leftJoin('mbm_os.os_orders as ord', 'o.order_id', 'ord.mr_order_id')
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-                ->leftJoin('mr_season as ms', 'o.mr_season_se_id', 'ms.se_id')
-                ->leftJoin('mr_product_type as p', 's.prd_type_id', 'p.prd_type_id')
+                // ->leftJoin('mr_season as ms', 'o.mr_season_se_id', 'ms.se_id')
+                // ->leftJoin('mr_product_type as p', 's.prd_type_id', 'p.prd_type_id')
                 ->whereIn('o.mr_buyer_b_id', $request->buyer)
                 ->where('o.order_qty', '>', 0);
             if (isset($request->report_type)) {
@@ -476,6 +547,42 @@ class OsOrdersController extends Controller
                 $queryOrder->where('o.order_id', $request->order_id);
             }
             $orderData = $queryOrder->get();
+            if(count($orderData) > 0){
+                $getOrderIds = collect($orderData)->pluck('order_id');
+                $productType = product_type_by_id();
+                $seasons = season_by_id();
+                $units = collect(unit_by_id())->pluck('hr_unit_code', 'hr_unit_id');
+                $reportType = $request->report_type;
+                $bomOthCosting = DB::table('mr_order_bom_other_costing')
+                    ->select('mr_order_entry_order_id as order_id', 'cm', 'agent_fob as order_fob')
+                    ->whereIn('mr_order_entry_order_id', $getOrderIds)
+                    ->get()
+                    ->keyBy('order_id');
+                $orderData = collect($orderData)->map(function($q)use($productType, $seasons, $bomOthCosting, $reportType, $units){
+                    $q->order_cm = $bomOthCosting[$q->order_id]->cm??0;
+                    $q->unit_code = $units[$q->prod_unit]??'';
+                    $q->style_unique = '';
+                    if($reportType == 2){
+                        $q->season = $seasons[$q->mr_season_se_id]->se_name??null;
+                        $q->product_type = $productType[$q->prd_type_id]->prd_type_name??null;
+                        $q->order_fob = $bomOthCosting[$q->order_id]->order_fob??0;
+                        $q->style = $q->stl_product_name == null?$q->stl_no:$q->stl_product_name;
+                        $q->month_year = $q->ord_month_year;
+                        $q->odd = $q->order_delivery_date;
+                        $q->cm = $q->order_cm;
+                        $q->max_cm = round(($q->cm * .75), 2);
+                        $q->style_unique = 'GSL'.$q->unit_code.'-'.$q->mr_buyer_b_id.'-';
+                    }
+                    $minMonYr = date('Y-m-d', strtotime('-60 days', strtotime($q->odd)));
+                    if(date('d', strtotime($minMonYr)) >= 25){
+                        $minMonYr = date('Y-m-d', strtotime('+1 month', strtotime($minMonYr)));
+                    }
+                    $q->min_month_year = date('Y-m', strtotime($minMonYr));
+                    $q->max_month_year = date('Y-m', strtotime($q->month_year));
+                    return $q;
+                });
+            }
+
             $data['type'] = 'success';
             $data['values'] = $orderData;
         } catch (\Exception $e) {
@@ -489,7 +596,131 @@ class OsOrdersController extends Controller
         $data['type'] = 'error';
         try {
             $ordQuery = DB::table('mbm_os.os_orders as o')
-                ->select('o.os_unit_id', 'o.os_order_code', 'o.mr_order_code', 'o.buyer_id', 'o.style', 'o.season', 'o.product_type', 'o.order_qty', 'o.month_year', 'o.odd', 'o.pcd', 'o.cm', 'o.order_fob', 'oc.delivery_date', 'oc.clr_id', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty',
+                ->select('o.os_unit_id', 'o.order_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty'
+                )
+                ->leftJoin('mbm_os.os_order_color as oc', 'o.id', 'oc.os_order_id')
+                ->where('o.status', 1);
+            if(isset($request->month_year) && $request->month_year != ''){
+                $ordQuery->where('o.month_year', $request->month_year);
+            }
+            $getOrd = $ordQuery->cursor();
+            $collection = collect($getOrd);
+            // generate summary
+            function generateSummary($collection): array {
+                $uniqueOrd = $collection->unique('mr_order_code');
+                return [
+                    'total_order'     => $uniqueOrd->sum('order_qty')??0,
+                    'total_cutting'   => $collection->sum('cutting_qty'),
+                    'total_sewing'    => $collection->sum('sewing_qty'),
+                    'total_wash_send' => $collection->sum('wash_send'),
+                    'total_wash'      => $collection->sum('wash_qty'),
+                    'total_finish'    => $collection->sum('finish_qty'),
+                    'total_packing'   => $collection->sum('packing_qty'),
+                    'total_ship'      => $collection->sum('ship_qty'),
+                ];
+            }
+            // order wise summary
+            $summary = generateSummary($collection);
+            
+            $buyerNames = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+            $unitNames  = DB::table('mbm_os.os_units')->pluck('unit_name', 'id');
+            
+            $groupedData = $collection->groupBy('os_unit_id')->mapWithKeys(function ($unitOrders, $unitId) use ($unitNames) {
+                return [$unitId => [
+                    'name'    => $unitNames[$unitId] ?? null,
+                    'unit_id' => $unitId,
+                    'summary' => generateSummary($unitOrders)
+                ]];
+            })->values();
+
+            $data['type'] = 'success';
+            $data['values'] = [
+                'summary' => $summary,
+                'data' => $groupedData->values(),
+            ];
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();   
+        }
+        return response()->json($data);
+    }
+
+    public function dashbardDetailsData(Request $request)
+    {
+        $data['type'] = 'error';
+        // dd($request->all());
+        try {
+            $ordQuery = DB::table('mbm_os.os_orders as o')
+                ->select('o.os_unit_id', 'o.os_order_code', 'o.mr_order_code', 'o.buyer_id', 'o.style', 'o.season', 'o.product_type', 'o.order_qty', 'o.month_year', 'o.odd', 'o.pcd', 'o.cm', 'o.order_fob', 'oc.delivery_date', 'oc.clr_id', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty',
+                    DB::raw('order_qty * order_fob as fob'),
+                    DB::raw('order_qty * cm as ord_cm'),
+                    DB::raw('CONCAT_WS("-", oc.os_order_id, oc.clr_id) as ord_clr')
+                )
+                ->leftJoin('mbm_os.os_order_color as oc', 'o.id', 'oc.os_order_id')
+                ->where('o.status', 1);
+            if(!empty($request->unit_id)){
+                $ordQuery->where('o.os_unit_id', $request->unit_id);
+            }
+            if(isset($request->month_year) && $request->month_year != ''){
+                $ordQuery->where('o.month_year', $request->month_year);
+            }
+            $getOrd = $ordQuery->cursor();
+            $collection = collect($getOrd);
+            $ordClrIds = $collection->pluck('ord_clr')->unique()->values();
+            // $getProd = DB::table('mbm_os.os_daily_productions')
+            //     ->selectRaw('')
+            //     ->whereIn(DB::raw("CONCAT_WS('-', os_order_id, clr_id)"), $ordClrIds)
+            //     ->get();
+            // dd($ordClrIds, $getProd);
+            // $collection->map(function($q){
+            //     dd($q);
+            // });
+            // generate summary
+            function generateSummary($collection): array {
+                $uniqueOrd = $collection->unique('mr_order_code');
+                return [
+                    'total_order'     => $uniqueOrd->sum('order_qty')??0,
+                    'total_cm'        => round($uniqueOrd->sum('ord_cm'))??0,
+                    'total_fob'       => round($uniqueOrd->sum('fob'))??0,
+                    'total_cutting'   => $collection->sum('cutting_qty'),
+                    'total_sewing'    => $collection->sum('sewing_qty'),
+                    'total_wash_send' => $collection->sum('wash_send'),
+                    'total_wash'      => $collection->sum('wash_qty'),
+                    'total_finish'    => $collection->sum('finish_qty'),
+                    'total_packing'   => $collection->sum('packing_qty'),
+                    'total_ship'      => $collection->sum('ship_qty'),
+                ];
+            }
+            // order wise summary
+            $summary = generateSummary($collection);
+            // dd($summary);
+            $unitNames  = DB::table('mbm_os.os_units')->pluck('unit_name', 'id');
+            
+            $groupedData = $collection->groupBy('month_year', true)
+                ->map(function($mc, $k) {
+                    $mg = (object)[];
+                    $mg->summary = generateSummary($mc);
+                    $mg->month_year = $k;
+                    $mg->data = $mc;
+                    return $mg;
+                })->sortBy('month_year');
+            $data['type'] = 'success';
+            $data['values'] = [
+                'unit' => $unitNames[$request->unit_id] ?? null,
+                'summary' => $summary,
+                'data' => $groupedData->values(),
+            ];
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();   
+        }
+        return response()->json($data);
+    }
+
+    public function dashbardOldData(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $ordQuery = DB::table('mbm_os.os_orders as o')
+                ->select('o.os_unit_id', 'o.os_order_code', 'o.mr_order_code', 'o.buyer_id', 'o.style', 'o.season', 'o.product_type', 'o.order_qty', 'o.month_year', 'o.odd', 'o.pcd', 'o.cm', 'o.order_fob', 'oc.delivery_date', 'oc.clr_id', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty',
                     DB::raw('order_qty * order_fob as fob'),
                     DB::raw('order_qty * cm as ord_cm')
                 )
@@ -504,15 +735,16 @@ class OsOrdersController extends Controller
             function generateSummary($collection): array {
                 $uniqueOrd = $collection->unique('mr_order_code');
                 return [
-                    'total_order'   => $uniqueOrd->sum('order_qty')??0,
-                    'total_cm'      => round($uniqueOrd->sum('ord_cm'))??0,
-                    'total_fob'     => round($uniqueOrd->sum('fob'))??0,
-                    'total_cutting' => $collection->sum('cutting_qty'),
-                    'total_sewing'  => $collection->sum('sewing_qty'),
-                    'total_wash'    => $collection->sum('wash_qty'),
-                    'total_finish'  => $collection->sum('finish_qty'),
-                    'total_packing' => $collection->sum('packing_qty'),
-                    'total_ship'    => $collection->sum('ship_qty'),
+                    'total_order'     => $uniqueOrd->sum('order_qty')??0,
+                    'total_cm'        => round($uniqueOrd->sum('ord_cm'))??0,
+                    'total_fob'       => round($uniqueOrd->sum('fob'))??0,
+                    'total_cutting'   => $collection->sum('cutting_qty'),
+                    'total_sewing'    => $collection->sum('sewing_qty'),
+                    'total_wash_send' => $collection->sum('wash_send'),
+                    'total_wash'      => $collection->sum('wash_qty'),
+                    'total_finish'    => $collection->sum('finish_qty'),
+                    'total_packing'   => $collection->sum('packing_qty'),
+                    'total_ship'      => $collection->sum('ship_qty'),
                 ];
             }
             // order wise summary
@@ -565,5 +797,10 @@ class OsOrdersController extends Controller
             $data['message'] = $e->getMessage();   
         }
         return response()->json($data);
+    }
+
+    public function cmAppList($value='')
+    {
+        dd("HI");
     }
 }

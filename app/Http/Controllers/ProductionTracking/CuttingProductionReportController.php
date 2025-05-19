@@ -220,7 +220,8 @@ class CuttingProductionReportController extends Controller
             });
             // end get and stuffing ref po
 
-            $dailyProductionReportData = collect($dataList)->map(function ($dailyProduction) use ($dailyProductionGrp, $request,$operations,$getPacking) {
+            $data = [];
+            collect($dataList)->map(function ($dailyProduction) use (&$data, $dailyProductionGrp, $request,$operations,$getPacking) {
 
                 $key1 = $dailyProduction->hr_unit_id . '-' . $dailyProduction->stl_id . '-' . $dailyProduction->order_id . '-'. $dailyProduction->po_id . '-' . $dailyProduction->clr_id . '-1-Out';
                 $dailyProductionQty = isset($dailyProductionGrp[$key1]) ? collect($dailyProductionGrp[$key1]) : collect([]);
@@ -243,10 +244,15 @@ class CuttingProductionReportController extends Controller
                 // {
                 //     return (($dailyProduction->shipped_qty/$dailyProduction->clr_qty) * 100) < 98 ? $dailyProduction : null;
                 // }else{
-                    return $dailyProduction;
+                if (!isset($data[$dailyProduction->po_id])) {
+                    $data[$dailyProduction->po_id] = $dailyProduction;
+                }
+                 
+                    // return $dailyProduction;
                 // }
 
-            })->filter()->values()
+            });
+            $dailyProductionReportData = collect($data)->filter()->values()
                 ->groupBy('b_shortname')
                 ->map(function ($style) {
                     return $style->groupBy('stl_no')

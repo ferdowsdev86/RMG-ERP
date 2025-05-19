@@ -173,7 +173,7 @@ class ProfitLossReportController extends Controller
             ->selectRaw("
                 ei.chart_of_account_id as id,
                 DATE_FORMAT(e.date, '%b-%y') as month,
-                COALESCE(ROUND(ABS(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount))),0), 0) as amount
+               COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
             ")
             ->whereIn('ei.chart_of_account_id', $expense_ledger_ids)
             ->whereBetween('e.date', [$startDate, $endDate])
@@ -197,7 +197,7 @@ class ProfitLossReportController extends Controller
         // ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
         ->selectRaw("
             DATE_FORMAT(e.date, '%b-%y') as month,c.account_group_id,CONCAT_WS('-',c.account_group_id,DATE_FORMAT(e.date, '%b-%y')) as group_key,
-            COALESCE(ROUND(ABS(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount))),0), 0) as amount
+            COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
         ")
         // ->when($unit_id != -1,function($q){
         //     $q->whereIn('e.unit_id', [1,2,3,8,17]);
@@ -218,7 +218,7 @@ class ProfitLossReportController extends Controller
             ->selectRaw("
                 ei.chart_of_account_id as id,
                 DATE_FORMAT(e.date, '%b-%y') as month,
-                COALESCE(ROUND(ABS(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount))),0), 0) as amount
+                COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
             ")
             ->whereIn('ei.chart_of_account_id', $other_charge_ledger_ids)
             ->whereIn('e.unit_id',[1,2,3])
@@ -250,7 +250,7 @@ class ProfitLossReportController extends Controller
                 ->selectRaw("
                     ei.chart_of_account_id as id,
                     DATE_FORMAT(e.date, '%b-%y') as month,
-                    COALESCE(ROUND(ABS(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount))),0), 0) as amount
+                    COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
                 ")
                 ->whereIn('ei.chart_of_account_id', $expense_ledger_ids)
                 ->whereIn('ei.cost_centre_id', $common_cost_centers)
@@ -266,7 +266,7 @@ class ProfitLossReportController extends Controller
                 ->selectRaw("
                     ei.chart_of_account_id as id,
                     DATE_FORMAT(e.date, '%b-%y') as month,
-                    COALESCE(ROUND(ABS(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount))),0), 0) as amount
+                    COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
                 ")
                 ->whereIn('ei.chart_of_account_id', $expense_ledger_ids)
                 ->whereBetween('e.date', [$startDate, $endDate])
@@ -456,6 +456,7 @@ class ProfitLossReportController extends Controller
                     $gkey = "{$ledger->id}-{$month['month_year']}";
                     if(!empty($unit_id) && $unit_id != -1)
                     {
+
                         $costomData = isset($profit_loss_report_custom_data[$month['month_year']]) ? collect($profit_loss_report_custom_data[$month['month_year']]->ledger_data['expense_ledger_data'])->keyBy('id') : [];
                         if(empty($ledger->account_group_id))
                         {
@@ -649,7 +650,7 @@ class ProfitLossReportController extends Controller
             ->selectRaw("
                 ei.chart_of_account_id as id,
                 DATE_FORMAT(e.date, '%b-%y') as month,
-                COALESCE(ROUND(ABS(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount))),0), 0) as amount
+                COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
             ")
             ->whereIn('ei.chart_of_account_id', $revenue_cost_ledgers->pluck('id')->toArray())
             ->whereBetween('e.date', [$startDate, $endDate])

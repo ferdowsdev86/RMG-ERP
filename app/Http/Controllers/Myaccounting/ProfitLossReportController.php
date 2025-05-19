@@ -752,11 +752,11 @@ class ProfitLossReportController extends Controller
                             {
                                 $lg_final_amount = $customData[$ledger->id]['final_amount'];
                                 $amount = $lg_final_amount;
+                                $amount = $month['rate'] > 0 ? round($amount/$month['rate']) : 0;
                             }else{
                                 $lg_final_amount = $other_charges_unit_ratio[$month['month_year']]['units'][$unit_id]['total_value'] ?? 0;
                                 $amount = round($lg_final_amount * $dollar_rate);
                             }
-
 
                         }else{
                             if(!empty($sub_unit_id))
@@ -765,6 +765,7 @@ class ProfitLossReportController extends Controller
                                 {
                                     $lg_final_amount = $customData[$ledger->id]['final_amount'];
                                     $amount = $lg_final_amount;
+                                    $amount = $month['rate'] > 0 ? round($amount/$month['rate']) : 0;
                                 }else{
                                     $lg_final_amount = $other_charges_unit_ratio[$month['month_year']]['units'][$unit_id]['total_value'] ?? 0;
                                     $amount = round($lg_final_amount * $dollar_rate);
@@ -774,9 +775,8 @@ class ProfitLossReportController extends Controller
                                 $amount = round($lg_final_amount * $dollar_rate);
                             }
                         }
-
                     }
-                    $amount = $month['rate'] > 0 ? round($amount/$month['rate']) : 0;
+
 
                 }else{
                     $amount = $revenue_cost_transactions[$ledger->id.'-'.$month['month_year']]->amount ?? 0;

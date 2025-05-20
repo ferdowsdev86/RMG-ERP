@@ -49,7 +49,8 @@ class HomeController extends Controller
         }else{
             $announcements = [];
         }
-        if(auth()->user()->hasRole('Super Admin')){
+
+        if(in_array(auth()->user()->id, [41,190,485])){
             $display_log_ora = DB::table('error_ora_syn')
                 ->select('msg', 'created_at')
                 ->whereDate('created_at', '>=', date('Y-m-d', strtotime('-1 day')))
@@ -64,6 +65,7 @@ class HomeController extends Controller
         }else{
             $display_log = [];
         }
+
         return view('user.index', compact('leaves','announcements', 'display_log'));
     }
 

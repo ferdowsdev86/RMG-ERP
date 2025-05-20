@@ -101,7 +101,7 @@
                </div>
             </div>
          </div>
-        @if(auth()->user()->hasRole('Super Admin'))
+        @if(isset($display_log) && count($display_log) > 0)
         <div class="col-sm-12 mbm-erp left-middle-div">
             <div class="panel iq-card-block iq-card-stretch iq-card-height" style="height: calc(100% - 10px);">
                <div class="panel-heading d-flex justify-content-between">

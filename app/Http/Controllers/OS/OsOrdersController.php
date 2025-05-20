@@ -9,6 +9,7 @@ use App\Models\OS\OsOrder;
 use App\Notifications\Merch\OrderCostingApprovalNotification;
 use App\User;
 use DB, Cache;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class OsOrdersController extends Controller
@@ -681,15 +682,74 @@ class OsOrdersController extends Controller
             }
             $getOrd = $ordQuery->cursor();
             $collection = collect($getOrd);
+            
             $ordClrIds = $collection->pluck('ord_clr')->unique()->values();
-            // $getProd = DB::table('mbm_os.os_daily_productions')
-            //     ->selectRaw('')
-            //     ->whereIn(DB::raw("CONCAT_WS('-', os_order_id, clr_id)"), $ordClrIds)
-            //     ->get();
-            // dd($ordClrIds, $getProd);
-            // $collection->map(function($q){
-            //     dd($q);
-            // });
+
+            // Step 2: Fetch related production data
+            $getProd = DB::table('mbm_os.os_daily_productions')
+                ->selectRaw("
+                    CONCAT_WS('-', os_order_id, clr_id) as ord_clr,
+                    cutting_qty, sewing_qty, wash_send, wash_qty, 
+                    finish_qty, packing_qty, ship_qty, prod_date
+                ")
+                ->whereIn(DB::raw("CONCAT_WS('-', os_order_id, clr_id)"), $ordClrIds)
+                ->get()
+                ->groupBy('ord_clr');
+
+            // Step 3: Process each item in the collection
+            $today = Carbon::today();
+
+            $collection->transform(function ($q) use ($getProd, $today) {
+                $lastProd = $getProd[$q->ord_clr] ?? collect();
+
+                $q->sewing_achive_status = true;
+                $q->lastSewQty = 0;
+                $q->finish_achive_status = true;
+                $q->lastFinishQty = 0;
+
+                if ($lastProd->isNotEmpty()) {
+                    // Get the latest sewing production record
+                    $latestSewing = $lastProd->where('sewing_qty', '>', 0)
+                        ->sortByDesc('prod_date')
+                        ->first();
+
+                    $q->lastSewQty = $latestSewing->sewing_qty ?? 0;
+
+                    // Get the latest finishing production quantity (not used in logic here, but kept if needed)
+                    $latestFinish = $lastProd->where('finish_qty', '>', 0)
+                        ->sortByDesc('prod_date')
+                        ->first();
+
+                    $q->lastFinishQty = $latestFinish->finish_qty ?? 0;
+
+                    if ($q->lastSewQty > 0) {
+                        $sewDeliveryDate = Carbon::parse($q->delivery_date)->subDays(2);
+                        $q->sewDeliveryDate = $sewDeliveryDate->toDateString();
+
+                        $q->remainsewDays = $today->diffInDays($sewDeliveryDate, false);
+                        $q->sewAchiveDays = ceil(($q->clr_qty - $q->sewing_qty) / $q->lastSewQty);
+
+                        if ($q->sewAchiveDays > $q->remainsewDays) {
+                            $q->sewing_achive_status = false;
+                        }
+                    }
+
+                    if ($q->lastFinishQty > 0) {
+                        $finishDeliveryDate = Carbon::parse($q->delivery_date)->subDays(1);
+                        $q->finishDeliveryDate = $finishDeliveryDate->toDateString();
+
+                        $q->remainFinishDays = $today->diffInDays($finishDeliveryDate, false);
+                        $q->finishAchiveDays = ceil(($q->clr_qty - $q->finish_qty) / $q->lastFinishQty);
+
+                        if ($q->finishAchiveDays > $q->remainFinishDays) {
+                            $q->finish_achive_status = false;
+                        }
+                    }
+                }
+
+                return $q;
+            });
+
             // generate summary
             function generateSummary($collection): array {
                 $uniqueOrd = $collection->unique('mr_order_code');

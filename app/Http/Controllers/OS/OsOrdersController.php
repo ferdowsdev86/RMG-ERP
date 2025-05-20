@@ -298,9 +298,10 @@ class OsOrdersController extends Controller
                     return $data;
                 }
                 $style = $this->getStyleCode($ord);
-                $insOrd = collect($ord)->only(['season', 'product_type', 'order_qty', 'month_year', 'pcd', 'cm', 'order_fob', 'odd', 'mr_style'])
+                $insOrd = collect($ord)->only(['season', 'product_type', 'order_qty', 'month_year', 'pcd', 'cm', 'order_fob', 'odd'])
                     ->merge([
                         'style' => $style,
+                        'mr_style' => $ord['style'],
                         'os_unit_id' => $osUnit['id'],
                         'mr_order_id' => $ord['order_id'],
                         'mr_order_code' => $ord['order_code'],
@@ -371,7 +372,7 @@ class OsOrdersController extends Controller
 
         // Try to get the existing style code from the DB
         $existingCode = DB::table('mbm_os.os_style_code')
-            ->where('stl_name', $ord['mr_style'])
+            ->where('stl_name', $ord['style'])
             ->value('code');
 
         // If code doesn't exist, generate a new one
@@ -382,7 +383,7 @@ class OsOrdersController extends Controller
             $nextCode = is_numeric($maxCode) ? (int) $maxCode + 1 : 1;
 
             DB::table('mbm_os.os_style_code')->insert([
-                'stl_name' => $ord['mr_style'],
+                'stl_name' => $ord['style'],
                 'code' => $nextCode,
             ]);
 

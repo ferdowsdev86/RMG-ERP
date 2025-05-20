@@ -1,289 +1,49 @@
 <template>
     <div>
-          <!-- Desktop only block -->
-        <div class="col-md pb-0 d-none d-md-block" v-if="!isMobile">
-            <!-- Desktop content here -->
-            <div class="iq-card iq-accordion-block accordion-active" v-if="displayForm">
-                <div class="active-mat clearfix">
-                    <div class="container-fluid">
-                        <div class="row">
-                            <div class="col pb-0">
-                                <span class="header-title"> Hourly Production Status</span>
-                            </div>
-                            <div class="col pb-0">                                                                   
-                                <div class="form-group has-float-label has-required select-search-group">
-                                    <v-select
-                                        v-model="fields.unit_id"
-                                        label="hr_unit_short_name"
-                                        :reduce="hr_unit_short_name => hr_unit_short_name.hr_unit_id"
-                                        :filterable="false"
-                                        :options="attributes.units"
-                                        id="unit"
-                                        placeholder="Type to search unit ..."
-                                    >
-                                    </v-select>
-                                    <label for="unit"> Unit</label>
-                                </div>
-                            </div>
-                            <div class="col pb-0">
-                                <div class="form-group has-float-label has-required">
-                                    <input type="date" v-model="fields.production_date" class="form-control" id="incentive-date" required />
-                                    <label for="incentive-date">Production Date</label>
-                                </div>
-                            </div>
-                            <div class="col-2 pb-0 pr-0">
-                                <div class="form-group has-float-label has-required select-search-group">
-                                    <v-select v-model="fields.opr_id" label="label"
-                                        :reduce="item => item.value" :filterable="false"
-                                        :options="[{'label': 'Cutting', 'value': 1}, {'label': 'Sewing', 'value': 2}, {'label': 'Finish', 'value': 3}]"   @input="filter()" id="operation-type"
-                                        placeholder="Type to search operation ...">
-                                        
-                                    </v-select>
-                                    <label for="operation-type"> Operation Type</label>
-                                </div>
-                            </div>
-                            <div class="col pb-0">
-                               
-                                <div class="form-group has-float-label has-required select-search-group" v-if="fields.unit_id && fields.opr_id">
-                                    <v-select
-                                        v-model="fields.floor_id"
-                                        label="label"
-                                        :reduce="floor => floor.value"
-                                        :filterable="false"
-                                        :options="attributes.floors_n_lines[fields.opr_id][fields.unit_id].floors"
-                                        id="unit_floor"
-                                        placeholder="Type to search unit floor..."
-                                    >
-                                    </v-select>
-                                    <label for="unit_floor"> Floors</label>
-                                </div>
-                            </div>
-                            <div class="col pb-0" v-if="isSuperAdmin()">
-                                <div class="custom-control custom-switch">
-                                    <input type="checkbox" class="custom-control-input" id="new_method" v-model="fields.new" checked="">
-                                    <label class="custom-control-label" for="new_method">New Method</label>
-                                </div>
-                            </div>
-                            <div class="col pb-0">
-                                <div class="form-group text-center pull-right">
-                                    <button type="button" class="btn btn-success" @click="filter()"><i class="fa fa-search"></i> Generate</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <hr />
-                <div class="accordion-details">
-                    <div class="panel">
-                        <div class="panel-body">
-
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="row" v-if="loading" id="report-section-container">
-                <div class="col">
-                    <div class="panel">
-                        <div class="panel-body pt-5">
-                            <div class="pageload report-section-fixed">
-                                <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div v-if="!displayForm && !loading" class="row">
-                <div class="col-sm-12">
-                    <div class="panel">
-                        <div class="panel-body" id="report-section">
-                            <div class="headline">
-                                <div class="row">
-                                    <div class="col-md-3 col-xs-6" style="width: 25%; float:left">
-                                        <div class="panel-heading" style="padding: 0;">
-                                            <v-card-title class="custom-header">
-                                                <button class="back-button" @click="displayForm = true; backgroundFetch = false; clearInterval(backgroundFetchInterval)" :disabled="!displayBackFlag">
-                                                    <i class="las la-chevron-circle-left" style="margin: 5px 2px; font-size: 20px;"></i>
-                                                </button>
-                                                <button @click="toggleFullscreen" class="expand-button">
-                                                    <i class="las" :class="isFullScreen?'la-compress-arrows-alt':'la-expand-arrows-alt'" style="margin: 5px 2px; font-size: 20px;"></i>
-                                                </button>
-                                                <div class="" style="display:inline">
-                                                    <button
-                                                            style="font-size: 10px;"
-                                                            class="btn btn-sm btn-outline-success dropdown-toggle"
-                                                            type="button" data-toggle="dropdown" aria-expanded="false">
-                                                        Choose Table Columns
-                                                    </button>
-                                                    <div class="dropdown-menu" style="overflow: auto; width: 100%; height: 300px; padding: 10px 20px;">
-                                                        <div v-for="column in availcolumn" class="form-check">
-                                                            <input type="checkbox" v-model="fields.columns" :value="column" :id="column.sl" checked="checked" class="custom-control-input bg-primary sta" @change="availableColumnChagne">
-                                                            <label :for="column.sl" class="custom-control-label capitalize" v-html="columnName(column)"></label>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </v-card-title>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6 hidden-xs" style="width: 50%; float:left; display: inline-flex;">
-                                        <h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize; width: max-content; font-size: 0.6rem;" class="h1 pb-2 rtp-title">Hourly Production Report {{ this.fields.opr_id == 3 ? ' | Finishing' : this.fields.opr_id == 2 ? ' | Sewing' : '' }} </h4>
-                                        <table class="table table-borderless" style="width: 200px; margin: 5px auto 0px; display: inline-flex;">
-                                            <tbody>
-                                                <tr>
-                                                    <td style="width: 140px; font-size: 10px; padding: 0 2px;" class="text-center trp-success">>= 100%</td>
-                                                    <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-warning text-danger font-weight-bold">>90%</td>
-                                                    <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-danger text-default font-weight-bold"><90%</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                    <div class="col-md-3 col-xs-6" style="width: 25%; float:left">
-                                        <div class="text-center pb-3">
-                                            <span class="clock" v-text="date"></span>
-                                            <span class="clock" v-text="time"></span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- <div class="row">
-
-                                </div> -->
-                            </div>
-
-                            <div class="report-section-fixed table-responsive" v-on:scroll="onScroll" style="margin-bottom: 40px;">
-                                <table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
-                                    <thead>
-                                        <tr>
-                                        <th v-for="col in columnSequence" :style="nthColumns.includes(col.name) == false ? 'width: 100px;' : ''" class="capitalize cursor-pointer text-center">
-                                                <span :class="nthColumns.includes(col.name) == false ? 'display-on-board2' : 'display-on-board1'" v-html="columnName(col).replace(' ', '<br />')"></span>
-
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <template v-if="isAllReport">
-                                            <tr v-for="(d, i) in sortedData" :key="i">
-                                                <!-- <td>{{ d.number_of_style }}</td> -->
-                                                <template v-if="d.floor_name && d.floor_daily_target && d.floor_total_prod && d.floor_balance_prod">
-                                                    <template v-if="d.floor_name">
-                                                        <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_name }}</td>
-                                                    </template>
-                                                     <template v-if="d.style_number">
-                                                        <td class="display-on-board1" style="height: 61.16px;">{{ d.style_number }}</td>
-                                                    </template>
-                                                    <template v-if="d.floor_daily_target">
-                                                        <td colspan="13" class="display-on-board1" style="height: 61.16px;">{{ d.floor_daily_target }}</td>
-                                                    </template>
-                                                    <template v-if="d.floor_total_prod">
-                                                        <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_total_prod }}</td>
-                                                    </template>
-                                                    <template v-if="d.floor_balance_prod">
-                                                        <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_balance_prod }}</td>
-                                                    </template>
-                                                    <template v-if="d.floor_lags_prod">
-                                                        <td v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="height: 61.16px;">{{ d.floor_lags_prod }} dddd</td>
-                                                        <td v-else> - </td>
-                                                    </template>
-                                                </template>
-
-                                                <template v-else>
-                                                    <td v-for="(col, k) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="k">
-
-                                                        <!-- <span class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span> -->
-                                                        <template v-if="col.name == 'lags_behind_the_target'">
-                                                            <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'"  :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
-                                                            <span v-else> - </span>
-                                                        </template>
-
-                                                        <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
-                                                    </td>
-                                                </template>
-                                            </tr>
-                                            <tr v-if="resultData.length > 0 && resultData[0]['1st'] == -1">
-                                                <td :colspan="fields.columns.length" class="text-center">No Record Found!</td>
-                                            </tr>
-                                        </template>
-                                        <template v-else>
-                                            <tr v-for="(d, i) in sortedData" :key="i">
-                                                <td v-for="(col, c) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="c">
-                                                    <template v-if="col.name == 'lags_behind_the_target'">
-                                                        <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'" :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
-                                                        <span v-else> - </span>
-                                                    </template>
-
-                                                    <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
-                                                </td>
-                                            </tr>
-                                        </template>
-
-                                        <tr v-if="resultData.length === 0">
-                                            <td :colspan="fields.columns.length"> <p class="text-center">No Data Found!</p> </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- Mobile only block -->
-        <div class="col-12 d-block d-md-none d-flex justify-content-center align-items-center" v-if="isMobile" style="min-height: 100vh;">
+      
+        <!-- Mobile only block  v-if="isMobile"-->
+        <div class="col-12 d-block d-md-none d-flex justify-content-center align-items-center justify-content-center"  style="min-height: 100vh;">
                 <!-- Mobile content -->
-            <div class="panel" v-if="displayForm">
-                <div class="panel-body pb-0" id="report-section">
-                    <div class="row justify-content-center text-center">
-                        <!-- CUTTING -->
-
-                                
-                        <div class="col-6 mb-3" @click="operatioType(1)">
-                            <div class="iq-card h-100">
-                                <div class="iq-card-body iq-bg-primary rounded-4 h-100 d-flex flex-column align-items-center justify-content-center">
-                                    <div class="rounded-circle iq-card-icon mb-2">
-                                        <img :src="url+'/assets/images/operation/cutting-opr-clr.png'" alt="">
-                                    </div>
-                                    <h5 class="icon-btn-font">CUTTING</h5>
-                                </div>
-                            </div>
+           <div class="panel min-vh-100 d-flex align-items-center justify-content-center " v-if="displayForm">
+                <div class="container">
+                    <div class="row g-4 justify-content-center text-center flex-column-division">
+                    
+                    <!-- CUTTING -->
+                    <div class="col-6 col-md-6 col-lg-6  " @click="operatioType(1)">
+                        <div class="p-4 rounded-4 iq-bg-info bg-light shadow-sm h-100">
+                        <img :src="url+'/assets/images/operation/cutting-opr-clr.png'" alt="" class="mb-2" style="width: 60px;">
+                        <h5 class="fw-bold text-dark">CUTTING</h5>
                         </div>
+                    </div>
 
-                        <!-- SEWING -->
-                        <div class="col-6 mb-3" @click="operatioType(2)">
-                            <div class="iq-card h-100">
-                                <div class="iq-card-body iq-bg-success rounded-4 h-100 d-flex flex-column align-items-center justify-content-center">
-                                    <div class="rounded-circle iq-card-icon mb-2">
-                                        <img :src="url+'/assets/images/operation/sewing-opr-clr.png'" alt="">
-                                    </div>
-                                    <h5 class="icon-btn-font">SEWING</h5>
-                                </div>
-                            </div>
+                    <!-- SEWING -->
+                    <div class="col-6 col-md-6 col-lg-6 " @click="operatioType(2)">
+                        <div class="p-4 rounded-4  iq-bg-primary shadow-sm h-100">
+                        <img :src="url+'/assets/images/operation/sewing-opr-clr.png'" alt="" class="mb-2" style="width: 60px;">
+                        <h5 class="fw-bold text-dark">SEWING</h5>
                         </div>
+                    </div>
 
-                        <!-- WASH -->
-                        <div class="col-6 mb-3" @click="operatioType(3)">
-                            <div class="iq-card h-100">
-                                <div class="iq-card-body iq-bg-danger rounded-4 h-100 d-flex flex-column align-items-center justify-content-center">
-                                    <div class="rounded-circle iq-card-icon mb-2">
-                                        <img :src="url+'/assets/images/operation/washing-opr-clr.png'" alt="">
-                                    </div>
-                                    <h5 class="icon-btn-font">WASH</h5>
-                                </div>
-                            </div>
+                    <!-- WASH -->
+                    <div class="col-6 col-md-6 col-lg-6 " @click="operatioType(3)">
+                        <div class="p-4 rounded-4 iq-bg-danger bg-danger-subtle shadow-sm h-100">
+                        <img :src="url+'/assets/images/operation/washing-opr-clr.png'" alt="" class="mb-2" style="width: 60px;">
+                        <h5 class="fw-bold text-dark">WASH</h5>
                         </div>
+                    </div>
 
-                        <!-- FINISHING -->
-                        <div class="col-6 mb-3" @click="operatioType(4)">
-                            <div class="iq-card h-100">
-                                <div class="iq-card-body iq-bg-primary rounded-4 h-100 d-flex flex-column align-items-center justify-content-center">
-                                    <div class="rounded-circle iq-card-icon mb-2">
-                                        <img :src="url+'/assets/images/operation/finishing-opr-clr.png'" alt="">
-                                    </div>
-                                    <h5 class="icon-btn-font">FINISHING</h5>
-                                </div>
-                            </div>
+                    <!-- FINISHING -->
+                    <div class="col-6 col-md-6 col-lg-6 " @click="operatioType(4)">
+                        <div class="p-4 rounded-4 bg-success-subtle bg-info-subtle shadow-sm h-100">
+                        <img :src="url+'/assets/images/operation/finishing-opr-clr.png'" alt="" class="mb-2" style="width: 60px;">
+                        <h5 class="fw-bold text-dark">FINISHING</h5>
                         </div>
+                    </div>
+
                     </div>
                 </div>
             </div>
+
 
             <div class="row" v-if="loading" id="report-section-container">
                 <div class="col">
@@ -300,20 +60,23 @@
             <div v-if="!displayForm && !loading" class="row tabel-data">
                 <div class="col-sm-12" style="padding: 0px;">
                     <div class="panel">
-                        <div class="panel-body" id="report-section">
+                        <div class="panel-body report-main-section" id="report-section">
                             <div class="headline">
                                 <div class="row">
                                 </div>
                             </div>
                             <div class="report-section-fixed table-responsive1" v-on:scroll="onScroll" style="margin-bottom: 4px;">
                                 <div class="row" style="padding: 10px 5px 5px 5px;">
-                                    <div class="col-1 col-md pb-0" style="padding: 10px 0px 0px 12px;">
+                                    <div class="col-1 col-md pb-0 " style="padding: 10px 0px 0px 12px; text-align: center;">
                                         <button @click="displayForm = true; backgroundFetch = false; clearInterval(backgroundFetchInterval)" :disabled="!displayBackFlag">
                                             <i class="las la-chevron-circle-left" style="margin: 5px 2px; font-size: 24px;"></i>
                                         </button>
+                                        <button v-if="!isMobile" @click="toggleFullscreen" class="expand-button">
+                                            <i class="las" :class="isFullScreen?'la-compress-arrows-alt':'la-expand-arrows-alt'" style="margin: 5px 2px; font-size: 20px;"></i>
+                                        </button>
                                     </div>
                                     <div class="col-4 col-md pb-0 coustom-div" style="padding: 10px 0px 0px 0px;margin-left: 1px !important;">
-                                        <div class="form-group has-float-label has-required select-search-group">
+                                        <div class="form-group  form-group-select-option has-float-label has-required select-search-group">
                                             <v-select
                                                 v-model="fields.unit_id"
                                                 label="hr_unit_short_name"
@@ -329,7 +92,7 @@
                                     </div>
                                     <!-- Production Date -->
                                     <div class="col-3 col-md pb-0 coustom-div" style="padding: 12px 0px 0px 0px;margin-left: -3px !important;"  title="Production Date">
-                                        <div class="form-group has-float-label has-required">
+                                        <div class="form-group  form-group-select-option has-float-label has-required">
                                             <input type="date" v-model="fields.production_date" @change="filter()" class="form-control" id="incentive-date" required />
                                             <label for="incentive-date">P Date</label>
                                         </div>
@@ -337,7 +100,7 @@
 
                                     <!-- Floors -->
                                     <div class="col-4 col-md pb-0 coustom-div"  style="padding: 12px 0px 0px 0px; margin-left: -4px !important;" v-if="fields.unit_id && fields.opr_id">
-                                        <div class="form-group has-float-label has-required select-search-group">
+                                        <div class="form-group form-group-select-option  has-float-label has-required select-search-group">
                                             <v-select
                                                 v-model="fields.floor_id"
                                                 label="label"
@@ -351,7 +114,7 @@
                                             <label for="unit_floor">Floors</label>
                                         </div>
                                     </div>
-                                    <div class="col-1 col-md pb-0" style="padding: 10px 0px 0px 6px;">
+                                    <div class="col-1 col-md pb-0" style="padding: 10px 0px 0px 6px; text-align: center;">
                                         <button  v-if="displayColForm" @click="closePanel"  style="position: relative; z-index: 10;">
                                            <i class="las la-chevron-circle-close" style="margin: 5px 2px; font-size: 24px;"></i>
                                         </button>
@@ -363,8 +126,8 @@
                                     </div>
                                 </div>
                                 <div class="row " style="padding: 0px 0px 0px 5px; margin-top: 0px;" >
-                                    <div class="col-8 font-bold text-xl text-left pd-0" style="font-size: 11px;font-weight: 600;margin: 0px;padding-top: 0px;padding-bottom: 10px;">{{ this.fields.opr_id == 3 ? 'Finishing' : this.fields.opr_id == 2 ? 'Sewing' : '' }} Hourly Production Report of MBM</div>
-                                    <div class="col-4 text-sm text-left pd-0" style="font-size: 11px;font-weight: 600;margin: 0px;padding-top: 0px;padding-bottom: 10px;">Date: <span   style="font-size: 11px;font-weight: 600;margin: 0px;"class="clock" v-text="date"></span> </div>
+                                    <div class="col-8 font-bold text-xl text-left pd-0 font-bold-bold" style="font-weight: 600;margin: 0px;padding-top: 0px;padding-bottom: 10px;">{{ this.fields.opr_id == 3 ? 'Finishing' : this.fields.opr_id == 2 ? 'Sewing' : '' }} Hourly Production Report of MBM</div>
+                                    <div class="col-4 text-sm text-left pd-0 font-bold-bold" style="font-weight: 600;margin: 0px;padding-top: 0px;padding-bottom: 10px;">Date: <span   style="font-weight: 600;margin: 0px;"class="clock font-bold-bold" v-text="date"></span> </div>
                                 </div>
                                 <div class="report-section-fixed table-responsive" v-on:scroll="onScroll" style="margin-bottom: 0px;">
                                     <table border="1">
@@ -963,9 +726,13 @@ export default {
 
                 this.applyContentPageStyles();
             },
-            toggleFullscreen() {
+           toggleFullscreen() {
                 const elem = document.documentElement;
+                const navbar = document.querySelector('.iq-top-navbar');
+                const reportMain = document.querySelector('.report-main-section');
+
                 if (!this.fullscreen) {
+                    // Enter Fullscreen
                     if (elem.requestFullscreen) {
                         elem.requestFullscreen();
                     } else if (elem.webkitRequestFullscreen) {
@@ -974,27 +741,44 @@ export default {
                         elem.msRequestFullscreen();
                     }
 
-                    // const wrapper = document.querySelector('.sidebar-main-menu');
-                    // if (wrapper && wrapper.classList.contains('sidebar-main')) {
-                    // wrapper.classList.remove('sidebar-main');
-                    //     $('.iq-menu-bt-sidebar').click();
-                    // }
+                    // Hide navbar with important
+                    if (navbar) {
+                        navbar.style.setProperty('display', 'none', 'important');
+                    }
+                    if (reportMain) {
+                        reportMain.style.setProperty('margin', '13px 0px', 'important');
+                        reportMain.style.setProperty('padding', '0px 6px', 'important');
+                    }
 
                     const wrapperMenu = document.querySelector('.wrapper-menu');
-
                     if (wrapperMenu && wrapperMenu.classList.contains("open")) {
                         wrapperMenu.classList.remove("open");
                     }
+
                 } else {
+                    // Exit Fullscreen
                     if (document.exitFullscreen) {
-                    document.exitFullscreen();
+                        document.exitFullscreen();
                     } else if (document.webkitExitFullscreen) {
-                    document.webkitExitFullscreen();
+                        document.webkitExitFullscreen();
                     } else if (document.msExitFullscreen) {
-                    document.msExitFullscreen();
+                        document.msExitFullscreen();
+                    }
+
+                    // Show navbar
+                    if (navbar) {
+                        navbar.style.setProperty('display', '', 'important');
+                    }
+                     if (reportMain) {
+                        reportMain.style.setProperty('margin', '60px auto', 'important');
+                        reportMain.style.setProperty('padding', '0px 6px', 'important');
                     }
                 }
+
+                this.fullscreen = !this.fullscreen;
             },
+
+
 
             applyContentPageStyles() {
                 const contentPage = document.querySelector('.content-page');
@@ -1799,10 +1583,13 @@ export default {
     };
 </script>
 <style>
- @media (max-width: 768px) {
-    .iq-top-navbar{
+ .iq-top-navbar{
         display: block !important;
     }
+ @media (max-width: 768px) {
+    /* .iq-top-navbar{
+        display: block !important;
+    } */
     .vs__selected-options {
             display: flex;
             flex-basis: 100%;
@@ -1854,14 +1641,25 @@ export default {
     position: fixed;
     top: 0;
     right: 0;
-    width: 170px;
+    /* width: 170px; */
     height: 80vh;
-    margin-top: 20%;
+    margin-top: 5%;
     background: #ceebee;
     box-shadow: -2px 0 10px rgba(0,0,0,0.2);
     padding: 10px;
     transition: all 0.3s ease-in-out;
     z-index: 9;
+    }
+    .cancel-btn[data-v-36abebfb] {
+        padding: 4px 12px;
+        background-color: #f8f9fa;
+        color: #333;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        margin: 0px auto;
+        margin-top: 10px;
     }
 
     .panel-content {
@@ -1882,7 +1680,52 @@ export default {
     .cancel-btn:hover {
     background-color: #e2e6ea; /* slight hover effect */
     }
+    .flex-column-division{
+            width: 50% ;
+           margin: 0px auto;
+    }
+    .report-main-section{
+        margin-top: 3%;
+    }
+    .form-group-select-option{ 
+        /* margin-bottom: 12px; */
+        padding: 0px 10px;
+        margin: 0px auto;
+    }
+    table{
+        width: 100%;
+    }
+    .font-bold-bold{
+        font-size: 16px;
+    }
     @media (max-width: 768px) {
+        .slide-panel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 170px;
+            height: 80vh;
+            margin-top: 20%;
+            background: #ceebee;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.2);
+            padding: 10px;
+            transition: all 0.3s ease-in-out;
+            z-index: 9;
+        }
+         .font-bold-bold{
+            font-size: 11px !important;
+        }
+         .form-group-select-option {
+            margin-bottom: 12px !important;
+            padding: 0px !important;
+            margin: 0px auto;
+        }
+        .report-main-section{
+            margin-top: 0px !important;
+        }
+        .flex-column-division{
+            width: 110% !important;
+        }
          th {
             font-size: 9px !important;
             text-align: center !important;

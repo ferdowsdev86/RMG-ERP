@@ -303,6 +303,7 @@
                                                         </v-select>
                                                         <!-- Remarks -->
                                                     </th>
+                                                    <th scope="col" rowspan="2" class="text-center bg-primary" style="min-width: 150px;max-width: 150px;">Bin</th>
                                                     <th scope="col" rowspan="2" class="text-center bg-primary" style="min-width: 150px;max-width: 150px;">Barcode</th>
                                                     <th scope="col" rowspan="2" class="text-center bg-primary" style="min-width: 170px;max-width: 170px;">Files</th>
 
@@ -606,6 +607,7 @@
                                                             @input="row.remarks = $event.target.value;"
                                                             v-model="row.remarks">
                                                     </td>
+                                                    <td class="text-center" style="min-width: 150px; max-width: 150px;">{{ row.bin_name ?? '-' }}</td>
                                                     <td @click="printSlipSingle(row.roll_no, row, [row.ref_clr_name, row.clr_name, row.aw_clr_addt_name])" class="text-center" style="min-width: 150px;max-width: 150px;" :style="row.is_disabled ? 'background: #8bdb7d' : 'background: inherit'">
                                                         <barcode :value="row.roll_no" tag="svg"
                                                             :options="{ height: 15, width: 0.8, displayValue: false, }">

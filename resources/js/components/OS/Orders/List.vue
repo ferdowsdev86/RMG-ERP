@@ -151,7 +151,17 @@ export default {
                     render: row => this.attributes.buyer_list[row.buyer_id]
                 },
                 {
-                    title: "Style",
+                    title: "Original Style",
+                    type: "text",
+                    key: "mr_style",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '100px',
+                },
+                {
+                    title: "GSL Style",
                     type: "text",
                     key: "style",
                     isVisible: true,

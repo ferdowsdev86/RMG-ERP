@@ -50,13 +50,14 @@ class OsOrdersController extends Controller
         $query = DB::table('mbm_os.os_orders as ord')
             // ->leftJoin('mr_order_entry as moe', 'ord.mr_order_id', '=', 'moe.order_id')
             ->select(
-                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ord.order_status'
+                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.mr_style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ord.order_status'
             )
             ->orderBy('ord.odd', 'DESC')
             ->when($request->filled('search'), function ($q) use ($request) {
                 $q->where('ord.mr_order_code', 'like', "%{$request->search}%")
                 ->orWhere('ord.os_order_code', 'like', "%{$request->search}%")
                 ->orWhere('ord.style', 'like', "%{$request->search}%")
+                ->orWhere('ord.mr_style', 'like', "%{$request->search}%")
                 ->orWhere('ord.order_qty', 'like', "%{$request->search}%");
             })
             ->when($request->filled('filter'), function ($q) use ($request) {
@@ -295,7 +296,7 @@ class OsOrdersController extends Controller
                     return $data;
                 }
                 $style = $this->getStyleCode($ord);
-                $insOrd = collect($ord)->only(['season', 'product_type', 'order_qty', 'month_year', 'pcd', 'cm', 'order_fob', 'odd', ''])
+                $insOrd = collect($ord)->only(['season', 'product_type', 'order_qty', 'month_year', 'pcd', 'cm', 'order_fob', 'odd', 'mr_style'])
                     ->merge([
                         'style' => $style,
                         'os_unit_id' => $osUnit['id'],
@@ -577,6 +578,7 @@ class OsOrdersController extends Controller
                     if(date('d', strtotime($minMonYr)) >= 25){
                         $minMonYr = date('Y-m-d', strtotime('+1 month', strtotime($minMonYr)));
                     }
+                    $q->mr_style = $q->style;
                     $q->min_month_year = date('Y-m', strtotime($minMonYr));
                     $q->max_month_year = date('Y-m', strtotime($q->month_year));
                     return $q;

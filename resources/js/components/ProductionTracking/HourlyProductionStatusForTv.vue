@@ -10,7 +10,7 @@
                     
                     <!-- CUTTING -->
                     <div class="col-6 col-md-6 col-lg-6  " @click="operatioType(1)">
-                        <div class="p-4 rounded-4 iq-bg-info bg-light shadow-sm h-100">
+                        <div class="p-4 rounded-4 iq-bg-info bg-light shadow-sm h-100" style="border-radius: 7px;">
                         <img :src="url+'/assets/images/operation/cutting-opr-clr.png'" alt="" class="mb-2" style="width: 60px;">
                         <h5 class="fw-bold text-dark">CUTTING</h5>
                         </div>
@@ -18,7 +18,7 @@
 
                     <!-- SEWING -->
                     <div class="col-6 col-md-6 col-lg-6 " @click="operatioType(2)">
-                        <div class="p-4 rounded-4  iq-bg-primary shadow-sm h-100">
+                        <div class="p-4 rounded-4  iq-bg-primary shadow-sm h-100" style="border-radius: 7px;">
                         <img :src="url+'/assets/images/operation/sewing-opr-clr.png'" alt="" class="mb-2" style="width: 60px;">
                         <h5 class="fw-bold text-dark">SEWING</h5>
                         </div>
@@ -26,7 +26,7 @@
 
                     <!-- WASH -->
                     <div class="col-6 col-md-6 col-lg-6 " @click="operatioType(9)">
-                        <div class="p-4 rounded-4 iq-bg-danger bg-danger-subtle shadow-sm h-100">
+                        <div class="p-4 rounded-4 iq-bg-danger bg-danger-subtle shadow-sm h-100" style="border-radius: 7px;">
                         <img :src="url+'/assets/images/operation/washing-opr-clr.png'" alt="" class="mb-2" style="width: 60px;">
                         <h5 class="fw-bold text-dark">WASH</h5>
                         </div>
@@ -34,7 +34,7 @@
 
                     <!-- FINISHING -->
                     <div class="col-6 col-md-6 col-lg-6 " @click="operatioType(3)">
-                        <div class="p-4 rounded-4 bg-success-subtle bg-info-subtle shadow-sm h-100">
+                        <div class="p-4 rounded-4 bg-success-subtle bg-light-subtle shadow-sm h-100" style="background: #04991e52;border-radius: 7px;">
                         <img :src="url+'/assets/images/operation/finishing-opr-clr.png'" alt="" class="mb-2" style="width: 60px;">
                         <h5 class="fw-bold text-dark">FINISHING</h5>
                         </div>
@@ -129,10 +129,10 @@
                                     <div class="col-8 font-bold text-xl text-left pd-0 font-bold-bold" style="font-weight: 600;margin: 0px;padding-top: 0px;padding-bottom: 10px;">{{ this.fields.opr_id == 3 ? 'Finishing' : this.fields.opr_id == 2 ? 'Sewing' : '' }} Hourly Production Report of MBM</div>
                                     <div class="col-4 text-sm text-left pd-0 font-bold-bold" style="font-weight: 600;margin: 0px;padding-top: 0px;padding-bottom: 10px;">Date: <span   style="font-weight: 600;margin: 0px;"class="clock font-bold-bold" v-text="date"></span> </div>
                                 </div>
-                                <div class="report-section-fixed table-responsive" v-on:scroll="onScroll" style="margin-bottom: 0px;">
+                                <div class="report-section-fixed table-responsive tabel-zoom-id" v-on:scroll="onScroll" style="margin-bottom: 0px;">
                                     <table border="1">
                                         <thead>
-                                            <tr style="background: #dbdbdb;">
+                                            <tr class="hader-row" style="">
                                                  <th v-for="col in columnSequence" :style="nthColumns.includes(col.name) == false ? 'width: 100px;' : ''" class="capitalize cursor-pointer text-center">
                                                     <span :class="nthColumns.includes(col.name) == false ? 'display-on-board2' : 'display-on-board1'" v-html="columnName(col).replace(' ', '<br />')"></span>
                                                 </th>
@@ -162,7 +162,7 @@
                                                     </template>
 
                                                     <template v-else>
-                                                        <td v-for="(col, k) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="k">
+                                                        <td v-for="(col, k) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : `table-light ${col.name}`" :key="k">
                                                             <template v-if="col.name == 'lags_behind_the_target'">
                                                                 <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'"  :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
                                                                 <span v-else> - </span>
@@ -177,7 +177,7 @@
                                             </template>
                                             <template v-else>
                                                 <tr v-for="(d, i) in sortedData" :key="i">
-                                                    <td v-for="(col, c) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="c">
+                                                    <td v-for="(col, c) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : `table-light ${col.name}`" :key="c">
                                                         <template v-if="col.name == 'lags_behind_the_target'">
                                                             <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'" :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
                                                             <span v-else> - </span>
@@ -730,6 +730,7 @@ export default {
                 const elem = document.documentElement;
                 const navbar = document.querySelector('.iq-top-navbar');
                 const reportMain = document.querySelector('.report-main-section');
+                const tabelzoomid = document.querySelector('.tabel-zoom-id');
 
                 if (!this.fullscreen) {
                     // Enter Fullscreen
@@ -748,6 +749,9 @@ export default {
                     if (reportMain) {
                         reportMain.style.setProperty('margin', '13px 0px', 'important');
                         reportMain.style.setProperty('padding', '0px 6px', 'important');
+                    }
+                    if (tabelzoomid) {
+                        tabelzoomid.style.setProperty('zoom', '2', 'important');
                     }
 
                     const wrapperMenu = document.querySelector('.wrapper-menu');
@@ -772,6 +776,9 @@ export default {
                      if (reportMain) {
                         reportMain.style.setProperty('margin', '60px auto', 'important');
                         reportMain.style.setProperty('padding', '0px 6px', 'important');
+                    }
+                    if (tabelzoomid) {
+                        tabelzoomid.style.setProperty('zoom', '', 'important');
                     }
                 }
 
@@ -1200,251 +1207,251 @@ export default {
                                 let dailyTargetFloorWise = [];
                                 let totalProductionFloorWise = [];
                                 let balanceProductionFloorWise = [];
+                                
+                                    if (this.isAllReport == true) {
+                                        // console.log('is all report true')
+                                        this.hourSummary = response.data.summary.hours;
+                                        this.totalProductionSummary = response.data.summary.total_production;
+                                        this.balanceProductionSummary = response.data.summary.balance_production;
+                                        this.totalHourSummary = response.data.summary.total_hours;
+                                        this.totalTotalProduction = response.data.summary.total_total_production;
+                                        this.totalBalanceProduction = response.data.summary.total_balance_productions;
+                                        this.totalTargetQty = response.data.summary.total_target_qty;
+                                        // console.log('totaling');
 
-                                if (this.isAllReport == true) {
-                                    // console.log('is all report true')
-                                    this.hourSummary = response.data.summary.hours;
-                                    this.totalProductionSummary = response.data.summary.total_production;
-                                    this.balanceProductionSummary = response.data.summary.balance_production;
-                                    this.totalHourSummary = response.data.summary.total_hours;
-                                    this.totalTotalProduction = response.data.summary.total_total_production;
-                                    this.totalBalanceProduction = response.data.summary.total_balance_productions;
-                                    this.totalTargetQty = response.data.summary.total_target_qty;
-                                    // console.log('totaling');
+                                        let total_daily_target = 0;
+                                        let total_lags_behind_the_target = 0;
+                                        // console.log('printing response value')
+                                        // console.log(responseDataValues);
 
-                                    let total_daily_target = 0;
-                                    let total_lags_behind_the_target = 0;
-                                    // console.log('printing response value')
-                                    // console.log(responseDataValues);
-
-                                    // console.log('end printing response value')
-                                    // console.log('data arragement start');
-                                    // console.log(this.hourData)
-                                    this.hourData = [];
-                                    // console.log(this.hourData)
-                                    responseDataValues.map((floor, floorK) => {
-                                        let floorKey = responseDataKeys[floorK];
-                                        // console.log('empty hour data')
+                                        // console.log('end printing response value')
+                                        // console.log('data arragement start');
                                         // console.log(this.hourData)
-                                        this.hourData[floorKey] = [];
-                                        // console.log(floor, floorK, floorKey, this.hourData)
+                                        this.hourData = [];
+                                        // console.log(this.hourData)
+                                        responseDataValues.map((floor, floorK) => {
+                                            let floorKey = responseDataKeys[floorK];
+                                            // console.log('empty hour data')
+                                            // console.log(this.hourData)
+                                            this.hourData[floorKey] = [];
+                                            // console.log(floor, floorK, floorKey, this.hourData)
 
-                                        let floorValues = Object.values(floor);
-                                        let floorKeys = Object.keys(floor);
-                                        // console.log(floorValues, floorKeys)
-                                        let newNthClass = [];
+                                            let floorValues = Object.values(floor);
+                                            let floorKeys = Object.keys(floor);
+                                            // console.log(floorValues, floorKeys)
+                                            let newNthClass = [];
+                                            let daily_target = 0;
+                                            let lags_behind_the_target = 0;
+                                            floorValues.map((line, lineK) => {
+                                                let lineKey = floorKeys[lineK];
+                                                // console.log(line)
+
+                                                this.hourData[floorKey][lineKey] = [];
+
+                                                let tableRow = {};
+                                                tableRow.line_no = this.lines[lineKey];
+                                                tableRow.style_number =line.style_number;
+                                                tableRow.number_of_style = line.number_of_style;
+                                                tableRow.serial = line.line_serial;
+                                                tableRow.daily_target = line.target_quantity;
+                                                daily_target += line.target_quantity;
+                                                tableRow.average_target = line.average_target;
+                                                tableRow.production_hours = line.production_hours;
+                                                tableRow.current_target = line.current_target;
+                                                tableRow.total_prod = line.total_production;
+                                                tableRow.balance_prod = line.balance_production;
+                                                tableRow.line_id = line.line_id
+
+                                                // console.log(this.floors)
+
+                                                let floorIndex = this.floors.findIndex(floor => {
+                                                    return parseInt(floor.value) == parseInt(floorKey)
+                                                })
+
+                                                // console.log(floorIndex);
+
+                                                tableRow._floorName = this.floors[floorIndex].label;
+                                                tableRow.floorId = floorKey
+                                                tableRow.production_date = this.fields.production_date;
+                                                tableRow.isFloor = false;
+                                                // console.log(tableRow);
+
+                                                // let _newNthClass = [];
+                                                for (let i = 1; i <= this.largestNthHour; i++) {
+
+                                                    this.hourData[floorKey][lineKey][i] = line.hours[i] ? line.hours[i] : 0;
+                                                    tableRow[this.ordinal_suffix_of(parseInt(i))] = line.hours[i] ? line.hours[i] : '-';
+
+                                                    // if (line.hours[i]) {
+                                                    //     let avgTrg = parseFloat(line.average_target);
+                                                    //     let percentageMeet = Math.round((100/avgTrg) * parseFloat(line.hours[i]));
+
+                                                    //     if (percentageMeet < 80) {
+                                                    //         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
+                                                    //     } else if (percentageMeet >= 80 && percentageMeet < 100) {
+                                                    //         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
+                                                    //     } else {
+                                                    //         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
+                                                    //     }
+                                                    // } else {
+                                                    //     _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
+                                                    // }
+                                                }
+
+                                                // this.nthClass.push(_newNthClass);
+                                                let currentHour = this.getCurrentHour(tableRow.production_hours);
+                                                tableRow.lags_behind_the_target = (tableRow.average_target * currentHour) - tableRow.total_prod;
+                                                lags_behind_the_target += tableRow.lags_behind_the_target;
+
+                                                // console.log(tableRow)
+                                                this.resultData.push(tableRow);
+                                            });
+
+                                            total_daily_target += daily_target;
+                                            // padding one row
+                                            // let newClass = {};
+                                            // this.columnSequence.map(col => {
+                                            //     newClass[col.name] = 'table-info';
+                                            // })
+                                            // this.nthClass.push(newClass);
+
+                                            let ind = this.floors.findIndex(f => {
+                                                return f.value == floorKey
+                                            })
+
+                                            let floorName = '';
+                                            if (ind != -1) {
+                                                floorName = this.floors[ind].label;
+                                            }
+
+                                            // total row calculation
+                                            let tableRow = {};
+                                            tableRow.isItTotal = true;
+                                            tableRow.line_no = floorName;
+                                            tableRow.isFloor = true;
+                                            tableRow.floorId = floorKey;
+                                            tableRow.daily_target = daily_target; // Object.keys(this.daily_target[floorKey]).reduce((sum,key)=>sum+parseFloat(this.daily_target[floorKey][key].target_qty||0),0)
+
+                                            for (let i = 1; i <= this.largestNthHour; i++) {
+                                                tableRow[this.ordinal_suffix_of(parseInt(i))] = this.hourSummary[floorKey][i];
+                                            }
+
+                                            tableRow.total_prod = this.totalProductionSummary[floorKey];
+                                            tableRow.balance_prod = this.balanceProductionSummary[floorKey];
+                                            tableRow.lags_behind_the_target = lags_behind_the_target;
+                                            total_lags_behind_the_target += lags_behind_the_target;
+                                            this.resultData.push(tableRow);
+                                        });
+                                        // console.log('data arragement End');
+
+                                        let tableRow = {};
+                                        tableRow.isItTotal = true;
+                                        tableRow.line_no = 'All Floors';
+                                        tableRow.daily_target = total_daily_target;// this.totalTargetQty;
+                                        tableRow.total_prod = this.totalTotalProduction;
+                                        tableRow.balance_prod = this.totalBalanceProduction;
+                                        tableRow.lags_behind_the_target = total_lags_behind_the_target;
+                                        for (let i = 1; i <= this.largestNthHour; i++) {
+                                            tableRow[this.ordinal_suffix_of(parseInt(i))] = this.totalHourSummary[i]??-1;
+                                        }
+
+                                        // console.log('pushing total row')
+                                        this.resultData.push(tableRow);
+                                        // console.log('pushed total row')
+
+                                        this.loading = false;
+                                        this.displayForm = false;
+
+                                        this.displayBackFlag = true;
+
+
+                                        // console.log(this.loading, this.displayForm, this.displayBackFlag);
+
+                                        // console.log(this.resultData);
+
+                                        // let newClass = {};
+                                        // this.columnSequence.map(col => {
+                                        //     newClass[col.name] = 'table-dark';
+                                        // })
+                                        // this.nthClass.push(newClass);
+                                    } else {
                                         let daily_target = 0;
                                         let lags_behind_the_target = 0;
-                                        floorValues.map((line, lineK) => {
-                                            let lineKey = floorKeys[lineK];
-                                            // console.log(line)
+                                        responseDataValues.map((line, lineK) => {
+                                            let key = responseDataKeys[lineK];
 
-                                            this.hourData[floorKey][lineKey] = [];
+                                            this.hourData[key] = [];
 
                                             let tableRow = {};
-                                            tableRow.line_no = this.lines[lineKey];
+                                            tableRow.line_no = this.lines[key];
                                             tableRow.style_number =line.style_number;
                                             tableRow.number_of_style = line.number_of_style;
                                             tableRow.serial = line.line_serial;
                                             tableRow.daily_target = line.target_quantity;
-                                            daily_target += line.target_quantity;
+                                            daily_target += parseInt(line.target_quantity); // sum all target quantity to display on total row
                                             tableRow.average_target = line.average_target;
                                             tableRow.production_hours = line.production_hours;
                                             tableRow.current_target = line.current_target;
                                             tableRow.total_prod = line.total_production;
                                             tableRow.balance_prod = line.balance_production;
-                                            tableRow.line_id = line.line_id
-
-                                            // console.log(this.floors)
-
-                                            let floorIndex = this.floors.findIndex(floor => {
-                                                return parseInt(floor.value) == parseInt(floorKey)
-                                            })
-
-                                            // console.log(floorIndex);
-
-                                            tableRow._floorName = this.floors[floorIndex].label;
-                                            tableRow.floorId = floorKey
+                                            tableRow.line_id = responseDataKeys[lineK];
                                             tableRow.production_date = this.fields.production_date;
-                                            tableRow.isFloor = false;
-                                            // console.log(tableRow);
+                                            tableRow.isItTotal = false;
 
-                                            // let _newNthClass = [];
+                                            // let newNthClass = [];
+
                                             for (let i = 1; i <= this.largestNthHour; i++) {
-
-                                                this.hourData[floorKey][lineKey][i] = line.hours[i] ? line.hours[i] : 0;
+                                                this.hourData[key][i] = line.hours[i] ? line.hours[i] : 0;
                                                 tableRow[this.ordinal_suffix_of(parseInt(i))] = line.hours[i] ? line.hours[i] : '-';
-
+                                                // styling part start
                                                 // if (line.hours[i]) {
                                                 //     let avgTrg = parseFloat(line.average_target);
                                                 //     let percentageMeet = Math.round((100/avgTrg) * parseFloat(line.hours[i]));
 
                                                 //     if (percentageMeet < 80) {
-                                                //         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
+                                                //         newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
                                                 //     } else if (percentageMeet >= 80 && percentageMeet < 100) {
-                                                //         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
+                                                //         newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
                                                 //     } else {
-                                                //         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
+                                                //         newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
                                                 //     }
                                                 // } else {
-                                                //     _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
+                                                //     newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
                                                 // }
+                                                // styling part end
                                             }
-
-                                            // this.nthClass.push(_newNthClass);
                                             let currentHour = this.getCurrentHour(tableRow.production_hours);
+                                            // this.nthClass.push(newNthClass);
                                             tableRow.lags_behind_the_target = (tableRow.average_target * currentHour) - tableRow.total_prod;
                                             lags_behind_the_target += tableRow.lags_behind_the_target;
-
-                                            // console.log(tableRow)
                                             this.resultData.push(tableRow);
                                         });
-
-                                        total_daily_target += daily_target;
-                                        // padding one row
-                                        // let newClass = {};
-                                        // this.columnSequence.map(col => {
-                                        //     newClass[col.name] = 'table-info';
-                                        // })
-                                        // this.nthClass.push(newClass);
-
-                                        let ind = this.floors.findIndex(f => {
-                                            return f.value == floorKey
-                                        })
-
-                                        let floorName = '';
-                                        if (ind != -1) {
-                                            floorName = this.floors[ind].label;
-                                        }
 
                                         // total row calculation
                                         let tableRow = {};
                                         tableRow.isItTotal = true;
-                                        tableRow.line_no = floorName;
-                                        tableRow.isFloor = true;
-                                        tableRow.floorId = floorKey;
-                                        tableRow.daily_target = daily_target; // Object.keys(this.daily_target[floorKey]).reduce((sum,key)=>sum+parseFloat(this.daily_target[floorKey][key].target_qty||0),0)
+                                        tableRow.line_no = this.attributes.floors[this.fields.floor_id]
+                                        tableRow.daily_target = daily_target
 
                                         for (let i = 1; i <= this.largestNthHour; i++) {
-                                            tableRow[this.ordinal_suffix_of(parseInt(i))] = this.hourSummary[floorKey][i];
+                                            tableRow[this.ordinal_suffix_of(parseInt(i))] = Object.keys(this.hourData).reduce((sum,key)=>sum+parseFloat(typeof this.hourData[key][i]!='undefined'?this.hourData[key][i]:0||0),0);
                                         }
 
-                                        tableRow.total_prod = this.totalProductionSummary[floorKey];
-                                        tableRow.balance_prod = this.balanceProductionSummary[floorKey];
+                                        tableRow.total_prod = Object.keys(this.tableData).reduce((sum,key)=>sum+parseFloat(this.tableData[key]['total_production']||0),0);
+                                        tableRow.balance_prod = Object.keys(this.tableData).reduce((sum,key)=>sum+parseFloat(this.tableData[key]['balance_production']||0),0);
                                         tableRow.lags_behind_the_target = lags_behind_the_target;
-                                        total_lags_behind_the_target += lags_behind_the_target;
                                         this.resultData.push(tableRow);
-                                    });
-                                    // console.log('data arragement End');
-
-                                    let tableRow = {};
-                                    tableRow.isItTotal = true;
-                                    tableRow.line_no = 'All Floors';
-                                    tableRow.daily_target = total_daily_target;// this.totalTargetQty;
-                                    tableRow.total_prod = this.totalTotalProduction;
-                                    tableRow.balance_prod = this.totalBalanceProduction;
-                                    tableRow.lags_behind_the_target = total_lags_behind_the_target;
-                                    for (let i = 1; i <= this.largestNthHour; i++) {
-                                        tableRow[this.ordinal_suffix_of(parseInt(i))] = this.totalHourSummary[i]??-1;
-                                    }
-
-                                    // console.log('pushing total row')
-                                    this.resultData.push(tableRow);
-                                    // console.log('pushed total row')
-
-                                    this.loading = false;
-                                    this.displayForm = false;
-
-                                    this.displayBackFlag = true;
-
-
-                                    // console.log(this.loading, this.displayForm, this.displayBackFlag);
-
-                                    // console.log(this.resultData);
-
-                                    // let newClass = {};
-                                    // this.columnSequence.map(col => {
-                                    //     newClass[col.name] = 'table-dark';
-                                    // })
-                                    // this.nthClass.push(newClass);
-                                } else {
-                                    let daily_target = 0;
-                                    let lags_behind_the_target = 0;
-                                    responseDataValues.map((line, lineK) => {
-                                        let key = responseDataKeys[lineK];
-
-                                        this.hourData[key] = [];
-
-                                        let tableRow = {};
-                                        tableRow.line_no = this.lines[key];
-                                        tableRow.style_number =line.style_number;
-                                        tableRow.number_of_style = line.number_of_style;
-                                        tableRow.serial = line.line_serial;
-                                        tableRow.daily_target = line.target_quantity;
-                                        daily_target += parseInt(line.target_quantity); // sum all target quantity to display on total row
-                                        tableRow.average_target = line.average_target;
-                                        tableRow.production_hours = line.production_hours;
-                                        tableRow.current_target = line.current_target;
-                                        tableRow.total_prod = line.total_production;
-                                        tableRow.balance_prod = line.balance_production;
-                                        tableRow.line_id = responseDataKeys[lineK];
-                                        tableRow.production_date = this.fields.production_date;
-                                        tableRow.isItTotal = false;
 
                                         // let newNthClass = [];
+                                        // nth row
 
-                                        for (let i = 1; i <= this.largestNthHour; i++) {
-                                            this.hourData[key][i] = line.hours[i] ? line.hours[i] : 0;
-                                            tableRow[this.ordinal_suffix_of(parseInt(i))] = line.hours[i] ? line.hours[i] : '-';
-                                            // styling part start
-                                            // if (line.hours[i]) {
-                                            //     let avgTrg = parseFloat(line.average_target);
-                                            //     let percentageMeet = Math.round((100/avgTrg) * parseFloat(line.hours[i]));
+                                        // for (let i = 0; i <= this.availableColumn.length -1; i++) {
+                                        //     newNthClass[this.availableColumn[i].name] = 'table-info';
+                                        // }
 
-                                            //     if (percentageMeet < 80) {
-                                            //         newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
-                                            //     } else if (percentageMeet >= 80 && percentageMeet < 100) {
-                                            //         newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
-                                            //     } else {
-                                            //         newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
-                                            //     }
-                                            // } else {
-                                            //     newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
-                                            // }
-                                            // styling part end
-                                        }
-                                        let currentHour = this.getCurrentHour(tableRow.production_hours);
                                         // this.nthClass.push(newNthClass);
-                                        tableRow.lags_behind_the_target = (tableRow.average_target * currentHour) - tableRow.total_prod;
-                                        lags_behind_the_target += tableRow.lags_behind_the_target;
-                                        this.resultData.push(tableRow);
-                                    });
-
-                                    // total row calculation
-                                    let tableRow = {};
-                                    tableRow.isItTotal = true;
-                                    tableRow.line_no = this.attributes.floors[this.fields.floor_id]
-                                    tableRow.daily_target = daily_target
-
-                                    for (let i = 1; i <= this.largestNthHour; i++) {
-                                        tableRow[this.ordinal_suffix_of(parseInt(i))] = Object.keys(this.hourData).reduce((sum,key)=>sum+parseFloat(typeof this.hourData[key][i]!='undefined'?this.hourData[key][i]:0||0),0);
                                     }
-
-                                    tableRow.total_prod = Object.keys(this.tableData).reduce((sum,key)=>sum+parseFloat(this.tableData[key]['total_production']||0),0);
-                                    tableRow.balance_prod = Object.keys(this.tableData).reduce((sum,key)=>sum+parseFloat(this.tableData[key]['balance_production']||0),0);
-                                    tableRow.lags_behind_the_target = lags_behind_the_target;
-                                    this.resultData.push(tableRow);
-
-                                    // let newNthClass = [];
-                                    // nth row
-
-                                    // for (let i = 0; i <= this.availableColumn.length -1; i++) {
-                                    //     newNthClass[this.availableColumn[i].name] = 'table-info';
-                                    // }
-
-                                    // this.nthClass.push(newNthClass);
-                                }
-
+                                
                                 this.loading = false;
                                 this.displayForm = false;
 
@@ -1701,10 +1708,24 @@ export default {
     .min-vh-100 {
         min-height: 90vh !important;
     }
+    .hader-row > th{
+            background: rgb(8 155 171);
+            color: #fff;
+            border: 1px solid #a79f9f;
+    }
+    .style_number{
+        text-align: left !important;
+        padding-left: 2px !important;
+    }
     @media (max-width: 768px) {
         .min-vh-100 {
             min-height: 71vh !important;
         }
+        .hader-row > th{
+            background: #dbdbdb !important;
+            color: #000 !important;
+        }
+        
         .slide-panel {
             position: fixed;
             top: 0;
@@ -1724,7 +1745,11 @@ export default {
          .form-group-select-option {
             margin-bottom: 12px !important;
             padding: 0px !important;
-            margin: 0px auto;
+            /* margin: 0px auto; */
+            margin: 0px 2px !important;
+        }
+        .coustom-div{
+            padding-left: 2.1px !important;
         }
         .report-main-section{
             margin-top: 0px !important;
@@ -1766,7 +1791,7 @@ export default {
             /* padding: 0px !important; */
             max-width: 27.333333%;
             padding-right: 0px !important;
-            padding-left: 7px !important;
+            padding-left: 2px !important;
             margin: 0px !important;
             padding: 12px 0px 0px 0px;
             margin-left: -11px !important;

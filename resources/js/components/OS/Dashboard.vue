@@ -126,7 +126,7 @@
                                     <th class="text-center bg-custom text-white">Cutting</th>
                                     <th class="text-center bg-custom text-white">Sewing</th>
                                     <th class="text-center bg-custom text-white">Wash Send</th>
-                                    <th class="text-center bg-custom text-white">Wash Prod</th>
+                                    <th class="text-center bg-custom text-white">Wash Receive</th>
                                     <th class="text-center bg-custom text-white">Finishing</th>
                                     <th class="text-center bg-custom text-white">Packing</th>
                                     <th class="text-center bg-custom text-white">Shipment</th>
@@ -142,7 +142,7 @@
                                         <td data-label="Cutting" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_cutting }}</td>
                                         <td data-label="Sewing" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_sewing }}</td>
                                         <td data-label="Wash Send" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_wash_send }}</td>
-                                        <td data-label="Wash Production" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_wash }}</td>
+                                        <td data-label="Wash Receive" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_wash }}</td>
                                         <td data-label="Finishing" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_finish }}</td>
                                         <td data-label="Shipment" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_packing }}</td>
                                         <td data-label="Shipment" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_ship }}</td>
@@ -176,7 +176,7 @@
                                 <th class="text-center bg-custom text-white">Cutting</th>
                                 <th class="text-center bg-custom text-white">Sewing</th>
                                 <th class="text-center bg-custom text-white">Wash Send</th>
-                                <th class="text-center bg-custom text-white">Wash Production</th>
+                                <th class="text-center bg-custom text-white">Wash Receive</th>
                                 <th class="text-center bg-custom text-white">Finishing</th>
                                 <th class="text-center bg-custom text-white">Packing</th>
                                 <th class="text-center bg-custom text-white">Shipment</th>
@@ -262,7 +262,7 @@
                                                     <th class="bg-custom text-white">Cutting</th>
                                                     <th class="bg-custom text-white">Sewing</th>
                                                     <th class="bg-custom text-white">Wash Send</th>
-                                                    <th class="bg-custom text-white">Wash Prod</th>
+                                                    <th class="bg-custom text-white">Wash Receive</th>
                                                     <th class="bg-custom text-white">Finish</th>
                                                     <th class="bg-custom text-white">Packing</th>
                                                     <th class="bg-custom text-white">Ship</th>

@@ -97,10 +97,8 @@
                                 <div id="seven"></div>
                             </div>
                             <div v-else class="">
-                            <div class="row" id="printArea">
-                                <div class="col-12"  > <a :href="urldata" target="_blank" class="btn btn-xs btn-success hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
-                                                <i class="fa fa-file-excel-o"></i>
-                                            </a></div>
+                            <div class="row" id="printArea" style="position: relative;" v-if="renderHtml.length > 0">
+                                <button type="button" @click="excelDownload()"  class="btn btn-sm btn-success hidden-print" style="position: absolute;top: 30px;left: 70px;z-index: 999;"><i class="fa fa-file-excel-o"></i></button>
                                 <div class="col-12" v-html="renderHtml"></div>
                             </div>
                             </div>
@@ -245,6 +243,17 @@
                             console.error(err);
                         });
                 }
+            },
+
+            excelDownload(type) {
+                var myBlob =  new Blob( [$("#excelArea").html()] , {type:'application/vnd.ms-excel'});
+                var url = window.URL.createObjectURL(myBlob);
+                var a = document.createElement("a");
+                document.body.appendChild(a);
+                a.href = url;
+                a.download = "cutting-production-report.xls";
+                a.click();
+                setTimeout(function() {window.URL.revokeObjectURL(url);},0);
             },
 
         },

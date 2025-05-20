@@ -611,7 +611,7 @@ class HourlyProductionStatusController extends Controller
         
         if ($request->has('new') && $request->new == true) {
             if ($request->floor_id != 'all') {
-                // try {
+                try {
                     $queryDailyLine = DailyLineTarget::select('id', 'hr_line_id', 'hour', 'target_qty', 'temp_target_qty')
                                                         ->where('production_date', $request->production_date)->where('hr_unit_id', $request->unit_id);
                     if($request->floor_id != 'all') {
@@ -710,14 +710,14 @@ class HourlyProductionStatusController extends Controller
                     $data['largest_nth_hour'] = intval($largestNthHour);
                     $data['type'] = 'success';
                  
-                // } catch (\Throwable $e) {
-                //     // dd($e->getMessage());
-                //     Log::debug($e->getMessage());
+                } catch (\Throwable $e) {
+                    // dd($e->getMessage());
+                    Log::debug($e->getMessage());
         
-                //     $data['message'] = "Something went wrong while generating report. Please try later. Thank you.";
-                // }
+                    $data['message'] = "Something went wrong while generating report. Please try later. Thank you.";
+                }
             } else {
-                // try {
+                try {
                     // dd($request->all());
                     $queryDailyLine = DailyLineTarget::select('id', 'hr_line_id', 'hour', 'target_qty', 'temp_target_qty', 'hr_floor_id')
                             ->where('production_date', $request->production_date)->where('hr_unit_id', $request->unit_id)
@@ -874,11 +874,11 @@ class HourlyProductionStatusController extends Controller
                     $data['largest_nth_hour'] = intval($largestNthHour);
                     $data['type'] = 'success';
     
-                // } catch (\Throwable $e) {
-                //     Log::debug($e->getMessage());
+                } catch (\Throwable $e) {
+                    Log::debug($e->getMessage());
         
-                //     $data['message'] = "Something went worng while generating report. Please try later. Thank you.";
-                // }
+                    $data['message'] = "Something went worng while generating report. Please try later. Thank you.";
+                }
                 
             }
         } else {

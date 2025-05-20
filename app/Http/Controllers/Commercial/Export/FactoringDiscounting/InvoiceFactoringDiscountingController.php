@@ -32,7 +32,9 @@ class InvoiceFactoringDiscountingController extends Controller
         ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
         ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
         ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
-        ->select('e.id','e.buyer_id','f.hr_unit as unit_id','e.invoice_no','e.bl_no','e.bl_date','e.ex_factory_date','e.payment_inv_sd_date',
+        ->select('e.id','e.buyer_id','f.hr_unit as unit_id','e.invoice_no','e.bl_no','e.bl_date','e.vessel_sail',
+        DB::raw(" DATEDIFF(CURDATE(), e.vessel_sail) AS total_days"),
+        'e.ex_factory_date','e.payment_inv_sd_date',
         DB::raw("REPLACE(FORMAT(IFNULL(e.total_invoice_value,0),2),',','') as total_invoice_value"),
         'f.file_no', DB::raw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) as bank_id"),'c.cnt_name',
         'e.total_invoice_qty')
@@ -71,6 +73,9 @@ class InvoiceFactoringDiscountingController extends Controller
         })
         ->when(!empty($request->from_bl_date) && !empty($request->to_bl_date),function($s) use ($request){
             $s->whereBetween('e.bl_date',[$request->from_bl_date,$request->to_bl_date]);
+        })
+        ->when(!empty($request->from_vessel_sail_date) && !empty($request->to_vessel_sail_date),function($s) use ($request){
+            $s->whereBetween('e.vessel_sail',[$request->from_vessel_sail_date,$request->to_vessel_sail_date]);
         })
         ->when(!empty($request->from_ps_date) && !empty($request->to_ps_date),function($s) use ($request){
             $s->whereBetween('e.payment_inv_sd_date',[$request->from_ps_date,$request->to_ps_date]);

@@ -33,7 +33,7 @@
                                <li>
                                    <i class="ace-icon fa fa-home home-icon"></i>
 
-                                   <a href="#">OS</a>
+                                   <a href="#">GSL</a>
                                </li>
                                <li>
                                    <a href="#">{{ $route.meta.title }}</a>

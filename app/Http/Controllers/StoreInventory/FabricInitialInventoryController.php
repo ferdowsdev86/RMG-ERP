@@ -638,7 +638,6 @@ class FabricInitialInventoryController extends Controller
 
     public function packingDataStore(Request $request)
     {
-        // dd($request->bin_id);
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
@@ -1512,4 +1511,35 @@ class FabricInitialInventoryController extends Controller
         }
         return response()->json($data);
     }
+
+    public function saveBinToRolls(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            if (!$request->rolls || !is_array($request->rolls)) {
+                throw new UserDisplayableException("Please select at least one roll.");
+            }
+
+            if (
+                !$request->fields ||
+                !is_array($request->fields) ||
+                !isset($request->fields['bin_id']) ||
+                (int)$request->fields['bin_id'] === 0
+            ) {
+                throw new UserDisplayableException("Please select a Bin.");
+            }
+
+            DB::table("mbm_store_inventory.fabric_color_rolls")
+                ->whereIn('roll_no', $request->rolls)
+                ->update(['bin_id' => $request->fields['bin_id']]);
+
+            DB::commit();
+
+            return response(['status' => 'success', 'message' => 'Bin has been successfully assigned!'], 200);
+        } catch (Exception $exception) {
+            DB::rollBack();
+            return response(['status' => 'error', 'message' => $exception->getMessage()], 400);
+        }
+    }
+
 }

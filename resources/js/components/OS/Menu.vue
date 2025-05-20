@@ -6,7 +6,7 @@
             </li>
 
             <li v-if="canAny(['OS Dashboard'])">
-                <router-link @click.native="closeSidebarOnMobile" :to="{ name: 'dashboard' }" class="iq-waves-effect"><i class="lab la-opencart"></i><span>OS Dashboard</span></router-link>
+                <router-link @click.native="closeSidebarOnMobile" :to="{ name: 'dashboard' }" class="iq-waves-effect"><i class="lab la-opencart"></i><span>GSL Dashboard</span></router-link>
             </li>
             <li v-if="canAny(['OS Order', 'OS Transfer Order'])" :class="{ active: isActive('orders') }">
                 <a href="#order" @click.prevent="toggleCollapse('order')" :class="['iq-waves-effect', { collapsed: !isSubMenuVisible('order') }]" :aria-expanded="isSubMenuVisible('order')" data-toggle="collapse">

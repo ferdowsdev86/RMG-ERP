@@ -47,6 +47,26 @@
             </div>
             
         </div>
+        <!-- modal -->
+        <div class="modal fade apps-modal unlock-modal" id="operationModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+          <div class="modal-dialog modal-dialog-centered" role="document">
+              <div class="modal-content" style="height:auto;width: 45%;left: 15%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;">
+                  <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                  <div class="content-area p-4">
+                      <div class="col-md-12 text-center">
+                        <h5 class="font-weight-bold">Are you sure to unlock this (<span id="styleID"></span>) style</h5>
+                        <input type="hidden" id="unlock_style_id" name="style_id">
+                      </div>
+                      <hr>
+                      <div class="submit-invoice invoice-save-btn text-center">
+                        <button type="button" onclick="$('.unlock-modal').modal('hide');" class="btn btn-outline-danger mr-3"> <i class="lar la-times-circle"></i> Cancel</button> 
+                        <button type="button" onclick="unlockStyle()" class="btn btn-outline-success"> <i class="las la-check-circle"></i> Yes</button> 
+                      </div>
+                  </div>
+
+              </div>
+          </div>
+        </div>
     </div>
 </template>
 <script>
@@ -212,6 +232,16 @@ export default {
                     width: '50px',
                 },
                 {
+                    title: "Status",
+                    type: "custom-html",
+                    key: "order_status",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: false,
+                    textAlign: 'center',
+                    render: this.renderStatus
+                },
+                {
                     title: "Delivery Date",
                     type: "text",
                     key: "delivery_date",
@@ -291,6 +321,23 @@ export default {
                     textAlign: 'center',
                     width: '42px',
                 },
+                {
+                    title: "Action",
+                    type: "action",
+                    key: "actions",
+                    isVisible: true,
+                    orderable: false,
+                    componentName: "action-button",
+                    textAlign: 'center',
+                    actions: [
+                        {
+                            label: this.showCloseLabel,
+                            icon: this.showCloseIcon,
+                            action: this.showCloseModal,
+                            disabled: row => false
+                        },
+                    ],
+                },
             ],
             exports: {
                 csv: "",
@@ -345,7 +392,24 @@ export default {
             }
             
         },
-        
+        renderStatus(row) {
+            let costingStatus = "";
+            if (row.status == 1) {
+                costingStatus = '<span class="badge badge-primary">Running</span>';
+            } else{
+                costingStatus = '<span class="badge badge-danger">Close</span>';
+            }
+            return costingStatus;
+        },
+        showCloseLabel(row) {
+            return 'Show';
+        },
+        showCloseIcon(row) {
+            return 'fa-lock';
+        },
+        showCloseModal(row) {
+
+        },
         renderOrderType(row) {
             // const orderTypeMap = {
             //     "1": "Bulk",

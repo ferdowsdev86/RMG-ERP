@@ -121,7 +121,7 @@
                             <thead>
                                 <tr>
                                     <th class="text-center bg-custom text-white">SL</th>
-                                    <th class="text-center bg-custom text-white">OS Unit</th>
+                                    <th class="text-center bg-custom text-white">GSL Unit</th>
                                     <th nowrap class="text-center bg-custom text-white">Order Qty</th>
                                     <th class="text-center bg-custom text-white">Cutting</th>
                                     <th class="text-center bg-custom text-white">Sewing</th>
@@ -171,7 +171,7 @@
                         <thead>
                             <tr>
                                 <th class="text-center bg-custom text-white">SL</th>
-                                <th class="text-center bg-custom text-white">OS Unit</th>
+                                <th class="text-center bg-custom text-white">GSL Unit</th>
                                 <th class="text-center bg-custom text-white">Order Qty</th>
                                 <th class="text-center bg-custom text-white">Cutting</th>
                                 <th class="text-center bg-custom text-white">Sewing</th>
@@ -273,11 +273,13 @@
                                                 <template v-for="mn_data in modal_result.data">
                                                     <tr class="fwb text-center">
                                                         <td>{{ mn_data.month_year }}</td>
-                                                        <td colspan="4"></td>
-                                                        <td>{{ mn_data.summary.total_order }}</td>
+                                                        <td colspan="5"></td>
+                                                        <!-- <td>{{ mn_data.summary.total_order }}</td> -->
                                                         <td></td>
-                                                        <td>{{ mn_data.summary.total_cm }}</td>
-                                                        <td colspan="2"></td>
+                                                        <td></td>
+                                                        <!-- <td>{{ mn_data.summary.total_cm }}</td> -->
+                                                        <td></td>
+                                                        <td>{{ mn_data.summary.total_clr_qty }}</td>
                                                         <td>{{ mn_data.summary.total_cutting }}</td>
                                                         <td>{{ mn_data.summary.total_sewing }}</td>
                                                         <td>{{ mn_data.summary.total_wash_send }}</td>

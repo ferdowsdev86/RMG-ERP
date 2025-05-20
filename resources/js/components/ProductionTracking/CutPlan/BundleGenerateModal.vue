@@ -126,7 +126,11 @@
                                                     <a v-else>-</a>
                                                 </td>
                                                 <td class="text-center">
-                                                    <a v-if="marker.lock_status === 1 && typeof marker.bundle_id !== 'undefined' && marker.bundle_id !== ''" @click="bundleSlip(marker)" data-toggle="tooltip" data-placement="top" title="Bundle Slip" data-original-title="Bundle Slip" class="btn btn-sm btn-outline-success p-0"><i class="las la-file-contract row_icon"></i></a>
+                                                    <template v-if="marker.lock_status === 1 && typeof marker.bundle_id !== 'undefined' && marker.bundle_id !== ''">
+                                                        <a v-if="marker.laysheet_status == 2" @click="bundleSlip(marker)" data-toggle="tooltip" data-placement="top" title="Bundle Slip" data-original-title="Bundle Slip" class="btn btn-sm btn-outline-success p-0"><i class="las la-file-contract row_icon"></i></a>
+                                                        <span v-else class="badge badge-danger">Laysheet Approval Pending</span>
+                                                    </template>
+                                                    
                                                     <a v-else>-</a>
                                                 </td>
                                             </tr>

@@ -1027,11 +1027,12 @@ class CutPlanController extends Controller
         $marker_statements = DB::table('mbm_production.cut_plan_marker_statement as ms')
         ->join('mbm_production.cut_plan_marker as m','ms.cp_marker_id','m.id')
         ->join('mbm_production.cut_plan_master as cpm','ms.cpm_id','cpm.id')
-        ->selectRaw("ms.*,m.total_plies,m.bg_lock_status,cpm.max_bundle_size, m.cut_no")
+        ->leftJoin('mbm_production.laysheet as l', 'ms.id', 'l.cpms_id')
+        ->selectRaw("ms.*,m.total_plies,m.bg_lock_status,cpm.max_bundle_size, m.cut_no, l.status as laysheet_status")
         ->where('ms.cpm_id',$id)
         ->orderBy('ms.id')
         ->get();
-
+        // dd($marker_statements);
         $getBundle = [];
         $maxBundleId = '';
         if(count($marker_statements) > 0){
@@ -1062,6 +1063,7 @@ class CutPlanController extends Controller
                             return [
                                 'id'=>$m->id,
                                 'st_marker_no' => $m->st_marker_no,
+                                'laysheet_status' => $m->laysheet_status,
                                 'st_total_plies' => (int) $m->st_total_plies,
                                 'lock_status' => (int) $m->lock_status,
                                 'st_pattern' => $m->st_pattern,

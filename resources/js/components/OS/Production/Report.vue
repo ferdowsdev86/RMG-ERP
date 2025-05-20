@@ -96,7 +96,7 @@
                                         <th class="text-center bg-custom">Cutting Qty</th>
                                         <th class="text-center bg-custom">Sewing Qty</th>
                                         <th class="text-center bg-custom">Wash Send</th>
-                                        <th class="text-center bg-custom">Wash Prod</th>
+                                        <th class="text-center bg-custom">Wash Receive</th>
                                         <th class="text-center bg-custom">Finish Qty</th>
                                         <th class="text-center bg-custom">Packing Qty</th>
                                         <th class="text-center bg-custom">Ship Qty</th>

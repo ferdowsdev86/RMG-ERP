@@ -15,6 +15,7 @@ Route::group(['namespace' => 'OS'], function () {
     // order section
     Route::resource('os-orders', 'OsOrdersController');
     Route::get('os-dashboard-data', 'OsOrdersController@dashbardData');
+    Route::get('os-dashboard-details-data', 'OsOrdersController@dashbardDetailsData');
     Route::get('os-orders-transfer-attributes', 'OsOrdersController@transferAttributes');
     Route::get('os-orders-list-attributes', 'OsOrdersController@listAttributes');
     Route::get('os-orders-list', 'OsOrdersController@list');
@@ -22,12 +23,18 @@ Route::group(['namespace' => 'OS'], function () {
     Route::get('os-orders-po-list', 'OsOrdersController@poList');
     Route::get('os-buyer-wise-brand-list', 'OsOrdersController@brandList');
     Route::post('os-orders-filter', 'OsOrdersController@ordFilter');
+    // approval
+    Route::get('os-order-cm-approval-list', 'OsOrderApprovalController@list');
+    Route::post('os-order-cm-approval-process-data', 'OsOrderApprovalController@data');
+    Route::post('os-order-change-approve-status', 'OsOrderApprovalController@changeStatus');
 
     // production section
     Route::get('os-production-entry-attributes', 'OsProductionController@entryAttributes');
     Route::get('os-production-entry-load', 'OsProductionController@entryLoad');
+    Route::get('os-daily-production-entry', 'OsProductionController@dailyEntry');
     Route::post('os-production-load-order-color', 'OsProductionController@ordClrLoad');
     Route::post('os-production-save', 'OsProductionController@saveProd');
+    Route::post('os-daily-production-save', 'OsProductionController@saveDailyProd');
 
     // production report
     Route::get('os-production-report-data', 'OsProductionController@report');

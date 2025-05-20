@@ -252,7 +252,7 @@ export default {
                     {
                         title: "TT Charge ($)",
                         type: "text",
-                        key: "total_value",
+                        key: "tt_charge",
                         isVisible: true,
                         orderable: true,
                         textAlign: "center",

@@ -298,9 +298,10 @@ class OsOrdersController extends Controller
                     return $data;
                 }
                 $style = $this->getStyleCode($ord);
-                $insOrd = collect($ord)->only(['season', 'product_type', 'order_qty', 'month_year', 'pcd', 'cm', 'order_fob', 'odd', 'mr_style'])
+                $insOrd = collect($ord)->only(['season', 'product_type', 'order_qty', 'month_year', 'pcd', 'cm', 'order_fob', 'odd'])
                     ->merge([
                         'style' => $style,
+                        'mr_style' => $ord['style'],
                         'os_unit_id' => $osUnit['id'],
                         'mr_order_id' => $ord['order_id'],
                         'mr_order_code' => $ord['order_code'],

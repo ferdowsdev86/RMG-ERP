@@ -36,7 +36,7 @@ class InvoiceFactoringDiscountingController extends Controller
         DB::raw("REPLACE(FORMAT(IFNULL(e.total_invoice_value,0),2),',','') as total_invoice_value"),
         'f.file_no', DB::raw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) as bank_id"),'c.cnt_name',
         'e.total_invoice_qty')
-        ->whereNull('e.type')
+        ->where('e.type',0)
         ->whereNotNull('e.bank_sub_date')
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {

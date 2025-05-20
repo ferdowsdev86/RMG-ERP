@@ -164,6 +164,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td style="border: solid;"><b>Shade</b></td>
             <td style="border: solid;"><b>Pattern</b></td>
             <td style="border: solid;"><b>Consignment</b></td>
+            <td style="border: solid;"><b>Bin No</b></td>
             <td style="border: solid;"><b>Remarks</b></td>
 
         </tr>
@@ -204,6 +205,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td style="border: solid;"><b>{{ $row->shade }}</b></td>
             <td style="border: solid;"><b></b></td>
             <td style="border: solid;"><b>{{ $row->package }}</b></td>
+            <td style="border: solid;"><b>{{ $row->bin_name }}</b></td>
             <td style="border: solid;"><b>{{ $row->remarks }}</b></td>
         </tr>
         @endforeach

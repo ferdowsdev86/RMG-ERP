@@ -290,6 +290,9 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                 <b>Shade</b>
             </th>
             <th rowspan="2" style="border:solid;">
+                <b>Bin No.</b>
+            </th>
+            <th rowspan="2" style="border:solid;">
                 <b>Remarks</b>
             </th>
         </tr>
@@ -420,6 +423,9 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
             <td style="border:solid;">
                 <b>{{ $row->shade }}</b>
+            </td>
+            <td style="border:solid;">
+                <b>{{ $row->bin_name }}</b>
             </td>
             <td style="border:solid;">
                 <b>{{ $row->remarks }}</b>

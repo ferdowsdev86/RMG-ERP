@@ -20,6 +20,27 @@ class ApparelInvoiceController extends Controller
 
     public function index()
     {
+        // $invoices = ExportMaster::whereIn('id',[
+        //     9012,9252,9491,9494,9495,9509,9510,9511,9517,9518,9525,9539,9541,9561,9605,9630,9633,9637,9647,9648,9649,9650,9653,9654,9655
+        // ])->get();
+        // DB::beginTransaction();
+        // try {
+        //     foreach ($invoices as $key => $invoice) {
+        //         $total_value = 0;
+        //         $exportChild = ExportChildPOInfo::where('export_master_id',$invoice->id)->get();
+        //         foreach ($exportChild as $child) {
+        //             $actual_value = number_format($child->actual_unit_price * $child->inv_qty,2,'.','');
+        //             ExportChildPOInfo::findOrFail($child->id)->update(['actual_value' => $actual_value]);
+        //             $total_value += $actual_value;
+        //         }
+        //         ExportMaster::findOrFail($invoice->id)->update(['actual_invoice_value' => $total_value,'total_actual_invoice_value' => $total_value]);
+        //     }
+        //     DB::commit();
+        // } catch (\Throwable $th) {
+        //     DB::rollBack();
+        //     dd($th->getMessage());
+        // }
+        // dd('ok');
         $data['permission'] = auth()->user()->canany(['Apparel Invoice']);
         $data['current_date'] = date('Y-m-d');
         return view('commercial.bank.apparel-invoice', compact('data'));
@@ -240,6 +261,43 @@ class ApparelInvoiceController extends Controller
             $unit->apparel_paid_value = number_format(collect($unit->banks)->sum('apparel_paid_value'),2,'.','');
             return $unit;
         })->values();
+        return response()->json($data);
+    }
+
+    public function apparel_payment_received(Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            // dd($request->all());
+            $userId = auth()->user()->id;
+            $master = ApparelInvoiceTracking::find($request->id);
+            $master->update(collect($request->all())->only([
+                "code","apparel_dad_date","total_value","tt_charge",
+                "claimed_value","buyer_approved_value","ifc_received_value",
+                "ifc_charge_value","apparel_value","apparel_paid_value"
+            ])->merge(['updated_by' => $userId])->all());
+
+            if($master)
+            {
+                foreach ($request->invoices as $key => $inv) {
+                    ExportMaster::findOrFail($inv['id'])->update(collect($inv)->only(['buyer_adjustment_value','buyer_approved_value','ifc_received_value','ifc_charge_value',
+                    'apparel_adjustment_value','apparel_paid_value','buyer_adjustment_type','apparel_adjustment_type'])->merge([
+                        'apparel_dad_status' => 1
+                    ])->all());
+                }
+
+                DB::commit();
+                $data['status'] = 'success';
+                $data['message'] = 'Data hsa been saved';
+            }else{
+                DB::rollBack();
+                $data['message'] = 'Failed to save data';
+            }
+        } catch (\Exception $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
         return response()->json($data);
     }
 }

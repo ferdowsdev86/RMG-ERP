@@ -116,6 +116,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('initial-inventory-fabric-head-cut-excel/{gi_id}/{clr_id}', 'FabricInitialInventoryController@export_head_cut');
     Route::get('initial-inventory-fabric-head-cut-excel-with-gate-in-code/{gateInCode}', 'FabricInitialInventoryController@export_head_cut_with_gate_in_code');
     Route::post('initial-inventory-fabric-color-list', 'FabricInitialInventoryController@color_list');
+    Route::patch('save-bin-to-rolls', 'FabricInitialInventoryController@saveBinToRolls');
 
     Route::group(['prefix' => 'initial_inventory'], function () {
         Route::resource('/', InitialInventoryController::class);

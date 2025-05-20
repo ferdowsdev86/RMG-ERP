@@ -304,10 +304,15 @@
                                                         <td class="bg-custom1">{{ item.order_fob }}</td>
                                                         <td class="bg-custom1">{{ item.clr_qty }}</td>
                                                         <td class="bg-custom1">{{ item.cutting_qty }}</td>
-                                                        <td class="bg-custom1">{{ item.sewing_qty }}</td>
+                                                        <td class="bg-custom1" :class="item.sewing_achive_status == false?'bg-danger':''">
+                                                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" :title="item.lastSewQty" :data-original-title="item.lastSewQty">{{ item.sewing_qty }}</a>
+                                                        </td>
                                                         <td class="bg-custom1">{{ item.wash_send }}</td>
                                                         <td class="bg-custom1">{{ item.wash_qty }}</td>
-                                                        <td class="bg-custom1">{{ item.finish_qty }}</td>
+                                                        <!-- <td class="bg-custom1">{{ item.finish_qty }}</td> -->
+                                                        <td class="bg-custom1" :class="item.finish_achive_status == false?'bg-danger':''">
+                                                            <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" :title="item.lastFinishQty" :data-original-title="item.lastFinishQty">{{ item.finish_qty }}</a>
+                                                        </td>
                                                         <td class="bg-custom1">{{ item.packing_qty }}</td>
                                                         <td class="bg-custom1">{{ item.ship_qty }}</td>
                                                     </tr>

@@ -291,6 +291,23 @@ export default {
                     textAlign: 'center',
                     width: '42px',
                 },
+                // {
+                //     title: "Action",
+                //     type: "action",
+                //     key: "actions",
+                //     isVisible: true,
+                //     orderable: false,
+                //     componentName: "action-button",
+                //     textAlign: 'center',
+                //     actions: [
+                //         {
+                //             label: "Style Unlock",
+                //             icon: "fa-lock",
+                //             action: this.showUnlockStyleModal,
+                //             disabled: row => !this.attributes.style_unlock
+                //         },,
+                //     ],
+                // },
             ],
             exports: {
                 csv: "",

@@ -600,14 +600,15 @@ class HourlyProductionStatusController extends Controller
 
     public function getHourlyProductionData(Request $request)
     {
-        // dd($request->all());
+        
+        $styles = collect(style_by_id());
         $statusCode = 200;
         $data['type'] = 'error';
       
         if (empty($request->floor_id)) {
             $request->floor_id = 'all';
         }
-
+        
         if ($request->has('new') && $request->new == true) {
             if ($request->floor_id != 'all') {
                 try {
@@ -626,7 +627,7 @@ class HourlyProductionStatusController extends Controller
                     $lineId = collect($dailyLineTarget)->pluck('hr_line_id');
                     // dd($lineId);
                     $hourData = DB::table('hourly_production_outputs as h')
-                                    ->select('h.production_date', 'pt.hr_unit_id as prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', 
+                                    ->select('h.production_date', 'pt.hr_unit_id as prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id',
                                             DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), 
                                             DB::raw("CASE WHEN pt.target_qty = 0 THEN pt.temp_target_qty ELSE pt.target_qty END as target_qty"), 'h.nth_hour', 'h.prod_qty', 
                                             DB::raw("'0' as daily_total"),
@@ -649,11 +650,13 @@ class HourlyProductionStatusController extends Controller
     
                     $largestNthHour = 0;
     
-                    collect($hourData)->groupBy(['hr_line_id', 'nth_hour'])->map(function($lineQ, $lk) use (&$main, &$largestNthHour) {
+                    collect($hourData)->groupBy(['hr_line_id', 'nth_hour'])->map(function($lineQ, $lk) use (&$main, &$largestNthHour, $styles) {
                         $main[$lk] = [];
                         
-                        collect($lineQ)->map(function($hQ, $hk) use (&$main, $lk, &$largestNthHour) {
+                        collect($lineQ)->map(function($hQ, $hk) use (&$main, $lk, &$largestNthHour, $styles) {
                             $main[$lk]['line_id'] = $lk;
+                            $main[$lk]['style_id'] = $lk;
+                            $main[$lk]['style_name'] = $lk;
                             $main[$lk]['line_serial'] = (int)$hQ->first()->line_serial;
                             $main[$lk]['hours'][$hk] = $hQ->sum('prod_qty');
                             $main[$lk]['production_hours'] = (int)$hQ->first()->production_hrs;
@@ -870,7 +873,7 @@ class HourlyProductionStatusController extends Controller
     
                     $lineId = collect($dailyLineTarget)->pluck('hr_line_id');
                     $hourData = DB::table('hourly_production_outputs as h')
-                                    ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), DB::raw("CASE WHEN pt.target_qty = 0 THEN pt.temp_target_qty ELSE pt.target_qty END as target_qty"), 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total', 'l.serial as line_serial')
+                                    ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id','dp.stl_id', DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), DB::raw("CASE WHEN pt.target_qty = 0 THEN pt.temp_target_qty ELSE pt.target_qty END as target_qty"), 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total', 'l.serial as line_serial')
                                     ->join('daily_productions as dp', 'dp.id', 'h.daily_production_id')
                                     ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                                     ->leftJoin("hr_line as l", "l.hr_line_id", "pt.hr_line_id")
@@ -883,10 +886,21 @@ class HourlyProductionStatusController extends Controller
     
                     $largestNthHour = 0;
     
-                    collect($hourData)->groupBy(['hr_line_id', 'nth_hour'])->map(function($lineQ, $lk) use (&$main, &$largestNthHour) {
+                    collect($hourData)->groupBy(['hr_line_id', 'nth_hour'])->map(function($lineQ, $lk) use (&$main, &$largestNthHour,$styles) {
                         $main[$lk] = [];
                         
-                        collect($lineQ)->map(function($hQ, $hk) use (&$main, $lk, &$largestNthHour) {
+                        collect($lineQ)->map(function($hQ, $hk) use (&$main, $lk, &$largestNthHour, $styles) {
+                            $styleInfo =  collect(collect($hQ)->unique('stl_id')->values()->all())->count('stl_id');
+                            $main[$lk]['number_of_style'] = $styleInfo;
+                            $style_id = (int)$hQ->first()->stl_id;
+                            if((int)$hQ->first()->prod_unit_id == 1) {
+                                    $style_number = substr($styles->get($style_id)['stl_no'] ?? '', 0, 5);
+                            } else {
+                                    $style_number = $styles->get($style_id)['stl_no'] ?? '';
+                            }
+                            $main[$lk]['style_id'] = $style_id;
+                            $main[$lk]['style_number'] = $style_number;
+
                             $main[$lk]['line_id'] = $lk;
                             $main[$lk]['line_serial'] = (int)$hQ->first()->line_serial;
                             $main[$lk]['hours'][$hk] = $hQ->sum('prod_qty');
@@ -950,7 +964,7 @@ class HourlyProductionStatusController extends Controller
                     
                     $lineId = collect($dailyLineTarget)->pluck('hr_line_id');
                     $hourData = DB::table('hourly_production_outputs as h')
-                                    ->select('h.production_date', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), DB::raw("CASE WHEN pt.target_qty = 0 THEN pt.temp_target_qty ELSE pt.target_qty END as target_qty"), 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total', 'l.serial as line_serial')
+                                    ->select('h.production_date','h.id', 'dp.prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id','dp.stl_id', DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), DB::raw("CASE WHEN pt.target_qty = 0 THEN pt.temp_target_qty ELSE pt.target_qty END as target_qty"), 'h.nth_hour', 'h.prod_qty', 'dp.prod_qty as daily_total', 'l.serial as line_serial')
                                     ->join('daily_productions as dp', 'dp.id', 'h.daily_production_id')
                                     ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                                     ->leftJoin("hr_line as l", "l.hr_line_id", "pt.hr_line_id")
@@ -959,19 +973,28 @@ class HourlyProductionStatusController extends Controller
                                     ->where("dp.status", "Out")
                                     ->whereIn("h.hr_line_id", $lineId)
                                     ->orderBy("l.serial", 'asc')->get();
+
                     $main = [];
                     $largestNthHour = 0;
-                    collect($hourData)->groupBy(['hr_floor_id', 'hr_line_id', 'nth_hour'])->map(function($floorQ, $fk) use (&$main, $largestNthHour) {
-                       
-                        collect($floorQ)->map(function($lineQ, $lk) use (&$main, $fk, &$largestNthHour) {
-                          
-                            collect($lineQ)->map(function($hQ, $hk) use (&$main, $fk, $lk, &$largestNthHour) {
+                    collect($hourData)->groupBy(['hr_floor_id', 'hr_line_id', 'nth_hour'])->map(function($floorQ, $fk) use (&$main, $largestNthHour, $styles) {
+                        collect($floorQ)->map(function($lineQ, $lk) use (&$main, $fk, &$largestNthHour, $styles) {
+                            collect($lineQ)->map(function($hQ, $hk) use (&$main, $fk, $lk, &$largestNthHour, $styles) {
+                                $styleInfo =  collect(collect($hQ)->unique('stl_id')->values()->all())->count('stl_id');
+                                $main[$fk][$lk]['number_of_style'] = $styleInfo;
+                                $style_id = (int)$hQ->first()->stl_id;
+                                if((int)$hQ->first()->prod_unit_id == 1) {
+                                     $style_number = substr($styles->get($style_id)['stl_no'] ?? '', 0, 5);
+                                } else {
+                                     $style_number = $styles->get($style_id)['stl_no'] ?? '';
+                                }
+                                $main[$fk][$lk]['style_id'] = $style_id;
+                                $main[$fk][$lk]['style_number'] = $style_number;
+                              
                                 $main[$fk][$lk]['line_id'] = $lk;
                                 $main[$fk][$lk]['line_serial'] = (int)$hQ->first()->line_serial;
                                 $main[$fk][$lk]['hours'][$hk] = $hQ->sum('prod_qty');
                                 $main[$fk][$lk]['production_hours'] = (int)$hQ->first()->production_hrs;
                                 $main[$fk][$lk]['target_quantity'] = (int)$hQ->first()->target_qty;
-                                
                                 $maxNthHrOnThisItr = $hQ->max('nth_hour');
                                 if ($largestNthHour < $maxNthHrOnThisItr) {
                                     $largestNthHour = $maxNthHrOnThisItr;
@@ -982,7 +1005,6 @@ class HourlyProductionStatusController extends Controller
                         });
                         return $floorQ;
                     });
-                    
                     collect($main)->map(function($floorQ, $floorK) use (&$main, &$largestNthHour) {
                         collect($floorQ)->map(function($lineQ, $lineK) use (&$main, &$largestNthHour, $floorK) {
                             $main[$floorK][$lineK]['total_production'] = collect($lineQ['hours'])->sum();
@@ -1019,7 +1041,6 @@ class HourlyProductionStatusController extends Controller
                             });
                         });
                     });
-             
                     $head = [];
                     for ($i=0; $i <= $largestNthHour; $i++) { 
                         $head[$i] = $i;
@@ -1032,7 +1053,7 @@ class HourlyProductionStatusController extends Controller
                             return collect($qHour)->sum($h)??0;
                         });
                     });
-    
+                  
                     $summary['target_qty'] = collect($data['daily_target'])->map(function ($q) {
                         return $q->sum('target_qty');
                     });
@@ -1064,6 +1085,7 @@ class HourlyProductionStatusController extends Controller
         
                     $data['message'] = "Something went worng while generating report. Please try later. Thank you.";
                 }
+                // dd($data);
                 
             }
         }

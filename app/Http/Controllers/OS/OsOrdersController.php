@@ -364,29 +364,35 @@ class OsOrdersController extends Controller
         return $ordClr;
     }
 
-    public function getStyleCode($ord)
+    public function getStyleCode(array $ord): string
     {
+        // Start building the style code prefix
         $stlCode = 'GSL' . $ord['unit_code'] . '-' . $ord['mr_buyer_b_id'] . '-';
 
-        // Try to get the code for the current style
+        // Try to get the existing style code from the DB
         $existingCode = DB::table('mbm_os.os_style_code')
             ->where('stl_name', $ord['mr_style'])
-            ->value('code'); // returns a single value, not a collection
+            ->value('code');
 
+        // If code doesn't exist, generate a new one
         if (!$existingCode) {
-            // If not found, get the max code and increment it
             $maxCode = DB::table('mbm_os.os_style_code')->max('code');
-            
-            // Make sure $maxCode is an integer if it's numeric
-            $nextCode = is_numeric($maxCode) ? (int)$maxCode + 1 : 1;
-            
-            // Pad to 3 digits
-            $existingCode = str_pad($nextCode, 3, '0', STR_PAD_LEFT);
+
+            // Make sure it's numeric and increment, or start from 1
+            $nextCode = is_numeric($maxCode) ? (int) $maxCode + 1 : 1;
+
+            DB::table('mbm_os.os_style_code')->insert([
+                'stl_name' => $ord['mr_style'],
+                'code' => $nextCode,
+            ]);
+
+            $existingCode = $nextCode;
         }
 
-        return $stlCode . $existingCode;
+        // Ensure the code is always padded to 3 digits
+        $formattedCode = str_pad((string) $existingCode, 3, '0', STR_PAD_LEFT);
 
-        
+        return $stlCode . $formattedCode;
     }
 
     public function orderProcessForApproval($ordId, $ordCode)

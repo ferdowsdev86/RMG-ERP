@@ -18,7 +18,8 @@
                             </div>
 
                             <div class="col-sm-12 col-md-4 text-right">
-                                <button class="btn btn-outline-success btn-sm" @click="saveType(1)" :disabled="btnDisable" v-if="invoice_ids.length"><i class="fa" :class="btnLoader && fields.type === 1 ? 'fa-spinner fa-spin' : ''"></i> Factoring <span class="badge badge-success">{{ invoice_ids.length }}</span></button>
+                                <button class="btn btn-outline-primary btn-sm" @click="saveType('0')" :disabled="btnDisable" v-if="invoice_ids.length"><i class="fa" :class="btnLoader && fields.type === '0' ? 'fa-spinner fa-spin' : ''"></i> Default <span class="badge badge-primary">{{ invoice_ids.length }}</span></button>
+                                <button class="btn btn-outline-success btn-sm mx-3" @click="saveType(1)" :disabled="btnDisable" v-if="invoice_ids.length"><i class="fa" :class="btnLoader && fields.type === 1 ? 'fa-spinner fa-spin' : ''"></i> Factoring <span class="badge badge-success">{{ invoice_ids.length }}</span></button>
                                 <button class="btn btn-outline-warning btn-sm" @click="saveType(2)" :disabled="btnDisable" v-if="invoice_ids.length"><i class="fa" :class="btnLoader && fields.type === 2 ? 'fa-spinner fa-spin' : ''"></i> Discounting <span class="badge badge-warning">{{ invoice_ids.length }}</span></button>
                             </div>
                         </div>
@@ -104,9 +105,38 @@
                                                             </div>
                                                         </template>
                                                         <template v-else-if="index == 10">
+                                                            <div class="btn-group column-hide-show" role="group">
+                                                                <a id="per-page-dropdown" type="button" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                    {{ column.title }} <i class="fa fa-calendar"></i>
+                                                                </a>
+                                                                <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px;width:250px;">
+                                                                    <div class="dropdown-item">
+                                                                        <div class="row">
+                                                                            <div class="col-md-3">
+                                                                                <label for="from_vessel_sail_date" class="text-dark" style="font-weight: bold;">From:</label>
+                                                                            </div>
+                                                                            <div class="col-md-9 text-right">
+                                                                                <input type="date" id="from_vessel_sail_date" name="from" v-model="options.filter.from_vessel_sail_date">
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="row my-2">
+                                                                            <div class="col-md-3">
+                                                                                <label for="to_vessel_sail_date" class="text-dark" style="font-weight: bold;">To:</label>
+                                                                            </div>
+                                                                            <div class="col-md-9 text-right">
+                                                                                <input type="date" id="to_vessel_sail_date" name="to" v-model="options.filter.to_vessel_sail_date">
+                                                                            </div>
+                                                                        </div>
+                                                                        <button class="btn btn-sm btn-success float-left" type="button" @click="refreshTable()">Clear</button>
+                                                                        <button class="btn btn-sm btn-primary float-right" type="button" @click="getListData()">Submit</button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </template>
+                                                        <template v-else-if="index == 12">
                                                             <input type="text" id="bl_no" v-model="options.filter.bl_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
                                                         </template>
-                                                        <template v-else-if="index == 11">
+                                                        <template v-else-if="index == 13">
                                                             <div class="btn-group column-hide-show" role="group">
                                                                 <a id="per-page-dropdown" type="button" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                                     {{ column.title }} <i class="fa fa-calendar"></i>
@@ -135,7 +165,7 @@
                                                                 </div>
                                                             </div>
                                                         </template>
-                                                        <template v-else-if="index == 12">
+                                                        <template v-else-if="index == 14">
                                                             <div class="btn-group column-hide-show" role="group">
                                                                 <a id="per-page-dropdown" type="button" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                                     {{ column.title }} <i class="fa fa-calendar"></i>
@@ -390,6 +420,22 @@ export default {
                     },
 
                     {
+                        title: "Vessel Sail Date",
+                        type: "text",
+                        key: "vessel_sail",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Ageing",
+                        type: "text",
+                        key: "total_days",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
                         title: "BL No.",
                         type: "text",
                         key: "bl_no",
@@ -443,6 +489,8 @@ export default {
                     from_ps_date:'',
                     to_ps_date:'',
                     cnt_name:'',
+                    from_vessel_sail_date:'',
+                    to_vessel_sail_date:''
                 },
             },
             invoice_ids:[],

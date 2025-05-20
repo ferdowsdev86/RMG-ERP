@@ -249,37 +249,59 @@
 
                                                 <div class="col-md-12 pb-0" style="border-top: 1px solid #eee;"></div>
 
-                                                <div class="row m-1" style="max-height: 0px;" v-if="parseInt(fields.packing_status) == 2 && warehouse_n_bin && canAny(['Bin Assign From Headcut'])">
-                                                    <div class="col-sm-2 p-1" style="position: absolute; top: 150px; right: 350px; z-index: 2000;">
-                                                        <div class="form-group has-float-label">
-                                                            <v-select
-                                                                v-if="warehouse_n_bin.warehouses != undefined"
-                                                                v-model="w_fields.warehouse_id"
-                                                                :options="warehouse_n_bin.warehouses"
-                                                                label="label"
-                                                                :reduce="(item) => item.value"
-                                                                placeholder="Choose a Warehouse"
-                                                            ></v-select>
+                                                <div class="row m-1" style="max-height: 0px;" v-if="parseInt(fields.packing_status) == 2 && active_tab == 'head_cut'">
+                                                    <template v-if="canAny(['Add Dispo No'])">
+                                                        <div class="col-sm-2 p-1" style="position: absolute; top: 150px; right: 750px; z-index: 2000;">
+                                                            <div class="form-group has-float-label">
+                                                                <input 
+                                                                    type="text" 
+                                                                    class="form-control"
+                                                                    v-model="colors[color_index].dispo_no"
+                                                                    style="padding: 5px 10px; height: 30px; border-radius: 4px;" 
+                                                                    name="dispo_no" 
+                                                                    id="dispo_no" 
+                                                                    placeholder="Dispo no.">
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                    <div class="col-sm-2 p-1" style="position: absolute; top: 150px; right: 100px; z-index: 2000;">
-                                                        <div class="form-group has-float-label">
-                                                            <v-select
-                                                                v-if="warehouse_n_bin.bins != undefined && warehouse_n_bin.bins[w_fields.warehouse_id] != undefined"
-                                                                v-model="w_fields.bin_id"
-                                                                :options="warehouse_n_bin.bins[w_fields.warehouse_id]"
-                                                                label="label"
-                                                                :reduce="(item) => item.value"
-                                                                placeholder="Choose a Bin"
-                                                            ></v-select>
+                                                        <div class="col-sm-1 p-1" style="position: absolute; top: 150px; right: 600px; z-index: 2000;">
+                                                            <button :disabled="dispoBtnLoader" type="button" class="btn btn-sm btn-outline-success" @click="setDispoNo(color_index)">
+                                                                <i v-if="dispoBtnLoader" class="fa fa-spinner fa-spin"></i>
+                                                                Save
+                                                            </button>
                                                         </div>
-                                                    </div>
-                                                    <div class="col-sm-2 p-1" style="position: absolute; top: 150px; right: -150px; z-index: 2000;">
-                                                        <button :disabled="binBtnLoader" type="button" class="btn btn-sm btn-success" @click="setBin(color_index)">
-                                                            <i v-if="binBtnLoader" class="fa fa-spinner fa-spin"></i>
-                                                            Set Bin
-                                                        </button>
-                                                    </div>
+                                                    </template>
+                                                    <template v-if="warehouse_n_bin && canAny(['Bin Assign From Headcut'])">
+                                                        <div class="col-sm-2 p-1" style="position: absolute; top: 150px; right: 350px; z-index: 2000;">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select
+                                                                    v-if="warehouse_n_bin.warehouses != undefined"
+                                                                    v-model="w_fields.warehouse_id"
+                                                                    :options="warehouse_n_bin.warehouses"
+                                                                    label="label"
+                                                                    :reduce="(item) => item.value"
+                                                                    placeholder="Choose a Warehouse"
+                                                                ></v-select>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-2 p-1" style="position: absolute; top: 150px; right: 100px; z-index: 2000;">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select
+                                                                    v-if="warehouse_n_bin.bins != undefined && warehouse_n_bin.bins[w_fields.warehouse_id] != undefined"
+                                                                    v-model="w_fields.bin_id"
+                                                                    :options="warehouse_n_bin.bins[w_fields.warehouse_id]"
+                                                                    label="label"
+                                                                    :reduce="(item) => item.value"
+                                                                    placeholder="Choose a Bin"
+                                                                ></v-select>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-2 p-1" style="position: absolute; top: 150px; right: -150px; z-index: 2000;">
+                                                            <button :disabled="binBtnLoader" type="button" class="btn btn-sm btn-success" @click="setBin(color_index)">
+                                                                <i v-if="binBtnLoader" class="fa fa-spinner fa-spin"></i>
+                                                                Set Bin
+                                                            </button>
+                                                        </div>
+                                                    </template>
                                                 </div>
 
                                                 <div class="col-12 pt-0 px-0">
@@ -904,6 +926,7 @@ export default {
             warehouse_name: null,
             bin_name: null,
             binBtnLoader: false,
+            dispoBtnLoader: false,
             url: window.location.origin,
             attributes:[],
             pageLoader: true,
@@ -1215,7 +1238,26 @@ export default {
 
     },
     methods: {
+        setDispoNo(colorIndex) {
+            this.dispoBtnLoader = true;
+            let selectedColor = this.colors[colorIndex];
+            axios.patch(`/store_inventory/set-dispo-no/${selectedColor.id}`, { dispo_no: selectedColor.dispo_no })
+                .then(res => {
+                    this.dispoBtnLoader = false;
 
+                    if (res.status == 200) {
+                        $.notify(res.data.message, 'success');
+                    }
+                })
+                .catch(err => {
+                    this.dispoBtnLoader = false;
+                    
+                    if (err && err.response && err.response.status == 400) {
+                        $.notify(err.response.data.message, 'error');
+                    }
+                })
+            this.colors[colorIndex]
+        },
         setBin(colorIndex) {
             this.binBtnLoader = true;
             // console.log(colorIndex)

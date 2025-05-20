@@ -17,7 +17,7 @@ class ApprovalSectionController extends Controller
     {
         $getData = MrCommonApproval::select('id', 'notified_id', 'approval_name', 'description', 'permission')
             // ->whereNotIn('approval_name', ['cf_bill', 'tt_rtgs_bill', 'sales_contract_amend'])
-            ->whereIn('approval_name', ['pi_tt_payment', 'bill_approval', 'order_costing', 'courier_document_approval', 'sub_contract_audit', 'sub_contract_bill_approval','tt_rtgs_bill'])
+            ->whereIn('approval_name', ['pi_tt_payment', 'bill_approval', 'order_costing', 'courier_document_approval', 'sub_contract_audit', 'sub_contract_bill_approval','tt_rtgs_bill', 'os_orders'])
             ->when(!auth()->user()->hasRole('Super Admin'),function($q){
                 $q ->whereRaw("FIND_IN_SET(?, notified_id)", [auth()->user()->id]);
             })
@@ -41,6 +41,8 @@ class ApprovalSectionController extends Controller
                     $url = url('merch/style/style-approval-list');
                 }elseif($k == 'order_costing'){
                     $url = url('merch/order/costing-approval-list');
+                }elseif($k == 'os_orders'){
+                    $url = url('os-order-cm-approval-list');
                 }elseif($k == 'courier_document_approval'){
                     $url = url('accounting/courier-document-approval');
                 }elseif($k == 'sub_contract_audit'){

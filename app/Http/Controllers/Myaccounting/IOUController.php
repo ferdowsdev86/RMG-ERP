@@ -369,7 +369,7 @@ class IOUController extends BaseController
                     'source' => $iou->id,
                     'unit_id' => $iou->hr_unit_id
                 ]);
-                //dd($item_data);
+                // dd($item_data);
 
                 $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $narrationTitle.', '.$narrationHead, $item_data,$exchangeRateId, 0, 0, 0, $iou->cost_center_id, $json_data);
                 if($journal['success'] == true){

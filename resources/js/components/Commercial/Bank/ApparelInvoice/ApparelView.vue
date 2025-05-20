@@ -34,26 +34,35 @@
                                                 <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Bank</th>
                                                 <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;"></th>
                                                 <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Invoice No.</th>
-                                                <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Invoice Date</th>
                                                 <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">L/C No.</th>
                                                 <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">L/C Date</th>
                                                 <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Country</th>
-                                                <th class="sticky-head bg-primary text-white" style="text-align: center;white-space: nowrap;">Invoice Value ($)</th>
+                                                <th class="sticky-head bg-primary text-white">Claimed <br>Value</th>
+                                                <th class="sticky-head bg-primary text-white">Inc. (+)/<br>Dec. (-)</th>
+                                                <th class="sticky-head bg-primary text-white">Buyer Adjustment <br>Value</th>
+                                                <th class="sticky-head bg-primary text-white">Buyer Approved <br>Value</th>
+                                                <th class="sticky-head bg-primary text-white">IFC Release <br> Value</th>
+                                                <th class="sticky-head bg-primary text-white">IFC Charge <br>Value</th>
+                                                <th class="sticky-head bg-primary text-white">Apparel <br>Value</th>
+                                                <th class="sticky-head bg-primary text-white">Inc. (+)/<br>Dec. (-)</th>
+                                                <th class="sticky-head bg-primary text-white">Apparel <br>Adjustment Value</th>
+                                                <th class="sticky-head bg-primary text-white">RIM Value</th>
                                             </tr>
                                         </thead>
                                         <tbody>
 
                                             <template v-if="$parent.loader">
                                                 <tr>
-                                                    <td colspan="9" class="text-center"><i class="fa fa-spinner fa-spin fa-3x text-primary"></i></td>
+                                                    <td colspan="17" class="text-center"><i class="fa fa-spinner fa-spin fa-3x text-primary"></i></td>
                                                 </tr>
                                             </template>
                                             <template v-else>
                                                 <template v-if="fields.invoices.length > 0">
                                                     <tr>
-                                                        <td colspan="3" style="text-align: left;white-space: nowrap;background: #d6f2d6;"><b>Ref. Code: {{ fields.code }}</b></td>
-                                                        <td colspan="3" style="text-align: center;white-space: nowrap;background: #d6f2d6;"><b>TTL Value: {{ numberFormat(fields.total_value) }}</b></td>
-                                                        <td colspan="3" style="text-align: right;white-space: nowrap;background: #d6f2d6;"><b>Payment Date: {{ fields.payment_due_date }}</b></td>
+                                                        <td colspan="5" style="text-align: left;white-space: nowrap;background: #d6f2d6;"><b>Ref. Code: {{ fields.code }}</b></td>
+                                                        <td colspan="4" style="text-align: center;white-space: nowrap;background: #d6f2d6;"><b>TT Charge: {{ numberFormat(fields.tt_charge) }}</b></td>
+                                                        <td colspan="4" style="text-align: center;white-space: nowrap;background: #d6f2d6;"><b>TTL Value: {{ numberFormat(fields.total_value) }}</b></td>
+                                                        <td colspan="4" style="text-align: right;white-space: nowrap;background: #d6f2d6;"><b>Payment Date: {{ fields.payment_due_date }}</b></td>
                                                     </tr>
                                                     <template v-for="(unit, j) in fields.invoices">
                                                         <template v-for="(bank, k) in unit.banks">
@@ -62,28 +71,57 @@
                                                                 <td style="text-align: center;white-space: nowrap;">{{ bank.name }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ l+1 }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ data.invoice_no }}</td>
-                                                                <td style="text-align: center;white-space: nowrap;">{{ dateFormat(data.invoice_date) }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ data.elc_no }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ dateFormat(data.elc_date) }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ data.cnt_name }}</td>
+                                                                <td style="text-align: right;white-space: nowrap;">{{ parseFloat(data.total_actual_invoice_value).toFixed(2) }}</td>
+                                                                <td style="text-align: center;white-space: nowrap;">({{ parseInt(data.buyer_adjustment_type) === 1 ? '+' : '-' }})</td>
+                                                                <td style="text-align: right;white-space: nowrap;">{{ parseFloat(data.buyer_adjustment_value).toFixed(2) }}</td>
+                                                                <td style="text-align: right;white-space: nowrap;">{{ parseFloat(data.buyer_approved_value).toFixed(2) }}</td>
+                                                                <td style="text-align: right;white-space: nowrap;">{{ parseFloat(data.ifc_received_value).toFixed(2) }}</td>
+                                                                <td style="text-align: right;white-space: nowrap;">{{ parseFloat(data.ifc_charge_value).toFixed(2) }}</td>
                                                                 <td style="text-align: right;white-space: nowrap;">{{ parseFloat(data.total_invoice_value).toFixed(2) }}</td>
+                                                                <td style="text-align: center;white-space: nowrap;">({{ parseInt(data.apparel_adjustment_type) === 1 ? '+' : '-' }})</td>
+                                                                <td style="text-align: right;white-space: nowrap;">{{ parseFloat(data.apparel_adjustment_value).toFixed(2) }}</td>
+                                                                <td style="text-align: right;white-space: nowrap;">{{ parseFloat(data.apparel_paid_value).toFixed(2) }}</td>
                                                             </tr>
                                                             <tr :key="`${j}_${k}`">
                                                                 <td></td>
-                                                                <td colspan="7"><b>{{ bank.name }} Total</b></td>
-                                                                <td style="text-align: right;"><b>{{ numberFormat(bank.total_value) }}</b></td>
+                                                                <td colspan="6"><b>{{ bank.name }} Total</b></td>
+                                                                <td style="text-align: right;"><b>{{ numberFormat(bank.total_actual_invoice_value) }}</b></td>
+                                                                <td colspan="2"></td>
+                                                                <td style="text-align: right;"><b>{{ numberFormat(bank.buyer_approved_value) }}</b></td>
+                                                                <td style="text-align: right;"><b>{{ numberFormat(bank.ifc_received_value) }}</b></td>
+                                                                <td style="text-align: right;"><b>{{ numberFormat(bank.ifc_charge_value) }}</b></td>
+                                                                <td style="text-align: right;"><b>{{ numberFormat(bank.total_invoice_value) }}</b></td>
+                                                                <td colspan="2"></td>
+                                                                <td style="text-align: right;"><b>{{ numberFormat(bank.apparel_paid_value) }}</b></td>
                                                             </tr>
                                                         </template>
                                                         <tr :key="`${j}`">
-                                                            <td colspan="8"><b>{{ unit.name }} Total</b></td>
-                                                            <td style="text-align: right;"><b>{{ numberFormat(unit.total_value) }}</b></td>
+                                                            <td colspan="7"><b>{{ unit.name }} Total</b></td>
+                                                            <td style="text-align: right;"><b>{{ numberFormat(unit.total_actual_invoice_value) }}</b></td>
+                                                            <td colspan="2"></td>
+                                                            <td style="text-align: right;"><b>{{ numberFormat(unit.buyer_approved_value) }}</b></td>
+                                                            <td style="text-align: right;"><b>{{ numberFormat(unit.ifc_received_value) }}</b></td>
+                                                            <td style="text-align: right;"><b>{{ numberFormat(unit.ifc_charge_value) }}</b></td>
+                                                            <td style="text-align: right;"><b>{{ numberFormat(unit.total_invoice_value) }}</b></td>
+                                                            <td colspan="2"></td>
+                                                            <td style="text-align: right;"><b>{{ numberFormat(unit.apparel_paid_value) }}</b></td>
                                                         </tr>
                                                     </template>
                                                     <tr>
-                                                        <td colspan="8" style="background: #b6edff;">
+                                                        <td colspan="7" style="background: #b6edff;">
                                                             <b>Grand Total</b>
                                                         </td>
-                                                        <td style="text-align: right;background: #b6edff;"><b>{{ fields.invoices.length > 0 ? numberFormat(fields.invoices.reduce((total,{total_value}) => parseFloat(total)+parseFloat(total_value||0),0)) : '0.00' }}</b></td>
+                                                        <td style="text-align: right;background: #b6edff;"><b>{{ fields.invoices.length > 0 ? numberFormat(fields.invoices.reduce((total,{total_actual_invoice_value}) => parseFloat(total)+parseFloat(total_actual_invoice_value||0),0)) : '0.00' }}</b></td>
+                                                        <td style="text-align: right;background: #b6edff;" colspan="2"></td>
+                                                        <td style="text-align: right;background: #b6edff;"><b>{{ fields.invoices.length > 0 ? numberFormat(fields.invoices.reduce((total,{buyer_approved_value}) => parseFloat(total)+parseFloat(buyer_approved_value||0),0)) : '0.00' }}</b></td>
+                                                        <td style="text-align: right;background: #b6edff;"><b>{{ fields.invoices.length > 0 ? numberFormat(fields.invoices.reduce((total,{ifc_received_value}) => parseFloat(total)+parseFloat(ifc_received_value||0),0)) : '0.00' }}</b></td>
+                                                        <td style="text-align: right;background: #b6edff;"><b>{{ fields.invoices.length > 0 ? numberFormat(fields.invoices.reduce((total,{ifc_charge_value}) => parseFloat(total)+parseFloat(ifc_charge_value||0),0)) : '0.00' }}</b></td>
+                                                        <td style="text-align: right;background: #b6edff;"><b>{{ fields.invoices.length > 0 ? numberFormat(fields.invoices.reduce((total,{total_invoice_value}) => parseFloat(total)+parseFloat(total_invoice_value||0),0)) : '0.00' }}</b></td>
+                                                        <td style="text-align: right;background: #b6edff;" colspan="2"></td>
+                                                        <td style="text-align: right;background: #b6edff;"><b>{{ fields.invoices.length > 0 ? numberFormat(fields.invoices.reduce((total,{apparel_paid_value}) => parseFloat(total)+parseFloat(apparel_paid_value||0),0)) : '0.00' }}</b></td>
                                                     </tr>
                                                 </template>
                                             </template>
@@ -109,6 +147,7 @@ export default {
                 id:null,
                 code:null,
                 payment_due_date:null,
+                tt_charge:null,
                 total_value:null,
                 invoices:[],
             },
@@ -119,6 +158,7 @@ export default {
         this.fields.payment_due_date = this.item.payment_due_date;
         this.fields.id =  this.item.id;
         this.fields.code =  this.item.code;
+        this.fields.tt_charge =  this.item.tt_charge;
         this.fields.total_value =  this.item.total_value;
         this.fields.invoices =  [];
         this.getInvoices();

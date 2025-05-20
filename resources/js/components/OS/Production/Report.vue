@@ -25,7 +25,7 @@
                                 <label for="unit"> Unit</label>
                             </div>
                         </div>
-                        <div class="col-sm-2 pb-0 pr-0">
+                        <!-- <div class="col-sm-2 pb-0 pr-0">
                             <div class="form-group has-float-label has-required select-search-group">
                                 <v-select v-model="fields.opr_id" label="opr_name"
                                     :reduce="opr_name => opr_name.opr_id" :filterable="false"
@@ -34,7 +34,7 @@
                                 </v-select>
                                 <label for="operation-type"> Operation Type</label>
                             </div>
-                        </div>
+                        </div> -->
                         <div class="col-sm-2 pb-0 pr-0">
                             <div class="form-group has-float-label has-required">
                                 <input type="date" v-model="fields.from_date"
@@ -87,27 +87,22 @@
                                 <table class="table table-bordered table-sm custom-table">
                                   <thead>
                                     <tr class="bg-primary sticky-top">
-                                        <th width="2%" class="text-center">
-                                            
-                                        </th>
+                                        <th width="2%" class="text-center"></th>
                                         <th nowrap width="12%" class="text-center">Prod Date</th>
                                         <th width="12%" class="text-center bg-custom">Style</th>
                                         <th class="text-center bg-custom">Order no</th>
                                         <th class="text-center bg-custom">Clr Name</th>
                                         <th class="text-center bg-custom">Clr Qty</th>
-                                        <th class="text-center bg-custom">Production Qty</th>
-                                        <th class="text-center bg-custom">Created by</th>
-                                        <!-- <th v-for="col in dynamicColumns" :key="col.label" class="text-center" :style="col.editable?'width:110px':''">
-                                          {{ col.label }}
-                                        </th>
-                                        <th class="text-center">Remaining</th> -->
+                                        <th class="text-center bg-custom">Cutting Qty</th>
+                                        <th class="text-center bg-custom">Sewing Qty</th>
+                                        <th class="text-center bg-custom">Wash Send</th>
+                                        <th class="text-center bg-custom">Wash Prod</th>
+                                        <th class="text-center bg-custom">Finish Qty</th>
+                                        <th class="text-center bg-custom">Packing Qty</th>
+                                        <th class="text-center bg-custom">Ship Qty</th>
                                     </tr>
                                   </thead>
                                   <tbody>
-                                    <!-- <template v-for="(dateWise, date) in result_data.data"> -->
-                                        <!-- <tr>
-                                            <td colspan="7"><h5>{{ result_data.total_qty }}</h5></td>
-                                        </tr> -->
                                     <tr v-for="(item, index) in result_data.data" :key="index">
                                         <td class="bg-custom">{{ index + 1 }}</td>
                                         <td nowrap class="bg-custom" nowrap>{{ item.prod_date }}</td>
@@ -115,28 +110,26 @@
                                         <td nowrap class="bg-custom">{{ item.mr_order_code }}</td>
                                         <td nowrap class="bg-custom">{{ attributes.color_list[item.clr_id] || '' }}</td>
                                         <td class="bg-custom">{{ item.clr_qty }}</td>
-                                        <td class="bg-custom">{{ item.prod_qty }}</td>
-                                        <td nowrap class="bg-custom">{{ result_data.users[item.created_by] || null }}</td>
-                                        <!-- <td v-for="col in dynamicColumns" :key="col.key">
-                                          <template v-if="col.editable">
-                                            {{ item.prod_qty }}
-                                          </template>
-                                          <template v-else>
-                                            {{ item[col.key] }}
-                                          </template>
-                                        </td> -->
-
-                                      <!-- <td>{{ item.clr_qty - (item[dynamicColumns[1]?.key]) }}</td> -->
+                                        <td class="bg-custom">{{ item.cutting_qty }}</td>
+                                        <td class="bg-custom">{{ item.sewing_qty }}</td>
+                                        <td class="bg-custom">{{ item.wash_send }}</td>
+                                        <td class="bg-custom">{{ item.wash_qty }}</td>
+                                        <td class="bg-custom">{{ item.finish_qty }}</td>
+                                        <td class="bg-custom">{{ item.packing_qty }}</td>
+                                        <td class="bg-custom">{{ item.ship_qty }}</td>
                                     </tr> 
                                     <tr v-if="result_data.data.length > 0">
-                                      <td colspan="5"><h4 class="text-center">Total</h4></td>
-                                      <td class="bg-custom"><h4>{{ result_data.total_clr_qty }}</h4></td>
-                                      <td class="bg-custom"><h4>{{ result_data.total_qty }}</h4></td>
-                                      <td></td>
+                                      <td colspan="6"><h4 class="text-center">Total</h4></td>
+                                      <td class="bg-custom"><h4>{{ result_data.summary.total_cutting }}</h4></td>
+                                      <td class="bg-custom"><h4>{{ result_data.summary.total_sewing }}</h4></td>
+                                      <td class="bg-custom"><h4>{{ result_data.summary.total_wash_send }}</h4></td>
+                                      <td class="bg-custom"><h4>{{ result_data.summary.total_wash }}</h4></td>
+                                      <td class="bg-custom"><h4>{{ result_data.summary.total_finish }}</h4></td>
+                                      <td class="bg-custom"><h4>{{ result_data.summary.total_packing }}</h4></td>
+                                      <td class="bg-custom"><h4>{{ result_data.summary.total_ship }}</h4></td>
                                     </tr> 
-                                    <!-- </template> -->
                                     <tr v-if="result_data.data.length === 0">
-                                      <td colspan="8"><h4 class="text-center">No records found</h4></td>
+                                      <td colspan="13"><h4 class="text-center">No records found</h4></td>
                                     </tr>
                                   </tbody>
                                 </table>
@@ -190,41 +183,7 @@ export default {
         };
     },
     computed: {
-      dynamicColumns() {
-        const map = {
-          1: [
-            { label: 'Cutting', key: 'prod_qty', editable: true },
-            { label: 'Total Cutting', key: 'cutting_qty', editable: false },
-          ],
-          2: [
-            { label: 'Cutting', key: 'cutting_qty', editable: false },
-            { label: 'Sewing', key: 'prod_qty', editable: true },
-            { label: 'Total Sewing', key: 'sewing_qty', editable: false },
-          ],
-          3: [
-            { label: 'Sewing', key: 'sewing_qty', editable: false },
-            { label: 'Finish', key: 'prod_qty', editable: true },
-            { label: 'Total Finish', key: 'finish_qty', editable: false },
-          ],
-          4: [
-            { label: 'Finish', key: 'finish_qty', editable: false },
-            { label: 'Packing', key: 'prod_qty', editable: true },
-            { label: 'Total Packing', key: 'packing_qty', editable: false },
-          ],
-          5: [
-            { label: 'Packing', key: 'packing_qty', editable: false },
-            { label: 'Shipped', key: 'prod_qty', editable: true },
-            { label: 'Total Shipped', key: 'ship_qty', editable: false },
-          ],
-          9: [
-            { label: 'Sewing', key: 'sewing_qty', editable: false },
-            { label: 'Wash', key: 'prod_qty', editable: true },
-            { label: 'Total Wash', key: 'wash_qty', editable: false },
-          ],
-        };
-
-        return map[this.fields.opr_id] || [];
-      }
+      
     },
     created() {
         var now = moment(new Date());
@@ -254,9 +213,9 @@ export default {
             if (this.fields.unit_id === null) {
                 flag = 1;
             }
-            if (this.fields.opr_id === null) {
-                flag = 1;
-            }
+            // if (this.fields.opr_id === null) {
+            //     flag = 1;
+            // }
             if (this.fields.from_date === null) {
                 flag = 1;
             }

@@ -1425,6 +1425,20 @@ class ChalanController extends Controller
                 $cq->delete();
             }
 
+            $cdp = new ConsignmentDispatch;
+            $cdp->consignment_id = $consignment_id;
+            $cdp->warehouse_id = $req->warehouse_id;
+            $cdp->challan_date = $req->challan_date;
+            $cdp->transport_date = $req->transport_date;
+            $cdp->transport_name = $req->transport_name;
+            $cdp->driver_name = $req->driver_name;
+            $cdp->driver_mobile = $req->driver_mobile;
+            $cdp->driver_licence_number = $req->driver_licence_number;
+            $cdp->lock_number = $req->lock_number;
+            $cdp->remarks = $req->remarks;
+            $cdp->created_by = auth()->user()->id;
+            $cdp->save();
+
             foreach ($dispatches as $dispatch) {
                 $entry = new ConsignmentDispatch;
                 $entry->consignment_id = $consignment_id;
@@ -1460,8 +1474,9 @@ class ChalanController extends Controller
             $data['item_units'] = DB::table('uom')->select('measurement_name as name', 'id')->orderBy('measurement_name', 'asc')->get();
             $data['import_master'] = DB::table('mbmcomm.import_master')->where('id', $id)->first();
             $data['import_child_container'] = DB::table('mbmcomm.import_child_container')->select('name AS container_name', 'size AS container_size')->where('import_id', $id)->get()->toArray();
-            $data['import_child'] = DB::table('mbmcomm.import_child')
-                ->where('import_id', $id)->get();
+            $data['import_child'] = DB::table('mbmcomm.import_child')->where('import_id', $id)->get();
+            $data['import_child_details'] = ImportChildItemDetail::with(['mcon_items'])->where('import_id', $id)->get();
+            // return $data['import_child_details'];
 
             $import_child_pi = DB::table('mbmcomm.import_child_pi as a')
                 ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', '=', 'b.id')

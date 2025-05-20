@@ -24,6 +24,7 @@ Vue.component('store-recieve-show', require('./../components/Store/Receive/Store
 Vue.component('store-issue-show', require('./../components/Store/Issue/StoreIssueShow.vue').default);
 Vue.component('store-requisition-show', require('./../components/Store/Requisition/StoreRequisitonShow.vue').default);
 Vue.component('store-barcode', require('./../components/Store/Barcode/StoreBarcodeShow.vue').default);
+Vue.component('mcontrading-product-barcode', require('./../components/mcontrading/product/barcode.vue').default);
 // loan
 Vue.component('store-loan-issue-create', require('./../components/Store/Issue/LoanCreate.vue').default);
 Vue.component('store-loan-receive-create', require('./../components/Store/Receive/LoanCreate.vue').default);

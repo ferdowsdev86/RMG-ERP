@@ -92,7 +92,7 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
         $unit_id            = $request->unit_id;
         $startDate          = date('Y-m-01',strtotime($request->month_year));
         $endDate            = date('Y-m-t',strtotime($request->month_year));;
-        $revenue_coa_code   = [40113,40102,40103,40104,40105,40106,40107,40108,40109,40111];//40110 will show next
+        $revenue_coa_code   = [40113,40102,40103,40104,40105,40106,40107,40108,40109,40111,40112];//40110 will show next
         $cost_coa_code      = [5010101,5010104,5010105,5010106,5010107];
         $prev_month = date('Y-m-01',strtotime($request->month_year.' -1 month'));
 
@@ -218,7 +218,7 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
             ->selectRaw("
                 ei.chart_of_account_id as id,
                 DATE_FORMAT(e.date, '%b-%y') as month,
-                COALESCE(ROUND(ABS(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount))),0), 0) as amount
+                COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
             ")
             ->whereIn('ei.chart_of_account_id', $expense_ledger_ids)
             ->whereBetween('e.date', [$startDate, $endDate])
@@ -239,7 +239,7 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
         // ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
         ->selectRaw("
             DATE_FORMAT(e.date, '%b-%y') as month,c.account_group_id,CONCAT_WS('-',c.account_group_id,DATE_FORMAT(e.date, '%b-%y')) as group_key,
-            COALESCE(ROUND(ABS(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount))),0), 0) as amount
+            COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
         ")
         ->whereIn('e.unit_id', [1,2,3])
         ->whereIn('c.account_group_id', [191,205,219,190,206])
@@ -257,7 +257,7 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
             ->selectRaw("
                 ei.chart_of_account_id as id,
                 DATE_FORMAT(e.date, '%b-%y') as month,
-                COALESCE(ROUND(ABS(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount))),0), 0) as amount
+                COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
             ")
             ->whereIn('ei.chart_of_account_id', $other_charge_ledger_ids)
             ->whereIn('e.unit_id',[1,2,3])
@@ -289,7 +289,7 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
                 ->selectRaw("
                     ei.chart_of_account_id as id,
                     DATE_FORMAT(e.date, '%b-%y') as month,
-                    COALESCE(ROUND(ABS(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount))),0), 0) as amount
+                    COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
                 ")
                 ->whereIn('ei.chart_of_account_id', $expense_ledger_ids)
                 ->whereIn('ei.cost_centre_id', $common_cost_centers)
@@ -305,7 +305,7 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
                 ->selectRaw("
                     ei.chart_of_account_id as id,
                     DATE_FORMAT(e.date, '%b-%y') as month,
-                    COALESCE(ROUND(ABS(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount))),0), 0) as amount
+                    COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
                 ")
                 ->whereIn('ei.chart_of_account_id', $expense_ledger_ids)
                 ->whereBetween('e.date', [$startDate, $endDate])
@@ -324,7 +324,7 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
             ->selectRaw("
                 ei.chart_of_account_id as id,
                 DATE_FORMAT(e.date, '%b-%y') as month,
-                COALESCE(ROUND(ABS(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount))),0), 0) as amount
+                COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
             ")
             ->where('ei.chart_of_account_id', 307)//307 = Salary Production Staff
             ->whereNotNull('e.foreing_employee_id')
@@ -592,29 +592,78 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
         //     return $totals;
         // }, []);
 
-        $revenue_cost_ledgers = DB::table('pms.chart_of_accounts')
+        // $revenue_cost_ledgers = DB::table('pms.chart_of_accounts')
+        // ->selectRaw("id,name,code")
+        // ->whereIn('code',array_merge($revenue_coa_code,$cost_coa_code))
+        // ->get()
+        // ->keyBy('code');
+
+        // $revenue_cost_transactions = DB::table('pms.entry_items as ei')
+        //     ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+        //     // ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
+        //     ->selectRaw("
+        //         ei.chart_of_account_id as id,
+        //         DATE_FORMAT(e.date, '%b-%y') as month,
+        //         COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
+        //     ")
+        //     ->whereIn('ei.chart_of_account_id', $revenue_cost_ledgers->pluck('id')->toArray())
+        //     ->whereBetween('e.date', [$startDate, $endDate])
+        //     ->when(!empty($unit_id), function ($query) use ($unit_id) {
+        //         $query->where('e.unit_id', $unit_id);
+        //     })
+
+        //     ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
+        //     ->get()
+        //     ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
+
+        $revenue_ledgers = DB::table('pms.chart_of_accounts')
         ->selectRaw("id,name,code")
-        ->whereIn('code',array_merge($revenue_coa_code,$cost_coa_code))
+        ->whereIn('code',$revenue_coa_code)
+        ->get()
+        ->keyBy('code');
+        $cost_ledgers = DB::table('pms.chart_of_accounts')
+        ->selectRaw("id,name,code")
+        ->whereIn('code',$cost_coa_code)
         ->get()
         ->keyBy('code');
 
-        $revenue_cost_transactions = DB::table('pms.entry_items as ei')
+        $revenue_cost_ledgers = collect($revenue_ledgers)->merge($cost_ledgers)->keyBy('code');
+
+        $revenue_transactions = DB::table('pms.entry_items as ei')
             ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
             // ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
             ->selectRaw("
                 ei.chart_of_account_id as id,
                 DATE_FORMAT(e.date, '%b-%y') as month,
-                COALESCE(ROUND(ABS(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount))),0), 0) as amount
+                COALESCE(ROUND(SUM(IF(ei.debit_credit = 'C', ei.amount, -ei.amount)), 0), 0) as amount
             ")
-            ->whereIn('ei.chart_of_account_id', $revenue_cost_ledgers->pluck('id')->toArray())
+            ->whereIn('ei.chart_of_account_id', $revenue_ledgers->pluck('id')->toArray())
+            ->whereBetween('e.date', [$startDate, $endDate])
+            ->when(!empty($unit_id), function ($query) use ($unit_id) {
+                    $query->where('e.unit_id', $unit_id);
+                })
+            ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
+            ->get()
+            ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
+
+        $cost_transactions = DB::table('pms.entry_items as ei')
+            ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+            // ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
+            ->selectRaw("
+                ei.chart_of_account_id as id,
+                DATE_FORMAT(e.date, '%b-%y') as month,
+                COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
+            ")
+            ->whereIn('ei.chart_of_account_id', $cost_ledgers->pluck('id')->toArray())
             ->whereBetween('e.date', [$startDate, $endDate])
             ->when(!empty($unit_id), function ($query) use ($unit_id) {
                 $query->where('e.unit_id', $unit_id);
             })
-
             ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
             ->get()
             ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
+
+        $revenue_cost_transactions = collect($revenue_transactions)->merge($cost_transactions);
 
         $data['shipment_ledger_data'] = [
             'name' => 'Shipment Value',
@@ -697,7 +746,7 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
 
                 }else{
                     $amount = $revenue_cost_transactions[$ledger->id.'-'.$month['month_year']]->amount ?? 0;
-                    if($ledger->code == '40103' && $unit_id == -2)
+                    if($ledger->code == '40103' && in_array($unit_id,[8,17]))
                     {
                         $amount = $amount * 0.98;//40103=Deemed Export  For Cutting Edge Wash show 98%
                     }

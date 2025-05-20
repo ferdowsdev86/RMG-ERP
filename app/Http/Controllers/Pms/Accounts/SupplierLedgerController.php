@@ -315,8 +315,9 @@ class SupplierLedgerController extends Controller
         $data['coas'] = SupplierLedgers::with('coa')->whereNotNull('coa_id')->where('coa_id', '!=', '')->groupBy('coa_id')->get();
         // return $data['coas'];
 
-        $fcl_customers = FCLCustomer::orderBy('name', 'asc')->get();
-        $fcl_cutomer_ids = $fcl_customers->pluck('id')->all();
+        // $fcl_customers = FCLCustomer::orderBy('name', 'asc')->get();
+        $suppliers = Suppliers::orderBy('name', 'asc')->get();
+        $fcl_cutomer_ids = $suppliers->pluck('id')->all();
         $openingBalance = $fdt ? SupplierLedgers::with(['entry.unit'])
             ->when($unit, function($q) use ($unit){
                 $q->whereHas('entry.unit', function($r) use ($unit){
@@ -354,7 +355,7 @@ class SupplierLedgerController extends Controller
 
         $data['qry'] = [];
         $sl = 1;
-        foreach($fcl_customers as $ftc){
+        foreach($suppliers as $ftc){
             $bt = $ftc->balance_type;
             $ob = ($ftc->opening_balance ?? 0)+($openingBalance[$ftc->id]??0);
             $dr = $supplierBalance[$ftc->id]->debit ?? 0;
@@ -380,6 +381,20 @@ class SupplierLedgerController extends Controller
         $date = request()->has('date') ? request()->date : '';
         $supplier_id = request()->has('supplier_id') ? request()->supplier_id : '';
         $bill_type = request()->has('bill_type') ? request()->bill_type : '';
+        $unit = request()->has('unit') ? request()->unit : '';
+
+        $units = "";
+        if($unit){
+            if(in_array('-1', $unit)){
+                $units = Unit::where('hr_unit_id', '<>', 5)->pluck('hr_unit_id')->toArray();
+            } else if(in_array('-2', $unit)){
+                $units = Unit::where('hr_unit_id', '<>', 5)->whereIn('hr_unit_id', [2, 8, 17])->pluck('hr_unit_id')->toArray();
+            } else if(in_array('-3', $unit)){
+                $units = Unit::where('hr_unit_id', '<>', 5)->whereNotIn('hr_unit_id', [2, 8, 17])->pluck('hr_unit_id')->toArray();
+            } else {
+                $units = $unit;
+            }
+        }        
 
         // if($bill_type){
         //     // dd($date, $supplier_id, $bill_type);
@@ -425,6 +440,9 @@ class SupplierLedgerController extends Controller
                     $q->where('po.project_id', 0);
                 }
             })
+            ->when($units, function($q) use ($units){
+                $q->whereIn('po.hr_unit_id', $units);
+            })
             ->groupBy('bm.supplier_id')
             ->orderBy('s.name', 'asc')
             ->get();
@@ -465,6 +483,9 @@ class SupplierLedgerController extends Controller
         ->when($supplier_id, function($q) use($supplier_id){
             $q->where('bm.supplier_id', $supplier_id);
         })
+        ->when($units, function($q) use ($units){
+            $q->whereIn('po.hr_unit_id', $units);
+        })
         ->when($bill_type && in_array($bill_type, [2, 3]), function($q) use($bill_type){
             if($bill_type == 2){
                 $q->where('po.project_id', '>', 0);
@@ -493,7 +514,7 @@ class SupplierLedgerController extends Controller
         $unit_total = $uclc->sum('due_30') + $uclc->sum('due_60') + $uclc->sum('due_90') + $uclc->sum('due_120');
         $data['unit_summary_total'] = $unit_total;
 
-        if($date || $supplier_id || $bill_type){
+        if($date || $supplier_id || $bill_type || $unit){
             return $data;
         }
 
@@ -506,11 +527,27 @@ class SupplierLedgerController extends Controller
             ->select('s.name', 's.id')
             ->get();
         $data['get_suppliers'] = $this->getSuppliers();
+        $data['units'] = combineUnits();
         return view('accounting.backend.pages.reports.supplier-aging-report', $data);
     }
 
     public function supplier_aging_report_info(Request $e){
         $bill_type = $e->bill_type;
+        $unit = request()->has('unit') ? request()->unit : '';
+
+        $units = "";
+        if($unit){
+            if(in_array('-1', $unit)){
+                $units = Unit::where('hr_unit_id', '<>', 5)->pluck('hr_unit_id')->toArray();
+            } else if(in_array('-2', $unit)){
+                $units = Unit::where('hr_unit_id', '<>', 5)->whereIn('hr_unit_id', [2, 8, 17])->pluck('hr_unit_id')->toArray();
+            } else if(in_array('-3', $unit)){
+                $units = Unit::where('hr_unit_id', '<>', 5)->whereNotIn('hr_unit_id', [2, 8, 17])->pluck('hr_unit_id')->toArray();
+            } else {
+                $units = $unit;
+            }
+        }
+
         // dd($bill_type);
         $sup            = explode('_', $e->supplier_id);
         $supplier_id    = $sup[0];
@@ -544,6 +581,9 @@ class SupplierLedgerController extends Controller
                 } else if($bill_type == 3){
                     $q->where('po.project_id', 0);
                 }
+            })
+            ->when($units, function($q) use ($units){
+                $q->whereIn('po.hr_unit_id', $units);
             })
             ->select(
                 's.name',

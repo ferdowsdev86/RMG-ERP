@@ -63,7 +63,7 @@ table.table-head th{
             <ul class="breadcrumb">
                 <li>
                     <i class="ace-icon fa fa-home home-icon"></i>
-                    <a href="{{ url('/merch') }}"> OS </a>
+                    <a href="{{ url('/merch') }}"> GSL </a>
                 </li>
                 <li>
                     <a href="{{ url('merch/orders') }}"> Order </a>

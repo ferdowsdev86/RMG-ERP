@@ -9,6 +9,7 @@ use App\Models\OS\OsOrder;
 use App\Notifications\Merch\OrderCostingApprovalNotification;
 use App\User;
 use DB, Cache;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class OsOrdersController extends Controller
@@ -116,7 +117,8 @@ class OsOrdersController extends Controller
             ->leftJoin('mbm_os.os_orders as ord', 'ordClr.os_order_id', '=', 'ord.id')
             // ->leftJoin('mr_order_entry as moe', 'ord.mr_order_id', '=', 'moe.order_id')
             ->select(
-                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ordClr.clr_id', 'ordClr.clr_qty', 'ordClr.delivery_date', 'ordClr.cutting_qty', 'ordClr.sewing_qty', 'ordClr.wash_qty', 'ordClr.wash_send', 'ordClr.finish_qty', 'ordClr.packing_qty', 'ordClr.ship_qty'
+                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ordClr.clr_id', 'ordClr.clr_qty', 'ordClr.delivery_date', 'ordClr.status', 'ordClr.cutting_qty', 'ordClr.sewing_qty', 'ordClr.wash_qty', 'ordClr.wash_send', 'ordClr.finish_qty', 'ordClr.packing_qty', 'ordClr.ship_qty',
+                // DB::raw("CASE WHEN ordClr.status = 1 THEN 'Running' ELSE 'Close' END as status")
             )
             ->orderBy('ord.odd', 'DESC')
             ->when($request->filled('search'), function ($q) use ($request) {
@@ -296,9 +298,10 @@ class OsOrdersController extends Controller
                     return $data;
                 }
                 $style = $this->getStyleCode($ord);
-                $insOrd = collect($ord)->only(['season', 'product_type', 'order_qty', 'month_year', 'pcd', 'cm', 'order_fob', 'odd', 'mr_style'])
+                $insOrd = collect($ord)->only(['season', 'product_type', 'order_qty', 'month_year', 'pcd', 'cm', 'order_fob', 'odd'])
                     ->merge([
                         'style' => $style,
+                        'mr_style' => $ord['style'],
                         'os_unit_id' => $osUnit['id'],
                         'mr_order_id' => $ord['order_id'],
                         'mr_order_code' => $ord['order_code'],
@@ -362,17 +365,35 @@ class OsOrdersController extends Controller
         return $ordClr;
     }
 
-    public function getStyleCode($ord)
+    public function getStyleCode(array $ord): string
     {
-        $stlCode = 'GSL'.$ord['unit_code'].'-'.$ord['mr_buyer_b_id'].'-'.$ord['style'].'-';
-        $lastStlNo = DB::table('mbm_os.os_orders')->where('style', 'LIKE', $stlCode.'%')->orderByRaw('CAST(order_sl AS UNSIGNED) desc')
-            ->pluck('style')
-            ->first()??null;
-        $replaces = [$stlCode];
-        $repNo = (int)str_replace($replaces, '', $lastStlNo);
-        $baseOrderSl = $repNo + 1;
-        $baseOrderSl = str_pad($baseOrderSl, 3, "0", STR_PAD_LEFT);
-        return $stlCode.$baseOrderSl;
+        // Start building the style code prefix
+        $stlCode = 'GSL' . $ord['unit_code'] . '-' . $ord['mr_buyer_b_id'] . '-';
+
+        // Try to get the existing style code from the DB
+        $existingCode = DB::table('mbm_os.os_style_code')
+            ->where('stl_name', $ord['style'])
+            ->value('code');
+
+        // If code doesn't exist, generate a new one
+        if (!$existingCode) {
+            $maxCode = DB::table('mbm_os.os_style_code')->max('code');
+
+            // Make sure it's numeric and increment, or start from 1
+            $nextCode = is_numeric($maxCode) ? (int) $maxCode + 1 : 1;
+
+            DB::table('mbm_os.os_style_code')->insert([
+                'stl_name' => $ord['style'],
+                'code' => $nextCode,
+            ]);
+
+            $existingCode = $nextCode;
+        }
+
+        // Ensure the code is always padded to 3 digits
+        $formattedCode = str_pad((string) $existingCode, 3, '0', STR_PAD_LEFT);
+
+        return $stlCode . $formattedCode;
     }
 
     public function orderProcessForApproval($ordId, $ordCode)
@@ -561,7 +582,7 @@ class OsOrdersController extends Controller
                     ->keyBy('order_id');
                 $orderData = collect($orderData)->map(function($q)use($productType, $seasons, $bomOthCosting, $reportType, $units){
                     $q->order_cm = $bomOthCosting[$q->order_id]->cm??0;
-                    $q->unit_code = $units[$q->prod_unit]??'';
+                    $q->unit_code = $units[$q->unit_id]??'';
                     $q->style_unique = '';
                     if($reportType == 2){
                         $q->season = $seasons[$q->mr_season_se_id]->se_name??null;
@@ -668,15 +689,74 @@ class OsOrdersController extends Controller
             }
             $getOrd = $ordQuery->cursor();
             $collection = collect($getOrd);
+            
             $ordClrIds = $collection->pluck('ord_clr')->unique()->values();
-            // $getProd = DB::table('mbm_os.os_daily_productions')
-            //     ->selectRaw('')
-            //     ->whereIn(DB::raw("CONCAT_WS('-', os_order_id, clr_id)"), $ordClrIds)
-            //     ->get();
-            // dd($ordClrIds, $getProd);
-            // $collection->map(function($q){
-            //     dd($q);
-            // });
+
+            // Step 2: Fetch related production data
+            $getProd = DB::table('mbm_os.os_daily_productions')
+                ->selectRaw("
+                    CONCAT_WS('-', os_order_id, clr_id) as ord_clr,
+                    cutting_qty, sewing_qty, wash_send, wash_qty, 
+                    finish_qty, packing_qty, ship_qty, prod_date
+                ")
+                ->whereIn(DB::raw("CONCAT_WS('-', os_order_id, clr_id)"), $ordClrIds)
+                ->get()
+                ->groupBy('ord_clr');
+
+            // Step 3: Process each item in the collection
+            $today = Carbon::today();
+
+            $collection->transform(function ($q) use ($getProd, $today) {
+                $lastProd = $getProd[$q->ord_clr] ?? collect();
+
+                $q->sewing_achive_status = true;
+                $q->lastSewQty = 0;
+                $q->finish_achive_status = true;
+                $q->lastFinishQty = 0;
+
+                if ($lastProd->isNotEmpty()) {
+                    // Get the latest sewing production record
+                    $latestSewing = $lastProd->where('sewing_qty', '>', 0)
+                        ->sortByDesc('prod_date')
+                        ->first();
+
+                    $q->lastSewQty = $latestSewing->sewing_qty ?? 0;
+
+                    // Get the latest finishing production quantity (not used in logic here, but kept if needed)
+                    $latestFinish = $lastProd->where('finish_qty', '>', 0)
+                        ->sortByDesc('prod_date')
+                        ->first();
+
+                    $q->lastFinishQty = $latestFinish->finish_qty ?? 0;
+
+                    if ($q->lastSewQty > 0) {
+                        $sewDeliveryDate = Carbon::parse($q->delivery_date)->subDays(2);
+                        $q->sewDeliveryDate = $sewDeliveryDate->toDateString();
+
+                        $q->remainsewDays = $today->diffInDays($sewDeliveryDate, false);
+                        $q->sewAchiveDays = ceil(($q->clr_qty - $q->sewing_qty) / $q->lastSewQty);
+
+                        if ($q->sewAchiveDays > $q->remainsewDays) {
+                            $q->sewing_achive_status = false;
+                        }
+                    }
+
+                    if ($q->lastFinishQty > 0) {
+                        $finishDeliveryDate = Carbon::parse($q->delivery_date)->subDays(1);
+                        $q->finishDeliveryDate = $finishDeliveryDate->toDateString();
+
+                        $q->remainFinishDays = $today->diffInDays($finishDeliveryDate, false);
+                        $q->finishAchiveDays = ceil(($q->clr_qty - $q->finish_qty) / $q->lastFinishQty);
+
+                        if ($q->finishAchiveDays > $q->remainFinishDays) {
+                            $q->finish_achive_status = false;
+                        }
+                    }
+                }
+
+                return $q;
+            });
+
             // generate summary
             function generateSummary($collection): array {
                 $uniqueOrd = $collection->unique('mr_order_code');
@@ -802,10 +882,5 @@ class OsOrdersController extends Controller
             $data['message'] = $e->getMessage();   
         }
         return response()->json($data);
-    }
-
-    public function cmAppList($value='')
-    {
-        dd("HI");
     }
 }

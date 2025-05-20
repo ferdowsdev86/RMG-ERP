@@ -250,6 +250,10 @@ Route::group(['prefix' => 'commercial/bank', 'namespace' => 'Commercial\Bank'], 
     Route::resource('apparel-invoice', 'ApparelInvoiceController');
     Route::get('apparel-invoice-datatable', 'ApparelInvoiceController@dataTable');
     Route::get('apparel-invoice-list', 'ApparelInvoiceController@invoice_list');
+    Route::post('apparel-invoice-payment-received', 'ApparelInvoiceController@apparel_payment_received');
+
+    // Route::resource('apparel-payment-release', 'ApparelPaymentReleaseController');
+    // Route::get('apparel-payment-release-datatable', 'ApparelPaymentReleaseController@dataTable');
 });
 
 Route::group(['prefix' => 'commercial/cash-incentive', 'namespace' => 'Commercial\CashIncentive'], function () {

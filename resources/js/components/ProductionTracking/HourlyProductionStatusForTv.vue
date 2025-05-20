@@ -10,9 +10,7 @@
                             <div class="col pb-0">
                                 <span class="header-title"> Hourly Production Status</span>
                             </div>
-                            <div class="col pb-0">
-                              <!-- {{ attributes.unitId }} -->
-                                                                   
+                            <div class="col pb-0">                                                                   
                                 <div class="form-group has-float-label has-required select-search-group">
                                     <v-select
                                         v-model="fields.unit_id"
@@ -163,12 +161,14 @@
                                     </thead>
                                     <tbody>
                                         <template v-if="isAllReport">
-
                                             <tr v-for="(d, i) in sortedData" :key="i">
-                                                <!-- <td>{{ d }}</td> -->
+                                                <!-- <td>{{ d.number_of_style }}</td> -->
                                                 <template v-if="d.floor_name && d.floor_daily_target && d.floor_total_prod && d.floor_balance_prod">
                                                     <template v-if="d.floor_name">
                                                         <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_name }}</td>
+                                                    </template>
+                                                     <template v-if="d.style_number">
+                                                        <td class="display-on-board1" style="height: 61.16px;">{{ d.style_number }}</td>
                                                     </template>
                                                     <template v-if="d.floor_daily_target">
                                                         <td colspan="13" class="display-on-board1" style="height: 61.16px;">{{ d.floor_daily_target }}</td>
@@ -437,7 +437,7 @@
                 </div>
             </div>
 
-                 <div v-if="displayColForm" class="slide-panel">
+                <div v-if="displayColForm" class="slide-panel">
                     <div class="panel-container">
                         <!-- Header -->
                         <div class="panel-header">
@@ -500,7 +500,7 @@ export default {
                     opr_id: null,
                     production_date: "",
                     columns:[
-                        {'sl':1,'name':'line_no'},{'sl':2,'name':'daily_target','label':'daily_target'},{'sl':3,'name':'production_hours','label':'working_hour'},{'sl':4,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':5,'name':'current_target','label':'required_target'},{'sl':29,'name':'total_prod','label':'total_prod'},{'sl':30,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':31,'name':'balance_prod','label':'balance_prod'}
+                        {'sl':1,'name':'line_no'},{'sl':2,'name':'style_number'},{'sl':3,'name':'daily_target','label':'daily_target'},{'sl':4,'name':'production_hours','label':'working_hour'},{'sl':5,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':6,'name':'current_target','label':'required_target'},{'sl':30,'name':'total_prod','label':'total_prod'},{'sl':31,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':32,'name':'balance_prod','label':'balance_prod'}
                     ],
                     new: this.isSuperAdmin() ? true : false,
                 },
@@ -867,13 +867,14 @@ export default {
 
             this.availableColumn = [
                 {'sl':1,'name':'line_no','label':'line_no'},
-                {'sl':2,'name':'daily_target','label':'daily_target'},
-                {'sl':3,'name':'production_hours','label':'working_hour'},
-                {'sl':4,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},
-                {'sl':5,'name':'current_target','label':'required_target'},
-                {'sl':29,'name':'total_prod','label':'total_prod'},
-                {'sl':30,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},
-                {'sl':31,'name':'balance_prod','label':'balance_prod'}
+                {'sl':2,'name':'style_number','label':'style_number'},
+                {'sl':3,'name':'daily_target','label':'daily_target'},
+                {'sl':4,'name':'production_hours','label':'working_hour'},
+                {'sl':5,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},
+                {'sl':6,'name':'current_target','label':'required_target'},
+                {'sl':30,'name':'total_prod','label':'total_prod'},
+                {'sl':31,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},
+                {'sl':32,'name':'balance_prod','label':'balance_prod'}
             ];
 
             this.availcolumn = this.availableColumn;
@@ -1222,13 +1223,15 @@ export default {
                                     // do the following operation in case of initial request and ignore in case of background fetch
                                     // this.largestNthHour = response.data.largest_nth_hour;
                                     this.largestNthHour = 23;
-                                    let pushAt = 6;
+                                    let pushAt = 7;
                                     let columns = [
-                                        {'sl':1,'name':'line_no','label':'line_no'},{'sl':2,'name':'daily_target','label':'daily_target'},{'sl':3,'name':'production_hours','label':'working_hour'},{'sl':4,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':5,'name':'current_target','label':'required_target'},{'sl':29,'name':'total_prod','label':'total_prod'},{'sl':30,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':31,'name':'balance_prod','label':'balance_prod'}
+                                        {'sl':1,'name':'line_no'},{'sl':2,'name':'style_number'},{'sl':3,'name':'daily_target','label':'daily_target'},{'sl':4,'name':'production_hours','label':'working_hour'},{'sl':5,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':6,'name':'current_target','label':'required_target'},{'sl':30,'name':'total_prod','label':'total_prod'},{'sl':31,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':32,'name':'balance_prod','label':'balance_prod'}
+                                        // {'sl':1,'name':'line_no','label':'line_no'},{'sl':2,'name':'daily_target','label':'daily_target'},{'sl':3,'name':'production_hours','label':'working_hour'},{'sl':4,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':5,'name':'current_target','label':'required_target'},{'sl':29,'name':'total_prod','label':'total_prod'},{'sl':30,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':31,'name':'balance_prod','label':'balance_prod'}
                                     ];
 
                                     let columnsForFields = [
-                                        {'sl':1,'name':'line_no','label':'line_no'},{'sl':2,'name':'daily_target','label':'daily_target'},{'sl':3,'name':'production_hours','label':'working_hour'},{'sl':4,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':5,'name':'current_target','label':'required_target'},{'sl':29,'name':'total_prod','label':'total_prod'},{'sl':30,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':31,'name':'balance_prod','label':'balance_prod'}
+                                        {'sl':1,'name':'line_no'},{'sl':2,'name':'style_number'},{'sl':3,'name':'daily_target','label':'daily_target'},{'sl':4,'name':'production_hours','label':'working_hour'},{'sl':5,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':6,'name':'current_target','label':'required_target'},{'sl':30,'name':'total_prod','label':'total_prod'},{'sl':31,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':32,'name':'balance_prod','label':'balance_prod'}
+                                        // {'sl':1,'name':'line_no','label':'line_no'},{'sl':2,'name':'daily_target','label':'daily_target'},{'sl':3,'name':'production_hours','label':'working_hour'},{'sl':4,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':5,'name':'current_target','label':'required_target'},{'sl':29,'name':'total_prod','label':'total_prod'},{'sl':30,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':31,'name':'balance_prod','label':'balance_prod'}
                                     ];
 
                                     this.nthColumns = [];
@@ -1240,7 +1243,7 @@ export default {
                                         pushAt++;
                                     }
 
-                                    pushAt = 5;
+                                    pushAt = 6;
                                     // only first ten hour will be active
                                     for (let i = 1; i <= this.largestNthHour; i++) {
                                         if (i > 10) break;
@@ -1312,6 +1315,8 @@ export default {
 
                                             let tableRow = {};
                                             tableRow.line_no = this.lines[lineKey];
+                                            tableRow.style_number =line.style_number;
+                                            tableRow.number_of_style = line.number_of_style;
                                             tableRow.serial = line.line_serial;
                                             tableRow.daily_target = line.target_quantity;
                                             daily_target += line.target_quantity;
@@ -1444,6 +1449,8 @@ export default {
 
                                         let tableRow = {};
                                         tableRow.line_no = this.lines[key];
+                                        tableRow.style_number =line.style_number;
+                                        tableRow.number_of_style = line.number_of_style;
                                         tableRow.serial = line.line_serial;
                                         tableRow.daily_target = line.target_quantity;
                                         daily_target += parseInt(line.target_quantity); // sum all target quantity to display on total row

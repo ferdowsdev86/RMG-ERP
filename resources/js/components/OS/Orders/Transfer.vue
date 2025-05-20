@@ -336,9 +336,9 @@
                                                             :options="attributes.unit_select_list"
                                                             label="unit_name"
                                                             :reduce="(os_unit) => os_unit"
-                                                            placeholder="OS Unit..."
+                                                            placeholder="GSL Unit..."
                                                         ></v-select>
-                                                        <label for="os_unit">OS Unit</label>
+                                                        <label for="os_unit">GSL Unit</label>
                                                     </div>
                                                 </div>
                                                 <div class="col-4">

@@ -590,8 +590,10 @@ class ReportBuilderController extends Controller
 
         $processData = DB::table('mbm_ie.skill_matrix_details as smd')
                         ->whereIn('smd.master_id', $smmdid)
-                       ->leftJoin('mbm_ie.machine_library as ml','ml.id','smd.machine_id')
-                       ->select('smd.pg_id','ml.machine_full_name')
+                    //    ->leftJoin('mbm_ie.machine_library as ml','ml.id','smd.machine_id')
+                        ->leftJoin('mbm_ie.operation_list as ol','ol.id','smd.operation_id')
+                    //    ->select('smd.pg_id','ml.machine_full_name')  
+                       ->select('smd.pg_id','ol.operation_name as machine_full_name','smd.operation_id')  //operation_id
                        ->get()->toArray();
 
         if(!empty($fields['from_date']) && !empty($fields['to_date'])){
@@ -626,7 +628,11 @@ class ReportBuilderController extends Controller
                 $TotalPG += $qtys;
                 $TotalLPG += $qtys;
             }
-            $process = collect(collect($processData)->where('pg_id', $value['id'])->where('machine_full_name', '!=','')->unique('machine_full_name')->values()->all())->pluck('machine_full_name')->toArray();
+            $process = collect(collect($processData)
+            ->where('pg_id', $value['id'])
+            ->where('machine_full_name', '!=','')
+            ->unique('machine_full_name')->values()->all())
+            ->pluck('machine_full_name')->toArray();
             // Add calculated data to pgData
             $availQty = isset($mpr[$value['id']]) ? $mpr[$value['id']]->req_qty : 0;
             $data['pgData'][$key]['lineData'] = $data['lines'];

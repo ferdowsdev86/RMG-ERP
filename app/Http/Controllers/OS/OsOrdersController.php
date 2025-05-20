@@ -116,7 +116,8 @@ class OsOrdersController extends Controller
             ->leftJoin('mbm_os.os_orders as ord', 'ordClr.os_order_id', '=', 'ord.id')
             // ->leftJoin('mr_order_entry as moe', 'ord.mr_order_id', '=', 'moe.order_id')
             ->select(
-                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ordClr.clr_id', 'ordClr.clr_qty', 'ordClr.delivery_date', 'ordClr.cutting_qty', 'ordClr.sewing_qty', 'ordClr.wash_qty', 'ordClr.wash_send', 'ordClr.finish_qty', 'ordClr.packing_qty', 'ordClr.ship_qty'
+                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ordClr.clr_id', 'ordClr.clr_qty', 'ordClr.delivery_date', 'ordClr.status', 'ordClr.cutting_qty', 'ordClr.sewing_qty', 'ordClr.wash_qty', 'ordClr.wash_send', 'ordClr.finish_qty', 'ordClr.packing_qty', 'ordClr.ship_qty',
+                // DB::raw("CASE WHEN ordClr.status = 1 THEN 'Running' ELSE 'Close' END as status")
             )
             ->orderBy('ord.odd', 'DESC')
             ->when($request->filled('search'), function ($q) use ($request) {
@@ -364,15 +365,27 @@ class OsOrdersController extends Controller
 
     public function getStyleCode($ord)
     {
-        $stlCode = 'GSL'.$ord['unit_code'].'-'.$ord['mr_buyer_b_id'].'-'.$ord['style'].'-';
-        $lastStlNo = DB::table('mbm_os.os_orders')->where('style', 'LIKE', $stlCode.'%')->orderByRaw('CAST(order_sl AS UNSIGNED) desc')
-            ->pluck('style')
-            ->first()??null;
-        $replaces = [$stlCode];
-        $repNo = (int)str_replace($replaces, '', $lastStlNo);
-        $baseOrderSl = $repNo + 1;
-        $baseOrderSl = str_pad($baseOrderSl, 3, "0", STR_PAD_LEFT);
-        return $stlCode.$baseOrderSl;
+        $stlCode = 'GSL' . $ord['unit_code'] . '-' . $ord['mr_buyer_b_id'] . '-';
+
+        // Try to get the code for the current style
+        $existingCode = DB::table('mbm_os.os_style_code')
+            ->where('stl_name', $ord['mr_style'])
+            ->value('code'); // returns a single value, not a collection
+
+        if (!$existingCode) {
+            // If not found, get the max code and increment it
+            $maxCode = DB::table('mbm_os.os_style_code')->max('code');
+            
+            // Make sure $maxCode is an integer if it's numeric
+            $nextCode = is_numeric($maxCode) ? (int)$maxCode + 1 : 1;
+            
+            // Pad to 3 digits
+            $existingCode = str_pad($nextCode, 3, '0', STR_PAD_LEFT);
+        }
+
+        return $stlCode . $existingCode;
+
+        
     }
 
     public function orderProcessForApproval($ordId, $ordCode)
@@ -561,7 +574,7 @@ class OsOrdersController extends Controller
                     ->keyBy('order_id');
                 $orderData = collect($orderData)->map(function($q)use($productType, $seasons, $bomOthCosting, $reportType, $units){
                     $q->order_cm = $bomOthCosting[$q->order_id]->cm??0;
-                    $q->unit_code = $units[$q->prod_unit]??'';
+                    $q->unit_code = $units[$q->unit_id]??'';
                     $q->style_unique = '';
                     if($reportType == 2){
                         $q->season = $seasons[$q->mr_season_se_id]->se_name??null;
@@ -802,10 +815,5 @@ class OsOrdersController extends Controller
             $data['message'] = $e->getMessage();   
         }
         return response()->json($data);
-    }
-
-    public function cmAppList($value='')
-    {
-        dd("HI");
     }
 }

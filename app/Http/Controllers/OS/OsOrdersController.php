@@ -117,7 +117,7 @@ class OsOrdersController extends Controller
             ->leftJoin('mbm_os.os_orders as ord', 'ordClr.os_order_id', '=', 'ord.id')
             // ->leftJoin('mr_order_entry as moe', 'ord.mr_order_id', '=', 'moe.order_id')
             ->select(
-                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ordClr.clr_id', 'ordClr.clr_qty', 'ordClr.delivery_date', 'ordClr.status', 'ordClr.cutting_qty', 'ordClr.sewing_qty', 'ordClr.wash_qty', 'ordClr.wash_send', 'ordClr.finish_qty', 'ordClr.packing_qty', 'ordClr.ship_qty',
+                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ordClr.clr_id', 'ordClr.id as ord_clr_id', 'ordClr.clr_qty', 'ordClr.delivery_date', 'ordClr.status', 'ordClr.cutting_qty', 'ordClr.sewing_qty', 'ordClr.wash_qty', 'ordClr.wash_send', 'ordClr.finish_qty', 'ordClr.packing_qty', 'ordClr.ship_qty',
                 // DB::raw("CASE WHEN ordClr.status = 1 THEN 'Running' ELSE 'Close' END as status")
             )
             ->orderBy('ord.odd', 'DESC')
@@ -880,6 +880,23 @@ class OsOrdersController extends Controller
             ];
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();   
+        }
+        return response()->json($data);
+    }
+
+    public function changeStatus(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            DB::table('mbm_os.os_order_color')
+            ->where('id', $request->ord_clr_id)
+            ->update([
+                'status' => DB::raw("CASE WHEN status = 1 THEN 2 ELSE 1 END")
+            ]);
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully update status';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
         }
         return response()->json($data);
     }

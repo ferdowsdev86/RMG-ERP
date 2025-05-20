@@ -432,6 +432,36 @@ class ProfitLossReportController extends Controller
             }
         })->all();
 
+        $targetStart = '2025-04-06';
+        $targetEnd = '2025-04-30';
+
+        if ($targetStart >= $startDate && $targetEnd <= $endDate) {
+            $april_month_charges_unit_ratio = DB::table('mbmcomm.export_child_po_info as a')
+                ->leftJoin('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
+                ->leftJoin('hr_unit as u','a.production_unit_id','=','u.hr_unit_id')
+                ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
+                ->whereNull('a.hub_export_master_id')
+                ->whereRaw("COALESCE(e.ex_factory_date,e.hub_ex_factory_date) BETWEEN ? AND ?", [$targetStart, $targetEnd])
+                ->selectRaw("DATE_FORMAT(COALESCE(e.ex_factory_date,e.hub_ex_factory_date), '%b-%y') as month_year,a.production_unit_id as unit_id,SUM(a.value) as value")
+                ->groupByRaw("a.production_unit_id,DATE_FORMAT(COALESCE(e.ex_factory_date,e.hub_ex_factory_date), '%b-%y')")
+                ->get()
+                ->groupBy('month_year')->map(function($m,$key){
+                    $total_value = $m->sum('value');
+                    return [
+                        'total_value' => $total_value,
+                        'units' => $m->sortBy('unit_id')->groupBy('unit_id')->map(function($u) use ($total_value){
+                            $unit_value = $u->sum('value');
+                            return [
+                                'total_value' => $unit_value,
+                                'pct' => $unit_value/$total_value
+                            ];
+                        })->all()
+                    ];
+                })->all();
+                $replace_month = array_key_first($april_month_charges_unit_ratio);
+                $other_charges_unit_ratio[$replace_month] = $april_month_charges_unit_ratio[$replace_month];
+        }
+
         $month_wise_total_expense = [];
 
         $expense_heads = $expense_ledgers->groupBy('expense_group_id')->map(function ($group) use ($months, $transactions,$unit_id,

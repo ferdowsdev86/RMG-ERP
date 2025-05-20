@@ -25,7 +25,7 @@
                     </div>
 
                     <!-- WASH -->
-                    <div class="col-6 col-md-6 col-lg-6 " @click="operatioType(3)">
+                    <div class="col-6 col-md-6 col-lg-6 " @click="operatioType(9)">
                         <div class="p-4 rounded-4 iq-bg-danger bg-danger-subtle shadow-sm h-100">
                         <img :src="url+'/assets/images/operation/washing-opr-clr.png'" alt="" class="mb-2" style="width: 60px;">
                         <h5 class="fw-bold text-dark">WASH</h5>
@@ -33,7 +33,7 @@
                     </div>
 
                     <!-- FINISHING -->
-                    <div class="col-6 col-md-6 col-lg-6 " @click="operatioType(4)">
+                    <div class="col-6 col-md-6 col-lg-6 " @click="operatioType(3)">
                         <div class="p-4 rounded-4 bg-success-subtle bg-info-subtle shadow-sm h-100">
                         <img :src="url+'/assets/images/operation/finishing-opr-clr.png'" alt="" class="mb-2" style="width: 60px;">
                         <h5 class="fw-bold text-dark">FINISHING</h5>
@@ -1698,7 +1698,13 @@ export default {
     .font-bold-bold{
         font-size: 16px;
     }
+    .min-vh-100 {
+        min-height: 90vh !important;
+    }
     @media (max-width: 768px) {
+        .min-vh-100 {
+            min-height: 71vh !important;
+        }
         .slide-panel {
             position: fixed;
             top: 0;
@@ -1724,7 +1730,7 @@ export default {
             margin-top: 0px !important;
         }
         .flex-column-division{
-            width: 110% !important;
+            width: 100% !important;
         }
          th {
             font-size: 9px !important;

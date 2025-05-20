@@ -217,9 +217,9 @@
                     </div>
                     <div class="modal-body" style="padding-top: 0;">
                         <div class="h-min-400">
-                          <div class="modal-content-result" id="content-result-common">
-                            <div class="panel">
-                                    <div class="panel-body pl-0 pr-0">
+                            <div class="modal-content-result" id="content-result-common">
+                                <div class="panel">
+                                    <div v-if="!modalLoading" class="panel-body pl-0 pr-0">
                                         <h5 class="text-center font-weight-bold">Order Details Report</h5>
                                         <h5 class="text-center">Unit: <span class="font-weight-bold">{{ modal_result.unit }}</span> </h5>
                                         <div>
@@ -322,8 +322,13 @@
                                         </table>
                                         </div>
                                     </div>
+                                    <div v-else class="panel-body pl-0 pr-0">
+                                        <div class="pageload report-section-fixed">
+                                            <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                                        </div>    
+                                    </div>
                                 </div>
-                          </div>
+                            </div>
                         </div>
                     </div>
                     
@@ -405,7 +410,7 @@ export default {
             .then(response => {
                 if (response.data.type === 'success') {
                     this.modal_result = response.data.values;
-                    this.pageLoader = false;
+                    this.modalLoading = false;
                 } else {
                     $.notify(response.data.message, response.data.type);
                 }

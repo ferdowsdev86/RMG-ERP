@@ -81,9 +81,9 @@
                 <thead>
                     <tr>
                         <th>Serial</th>
-                        
                         <th>Line</th>
                         <th>Floor</th>
+                        <!-- <th style="width: 12px;">Style</th> -->
                        <th>Target Hour <small style="color: red">*</small></th>
                         <!--  <th>Production Target <small style="color: red">*</small></th>
                         <th>Target Number of Worker</th> -->
@@ -102,6 +102,7 @@
                                 <td>{{ k + 1 }}</td>
                                 <td>{{ line.hr_line_name }}</td>
                                 <td>{{ line.hr_floor_name }}</td>
+
                                <td style="width: 200px">
                                     <input class="form-control" v-model="$parent.fields.lines_for_target[k].target_hour">
                                 </td>
@@ -112,13 +113,17 @@
                                     <input class="form-control" v-model="$parent.fields.lines_for_target[k].total_worker">
                                 </td> -->
                                 <td style="width: 200px">
-                                    <input class="form-control" v-model="$parent.fields.lines_for_target[k].floor_quantity">
+                                    <input class="form-control" style="float: left; width: 73%;" readonly v-model="$parent.fields.lines_for_target[k].floor_quantity">
+                                    <button type="button" style="float: right;" @click="openStyleModal(line, k)" class="btn btn-sm btn-success pull-center" >
+                                        <i style="font-size: 20px;" class="las la-plus-square"></i>
+                                    </button>
                                 </td>
                                 <!-- <td style="width: 200px">
                                     <input class="form-control" v-model="$parent.fields.lines_for_target[k].monthly_target">
                                 </td> -->
                                 <td style="width: 200px">
-                                    <input class="form-control" v-model="$parent.fields.lines_for_target[k].actual_worker" @input="updateManHrs(line, k)" :disabled="$parent.fields.lines_for_target[k].id != null">
+                                    <input class="form-control"  v-model="$parent.fields.lines_for_target[k].actual_worker" @input="updateManHrs(line, k)" :disabled="$parent.fields.lines_for_target[k].id != null">
+                                     
                                 </td>
                                 <td style="width: 200px;" v-if="$parent.fields.opr_id == 2">
                                     <!-- <a @click="showHourVsWorkerModal(line, k)" href="javascript:void(0)" title="Hourly Worker" class="btn btn-sm btn-primary">
@@ -146,6 +151,68 @@
                 </a>
             </div> -->
         </div>
+        <!-- Show style Modal -->
+          <transition name="slide">
+            <div v-if="displayStyleForm" class="custom-offcanvas">
+                <div class="offcanvas-header d-flex justify-between items-center p-3 border-bottom">
+                    <button type="button" class="btn-close" @click="closeStyleModal" aria-label="Close"> <i class="las la-chevron-circle-right" style="margin: -3px 10px 0px 0px; font-size: 28px;"></i> </button>
+                    <h5 class="offcanvas-title">Style Lists</h5>
+                </div>
+                <div class="offcanvas-body p-3">
+                    <form v-if="styleloading" id="report-section-container">
+                        <div class="col">
+                            <div class="panel">
+                                <div class="panel-body pt-5">
+                                    <div class="pageload report-section-fixed">
+                                        <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                    <form v-else>
+                        <h4 class="capilize">Floor: {{ lineData.hr_floor_name }}</h4>
+                        <table class="table table-bordered table-hover table-head">
+                            <thead data-v-36abebfb>
+                                <tr class="table-active text-center">
+                                    <th data-v-36abebfb="" class="capitalize cursor-pointer text-center" style="width: 100px;padding: 12px !important; font-size: 12px !important;">Style</th>
+                                    <th data-v-36abebfb="" class="capitalize cursor-pointer text-center" style="width: 100px;padding: 12px !important; font-size: 12px !important;">Line Style Target</th>
+                                </tr>
+                            </thead>
+                                <template v-for="(floorData, fk) in result_data_all">
+                                    <tbody :key="fk">
+                                        <tr class="type-active" style="background: #e8e6d3;" v-if="floorData.values[0].values.length > 0">
+                                            <td colspan="10">
+                                                <h4 class="capilize">Line: {{ lineData.hr_line_name }}</h4>
+                                                <input type="hidden" v-model="lineData.hr_floor_id" value="0" class="form-control" id="name" />
+                                                <input type="hidden" v-model="lineData.hr_line_id" value="0" class="form-control" id="name" />
+                                            </td>
+                                        </tr>
+                                        <template v-if="floorData.values && floorData.values.length">
+                                            <template v-for="(lineData, lk) in floorData.values">
+                                                <template v-if="lineData.values && lineData.values.length">
+                                                    <tr v-for="(styleData, sk) in lineData.values" :key="`${fk}_${lk}_${sk}`" :style="`background-color: ${styleData.background_color};`">
+                                                        <td> {{ styleData.values.e_stl_no }}</td>
+                                                        <td>
+                                                            <input type="hidden" v-model="styleData.values.hr_line_id" value="0" class="form-control" id="name" placeholder="Style Target" />
+                                                            <input type="hidden" v-model="styleData.values.hr_line_floor_id" value="0" class="form-control" id="name" placeholder="Style Target" />
+                                                            <input type="text" v-model="styleData.values.lines_style_for_target" value="0"  class="form-control" id="name" placeholder="Style Target" />
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                        </template>
+                                    </tbody>
+                                </template>
+                            </table>
+                    </form>
+                </div>
+                <div class="offcanvas-footer p-3 border-top"  style="position: fixed; bottom: 0px; background: #fff; width: 100%; padding: 6px 16px !important;">
+                    <button type="button" style="width: 12%;" class="btn btn-secondary" @click="closeStyleModal">Close</button>
+                    <button type="button" style="width: 12%;" class="btn btn-primary" @click="saveStyleTarget(result_data_all)">Save</button>
+                </div>
+            </div>
+         </transition>
 
         <!-- Show Hourly Output Modal -->
         <div v-if="$parent.fields.opr_id == 2" class="modal fade apps-modal" id="hourVsWorkerModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel"
@@ -218,8 +285,46 @@ export default {
     data() {
         return {
             loading: false,
+            styleloading: false,
             line: null,
             key: null,
+            displayStyleForm: false,
+            lineData: [],
+            lineLists: [],
+            result_data: [],
+            result_data_all: [],
+            closed_po: [],
+            exported_po: [],
+            outside_production: [],
+            isAllFloorActive: false,
+            styleData:{
+                lines_style_for_target:0,
+                hr_line_id:0,
+                hr_line_floor_id:0,
+                hr_floor_id:0,
+                style_id:0,
+            },
+            availableColumn: [
+                { name: 'LINE', isVisible: true },
+                { name: 'STYLE', isVisible: true },
+                { name: 'COLOR', isVisible: true },
+                { name: 'TOTAL IN', isVisible: true },
+                { name: 'PROD.', isVisible: true },
+                { name: 'TOTAL PROD.', isVisible: true },
+                { name: 'WIP', isVisible: true }
+            ],
+            fields:{
+                unit_id: null,
+                opr_id: null,
+                production_date: null,  
+                floor_id: null,
+                status: null,
+                hour: null,
+                floors: [],
+                with_color: null,  
+                grp_by: [],
+                mode: null,
+            },
         }
     },
     created() {
@@ -245,6 +350,186 @@ export default {
         }
     },
     methods: {
+        highlight(text) {
+            if (!this.search) return text;
+            const pattern = new RegExp(`(${this.escapeRegex(this.search)})`, "gi");
+            return text.replace(pattern, `<mark style="font-size: 22px; background-color: #fad61a;">$1</mark>`);
+        },
+       // updateStyleTarget(styleData) {
+            // alert('update');
+            // console.log(styleData);
+            // this.styleData.push({
+            //     lines_style_for_target: styleData.lines_style_for_target,
+            //     hr_line_id: styleData.hr_line_id,
+            //     hr_line_floor_id: styleData.hr_line_floor_id,
+            //     hr_floor_id: styleData.hr_floor_id,
+            // });
+        //},
+        openStyleModal(row, key) {
+            // console.log(row);
+            this.key = key;
+            this.displayStyleForm = true;
+            this.lineData = row;
+            this.fields.unit_id = this.$parent.fields.unit_id;
+            this.fields.opr_id = this.$parent.fields.opr_id;
+            this.fields.production_date = this.$parent.fields.production_date;
+            this.fields.status = 'Out';
+            this.fields.hour = row.target_hour;
+            this.fields.floors = [this.$parent.fields.floor_id];
+            this.fields.with_color = 'true';
+            this.fields.grp_by = ['hr_line_id', 'lsc_key'];
+            this.fields.mode = 'all_mode';
+            this.loadProductions();
+            this.styleData = {
+                lines_style_for_target:0,
+                hr_line_id:0,
+                hr_line_floor_id:0,
+                hr_floor_id:0,
+            };
+        },
+        closeStyleModal() {
+            this.displayStyleForm = false;
+        },
+       saveStyleTarget(data){
+        let result_data = Object.values(data);   
+        const allValues1 = result_data.flatMap(item => item.values); 
+        const allValues2 = allValues1.flatMap(item => item.values); 
+        const allValues = allValues2.flatMap(item => item.values); 
+        console.log(allValues);
+        let stylesTarget = allValues.filter(item =>
+            item.lines_style_for_target !== null &&
+            item.lines_style_for_target !== "0" &&
+            item.lines_style_for_target !== 0 &&
+            item.lines_style_for_target !== "" &&
+            item.lines_style_for_target !== undefined
+        );
+
+        this.styleData = [];
+        let totalQtys = 0;
+
+        stylesTarget.forEach(item => {
+            totalQtys += parseFloat(item.lines_style_for_target); 
+            this.styleData.push({
+                lines_style_for_target: item.lines_style_for_target,
+                hr_line_id: item.hr_line_id || 0,
+                hr_line_floor_id: item.hr_line_floor_id || 0,
+                style_id: item.stl_id || 0,
+            });
+        });
+
+        this.$parent.fields.lines_for_target[this.key].floor_quantity = totalQtys;
+        this.$parent.fields.lines_for_target[this.key].lines_style_for_target = this.styleData;
+        this.closeStyleModal();
+
+       },
+        openModalStyle() {
+            this.$parent.openModalStyle();
+        },
+
+        loadProductions() {
+            let flag = 0;
+            let self = this;
+
+            if (this.fields.unit_id === null) {
+                flag = 1;
+            }
+            if (this.fields.opr_id === null) {
+                flag = 1;
+            }
+            if (this.fields.production_date === null) {
+                flag = 1;
+            }
+            if (flag === 0) {
+                this.isAllFloorActive = false;
+                this.original_result_data = null;
+                this.result_data_all = [];
+                this.result_data = [];
+                this.closed_po = [];
+                this.exported_po = [];
+                this.outside_production = [];
+                this.styleloading = true;
+                let result_data_all = null;
+                
+                axios
+                    .get('/production-tracking/style-wise-finish-hourly-production/create', {
+                        params: self.fields
+                    })
+                    .then(response => {
+                        
+                            let result_data = Object.values(response.data);   
+                            const allValues1 = result_data.flatMap(item => item.values); 
+                              const allValues = allValues1.flatMap(item => item.values); 
+                            const uniqueValues = [...new Set(allValues)];
+
+                            console.log(uniqueValues);
+                             console.log("result_data");
+                            let lines = this.lineLists =  Array.from(result_data.map(item => item.line_id));
+                            this.result_data = result_data;
+                            if (self.fields.grp_by[0] == 'hr_line_id') {
+                                let fields = Object.assign({}, self.fields);
+                                fields.grp_by = ['hr_line_floor_id', 'hr_line_id', 'lsc_key'];
+                                axios
+                                .get('/production-tracking/style-wise-finish-hourly-production/create', {
+                                    params: fields
+                                })
+                                .then(response => {
+                                        let result_data_all = Object.values(response.data);
+                                        this.result_data_all = result_data_all
+                                            .map(floor => {
+                                                const filteredLines = floor.values
+                                                    .map(line => {
+                                                        if (lines.includes(line.line_id)) {
+                                                            const filteredPOs = line.values.filter(po => {
+                                                                return po;
+                                                            });
+                                                            return filteredPOs.length
+                                                                ? { ...line, values: filteredPOs }
+                                                                : null;
+                                                        } else {
+                                                            return null
+                                                        }
+                                                    })
+                                                    .filter(Boolean);
+                                                return filteredLines.length
+                                                    ? { ...floor, values: filteredLines }
+                                                    : null;
+                                            })
+                                            .filter(Boolean);
+
+                                        this.styleloading = false;
+                                        this.loadDisable();
+                                        this.isAllFloorActive = true;
+                                })
+                                .catch(error => {
+                                    if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
+                                        $.notify("Your session has expired. Redirect to login in 3 second.", "error");
+
+                                        setTimeout(() => {
+                                            window.location.replace(`${window.location.origin}/login`);
+                                        }, 3000);
+                                    }
+                                });
+                            }
+
+                            if (self.fields.grp_by[0] == 'hr_line_floor_id') {
+                                this.styleloading = false;
+                                this.loadDisable();
+                            }
+                    })
+                    .catch(error => {
+                        if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
+                            $.notify("Your session has expired. Redirect to login in 3 second.", "error");
+                            setTimeout(() => {
+                                window.location.replace(`${window.location.origin}/login`);
+                            }, 3000);
+                        }
+                    });
+            } else {
+                $.notify('Please select required fields', 'error');
+            }
+
+        },
+
         showHourVsWorkerModal(line, key) {
             this.line = line;
             this.key = key
@@ -348,5 +633,25 @@ export default {
 </script>
 
 <style scoped>
+    .custom-offcanvas {
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: 400px;
+        height: 100vh;
+        background-color: white;
+        box-shadow: -4px 0 10px rgba(0, 0, 0, 0.1);
+        z-index: 1050;
+        overflow-y: auto;
+        }
 
+        /* Slide Animation */
+        .slide-enter-active,
+        .slide-leave-active {
+        transition: transform 0.3s ease;
+        }
+        .slide-enter-from,
+        .slide-leave-to {
+        transform: translateX(100%);
+        }
 </style>

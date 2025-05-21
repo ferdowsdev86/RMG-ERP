@@ -19,6 +19,8 @@ Route::group(['prefix' => 'industrial_engineering', 'namespace' => 'IndustrialEn
 
     Route::resource('operation-breakdown', 'OperationBreakdown\OperationBreakdownController');
     Route::get('/operation-breakdown-list', 'OperationBreakdown\OperationBreakdownController@indexList');
+    Route::get('/operation-breakdown-style-qty/{style_id}', 'OperationBreakdown\OperationBreakdownController@styleQty');
+    Route::post('/operation-breakdown-part-operations', 'OperationBreakdown\OperationBreakdownController@unitPartOperations');
     Route::get('/operation-breakdown-attributes', 'OperationBreakdown\OperationBreakdownController@attributes');
     Route::get('operation-breakdown/by-part/{part}', 'OperationBreakdown\OperationBreakdownController@show');
 
@@ -27,6 +29,9 @@ Route::group(['prefix' => 'industrial_engineering', 'namespace' => 'IndustrialEn
 
     Route::resource('npt-process-library', 'Setup\NptProcessLibraryController');
     Route::get('/npt-process-library-list', 'Setup\NptProcessLibraryController@dataTable');
+
+    Route::resource('new-operation-library', 'Setup\NewOperationLibraryController');
+    Route::get('/new-operation-library-list', 'Setup\NewOperationLibraryController@dataTable');
 
 
     Route::resource('npt-process', 'NptProcessController');

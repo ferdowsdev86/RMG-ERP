@@ -23,13 +23,16 @@
                             <thead>
                                 <tr class="bg-primary text-center">
                                     <th>Sl</th>
-                                    <th>Item Name</th>                                    
+                                    <th>Item Name</th>
                                     <th>Packing Qty/UOM</th>
                                     <th>Unit Price</th>
                                     <th>Total Price</th>
                                 </tr>
                             </thead>
                             <tbody>
+                                <tr class="text-center text-warning" v-if="dataLoading">
+                                    <th colspan="5"> <i class="fa fa-spin fa-spinner"></i> Loading... </th>
+                                </tr>
                                 <tr v-for="(dt, k) in rspData" :key="k">
                                     <td class="text-center">{{  k+1 }}</td>
                                     <td>{{ dt.item_name }}</td>
@@ -37,12 +40,15 @@
                                     <td class="text-right">{{ dt.unit_price }}</td>
                                     <td class="text-right">{{ dt.total_price }}</td>
                                 </tr>
+                                <tr class="text-center text-danger" v-if="!dataLoading && parseFloat(rspData.length) === 0">
+                                    <th colspan="5">No Record Found!</th>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
 
-                <div class="row mt-3">
+                <div class="row mt-3" v-if="parseFloat(rspData.length) > 0">
                     <div class="col-lg-12 text-right">
                         <button type="button" class="btn btn-primary" @click="grn_confirm" :disabled="btnDisable">
                             <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i>
@@ -62,12 +68,13 @@ export default {
         return {
             btnDisable: false,
             btnLoader: false,
-            dataLoading: false,
+            dataLoading: true,
             rspData: [],
         }
     },
     props: ['attrs'],
     created() { 
+        this.dataLoading = false;
         this.rspData = this.attrs.qry;
         console.log(this.rspData);
     },
@@ -88,6 +95,7 @@ export default {
             .then(rsp => {
                 this.btnDisable = this.btnLoader = false;
                 // $.notify(rsp.data.msg, rsp.data.err);
+                this.rspData = [];
             })
             .catch(error => {
                 this.btnDisable = this.btnLoader = false;

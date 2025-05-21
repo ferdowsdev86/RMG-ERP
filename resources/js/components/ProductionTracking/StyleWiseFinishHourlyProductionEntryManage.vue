@@ -221,7 +221,7 @@
                                                                                     <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'TOTAL PROD.')).isVisible">{{ styleData.total_out }}</td>
                                                                                     <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible">
                                                                                         {{ styleData.wip }}
-                                                                                        <!-- <button type="button" class="btn btn-danger btn-sm pull-right" @click="completeProduction(styleData, fk, lk, sk, fields.unit_id, fields.production_date)">Complete Production</button> -->
+                                                                                        <button type="button" class="btn btn-danger btn-sm pull-right" @click="poClosingModal(styleData)">Close Po</button>
                                                                                     </td>
                                                                                 </tr>
                                                                             </template>
@@ -271,6 +271,7 @@
                                                                         <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'TOTAL PROD.')).isVisible">{{ styleData.total_out }}</td>
                                                                         <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible">
                                                                             {{ styleData.wip }}
+                                                                            <button type="button" class="btn btn-danger btn-sm pull-right" @click="poClosingModal(styleData)">Close PO</button>
                                                                         </td>
                                                                     </tr>
                                                                 </template>
@@ -335,7 +336,7 @@
                                                                     <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'TOTAL PROD.')).isVisible">{{ styleData.total_out }}</td>
                                                                     <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible">
                                                                         {{ styleData.wip }}
-                                                                        <!-- <button type="button" class="btn btn-danger btn-sm pull-right" @click="completeProduction(styleData, fk, lk, sk, fields.unit_id, fields.production_date)">Complete Production</button> -->
+                                                                        <button type="button" class="btn btn-danger btn-sm pull-right" @click="poClosingModal(styleData)">Close PO</button>
                                                                     </td>
                                                                 </tr>
                                                             </template>
@@ -354,6 +355,7 @@
             </div>
         </div>
         <StyleWiseFinishHrsModal v-if="finishHrsData" :data="finishHrsData" @closeModal="finishHrsData = null" @saveSuccess="saveSuccess"></StyleWiseFinishHrsModal>
+        <PoClosingModal v-if="poClosingData" :data="poClosingData" :opr_id="fields.opr_id" @closeModal="poClosingData = null"></PoClosingModal>
     </div>
 </template>
 <!-- <script>
@@ -364,11 +366,12 @@ $(function () {
 
 <script>
 import StyleWiseFinishHrsModal from './StyleWiseFinishHrsModal.vue';
+import PoClosingModal from './PoClosingModal.vue';
 
 export default {
     name: "StyleWiseFinishHourlyProductionEntryManage",
     props: ['attributes'],
-    components: { StyleWiseFinishHrsModal },
+    components: { StyleWiseFinishHrsModal, PoClosingModal },
     data() {
         return {
             search: null,
@@ -486,6 +489,7 @@ export default {
                 date:''
             },
             isAllFloorActive: true,
+            poClosingData: null,
         }
     },
     computed: {
@@ -573,6 +577,22 @@ export default {
     }, 
 
     methods: {
+
+        poClosingModal(data, fk, lk, sk, unit, date)
+        {
+            axios.get('/production-tracking/get-po-closing-records', {
+                params: {
+                    stl_id: data.values.stl_id,
+                    clr_id: data.values.clr_id,
+                    opr_id: this.fields.opr_id,
+                }
+            }).then(res => {
+                this.poClosingData = res.data.data;
+                // console.log(res)
+            }).catch(err => {
+                console.log(err, err.response)
+            });
+        },
         highlight(text) {
             if (!this.search) return text;
             const pattern = new RegExp(`(${this.escapeRegex(this.search)})`, "gi");

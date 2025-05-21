@@ -65,6 +65,9 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->get('swg-finish-hourly-productions', 'StyleWiseFinishHourlyProductionController@getHroulyProductions'); // get
     $router->post('sws-finish-hourly-productions', 'StyleWiseFinishHourlyProductionController@saveHroulyProductions'); // saving
 
+    $router->get('get-po-closing-records', 'StyleWiseFinishHourlyProductionController@getPoClosingRecord');
+    $router->post('save-po-closeing-record', 'StyleWiseFinishHourlyProductionController@savePoClosingRecord');
+
 
     // hourly production entry
     $router->resource('hourly-production', 'HourlyProductionEntryController')->middleware('role:Super Admin|Developer');

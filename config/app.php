@@ -244,6 +244,7 @@ return [
         'Excel' => Maatwebsite\Excel\Facades\Excel::class,
         'PDF' => Barryvdh\DomPDF\Facade::class,
         'TableActivityLog' => App\Packages\ActivityLog\ActivityLoggerFacade::class,
+        'PoClose' => App\Packages\PoClosing\PoClosingFacade::class,
     ],
 
     'log' => 'daily',

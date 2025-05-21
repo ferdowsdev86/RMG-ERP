@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use App\Models\Merch\Operation;
 use App\Models\Merch\PoSizeQty;
 use Illuminate\Support\Facades\DB;
+// use App\Packages\PoClosing\PoClose;
+use App\Packages\PoClosing\PoClose;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Response;
@@ -94,12 +96,92 @@ class StyleWiseFinishHourlyProductionController extends Controller
         return view('production.hourly-production.style-wise', compact('data'));
     }
 
+    public function getPoClosingRecord(Request $request)
+    {
+        try {
+            $poLists = DB::table("mr_purchase_order as po")
+                ->select("s.stl_no", "o.order_code", "po.po_id", "po.po_no", "po.po_qty", "po.po_ex_fty")
+                ->leftJoin("mr_order_entry as o", "o.order_id", "po.mr_order_entry_order_id")
+                ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
+                ->where('o.mr_style_stl_id', $request->stl_id)
+                ->where('po.clr_id', $request->clr_id)->get()->keyBy("po_id");
+
+            $poClose = new PoClose();
+            $closingStatus = $poClose->getPoClosingRecords($poLists->pluck('po_id')->unique()->filter()->toArray(), 'po_id');
+
+            $oprId = $request->opr_id;
+
+            $oprName = '';
+            switch ($oprId) {
+                case 1: 
+                    $oprName = "cutting";
+                    break;
+                case 2: 
+                    $oprName = "sewing";
+                    break;
+                case 9: 
+                    $oprName = "washing";
+                    break;
+                case 3: 
+                    $oprName = "finishing";
+                    break;
+                case 4: 
+                    $oprName = "packing";
+                    break;
+            }
+
+            $data = [];
+            $poLists->map(function($po) use (&$data, $closingStatus, $oprName) {
+                $data['style_no'] = !isset($data['style_no']) ? $po->stl_no : $data['style_no'];
+                $data['order_code'] = !isset($data['order_code']) ? $po->order_code : $data['order_code'];
+
+                if (!isset($data['values'])) {
+                    $data['values'] = [];
+                }
+
+                $poInfos = collect($po)->only([
+                    'po_id', 'po_no', 'po_qty', 'po_ex_fty'
+                ])->toArray();
+
+                $closingRecord = isset($closingStatus[$po->po_id]) ? $closingStatus[$po->po_id] : [];
+                $closingRecord['is_'.$oprName.'_close'] = isset($closingRecord['is_'.$oprName.'_close']) ? $closingRecord['is_'.$oprName.'_close'] : false;
+
+                $data['values'][] = array_merge($poInfos, ['is_close' => $closingRecord['is_'.$oprName.'_close']]);
+            });
+
+            return response()->json(['data' => $data, 'message' => 'PO closing data fetched successfully!', 'status' => 'success'], 200);
+        } catch (Exception $exception) {
+            return response()->json(['message' => $exception->getMessage(), 'status' => 'error']);
+        }
+    }
+
+    public function savePoClosingRecord(Request $request)
+    {
+        try {
+            $poClose = new PoClose();
+            if ($request->opr_id == 2) {
+                $poClose->closeSewing($request->data['values']);
+            }
+            if ($request->opr_id == 3) {
+                $poClose->closeFinishing($request->data['values']);
+            }
+
+            return response()->json(['status' => 'success', 'message' => 'Operation successful!'], 200);
+        } catch (Exception $exception) {
+            return response()->json(['status' => 'error', 'message' => $exception->getMessage()], 400);
+        }
+        
+    }
+
     public function completeProduction(Request $request)
     {
         DB::beginTransaction();
         try {
             $date = $request->date;
             $poId = $request->po_id;
+            $oprId = $request->opr_id;
+            
+            // PoClose::close($request->po_id, $request->opr_id, $request->date);
 
             $targetId = DB::table('pt_sewing_daily_line_targets')
                         ->where('hr_unit_id', $request->params['unit'])
@@ -214,28 +296,31 @@ class StyleWiseFinishHourlyProductionController extends Controller
                     "dp.out_status",
                     DB::raw("CONCAT_WS('-', h.hr_line_id, dp.stl_id) as ls_key"),
                     DB::raw("CONCAT_WS('-', h.hr_line_id, dp.stl_id, dp.clr_id) as lsc_key")
-                    // "hpo.nth_hour",
-                    // "hpo.prod_qty"
-                    )
-                // ->leftJoin("hourly_production_outputs as hpo", "hpo.daily_production_id", "dp.id")
+                )
                 ->leftJoin("pt_sewing_daily_line_targets as pt", "pt.id", "dp.pt_daily_line_target_id")
                 ->leftJoin("hr_line as h", "h.hr_line_id", "pt.hr_line_id")
+                ->leftJoin("po_operation_closes as pcls", "pcls.po_id", "dp.po_id")
                 ->where("dp.prod_unit_id", $request->unit_id)
                 ->where("dp.mr_operation_type_id", $request->opr_id)
-                // ->where('dp.prod_date', '<=', $request->production_date)
                 ->whereNotIn('h.hr_line_id', [641, 642, 643])
-                ->when($request->has('floors') && is_array($request->floors) && (count($request->floors) > 0), function ($q) use ($request) {
+                ->when($request->has('floors') && is_array($request->floors) && count($request->floors) > 0, function ($q) use ($request) {
                     $q->whereIn("pt.hr_floor_id", $request->floors);
                 })
-                ->whereNotIn("dp.po_id", $poIds) // closed po
-                // ->whereIn("pt.hr_floor_id", $request->floors)
-                ->where('dp.out_status', 0)
-                // ->where('dp.stl_id', 2748)
-                // ->where('dp.clr_id', 1324)
-                // ->where('pt.hr_line_id', 335)
+                ->when($request->opr_id == 2, function ($query) {
+                    $query->where(function ($sub) {
+                        $sub->whereNull('pcls.is_sewing_close')
+                            ->orWhere('pcls.is_sewing_close', '!=', true);
+                    });
+                })
+                ->when($request->opr_id == 3, function ($query) {
+                    $query->where(function ($sub) {
+                        $sub->whereNull('pcls.is_finishing_close')
+                            ->orWhere('pcls.is_finishing_close', '!=', true);
+                    });
+                })
+                // ->where('dp.out_status', 0)
                 ->orderBy('h.serial', 'ASC')
                 ->orderBy('dp.updated_at', 'desc')
-                // ->limit(5000)
                 ->get();
 
             $styleIds = $productions->pluck('stl_id')->unique()->filter()->toArray();

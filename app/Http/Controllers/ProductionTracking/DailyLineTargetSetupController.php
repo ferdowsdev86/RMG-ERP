@@ -593,6 +593,7 @@ class DailyLineTargetSetupController extends Controller
                         }
                     }
                 }
+                
 
             });
 

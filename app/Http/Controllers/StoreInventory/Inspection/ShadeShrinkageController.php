@@ -458,7 +458,7 @@ class ShadeShrinkageController extends Controller
                 'fcr.aw_clr_id',
                 'fcr.aw_clr_name',
                 'fcr.aw_clr_addt_name',
-                'b.name as bin_name'
+                DB::raw("COALESCE(b.name, '-') as bin_name")
             )
             // ->leftJoin('mbm_store_inventory.fabric_colors AS fc', 'fcr.fc_id', 'fc.id')
             ->leftJoin('mbm_store_inventory.gate_in AS g', 'fcr.gi_id', 'g.id')
@@ -952,7 +952,7 @@ class ShadeShrinkageController extends Controller
                     'art.art_name',
                     'g.shrinkage_sheet',
                     'g.mr_buyer_b_id',
-                    'b.name as bin_name'
+                    DB::raw("COALESCE(b.name, '-') as bin_name")
                 )
                 ->leftJoin('mbm_store_inventory.gate_in AS g', 'fcr.gi_id', 'g.id')
                 ->leftJoin("mbm_store_inventory.st_bin as b", "b.id", "fcr.bin_id")

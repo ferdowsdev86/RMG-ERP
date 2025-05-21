@@ -63,10 +63,8 @@ class InvoiceController extends Controller
             'challan_items.mcon_items.productUnit', 
             'challan_items.uom', 
             'challan_items.challan_item_childs',
-            'warehouse', 
-            'gate_in_by',
-            'quality_ensure_by',
-            'grn_by'
+            'warehouse', 'gate_in_by',
+            'quality_ensure_by', 'grn_by'
         ])->where('packing_status', 1)->get();
         return view('mcontrading.import.labeling', compact('data'));
     }
@@ -119,9 +117,9 @@ class InvoiceController extends Controller
     }
 
     public function GrnConfirm(Request $req){
-        $challan_items = $req->input('challan_items');
-        $challan_id = $req->input('challan_id'); 
-        dd($challan_id, $challan_items);
+        $grn_items = $req->input('grn_items');
+        $challan_id = $req->input('challan_id');
+        dd($challan_id, $grn_items);
         DB::beginTransaction();
         try {
             $cdp = ConsignmentDispatch::find($challan_id);
@@ -129,10 +127,9 @@ class InvoiceController extends Controller
             $cdp->grn_by = auth()->user()->id;
             $cdp->grn_date = now();
             $cdp->save();
-            foreach ($challan_items as $challan_item) {
-                $product = Product::find($challan_item['item_id']);
-                // new InventoryActionControl($product, $cdp->warehouse_id, $model->total_amount, $model->received_qty, 'active', $model->relGoodsReceivedItems->relGoodsReceivedNote->grn_reference_no,$is_material);
-                new InventoryActionControl($product, $cdp->warehouse_id, 5, 4, 'active', rand(1000,9999), 2);
+            foreach ($grn_items as $grn_item) {
+                $product = Product::find($grn_item['item_id']);
+                new InventoryActionControl($product, $cdp->warehouse_id, $grn_item->total_price, $grn_item->packing_qty, 'active', $challan_id, 2);
             }
 
             DB::commit();
@@ -167,12 +164,13 @@ class InvoiceController extends Controller
 
         $arr = [];
         foreach($qry->challan_items as $challan_item){
-            $item = $uom = '';
+            $item_name = $uom = $item_id = '';
             $packing_qty = 0;
             $unit_price = 0;
             foreach($challan_item->challan_item_childs as $challan_item_child){
                 if($challan_item_child->challan_items_id == $challan_item->id){
-                    $item = $challan_item->mcon_items->name;
+                    $item_name = $challan_item->mcon_items->name;
+                    $item_id = $challan_item->mcon_items->id;
                     $packing_qty = $challan_item_child->packing_qty;
                     $uom = $uoms[$challan_item_child->packing_uom]->measurement_short_name;
                     $custom_duty_value = 0;
@@ -191,11 +189,13 @@ class InvoiceController extends Controller
                     }
                 }
             }
-            if($item){
+            if($item_name && $item_id){
                 $arr[] = [
+                    'item_id' => $item_id,
                     'challan_id' => $challan_item->id,
-                    'item_name' => $item,
-                    'packing_qty' => $packing_qty.$uom,
+                    'item_name' => $item_name,
+                    'packing_qty' => $packing_qty,
+                    'packing_uom' => $uom,
                     'unit_price' => number_format($unit_price, 2, '.', ''),
                     'total_price' => number_format($packing_qty * $unit_price, 2, '.', '')
                 ];
@@ -203,6 +203,7 @@ class InvoiceController extends Controller
         }
         
         $data['qry'] = $arr;
+        $data['challan_id'] = $id;
         return view('mcontrading.import.do-grn', compact('data'));
     }
 

@@ -9,10 +9,10 @@
             </div>
             <div class="card-body">
                 <div class="row mb-3">
-                    <div class="col-lg-3">
+                    <!-- <div class="col-lg-3">
                         <label>Challan File</label><br>
                         <input type="file" @change="handleFileUpload">
-                    </div>
+                    </div> -->
                     <!-- <div class="col-lg-3">
                         <v-select :options="warehouses" v-model="gateInData.grn_warehouse_id" label="name" placeholder="Warehouse"></v-select>
                     </div> -->
@@ -76,13 +76,14 @@ export default {
     },
     methods: {
         handleFileUpload(event) {
-            const file = event.target.files[0];
-            this.rspData.challan_file = file;
+            // const file = event.target.files[0];
+            // this.rspData.challan_file = file;
         },
         async grn_confirm(){
             this.btnDisable = this.btnLoader = true;
             axios.post('/mcontrading/grn-confirm', {
-                challan_items: this.rspData
+                grn_items: this.rspData,
+                challan_id: this.attrs.challan_id
             })
             .then(rsp => {
                 this.btnDisable = this.btnLoader = false;

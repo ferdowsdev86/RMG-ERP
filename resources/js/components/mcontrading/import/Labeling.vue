@@ -77,7 +77,6 @@ export default {
             rspData: [],
             search: "",
             challan_items: [],
-            gateInData: [],
 
             item: [],
             barcodeGenerate: "1",
@@ -91,8 +90,8 @@ export default {
     },
     props: ['attrs'],
     created() { 
-        this.gateInData = this.attrs.qry;
-        this.challan_items = this.gateInData[0].challan_items;
+        this.rspData = this.attrs.qry;
+        this.challan_items = this.rspData[0].challan_items;
         console.log(this.challan_items);
         this.uoms = this.attrs.uoms;
     },

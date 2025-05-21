@@ -74,7 +74,7 @@ import Menu from "./Menu";
 import topnav from './TopNav.vue';
 import router from '../../routes/os.js';
 export default {
-	name: "StoreModule",
+	name: "OsModule",
       data() {
          return {
             url: window.location.origin,

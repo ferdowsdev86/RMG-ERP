@@ -184,7 +184,7 @@ export default {
             var a = document.createElement("a");
             document.body.appendChild(a);
             a.href = url;
-            a.download = "export-apparel-payment-"+this.item.code+".xls";
+            a.download = "apparel-payment-release-"+this.item.code+".xls";
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },

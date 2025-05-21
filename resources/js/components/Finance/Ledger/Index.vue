@@ -156,6 +156,7 @@
                                                 <table class="table table-bordered table-hover table-sm" border="1" style="width:100%;">
                                                     <thead>
                                                         <tr class="sticky-head bg-primary">
+                                                            <th style="text-align: center;white-space: nowrap;" v-if="parseInt(reportData.unit_id) === -1">Unit</th>
                                                             <th style="text-align: center;white-space: nowrap;">Date</th>
                                                             <th style="text-align: center;white-space: nowrap;">Reference</th>
                                                             <th style="text-align: center;white-space: nowrap;">Type</th>
@@ -170,7 +171,7 @@
                                                     <tbody>
                                                         <template v-if="reportData.account_group_name">
                                                             <tr style="background: rgb(255 245 171);">
-                                                                <td colspan="5"><b>Group: {{ reportData.account_group_name }}</b></td>
+                                                                <td :colspan="parseInt(reportData.unit_id) === -1 ? 6 : 5"><b>Group: {{ reportData.account_group_name }}</b></td>
                                                                 <td style="text-align: right;"><b>Opening Balance</b></td>
                                                                 <td style="text-align: right;"><b>{{ parseFloat(reportData.account_group_opening) > 0 ? parseFloat(Math.abs(reportData.account_group_opening)).toFixed(2) : 0}}</b></td>
                                                                 <td style="text-align: right;"><b>{{ parseFloat(reportData.account_group_opening) < 0 ? parseFloat(Math.abs(reportData.account_group_opening)).toFixed(2) : 0 }}</b></td>
@@ -180,7 +181,7 @@
                                                         <template v-if="Object.values(reportData.ledgers).length > 0">
                                                             <template v-for="(ledger,i) in Object.values(reportData.ledgers)">
                                                                 <tr :key="`${i}_1`" style="background: rgb(228 255 203);">
-                                                                    <td colspan="4"><b>{{ ledger.ledger_group_name }}</b></td>
+                                                                    <td :colspan="parseInt(reportData.unit_id) === -1 ? 5 : 4"><b>{{ ledger.ledger_group_name }}</b></td>
                                                                     <td><b>{{ ledger.ledger_name }}</b></td>
                                                                     <td style="text-align: right;"><b>Opening Balance</b></td>
                                                                     <td style="text-align: right;"><b>{{ parseFloat(ledger.opening) > 0 ? parseFloat(Math.abs(ledger.opening)).toFixed(2) : 0}}</b></td>
@@ -192,6 +193,7 @@
                                                                     <template v-for="(entry_data,m) in ledger.entries">
                                                                         <template v-for="(entry,j) in entry_data">
                                                                             <tr :key="`${i}_${m}_${j}`">
+                                                                                <td style="text-align: center;white-space: nowrap;vertical-align: top !important;"  v-if="parseInt(reportData.unit_id) === -1">{{ units.find(u => parseInt(u.hr_unit_id) === parseInt(entry.hr_unit_id))?.hr_unit_name }}</td>
                                                                                 <td style="text-align: center;white-space: nowrap;vertical-align: top !important;">{{ entry.date }}</td>
                                                                                 <td style="text-align: center;white-space: nowrap;vertical-align: top !important;">{{ entry.code }}</td>
                                                                                 <td style="text-align: center;white-space: nowrap;vertical-align: top !important;">{{ types[entry.entry_type_id] }}</td>
@@ -210,12 +212,12 @@
                                                                     </template>
                                                                 </template>
                                                                 <template v-else>
-                                                                    <tr :key="`${i}_5`"><td colspan="9" style="text-align: center;font-weight: bold;color: red;">No Records Available</td></tr>
+                                                                    <tr :key="`${i}_5`"><td :colspan="parseInt(reportData.unit_id) === -1 ? 10 : 9" style="text-align: center;font-weight: bold;color: red;">No Records Available</td></tr>
                                                                 </template>
 
 
                                                                 <tr :key="`${i}_2`"  style="background: rgb(213 238 255);" v-if="parseFloat(ledger.debit) > 0 || parseFloat(ledger.credit)">
-                                                                    <td colspan="4"><b>{{ ledger.ledger_group_name }}</b></td>
+                                                                    <td :colspan="parseInt(reportData.unit_id) === -1 ? 5 : 4"><b>{{ ledger.ledger_group_name }}</b></td>
                                                                     <td><b>{{ ledger.ledger_name }}</b></td>
                                                                     <td style="text-align: right;"><b>Grand Total</b></td>
                                                                     <td style="text-align: right;"><b>{{ parseFloat(ledger.debit).toFixed(2) }}</b></td>
@@ -223,14 +225,14 @@
                                                                     <td></td>
                                                                 </tr>
                                                                 <tr :key="`${i}_3`"  style="background: rgb(228 255 203);">
-                                                                    <td colspan="4"><b>{{ ledger.ledger_group_name }}</b></td>
+                                                                    <td :colspan="parseInt(reportData.unit_id) === -1 ? 5 : 4"><b>{{ ledger.ledger_group_name }}</b></td>
                                                                     <td><b>{{ ledger.ledger_name }}</b></td>
                                                                     <td style="text-align: right;"><b>Closing Balance</b></td>
                                                                     <td style="text-align: right;"><b>{{ parseFloat(ledger.closing) > 0 ? parseFloat(Math.abs(ledger.closing)).toFixed(2) : 0}}</b></td>
                                                                     <td style="text-align: right;"><b>{{ parseFloat(ledger.closing) < 0 ? parseFloat(Math.abs(ledger.closing)).toFixed(2) : 0 }}</b></td>
                                                                     <td></td>
                                                                 </tr>
-                                                                <tr :key="`${i}_${j}_4`"><td colspan="9" style="height: 25px;"></td></tr>
+                                                                <tr :key="`${i}_${j}_4`"><td :colspan="parseInt(reportData.unit_id) === -1 ? 10 : 9" style="height: 25px;"></td></tr>
                                                             </template>
                                                         </template>
                                                         <template v-else>
@@ -238,14 +240,14 @@
                                                         </template>
                                                         <template v-if="reportData.account_group_name">
                                                             <tr style="background: rgb(255 237 210);" v-if="parseFloat(reportData.account_group_debit) > 0 || parseFloat(reportData.account_group_credit) > 0">
-                                                                <td colspan="5"><b>Group: {{ reportData.account_group_name }}</b></td>
+                                                                <td :colspan="parseInt(reportData.unit_id) === -1 ? 6 : 5"><b>Group: {{ reportData.account_group_name }}</b></td>
                                                                 <td style="text-align: right;"><b>Grand Total</b></td>
                                                                 <td style="text-align: right;"><b>{{ parseFloat(reportData.account_group_debit).toFixed(2) }}</b></td>
                                                                 <td style="text-align: right;"><b>{{ parseFloat(reportData.account_group_credit).toFixed(2) }}</b></td>
                                                                 <td></td>
                                                             </tr>
                                                             <tr style="background: rgb(255 245 171);">
-                                                                <td colspan="5"><b>Group: {{ reportData.account_group_name }}</b></td>
+                                                                <td :colspan="parseInt(reportData.unit_id) === -1 ? 6 : 5"><b>Group: {{ reportData.account_group_name }}</b></td>
                                                                 <td style="text-align: right;"><b>Closing Balance</b></td>
                                                                 <td style="text-align: right;"><b>{{ parseFloat(reportData.account_group_closing) > 0 ? parseFloat(Math.abs(reportData.account_group_closing)).toFixed(2) : 0}}</b></td>
                                                                 <td style="text-align: right;"><b>{{ parseFloat(reportData.account_group_closing) < 0 ? parseFloat(Math.abs(reportData.account_group_closing)).toFixed(2) : 0 }}</b></td>

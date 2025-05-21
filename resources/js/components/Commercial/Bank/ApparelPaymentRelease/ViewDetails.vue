@@ -13,9 +13,15 @@
                             Apparel Payment Release
                         </h5>
                     </div>
-
+                    <div class="col-md-6 py-0 text-right">
+                        <button type="button" class="btn btn-sm btn-success hidden-print"
+                            @click="excelDownload()" data-toggle="tooltip" data-placement="top" title="Download Details"
+                            data-original-title="Excel Download" style="font-size: 14px">
+                            <i class="fa fa-file-excel-o"></i>
+                        </button>
+                    </div>
                 </div>
-                <form id="sampleModal">
+                <form id="sampleModal" >
                     <div class="modal-body" style="padding: 10px 0 0 0;">
                         <div class="container-fluid pt-3" style="position: relative;">
                             <div class="row">
@@ -34,9 +40,9 @@
                                 </div>
 
                             </div>
-                            <div class="row">
+                            <div class="row" id="printarea">
                                 <div class="col-md-12 py-0" style="height: 550px;overflow: scroll;">
-                                    <table class="table table-sm table-bordered m-0" id="invoiceTable" style="width: 100% !important;">
+                                    <table class="table table-sm table-bordered m-0" id="invoiceTable" border="1" style="width: 100% !important;">
                                         <thead>
                                             <tr class="text-center sticky-head">
                                                 <th class="bg-primary">Unit</th>
@@ -140,7 +146,16 @@ export default {
         this.getInvoices();
     },
     methods: {
-
+        excelDownload() {
+            var myBlob =  new Blob( [$("#printarea").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = "export-apparel-payment-"+this.item.code+".xls";
+            a.click();
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+        },
 
 
         async getInvoices()

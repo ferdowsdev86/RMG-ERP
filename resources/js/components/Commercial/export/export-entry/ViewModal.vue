@@ -2805,7 +2805,7 @@
                                                 <span class="address" style="text-transform:uppercase;font-weight:bold;margin:0;color:black;">168 ROBINSON ROAD # 18-02 CAPITAL TOWER SINGAPORE (068912)</span>
                                                 <h4 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;margin: 5px 0;font-size: 15px;">COMMERCIAL INVOICE</h4>
                                             </template>
-                                            <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && apparel_resource_invoice">
+                                            <template v-else-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && apparel_resource_invoice">
                                                 <h3 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;font-size:18px;">APPAREL RESOURCE ASIA PTE. LTD</h3>
                                                 <span class="address" style="text-transform:uppercase;font-weight:bold;margin:0;color:black;">168 ROBINSON ROAD # 18-02, CAPITAL TOWER, SINGAPORE (068912)</span>
                                                 <h4 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;margin: 5px 0;font-size: 15px;">COMMERCIAL INVOICE</h4>

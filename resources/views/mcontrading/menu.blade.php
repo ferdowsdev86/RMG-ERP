@@ -18,6 +18,50 @@ $segment4 = request()->segment(4);
             <a href="{{ url('/mcontrading/invoice-list') }}" class="iq-waves-effect"><i class="las la-list"></i><span>Invoice List</span></a>
         </li>
         <li>
+            <a href="{{ url('/mcontrading/challan-list') }}" class="iq-waves-effect"><i class="las la-book"></i><span>Challan List</span></a>
+        </li>
+        <li>
+            <a href="{{ url('/mcontrading/challan-list?type=gate-in') }}" class="iq-waves-effect"><i class="las la-book"></i><span>Gate In List</span></a>
+        </li>
+        <!-- <li>
+            <a href="{{ url('/mcontrading/packing-labeling') }}" class="iq-waves-effect">
+                <i class="las la-barcode"></i><span>Packing/Labeling</span>
+            </a>
+        </li> -->
+        <li>
+            <a href="#mcon-quality-ensure" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
+                <i class="las la-image"></i><span>Quality Ensure</span><i class="las la-angle-right iq-arrow-right"></i>
+            </a>
+            <ul id="mcon-quality-ensure" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                <li>
+                    <a href="{{ url('/mcontrading/quality-ensure-approved-list') }}" class="iq-waves-effect"><i class="las la-book"></i><span>Approved List</span></a>
+                </li>
+            </ul>
+        </li>
+        <li>
+            <a href="#mcon-labeling" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
+                <i class="las la-image"></i><span>Labeling</span><i class="las la-angle-right iq-arrow-right"></i>
+            </a>
+            <ul id="mcon-labeling" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                <li>
+                    <a href="{{ url('/mcontrading/labeling?terms=mcon') }}" class="iq-waves-effect"><i class="las la-barcode"></i><span>Labeling</span></a>
+                </li>
+            </ul>
+        </li>
+        <li>
+            <a href="#mcon-grn" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
+                <i class="las la-image"></i><span>GRN</span><i class="las la-angle-right iq-arrow-right"></i>
+            </a>
+            <ul id="mcon-grn" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                <li>
+                    <a href="{{ url('/mcontrading/grn-list') }}?type=waiting" class="iq-waves-effect"><i class="fa fa-warning"></i><span>Waiting List</span></a>
+                </li>
+                <li>
+                    <a href="{{ url('/mcontrading/grn-list') }}" class="iq-waves-effect"><i class="las la-list"></i><span>GRN List</span></a>
+                </li>
+            </ul>
+        </li>
+        <li>
             <a href="#mcon-products" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
                 <i class="las la-image"></i><span>Products</span><i class="las la-angle-right iq-arrow-right"></i>
             </a>
@@ -64,7 +108,16 @@ $segment4 = request()->segment(4);
             </a>
             <ul id="mcon-sales" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 <li>
-                    <a href="{{ url('/mcontrading/sales') }}" class="iq-waves-effect"><i class="las la-users"></i><span>View List</span></a>
+                    <a href="{{ url('/mcontrading/sales/po/create') }}" class="iq-waves-effect"><i class="las la-users"></i><span>PO Create</span></a>
+                </li>
+                <li>
+                    <a href="{{ url('/mcontrading/sales/po') }}" class="iq-waves-effect"><i class="las la-users"></i><span>PO List</span></a>
+                </li>
+                <li>
+                    <a href="{{ url('/mcontrading/sales/dispatch') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Dispatch</span></a>
+                </li>
+                <li>
+                    <a href="{{ url('/mcontrading/sales/challan') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Challan</span></a>
                 </li>
             </ul>
         </li>

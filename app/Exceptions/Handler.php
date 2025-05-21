@@ -2,6 +2,7 @@
 
 namespace App\Exceptions;
 
+use Illuminate\Session\TokenMismatchException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Throwable;
 
@@ -50,6 +51,12 @@ class Handler extends ExceptionHandler
      */
     public function render($request, Throwable $exception)
     {
+        if ($exception instanceof TokenMismatchException) {
+            // Optionally flash a message to the session
+            return redirect()->route('login')
+                             ->with('error', 'Your session has expired. Please log in again.');
+        }
+        
         return parent::render($request, $exception);
     }
 }

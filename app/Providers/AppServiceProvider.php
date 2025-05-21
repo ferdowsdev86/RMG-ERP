@@ -2,18 +2,19 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\Facades\View;
 use Illuminate\Support\Collection;
 use App\Models\PmsModels\Menu\Menu;
 use App\View\Composers\RoleComposer;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use App\Models\MyProject\Menu\ProjectMenu;
 use App\View\Composers\PermissionComposer;
+use App\Packages\ActivityLog\ActivityLogger;
+use App\Packages\PoClosing\PoClose;
 use Illuminate\Pagination\LengthAwarePaginator;
 use App\Models\PmsModels\Accounts\Menu\AccountsMenu;
-use App\Packages\ActivityLog\ActivityLogger;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -26,6 +27,10 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind('activitylog',function(){
             return new ActivityLogger();
+        });
+
+        $this->app->bind('poclosing', function () {
+            return new PoClose();
         });
     }
 

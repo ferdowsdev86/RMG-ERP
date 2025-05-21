@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers\IndustrialEngineering\OperationConfig;
 
-use App\Http\Controllers\Controller;
+use Validator;
 use Illuminate\Http\Request;
-use App\Models\MachineInventory\MachineLibrary;
-use App\Models\MachineInventory\MachineModel;
-use App\Services\Common\CommonService;
 use App\Models\Hr\ProcessGrade;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use App\Services\Common\CommonService;
+use App\Models\MachineInventory\MachineModel;
+use App\Models\MachineInventory\MachineLibrary;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use DB,Validator;
+use App\Models\MachineInventory\OperationLibrary;
 
 class OperationConfigController extends Controller
 {
@@ -26,14 +28,13 @@ class OperationConfigController extends Controller
      */
     public function index()
     {
-
          return view('industrial_engineering.operation-config.index');
     }
     public function attributes()
     {   $result['type'] = 'error';
         try {
                 $data['machineLibrary'] = [];
-                $data['operationList'] = DB::table('mbm_ie.operation_list')->distinct()->orderBy('operation_name','ASC')->get();
+                $data['operationList'] = DB::table('mbm_ie.operation_libraries')->select('id','name','type')->orderBy('name','ASC')->get();
                 $data['machineList'] = DB::table('mbm_ie.machine_library')->distinct()->orderBy('machine_full_name','ASC')->get();
                 $data['operationPartList'] = DB::table('mbm_ie.operation_part_list')->distinct()->orderBy('name','ASC')->get();
                 $linId =  DB::table('mbm_ie.skill_matrix_master')->pluck('line_id')->unique();
@@ -70,9 +71,10 @@ class OperationConfigController extends Controller
             ->select([
                 'oc.*',
                 'opl.name',
-                'hu.hr_unit_short_name As unit_name'
+                'hu.hr_unit_short_name As unit_name',DB::raw("GROUP_CONCAT(ol.name SEPARATOR ', ') as operation_name")
             ])
             ->leftJoin('mbm_ie.operation_part_list AS opl', 'opl.id', 'oc.part')
+            ->leftJoin('mbm_ie.operation_libraries AS ol', 'oc.operation_id', 'ol.id')
             ->leftJoin('hr_unit AS hu', 'hu.hr_unit_id', 'oc.unit_id')
             ->when($request->filled('search'), function ($q) use ($request) {
                 $searchValue = "%{$request->search}%";
@@ -111,7 +113,8 @@ class OperationConfigController extends Controller
             })
             ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) {
                 $q->orderByDesc('oc.id');
-            })->groupBy('oc.part', 'oc.unit_id');
+            })
+            ->groupBy('oc.part', 'oc.unit_id');
 
             if ($request->per_page == 'All' && $query->count() > 0) {
                 $per_page = $query->count();
@@ -149,7 +152,7 @@ class OperationConfigController extends Controller
         DB::beginTransaction();
         try {
                 $id = DB::table('mbm_ie.operation_part_list')->insertGetId([
-                    'name' => $request->name ?? ''
+                    'type' => 2,'name' => $request->name ?? ''
                 ]);
                 $newPart = DB::table('mbm_ie.operation_part_list')->where('id', $id)->first();
                 $operationPartList = DB::table('mbm_ie.operation_part_list')->distinct()->orderBy('id','DESC')->get();
@@ -167,109 +170,88 @@ class OperationConfigController extends Controller
     }
     public function store(Request $request)
     {
-
-        // dd($request->all());
-        $status = 'error';
-        $validator = Validator::make($request->all(), [
-            "hr_unit_id" => 'required',
-            "part" => 'required',
-        ]);
-
-        if ($validator->fails()) {
-            foreach ($validator->errors()->all() as $message) {
-                $data["message"][] = $message;
-            }
-            return $data;
-        }
-
+        $data['status'] = 'error';
         DB::beginTransaction();
         try {
-
-            if(count($request->operationLists) != 0)
-            {   $data = [];
-                foreach($request->operationLists as $x => $val)
-                {
-                    // if(!empty($val['req_qty']) && $val['req_qty'] > 0){
-                    //     $getId = DB::table('mbm_ie.man_power_requirements')
-                    //     ->where('pg_id',$val['id'])
-                    //     ->where('unit_id',$request['unit_id'])
-                    //     ->where('date',date('Y-m-d'))->first();
-                    //     if(!empty($getId)){
-                    //         $updatedata = [
-                    //             'req_qty' => $val['req_qty'],
-                    //             'updated_by' => auth()->user()->id,
-                    //             'updated_at' => date('Y-m-d H:i:s'),
-                    //         ];
-                    //         DB::table('mbm_ie.man_power_requirements')->where('id',$getId->id)
-                    //         ->update($updatedata);
-                    //         $statusCode = 200;
-                    //     }else{
-                            $data [] = [
-                                'part' => $request['part'],
-                                'unit_id' => $request['hr_unit_id'],
-                                'main_operation_name' => $request['main_operation_name'] ?? '',
-                                'code' => '0',
-                                'operation_id' => $val['operation_id'] ?? '',
-                                'mc' => $val['mc'] ?? '',
-                                'smv' => $val['smv'] ?? '',
-                                'reference_style_name' => $val['reference_style_name'] ?? '',
-                                'process_video' => $val['process_video'] ?? '',
-                                'reason_for_updating' => $val['reason_for_updating'] ?? '',
-                                'remarks' => $val['remarks'] ?? '',
-                                'per_rate' => $val['per_rate'] ?? '',
-                                'capacity' => $val['capacity'] ?? '',
-                                'smv_ws_time' => $val['smv_ws_time'] ?? '',
-                                'avg_cycle_time' => $val['avg_cycle_time'] ?? '',
-                                'nit_smv' => $val['nit_smv'] ?? '',
-                                'created_by' => auth()->user()->id,
-                                'created_at' => date('Y-m-d H:i:s'),
-                            ];
-                        // }
-                    // }
+            $data = [];
+            foreach($request->operationLists as $x => $val)
+            {
+                $file_path = $process_video = $extension = null;
+                if (isset($val['file']) && !empty($val['file']) && $val['file'] != "null") {
+                    $file = $val['file'];
+                    $filename = time() . "-" . preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName());
+                    $directory = 'assets/files/industrial-engineering/operation-configuration/'.$request['hr_unit_id'].'/'.$request['part'].'/';
+                    if (!is_dir($directory)) {
+                        mkdir($directory, 0755, true);
+                    }
+                    $file->move(public_path($directory), $filename);
+                    $dir = $directory . $filename;
+                    $file_path = $dir;
+                    $process_video = preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName());
+                    $extension = $file->getClientOriginalExtension();
                 }
-                if(!empty($data)){
-                    DB::table('mbm_ie.operation_configuration')->insert($data);
-                    $statusCode = 201;
+                $operations [] = [
+                    'part' => $request['part'],
+                    'unit_id' => $request['hr_unit_id'],
+                    'main_operation_name' => $request['main_operation_name'] ?? '',
+                    'operation_id' => $val['operation_id'] ?? '',
+                    'mc' => $val['mc'] ?? '',
+                    'smv' => $val['smv'] ?? '',
+                    'reference_style_name' => $val['reference_style_name'] ?? '',
+                    'process_video' => $process_video,
+                    'file_path' => $file_path,
+                    'extension' => $extension,
+                    'reason_for_updating' => $val['reason_for_updating'] ?? '',
+                    'remarks' => $val['remarks'] ?? '',
+                    // 'per_rate' => $val['per_rate'] ?? '',
+                    'capacity' => $val['capacity'] ?? '',
+                    // 'smv_ws_time' => $val['smv_ws_time'] ?? '',
+                    // 'avg_cycle_time' => $val['avg_cycle_time'] ?? '',
+                    // 'nit_smv' => $val['nit_smv'] ?? '',
+                    'created_by' => auth()->user()->id,
+                    'created_at' => date('Y-m-d H:i:s'),
+                ];
+            }
+            if(count($operations) > 0){
+                $inserted = DB::table('mbm_ie.operation_configuration')->insert($operations);
+                if($inserted)
+                {
+                    DB::commit();
+                    $data['status'] = 'success';
+                    $data['message'] = 'Data saved successfully';
+                }else{
+                    DB::rollback();
+                    $data['message'] = 'Failed to save data';
                 }
             }
-
-            DB::commit();
-            $status = 'success';
-            $message = 'Data saved successfully';
         } catch (\Exception $e) {
-            $status = 'error';
-            $statusCode = 400;
-            $message = $e->getMessage();
+            DB::rollback();
+            $data['message'] = $e->getMessage();
         }
-        return response()->json(['status' => $status, 'message' => $message], $statusCode);
+        return response()->json($data);
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+
     public function show($part)
     {
         $data = DB::table('mbm_ie.operation_configuration AS oc')
         ->select([
             'oc.*',
             'opl.name',
-            'ol.operation_name',
+            'ol.name as operation_name',
             'ml.machine_short_name',
             'hu.hr_unit_short_name As unit_name'
         ])
         ->leftJoin('mbm_ie.operation_part_list AS opl', 'opl.id', 'oc.part')
         ->leftJoin('hr_unit AS hu', 'hu.hr_unit_id', 'oc.unit_id')
         ->leftJoin('mbm_ie.machine_library AS ml', 'ml.id', 'oc.mc')
-        ->leftJoin('mbm_ie.operation_list AS ol', 'ol.id', 'oc.operation_id')
+        ->leftJoin('mbm_ie.operation_libraries AS ol', 'ol.id', 'oc.operation_id')
         ->where('oc.part',$part)
         ->get()->GroupBy('opl.id');
         $_data =[];
         $data->map(function ($a) use(&$_data){
             $_data [] = [
-                'name' => $a[0]->name ?? '',
+                'type' => 2,'name' => $a[0]->name ?? '',
                 'operation' => $a,
             ];
             // $a->name = $a[0]->name ?? '';

@@ -112,7 +112,10 @@
                                 <td style="width: 200px">
                                     <input class="form-control" v-model="$parent.fields.lines_for_target[k].total_worker">
                                 </td> -->
-                                <td style="width: 200px">
+                                <td style="width: 200px" v-if="$parent.fields.opr_id == 1 || $parent.fields.opr_id == 9">
+                                     <input class="form-control" style="float: left;"  v-model="$parent.fields.lines_for_target[k].floor_quantity">
+                                </td>
+                                  <td style="width: 200px" v-else>
                                     <input class="form-control" style="float: left; width: 73%;" readonly v-model="$parent.fields.lines_for_target[k].floor_quantity">
                                     <button type="button" style="float: right;" @click="openStyleModal(line, k)" class="btn btn-sm btn-success pull-center" >
                                         <i style="font-size: 20px;" class="las la-plus-square"></i>
@@ -179,31 +182,33 @@
                                     <th data-v-36abebfb="" class="capitalize cursor-pointer text-center" style="width: 100px;padding: 12px !important; font-size: 12px !important;">Line Style Target</th>
                                 </tr>
                             </thead>
-                                <template v-for="(floorData, fk) in result_data_all">
-                                    <tbody :key="fk">
-                                        <tr class="type-active" style="background: #e8e6d3;" v-if="floorData.values[0].values.length > 0">
-                                            <td colspan="10">
-                                                <h4 class="capilize">Line: {{ lineData.hr_line_name }}</h4>
-                                                <input type="hidden" v-model="lineData.hr_floor_id" value="0" class="form-control" id="name" />
-                                                <input type="hidden" v-model="lineData.hr_line_id" value="0" class="form-control" id="name" />
-                                            </td>
-                                        </tr>
-                                        <template v-if="floorData.values && floorData.values.length">
-                                            <template v-for="(lineData, lk) in floorData.values">
-                                                <template v-if="lineData.values && lineData.values.length">
-                                                    <tr v-for="(styleData, sk) in lineData.values" :key="`${fk}_${lk}_${sk}`" :style="`background-color: ${styleData.background_color};`">
-                                                        <td> {{ styleData.values.e_stl_no }}</td>
-                                                        <td>
-                                                            <input type="hidden" v-model="styleData.values.hr_line_id" value="0" class="form-control" id="name" placeholder="Style Target" />
-                                                            <input type="hidden" v-model="styleData.values.hr_line_floor_id" value="0" class="form-control" id="name" placeholder="Style Target" />
-                                                            <input type="text" v-model="styleData.values.lines_style_for_target" value="0"  class="form-control" id="name" placeholder="Style Target" />
-                                                        </td>
-                                                    </tr>
-                                                </template>
-                                            </template>
-                                        </template>
-                                    </tbody>
+                               <tbody>
+                                <!-- Line Header Row -->
+                                <tr class="type-active" style="background: #e8e6d3;">
+                                    <td colspan="10">
+                                    <h4 class="capitalize">Line: {{ lineData.hr_line_name }}</h4>
+                                    <input type="hidden" v-model="lineData.hr_floor_id" class="form-control" />
+                                    <input type="hidden" v-model="lineData.hr_line_id" class="form-control" />
+                                    </td>
+                                </tr>
+                                <!-- Style List Row -->
+                                <template v-if="result_data_all && result_data_all.length">
+                                    <tr v-for="(styleData, fk) in result_data_all" :key="`style-${fk}`">
+                                        <td>{{ styleData.e_stl_no }}</td>
+                                        <td>
+                                            <input type="hidden" v-model="styleData.stl_id" class="form-control" />
+                                            <input type="hidden" v-model="styleData.hr_line_id" class="form-control" />
+                                            <input type="hidden" v-model="styleData.hr_line_floor_id" class="form-control" />
+                                            <input
+                                            type="text"
+                                            v-model="styleData.lines_style_for_target"
+                                            class="form-control"
+                                            placeholder="Style Target"
+                                            />
+                                        </td>
+                                    </tr>
                                 </template>
+                                </tbody>
                             </table>
                     </form>
                 </div>
@@ -375,9 +380,11 @@ export default {
             this.fields.production_date = this.$parent.fields.production_date;
             this.fields.status = 'Out';
             this.fields.hour = row.target_hour;
-            this.fields.floors = [this.$parent.fields.floor_id];
+            if (this.$parent.fields.floor_id) {
+                this.fields.floors = [this.$parent.fields.floor_id];
+            }
             this.fields.with_color = 'true';
-            this.fields.grp_by = ['hr_line_id', 'lsc_key'];
+            this.fields.grp_by = ['hr_line_floor_id','hr_line_id', 'lsc_key'];
             this.fields.mode = 'all_mode';
             this.loadProductions();
             this.styleData = {
@@ -391,12 +398,12 @@ export default {
             this.displayStyleForm = false;
         },
        saveStyleTarget(data){
-        let result_data = Object.values(data);   
-        const allValues1 = result_data.flatMap(item => item.values); 
-        const allValues2 = allValues1.flatMap(item => item.values); 
-        const allValues = allValues2.flatMap(item => item.values); 
-        console.log(allValues);
-        let stylesTarget = allValues.filter(item =>
+        // let result_data = Object.values(data);   
+        // const allValues1 = result_data.flatMap(item => item.values); 
+        // const allValues2 = allValues1.flatMap(item => item.values); 
+        // const allValues = allValues2.flatMap(item => item.values); 
+        // console.log(allValues);
+        let stylesTarget = data.filter(item =>
             item.lines_style_for_target !== null &&
             item.lines_style_for_target !== "0" &&
             item.lines_style_for_target !== 0 &&
@@ -458,63 +465,25 @@ export default {
                         
                             let result_data = Object.values(response.data);   
                             const allValues1 = result_data.flatMap(item => item.values); 
-                              const allValues = allValues1.flatMap(item => item.values); 
-                            const uniqueValues = [...new Set(allValues)];
-
-                            console.log(uniqueValues);
-                             console.log("result_data");
-                            let lines = this.lineLists =  Array.from(result_data.map(item => item.line_id));
-                            this.result_data = result_data;
-                            if (self.fields.grp_by[0] == 'hr_line_id') {
-                                let fields = Object.assign({}, self.fields);
-                                fields.grp_by = ['hr_line_floor_id', 'hr_line_id', 'lsc_key'];
-                                axios
-                                .get('/production-tracking/style-wise-finish-hourly-production/create', {
-                                    params: fields
-                                })
-                                .then(response => {
-                                        let result_data_all = Object.values(response.data);
-                                        this.result_data_all = result_data_all
-                                            .map(floor => {
-                                                const filteredLines = floor.values
-                                                    .map(line => {
-                                                        if (lines.includes(line.line_id)) {
-                                                            const filteredPOs = line.values.filter(po => {
-                                                                return po;
-                                                            });
-                                                            return filteredPOs.length
-                                                                ? { ...line, values: filteredPOs }
-                                                                : null;
-                                                        } else {
-                                                            return null
-                                                        }
-                                                    })
-                                                    .filter(Boolean);
-                                                return filteredLines.length
-                                                    ? { ...floor, values: filteredLines }
-                                                    : null;
-                                            })
-                                            .filter(Boolean);
-
-                                        this.styleloading = false;
-                                        this.loadDisable();
-                                        this.isAllFloorActive = true;
-                                })
-                                .catch(error => {
-                                    if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
-                                        $.notify("Your session has expired. Redirect to login in 3 second.", "error");
-
-                                        setTimeout(() => {
-                                            window.location.replace(`${window.location.origin}/login`);
-                                        }, 3000);
-                                    }
-                                });
-                            }
-
-                            if (self.fields.grp_by[0] == 'hr_line_floor_id') {
-                                this.styleloading = false;
-                                this.loadDisable();
-                            }
+                            const allValues2 = allValues1.flatMap(item => item.values); 
+                            const dataList = allValues2.flatMap(item => item.values); 
+                            const result = [];
+                            const seen = new Set();
+                            dataList.forEach(item => {
+                                const id = item.stl_id;
+                                if (!seen.has(id)) {
+                                    seen.add(id);
+                                    result.push({
+                                    stl_id: id,
+                                    hr_line_id: item.hr_line_id,
+                                    hr_line_floor_id: item.hr_line_floor_id,
+                                    e_stl_no: item.e_stl_no,
+                                    lines_style_for_target: 0,
+                                    });
+                                }
+                            });
+                            this.result_data_all = result;
+                             this.styleloading = false;
                     })
                     .catch(error => {
                         if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {

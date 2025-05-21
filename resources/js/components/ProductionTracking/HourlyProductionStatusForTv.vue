@@ -217,6 +217,7 @@
                                     <!-- <div class="form-group1"> -->
                                         <!-- <div class="form-check1"> -->
                                             <div v-for="column in availcolumn" class="form-check">
+                                                <!-- {{ column }} -->
                                                 <input type="checkbox" v-model="fields.columns" :value="column" :id="column.sl" checked="checked" class="custom-control-input bg-primary sta" @change="availableColumnChagne">
                                                 <label :for="column.sl" class="custom-control-label capitalize" v-html="columnName(column)"></label>
                                             </div>
@@ -731,6 +732,7 @@ export default {
                 const navbar = document.querySelector('.iq-top-navbar');
                 const reportMain = document.querySelector('.report-main-section');
                 const tabelzoomid = document.querySelector('.tabel-zoom-id');
+                const contentPage = document.querySelector('.content-page');
 
                 if (!this.fullscreen) {
                     // Enter Fullscreen
@@ -751,7 +753,7 @@ export default {
                         reportMain.style.setProperty('padding', '0px 6px', 'important');
                     }
                     if (tabelzoomid) {
-                        tabelzoomid.style.setProperty('zoom', '2', 'important');
+                        tabelzoomid.style.setProperty('zoom', '1.6', 'important');
                     }
 
                     const wrapperMenu = document.querySelector('.wrapper-menu');
@@ -780,6 +782,12 @@ export default {
                     if (tabelzoomid) {
                         tabelzoomid.style.setProperty('zoom', '', 'important');
                     }
+                    if (contentPage) {
+                        // contentPage.style.setProperty('margin-left', '80px', 'important');
+                        contentPage.style.removeProperty('margin-left');
+
+                    }
+                    
                 }
 
                 this.fullscreen = !this.fullscreen;
@@ -1171,18 +1179,46 @@ export default {
 
                                     this.nthColumns = [];
 
+                                    let todayTime = new Date();
+                                    const pad = n => String(n).padStart(2, '0');
+                                    let CurintDate = `${todayTime.getFullYear()}-${pad(todayTime.getMonth() + 1)}-${pad(todayTime.getDate())}`; // current date
+                                    let CurintHour = `${pad(todayTime.getHours())}`; // current hour
+                                    console.log('current hour', CurintHour);
+                                    console.log('current date', CurintDate);
+                                    console.log(this.fields.production_date); 
+                                    console.log(CurintDate === this.fields.production_date); 
+                                     console.log(CurintHour - 8); 
+                                    //  let phoneView = window.innerWidth < 768;
+                                     let StartHours = 1;
+                                     if(CurintDate === this.fields.production_date && (parseInt(CurintHour) - 8) > 0){
+                                            if(this.isMobile){
+                                                StartHours = (parseInt(CurintHour) - 8) - 4;
+                                                this.largestNthHour = parseInt(CurintHour) - 8;
+                                            }
+                                            else{
+                                                StartHours = 1;
+                                                this.largestNthHour = 23;
+                                            }
+                                     }
+                                     else{
+                                        this.largestNthHour = 23;
+                                     }  
+                                    //  console.log(this.largestNthHour); 
+                                    //   console.log(StartHours); 
+                                    //     console.log("StartHours"); 
+                                   
                                     // push the dynamic ordinal column till largest nth hour entry
                                     for (let i = 1; i <= this.largestNthHour; i++) {
-                                        columns.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i))})
+                                        columns.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
                                         this.nthColumns.push(this.ordinal_suffix_of(parseInt(i)));
                                         pushAt++;
                                     }
 
-                                    pushAt = 6;
+                                    pushAt = 7;
                                     // only first ten hour will be active
-                                    for (let i = 1; i <= this.largestNthHour; i++) {
+                                    for (let i = StartHours; i <= this.largestNthHour; i++) {
                                         if (i > 10) break;
-                                        columnsForFields.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i))})
+                                        columnsForFields.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
                                         pushAt++;
                                     }
 
@@ -1303,7 +1339,7 @@ export default {
                                                 tableRow.lags_behind_the_target = (tableRow.average_target * currentHour) - tableRow.total_prod;
                                                 lags_behind_the_target += tableRow.lags_behind_the_target;
 
-                                                // console.log(tableRow)
+                                                console.log(tableRow)
                                                 this.resultData.push(tableRow);
                                             });
 
@@ -1716,6 +1752,9 @@ export default {
     .style_number{
         text-align: left !important;
         padding-left: 2px !important;
+    }
+    th{
+        padding: 3px 0px;
     }
     @media (max-width: 768px) {
         .min-vh-100 {

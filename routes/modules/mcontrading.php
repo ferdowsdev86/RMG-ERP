@@ -36,3 +36,15 @@ Route::prefix('/mcontrading')->as('mcontrading.')->group(function (){
     Route::get('labeling/{id}', 'MconTrading\Import\InvoiceController@labelingInfo');
     Route::post('grn-confirm', 'MconTrading\Import\InvoiceController@GrnConfirm');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Sales
+|--------------------------------------------------------------------------
+*/
+Route::group(['prefix' => 'mcontrading', 'namespace' => 'MconTrading'], function () {
+    /** Purchase Order */
+    Route::group(['prefix' => 'sales', 'namespace' => 'Sales'], function () {
+        Route::resource('po', 'PurchaseOrderController');
+    });
+});

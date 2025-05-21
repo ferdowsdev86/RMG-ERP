@@ -2,10 +2,7 @@
 
 namespace App\Models\PmsModels\InventoryModels;
 
-use App\Models\PmsModels\Product;
-use App\Models\PmsModels\Warehouses;
 use Illuminate\Database\Eloquent\Model;
-
 class InventoryActionControl extends Model
 {
     protected $product;
@@ -30,10 +27,8 @@ class InventoryActionControl extends Model
         $this->storeInventoryLog();
     }
 
-
     public function insertInventorySummaries()
     {
-
         if($this->is_material == 1)
         {
             $model = InventorySummary::where(['category_id'=> $this->product->mcat_id,'product_id'=>$this->product->id,'is_material'=>$this->is_material])->first();
@@ -52,10 +47,11 @@ class InventoryActionControl extends Model
             $summary->unit_price = ($this->totalPrice/$this->qty);
             $summary->total_price = $this->totalPrice;
         }
-
-        $summary->category_id = $this->is_material == 1 ? $this->product->mcat_id : $this->product->category->id;
-        $summary->product_id = $this->product->id;
+        
+        $summary->category_id = $this->is_material == 1 ? $this->product->mcat_id : $this->product->category->id;        
+        $summary->product_id = $this->product->id;        
         $summary->is_material = $this->is_material;
+        $summary->warehouse_id = ($this->is_material == 2 ? $this->warehouses : $this->warehouses->id);
         $summary->status = $this->status;
         $summary->save();
     }
@@ -66,8 +62,7 @@ class InventoryActionControl extends Model
         {
             $model =InventoryDetails::where(['category_id'=>$this->product->mcat_id,'product_id'=>$this->product->id,'warehouse_id'=>$this->warehouses->id,'is_material'=>$this->is_material])->first();
         }else{
-
-            $model =InventoryDetails::where(['category_id'=>$this->product->category->id,'product_id'=>$this->product->id,'warehouse_id'=>$this->warehouses->id])->first();
+            $model =InventoryDetails::where(['category_id'=>$this->product->category->id,'product_id'=>$this->product->id,'warehouse_id'=> ($this->is_material == 2 ? $this->warehouses : $this->warehouses->id)])->first();
         }
 
 
@@ -82,13 +77,12 @@ class InventoryActionControl extends Model
             $detail->unit_price = ($this->totalPrice/$this->qty);
             $detail->total_price = $this->totalPrice;
         }
-
+        
         $detail->category_id = $this->is_material == 1 ? $this->product->mcat_id : $this->product->category->id;
-        $detail->product_id = $this->product->id;
-        $detail->warehouse_id = $this->warehouses->id;
+        $detail->product_id = $this->product->id;        
+        $detail->warehouse_id = ($this->is_material == 2 ? $this->warehouses : $this->warehouses->id);
         $detail->is_material = $this->is_material;
         $detail->hr_unit_id = isset(auth()->user()->employee->as_unit_id)?auth()->user()->employee->as_unit_id:null;
-
         $detail->status = $this->status;
         $detail->save();
     }
@@ -99,7 +93,7 @@ class InventoryActionControl extends Model
         $log = new InventoryLogs();
         $log->category_id = $this->is_material == 1 ? $this->product->mcat_id : $this->product->category->id;
         $log->product_id = $this->product->id;
-        $log->warehouse_id = $this->warehouses->id;
+        $log->warehouse_id = ($this->is_material == 2 ? $this->warehouses : $this->warehouses->id);
         $log->hr_unit_id = isset(auth()->user()->employee->as_unit_id)?auth()->user()->employee->as_unit_id:null;
         $log->unit_price = ($this->totalPrice / $this->qty);
         $log->qty = $this->qty;
@@ -110,6 +104,4 @@ class InventoryActionControl extends Model
         $log->reference = $this->reference;
         $log->save();
     }
-
-
 }

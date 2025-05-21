@@ -33,6 +33,7 @@ use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Http\Resources\Commercial\ConsignmentListDataTableCollectionEloquent;
 use Dotenv\Result\Success;
 use App\Models\MconTrading\ConsignmentDispatch;
+use App\Models\MconTrading\ChallanDetails;
 class ChalanController extends Controller
 {
 
@@ -1414,47 +1415,54 @@ class ChalanController extends Controller
     }
 
     public function ConsignmentDispatchSave(Request $req){
-        $dispatches = $req->input('dispatches');
+        $challan = (object) $req->input('challan');
+        $challan_items = $req->input('challan_items');
         $consignment_id = $req->input('consignment_id'); 
+        // dd($challan, $challan_items, $consignment_id);
 
         DB::beginTransaction();
         try {
 
-            $cq = ConsignmentDispatch::where('consignment_id', $consignment_id);
+            $cq = ConsignmentDispatch::where('consignment_id', $consignment_id)->where('warehouse_id', $challan->warehouse_id);
             if($cq->exists()){
-                $cq->delete();
+                $cd = ChallanDetails::where('challan_id', $cq->first()->id);
+                if($cd->exists()){
+                    if($cd->delete()){
+                        $cq->delete();
+                    }
+                }
             }
 
+            $challan_no = count(ConsignmentDispatch::where('challan_date', $challan->challan_date)->get()) + 1;
             $cdp = new ConsignmentDispatch;
             $cdp->consignment_id = $consignment_id;
-            $cdp->warehouse_id = $req->warehouse_id;
-            $cdp->challan_date = $req->challan_date;
-            $cdp->transport_date = $req->transport_date;
-            $cdp->transport_name = $req->transport_name;
-            $cdp->driver_name = $req->driver_name;
-            $cdp->driver_mobile = $req->driver_mobile;
-            $cdp->driver_licence_number = $req->driver_licence_number;
-            $cdp->lock_number = $req->lock_number;
-            $cdp->remarks = $req->remarks;
+            $cdp->challan_no = date('dmy', strtotime($challan->challan_date)) . ($challan_no < 9 ? '0'.$challan_no : $challan_no);
+            $cdp->warehouse_id = $challan->warehouse_id;
+            $cdp->challan_date = $challan->challan_date;
+            $cdp->transport_date = $challan->transport_date;
+            $cdp->transport_name = $challan->transport_name;
+            $cdp->driver_name = $challan->driver_name;
+            $cdp->driver_mobile = $challan->driver_mobile;
+            $cdp->driver_licence_number = $challan->driver_licence_no;
+            $cdp->lock_number = $challan->lock_number;
+            $cdp->remarks = $challan->remarks;
             $cdp->created_by = auth()->user()->id;
             $cdp->save();
 
-            foreach ($dispatches as $dispatch) {
-                $entry = new ConsignmentDispatch;
-                $entry->consignment_id = $consignment_id;
-                $entry->warehouse_id = $dispatch['warehouse_id'];
-                $entry->qty = $dispatch['qty'];
-                $entry->uom_id = $dispatch['item_unit'];
-                $entry->invoice_no = $dispatch['invoice_no'];
-                $entry->challan_no = $dispatch['challan_no'];
-                $entry->created_by = auth()->user()->id;
-                $entry->save();
+            foreach ($challan_items as $challan_item) {
+                $cld = new ChallanDetails;
+                $cld->challan_id = $cdp->id;
+                $cld->item_id = $challan_item['item_id'];
+                $cld->uom_id = $challan_item['uom'];
+                $cld->challan_qty = $challan_item['challan_qty'];
+                $cld->save();
             }
 
             DB::commit();
             return response()->json([
                 'err' => 'success',
-                'msg' => 'All dispatches saved successfully.'
+                'msg' => 'Challan Successfully generate',
+                'link' => url('mcontrading/challan/'.$cdp->id.'?type=pdf')
             ]);
         } catch (\Exception $e) {
             DB::rollBack();
@@ -1462,8 +1470,7 @@ class ChalanController extends Controller
                 'err' => 'error',
                 'msg' => 'Something went wrong: ' . $e->getMessage()
             ]);
-        }
-        
+        }        
     }
 
     public function dispatchForm($id){

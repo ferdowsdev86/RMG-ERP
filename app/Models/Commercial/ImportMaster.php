@@ -13,6 +13,7 @@ use App\Models\Commercial\Setup\ShippingCompany;
 use App\Models\Commercial\Setup\SetupShippingMode;
 use App\Models\Commercial\Import\ImportChildManualPi;
 use App\Models\Commercial\Import\ImportChildContainer;
+use App\Models\Commercial\Import\ImportChildItemDetail;
 
 class ImportMaster extends Model
 {
@@ -66,6 +67,11 @@ class ImportMaster extends Model
     public function shipping_company()
     {
         return $this->belongsTo(ShippingCompany::class, 'ship_company_id', 'id');
+    }
+
+    public function import_child_item_details()
+    {
+        return $this->hasMany(ImportChildItemDetail::class, 'import_id', 'id');
     }
 
     public function import_child()

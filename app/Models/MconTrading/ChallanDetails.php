@@ -3,7 +3,7 @@
 namespace App\Models\MconTrading;
 
 use Illuminate\Database\Eloquent\Model;
-
+use App\Models\UOM;
 class ChallanDetails extends Model
 {
 	protected $table = 'mcontrading.challan_items';
@@ -16,5 +16,13 @@ class ChallanDetails extends Model
 
     public function mcon_items(){
         return $this->hasOne(Product::class, 'id', 'item_id');
+    }
+
+    public function challan_item_childs(){
+        return $this->hasMany(ChallanItemsChild::class, 'challan_items_id', 'id');
+    }
+
+    public function uom(){
+        return $this->belongsTo(UOM::class, 'uom_id', 'id');
     }
 }

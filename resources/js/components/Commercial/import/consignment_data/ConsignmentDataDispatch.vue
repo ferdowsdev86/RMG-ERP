@@ -128,7 +128,11 @@
                                 <!-- <div class="col-lg-2"><a type="button" class="text-primary" @click="addRow"><i class="fa fa-plus-circle"></i> One More Warehouse</a></div>
                                 <div class="col-lg-7"></div> -->
                                 <div class="col-lg-12 text-right">
-                                    <button type="button" class="btn btn-primary" @click="challan_generate" :disabled="btnDisable"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-save"></i> Generate</button>
+                                    <button type="button" class="btn btn-primary" @click="challan_generate" :disabled="btnDisable">
+                                        <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i>
+                                        <i v-else class="fa fa-save"></i> Generate
+                                    </button><br>
+                                    <a :href="challan_link" v-if="challan_link" target="_blank">Donwload Challan</a>
                                 </div>
                             </div>
                         </div>    
@@ -137,65 +141,7 @@
             </div>
             <v-app> </v-app>
         </div>
-
-        <div class="panel panel-info">
-            <div class="panel-body" id="print-area">
-                <u><h2 class="text-center font-weight-bold">
-                    Delivery Challan<br><strong>Challan No# {{ challan.number }}</strong><br>
-                    <a @click="printChallan" class="float-right btn btn-sm btn-primary no-print">Print</a></h2>
-                </u>
-                <template>
-                    <div class="row">
-                        <div class="col-lg-4 col-4">                            
-                            Transport Naame: {{ challan.transport_name }}<br>
-                            Lock Number: {{ challan.lock_number }}<br>
-                            Destination: {{ challan.warehouse_id }}
-                        </div>
-                        <div class="col-lg-4 col-4">
-                            Driver Name: {{ challan.driver_name }} <br>
-                            Driver Mobile: {{ challan.driver_mobile }} <br>
-                            Driver Licence No: {{ challan.driver_licence_no }}
-                        </div>
-                        <div class="col-lg-4 col-4">
-                            Challan Date: {{ challan.challan_date }} <br>
-                            Transport Date: {{ challan.transport_date }} <br>
-                            Vehicle Number: {{ challan.vechile_number }}
-                        </div>
-                    </div>
-                    <h4 class="font-weight-bold py-2">Challan Items</h4>
-                    <table class="table table-bordered mb-0 w-100">
-                        <thead>
-                            <tr class="text-center">
-                                <th width="10">Sl</th>
-                                <th>Item Name</th>
-                                <th width="150">Qty</th>
-                                <th width="200">UOM</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="(item, i) in challan_items" :key="i">
-                                <td class="text-center">{{ i+1 }}</td>
-                                <td>{{ item.name }}</td>
-                                <td>{{ item.qty }}</td>
-                                <td>{{ getUomName(item.uom) }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <div class="row my-2">
-                        <div class="col-lg-12">
-                            <strong>Remarks:</strong> {{ challan.remarks }}
-                        </div>
-                    </div>
-                    <div class="row my-2 text-center">
-                        <div class="col-lg-4 col-4"><hr class="w-75 mx-auto">Receive By</div>
-                        <div class="col-lg-4 col-4"><hr class="w-75 mx-auto">Check By</div>
-                        <div class="col-lg-4 col-4"><hr class="w-75 mx-auto">Authorised By</div>
-                    </div>
-                </template>
-            </div>
-        </div>    
-    </div>
-    
+    </div>    
     <!-- /.page-content -->
 </template>
 
@@ -228,9 +174,9 @@ export default {
             approvalData:{
                 ids:[]
             },
+            challan_link: "",
             challan_items: [],
             challan: {
-                number: "",
                 warehouse_id: "",
                 challan_date: "",
                 transport_date: "",
@@ -239,14 +185,7 @@ export default {
                 driver_mobile: "",
                 driver_licence_no: "",
                 lock_number: "",
-                remarks: "",
-                items: [
-                    {
-                        id: "",
-                        qty: "",
-                        uom_id: ""
-                    }
-                ]
+                remarks: ""
             },
             inputField: {
                 import_master_id: "",
@@ -478,19 +417,19 @@ export default {
             console.log(this.childItems);
             // const now = new Date();
             // this.currentTime = now.getTime();
-            const impm_id = parseInt(this.resultData.import_master.id);
-            const wh_id = parseInt(this.challan.warehouse_id);
-            let challan_no = "";
-            if(impm_id < 10000){
-                challan_no += '0'.impm_id;
-            }
+            // const impm_id = parseInt(this.resultData.import_master.id);
+            // const wh_id = parseInt(this.challan.warehouse_id);
+            // let challan_no = "";
+            // if(impm_id < 10000){
+            //     challan_no += '0'.impm_id;
+            // }
 
-            if(wh_id < 10){
-                challan_no += '-00'.wh_id;
-            }
+            // if(wh_id < 10){
+            //     challan_no += '-00'.wh_id;
+            // }
             
-            challan_no += '-01';
-            this.challan.number = challan_no;
+            // challan_no += '-01';
+            // this.challan.number = challan_no;
 
             this.challan_items = [];
 
@@ -498,8 +437,9 @@ export default {
                 console.log(item.transfer_qty);
                 if(item.transfer_qty && parseFloat(item.transfer_qty) > 0){
                     this.challan_items.push({
+                        item_id: item.mcon_items?.id,
                         name: item.mcon_items?.name,
-                        qty: item.transfer_qty,
+                        challan_qty: item.transfer_qty,
                         uom: item.uom
                     });
                 }
@@ -507,26 +447,40 @@ export default {
             console.log(this.challan_items);
             // console.log(impm_id, this.challan.warehouse_id);
 
-            // this.btnDisable = this.btnLoader = true;
-            // axios.post('/commercial/import/local_chalan/generate', {
-            //     consignment_id: this.resultData.import_master.id,
-            //     dispatches: this.whouseInput
-            // })
-            // .then(rsp => {
-            //     console.log(rsp);
-            //     this.btnDisable = this.btnLoader = false;
-            //     // $.notify(rsp.data.msg, rsp.data.err);
-            //     // console.log(rsp.data);
-            // })
-            // .catch(error => {
-            //     console.error(error);
-            // });
+            this.btnDisable = this.btnLoader = true;
+            axios.post('/commercial/import/local_chalan/dispatch', {
+                consignment_id: this.resultData.import_master.id,
+                challan: this.challan,
+                challan_items: this.challan_items
+            })
+            .then(rsp => {
+                this.btnDisable = this.btnLoader = false;
+                this.challan_link = rsp.data.link;
+                $.notify(rsp.data.msg, rsp.data.err);
+                this.challan_items = [];
+                this.challan = {
+                    warehouse_id: "",
+                    challan_date: "",
+                    transport_date: "",
+                    transport_name: "",
+                    driver_name: "",
+                    driver_mobile: "",
+                    driver_licence_no: "",
+                    lock_number: "",
+                    remarks: ""
+                };
+                console.log(rsp.data);
+            })
+            .catch(error => {
+                console.error(error);
+            });
         },
         async warehouse_dispatch_save(){
             this.btnDisable = this.btnLoader = true;
             axios.post('/commercial/import/local_chalan/dispatch', {
                 consignment_id: this.resultData.import_master.id,
-                dispatches: this.whouseInput
+                challan: this.challan,
+                challan_items: this.challan_items
             })
             .then(response => {
                 this.btnDisable = this.btnLoader = false;

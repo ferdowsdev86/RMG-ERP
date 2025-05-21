@@ -126,7 +126,7 @@
                                     <th class="text-center bg-custom text-white">Cutting</th>
                                     <th class="text-center bg-custom text-white">Sewing</th>
                                     <th class="text-center bg-custom text-white">Wash Send</th>
-                                    <th class="text-center bg-custom text-white">Wash Prod</th>
+                                    <th class="text-center bg-custom text-white">Wash Receive</th>
                                     <th class="text-center bg-custom text-white">Finishing</th>
                                     <th class="text-center bg-custom text-white">Packing</th>
                                     <th class="text-center bg-custom text-white">Shipment</th>
@@ -142,7 +142,7 @@
                                         <td data-label="Cutting" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_cutting }}</td>
                                         <td data-label="Sewing" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_sewing }}</td>
                                         <td data-label="Wash Send" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_wash_send }}</td>
-                                        <td data-label="Wash Production" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_wash }}</td>
+                                        <td data-label="Wash Receive" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_wash }}</td>
                                         <td data-label="Finishing" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_finish }}</td>
                                         <td data-label="Shipment" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_packing }}</td>
                                         <td data-label="Shipment" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_ship }}</td>
@@ -176,7 +176,7 @@
                                 <th class="text-center bg-custom text-white">Cutting</th>
                                 <th class="text-center bg-custom text-white">Sewing</th>
                                 <th class="text-center bg-custom text-white">Wash Send</th>
-                                <th class="text-center bg-custom text-white">Wash Production</th>
+                                <th class="text-center bg-custom text-white">Wash Receive</th>
                                 <th class="text-center bg-custom text-white">Finishing</th>
                                 <th class="text-center bg-custom text-white">Packing</th>
                                 <th class="text-center bg-custom text-white">Shipment</th>
@@ -217,9 +217,9 @@
                     </div>
                     <div class="modal-body" style="padding-top: 0;">
                         <div class="h-min-400">
-                          <div class="modal-content-result" id="content-result-common">
-                            <div class="panel">
-                                    <div class="panel-body pl-0 pr-0">
+                            <div class="modal-content-result" id="content-result-common">
+                                <div class="panel">
+                                    <div v-if="!modalLoading" class="panel-body pl-0 pr-0">
                                         <h5 class="text-center font-weight-bold">Order Details Report</h5>
                                         <h5 class="text-center">Unit: <span class="font-weight-bold">{{ modal_result.unit }}</span> </h5>
                                         <div>
@@ -262,7 +262,7 @@
                                                     <th class="bg-custom text-white">Cutting</th>
                                                     <th class="bg-custom text-white">Sewing</th>
                                                     <th class="bg-custom text-white">Wash Send</th>
-                                                    <th class="bg-custom text-white">Wash Prod</th>
+                                                    <th class="bg-custom text-white">Wash Receive</th>
                                                     <th class="bg-custom text-white">Finish</th>
                                                     <th class="bg-custom text-white">Packing</th>
                                                     <th class="bg-custom text-white">Ship</th>
@@ -322,8 +322,13 @@
                                         </table>
                                         </div>
                                     </div>
+                                    <div v-else class="panel-body pl-0 pr-0">
+                                        <div class="pageload report-section-fixed">
+                                            <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                                        </div>    
+                                    </div>
                                 </div>
-                          </div>
+                            </div>
                         </div>
                     </div>
                     
@@ -405,7 +410,7 @@ export default {
             .then(response => {
                 if (response.data.type === 'success') {
                     this.modal_result = response.data.values;
-                    this.pageLoader = false;
+                    this.modalLoading = false;
                 } else {
                     $.notify(response.data.message, response.data.type);
                 }

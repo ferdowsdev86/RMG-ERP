@@ -42,14 +42,14 @@
                                         <td style="text-align:center;font-weight:bold;" >OPERATION</td>
                                         <td style="text-align:center;font-weight:bold;" >MC</td>
                                         <td style="text-align:center;font-weight:bold;" >SMV</td>
+                                        <td style="text-align:center;font-weight:bold;" >CAPACITY</td>
                                         <td style="text-align:center;font-weight:bold;" >Reference Style Name</td>
                                         <td style="text-align:center;font-weight:bold;" >Process Video</td>
                                         <td style="text-align:center;font-weight:bold;" >Reason for Updating</td>
-                                        <td style="text-align:center;font-weight:bold;" >P/RATE</td>
-                                        <td style="text-align:center;font-weight:bold;" >CAPACITY</td>
+                                        <!-- <td style="text-align:center;font-weight:bold;" >P/RATE</td>
                                         <td style="text-align:center;font-weight:bold;" >SMV WS TIME</td>
                                         <td style="text-align:center;font-weight:bold;" >Avg. Cycle<br> Time</td>
-                                        <td style="text-align:center;font-weight:bold;" >NIT SMV</td>
+                                        <td style="text-align:center;font-weight:bold;" >NIT SMV</td> -->
                                         <td style="text-align:center;font-weight:bold;" >Remarks</td>
                                     </tr>
 
@@ -62,14 +62,19 @@
                                             <td style="text-align:center;">{{ op.operation_name }}</td>
                                             <td style="text-align:center;">{{ op.machine_short_name }}</td>
                                             <td style="text-align:center;">{{ op.smv }}</td>
-                                            <td style="text-align:center;">{{ op.reference_style_name }}</td>
-                                            <td style="text-align:center;">{{ op.process_video || 'N/A' }}</td>
-                                            <td style="text-align:center;">{{ op.reason_for_updating || 'N/A' }}</td>
-                                            <td style="text-align:center;">{{ op.per_rate }}</td>
                                             <td style="text-align:center;">{{ op.capacity }}</td>
+                                            <td style="text-align:center;">{{ op.reference_style_name }}</td>
+                                            <td style="text-align:center;">
+                                                <template v-if="op.process_video">
+                                                    <a :href="url+'/'+op.file_path" target="_blank" class="btn btn-sm btn-primary"><i class="fa fa-file-video-o" aria-hidden="true"></i></a>
+                                                </template>
+                                               
+                                            </td>
+                                            <td style="text-align:center;">{{ op.reason_for_updating  }}</td>
+                                            <!-- <td style="text-align:center;">{{ op.per_rate }}</td>
                                             <td style="text-align:center;">{{ op.smv_ws_time }}</td>
                                             <td style="text-align:center;">{{ op.avg_cycle_time }}%</td>
-                                            <td style="text-align:center;">{{ op.nit_smv }}</td>
+                                            <td style="text-align:center;">{{ op.nit_smv }}</td> -->
                                             <td style="text-align:center;">{{ op.remarks }}</td>
                                             </tr>
                                         </template>
@@ -93,7 +98,7 @@ export default {
     props:['item'],
     data(){
         return {
-
+            url:window.location.origin
         }
     },
     created(){

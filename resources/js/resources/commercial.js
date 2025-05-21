@@ -110,3 +110,4 @@ Vue.component('import-insurance-submission', require('./../components/Commercial
 
 Vue.component('apparel-invoice', require('./../components/Commercial/Bank/ApparelInvoice/Index.vue').default);
 Vue.component('factoring-discounting', require('./../components/Commercial/export/factoring-discounting/Index.vue').default);
+Vue.component('apparel-payment-release', require('./../components/Commercial/Bank/ApparelPaymentRelease/Index.vue').default);

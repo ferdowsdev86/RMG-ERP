@@ -23,6 +23,8 @@ Route::group(['namespace' => 'OS'], function () {
     Route::get('os-orders-po-list', 'OsOrdersController@poList');
     Route::get('os-buyer-wise-brand-list', 'OsOrdersController@brandList');
     Route::post('os-orders-filter', 'OsOrdersController@ordFilter');
+    // status change
+    Route::post('os-orders-color-status-change', 'OsOrdersController@changeStatus');
     // approval
     Route::get('os-order-cm-approval-list', 'OsOrderApprovalController@list');
     Route::post('os-order-cm-approval-process-data', 'OsOrderApprovalController@data');

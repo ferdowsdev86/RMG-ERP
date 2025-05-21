@@ -116,6 +116,7 @@ class OsProductionController extends Controller
                     ['oc.os_unit_id', '=', $request->unit_id],
                     ['o.order_status', '=', 'Active'],
                 ])
+                ->where('oc.status', 1)
                 ->select(
                     'o.mr_order_code', 'o.style', 'o.order_qty','o.os_unit_id', 'o.id as os_order_id', 'o.mr_order_id',
                     'oc.clr_id', 'oc.clr_qty',

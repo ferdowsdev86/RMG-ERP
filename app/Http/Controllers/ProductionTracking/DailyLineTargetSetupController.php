@@ -560,8 +560,8 @@ class DailyLineTargetSetupController extends Controller
                     $lastInsertedId = $lineTarget->id;
                     $pt_ids[] = $lineTarget->id;
                 }
-                if($lastInsertedId) {
-                    if( $request->opr_id == 2 || $request->opr_id == 3) {
+                if($lastInsertedId && isset($line['lines_style_for_target'])) {
+                    if( $request->opr_id == 2 || $request->opr_id == 3 ) {
                         foreach($line['lines_style_for_target'] as $row) {
                             
                             $checkTarget = DB::table('daily_line_style_targets')

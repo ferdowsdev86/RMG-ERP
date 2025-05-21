@@ -16,3 +16,4 @@ Vue.component('thread-tex-consumption', require('../components/Machine-Inventory
 Vue.component('npt-process-library', require('../components/Machine-Inventory/Setup/NptProcessLibrary.vue').default);
 Vue.component('npt-process-list', require('../components/Machine-Inventory/npt-process/Index.vue').default);
 Vue.component('npt-process-form', require('../components/Machine-Inventory/npt-process/Create.vue').default);
+Vue.component('new-operation-library', require('../components/Machine-Inventory/Setup/OperationLibrary.vue').default);

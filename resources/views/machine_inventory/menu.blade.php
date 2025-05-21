@@ -85,13 +85,18 @@ $segment4 = request()->segment(4);
         <li>
             <a href="https://erpreport.fcltdbd.com/industrial_engineering/finishing-top-sheet/?referrer=ERP&associateID={{ auth()->user()->associate_id }}&name={{ auth()->user()->name }}&photo={{ url('/') }}{{ auth()->user()->employee->as_pic??'' }}" class="iq-waves-effect"><i class="fa fa-pie-chart" aria-hidden="true"></i><span>Finishing Top Sheet</span></a>
         </li>
-        @if (auth()->user()->canany(['Man Power Requirements','Thread Tex Consumption IE']))
+        @if (auth()->user()->canany(['Man Power Requirements','Thread Tex Consumption IE','New Operation Library','Operation Config','Operation Breakdown','Process Grades','NPT Process Library']))
         <li class="menu-level @if ($segment2 == 'setup') active @endif">
             <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-tools"></i><span>Setup</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="setup" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 @if (auth()->user()->canany(['Man Power Requirements']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'defect_point') active @endif">
                     <a href="{{ url('ind_eng/man_power_requirements') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Man Power Requirements</a>
+                </li>
+                @endif
+                @if (auth()->user()->canany(['New Operation Library']))
+                <li class="@if ($segment2 == 'setup' && $segment3 == 'defect_point') active @endif">
+                    <a href="{{ url('industrial_engineering/new-operation-library') }}"><i class="fa fa-yelp" aria-hidden="true"></i>New Operation Library</a>
                 </li>
                 @endif
                 @if (auth()->user()->canany(['Operation Config']))

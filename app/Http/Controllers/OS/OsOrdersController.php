@@ -117,7 +117,7 @@ class OsOrdersController extends Controller
             ->leftJoin('mbm_os.os_orders as ord', 'ordClr.os_order_id', '=', 'ord.id')
             // ->leftJoin('mr_order_entry as moe', 'ord.mr_order_id', '=', 'moe.order_id')
             ->select(
-                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ordClr.clr_id', 'ordClr.clr_qty', 'ordClr.delivery_date', 'ordClr.status', 'ordClr.cutting_qty', 'ordClr.sewing_qty', 'ordClr.wash_qty', 'ordClr.wash_send', 'ordClr.finish_qty', 'ordClr.packing_qty', 'ordClr.ship_qty',
+                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ordClr.clr_id', 'ordClr.id as ord_clr_id', 'ordClr.clr_qty', 'ordClr.delivery_date', 'ordClr.status', 'ordClr.cutting_qty', 'ordClr.sewing_qty', 'ordClr.wash_qty', 'ordClr.wash_send', 'ordClr.finish_qty', 'ordClr.packing_qty', 'ordClr.ship_qty',
                 // DB::raw("CASE WHEN ordClr.status = 1 THEN 'Running' ELSE 'Close' END as status")
             )
             ->orderBy('ord.odd', 'DESC')
@@ -674,89 +674,94 @@ class OsOrdersController extends Controller
         // dd($request->all());
         try {
             $ordQuery = DB::table('mbm_os.os_orders as o')
-                ->select('o.os_unit_id', 'o.os_order_code', 'o.mr_order_code', 'o.buyer_id', 'o.style', 'o.season', 'o.product_type', 'o.order_qty', 'o.month_year', 'o.odd', 'o.pcd', 'o.cm', 'o.order_fob', 'oc.delivery_date', 'oc.clr_id', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty',
-                    DB::raw('order_qty * order_fob as fob'),
-                    DB::raw('order_qty * cm as ord_cm'),
-                    DB::raw('CONCAT_WS("-", oc.os_order_id, oc.clr_id) as ord_clr')
+                ->select(
+                    'o.id as order_id', 'o.os_unit_id', 'o.os_order_code', 'o.mr_order_code', 'o.buyer_id', 'o.style', 'o.season', 'o.product_type', 'o.order_qty', 'o.month_year', 'o.odd', 'o.pcd', 'o.cm', 'o.order_fob', 'oc.delivery_date', 'oc.clr_id', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty',
+                    DB::raw('o.order_qty * o.order_fob as fob'),
+                    DB::raw('o.order_qty * o.cm as ord_cm'),
+                    DB::raw("CONCAT(o.id, '-', oc.clr_id) as ord_clr")
                 )
-                ->leftJoin('mbm_os.os_order_color as oc', 'o.id', 'oc.os_order_id')
+                ->leftJoin('mbm_os.os_order_color as oc', 'o.id', '=', 'oc.os_order_id')
                 ->where('o.status', 1);
-            if(!empty($request->unit_id)){
+
+            if (!empty($request->unit_id)) {
                 $ordQuery->where('o.os_unit_id', $request->unit_id);
             }
-            if(isset($request->month_year) && $request->month_year != ''){
+            if (!empty($request->month_year)) {
                 $ordQuery->where('o.month_year', $request->month_year);
             }
-            $getOrd = $ordQuery->cursor();
-            $collection = collect($getOrd);
-            
-            $ordClrIds = $collection->pluck('ord_clr')->unique()->values();
 
-            // Step 2: Fetch related production data
-            $getProd = DB::table('mbm_os.os_daily_productions')
-                ->selectRaw("
-                    CONCAT_WS('-', os_order_id, clr_id) as ord_clr,
-                    cutting_qty, sewing_qty, wash_send, wash_qty, 
-                    finish_qty, packing_qty, ship_qty, prod_date
-                ")
-                ->whereIn(DB::raw("CONCAT_WS('-', os_order_id, clr_id)"), $ordClrIds)
+            $orders = $ordQuery->get();
+
+            // Get unique ord_clr keys
+            $ordClrIds = $orders->pluck('ord_clr')->unique()->values();
+
+            // Fetch production data grouped by ord_clr
+            $productions = DB::table('mbm_os.os_daily_productions')
+                ->select(
+                    DB::raw("CONCAT(os_order_id, '-', clr_id) as ord_clr"),
+                    'cutting_qty', 'sewing_qty', 'wash_send', 'wash_qty', 'finish_qty', 'packing_qty', 'ship_qty', 'prod_date'
+                )
+                ->whereIn(DB::raw("CONCAT(os_order_id, '-', clr_id)"), $ordClrIds)
+                ->orderByDesc('prod_date')
                 ->get()
                 ->groupBy('ord_clr');
 
-            // Step 3: Process each item in the collection
+            // Transform orders with production analysis
             $today = Carbon::today();
 
-            $collection->transform(function ($q) use ($getProd, $today) {
-                $lastProd = $getProd[$q->ord_clr] ?? collect();
+            $orders->transform(function ($q) use ($productions, $today) {
+                $lastProd = $productions[$q->ord_clr] ?? collect();
 
-                $q->sewing_achive_status = true;
+                // Default values
                 $q->lastSewQty = 0;
-                $q->finish_achive_status = true;
+                $q->lastSewDate = null;
                 $q->lastFinishQty = 0;
+                $q->lastFinishDate = null;
+                $q->sewing_achive_status = true;
+                $q->finish_achive_status = true;
 
                 if ($lastProd->isNotEmpty()) {
-                    // Get the latest sewing production record
-                    $latestSewing = $lastProd->where('sewing_qty', '>', 0)
+
+                    $latestSewing = $lastProd
+                        ->filter(fn($row) => $row->sewing_qty > 0)
                         ->sortByDesc('prod_date')
                         ->first();
 
-                    $q->lastSewQty = $latestSewing->sewing_qty ?? 0;
+                    if ($latestSewing) {
+                        $q->lastSewQty = $latestSewing->sewing_qty;
+                        $q->lastSewDate = $latestSewing->prod_date;
 
-                    // Get the latest finishing production quantity (not used in logic here, but kept if needed)
-                    $latestFinish = $lastProd->where('finish_qty', '>', 0)
-                        ->sortByDesc('prod_date')
-                        ->first();
-
-                    $q->lastFinishQty = $latestFinish->finish_qty ?? 0;
-
-                    if ($q->lastSewQty > 0) {
                         $sewDeliveryDate = Carbon::parse($q->delivery_date)->subDays(2);
-                        $q->sewDeliveryDate = $sewDeliveryDate->toDateString();
-
+                        $sewingRemainingQty = max(0, $q->clr_qty - $q->sewing_qty);
                         $q->remainsewDays = $today->diffInDays($sewDeliveryDate, false);
-                        $q->sewAchiveDays = ceil(($q->clr_qty - $q->sewing_qty) / $q->lastSewQty);
+                        $q->sewAchiveDays = $q->lastSewQty > 0 ? ceil($sewingRemainingQty / $q->lastSewQty) : 0;
 
-                        if ($q->sewAchiveDays > $q->remainsewDays) {
-                            $q->sewing_achive_status = false;
-                        }
+                        $q->sewing_achive_status = $q->sewAchiveDays <= $q->remainsewDays;
+                        $q->sewDeliveryDate = $sewDeliveryDate->toDateString();
                     }
 
-                    if ($q->lastFinishQty > 0) {
+                    $latestFinish = $lastProd
+                        ->filter(fn($row) => $row->finish_qty > 0)
+                        ->sortByDesc('prod_date')
+                        ->first();
+
+                    if ($latestFinish) {
+                        $q->lastFinishQty = $latestFinish->finish_qty;
+                        $q->lastFinishDate = $latestFinish->prod_date;
+
                         $finishDeliveryDate = Carbon::parse($q->delivery_date)->subDays(1);
-                        $q->finishDeliveryDate = $finishDeliveryDate->toDateString();
-
+                        $finishRemainingQty = max(0, $q->clr_qty - $q->finish_qty);
                         $q->remainFinishDays = $today->diffInDays($finishDeliveryDate, false);
-                        $q->finishAchiveDays = ceil(($q->clr_qty - $q->finish_qty) / $q->lastFinishQty);
+                        $q->finishAchiveDays = $q->lastFinishQty > 0 ? ceil($finishRemainingQty / $q->lastFinishQty) : 0;
 
-                        if ($q->finishAchiveDays > $q->remainFinishDays) {
-                            $q->finish_achive_status = false;
-                        }
+                        $q->finish_achive_status = $q->finishAchiveDays <= $q->remainFinishDays;
+                        $q->finishDeliveryDate = $finishDeliveryDate->toDateString();
                     }
                 }
 
                 return $q;
             });
-
+            $collection = collect($orders);
             // generate summary
             function generateSummary($collection): array {
                 $uniqueOrd = $collection->unique('mr_order_code');
@@ -880,6 +885,23 @@ class OsOrdersController extends Controller
             ];
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();   
+        }
+        return response()->json($data);
+    }
+
+    public function changeStatus(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            DB::table('mbm_os.os_order_color')
+            ->where('id', $request->ord_clr_id)
+            ->update([
+                'status' => DB::raw("CASE WHEN status = 1 THEN 2 ELSE 1 END")
+            ]);
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully update status';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
         }
         return response()->json($data);
     }

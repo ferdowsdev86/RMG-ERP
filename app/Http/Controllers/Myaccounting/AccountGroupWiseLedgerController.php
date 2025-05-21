@@ -10,6 +10,7 @@ use App\Services\Finance\FinanceService;
 use App\Models\Commercial\CmBankAdviceChild;
 use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\PmsModels\Accounts\AccountGroup;
+use App\Models\PmsModels\Accounts\CostCentre;
 
 class AccountGroupWiseLedgerController extends Controller
 {
@@ -25,7 +26,9 @@ class AccountGroupWiseLedgerController extends Controller
     {
         if(auth()->user()->canany(['Ledger Report']))
         {
-            $data['combined_cost_centers'] = DB::table('pms.cost_centres')->whereIn('id', Entry::$md_sir_cost_centre)->orderBy('name', 'asc')->get(['id', 'name','account_group_id'])->toArray();
+            $data['combined_cost_centers'] = DB::table('pms.cost_centres')->whereIn('id', Entry::$md_sir_cost_centre)
+            ->orderBy('name', 'asc')->get(['id', 'name','account_group_id'])->toArray();
+            array_unshift($data['combined_cost_centers'], (object) ["id" => -1, "name" => "ALL UNIT COMMON", "account_group_id" => ""]);
             return view('accounting.backend.pages.reports.ledgerStatements.group-ledger', $data);
         }else{
             return $this->backWithError('Unauthorized access blocked');
@@ -37,6 +40,7 @@ class AccountGroupWiseLedgerController extends Controller
     public function report_data(Request $request)
     {
         $data = [];
+        $common_cost_center_ids = CostCentre::where('is_common',1)->pluck('id')->toArray();
         list(
             $unit_id, $cost_center_id, $sub_cost_center_id,
             $account_group_id, $coa_id, $from_date, $to_date,
@@ -86,9 +90,13 @@ class AccountGroupWiseLedgerController extends Controller
             ->where('e.date', '<', $from_date)
             ->when(!empty($ledgerIds), fn($q) => $q->whereIn('ei.chart_of_account_id', $ledgerIds))
             ->when(!empty($unit_id) && $unit_id != -1, fn($q) => $q->where('e.unit_id', $unit_id))
-            ->when($cost_center_id, fn($q) => $q->where(fn($subQ) =>
+            ->when(!empty($cost_center_id) && $cost_center_id != -1, fn($q) => $q->where(fn($subQ) =>
                 $subQ->where('ei.cost_centre_id', $cost_center_id)
                     ->orWhere('ei.sub_cost_center_id', $cost_center_id)
+            ))
+            ->when(!empty($cost_center_id) && $cost_center_id == -1, fn($q) => $q->where(fn($subQ) =>
+                $subQ->whereIn('ei.cost_centre_id', $common_cost_center_ids)
+                    ->orWhereIn('ei.sub_cost_center_id',$common_cost_center_ids)
             ))
             ->when($sub_cost_center_id, fn($q) => $q->where('ei.sub_cost_center_id', $sub_cost_center_id));
             ;
@@ -121,10 +129,15 @@ class AccountGroupWiseLedgerController extends Controller
             ->whereBetween('e.date', [$from_date, $to_date])
             ->when(!empty($ledgerIds), fn($q) => $q->whereIn('ei.chart_of_account_id', $ledgerIds))
             ->when(!empty($unit_id) && $unit_id != -1, fn($q) => $q->where('e.unit_id', $unit_id))
-            ->when($cost_center_id, fn($q) => $q->where(function ($subQ) use ($cost_center_id) {
+            ->when(!empty($cost_center_id) && $cost_center_id != -1, fn($q) => $q->where(function ($subQ) use ($cost_center_id) {
                 $subQ->where('ei.cost_centre_id', $cost_center_id)
                     ->orWhere('ei.sub_cost_center_id', $cost_center_id);
             }))
+            ->when(!empty($cost_center_id) && $cost_center_id == -1, fn($q) => $q->where(function ($subQ) use ($common_cost_center_ids) {
+                $subQ->whereIn('ei.cost_centre_id', $common_cost_center_ids)
+                    ->orWhereIn('ei.sub_cost_center_id', $common_cost_center_ids);
+            }))
+
             ->when($sub_cost_center_id, fn($q) => $q->where('ei.sub_cost_center_id', $sub_cost_center_id))
             ->groupBy([
                 'ei.chart_of_account_id',
@@ -176,7 +189,7 @@ class AccountGroupWiseLedgerController extends Controller
                 'debit' => $debit,
                 'credit' => $credit,
                 'closing' => $closing,
-                'entries' => $entries,
+                'entries' => $entries
             ];
             $total_opening += $opening;
             $total_debit += $debit;

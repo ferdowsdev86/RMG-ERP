@@ -2,31 +2,21 @@
 
 namespace App\Http\Controllers\IndustrialEngineering\OperationBreakdown;
 
-use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\MachineInventory\MachineLibrary;
-use App\Models\MachineInventory\MachineModel;
-use App\Services\Common\CommonService;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use DB,Validator;
+use App\Models\MachineInventory\OperationBreakdownChild;
+use App\Models\MachineInventory\OperationBreakdownMaster;
 
 class OperationBreakdownController extends Controller
 {
-    protected $commService;
 
-    public function __construct(CommonService $commService)
-    {
-        $this->commService = $commService;
-    }
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
          return view('industrial_engineering.operation-breakdown.index');
     }
+
     public function attributes()
     {   $result['type'] = 'error';
         try {
@@ -55,22 +45,26 @@ class OperationBreakdownController extends Controller
         return response()->json($result);
     }
 
-    public function indexList(Request $request){
-
-        $query = DB::table('mbm_ie.operation_configuration AS oc')
-            ->select([
-                'oc.*',
-                'opl.name',
-                'hu.hr_unit_short_name As unit_name'
-            ])
-            ->leftJoin('mbm_ie.operation_part_list AS opl', 'opl.id', 'oc.part')
-            ->leftJoin('hr_unit AS hu', 'hu.hr_unit_id', 'oc.unit_id')
+    public function indexList(Request $request)
+    {
+        $query = DB::table('mbm_ie.operation_breakdown_master AS obm')
+            ->join('hr_unit as u','obm.hr_unit_id','u.hr_unit_id')
+            ->join('mr_style as s','obm.style_id','s.stl_id')
+            ->leftJoin('mr_season as se','s.mr_season_Se_id','se.se_id')
+            ->join('mr_buyer as b','s.mr_buyer_b_id','b.b_id')
+            ->join('hr_line as l','obm.line_id','l.hr_line_id')
+            ->join('hr_floor as f','l.hr_line_floor_id','f.hr_floor_id')
+            ->selectRaw("obm.*,u.hr_unit_short_name as unit_name,s.stl_no,se.se_name,b.b_name,l.hr_line_name,CONCAT(l.hr_line_name,' (',f.hr_floor_name,')') as line_name")
+            ->whereIn('obm.hr_unit_id', auth()->user()->unit_permissions())
             ->when($request->filled('search'), function ($q) use ($request) {
                 $searchValue = "%{$request->search}%";
                 $q->where(function ($q) use ($searchValue) {
-                    $q->where('hu.hr_unit_short_name', 'like', $searchValue)
-                        ->orWhere('opl.name', 'like', $searchValue)
-                        ->orWhere('opl.id', 'like', $searchValue);
+                    $q->where('u.hr_unit_short_name', 'like', $searchValue)
+                        ->orWhere('s.stl_no', 'like', $searchValue)
+                        ->orWhere('se.se_name', 'like', $searchValue)
+                        ->orWhere('b.b_name', 'like', $searchValue)
+                        ->orWhere('l.hr_line_name', 'like', $searchValue)
+                        ->orWhere('f.hr_floor_name', 'like', $searchValue);
                 });
             })
             ->when($request->filled('filter'), function ($q) use ($request) {
@@ -81,13 +75,18 @@ class OperationBreakdownController extends Controller
 
                         if (!empty($value)) {
                             switch ($name) {
-                                case 'name':
-                                    $q->where('opl.name','like', "%{$value}%");
+                                case 'hr_unit_id':
+                                    $q->where('obm.hr_unit_id',$value);
                                     break;
-                                case 'unit_name':
-                                    $q->where('hu.hr_unit_short_name','like', "%{$value}%");
+                                case 'stl_no':
+                                    $q->where('s.stl_no','like', "%{$value}%");
                                     break;
-
+                                case 'b_name':
+                                    $q->where('b.b_name','like', "%{$value}%");
+                                    break;
+                                case 'hr_line_name':
+                                    $q->where('l.hr_line_name','like', "%{$value}%");
+                                    break;
                                 default:
                                     $q->where($name, 'like', "%{$value}%");
                                     break;
@@ -96,14 +95,12 @@ class OperationBreakdownController extends Controller
                     }
                 }
             })
-
             ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
                 $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
             })
             ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) {
-                $q->orderByDesc('oc.id');
-            })->groupBy('oc.part', 'oc.unit_id');
-
+                $q->orderByDesc('obm.id');
+            });
             if ($request->per_page == 'All' && $query->count() > 0) {
                 $per_page = $query->count();
             } else if ($request->per_page == 'All' && $query->count() == 0) {
@@ -112,9 +109,133 @@ class OperationBreakdownController extends Controller
                 $per_page = $request->per_page;
             }
             $results = $query->paginate($per_page);
-
             return new QueryBuilderBaseDataTableCollection($results);
 
+    }
+
+    public function store(Request $request)
+    {
+        $data['status'] = 'error';
+        $data['message'] = 'Failed';
+        DB::beginTransaction();
+        try {
+            $opr_brk_master = OperationBreakdownMaster::create(collect($request->all())->except(['style_qty','operationLists'])->merge([
+                'created_by' => auth()->user()->id
+            ])->all());
+            if($opr_brk_master)
+            {
+                $opr_brk_child = [];
+                foreach ($request->operationLists as $part) {
+                    foreach ($part['operations'] as  $value) {
+                        $opr_brk_child[] = collect($value)->except(['sl','operation_name','machine_name'])->merge(['part_id' => $part['part_id'],'obm_id' => $opr_brk_master->id])->all();
+                    }
+                }
+                $childInserted   = OperationBreakdownChild::insert($opr_brk_child);
+                $data['status']  = 'success';
+                $data['message'] = 'Data has been saved';
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function update(int $id, Request $request)
+    {
+        
+        $data['status'] = 'error';
+        $data['message'] = 'Failed';
+        DB::beginTransaction();
+        try {
+            $opr_brk_master = OperationBreakdownMaster::findOrFail($id)->update(collect($request->all())->except(['id','style_qty','operationLists'])->merge([
+                'created_by' => auth()->user()->id
+            ])->all());
+            if($opr_brk_master)
+            {
+                foreach ($request->operationLists as $part) {
+                    foreach ($part['operations'] as  $value) {
+                        if(isset($value['id']) && !empty($value['id']))
+                        {
+                            OperationBreakdownChild::findOrFail($value['id'])->update(collect($value)->except(['sl','id','operation_name','machine_name'])->all());
+                        }else{
+                            OperationBreakdownChild::create( collect($value)->except(['sl','id','operation_name','machine_name'])->merge(['part_id' => $part['part_id'],'obm_id' => $id])->all());
+                        }
+                    }
+                }
+                $data['status']  = 'success';
+                $data['message'] = 'Data has been updated';
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function show(int $id)
+    {
+        $sl = 0;
+        $operations = DB::table('mbm_ie.operation_breakdown_child as obc')
+        ->join('mbm_ie.operation_part_list as opl','obc.part_id','opl.id')
+        ->join('mbm_ie.operation_libraries as ol','obc.operation_id','ol.id')
+        ->join('mbm_ie.machine_library as ml','obc.mc_id','ml.id')
+        ->selectRaw("obc.*,opl.name as part_name,ol.name as operation_name,ml.machine_short_name as machine_name")
+        ->where('obc.obm_id',$id)
+        ->orderBy('obc.id','asc')
+        ->get();
+
+        $data['part_ids'] = $operations->pluck('part_id')->unique()->values()->all();
+        $data['operations'] = $operations->groupBy('part_id')->map(function($q,$part_id) use (&$sl){
+            $part = (Object)[];
+            $part->part_id = $part_id;
+            $part->part_name = $q->first()->part_name;
+            $part->operations = $q->sortBy('id')->map(function($o) use (&$sl){
+                $sl++;
+                $o->sl = $sl;
+                return $o;
+            })->values();
+            return $part;
+        })->values();
+        $op_machine_data = $operations->whereNotIn('mc_id',[59,60])->groupBy('mc_id')->map(function($m){
+            $mc = (Object)[];
+            $mc->name = $m->first()->machine_name;
+            $mc->total = (int) round($m->sum('op'));
+            return $mc;
+        })->sortBy('mc_id')->values();
+        $hp_machine_data = $operations->whereIn('mc_id',[59,60])->groupBy('mc_id')->map(function($m){
+            $mc = (Object)[];
+            $mc->name = $m->first()->machine_name;
+            $mc->total = (int) round($m->sum('hp'));
+            return $mc;
+        })->sortBy('mc_id')->values();
+        $merged = collect($op_machine_data)->merge($hp_machine_data)->values();
+        $chunks = [[], [], []];
+
+        foreach ($merged as $index => $item) {
+            $chunks[$index % 3][] = $item;
+        }
+        
+        // Determine max count of any chunk
+        $maxCount = max(array_map('count', $chunks));
+        
+        // Pad each chunk to the same size with a blank item (can be null or a default array)
+        foreach ($chunks as &$chunk) {
+            while (count($chunk) < $maxCount) {
+                $chunk[] = null; // or use ['field1' => '', 'field2' => '', ...] as needed
+            }
+        }
+        
+        $chunkedData = collect($chunks);
+
+        $data['machine_data'] = [
+            'op_machine_total' =>  $op_machine_data->sum('total'),
+            'hp_machine_total' =>  $hp_machine_data->sum('total'),
+            'summary' => $chunkedData
+        ];
+        return response()->json($data);
     }
 
     public function styleQty(int $style_id)

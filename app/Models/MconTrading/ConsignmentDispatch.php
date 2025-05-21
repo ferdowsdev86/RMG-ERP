@@ -1,7 +1,10 @@
 <?php
 
 namespace App\Models\MconTrading;
+
+use App\Models\Commercial\ImportMaster;
 use Illuminate\Database\Eloquent\Model;
+use App\User;
 class ConsignmentDispatch extends Model
 {
 	protected $table = 'mcontrading.consignment_dispatch';
@@ -17,7 +20,27 @@ class ConsignmentDispatch extends Model
         'created_at', 'updated_at'
     ];
 
+    public function import_master(){
+        return $this->belongsTo(ImportMaster::class, 'consignment_id', 'id');
+    }
+
     public function challan_items(){
-        return $this->hasMany(ChallanDetails::class, 'id', 'item_id');
+        return $this->hasMany(ChallanDetails::class, 'challan_id', 'id');
+    }
+
+    public function warehouse(){
+        return $this->belongsTo(Warehouse::class, 'warehouse_id', 'id');
+    }
+
+    public function gate_in_by(){
+        return $this->belongsTo(User::class, 'gate_in_by', 'id');
+    }
+
+    public function quality_ensure_by(){
+        return $this->belongsTo(User::class, 'quality_ensure_by', 'id');
+    }
+
+    public function grn_by(){
+        return $this->belongsTo(User::class, 'grn_by', 'id');
     }
 }

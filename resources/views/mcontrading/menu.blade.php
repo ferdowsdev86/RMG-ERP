@@ -108,7 +108,16 @@ $segment4 = request()->segment(4);
             </a>
             <ul id="mcon-sales" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 <li>
-                    <a href="{{ url('/mcontrading/sales') }}" class="iq-waves-effect"><i class="las la-users"></i><span>View List</span></a>
+                    <a href="{{ url('/mcontrading/sales/po/create') }}" class="iq-waves-effect"><i class="las la-users"></i><span>PO Create</span></a>
+                </li>
+                <li>
+                    <a href="{{ url('/mcontrading/sales/po') }}" class="iq-waves-effect"><i class="las la-users"></i><span>PO List</span></a>
+                </li>
+                <li>
+                    <a href="{{ url('/mcontrading/sales/dispatch') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Dispatch</span></a>
+                </li>
+                <li>
+                    <a href="{{ url('/mcontrading/sales/challan') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Challan</span></a>
                 </li>
             </ul>
         </li>

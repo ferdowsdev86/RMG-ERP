@@ -2020,12 +2020,14 @@ class RollUpdateController extends Controller
                 'g.shrinkage_sheet',
                 'g.mr_buyer_b_id',
                 'f.unit_id',
-                'f.wash_type'
+                'f.wash_type',
+                DB::raw("COALESCE(bn.name, '-') as bin_name")
             )
             // ->leftJoin('mbm_store_inventory.st_inspection_master AS inm', 'f.inspection_id', 'inm.id')
             // ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
             // ->leftJoin('cm_pi_master AS pim', 'pim.id', 'gid.pi_id')
             ->leftJoin('mbm_store_inventory.gate_in AS g', 'f.gi_id', 'g.id')
+            ->leftJoin("mbm_store_inventory.st_bin as bn", "bn.id", "f.bin_id")
             // ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
             ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
             ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
@@ -2039,6 +2041,7 @@ class RollUpdateController extends Controller
             ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE]);
 
         $data['inspection_data'] = $query->get();
+        // dd($data);
 
         if (count(null_clean_array($data['inspection_data']->pluck('wash_type')->unique()->toArray())) > 1) {
             throw new UserDisplayableException('This shrinkage sheet contains multiple Shrinkage Sheet data. It is allowed only either all cotton or bi stretch. Please contact with Shade Shrinkage Team. Thank you!');

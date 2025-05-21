@@ -229,7 +229,7 @@ $segment5 = request()->segment(5);
                     <a href="{{ url('commercial/export/factoring-discounting') }}"><i class="fa fa-file"></i>Factoring & Discounting</a>
                 </li>
                 @endif
-				
+
 
                 @if (auth()->user()->can('Bill of Exchange'))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'bill_of_exchanges') active @endif">
@@ -262,6 +262,11 @@ $segment5 = request()->segment(5);
                 @if (auth()->user()->can('Apparel Invoice'))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'bank' && $segment3 == 'apparel-invoice') active @endif">
                     <a href="{{ url('commercial/bank/apparel-invoice') }}"> <i class="las la-folder-plus"></i>Apparel Invoice </a>
+                </li>
+                @endif
+                @if (auth()->user()->can('Apparel Payment Release'))
+                <li class="@if ($segment1 == 'commercial' && $segment2 == 'bank' && $segment3 == 'apparel-payment-release') active @endif">
+                    <a href="{{ url('commercial/bank/apparel-payment-release') }}"> <i class="las la-folder-plus"></i>Apparel Payment Release </a>
                 </li>
                 @endif
                 @if (auth()->user()->can('RTGS'))

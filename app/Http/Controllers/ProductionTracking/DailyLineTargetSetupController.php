@@ -560,35 +560,36 @@ class DailyLineTargetSetupController extends Controller
                     $lastInsertedId = $lineTarget->id;
                     $pt_ids[] = $lineTarget->id;
                 }
-                if($lastInsertedId){
-                    
-                    foreach($line['lines_style_for_target'] as $row) {
-                        
-                        $checkTarget = DB::table('daily_line_style_targets')
-                                        ->where('pt_sewing_id', $lastInsertedId)
-                                        ->where('style_id', $row['style_id'])
-                                        ->where('production_date', $request->prod_date);
-                        if ($checkTarget->exists()) {
-                            $checkTarget->update([
-                                'style_id' => $row['style_id'],
-                                'production_date' => $request->prod_date,
-                                'hr_unit_id' => $request->unit_id,
-                                'target_qty' => $row['lines_style_for_target'],
-                                'updated_by' => auth()->id(),
-                                'updated_at' => now(),
-                            ]);
-                        } else {
-                             DB::table('daily_line_style_targets')->insert([
-                                'pt_sewing_id' => $lastInsertedId,
-                                'style_id' => $row['style_id'],
-                                'production_date' => $request->prod_date,
-                                'hr_unit_id' => $request->unit_id,
-                                'target_qty' => $row['lines_style_for_target'],
-                                'created_by' => auth()->id(),
-                                'created_at' => now(),
-                                'updated_at' => now(),
-                                'updated_by' => auth()->id(),
-                            ]);
+                if($lastInsertedId) {
+                    if( $request->opr_id == 2 || $request->opr_id == 3) {
+                        foreach($line['lines_style_for_target'] as $row) {
+                            
+                            $checkTarget = DB::table('daily_line_style_targets')
+                                            ->where('pt_sewing_id', $lastInsertedId)
+                                            ->where('style_id', $row['style_id'])
+                                            ->where('production_date', $request->prod_date);
+                            if ($checkTarget->exists()) {
+                                $checkTarget->update([
+                                    'style_id' => $row['style_id'],
+                                    'production_date' => $request->prod_date,
+                                    'hr_unit_id' => $request->unit_id,
+                                    'target_qty' => $row['lines_style_for_target'],
+                                    'updated_by' => auth()->id(),
+                                    'updated_at' => now(),
+                                ]);
+                            } else {
+                                DB::table('daily_line_style_targets')->insert([
+                                    'pt_sewing_id' => $lastInsertedId,
+                                    'style_id' => $row['style_id'],
+                                    'production_date' => $request->prod_date,
+                                    'hr_unit_id' => $request->unit_id,
+                                    'target_qty' => $row['lines_style_for_target'],
+                                    'created_by' => auth()->id(),
+                                    'created_at' => now(),
+                                    'updated_at' => now(),
+                                    'updated_by' => auth()->id(),
+                                ]);
+                            }
                         }
                     }
                 }

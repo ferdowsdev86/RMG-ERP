@@ -274,7 +274,7 @@ export default {
                         {
                             const buyer_adjustment_value = parseFloat(inv.buyer_approved_value) > 0 ? (parseFloat(inv.total_actual_invoice_value) - parseFloat(inv.buyer_approved_value)).toFixed(2) : '';
                             inv.buyer_adjustment_type = parseFloat(buyer_adjustment_value) >= 0 ? '2' : '1';
-                            inv.buyer_adjustment_value = buyer_adjustment_value;
+                            inv.buyer_adjustment_value = Math.abs(buyer_adjustment_value);
                             inv.ifc_charge_value = parseFloat(inv.ifc_received_value) > 0 ? (parseFloat(inv.buyer_approved_value||0) - parseFloat(inv.ifc_received_value || 0)).toFixed(2) : 0;
                             const apparel_adjustment_value = parseFloat(inv.buyer_adjustment_value||0)+([80,230,55,110,384,44,99,167].includes(parseInt(inv.country_id)) ? (inv.total_invoice_value*0.03) : 0);
                             inv.apparel_adjustment_type = '2';

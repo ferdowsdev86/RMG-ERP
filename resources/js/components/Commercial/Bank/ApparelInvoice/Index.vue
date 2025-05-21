@@ -131,9 +131,9 @@
                                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="view(row)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
                                                                 </a>
-                                                                <!-- <a type="button" v-if="!row.apparel_dad_date" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                    @click="dadEntry(row)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">Dad Entry</span>
-                                                                </a> -->
+                                                                <a type="button" v-if="!row.apparel_dad_date" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="dadEntry(row)"><i class="text-warning fa fa-dollar bigger-120"></i> <span class="text-black">Dad Entry</span>
+                                                                </a>
 
                                                             </div>
                                                         </div>
@@ -187,6 +187,7 @@
                 </div>
             </div>
         </div>
+        <ApparelDadEntry v-if="dadModal" :item="viewData" @hideModal="dadModal = false" />
         <ApparelView v-if="viewModal" :item="viewData" @hideModal="viewModal = false" />
          <Create v-if="createModal" :item="viewData" @hideModal="createModal = false" />
 
@@ -196,11 +197,12 @@
 <script>
 import Create from './Create.vue';
 import ApparelView from './ApparelView.vue';
+import ApparelDadEntry from './ApparelDadEntry.vue';
 export default {
     name:"ApparelInvoice",
     props:['attributes'],
     components:{
-        Create,ApparelView
+        Create,ApparelView,ApparelDadEntry
     },
     data() {
         return {
@@ -209,6 +211,7 @@ export default {
             loader:false,
             createModal:false,
             viewModal:false,
+            dadModal:false,
             viewData:{},
             search: "",
             top: "0px",
@@ -247,9 +250,25 @@ export default {
                         textAlign: "center",
                     },
                     {
-                        title: "Date",
+                        title: "TT Charge ($)",
+                        type: "text",
+                        key: "tt_charge",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: "center",
+                    },
+                    {
+                        title: "Payment Due Date",
                         type: "text",
                         key: "payment_due_date",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: "center",
+                    },
+                    {
+                        title: "Payment Received Date",
+                        type: "text",
+                        key: "apparel_dad_date",
                         isVisible: true,
                         orderable: true,
                         textAlign: "center",
@@ -406,6 +425,11 @@ export default {
         {
             this.viewData = row;
             this.viewModal = true;
+        },
+        dadEntry(row)
+        {
+            this.viewData = row;
+            this.dadModal = true;
         },
         addNewLine(invoices)
         {

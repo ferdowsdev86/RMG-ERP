@@ -163,7 +163,6 @@ class StyleWiseFinishHourlyProductionController extends Controller
     public function create(Request $request)
     {
         $data['type'] = 'success';
-
         try {
             $targets = DB::table("pt_sewing_daily_line_targets")
                             ->where(['hr_unit_id'=>$request->unit_id, 'production_date'=>$request->production_date]);

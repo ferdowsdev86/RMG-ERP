@@ -101,7 +101,7 @@
                </div>
             </div>
          </div>
-        @if(auth()->user()->hasRole('Super Admin'))
+        @if(isset($display_log) && count($display_log) > 0)
         <div class="col-sm-12 mbm-erp left-middle-div">
             <div class="panel iq-card-block iq-card-stretch iq-card-height" style="height: calc(100% - 10px);">
                <div class="panel-heading d-flex justify-content-between">
@@ -434,13 +434,13 @@
                               @endif
                               @if(auth()->user()->module_permission('OS'))
                                 <div class="col-md-3 col-mobile-6">
-                                  <a data-toggle="tooltip" data-placement="top" title="" data-original-title="OutSide" href="{{ url('/os') }}">
+                                  <a data-toggle="tooltip" data-placement="top" title="" data-original-title="GSL" href="{{ url('/os') }}">
                                     <div class="bg-white feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                         <div class="feature-i iq-bg-info custom-menu-item-mobile">
                                           <i class="las la-sign-out-alt"></i>
                                         </div>
                                         <div class="feature-icon">
-                                            <h6><b>OS</b></h6>
+                                            <h6><b>GSL</b></h6>
                                             <p>
                                                 <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
                                                 Dashboard

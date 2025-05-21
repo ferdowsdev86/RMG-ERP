@@ -23,35 +23,8 @@
                 class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5);">
                 <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 100% !important;">
                     <div class="modal-content" style="position: relative;">
-                        <div class="row m-1" style="max-height: 0px;" v-if="warehouse_n_bin">
-                            <div class="col-sm-2 p-1" style="position: absolute; top: 20px; left: 200px; z-index: 2000;">
-                                <div class="form-group has-float-label">
-                                    <span style="padding: 14px; font-weight: 700;">Warehouse: {{ warehouse_name??'N/a' }}</span>
-                                    <v-select
-                                        v-if="parseInt(fields.packing_status) !== 2 && warehouse_n_bin.warehouses != undefined"
-                                        v-model="w_fields.warehouse_id"
-                                        :options="warehouse_n_bin.warehouses"
-                                        label="label"
-                                        :reduce="(item) => item.value"
-                                        placeholder="Choose a Warehouse"
-                                    ></v-select>
-                                </div>
-                            </div>
-                            <div class="col-sm-2 p-1" style="position: absolute; top: 20px; left: 500px; z-index: 2000;">
-                                <div class="form-group has-float-label">
-                                    <span style="padding: 14px; font-weight: 700;">Bin: {{ bin_name??'N/a' }}</span>
-                                    <v-select
-                                        v-if="parseInt(fields.packing_status) !== 2 && warehouse_n_bin.bins != undefined && warehouse_n_bin.bins[w_fields.warehouse_id] != undefined"
-                                        v-model="w_fields.bin_id"
-                                        :options="warehouse_n_bin.bins[w_fields.warehouse_id]"
-                                        label="label"
-                                        :reduce="(item) => item.value"
-                                        placeholder="Choose a Bin"
-                                    ></v-select>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="modal-header">
+                        
+                        <div class="modal-header" style="z-index: 3000;">
                             <div class="col-md-5 d-flex p-0">
                                 <a class="view prev_btn-job" @click="dialog = false; closeModal()" data-toggle="tooltip"
                                     data-dismiss="modal" data-placement="top" title=""
@@ -275,6 +248,61 @@
                                                 </div>
 
                                                 <div class="col-md-12 pb-0" style="border-top: 1px solid #eee;"></div>
+
+                                                <div class="row m-1" style="max-height: 0px;" v-if="parseInt(fields.packing_status) == 2 && active_tab == 'head_cut'">
+                                                    <template v-if="canAny(['Add Dispo No'])">
+                                                        <div class="col-sm-2 p-1" style="position: absolute; top: 150px; right: 750px; z-index: 2000;">
+                                                            <div class="form-group has-float-label">
+                                                                <input 
+                                                                    type="text" 
+                                                                    class="form-control"
+                                                                    v-model="colors[color_index].dispo_no"
+                                                                    style="padding: 5px 10px; height: 30px; border-radius: 4px;" 
+                                                                    name="dispo_no" 
+                                                                    id="dispo_no" 
+                                                                    placeholder="Dispo no.">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-1 p-1" style="position: absolute; top: 150px; right: 600px; z-index: 2000;">
+                                                            <button :disabled="dispoBtnLoader" type="button" class="btn btn-sm btn-outline-success" @click="setDispoNo(color_index)">
+                                                                <i v-if="dispoBtnLoader" class="fa fa-spinner fa-spin"></i>
+                                                                Save
+                                                            </button>
+                                                        </div>
+                                                    </template>
+                                                    <template v-if="warehouse_n_bin && canAny(['Bin Assign From Headcut'])">
+                                                        <div class="col-sm-2 p-1" style="position: absolute; top: 150px; right: 350px; z-index: 2000;">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select
+                                                                    v-if="warehouse_n_bin.warehouses != undefined"
+                                                                    v-model="w_fields.warehouse_id"
+                                                                    :options="warehouse_n_bin.warehouses"
+                                                                    label="label"
+                                                                    :reduce="(item) => item.value"
+                                                                    placeholder="Choose a Warehouse"
+                                                                ></v-select>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-2 p-1" style="position: absolute; top: 150px; right: 100px; z-index: 2000;">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select
+                                                                    v-if="warehouse_n_bin.bins != undefined && warehouse_n_bin.bins[w_fields.warehouse_id] != undefined"
+                                                                    v-model="w_fields.bin_id"
+                                                                    :options="warehouse_n_bin.bins[w_fields.warehouse_id]"
+                                                                    label="label"
+                                                                    :reduce="(item) => item.value"
+                                                                    placeholder="Choose a Bin"
+                                                                ></v-select>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-2 p-1" style="position: absolute; top: 150px; right: -150px; z-index: 2000;">
+                                                            <button :disabled="binBtnLoader" type="button" class="btn btn-sm btn-success" @click="setBin(color_index)">
+                                                                <i v-if="binBtnLoader" class="fa fa-spinner fa-spin"></i>
+                                                                Set Bin
+                                                            </button>
+                                                        </div>
+                                                    </template>
+                                                </div>
 
                                                 <div class="col-12 pt-0 px-0">
                                                     <div class="tab-content" id="pills-tabContent">
@@ -687,6 +715,17 @@
                                                                         </li>
                                                                     </ul>
                                                                 </div>
+                                                                <!-- <div
+                                                                    v-if="color_index !== undefined && checkedRollSummaryByColor[color_index]?.checkedCount"
+                                                                    class="col-md-2 pt-2 pull-right"
+                                                                    style="position: absolute; top: -25px; right: 60px; z-index: 100; background: white; color: red;"
+                                                                    >
+                                                                    <span>
+                                                                        Checked Roll: {{ checkedRollSummaryByColor[color_index].checkedCount }} and Total Yds:
+                                                                        {{ checkedRollSummaryByColor[color_index].totalInvYds.toFixed(2) }}
+                                                                    </span>
+                                                                </div> -->
+
                                                                 <div class="col-md-1 px-0 pb-0 sticky-top1 text-right" style="padding-top: 12px !important;">
                                                                     <a :href="'/store_inventory/initial-inventory-fabric-head-cut-excel/' + fields.id + '/' + colors[color_index].id" class="btn btn-success btn-sm text-white">
                                                                         <i class="fa fa-file-excel-o" aria-hidden="true"></i>
@@ -705,6 +744,7 @@
                                                                                             class="table table-bordered table-sm table-hovered">
                                                                                             <thead>
                                                                                                 <tr class="sticky-top4">
+                                                                                                    <th v-if="canAny(['Bin Assign From Headcut'])">&nbsp;</th>
                                                                                                     <th scope="col" class="text-center vam" style="width:20px;"> Sl&nbsp;NO</th>
                                                                                                     <th scope="col" class="text-center vam" style="white-space: nowrap;">Factory Roll No.</th>
                                                                                                     <th scope="col" class="text-center vam" style="white-space: nowrap;">Article</th>
@@ -722,10 +762,14 @@
                                                                                                     </th>
                                                                                                     <th scope="col" class="text-center vam">Lot No.</th>
                                                                                                     <th scope="col" class="text-center vam">Role Type</th>
+                                                                                                    <th scope="col" class="text-center vam">Bin</th>
                                                                                                 </tr>
                                                                                             </thead>
                                                                                             <tbody>
                                                                                                 <tr v-for="(roll, i) in get_roll_item" :key="color.clr_name + '_' + i">
+                                                                                                    <td v-if="canAny(['Bin Assign From Headcut'])">
+                                                                                                        <input type="checkbox" :name="`roll_chk_${i}`" :id="`roll_chk_${i}`" v-model="roll.checked">
+                                                                                                    </td>
                                                                                                     <td class="text-center" :class="roll.roll_type == 2 ? 'bg-danger' : ''">{{ i + 1 }}</td>
                                                                                                     <td class="text-center" style="white-space: nowrap;" :style="roll.roll_type == 2 ? 'text-decoration: line-through' : ''">{{ roll.roll_no ?? '' }}</td>
                                                                                                     <td class="text-center" style="white-space: nowrap;">{{ roll.art_id && parseInt(roll.art_id) !== 0 ? Object.values(articles).find((art) => parseInt(art.id) === parseInt(roll.art_id))?.art_name : null  }}</td>
@@ -834,6 +878,9 @@
                                                                                                     <td style="text-align: center;">
                                                                                                         <span class="badge badge-sm" :class="roll.roll_type_badge_color">{{ roll.roll_type_name }}</span>
                                                                                                     </td>
+                                                                                                    <td style="text-align: center;">
+                                                                                                        <span>{{ roll.bin_name }}</span>
+                                                                                                    </td>
                                                                                                 </tr>
                                                                                             </tbody>
                                                                                         </table>
@@ -865,7 +912,7 @@
 <script>
 import Pagination from 'vue-pagination-2';
 export default {
-    name: "FabricInitialInventory",
+    name: "FabricInitialInventoryLatest",
     components: {
         Pagination
     },
@@ -878,6 +925,8 @@ export default {
             },
             warehouse_name: null,
             bin_name: null,
+            binBtnLoader: false,
+            dispoBtnLoader: false,
             url: window.location.origin,
             attributes:[],
             pageLoader: true,
@@ -1127,6 +1176,10 @@ export default {
 
         get_roll_item() {
             let filtered_rolls = this.colors[this.color_index].rolls;
+            // filtered_rolls = filtered_rolls.map(item => {
+            //     item.checked = false;
+            //     return item;
+            // });
             if(filtered_rolls.length > 0)
             {
                 if (this.filter_supplier_roll_no[this.color_index] && this.filter_supplier_roll_no[this.color_index].trim().lenght != 0) {
@@ -1162,8 +1215,100 @@ export default {
             return filtered_rolls;
 
         },
+
+        // checkedRollSummaryByColor() {
+        //     return this.colors.map(color => {
+        //     let checkedCount = 0;
+        //     let totalInvYds = 0;
+
+        //     for (const roll of color.rolls || []) {
+        //         // This ensures Vue tracks changes to roll.checked and roll.inv_yds
+        //         if (roll.checked) {
+        //         checkedCount++;
+        //         totalInvYds += parseFloat(roll.inv_yds) || 0;
+        //         }
+        //     }
+
+        //     return {
+        //         checkedCount,
+        //         totalInvYds,
+        //     };
+        //     });
+        // }
+
     },
     methods: {
+        setDispoNo(colorIndex) {
+            this.dispoBtnLoader = true;
+            let selectedColor = this.colors[colorIndex];
+            axios.patch(`/store_inventory/set-dispo-no/${selectedColor.id}`, { dispo_no: selectedColor.dispo_no })
+                .then(res => {
+                    this.dispoBtnLoader = false;
+
+                    if (res.status == 200) {
+                        $.notify(res.data.message, 'success');
+                    }
+                })
+                .catch(err => {
+                    this.dispoBtnLoader = false;
+                    
+                    if (err && err.response && err.response.status == 400) {
+                        $.notify(err.response.data.message, 'error');
+                    }
+                })
+            this.colors[colorIndex]
+        },
+        setBin(colorIndex) {
+            this.binBtnLoader = true;
+            // console.log(colorIndex)
+            // console.log(this.colors[colorIndex], this.colors[colorIndex].rolls)
+            // console.log(checkedRolls);
+
+            let checkedRolls = this.colors[colorIndex].rolls.filter(item => item.checked).map(item => item.roll_no);
+
+            axios.patch('/store_inventory/save-bin-to-rolls', {
+                rolls: checkedRolls,
+                fields: this.w_fields,
+            }).then(res => {
+                this.binBtnLoader = false;
+
+                if (res.status == 200) {
+                    // stuffing the new bin no against the rolls and clear out the checked status
+                    this.colors[colorIndex].rolls.map(item => {
+                        if (checkedRolls.includes(item.roll_no)) {
+                            item.checked = false;
+                            item.bin_id = this.w_fields.bin_id
+                            let binIndex = this.warehouse_n_bin.bins[this.w_fields.warehouse_id].findIndex(item => item.value == this.w_fields.bin_id);
+                            item.bin_name = '-';
+                            if (binIndex != -1) {
+                                item.bin_name = this.warehouse_n_bin.bins[this.w_fields.warehouse_id][binIndex].label;
+                            }
+                        }
+
+                        return item;
+                    })
+
+                    // clear the selected warehouse and bin
+                    this.w_fields = {
+                        bin_id: null,
+                        warehouse_id: null,
+                    }
+
+                    // display success message
+                    $.notify(res.data.message, 'success')
+                }
+                // console.log(res.data);
+            }).catch(err => {
+                this.binBtnLoader = false;
+
+                if (err && err.response && err.response.data && err.response.data.status == 'error') {
+                    $.notify(err.response.data.message, 'error')
+                }
+                // console.log(err, err.response)
+            })
+
+
+        },
         closeModal() {
             this.warehouse_name = null;
             this.bin_name = null;
@@ -1496,10 +1641,12 @@ export default {
                     this.colorLoader = false;
                     if (response.data.length > 0) {
                         this.colors = response.data;
+                        this.setAllRollsUnchecked();
+
                         this.warehouse_name = response.data[0]?.warehouse_name;
                         this.bin_name = response.data[0]?.bin_name;
-                        this.w_fields.warehouse_id = response.data[0]?.warehouse_id;
-                        this.w_fields.bin_id = response.data[0]?.bin_id;
+                        // this.w_fields.warehouse_id = response.data[0]?.warehouse_id;
+                        // this.w_fields.bin_id = response.data[0]?.bin_id;
                         if(this.colors.length === 0)
                         {
                             this.colors = [{ id:'',clr_id: '', clr_name: '',clr_addt_name:'',clr_combine_name:'',art_id:'', width: '', total_roll: 0, rolls: [],pi_colors:[],deletable:true}];
@@ -1510,6 +1657,16 @@ export default {
                     this.color_index = 0;
                     this.calculateTotalYds();
                 });
+        },
+
+        setAllRollsUnchecked() {
+            for (const color of this.colors) {
+                if (Array.isArray(color.rolls)) {
+                for (const roll of color.rolls) {
+                    roll.checked = false;
+                }
+                }
+            }
         },
 
         addMoreColor() {

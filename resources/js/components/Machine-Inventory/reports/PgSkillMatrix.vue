@@ -45,7 +45,12 @@
                         <tbody>
                             <tr v-for="(pg, i) in item.pgData" :key="i">
                                 <td style="text-align: center;white-space: nowrap;">{{ pg.name }}</td>
-                                <td style="text-align: left;"> <p v-for="(ps,ii) in pg.process"> {{ ii+1 }}. {{ ps }}</p></td>
+                                <!-- <td style="text-align: left;"> <p v-for="(ps,ii) in pg.process"> {{ ii+1 }}. {{ ps }}</p></td> -->
+                                <td style="text-align: left;">
+                                    <p v-for="(ps, ii) in pg.process" :key="ii" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" :title="ps">
+                                        {{ ii + 1 }}. {{ ps }}
+                                    </p>
+                                </td>
                                 <td style="text-align: center;white-space: nowrap;">{{ pg.type_name }}</td>
                                 <td v-for="li in pg.lineData" class="text-center">{{ li['lineQty'] }}</td>
                                 <td style="text-align: center;white-space: nowrap; background: #dee2e6;border: 1px solid #0000003d;">{{ pg.availQty }}</td>
@@ -178,5 +183,13 @@
     padding-bottom: 10px;
     overflow: auto;
     top: 0;
+}
+.wrap-text {
+  max-width: 200px;
+  word-wrap: break-word;
+  white-space: normal;
+}
+.table thead th {
+    vertical-align: middle !important;
 }
 </style>

@@ -319,80 +319,30 @@
                                 </div>
                             </div>
                         </div>
-                        <div v-else class="row mx-1" style="overflow-x:scroll;">
-                            <div class="col-md-6 pb-3">
-                                
-                            </div>
-                            <div class="col-md-6 pb-3 text-right">
-                                
-                            </div>
-
+                        <div v-else class="row mx-1">
+                            <div class="col-md-6 pb-3"></div>
+                            <div class="col-md-6 pb-3 text-right"></div>
                             <div class="col-md-12 px-0">
                                 <table class="table table-borderless mb-0"  style= "width:100%;">
-                                    <!-- <tr>
-                                        <td>
-                                            <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                                <input id="orderSearch" type="text" class="text form-control " placeholder="Order" v-model="searchOrder" @input="updateCheckall" >
-                                                <label for="orderSearch" >Order No : </label>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                                <input id="searchBrand" type="text" class="text form-control " placeholder="Brand" v-model="searchBrand" @input="updateCheckall" >
-                                                <label for="searchBrand" >Brand : </label>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
-                                                <input id="searchStyle" type="text" class="text form-control " placeholder="Style" v-model="searchStyle" @input="updateCheckall">
-                                                <label for="searchStyle" >Style: </label>
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            
-                                        </td>
-
-                                        <td>
-                                            
-                                        </td>
-
-                                        <td>
-
-                                        </td>
-                                    </tr> -->
-                                    <tr v-if="total_order_qty > 0 && search_params.report_type === 2">
-                                        <td>
-                                            
-                                        </td>
-                                        <td>
-                                            
-                                        </td>
-                                        <td>
-                                            
-                                        </td>
-                                        <td>
-                                            
-                                        </td>
-                                        <td>
-                                            
-                                        </td>
+                                    <tr v-if="search_params.report_type === 2">
+                                        <td colspan="7"></td>
                                         <td>
                                             <div class="row">
                                                 <div class="col-8 pr-0">
                                                     <div class="form-group has-required has-float-label select-search-group high-index mb-1">
                                                         <v-select
+                                                            :disabled="total_order_qty == 0"
                                                             v-model="search_params.os_unit"
                                                             :options="attributes.unit_select_list"
                                                             label="unit_name"
                                                             :reduce="(os_unit) => os_unit"
-                                                            placeholder="OS Unit..."
+                                                            placeholder="GSL Unit..."
                                                         ></v-select>
-                                                        <label for="os_unit">OS Unit</label>
+                                                        <label for="os_unit">GSL Unit</label>
                                                     </div>
                                                 </div>
                                                 <div class="col-4">
-                                                    <button type="button" @click="dialogConfirm = true" class="btn btn-primary btn-sm" ><i class="ace-icon fa fa-share-square-o "></i> Send To Transfer</button>
+                                                    <button v-if="total_order_qty > 0" type="button" @click="dialogConfirm = true" class="btn btn-primary btn-sm" ><i class="ace-icon fa fa-share-square-o "></i> Send To Transfer</button>
                                                 </div>
                                             </div>  
                                         </td>
@@ -405,53 +355,81 @@
                                             <th class="capitalize cursor-pointer text-center bg-custom">
                                                 <input v-if="search_params.report_type === 2" type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAll($event)'>
                                             </th>
-                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">Order unit</th>
-                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">Prod unit</th>
+                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">
+                                                Order Unit <br>
+                                                Prod Unit
+                                            </th>
+                                            <th class="capitalize cursor-pointer text-center bg-custom">
+                                                buyer <br>
+                                                Brand
+                                            </th>
                                             <th nowrap class="capitalize cursor-pointer text-center bg-custom">order no</th>
-                                            <th class="capitalize cursor-pointer text-center bg-custom">buyer</th>
-                                            <th class="capitalize cursor-pointer text-center bg-custom">brand</th>
+                                            <th class="capitalize cursor-pointer text-center bg-custom">
+                                                Season <br>
+                                                Product
+                                            </th>
                                             <th nowrap class="capitalize cursor-pointer text-center bg-custom">style no</th>
-                                            <th class="capitalize cursor-pointer text-center bg-custom">Season</th>
-                                            <th class="capitalize cursor-pointer text-center bg-custom">Product</th>
                                             <th class="capitalize cursor-pointer text-center bg-custom">CM</th>
-                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">Order Qty</th>
-                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">Order Fob</th>
-                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">Order PCD</th>
-                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">Prod Month</th>
+                                            <th class="capitalize cursor-pointer text-center bg-custom">GSL CM</th>
                                             <th nowrap class="capitalize cursor-pointer text-center bg-custom">Delivery Date</th>
+                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">GSL Delivery Date</th>
+                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">Prod Month</th>
+                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">GSL Prod Month</th>
+                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">
+                                                Order <br>
+                                                Qty
+                                            </th>
+                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">
+                                                Order <br>
+                                                FOB
+                                            </th>
+                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">Order PCD</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <template v-if="!tableData.length">
-                                            <tr><td colspan="13" class="text-center">No Records</td></tr>
+                                            <tr><td colspan="15" class="text-center">No Records</td></tr>
                                         </template>
                                         <template v-if="tableData.length">
                                             <tr v-for="(item,i) in tableDataList" :key="i">
                                                 <td class="text-center">
                                                     <input v-if="search_params.report_type === 2" type="checkbox" v-model="order_id" :id="'checkbox_'+i" :value="item.order_id" @change='updateCheckall($event, item.order_id)'>
                                                 </td>
-                                                <td class="text-center">{{ attributes.unit_list[item.unit_id] || null }}</td>
-                                                <td class="text-center">{{ attributes.unit_list[item.prod_unit] || null }}</td>
+                                                <td class="text-center">
+                                                    {{ attributes.unit_list[item.unit_id] || null }} <br>
+                                                    {{ attributes.unit_list[item.prod_unit] || null }}
+                                                </td>
+                                                <td class="text-center">
+                                                    {{ attributes.buyer_list[item.mr_buyer_b_id] || null }} <br>
+                                                    {{ attributes.brand_list[item.mr_brand_br_id] || null }}
+                                                </td>
                                                 <td class="text-center">{{ item.order_code }}</td>
-                                                <td class="text-center">{{ attributes.buyer_list[item.mr_buyer_b_id] || null }}</td>
-                                                <td class="text-center">{{ attributes.brand_list[item.mr_brand_br_id] || null }}</td>
                                                 <td class="text-center">
-                                                    <input type="text" v-model="item.style" :disabled="item.checked == '1' ? false : true" class="form-control" :id="'carton_size_'+i" style="width:100%;" />
+                                                    {{ item.season }} <br>
+                                                    {{ item.product_type }}
                                                 </td>
                                                 <td class="text-center">
-                                                    <input type="text" v-model="item.product_type" :disabled="item.checked == '1' ? false : true" class="form-control" :id="'carton_size_'+i" style="width:80px;" />
+                                                    <div class="input-group" style="width: 200px;">
+                                                      <span class="input-group-text">{{ item.style_unique }}</span>
+                                                      <input type="text" v-model="item.style" :disabled="item.checked == '1' ? false : true" class="form-control" />
+                                                    </div>
+                                                    
                                                 </td>
-                                                <td class="text-center">
-                                                    <input type="text" v-model="item.season" :disabled="item.checked == '1' ? false : true" class="form-control"  :id="'carton_qty_'+i" style="width:100px;" />
+                                                <td class="text-center">{{ item.order_cm }}</td>
+                                                <td class="text-center" :class="parseFloat(item.cm) > parseFloat(item.max_cm)?'bg-warning':''">
+                                                    <input type="number" v-model="item.cm" :disabled="item.checked == '1' ? false : true" class="form-control" style="width:80px;" />
                                                 </td>
+                                                <td nowrap class="text-center">{{ item.order_delivery_date }}</td>
                                                 <td class="text-center">
-                                                    <input type="number" v-model="item.cm" :disabled="item.checked == '1' ? false : true" class="form-control" :id="'carton_size_'+i" style="width:60px;" />
+                                                    <input type="date" v-model="item.odd" :disabled="item.checked == '1' ? false : true" class="form-control" />
+                                                </td>
+                                                <td nowrap class="text-center">{{ item.ord_month_year }}</td>
+                                                <td class="text-center">
+                                                    <input type="month" v-model="item.month_year" :disabled="item.checked == '1' ? false : true" :min="item.min_month_year" :max="item.max_month_year" class="form-control" />
                                                 </td>
                                                 <td class="text-center">{{ item.order_qty }}</td>
                                                 <td class="text-center">{{ item.order_fob }}</td>
                                                 <td nowrap class="text-center">{{ item.pcd }}</td>
-                                                <td nowrap class="text-center">{{ item.month_year }}</td>
-                                                <td nowrap class="text-center">{{ item.order_delivery_date }}</td>
                                             </tr>
                                         </template>
                                     </tbody>
@@ -459,7 +437,7 @@
                                         <tr class="tsticky-bottom">
                                             <td colspan="9"><h5 class="text-right">Total Order Qty</h5></td>
                                             <td><h5 class="text-right">{{ total_order_qty }}</h5></td>
-                                            <td colspan="29"></td>
+                                            <td colspan="5"></td>
                                         </tr>
                                     </tfoot>
                                 </table>

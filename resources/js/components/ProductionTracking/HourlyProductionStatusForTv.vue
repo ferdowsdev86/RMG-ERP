@@ -1,289 +1,49 @@
 <template>
     <div>
-          <!-- Desktop only block -->
-        <div class="col-md pb-0 d-none d-md-block" v-if="!isMobile">
-            <!-- Desktop content here -->
-            <div class="iq-card iq-accordion-block accordion-active" v-if="displayForm">
-                <div class="active-mat clearfix">
-                    <div class="container-fluid">
-                        <div class="row">
-                            <div class="col pb-0">
-                                <span class="header-title"> Hourly Production Status</span>
-                            </div>
-                            <div class="col pb-0">
-                              <!-- {{ attributes.unitId }} -->
-                                                                   
-                                <div class="form-group has-float-label has-required select-search-group">
-                                    <v-select
-                                        v-model="fields.unit_id"
-                                        label="hr_unit_short_name"
-                                        :reduce="hr_unit_short_name => hr_unit_short_name.hr_unit_id"
-                                        :filterable="false"
-                                        :options="attributes.units"
-                                        id="unit"
-                                        placeholder="Type to search unit ..."
-                                    >
-                                    </v-select>
-                                    <label for="unit"> Unit</label>
-                                </div>
-                            </div>
-                            <div class="col pb-0">
-                                <div class="form-group has-float-label has-required">
-                                    <input type="date" v-model="fields.production_date" class="form-control" id="incentive-date" required />
-                                    <label for="incentive-date">Production Date</label>
-                                </div>
-                            </div>
-                            <div class="col-2 pb-0 pr-0">
-                                <div class="form-group has-float-label has-required select-search-group">
-                                    <v-select v-model="fields.opr_id" label="label"
-                                        :reduce="item => item.value" :filterable="false"
-                                        :options="[{'label': 'Cutting', 'value': 1}, {'label': 'Sewing', 'value': 2}, {'label': 'Finish', 'value': 3}]"   @input="filter()" id="operation-type"
-                                        placeholder="Type to search operation ...">
-                                        
-                                    </v-select>
-                                    <label for="operation-type"> Operation Type</label>
-                                </div>
-                            </div>
-                            <div class="col pb-0">
-                               
-                                <div class="form-group has-float-label has-required select-search-group" v-if="fields.unit_id && fields.opr_id">
-                                    <v-select
-                                        v-model="fields.floor_id"
-                                        label="label"
-                                        :reduce="floor => floor.value"
-                                        :filterable="false"
-                                        :options="attributes.floors_n_lines[fields.opr_id][fields.unit_id].floors"
-                                        id="unit_floor"
-                                        placeholder="Type to search unit floor..."
-                                    >
-                                    </v-select>
-                                    <label for="unit_floor"> Floors</label>
-                                </div>
-                            </div>
-                            <div class="col pb-0" v-if="isSuperAdmin()">
-                                <div class="custom-control custom-switch">
-                                    <input type="checkbox" class="custom-control-input" id="new_method" v-model="fields.new" checked="">
-                                    <label class="custom-control-label" for="new_method">New Method</label>
-                                </div>
-                            </div>
-                            <div class="col pb-0">
-                                <div class="form-group text-center pull-right">
-                                    <button type="button" class="btn btn-success" @click="filter()"><i class="fa fa-search"></i> Generate</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <hr />
-                <div class="accordion-details">
-                    <div class="panel">
-                        <div class="panel-body">
-
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="row" v-if="loading" id="report-section-container">
-                <div class="col">
-                    <div class="panel">
-                        <div class="panel-body pt-5">
-                            <div class="pageload report-section-fixed">
-                                <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div v-if="!displayForm && !loading" class="row">
-                <div class="col-sm-12">
-                    <div class="panel">
-                        <div class="panel-body" id="report-section">
-                            <div class="headline">
-                                <div class="row">
-                                    <div class="col-md-3 col-xs-6" style="width: 25%; float:left">
-                                        <div class="panel-heading" style="padding: 0;">
-                                            <v-card-title class="custom-header">
-                                                <button class="back-button" @click="displayForm = true; backgroundFetch = false; clearInterval(backgroundFetchInterval)" :disabled="!displayBackFlag">
-                                                    <i class="las la-chevron-circle-left" style="margin: 5px 2px; font-size: 20px;"></i>
-                                                </button>
-                                                <button @click="toggleFullscreen" class="expand-button">
-                                                    <i class="las" :class="isFullScreen?'la-compress-arrows-alt':'la-expand-arrows-alt'" style="margin: 5px 2px; font-size: 20px;"></i>
-                                                </button>
-                                                <div class="" style="display:inline">
-                                                    <button
-                                                            style="font-size: 10px;"
-                                                            class="btn btn-sm btn-outline-success dropdown-toggle"
-                                                            type="button" data-toggle="dropdown" aria-expanded="false">
-                                                        Choose Table Columns
-                                                    </button>
-                                                    <div class="dropdown-menu" style="overflow: auto; width: 100%; height: 300px; padding: 10px 20px;">
-                                                        <div v-for="column in availcolumn" class="form-check">
-                                                            <input type="checkbox" v-model="fields.columns" :value="column" :id="column.sl" checked="checked" class="custom-control-input bg-primary sta" @change="availableColumnChagne">
-                                                            <label :for="column.sl" class="custom-control-label capitalize" v-html="columnName(column)"></label>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </v-card-title>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6 hidden-xs" style="width: 50%; float:left; display: inline-flex;">
-                                        <h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize; width: max-content; font-size: 0.6rem;" class="h1 pb-2 rtp-title">Hourly Production Report {{ this.fields.opr_id == 3 ? ' | Finishing' : this.fields.opr_id == 2 ? ' | Sewing' : '' }} </h4>
-                                        <table class="table table-borderless" style="width: 200px; margin: 5px auto 0px; display: inline-flex;">
-                                            <tbody>
-                                                <tr>
-                                                    <td style="width: 140px; font-size: 10px; padding: 0 2px;" class="text-center trp-success">>= 100%</td>
-                                                    <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-warning text-danger font-weight-bold">>90%</td>
-                                                    <td style="width: 140px; font-size: 10px; padding: 0 2px" class="text-center bg-danger text-default font-weight-bold"><90%</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                    <div class="col-md-3 col-xs-6" style="width: 25%; float:left">
-                                        <div class="text-center pb-3">
-                                            <span class="clock" v-text="date"></span>
-                                            <span class="clock" v-text="time"></span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- <div class="row">
-
-                                </div> -->
-                            </div>
-
-                            <div class="report-section-fixed table-responsive" v-on:scroll="onScroll" style="margin-bottom: 40px;">
-                                <table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
-                                    <thead>
-                                        <tr>
-                                        <th v-for="col in columnSequence" :style="nthColumns.includes(col.name) == false ? 'width: 100px;' : ''" class="capitalize cursor-pointer text-center">
-                                                <span :class="nthColumns.includes(col.name) == false ? 'display-on-board2' : 'display-on-board1'" v-html="columnName(col).replace(' ', '<br />')"></span>
-
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <template v-if="isAllReport">
-
-                                            <tr v-for="(d, i) in sortedData" :key="i">
-                                                <!-- <td>{{ d }}</td> -->
-                                                <template v-if="d.floor_name && d.floor_daily_target && d.floor_total_prod && d.floor_balance_prod">
-                                                    <template v-if="d.floor_name">
-                                                        <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_name }}</td>
-                                                    </template>
-                                                    <template v-if="d.floor_daily_target">
-                                                        <td colspan="13" class="display-on-board1" style="height: 61.16px;">{{ d.floor_daily_target }}</td>
-                                                    </template>
-                                                    <template v-if="d.floor_total_prod">
-                                                        <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_total_prod }}</td>
-                                                    </template>
-                                                    <template v-if="d.floor_balance_prod">
-                                                        <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_balance_prod }}</td>
-                                                    </template>
-                                                    <template v-if="d.floor_lags_prod">
-                                                        <td v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="height: 61.16px;">{{ d.floor_lags_prod }} dddd</td>
-                                                        <td v-else> - </td>
-                                                    </template>
-                                                </template>
-
-                                                <template v-else>
-                                                    <td v-for="(col, k) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="k">
-
-                                                        <!-- <span class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span> -->
-                                                        <template v-if="col.name == 'lags_behind_the_target'">
-                                                            <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'"  :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
-                                                            <span v-else> - </span>
-                                                        </template>
-
-                                                        <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
-                                                    </td>
-                                                </template>
-                                            </tr>
-                                            <tr v-if="resultData.length > 0 && resultData[0]['1st'] == -1">
-                                                <td :colspan="fields.columns.length" class="text-center">No Record Found!</td>
-                                            </tr>
-                                        </template>
-                                        <template v-else>
-                                            <tr v-for="(d, i) in sortedData" :key="i">
-                                                <td v-for="(col, c) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="c">
-                                                    <template v-if="col.name == 'lags_behind_the_target'">
-                                                        <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'" :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
-                                                        <span v-else> - </span>
-                                                    </template>
-
-                                                    <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
-                                                </td>
-                                            </tr>
-                                        </template>
-
-                                        <tr v-if="resultData.length === 0">
-                                            <td :colspan="fields.columns.length"> <p class="text-center">No Data Found!</p> </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- Mobile only block -->
-        <div class="col-12 d-block d-md-none d-flex justify-content-center align-items-center" v-if="isMobile" style="min-height: 100vh;">
+      
+        <!-- Mobile only block  v-if="isMobile"-->
+        <div class="col-12 d-block d-md-none d-flex justify-content-center align-items-center justify-content-center"  style="min-height: 100vh;">
                 <!-- Mobile content -->
-            <div class="panel" v-if="displayForm">
-                <div class="panel-body pb-0" id="report-section">
-                    <div class="row justify-content-center text-center">
-                        <!-- CUTTING -->
-
-                                
-                        <div class="col-6 mb-3" @click="operatioType(1)">
-                            <div class="iq-card h-100">
-                                <div class="iq-card-body iq-bg-primary rounded-4 h-100 d-flex flex-column align-items-center justify-content-center">
-                                    <div class="rounded-circle iq-card-icon mb-2">
-                                        <img :src="url+'/assets/images/operation/cutting-opr-clr.png'" alt="">
-                                    </div>
-                                    <h5 class="icon-btn-font">CUTTING</h5>
-                                </div>
-                            </div>
+           <div class="panel min-vh-100 d-flex align-items-center justify-content-center " v-if="displayForm">
+                <div class="container">
+                    <div class="row g-4 justify-content-center text-center flex-column-division">
+                    
+                    <!-- CUTTING -->
+                    <div class="col-6 col-md-6 col-lg-6  " @click="operatioType(1)">
+                        <div class="p-4 rounded-4 iq-bg-info bg-light shadow-sm h-100" style="border-radius: 7px;">
+                        <img :src="url+'/assets/images/operation/cutting-opr-clr.png'" alt="" class="mb-2" style="width: 60px;">
+                        <h5 class="fw-bold text-dark">CUTTING</h5>
                         </div>
+                    </div>
 
-                        <!-- SEWING -->
-                        <div class="col-6 mb-3" @click="operatioType(2)">
-                            <div class="iq-card h-100">
-                                <div class="iq-card-body iq-bg-success rounded-4 h-100 d-flex flex-column align-items-center justify-content-center">
-                                    <div class="rounded-circle iq-card-icon mb-2">
-                                        <img :src="url+'/assets/images/operation/sewing-opr-clr.png'" alt="">
-                                    </div>
-                                    <h5 class="icon-btn-font">SEWING</h5>
-                                </div>
-                            </div>
+                    <!-- SEWING -->
+                    <div class="col-6 col-md-6 col-lg-6 " @click="operatioType(2)">
+                        <div class="p-4 rounded-4  iq-bg-primary shadow-sm h-100" style="border-radius: 7px;">
+                        <img :src="url+'/assets/images/operation/sewing-opr-clr.png'" alt="" class="mb-2" style="width: 60px;">
+                        <h5 class="fw-bold text-dark">SEWING</h5>
                         </div>
+                    </div>
 
-                        <!-- WASH -->
-                        <div class="col-6 mb-3" @click="operatioType(3)">
-                            <div class="iq-card h-100">
-                                <div class="iq-card-body iq-bg-danger rounded-4 h-100 d-flex flex-column align-items-center justify-content-center">
-                                    <div class="rounded-circle iq-card-icon mb-2">
-                                        <img :src="url+'/assets/images/operation/washing-opr-clr.png'" alt="">
-                                    </div>
-                                    <h5 class="icon-btn-font">WASH</h5>
-                                </div>
-                            </div>
+                    <!-- WASH -->
+                    <div class="col-6 col-md-6 col-lg-6 " @click="operatioType(9)">
+                        <div class="p-4 rounded-4 iq-bg-danger bg-danger-subtle shadow-sm h-100" style="border-radius: 7px;">
+                        <img :src="url+'/assets/images/operation/washing-opr-clr.png'" alt="" class="mb-2" style="width: 60px;">
+                        <h5 class="fw-bold text-dark">WASH</h5>
                         </div>
+                    </div>
 
-                        <!-- FINISHING -->
-                        <div class="col-6 mb-3" @click="operatioType(4)">
-                            <div class="iq-card h-100">
-                                <div class="iq-card-body iq-bg-primary rounded-4 h-100 d-flex flex-column align-items-center justify-content-center">
-                                    <div class="rounded-circle iq-card-icon mb-2">
-                                        <img :src="url+'/assets/images/operation/finishing-opr-clr.png'" alt="">
-                                    </div>
-                                    <h5 class="icon-btn-font">FINISHING</h5>
-                                </div>
-                            </div>
+                    <!-- FINISHING -->
+                    <div class="col-6 col-md-6 col-lg-6 " @click="operatioType(3)">
+                        <div class="p-4 rounded-4 bg-success-subtle bg-light-subtle shadow-sm h-100" style="background: #04991e52;border-radius: 7px;">
+                        <img :src="url+'/assets/images/operation/finishing-opr-clr.png'" alt="" class="mb-2" style="width: 60px;">
+                        <h5 class="fw-bold text-dark">FINISHING</h5>
                         </div>
+                    </div>
+
                     </div>
                 </div>
             </div>
+
 
             <div class="row" v-if="loading" id="report-section-container">
                 <div class="col">
@@ -300,20 +60,23 @@
             <div v-if="!displayForm && !loading" class="row tabel-data">
                 <div class="col-sm-12" style="padding: 0px;">
                     <div class="panel">
-                        <div class="panel-body" id="report-section">
+                        <div class="panel-body report-main-section" id="report-section">
                             <div class="headline">
                                 <div class="row">
                                 </div>
                             </div>
                             <div class="report-section-fixed table-responsive1" v-on:scroll="onScroll" style="margin-bottom: 4px;">
                                 <div class="row" style="padding: 10px 5px 5px 5px;">
-                                    <div class="col-1 col-md pb-0" style="padding: 10px 0px 0px 12px;">
+                                    <div class="col-1 col-md pb-0 " style="padding: 10px 0px 0px 12px; text-align: center;">
                                         <button @click="displayForm = true; backgroundFetch = false; clearInterval(backgroundFetchInterval)" :disabled="!displayBackFlag">
                                             <i class="las la-chevron-circle-left" style="margin: 5px 2px; font-size: 24px;"></i>
                                         </button>
+                                        <button v-if="!isMobile" @click="toggleFullscreen" class="expand-button">
+                                            <i class="las" :class="isFullScreen?'la-compress-arrows-alt':'la-expand-arrows-alt'" style="margin: 5px 2px; font-size: 20px;"></i>
+                                        </button>
                                     </div>
                                     <div class="col-4 col-md pb-0 coustom-div" style="padding: 10px 0px 0px 0px;margin-left: 1px !important;">
-                                        <div class="form-group has-float-label has-required select-search-group">
+                                        <div class="form-group  form-group-select-option has-float-label has-required select-search-group">
                                             <v-select
                                                 v-model="fields.unit_id"
                                                 label="hr_unit_short_name"
@@ -329,7 +92,7 @@
                                     </div>
                                     <!-- Production Date -->
                                     <div class="col-3 col-md pb-0 coustom-div" style="padding: 12px 0px 0px 0px;margin-left: -3px !important;"  title="Production Date">
-                                        <div class="form-group has-float-label has-required">
+                                        <div class="form-group  form-group-select-option has-float-label has-required">
                                             <input type="date" v-model="fields.production_date" @change="filter()" class="form-control" id="incentive-date" required />
                                             <label for="incentive-date">P Date</label>
                                         </div>
@@ -337,7 +100,7 @@
 
                                     <!-- Floors -->
                                     <div class="col-4 col-md pb-0 coustom-div"  style="padding: 12px 0px 0px 0px; margin-left: -4px !important;" v-if="fields.unit_id && fields.opr_id">
-                                        <div class="form-group has-float-label has-required select-search-group">
+                                        <div class="form-group form-group-select-option  has-float-label has-required select-search-group">
                                             <v-select
                                                 v-model="fields.floor_id"
                                                 label="label"
@@ -351,7 +114,7 @@
                                             <label for="unit_floor">Floors</label>
                                         </div>
                                     </div>
-                                    <div class="col-1 col-md pb-0" style="padding: 10px 0px 0px 6px;">
+                                    <div class="col-1 col-md pb-0" style="padding: 10px 0px 0px 6px; text-align: center;">
                                         <button  v-if="displayColForm" @click="closePanel"  style="position: relative; z-index: 10;">
                                            <i class="las la-chevron-circle-close" style="margin: 5px 2px; font-size: 24px;"></i>
                                         </button>
@@ -363,13 +126,13 @@
                                     </div>
                                 </div>
                                 <div class="row " style="padding: 0px 0px 0px 5px; margin-top: 0px;" >
-                                    <div class="col-8 font-bold text-xl text-left pd-0" style="font-size: 11px;font-weight: 600;margin: 0px;padding-top: 0px;padding-bottom: 10px;">{{ this.fields.opr_id == 3 ? 'Finishing' : this.fields.opr_id == 2 ? 'Sewing' : '' }} Hourly Production Report of MBM</div>
-                                    <div class="col-4 text-sm text-left pd-0" style="font-size: 11px;font-weight: 600;margin: 0px;padding-top: 0px;padding-bottom: 10px;">Date: <span   style="font-size: 11px;font-weight: 600;margin: 0px;"class="clock" v-text="date"></span> </div>
+                                    <div class="col-8 font-bold text-xl text-left pd-0 font-bold-bold" style="font-weight: 600;margin: 0px;padding-top: 0px;padding-bottom: 10px;">{{ this.fields.opr_id == 3 ? 'Finishing' : this.fields.opr_id == 2 ? 'Sewing' : '' }} Hourly Production Report of MBM</div>
+                                    <div class="col-4 text-sm text-left pd-0 font-bold-bold" style="font-weight: 600;margin: 0px;padding-top: 0px;padding-bottom: 10px;">Date: <span   style="font-weight: 600;margin: 0px;"class="clock font-bold-bold" v-text="date"></span> </div>
                                 </div>
-                                <div class="report-section-fixed table-responsive" v-on:scroll="onScroll" style="margin-bottom: 0px;">
+                                <div class="report-section-fixed table-responsive tabel-zoom-id" v-on:scroll="onScroll" style="margin-bottom: 0px;">
                                     <table border="1">
                                         <thead>
-                                            <tr style="background: #dbdbdb;">
+                                            <tr class="hader-row" style="">
                                                  <th v-for="col in columnSequence" :style="nthColumns.includes(col.name) == false ? 'width: 100px;' : ''" class="capitalize cursor-pointer text-center">
                                                     <span :class="nthColumns.includes(col.name) == false ? 'display-on-board2' : 'display-on-board1'" v-html="columnName(col).replace(' ', '<br />')"></span>
                                                 </th>
@@ -399,7 +162,7 @@
                                                     </template>
 
                                                     <template v-else>
-                                                        <td v-for="(col, k) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="k">
+                                                        <td v-for="(col, k) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : `table-light ${col.name}`" :key="k">
                                                             <template v-if="col.name == 'lags_behind_the_target'">
                                                                 <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'"  :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
                                                                 <span v-else> - </span>
@@ -414,7 +177,7 @@
                                             </template>
                                             <template v-else>
                                                 <tr v-for="(d, i) in sortedData" :key="i">
-                                                    <td v-for="(col, c) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : 'table-light'" :key="c">
+                                                    <td v-for="(col, c) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : `table-light ${col.name}`" :key="c">
                                                         <template v-if="col.name == 'lags_behind_the_target'">
                                                             <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'" :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
                                                             <span v-else> - </span>
@@ -437,7 +200,7 @@
                 </div>
             </div>
 
-                 <div v-if="displayColForm" class="slide-panel">
+                <div v-if="displayColForm" class="slide-panel">
                     <div class="panel-container">
                         <!-- Header -->
                         <div class="panel-header">
@@ -454,6 +217,7 @@
                                     <!-- <div class="form-group1"> -->
                                         <!-- <div class="form-check1"> -->
                                             <div v-for="column in availcolumn" class="form-check">
+                                                <!-- {{ column }} -->
                                                 <input type="checkbox" v-model="fields.columns" :value="column" :id="column.sl" checked="checked" class="custom-control-input bg-primary sta" @change="availableColumnChagne">
                                                 <label :for="column.sl" class="custom-control-label capitalize" v-html="columnName(column)"></label>
                                             </div>
@@ -500,7 +264,7 @@ export default {
                     opr_id: null,
                     production_date: "",
                     columns:[
-                        {'sl':1,'name':'line_no'},{'sl':2,'name':'daily_target','label':'daily_target'},{'sl':3,'name':'production_hours','label':'working_hour'},{'sl':4,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':5,'name':'current_target','label':'required_target'},{'sl':29,'name':'total_prod','label':'total_prod'},{'sl':30,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':31,'name':'balance_prod','label':'balance_prod'}
+                        {'sl':1,'name':'line_no'},{'sl':2,'name':'style_number'},{'sl':3,'name':'daily_target','label':'daily_target'},{'sl':4,'name':'production_hours','label':'working_hour'},{'sl':5,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':6,'name':'current_target','label':'required_target'},{'sl':30,'name':'total_prod','label':'total_prod'},{'sl':31,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':32,'name':'balance_prod','label':'balance_prod'}
                     ],
                     new: this.isSuperAdmin() ? true : false,
                 },
@@ -871,13 +635,14 @@ export default {
 
             this.availableColumn = [
                 {'sl':1,'name':'line_no','label':'line_no'},
-                {'sl':2,'name':'daily_target','label':'daily_target'},
-                {'sl':3,'name':'production_hours','label':'working_hour'},
-                {'sl':4,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},
-                {'sl':5,'name':'current_target','label':'required_target'},
-                {'sl':29,'name':'total_prod','label':'total_prod'},
-                {'sl':30,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},
-                {'sl':31,'name':'balance_prod','label':'balance_prod'}
+                {'sl':2,'name':'style_number','label':'style_number'},
+                {'sl':3,'name':'daily_target','label':'daily_target'},
+                {'sl':4,'name':'production_hours','label':'working_hour'},
+                {'sl':5,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},
+                {'sl':6,'name':'current_target','label':'required_target'},
+                {'sl':30,'name':'total_prod','label':'total_prod'},
+                {'sl':31,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},
+                {'sl':32,'name':'balance_prod','label':'balance_prod'}
             ];
 
             this.availcolumn = this.availableColumn;
@@ -962,9 +727,15 @@ export default {
 
                 this.applyContentPageStyles();
             },
-            toggleFullscreen() {
+           toggleFullscreen() {
                 const elem = document.documentElement;
+                const navbar = document.querySelector('.iq-top-navbar');
+                const reportMain = document.querySelector('.report-main-section');
+                const tabelzoomid = document.querySelector('.tabel-zoom-id');
+                const contentPage = document.querySelector('.content-page');
+
                 if (!this.fullscreen) {
+                    // Enter Fullscreen
                     if (elem.requestFullscreen) {
                         elem.requestFullscreen();
                     } else if (elem.webkitRequestFullscreen) {
@@ -973,27 +744,56 @@ export default {
                         elem.msRequestFullscreen();
                     }
 
-                    // const wrapper = document.querySelector('.sidebar-main-menu');
-                    // if (wrapper && wrapper.classList.contains('sidebar-main')) {
-                    // wrapper.classList.remove('sidebar-main');
-                    //     $('.iq-menu-bt-sidebar').click();
-                    // }
+                    // Hide navbar with important
+                    if (navbar) {
+                        navbar.style.setProperty('display', 'none', 'important');
+                    }
+                    if (reportMain) {
+                        reportMain.style.setProperty('margin', '13px 0px', 'important');
+                        reportMain.style.setProperty('padding', '0px 6px', 'important');
+                    }
+                    if (tabelzoomid) {
+                        tabelzoomid.style.setProperty('zoom', '1.6', 'important');
+                    }
 
                     const wrapperMenu = document.querySelector('.wrapper-menu');
-
                     if (wrapperMenu && wrapperMenu.classList.contains("open")) {
                         wrapperMenu.classList.remove("open");
                     }
+
                 } else {
+                    // Exit Fullscreen
                     if (document.exitFullscreen) {
-                    document.exitFullscreen();
+                        document.exitFullscreen();
                     } else if (document.webkitExitFullscreen) {
-                    document.webkitExitFullscreen();
+                        document.webkitExitFullscreen();
                     } else if (document.msExitFullscreen) {
-                    document.msExitFullscreen();
+                        document.msExitFullscreen();
                     }
+
+                    // Show navbar
+                    if (navbar) {
+                        navbar.style.setProperty('display', '', 'important');
+                    }
+                     if (reportMain) {
+                        reportMain.style.setProperty('margin', '60px auto', 'important');
+                        reportMain.style.setProperty('padding', '0px 6px', 'important');
+                    }
+                    if (tabelzoomid) {
+                        tabelzoomid.style.setProperty('zoom', '', 'important');
+                    }
+                    if (contentPage) {
+                        // contentPage.style.setProperty('margin-left', '80px', 'important');
+                        contentPage.style.removeProperty('margin-left');
+
+                    }
+                    
                 }
+
+                this.fullscreen = !this.fullscreen;
             },
+
+
 
             applyContentPageStyles() {
                 const contentPage = document.querySelector('.content-page');
@@ -1366,29 +1166,59 @@ export default {
                                     // do the following operation in case of initial request and ignore in case of background fetch
                                     // this.largestNthHour = response.data.largest_nth_hour;
                                     this.largestNthHour = 23;
-                                    let pushAt = 6;
+                                    let pushAt = 7;
                                     let columns = [
-                                        {'sl':1,'name':'line_no','label':'line_no'},{'sl':2,'name':'daily_target','label':'daily_target'},{'sl':3,'name':'production_hours','label':'working_hour'},{'sl':4,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':5,'name':'current_target','label':'required_target'},{'sl':29,'name':'total_prod','label':'total_prod'},{'sl':30,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':31,'name':'balance_prod','label':'balance_prod'}
+                                        {'sl':1,'name':'line_no'},{'sl':2,'name':'style_number'},{'sl':3,'name':'daily_target','label':'daily_target'},{'sl':4,'name':'production_hours','label':'working_hour'},{'sl':5,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':6,'name':'current_target','label':'required_target'},{'sl':30,'name':'total_prod','label':'total_prod'},{'sl':31,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':32,'name':'balance_prod','label':'balance_prod'}
+                                        // {'sl':1,'name':'line_no','label':'line_no'},{'sl':2,'name':'daily_target','label':'daily_target'},{'sl':3,'name':'production_hours','label':'working_hour'},{'sl':4,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':5,'name':'current_target','label':'required_target'},{'sl':29,'name':'total_prod','label':'total_prod'},{'sl':30,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':31,'name':'balance_prod','label':'balance_prod'}
                                     ];
 
                                     let columnsForFields = [
-                                        {'sl':1,'name':'line_no','label':'line_no'},{'sl':2,'name':'daily_target','label':'daily_target'},{'sl':3,'name':'production_hours','label':'working_hour'},{'sl':4,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':5,'name':'current_target','label':'required_target'},{'sl':29,'name':'total_prod','label':'total_prod'},{'sl':30,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':31,'name':'balance_prod','label':'balance_prod'}
+                                        {'sl':1,'name':'line_no'},{'sl':2,'name':'style_number'},{'sl':3,'name':'daily_target','label':'daily_target'},{'sl':4,'name':'production_hours','label':'working_hour'},{'sl':5,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':6,'name':'current_target','label':'required_target'},{'sl':30,'name':'total_prod','label':'total_prod'},{'sl':31,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':32,'name':'balance_prod','label':'balance_prod'}
+                                        // {'sl':1,'name':'line_no','label':'line_no'},{'sl':2,'name':'daily_target','label':'daily_target'},{'sl':3,'name':'production_hours','label':'working_hour'},{'sl':4,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':5,'name':'current_target','label':'required_target'},{'sl':29,'name':'total_prod','label':'total_prod'},{'sl':30,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':31,'name':'balance_prod','label':'balance_prod'}
                                     ];
 
                                     this.nthColumns = [];
 
+                                    let todayTime = new Date();
+                                    const pad = n => String(n).padStart(2, '0');
+                                    let CurintDate = `${todayTime.getFullYear()}-${pad(todayTime.getMonth() + 1)}-${pad(todayTime.getDate())}`; // current date
+                                    let CurintHour = `${pad(todayTime.getHours())}`; // current hour
+                                    console.log('current hour', CurintHour);
+                                    console.log('current date', CurintDate);
+                                    console.log(this.fields.production_date); 
+                                    console.log(CurintDate === this.fields.production_date); 
+                                     console.log(CurintHour - 8); 
+                                    //  let phoneView = window.innerWidth < 768;
+                                     let StartHours = 1;
+                                     if(CurintDate === this.fields.production_date && (parseInt(CurintHour) - 8) > 0){
+                                            if(this.isMobile){
+                                                StartHours = (parseInt(CurintHour) - 8) - 4;
+                                                this.largestNthHour = parseInt(CurintHour) - 8;
+                                            }
+                                            else{
+                                                StartHours = 1;
+                                                this.largestNthHour = 23;
+                                            }
+                                     }
+                                     else{
+                                        this.largestNthHour = 23;
+                                     }  
+                                    //  console.log(this.largestNthHour); 
+                                    //   console.log(StartHours); 
+                                    //     console.log("StartHours"); 
+                                   
                                     // push the dynamic ordinal column till largest nth hour entry
                                     for (let i = 1; i <= this.largestNthHour; i++) {
-                                        columns.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i))})
+                                        columns.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
                                         this.nthColumns.push(this.ordinal_suffix_of(parseInt(i)));
                                         pushAt++;
                                     }
 
-                                    pushAt = 5;
+                                    pushAt = 7;
                                     // only first ten hour will be active
-                                    for (let i = 1; i <= this.largestNthHour; i++) {
+                                    for (let i = StartHours; i <= this.largestNthHour; i++) {
                                         if (i > 10) break;
-                                        columnsForFields.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i))})
+                                        columnsForFields.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
                                         pushAt++;
                                     }
 
@@ -1413,247 +1243,251 @@ export default {
                                 let dailyTargetFloorWise = [];
                                 let totalProductionFloorWise = [];
                                 let balanceProductionFloorWise = [];
+                                
+                                    if (this.isAllReport == true) {
+                                        // console.log('is all report true')
+                                        this.hourSummary = response.data.summary.hours;
+                                        this.totalProductionSummary = response.data.summary.total_production;
+                                        this.balanceProductionSummary = response.data.summary.balance_production;
+                                        this.totalHourSummary = response.data.summary.total_hours;
+                                        this.totalTotalProduction = response.data.summary.total_total_production;
+                                        this.totalBalanceProduction = response.data.summary.total_balance_productions;
+                                        this.totalTargetQty = response.data.summary.total_target_qty;
+                                        // console.log('totaling');
 
-                                if (this.isAllReport == true) {
-                                    // console.log('is all report true')
-                                    this.hourSummary = response.data.summary.hours;
-                                    this.totalProductionSummary = response.data.summary.total_production;
-                                    this.balanceProductionSummary = response.data.summary.balance_production;
-                                    this.totalHourSummary = response.data.summary.total_hours;
-                                    this.totalTotalProduction = response.data.summary.total_total_production;
-                                    this.totalBalanceProduction = response.data.summary.total_balance_productions;
-                                    this.totalTargetQty = response.data.summary.total_target_qty;
-                                    // console.log('totaling');
+                                        let total_daily_target = 0;
+                                        let total_lags_behind_the_target = 0;
+                                        // console.log('printing response value')
+                                        // console.log(responseDataValues);
 
-                                    let total_daily_target = 0;
-                                    let total_lags_behind_the_target = 0;
-                                    // console.log('printing response value')
-                                    // console.log(responseDataValues);
-
-                                    // console.log('end printing response value')
-                                    // console.log('data arragement start');
-                                    // console.log(this.hourData)
-                                    this.hourData = [];
-                                    // console.log(this.hourData)
-                                    responseDataValues.map((floor, floorK) => {
-                                        let floorKey = responseDataKeys[floorK];
-                                        // console.log('empty hour data')
+                                        // console.log('end printing response value')
+                                        // console.log('data arragement start');
                                         // console.log(this.hourData)
-                                        this.hourData[floorKey] = [];
-                                        // console.log(floor, floorK, floorKey, this.hourData)
+                                        this.hourData = [];
+                                        // console.log(this.hourData)
+                                        responseDataValues.map((floor, floorK) => {
+                                            let floorKey = responseDataKeys[floorK];
+                                            // console.log('empty hour data')
+                                            // console.log(this.hourData)
+                                            this.hourData[floorKey] = [];
+                                            // console.log(floor, floorK, floorKey, this.hourData)
 
-                                        let floorValues = Object.values(floor);
-                                        let floorKeys = Object.keys(floor);
-                                        // console.log(floorValues, floorKeys)
-                                        let newNthClass = [];
+                                            let floorValues = Object.values(floor);
+                                            let floorKeys = Object.keys(floor);
+                                            // console.log(floorValues, floorKeys)
+                                            let newNthClass = [];
+                                            let daily_target = 0;
+                                            let lags_behind_the_target = 0;
+                                            floorValues.map((line, lineK) => {
+                                                let lineKey = floorKeys[lineK];
+                                                // console.log(line)
+
+                                                this.hourData[floorKey][lineKey] = [];
+
+                                                let tableRow = {};
+                                                tableRow.line_no = this.lines[lineKey];
+                                                tableRow.style_number =line.style_number;
+                                                tableRow.number_of_style = line.number_of_style;
+                                                tableRow.serial = line.line_serial;
+                                                tableRow.daily_target = line.target_quantity;
+                                                daily_target += line.target_quantity;
+                                                tableRow.average_target = line.average_target;
+                                                tableRow.production_hours = line.production_hours;
+                                                tableRow.current_target = line.current_target;
+                                                tableRow.total_prod = line.total_production;
+                                                tableRow.balance_prod = line.balance_production;
+                                                tableRow.line_id = line.line_id
+
+                                                // console.log(this.floors)
+
+                                                let floorIndex = this.floors.findIndex(floor => {
+                                                    return parseInt(floor.value) == parseInt(floorKey)
+                                                })
+
+                                                // console.log(floorIndex);
+
+                                                tableRow._floorName = this.floors[floorIndex].label;
+                                                tableRow.floorId = floorKey
+                                                tableRow.production_date = this.fields.production_date;
+                                                tableRow.isFloor = false;
+                                                // console.log(tableRow);
+
+                                                // let _newNthClass = [];
+                                                for (let i = 1; i <= this.largestNthHour; i++) {
+
+                                                    this.hourData[floorKey][lineKey][i] = line.hours[i] ? line.hours[i] : 0;
+                                                    tableRow[this.ordinal_suffix_of(parseInt(i))] = line.hours[i] ? line.hours[i] : '-';
+
+                                                    // if (line.hours[i]) {
+                                                    //     let avgTrg = parseFloat(line.average_target);
+                                                    //     let percentageMeet = Math.round((100/avgTrg) * parseFloat(line.hours[i]));
+
+                                                    //     if (percentageMeet < 80) {
+                                                    //         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
+                                                    //     } else if (percentageMeet >= 80 && percentageMeet < 100) {
+                                                    //         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
+                                                    //     } else {
+                                                    //         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
+                                                    //     }
+                                                    // } else {
+                                                    //     _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
+                                                    // }
+                                                }
+
+                                                // this.nthClass.push(_newNthClass);
+                                                let currentHour = this.getCurrentHour(tableRow.production_hours);
+                                                tableRow.lags_behind_the_target = (tableRow.average_target * currentHour) - tableRow.total_prod;
+                                                lags_behind_the_target += tableRow.lags_behind_the_target;
+
+                                                console.log(tableRow)
+                                                this.resultData.push(tableRow);
+                                            });
+
+                                            total_daily_target += daily_target;
+                                            // padding one row
+                                            // let newClass = {};
+                                            // this.columnSequence.map(col => {
+                                            //     newClass[col.name] = 'table-info';
+                                            // })
+                                            // this.nthClass.push(newClass);
+
+                                            let ind = this.floors.findIndex(f => {
+                                                return f.value == floorKey
+                                            })
+
+                                            let floorName = '';
+                                            if (ind != -1) {
+                                                floorName = this.floors[ind].label;
+                                            }
+
+                                            // total row calculation
+                                            let tableRow = {};
+                                            tableRow.isItTotal = true;
+                                            tableRow.line_no = floorName;
+                                            tableRow.isFloor = true;
+                                            tableRow.floorId = floorKey;
+                                            tableRow.daily_target = daily_target; // Object.keys(this.daily_target[floorKey]).reduce((sum,key)=>sum+parseFloat(this.daily_target[floorKey][key].target_qty||0),0)
+
+                                            for (let i = 1; i <= this.largestNthHour; i++) {
+                                                tableRow[this.ordinal_suffix_of(parseInt(i))] = this.hourSummary[floorKey][i];
+                                            }
+
+                                            tableRow.total_prod = this.totalProductionSummary[floorKey];
+                                            tableRow.balance_prod = this.balanceProductionSummary[floorKey];
+                                            tableRow.lags_behind_the_target = lags_behind_the_target;
+                                            total_lags_behind_the_target += lags_behind_the_target;
+                                            this.resultData.push(tableRow);
+                                        });
+                                        // console.log('data arragement End');
+
+                                        let tableRow = {};
+                                        tableRow.isItTotal = true;
+                                        tableRow.line_no = 'All Floors';
+                                        tableRow.daily_target = total_daily_target;// this.totalTargetQty;
+                                        tableRow.total_prod = this.totalTotalProduction;
+                                        tableRow.balance_prod = this.totalBalanceProduction;
+                                        tableRow.lags_behind_the_target = total_lags_behind_the_target;
+                                        for (let i = 1; i <= this.largestNthHour; i++) {
+                                            tableRow[this.ordinal_suffix_of(parseInt(i))] = this.totalHourSummary[i]??-1;
+                                        }
+
+                                        // console.log('pushing total row')
+                                        this.resultData.push(tableRow);
+                                        // console.log('pushed total row')
+
+                                        this.loading = false;
+                                        this.displayForm = false;
+
+                                        this.displayBackFlag = true;
+
+
+                                        // console.log(this.loading, this.displayForm, this.displayBackFlag);
+
+                                        // console.log(this.resultData);
+
+                                        // let newClass = {};
+                                        // this.columnSequence.map(col => {
+                                        //     newClass[col.name] = 'table-dark';
+                                        // })
+                                        // this.nthClass.push(newClass);
+                                    } else {
                                         let daily_target = 0;
                                         let lags_behind_the_target = 0;
-                                        floorValues.map((line, lineK) => {
-                                            let lineKey = floorKeys[lineK];
-                                            // console.log(line)
+                                        responseDataValues.map((line, lineK) => {
+                                            let key = responseDataKeys[lineK];
 
-                                            this.hourData[floorKey][lineKey] = [];
+                                            this.hourData[key] = [];
 
                                             let tableRow = {};
-                                            tableRow.line_no = this.lines[lineKey];
+                                            tableRow.line_no = this.lines[key];
+                                            tableRow.style_number =line.style_number;
+                                            tableRow.number_of_style = line.number_of_style;
                                             tableRow.serial = line.line_serial;
                                             tableRow.daily_target = line.target_quantity;
-                                            daily_target += line.target_quantity;
+                                            daily_target += parseInt(line.target_quantity); // sum all target quantity to display on total row
                                             tableRow.average_target = line.average_target;
                                             tableRow.production_hours = line.production_hours;
                                             tableRow.current_target = line.current_target;
                                             tableRow.total_prod = line.total_production;
                                             tableRow.balance_prod = line.balance_production;
-                                            tableRow.line_id = line.line_id
-
-                                            // console.log(this.floors)
-
-                                            let floorIndex = this.floors.findIndex(floor => {
-                                                return parseInt(floor.value) == parseInt(floorKey)
-                                            })
-
-                                            // console.log(floorIndex);
-
-                                            tableRow._floorName = this.floors[floorIndex].label;
-                                            tableRow.floorId = floorKey
+                                            tableRow.line_id = responseDataKeys[lineK];
                                             tableRow.production_date = this.fields.production_date;
-                                            tableRow.isFloor = false;
-                                            // console.log(tableRow);
+                                            tableRow.isItTotal = false;
 
-                                            // let _newNthClass = [];
+                                            // let newNthClass = [];
+
                                             for (let i = 1; i <= this.largestNthHour; i++) {
-
-                                                this.hourData[floorKey][lineKey][i] = line.hours[i] ? line.hours[i] : 0;
+                                                this.hourData[key][i] = line.hours[i] ? line.hours[i] : 0;
                                                 tableRow[this.ordinal_suffix_of(parseInt(i))] = line.hours[i] ? line.hours[i] : '-';
-
+                                                // styling part start
                                                 // if (line.hours[i]) {
                                                 //     let avgTrg = parseFloat(line.average_target);
                                                 //     let percentageMeet = Math.round((100/avgTrg) * parseFloat(line.hours[i]));
 
                                                 //     if (percentageMeet < 80) {
-                                                //         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
+                                                //         newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
                                                 //     } else if (percentageMeet >= 80 && percentageMeet < 100) {
-                                                //         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
+                                                //         newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
                                                 //     } else {
-                                                //         _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
+                                                //         newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
                                                 //     }
                                                 // } else {
-                                                //     _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
+                                                //     newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
                                                 // }
+                                                // styling part end
                                             }
-
-                                            // this.nthClass.push(_newNthClass);
                                             let currentHour = this.getCurrentHour(tableRow.production_hours);
+                                            // this.nthClass.push(newNthClass);
                                             tableRow.lags_behind_the_target = (tableRow.average_target * currentHour) - tableRow.total_prod;
                                             lags_behind_the_target += tableRow.lags_behind_the_target;
-
-                                            // console.log(tableRow)
                                             this.resultData.push(tableRow);
                                         });
-
-                                        total_daily_target += daily_target;
-                                        // padding one row
-                                        // let newClass = {};
-                                        // this.columnSequence.map(col => {
-                                        //     newClass[col.name] = 'table-info';
-                                        // })
-                                        // this.nthClass.push(newClass);
-
-                                        let ind = this.floors.findIndex(f => {
-                                            return f.value == floorKey
-                                        })
-
-                                        let floorName = '';
-                                        if (ind != -1) {
-                                            floorName = this.floors[ind].label;
-                                        }
 
                                         // total row calculation
                                         let tableRow = {};
                                         tableRow.isItTotal = true;
-                                        tableRow.line_no = floorName;
-                                        tableRow.isFloor = true;
-                                        tableRow.floorId = floorKey;
-                                        tableRow.daily_target = daily_target; // Object.keys(this.daily_target[floorKey]).reduce((sum,key)=>sum+parseFloat(this.daily_target[floorKey][key].target_qty||0),0)
+                                        tableRow.line_no = this.attributes.floors[this.fields.floor_id]
+                                        tableRow.daily_target = daily_target
 
                                         for (let i = 1; i <= this.largestNthHour; i++) {
-                                            tableRow[this.ordinal_suffix_of(parseInt(i))] = this.hourSummary[floorKey][i];
+                                            tableRow[this.ordinal_suffix_of(parseInt(i))] = Object.keys(this.hourData).reduce((sum,key)=>sum+parseFloat(typeof this.hourData[key][i]!='undefined'?this.hourData[key][i]:0||0),0);
                                         }
 
-                                        tableRow.total_prod = this.totalProductionSummary[floorKey];
-                                        tableRow.balance_prod = this.balanceProductionSummary[floorKey];
+                                        tableRow.total_prod = Object.keys(this.tableData).reduce((sum,key)=>sum+parseFloat(this.tableData[key]['total_production']||0),0);
+                                        tableRow.balance_prod = Object.keys(this.tableData).reduce((sum,key)=>sum+parseFloat(this.tableData[key]['balance_production']||0),0);
                                         tableRow.lags_behind_the_target = lags_behind_the_target;
-                                        total_lags_behind_the_target += lags_behind_the_target;
                                         this.resultData.push(tableRow);
-                                    });
-                                    // console.log('data arragement End');
-
-                                    let tableRow = {};
-                                    tableRow.isItTotal = true;
-                                    tableRow.line_no = 'All Floors';
-                                    tableRow.daily_target = total_daily_target;// this.totalTargetQty;
-                                    tableRow.total_prod = this.totalTotalProduction;
-                                    tableRow.balance_prod = this.totalBalanceProduction;
-                                    tableRow.lags_behind_the_target = total_lags_behind_the_target;
-                                    for (let i = 1; i <= this.largestNthHour; i++) {
-                                        tableRow[this.ordinal_suffix_of(parseInt(i))] = this.totalHourSummary[i]??-1;
-                                    }
-
-                                    // console.log('pushing total row')
-                                    this.resultData.push(tableRow);
-                                    // console.log('pushed total row')
-
-                                    this.loading = false;
-                                    this.displayForm = false;
-
-                                    this.displayBackFlag = true;
-
-
-                                    // console.log(this.loading, this.displayForm, this.displayBackFlag);
-
-                                    // console.log(this.resultData);
-
-                                    // let newClass = {};
-                                    // this.columnSequence.map(col => {
-                                    //     newClass[col.name] = 'table-dark';
-                                    // })
-                                    // this.nthClass.push(newClass);
-                                } else {
-                                    let daily_target = 0;
-                                    let lags_behind_the_target = 0;
-                                    responseDataValues.map((line, lineK) => {
-                                        let key = responseDataKeys[lineK];
-
-                                        this.hourData[key] = [];
-
-                                        let tableRow = {};
-                                        tableRow.line_no = this.lines[key];
-                                        tableRow.serial = line.line_serial;
-                                        tableRow.daily_target = line.target_quantity;
-                                        daily_target += parseInt(line.target_quantity); // sum all target quantity to display on total row
-                                        tableRow.average_target = line.average_target;
-                                        tableRow.production_hours = line.production_hours;
-                                        tableRow.current_target = line.current_target;
-                                        tableRow.total_prod = line.total_production;
-                                        tableRow.balance_prod = line.balance_production;
-                                        tableRow.line_id = responseDataKeys[lineK];
-                                        tableRow.production_date = this.fields.production_date;
-                                        tableRow.isItTotal = false;
 
                                         // let newNthClass = [];
+                                        // nth row
 
-                                        for (let i = 1; i <= this.largestNthHour; i++) {
-                                            this.hourData[key][i] = line.hours[i] ? line.hours[i] : 0;
-                                            tableRow[this.ordinal_suffix_of(parseInt(i))] = line.hours[i] ? line.hours[i] : '-';
-                                            // styling part start
-                                            // if (line.hours[i]) {
-                                            //     let avgTrg = parseFloat(line.average_target);
-                                            //     let percentageMeet = Math.round((100/avgTrg) * parseFloat(line.hours[i]));
+                                        // for (let i = 0; i <= this.availableColumn.length -1; i++) {
+                                        //     newNthClass[this.availableColumn[i].name] = 'table-info';
+                                        // }
 
-                                            //     if (percentageMeet < 80) {
-                                            //         newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-default font-weight-bold';
-                                            //     } else if (percentageMeet >= 80 && percentageMeet < 100) {
-                                            //         newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-warning text-danger font-weight-bold';
-                                            //     } else {
-                                            //         newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
-                                            //     }
-                                            // } else {
-                                            //     newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
-                                            // }
-                                            // styling part end
-                                        }
-                                        let currentHour = this.getCurrentHour(tableRow.production_hours);
                                         // this.nthClass.push(newNthClass);
-                                        tableRow.lags_behind_the_target = (tableRow.average_target * currentHour) - tableRow.total_prod;
-                                        lags_behind_the_target += tableRow.lags_behind_the_target;
-                                        this.resultData.push(tableRow);
-                                    });
-
-                                    // total row calculation
-                                    let tableRow = {};
-                                    tableRow.isItTotal = true;
-                                    tableRow.line_no = this.attributes.floors[this.fields.floor_id]
-                                    tableRow.daily_target = daily_target
-
-                                    for (let i = 1; i <= this.largestNthHour; i++) {
-                                        tableRow[this.ordinal_suffix_of(parseInt(i))] = Object.keys(this.hourData).reduce((sum,key)=>sum+parseFloat(typeof this.hourData[key][i]!='undefined'?this.hourData[key][i]:0||0),0);
                                     }
-
-                                    tableRow.total_prod = Object.keys(this.tableData).reduce((sum,key)=>sum+parseFloat(this.tableData[key]['total_production']||0),0);
-                                    tableRow.balance_prod = Object.keys(this.tableData).reduce((sum,key)=>sum+parseFloat(this.tableData[key]['balance_production']||0),0);
-                                    tableRow.lags_behind_the_target = lags_behind_the_target;
-                                    this.resultData.push(tableRow);
-
-                                    // let newNthClass = [];
-                                    // nth row
-
-                                    // for (let i = 0; i <= this.availableColumn.length -1; i++) {
-                                    //     newNthClass[this.availableColumn[i].name] = 'table-info';
-                                    // }
-
-                                    // this.nthClass.push(newNthClass);
-                                }
-
+                                
                                 this.loading = false;
                                 this.displayForm = false;
 
@@ -1792,10 +1626,13 @@ export default {
     };
 </script>
 <style>
- @media (max-width: 768px) {
-    .iq-top-navbar{
+ .iq-top-navbar{
         display: block !important;
     }
+ @media (max-width: 768px) {
+    /* .iq-top-navbar{
+        display: block !important;
+    } */
     .vs__selected-options {
             display: flex;
             flex-basis: 100%;
@@ -1847,14 +1684,25 @@ export default {
     position: fixed;
     top: 0;
     right: 0;
-    width: 170px;
+    /* width: 170px; */
     height: 80vh;
-    margin-top: 20%;
+    margin-top: 5%;
     background: #ceebee;
     box-shadow: -2px 0 10px rgba(0,0,0,0.2);
     padding: 10px;
     transition: all 0.3s ease-in-out;
     z-index: 9;
+    }
+    .cancel-btn[data-v-36abebfb] {
+        padding: 4px 12px;
+        background-color: #f8f9fa;
+        color: #333;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        margin: 0px auto;
+        margin-top: 10px;
     }
 
     .panel-content {
@@ -1875,7 +1723,79 @@ export default {
     .cancel-btn:hover {
     background-color: #e2e6ea; /* slight hover effect */
     }
+    .flex-column-division{
+            width: 50% ;
+           margin: 0px auto;
+    }
+    .report-main-section{
+        margin-top: 3%;
+    }
+    .form-group-select-option{ 
+        /* margin-bottom: 12px; */
+        padding: 0px 10px;
+        margin: 0px auto;
+    }
+    table{
+        width: 100%;
+    }
+    .font-bold-bold{
+        font-size: 16px;
+    }
+    .min-vh-100 {
+        min-height: 90vh !important;
+    }
+    .hader-row > th{
+            background: rgb(8 155 171);
+            color: #fff;
+            border: 1px solid #a79f9f;
+    }
+    .style_number{
+        text-align: left !important;
+        padding-left: 2px !important;
+    }
+    th{
+        padding: 3px 0px;
+    }
     @media (max-width: 768px) {
+        .min-vh-100 {
+            min-height: 71vh !important;
+        }
+        .hader-row > th{
+            background: #dbdbdb !important;
+            color: #000 !important;
+        }
+        
+        .slide-panel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 170px;
+            height: 80vh;
+            margin-top: 20%;
+            background: #ceebee;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.2);
+            padding: 10px;
+            transition: all 0.3s ease-in-out;
+            z-index: 9;
+        }
+         .font-bold-bold{
+            font-size: 11px !important;
+        }
+         .form-group-select-option {
+            margin-bottom: 12px !important;
+            padding: 0px !important;
+            /* margin: 0px auto; */
+            margin: 0px 2px !important;
+        }
+        .coustom-div{
+            padding-left: 2.1px !important;
+        }
+        .report-main-section{
+            margin-top: 0px !important;
+        }
+        .flex-column-division{
+            width: 100% !important;
+        }
          th {
             font-size: 9px !important;
             text-align: center !important;
@@ -1910,7 +1830,7 @@ export default {
             /* padding: 0px !important; */
             max-width: 27.333333%;
             padding-right: 0px !important;
-            padding-left: 7px !important;
+            padding-left: 2px !important;
             margin: 0px !important;
             padding: 12px 0px 0px 0px;
             margin-left: -11px !important;

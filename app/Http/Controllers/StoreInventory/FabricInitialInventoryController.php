@@ -219,7 +219,7 @@ class FabricInitialInventoryController extends Controller
 
         $colors = collect(DB::table('mbm_store_inventory.fabric_colors')
             ->selectRaw("id,pm_clr_id as clr_id,pm_clr_name as clr_name,pm_clr_addt_name as clr_addt_name,
-        CONCAT_WS(' | ',pm_clr_name,pm_clr_addt_name) as clr_combine_name,art_id,null as width,total_roll,order_color")
+        CONCAT_WS(' | ',pm_clr_name,pm_clr_addt_name) as clr_combine_name,art_id,null as width,total_roll,order_color, dispo_no")
             ->where('gi_id', $id)
             ->whereIn('id', array_keys(collect($rolls)->all()))
             ->orderBy('id', 'asc')
@@ -638,7 +638,6 @@ class FabricInitialInventoryController extends Controller
 
     public function packingDataStore(Request $request)
     {
-        // dd($request->bin_id);
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
@@ -1511,5 +1510,74 @@ class FabricInitialInventoryController extends Controller
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);
+    }
+
+    /**
+     * Save bin no in roll
+     * 
+     * @param \Illuminate\Http\Request $request
+     * @throws \App\Exceptions\UserDisplayableException
+     * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
+     */
+    public function saveBinToRolls(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            if (!$request->rolls || !is_array($request->rolls)) {
+                throw new UserDisplayableException("Please select at least one roll.");
+            }
+
+            if (
+                !$request->fields ||
+                !is_array($request->fields) ||
+                !isset($request->fields['bin_id']) ||
+                (int)$request->fields['bin_id'] === 0
+            ) {
+                throw new UserDisplayableException("Please select a Bin.");
+            }
+
+            DB::table("mbm_store_inventory.fabric_color_rolls")
+                ->whereIn('roll_no', $request->rolls)
+                ->update(['bin_id' => $request->fields['bin_id']]);
+
+            DB::commit();
+
+            return response(['status' => 'success', 'message' => 'Bin has been successfully assigned!'], 200);
+        } catch (Exception $exception) {
+            DB::rollBack();
+            return response(['status' => 'error', 'message' => $exception->getMessage()], 400);
+        }
+    }
+
+    /**
+     * Save dispo no
+     * @param \Illuminate\Http\Request $request
+     * @param \App\Models\StoreInventory\FabricColor $fc
+     * @throws \App\Exceptions\UserDisplayableException
+     * @return mixed|\Illuminate\Http\JsonResponse
+     */
+    public function setDispoNo(Request $request, FabricColor $fc)
+    {
+        DB::beginTransaction();
+        try {
+            if (empty($request->dispo_no)) {
+                throw new UserDisplayableException("Dispo no is required.");
+            }
+
+            $fc->dispo_no = $request->dispo_no;
+
+            if ($fc->isDirty('dispo_no')) {
+                $fc->save();
+                DB::commit();
+
+                return response()->json(['status' => 'success', 'message' => 'Dispo no saved successfully!'], 200);
+            }
+
+            return response()->json(['status' => 'error', 'message' => 'Dispo no either empty or not changed.'], 400);
+        } catch (Exception $exception) {
+            DB::rollBack();
+
+            return response()->json(['status' => 'error', 'message' => $exception->getMessage()], 400);
+        }
     }
 }

@@ -151,7 +151,17 @@ export default {
                     render: row => this.attributes.buyer_list[row.buyer_id]
                 },
                 {
-                    title: "Style",
+                    title: "Original Style",
+                    type: "text",
+                    key: "mr_style",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '100px',
+                },
+                {
+                    title: "GSL Style",
                     type: "text",
                     key: "style",
                     isVisible: true,
@@ -198,6 +208,16 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '42px',
+                },
+                {
+                    title: "Status",
+                    type: "custom-html",
+                    key: "order_status",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: false,
+                    textAlign: 'center',
+                    render: this.renderStatus
                 },
                 {
                     title: "FOB",
@@ -323,7 +343,18 @@ export default {
                 console.log(error);
             })
         },
-        
+        renderStatus(row) {
+            let costingStatus = "";
+            if (row.order_status == 'Approval Pending') {
+                costingStatus = '<i class="las la-recycle text-yellow f-25"></i>';
+            } else{
+                costingStatus = '<i class="las la-check-circle text-green f-25"></i>';
+            }
+            return `<a class="tooltip-container" onClick="showApprovalHistory(${row.order_id}, 1)">
+                ${costingStatus}
+                <span class="tooltip-text">${row.order_status}</span>
+            </a>`;
+        },
         loadHeaderItem(){
             const unitOptions = Object.keys(this.attributes.unit_list).map(key => ({ value: key, label: this.attributes.unit_list[key] }));
             const unitColumn = this.columns.find(column => column.key === 'unit_id');

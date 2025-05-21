@@ -429,7 +429,7 @@ class DailyLineTargetSetupController extends Controller
     public function generateAvailableLinesForTarget(Request $request)
     {
         DB::beginTransaction();
-        // dd($request->lines_for_target);
+        // dd($request->all());
         try {
             if (!$request->has('unit_id') || intval($request->unit_id) == 0) {
                 throw new \Exception("Unit information required.");
@@ -549,17 +549,51 @@ class DailyLineTargetSetupController extends Controller
                     if (isset($dataValue['helper'])) unset($dataValue['helper']);
                     if (isset($dataValue['iron_man'])) unset($dataValue['iron_man']);
                 }
-                
+                 $lastInsertedId = null;
                 if ($dailyLineTarget->exists()) {
                     $dailyLineTarget->update($dataValue);
-                    
+                    $lastInsertedId = $dailyLineTarget->first()->id;
                     $pt_ids[] = $dailyLineTarget->first()->id;
                 } else {
                     $dataValue['created_by'] = auth()->id();
                     $lineTarget = DailyLineTarget::create($dataValue);
-
+                    $lastInsertedId = $lineTarget->id;
                     $pt_ids[] = $lineTarget->id;
                 }
+                if($lastInsertedId) {
+                    if( $request->opr_id == 2 || $request->opr_id == 3) {
+                        foreach($line['lines_style_for_target'] as $row) {
+                            
+                            $checkTarget = DB::table('daily_line_style_targets')
+                                            ->where('pt_sewing_id', $lastInsertedId)
+                                            ->where('style_id', $row['style_id'])
+                                            ->where('production_date', $request->prod_date);
+                            if ($checkTarget->exists()) {
+                                $checkTarget->update([
+                                    'style_id' => $row['style_id'],
+                                    'production_date' => $request->prod_date,
+                                    'hr_unit_id' => $request->unit_id,
+                                    'target_qty' => $row['lines_style_for_target'],
+                                    'updated_by' => auth()->id(),
+                                    'updated_at' => now(),
+                                ]);
+                            } else {
+                                DB::table('daily_line_style_targets')->insert([
+                                    'pt_sewing_id' => $lastInsertedId,
+                                    'style_id' => $row['style_id'],
+                                    'production_date' => $request->prod_date,
+                                    'hr_unit_id' => $request->unit_id,
+                                    'target_qty' => $row['lines_style_for_target'],
+                                    'created_by' => auth()->id(),
+                                    'created_at' => now(),
+                                    'updated_at' => now(),
+                                    'updated_by' => auth()->id(),
+                                ]);
+                            }
+                        }
+                    }
+                }
+
             });
 
             // insert wash target
@@ -575,7 +609,7 @@ class DailyLineTargetSetupController extends Controller
                     ->where('opr_id', 9)->first();
 
                 if (!is_null($washLine)) {
-                    DailyLineTarget::create([
+                    $dailyLineTarget =  DailyLineTarget::create([
                         'hr_unit_id' => $request->unit_id,
                         'hr_floor_id' => $washLine->hr_line_floor_id,
                         'hr_line_id' => $washLine->hr_line_id,
@@ -594,6 +628,14 @@ class DailyLineTargetSetupController extends Controller
                     ]);
                 }
             }
+
+             // insert wash target
+            $dailyLineWashTarget =DB::table('daily_line_style_targets')
+                                ->where('hr_unit_id', $request->unit_id)
+                                ->where('opr_id', 9)
+                                ->where('production_date', $request->prod_date);
+
+
 
             $dailyProductions = DailyProduction::select('id')->whereIn('pt_daily_line_target_id', $pt_ids)->get();
             

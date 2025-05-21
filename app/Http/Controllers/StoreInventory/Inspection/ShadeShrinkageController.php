@@ -458,9 +458,11 @@ class ShadeShrinkageController extends Controller
                 'fcr.aw_clr_id',
                 'fcr.aw_clr_name',
                 'fcr.aw_clr_addt_name',
+                DB::raw("COALESCE(b.name, '-') as bin_name")
             )
             // ->leftJoin('mbm_store_inventory.fabric_colors AS fc', 'fcr.fc_id', 'fc.id')
             ->leftJoin('mbm_store_inventory.gate_in AS g', 'fcr.gi_id', 'g.id')
+            ->leftJoin("mbm_store_inventory.st_bin as b", "b.id", "fcr.bin_id")
             ->where('fcr.unit_id', $unitId)
             ->whereIn('fcr.gi_id', $_gateIns)
             ->whereIn('fcr.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE]);
@@ -950,8 +952,10 @@ class ShadeShrinkageController extends Controller
                     'art.art_name',
                     'g.shrinkage_sheet',
                     'g.mr_buyer_b_id',
+                    DB::raw("COALESCE(b.name, '-') as bin_name")
                 )
                 ->leftJoin('mbm_store_inventory.gate_in AS g', 'fcr.gi_id', 'g.id')
+                ->leftJoin("mbm_store_inventory.st_bin as b", "b.id", "fcr.bin_id")
                 ->leftJoin('mbmcomm.import_master AS im', 'g.import_master_id', 'im.id')
                 ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
                 ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')

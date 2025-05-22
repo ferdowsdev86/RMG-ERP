@@ -8,7 +8,7 @@
                                 <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
                                     <i class="las la-chevron-left"></i>
                                 </a>
-                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{item[0].name ?? ''}} Operations Configuration Details</h5>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Operations Configuration Details</h5>
                             </div>
                             <div class="col-md-4 text-right">
                                  <button
@@ -33,9 +33,7 @@
                             <br>
                             <table class="table table-bordered" width="100%">
                                 <tbody>
-                                    <tr>
-                                        <td colspan="13"> <strong>{{item[0].name ?? ''}}</strong></td>
-                                    </tr>
+                                    <tr><td colspan="9" class="text-center"><b>{{ item.length ? item[0].operation[0].unit_name : '' }}</b></td></tr>
                                      <tr>
                                         <td style="text-align:center;font-weight:bold;" >Part</td>
                                         <!-- <td style="text-align:center;font-weight:bold;" >CODE</td> -->
@@ -54,28 +52,28 @@
                                     </tr>
 
                                     <template v-for="(opPart, i) in item">
-                                        <template v-for="(op, ii) in opPart.operation">
-                                            <tr>
-                                            <td v-if="ii === 0" :rowspan="opPart.operation.length" style="text-align:center;">
-                                                {{ opPart.name }}
-                                            </td>
-                                            <td style="text-align:center;">{{ op.operation_name }}</td>
-                                            <td style="text-align:center;">{{ op.machine_short_name }}</td>
-                                            <td style="text-align:center;">{{ op.smv }}</td>
-                                            <td style="text-align:center;">{{ op.capacity }}</td>
-                                            <td style="text-align:center;">{{ op.reference_style_name }}</td>
-                                            <td style="text-align:center;">
-                                                <template v-if="op.process_video">
-                                                    <a :href="url+'/'+op.file_path" target="_blank" class="btn btn-sm btn-primary"><i class="fa fa-file-video-o" aria-hidden="true"></i></a>
-                                                </template>
-                                               
-                                            </td>
-                                            <td style="text-align:center;">{{ op.reason_for_updating  }}</td>
-                                            <!-- <td style="text-align:center;">{{ op.per_rate }}</td>
-                                            <td style="text-align:center;">{{ op.smv_ws_time }}</td>
-                                            <td style="text-align:center;">{{ op.avg_cycle_time }}%</td>
-                                            <td style="text-align:center;">{{ op.nit_smv }}</td> -->
-                                            <td style="text-align:center;">{{ op.remarks }}</td>
+                                        <template v-for="(op, j) in opPart.operation">
+                                            <tr :key="`${i}_${j}`">
+                                                <td v-if="j === 0" :rowspan="opPart.operation.length" style="text-align:center;vertical-align: top;">
+                                                    {{ opPart.name }}
+                                                </td>
+                                                <td style="text-align:center;">{{ op.operation_name }}</td>
+                                                <td style="text-align:center;">{{ op.machine_short_name }}</td>
+                                                <td style="text-align:center;">{{ op.smv }}</td>
+                                                <td style="text-align:center;">{{ op.capacity }}</td>
+                                                <td style="text-align:center;">{{ op.reference_style_name }}</td>
+                                                <td style="text-align:center;">
+                                                    <template v-if="op.process_video">
+                                                        <a :href="url+'/'+op.file_path" target="_blank" class="btn btn-sm btn-primary"><i class="fa fa-file-video-o" aria-hidden="true"></i></a>
+                                                    </template>
+
+                                                </td>
+                                                <td style="text-align:center;">{{ op.reason_for_updating  }}</td>
+                                                <!-- <td style="text-align:center;">{{ op.per_rate }}</td>
+                                                <td style="text-align:center;">{{ op.smv_ws_time }}</td>
+                                                <td style="text-align:center;">{{ op.avg_cycle_time }}%</td>
+                                                <td style="text-align:center;">{{ op.nit_smv }}</td> -->
+                                                <td style="text-align:center;">{{ op.remarks }}</td>
                                             </tr>
                                         </template>
                                     </template>

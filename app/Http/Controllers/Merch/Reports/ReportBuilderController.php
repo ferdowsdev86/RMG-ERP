@@ -376,9 +376,6 @@ class ReportBuilderController extends Controller
                 }
             }
 
-
-
-
             if (in_array($input['report_type'],['shipment_schedule','order_details','order_consumption_monitoring','order_reconciliation','pcd_incorrect','style_details','order_po_details','pi_details', 'pi_cad_review','shipment_plan'])) {
                 $getData = $data;
             } else {
@@ -418,6 +415,7 @@ class ReportBuilderController extends Controller
                 $result['total_wash'] = round(collect($getData['buyer_wise_data'])->flatten(1)->sum('total_order_wash'));
                 $result['total_fob'] = round(collect($getData['buyer_wise_data'])->flatten(1)->sum('total_order_fob'));
                 $result['total_po'] = collect($getData['buyer_wise_data'])->flatten(1)->sum('total_po');
+                $result['total_export_po'] = collect($getData['buyer_wise_data'])->flatten(1)->sum('total_export_po');
 
             }
             // dd($result);
@@ -3112,17 +3110,19 @@ class ReportBuilderController extends Controller
             ->where('mr_operation_opr_id', 9)
             ->get()->keyBy('mr_style_stl_id');
 
-        $erppoList = DB::table('mr_purchase_order as a')
+        $poList = DB::table('mr_purchase_order as a')
             ->select('a.po_id as id', 'a.mr_order_entry_order_id', 'b.order_code as mbm_order', 'a.po_no', 'a.po_qty',
-            'a.po_ex_fty', 'c.clr_name','cnt.cnt_name as country','a.item_description')
+            'a.po_ex_fty', 'c.clr_name','cnt.cnt_name as country','a.item_description', 'a.selling_fob', 'epo.inv_qty as export_qty', 'epo.unit_price as export_price')
+            ->leftJoin('mbmcomm.export_child_po_info as epo', 'a.po_id', '=', 'epo.mr_purchase_order_id')
             ->leftJoin('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
             ->leftJoin('mr_material_color as c', 'c.clr_id', '=', 'a.clr_id')
             ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
             ->whereIn('a.mr_order_entry_order_id', $orderId)
             ->get()->groupBy('mbm_order');
-        $mbmPoList = $this->getOraPoList($mbmorderId);
+        
+        // $mbmPoList = $this->getOraPoList($mbmorderId);
 
-        $poList = array_merge($mbmPoList->toArray(), $erppoList->toArray());
+        // $poList = array_merge($mbmPoList->toArray(), $erppoList->toArray());
 
         if (isset($input['po_no']) && $input['po_no'] != '') {
             $poList = collect($poList)->map(function ($q) use ($input) {
@@ -3134,7 +3134,7 @@ class ReportBuilderController extends Controller
         }
         $units = unit_by_id();
         $unitsSortingOrder = ['MBM' => 1,'CEIL'=>2,'AQL'=>3,'GSL'=>4];
-        $monthlyOrder = collect($monthlyOrder)->map(function ($q, $k) use ($styleFob, $orderFob, $washCost, $poList, $mbmPoList, $input, $oracleOrdersFile,$sales_contact_info, $wash_types,$unitsSortingOrder, $units) {
+        $monthlyOrder = collect($monthlyOrder)->map(function ($q, $k) use ($styleFob, $orderFob, $washCost, $poList, $input, $oracleOrdersFile,$sales_contact_info, $wash_types,$unitsSortingOrder, $units) {
             $q = (object) $q;
             $erp_file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
             $q->contract_unit = isset($units[$q->contract_unit]) ? $units[$q->contract_unit]['hr_unit_short_name'] : $q->contract_unit;
@@ -3192,9 +3192,11 @@ class ReportBuilderController extends Controller
             $q->button = $button;
             if (count($q->poList) > 0) {
                 $q->total_po = collect($q->poList)->sum('po_qty');
+                $q->total_export_po = collect($q->poList)->sum('export_qty');
                 $q->count_po = collect($q->poList)->count();
             } else {
                 $q->total_po = 0;
+                $q->total_export_po = 0;
                 $q->count_po = 0;
             }
 
@@ -3210,7 +3212,7 @@ class ReportBuilderController extends Controller
             }
 
         })->filter();
-
+        // dd($monthlyOrder[0]);
         $data = [
             'buyer_wise_data' => $monthlyOrder->sortBy('buyer')->groupBy('buyer'),
             'unit_wise_data' => $monthlyOrder->sortBy('unit_sort')->groupBy('unit')->map(function($u,$ukey){
@@ -3224,6 +3226,7 @@ class ReportBuilderController extends Controller
                     $buyer->total_po      = $b->sum('count_po');
                     $buyer->order_qty     = $b->sum('order_qty');
                     $buyer->po_qty        = $b->sum('total_po');
+                    $buyer->export_po_qty = $b->sum('total_export_po');
                     $buyer->cm            = $b->avg('cm');
                     $buyer->total_cm      = $b->sum('total_order_cm');
                     $buyer->wash_cm       = $b->avg('wsh_cm');
@@ -3237,6 +3240,7 @@ class ReportBuilderController extends Controller
                 $unit->total_po       = $u->sum('count_po');
                 $unit->order_qty      = $u->sum('order_qty');
                 $unit->po_qty         = $u->sum('total_po');
+                $unit->export_po_qty  = $u->sum('total_export_po');
                 $unit->cm             = $u->avg('cm');
                 $unit->total_cm       = $u->sum('total_order_cm');
                 $unit->wash_cm        = $u->avg('wsh_cm');

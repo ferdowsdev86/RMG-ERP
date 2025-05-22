@@ -156,7 +156,7 @@ export default {
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
-                    width: '120px',
+                    width: '60px',
                     render: row => this.attributes.unit_list[row.os_unit_id]
                 },
                 {

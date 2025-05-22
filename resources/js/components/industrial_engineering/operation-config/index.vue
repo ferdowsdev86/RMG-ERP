@@ -291,7 +291,7 @@
                 </div>
             </div>
 
-            <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false" />
+            <ViewModal v-if="viewModalShow" :item="viewData" @hideModal="viewModalShow = false" />
         </div><!-- /.page-content -->
     </div>
 </template>
@@ -348,7 +348,7 @@ data() {
         proposedDesignations:[],
         employees:[],
         new_employees:[],
-        views:true,
+        viewModalShow:false,
         edits:true,
         hr_units:[],
         viewData:{},
@@ -417,6 +417,7 @@ data() {
                 isFilter: true,
                 orderable: true,
                 textAlign: 'left',
+                render: row => this.addNewLine(row.operation_name)
                 // width: '70%',
             },
             // {
@@ -537,8 +538,8 @@ data() {
                         {
                             label: "View",
                             icon: "fa-eye",
-                            action: this.views,
-                            disabled: row => !this.views
+                            action: this.viewDetails,
+                            disabled: row => false
                         }
                     ],
             },
@@ -657,7 +658,7 @@ methods: {
 
 
     },
-    views(row){
+    viewDetails(row){
         console.log(row);
         this.viewData = {};
         try {
@@ -665,7 +666,7 @@ methods: {
                 .get(`operation-config/by-part/${row.part}`)
                 .then((response) => {
                     this.viewData = response.data;
-                    this.viewModal = true;
+                    this.viewModalShow = true;
                 });
         } catch (e) {
             console.log(e);
@@ -1021,6 +1022,32 @@ methods: {
         this.entryModal = false;
         this.employees = [];
     },
+    addNewLine(invoices)
+        {
+            // Split the invoices string by ', '
+            let parts = invoices.split(', ');
+
+            // Define the threshold for new line insertion
+            // let threshold = containsMBLorHBL ? 2 : 3;
+            let threshold = 3;
+
+            // Join the parts array, adding a newline after every threshold element
+            let result = parts.reduce((acc, cur, index) => {
+            // Add current part to the accumulator
+            acc += cur.trim();
+
+            // Add newline after every threshold element
+            if ((index + 1) % threshold === 0 && index !== parts.length - 1) {
+                acc += '<br>';
+            } else {
+                acc += ', ';
+            }
+
+            return acc;
+            }, '');
+
+            return result;
+        }
 //     designationWiseGradeNew()
 //     {
 //                if(this.fields.new_emp_designation_id == '374')

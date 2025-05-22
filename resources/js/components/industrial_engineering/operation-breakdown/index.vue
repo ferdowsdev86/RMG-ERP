@@ -31,8 +31,8 @@
                                     <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ modalType }} Operation Breakdown</h5>
                                 </div>
                                 <div class="col-md-5 text-right">
-                                    <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="modalType === 'Add' ? save() : update()">
-                                        <i class="las la-check"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}
+                                    <button type="button" :disabled="btnDisable" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="modalType === 'Add' ? save() : update()">
+                                        <i class="fa" :class="btnLoader ? 'fa-spinner fa-spin' : 'fa-save'"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}
                                     </button>
                                 </div>
                             </div>
@@ -67,7 +67,7 @@
                                             <!-- <div class="row"> -->
                                                 <div class="col-2">
                                                     <div class="form-group has-required has-float-label mb-2">
-                                                        <v-select class="select-data" id="unit" v-model="fields.hr_unit_id"
+                                                        <v-select class="select-data" id="unit" :disabled="fields.id ? true : false" v-model="fields.hr_unit_id"
                                                             :options="hr_units" label="hr_unit_short_name"
                                                             :reduce="(unit) => unit.hr_unit_id" placeholder="Select Unit Name">
                                                         </v-select>
@@ -76,7 +76,7 @@
                                                 </div>
                                                 <div class="col-2">
                                                     <div class="form-group has-required has-float-label mb-2">
-                                                        <v-select class="select-data" id="buyer" v-model="fields.buyer_id"
+                                                        <v-select class="select-data" id="buyer" :disabled="fields.id ? true : false" v-model="fields.buyer_id"
                                                             :options="buyers" label="b_name"
                                                             :reduce="(buyer) => buyer.b_id" placeholder="Select Buyer Name">
                                                         </v-select>
@@ -85,7 +85,7 @@
                                                 </div>
                                                 <div class="col-2">
                                                     <div class="form-group has-required has-float-label mb-2">
-                                                        <v-select class="select-data" id="style_id" v-model="fields.style_id"
+                                                        <v-select class="select-data" id="style_id" :disabled="fields.id ? true : false" v-model="fields.style_id"
                                                             :options="styles" label="stl_no" @search="onStyleSearch" @input="fetchStyleTotalQty()" :filterable="true"
                                                             :reduce="(style) => style.stl_id"  placeholder="Select Style Name">
                                                         </v-select>
@@ -101,7 +101,7 @@
                                                 </div>
                                                 <div class="col-2">
                                                     <div class="form-group has-required has-float-label mb-2">
-                                                        <v-select class="select-data" id="line_id" v-model="fields.line_id"
+                                                        <v-select class="select-data" id="line_id" :disabled="fields.id ? true : false" v-model="fields.line_id"
                                                             :options="fields.hr_unit_id ? Object.values(lines[fields.hr_unit_id]) : []" label="line_name"
                                                             :reduce="(line) => line.line_id" placeholder="Select Line Name">
                                                         </v-select>
@@ -136,7 +136,7 @@
 
                                                 <div class="col-1">
                                                     <div class="form-group has-required has-float-label mb-2">
-                                                        <input type="number" v-model="fields.target_hndrd_ef_ten_hrs" class="form-control text-center"
+                                                        <input type="number" v-model="fields.target_hndrd_eff_ten_hrs" class="form-control text-center"
                                                         id="target_100_ef_10_hrs" readonly placeholder="T.100% Ef" title="TARGET 100% EFFICIENFY (10 HRS)"/>
                                                         <label for="target_100_ef_10_hrs" title="TARGET 100% EFFICIENFY (10 HRS)">T.100% Eff. (10 Hrs)</label>
                                                     </div>
@@ -144,7 +144,7 @@
 
                                                 <div class="col-1">
                                                     <div class="form-group has-required has-float-label mb-2">
-                                                        <input type="number" v-model="fields.target_given_ef_ten_hrs" class="form-control text-center"
+                                                        <input type="number" v-model="fields.target_given_eff_ten_hrs" class="form-control text-center"
                                                         id="target_75_ef_10_hrs" readonly placeholder="T.75% Ef" title="TARGET 75% EFFICIENFY (10 HRS)"/>
                                                         <label for="target_75_ef_10_hrs" title="TARGET 75% EFFICIENFY (10 HRS)">T.{{fields.efficiency}}% Eff. (10 Hrs)</label>
                                                     </div>
@@ -152,7 +152,7 @@
 
                                                 <div class="col-1">
                                                     <div class="form-group has-required has-float-label mb-2">
-                                                        <input type="number" v-model="fields.target_given_ef_one_hrs" class="form-control text-center"
+                                                        <input type="number" v-model="fields.target_given_eff_one_hrs" class="form-control text-center"
                                                         id="target_75_ef_1_hrs" readonly placeholder="T.75% Ef.1H" title="TARGET 75% EFFICIENFY (01 HRS)"/>
                                                         <label for="target_75_ef_1_hrs" title="TARGET 75% EFFICIENFY (01 HRS)">T.{{fields.efficiency}}% Ef. 1H</label>
                                                     </div>
@@ -204,7 +204,7 @@
                                                 </div>
                                                 <div class="col-1">
                                                     <div class="form-group has-required has-float-label mb-2">
-                                                        <input type="number" v-model="fields.planed_Target" class="form-control text-center"
+                                                        <input type="number" v-model="fields.planed_target" class="form-control text-center"
                                                         id="planed_Target" placeholder="P Target" title="PLANED TARGET"/>
                                                         <label for="planed_Target" title="PLANED TARGET">P Target </label>
                                                     </div>
@@ -220,7 +220,7 @@
                                                     <div class="form-group has-required has-float-label d-flex align-items-center mb-0" style="padding: 0px;">
                                                         <v-select
                                                             class="select-data flex-grow-1"
-                                                            id="part"
+                                                            id="part"  :disabled="fields.id ? true : false"
                                                             v-model="part_ids" multiple
                                                             :options="operationPartList"
                                                             label="name"
@@ -236,10 +236,10 @@
                                                 </div>
                                                 <div class="col-md-2">
                                                     <div class="form-group mb-0">
-                                                        <button type="button" class="btn btn-sm btn-success text-white"  @click="fetchSelectedPartOperations()"> <i class="fa" :class="tableLoader ? 'fa-spinner fa-spin' : 'fa-check-circle'"></i>Confirm</button>
+                                                        <button type="button"  :disabled="fields.id ? true : false" class="btn btn-sm btn-success text-white"  @click="fetchSelectedPartOperations()"> <i class="fa" :class="tableLoader ? 'fa-spinner fa-spin' : 'fa-check-circle'"></i>Confirm</button>
                                                     </div>
                                                 </div>
-                                                <div class="col-md-12 table-responsive py-0" style="height:350px;z-index: 99;">
+                                                <div class="col-md-12 table-responsive py-0" style="height:600px;z-index: 99;">
                                                     <table class="table table-bordered table-sm" style="width: 100%;">
                                                         <thead>
                                                             <tr class="bg-primary text-center sticky-head">
@@ -267,9 +267,9 @@
                                                                         <td style="vertical-align: top;" :rowspan="part.operations.length" v-if="j===0">{{ part.part_name }}</td>
                                                                         <td style="white-space:nowrap;" >{{ op.operation_name }}</td>
                                                                         <td style="white-space:nowrap;">{{ op.machine_name }}</td>
-                                                                        <td><input type="text" @input="total_smv()" style="width:80px;text-align: center;" :name="`smv_${op.sl}`" v-model="op.smv" @keydown.enter="focusNext($event,1)" @keydown.down="focusNext($event,1)"  @keydown.up="focusPrevious($event,1)" @keydown.right="focusRight($event,1)"  @keydown.left="focusLeft($event)" /></td>
-                                                                        <td><input type="text" style="width:80px;text-align: center;" v-model="op.tgt_per_hr"  :name="`smv_${op.sl}`" @keydown.enter="focusNext($event,2)" @keydown.down="focusNext($event,2)"  @keydown.up="focusPrevious($event,2)" @keydown.right="focusRight($event,2)"  @keydown.left="focusLeft($event,2)" /></td>
-                                                                        <td><input type="text" style="width:80px;text-align: center;" v-model="op.tml"  :name="`tml_${op.sl}`" @keydown.enter="focusNext($event,3)" @keydown.down="focusNext($event,3)"  @keydown.up="focusPrevious($event,3)" @keydown.right="focusRight($event,3)"  @keydown.left="focusLeft($event,3)" /></td>
+                                                                        <td><input type="text" readonly @input="total_smv()" style="width:80px;text-align: center;" :name="`smv_${op.sl}`" v-model="op.smv" @keydown.enter="focusNext($event,1)" @keydown.down="focusNext($event,1)"  @keydown.up="focusPrevious($event,1)" @keydown.right="focusRight($event,1)"  @keydown.left="focusLeft($event)" /></td>
+                                                                        <td><input type="text" readonly style="width:80px;text-align: center;" v-model="op.tgt_per_hr"  :name="`smv_${op.sl}`" @keydown.enter="focusNext($event,2)" @keydown.down="focusNext($event,2)"  @keydown.up="focusPrevious($event,2)" @keydown.right="focusRight($event,2)"  @keydown.left="focusLeft($event,2)" /></td>
+                                                                        <td><input type="text" readonly style="width:80px;text-align: center;" v-model="op.tml"  :name="`tml_${op.sl}`" @keydown.enter="focusNext($event,3)" @keydown.down="focusNext($event,3)"  @keydown.up="focusPrevious($event,3)" @keydown.right="focusRight($event,3)"  @keydown.left="focusLeft($event,3)" /></td>
                                                                         <td><input type="text" @input="total_aml()"  style="width:80px;text-align: center;" v-model="op.aml" :name="`aml_${op.sl}`"  @keydown.enter="focusNext($event,4)" @keydown.down="focusNext($event,4)"  @keydown.up="focusPrevious($event,4)" @keydown.right="focusRight($event,4)"  @keydown.left="focusLeft($event,4)" /></td>
                                                                         <td><input type="text" @input="total_op()"  style="width:80px;text-align: center;" v-model="op.op" :name="`op_${op.sl}`"  @keydown.enter="focusNext($event,5)" @keydown.down="focusNext($event,5)"  @keydown.up="focusPrevious($event,5)" @keydown.right="focusRight($event,5)"  @keydown.left="focusLeft($event,5)" /></td>
                                                                         <td><input type="text" @input="total_hp()"  style="width:80px;text-align: center;" v-model="op.hp" :name="`hp_${op.sl}`"  @keydown.enter="focusNext($event,6)" @keydown.down="focusNext($event,6)"  @keydown.up="focusPrevious($event,6)" @keydown.right="focusRight($event,6)"  @keydown.left="focusLeft($event,6)" /></td>
@@ -328,6 +328,8 @@ data() {
         po_loading: false,
         isModalVisible: false,
         entryModalPartName: false,
+        btnDisable:false,
+        btnLoader:false,
         modalType:'Add',
         modalTitle:'',
         tableData:[],
@@ -398,120 +400,80 @@ data() {
                 isVisible: true,
                 isFilter: true,
                 orderable: true,
-                textAlign: 'left',
-                width: '230px',
+                textAlign: 'center',
             },
             {
-                title: "Operation Name",
+                title: "Buyer",
                 type: "text",
-                key: "name",
+                key: "b_name",
                 isVisible: true,
                 isFilter: true,
                 orderable: true,
-                textAlign: 'left',
-                width: '90%',
+                textAlign: 'center',
             },
-            // {
-            //     title: "Sub Operation Name",
-            //     type: "text",
-            //     key: "operation_id",
-            //     isVisible: true,
-            //     isFilter: true,
-            //     orderable: true,
-            //     textAlign: 'left',
-            //     width: '200px',
-            // },
-            // {
-            //     title: "Code",
-            //     type: "text",
-            //     key: "code",
-            //     isVisible: true,
-            //     isFilter: true,
-            //     orderable: true,
-            //     textAlign: 'center',
-            //     width: '100px',
-            // },
-            // {
-            //     title: "Machine Name",
-            //     type: "text",
-            //     key: "mc",
-            //     isVisible: true,
-            //     isFilter: true,
-            //     orderable: true,
-            //     textAlign: 'left',
-            //     width: '100px',
-            // },
-            // {
-            //     title: "SMV",
-            //     type: "text",
-            //     key: "smv",
-            //     isVisible: true,
-            //     isFilter: false,
-            //     orderable: true,
-            //     textAlign: 'center',
-            //     width: '100px',
-            // },
-            // {
-            //     title: "P/RATE",
-            //     type: "text",
-            //     key: "per_rate",
-            //     isVisible: true,
-            //     isFilter: false,
-            //     orderable: true,
-            //     textAlign: 'center',
-            //     width: '50px',
-            // },
-            // {
-            //     title: "Capacity",
-            //     type: "text",
-            //     key: "capacity",
-            //     isVisible: true,
-            //     isFilter: false,
-            //     orderable: true,
-            //     textAlign: 'center',
-            //     width: '50px',
-            // },
-            // {
-            //     title: "SMV WS TIME",
-            //     type: "text",
-            //     key: "smv_ws_time",
-            //     isVisible: true,
-            //     isFilter: false,
-            //     orderable: true,
-            //     textAlign: 'center',
-            //     width: '50px',
-            // },
-            // {
-            //     title: "AVG Cycle Time",
-            //     type: "text",
-            //     key: "avg_cycle_time",
-            //     isVisible: true,
-            //     isFilter: false,
-            //     orderable: true,
-            //     textAlign: 'center',
-            //     width: '50px',
-            // },
-
-            // {
-            //     title: "NIT SMV",
-            //     type: "text",
-            //     key: "nit_smv",
-            //     isVisible: true,
-            //     isFilter: false,
-            //     orderable: true,
-            //     textAlign: 'center',
-            //     width: '50px',
-            // },
-            // {
-            //     title: "Req",
-            //     type: "text",
-            //     key: "req_qty",
-            //     isVisible: true,
-            //     isFilter: false,
-            //     orderable: true,
-            //     textAlign: 'center',
-            //     width: '200px',
-            // },
+            {
+                title: "Style",
+                type: "text",
+                key: "stl_no",
+                isVisible: true,
+                isFilter: true,
+                orderable: true,
+                textAlign: 'center',
+            },
+            {
+                title: "Line",
+                type: "text",
+                key: "line_name",
+                isVisible: true,
+                isFilter: true,
+                orderable: true,
+                textAlign: 'center',
+            },
+            {
+                title: "Manpower",
+                type: "text",
+                key: "total_manpower",
+                isVisible: true,
+                isFilter: true,
+                orderable: true,
+                textAlign: 'center',
+            },
+            {
+                title: "SMV",
+                type: "text",
+                key: "total_smv",
+                isVisible: true,
+                isFilter: true,
+                orderable: true,
+                textAlign: 'center',
+            },
+            {
+                title: "Pitch Time",
+                type: "text",
+                key: "pitch_time",
+                isVisible: true,
+                isFilter: true,
+                orderable: true,
+                textAlign: 'center',
+            },
+            {
+                title: "Effeiciency",
+                type: "text",
+                key: "efficiency",
+                isVisible: true,
+                isFilter: true,
+                orderable: true,
+                textAlign: 'center',
+            },
+            {
+                title: "Plan. Working Hr.",
+                type: "text",
+                key: "planed_working_hour",
+                isVisible: true,
+                isFilter: true,
+                orderable: true,
+                textAlign: 'center',
+            },
 
             {
                 title: "Action",
@@ -525,12 +487,17 @@ data() {
                 render: row => '<button type="button" class="action-btn dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Action"><i class="las la-cog action-icon-group"></i></button>',
                 icon: row => 'ace-icon fa fa-pencil bigger-120',
                 actions: [
-
+                        {
+                            label: "Edit",
+                            icon: "fa-edit",
+                            action: this.editData,
+                            disabled: row => false
+                        },
                         {
                             label: "View",
                             icon: "fa-eye",
-                            action: this.views,
-                            disabled: row => !this.views
+                            action: this.viewDetails,
+                            disabled: row => false
                         }
                     ],
             },
@@ -575,43 +542,43 @@ methods: {
       const efficiency = parseFloat(this.fields.efficiency) > 0 ? (parseFloat(this.fields.efficiency)/100) : 0;
 
       if (smv > 0 && manpower > 0 && hours > 0) {
-        this.fields.target_hndrd_ef_ten_hrs = Math.round(manpower * 60 * hours / smv);
-        this.fields.target_given_ef_ten_hrs =
-          efficiency > 0 ? Math.round(this.fields.target_hndrd_ef_ten_hrs / efficiency) : 0;
-        this.fields.target_given_ef_one_hrs =
-          this.fields.target_given_ef_ten_hrs > 0 ? Math.round(this.fields.target_given_ef_ten_hrs / 10) : 0;
+        this.fields.target_hndrd_eff_ten_hrs = Math.round(manpower * 60 * hours / smv);
+        this.fields.target_given_eff_ten_hrs =
+          efficiency > 0 ? Math.round(this.fields.target_hndrd_eff_ten_hrs / efficiency) : 0;
+        this.fields.target_given_eff_one_hrs =
+          this.fields.target_given_eff_ten_hrs > 0 ? Math.round(this.fields.target_given_eff_ten_hrs / 10) : 0;
       } else {
-        this.fields.target_hndrd_ef_ten_hrs = 0;
-        this.fields.target_given_ef_ten_hrs = 0;
-        this.fields.target_given_ef_one_hrs = 0;
+        this.fields.target_hndrd_eff_ten_hrs = 0;
+        this.fields.target_given_eff_ten_hrs = 0;
+        this.fields.target_given_eff_one_hrs = 0;
       }
     },
     total_smv() {
         if (!this.fields.operationLists || !this.fields.operationLists.length) return 0;
-        return this.fields.operationLists
+        return (this.fields.operationLists
         .flatMap(part => part.operations || [])
-        .reduce((total, { smv }) => total + parseFloat(smv || 0), 0);
+        .reduce((total, { smv }) => total + parseFloat(smv || 0), 0)).toFixed(2);
     },
 
     total_aml() {
         if (!this.fields.operationLists || !this.fields.operationLists.length) return 0;
-        return this.fields.operationLists
+        return (this.fields.operationLists
         .flatMap(part => part.operations || [])
-        .reduce((total, { aml }) => total + parseFloat(aml || 0), 0);
+        .reduce((total, { aml }) => total + parseFloat(aml || 0), 0)).toFixed(2);
     },
 
     total_op() {
         if (!this.fields.operationLists || !this.fields.operationLists.length) return 0;
-        return this.fields.operationLists
+        return (this.fields.operationLists
         .flatMap(part => part.operations || [])
-        .reduce((total, { op }) => total + parseFloat(op || 0), 0);
+        .reduce((total, { op }) => total + parseFloat(op || 0), 0)).toFixed(2);
     },
 
     total_hp() {
         if (!this.fields.operationLists || !this.fields.operationLists.length) return 0;
-        return this.fields.operationLists
+        return (this.fields.operationLists
         .flatMap(part => part.operations || [])
-        .reduce((total, { hp }) => total + parseFloat(hp || 0), 0);
+        .reduce((total, { hp }) => total + parseFloat(hp || 0), 0)).toFixed(2);
     },
     pitchTimeCalculation()
     {
@@ -860,11 +827,10 @@ methods: {
             line_id:'',
             style_qty: null,
             efficiency: null,
-            manpower: null,
             planed_working_hour: null,
-            target_hndrd_ef_ten_hrs:null,
-            target_given_ef_ten_hrs:null,
-            target_given_ef_one_hrs:null,
+            target_hndrd_eff_ten_hrs:null,
+            target_given_eff_ten_hrs:null,
+            target_given_eff_one_hrs:null,
             no_of_operator:null,
             no_of_helper:null,
             total_manpower:null,
@@ -883,33 +849,120 @@ methods: {
         this.editIndex = '';
     },
 
-
-
     save() {
+        if(this.btnDisable) return;
         if (this.fields.operationLists.length > 0)
         {
-            if(!this.fields.part)
-            {
-                $.notify('The Part Name field is required!','error');
-            }
-            else{
-                axios
-                .post("/industrial_engineering/operation-breakdown", this.fields)
-                .then(res => {
-                    $.notify(res.data.message,res.data.status);
+            this.btnDisable = this.btnLoader = true;
+            axios
+            .post("/industrial_engineering/operation-breakdown", this.fields)
+            .then(res => {
+                this.btnDisable = this.btnLoader = false;
+                $.notify(res.data.message,res.data.status);
+                if(res.data.status === 'success')
+                {
                     this.entryModal=false;
+                    this.fields = {
+                        hr_unit_id:'',
+                        buyer_id:'',
+                        style_id:'',
+                        line_id:'',
+                        style_qty: null,
+                        efficiency: null,
+                        planed_working_hour: null,
+                        target_hndrd_eff_ten_hrs:null,
+                        target_given_eff_ten_hrs:null,
+                        target_given_eff_one_hrs:null,
+                        no_of_operator:null,
+                        no_of_helper:null,
+                        total_manpower:null,
+                        machine_smv:null,
+                        manual_smv:null,
+                        total_smv:null,
+                        planed_target:null,
+                        pitch_time:null,
+                        operationLists:[],
+                    };
                     this.getData();
-                })
-                .catch(err=>{
-                    console.log(err);
-                });
+                }
 
-            }
-
-
+            })
+            .catch(err=>{
+                console.log(err);
+            });
         }else{
             $.notify('Please add at least one row into table!','error');
         }
+    },
+    update() {
+        if(this.btnDisable) return;
+        if (this.fields.operationLists.length > 0)
+        {
+            this.btnDisable = this.btnLoader = true;
+            axios
+            .put("/industrial_engineering/operation-breakdown/"+this.fields.id, this.fields)
+            .then(res => {
+                this.btnDisable = this.btnLoader = false;
+                $.notify(res.data.message,res.data.status);
+                if(res.data.status === 'success')
+                {
+                    this.entryModal=false;
+                    this.fields = {};
+                    this.getData();
+                }
+
+            })
+            .catch(err=>{
+                console.log(err);
+            });
+        }else{
+            $.notify('Please add at least one row into table!','error');
+        }
+    },
+
+    editData(row)
+    {
+        this.fields = {
+            id:row.id,
+            hr_unit_id:row.hr_unit_id,
+            buyer_id:row.buyer_id,
+            style_id:row.style_id,
+            line_id:row.line_id,
+            style_qty: null,
+            efficiency: row.efficiency,
+            planed_working_hour: row.planed_working_hour,
+            target_hndrd_eff_ten_hrs:row.target_hndrd_eff_ten_hrs,
+            target_given_eff_ten_hrs:row.target_given_eff_ten_hrs,
+            target_given_eff_one_hrs:row.target_given_eff_one_hrs,
+            no_of_operator:row.no_of_operator,
+            no_of_helper:row.no_of_helper,
+            total_manpower:row.total_manpower,
+            machine_smv:row.machine_smv,
+            manual_smv:row.manual_smv,
+            total_smv:row.total_smv,
+            planed_target:row.planed_target,
+            pitch_time:row.pitch_time,
+            operationLists:[],
+        };
+        this.fetchStyleTotalQty();
+        this.styles = [{buyer_id:row.buyer_id,stl_id:row.style_id,stl_no:row.stl_no+(row.se_name ? ' '+row.se_name : '')}];
+        this.modalType = 'Edit';
+        this.entryModal = true;
+        this.modalTitle = 'Operation Breakdown Edit';
+        this.tableLoader = true;
+        axios
+            .get(`/industrial_engineering/operation-breakdown/${row.id}`)
+            .then((response) => {
+                this.tableLoader = false;
+                this.part_ids = response.data.part_ids;
+                this.fields.operationLists = response.data.operations;
+            });
+      
+    },
+    viewDetails(row)
+    {
+        this.viewData = row;
+        this.viewModal = true;
     },
 
 

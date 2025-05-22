@@ -15,9 +15,9 @@
             <div class="panel">
                 <div class="panel-body pb-0">
                     <div class="filter-option row">
-                        <div class="col-sm-4 pb-0">
+                        <div class="col-sm-3 pb-0">
                             <div class="form-group has-float-label has-required select-search-group">
-                                <v-select v-model="fields.unit_id" label="unit_name"
+                                <v-select v-model="fields.unit_id" label="shortcode"
                                     :reduce="unit_name => unit_name.id"
                                     :filterable="false" :options="attributes.unit_select_list" id="unit"
                                     placeholder="Type to search unit ..." @input="onChangeOperation">
@@ -73,12 +73,12 @@
                                     <tr class="bg-primary sticky-top">
                                         
                                         <th width="12%" class="text-center bg-custom">
-                                            Style <br>
-                                            Order no
+                                            Style
+                                            <!-- <br>Order no -->
                                         </th>
                                         <th nowrap class="text-center bg-custom">
                                             Color Name <br>
-                                            Color Qty
+                                            (Color Qty)
                                         </th>
                                         <th class="text-center bg-custom">Cutting Qty</th>
                                         <th class="text-center bg-custom">Sewing Qty</th>
@@ -95,7 +95,7 @@
                                         
                                         <td class="bg-custom">
                                             <a class="nowrap" data-toggle="tooltip" data-placement="top" :title="item.style" :data-original-title="item.style">{{ item.style.length >= 15 ? item.style.substring(0,15) + ".." : item.style }}</a> <br>
-                                            {{ item.mr_order_code }}
+                                            {{ item.type }}
                                         </td>
                                         <td class="bg-custom">
                                             <span class="nowrap">
@@ -106,49 +106,54 @@
                                                 }}
                                               </span>
                                               <br>
-                                              {{ item.clr_qty }}
+                                              ({{ item.clr_qty }})
                                         </td>
                                         <td>
                                             <div class="input-group mb-3 input-group-adjust">
                                               <input v-model="item.cutting_qty" type="number" class="form-control entry-control">
-                                              <span class="input-group-text">{{ item.total_cutting }}</span>
+                                              <span class="input-group-text fwb">{{ item.total_cutting }}</span>
                                             </div>
                                         </td>
                                         <td>
                                             <div class="input-group mb-3 input-group-adjust">
                                               <input v-model="item.sewing_qty" type="number" class="form-control entry-control">
-                                              <span class="input-group-text">{{ item.total_sewing }}</span>
+                                              <span class="input-group-text fwb">{{ item.total_sewing }}</span>
                                             </div>
                                         </td>
                                         <td>
-                                            <div class="input-group mb-3 input-group-adjust">
+                                            <div v-if="item.type == 'C2P'" class="input-group mb-3 input-group-adjust">
                                               <input v-model="item.wash_send" type="number" class="form-control entry-control">
-                                              <span class="input-group-text">{{ item.total_wash_send }}</span>
+                                              <span class="input-group-text fwb">{{ item.total_wash_send }}</span>
                                             </div>
+                                            <span class='text-center' v-else>-</span>
                                         </td>
                                         <td>
-                                            <div class="input-group mb-3 input-group-adjust">
+                                            <div v-if="item.type == 'C2P'" class="input-group mb-3 input-group-adjust">
                                               <input v-model="item.wash_qty" type="number" class="form-control entry-control">
-                                              <span class="input-group-text">{{ item.total_wash_prod }}</span>
+                                              <span class="input-group-text fwb">{{ item.total_wash_prod }}</span>
                                             </div>
+                                            <span class='text-center' v-else>-</span>
                                         </td>
                                         <td>
-                                            <div class="input-group mb-3 input-group-adjust">
+                                            <div v-if="item.type == 'C2P'" class="input-group mb-3 input-group-adjust">
                                               <input v-model="item.finish_qty" type="number" class="form-control entry-control">
-                                              <span class="input-group-text">{{ item.total_finish }}</span>
+                                              <span class="input-group-text fwb">{{ item.total_finish }}</span>
                                             </div>
+                                            <span class='text-center' v-else>-</span>
                                         </td>
                                         <td>
-                                            <div class="input-group mb-3 input-group-adjust">
+                                            <div v-if="item.type == 'C2P'" class="input-group mb-3 input-group-adjust">
                                               <input v-model="item.packing_qty" type="number" class="form-control entry-control">
-                                              <span class="input-group-text">{{ item.total_packing }}</span>
+                                              <span class="input-group-text fwb">{{ item.total_packing }}</span>
                                             </div>
+                                            <span class='text-center' v-else>-</span>
                                         </td>
                                         <td>
-                                            <div class="input-group mb-3 input-group-adjust">
+                                            <div v-if="item.type == 'C2P'" class="input-group mb-3 input-group-adjust">
                                               <input v-model="item.ship_qty" type="number" class="form-control entry-control">
-                                              <span class="input-group-text">{{ item.total_ship }}</span>
+                                              <span class="input-group-text fwb">{{ item.total_ship }}</span>
                                             </div>
+                                            <span class='text-center' v-else>-</span>
                                         </td>
                                     </tr>
                                     <tr v-if="result_data.length === 0">

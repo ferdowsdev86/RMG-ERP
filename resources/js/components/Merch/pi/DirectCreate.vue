@@ -4,14 +4,14 @@
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h4 class="card-title mb-0">Direct PI</h4>
                 <div class="card-tools">
-                    <div class="input-group" v-if="attributes.req_u == 'mcon'">
+                    <!-- <div class="input-group" v-if="attributes.req_u == 'mcon'">
                         <input placeholder="Booking ID" v-model="booking.search" class="form-control bg-white">
                         <div class="input-group-append">
                             <div class="input-group-text p-0">
                                 <a type="button" @click="bookingSearch" class="btn btn-sm btn-primary"><i class="fa fa-search"></i></a>
-                            </div>                            
+                            </div>
                         </div>
-                    </div>                    
+                    </div>-->
                 </div>
             </div>
             <div class="card-body">
@@ -300,10 +300,10 @@ export default {
             getBomItems:[],
             itemHistory:[],
             emptyItem: {
-                order_po: '',
-                order_id: '',
-                item_id: '',
-                bom_id: '',
+                order_po: "",
+                order_id: "",
+                item_id: "",
+                bom_id: "",
                 uom_id: "",
                 additional_item: "",
                 price:"",
@@ -363,9 +363,9 @@ export default {
                         this.items.push({
                             order_po: '',
                             order_id: '',
-                            item_id: parseInt(row.item_id),
+                            item_id: row.item_id,
                             bom_id: '',
-                            uom_id: parseInt(row.uom_id),
+                            uom_id: row.uom_id,
                             additional_item: "",
                             price:"",
                             qty: row.qty,

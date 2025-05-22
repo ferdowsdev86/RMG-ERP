@@ -129,8 +129,8 @@
                     
                 </div>
             </transition>
+            
     </div>
-    
 </template>
 <script>
 import DataTable from '../../DataTable.vue';

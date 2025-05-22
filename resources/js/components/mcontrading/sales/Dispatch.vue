@@ -127,7 +127,6 @@
                     <button type="button" class="btn btn-primary" style="width: 12%;">Save</button>
                     </div>
                     
-                    
                 </div>
             </transition>
     </div>

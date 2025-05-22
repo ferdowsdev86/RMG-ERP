@@ -15,25 +15,25 @@
             <div class="panel">
                 <div class="panel-body pb-0">
                     <div class="filter-option row">
-                        <div class="col-sm-3 pb-0">
+                        <div class="col-sm-3 col-xx-5 pb-0 pr-0">
                             <div class="form-group has-float-label has-required select-search-group">
                                 <v-select v-model="fields.unit_id" label="shortcode"
                                     :reduce="unit_name => unit_name.id"
                                     :filterable="false" :options="attributes.unit_select_list" id="unit"
-                                    placeholder="Type to search unit ..." @input="onChangeOperation">
+                                    placeholder="Select unit ..." @input="onChangeOperation">
                                 </v-select>
                                 <label for="unit"> Unit</label>
                             </div>
                         </div>
                         
-                        <div class="col-sm-3 pb-0">
+                        <div class="col-sm-3 col-xx-5 pb-0 pr-0">
                             <div class="form-group has-float-label has-required">
                                 <input type="date" v-model="fields.production_date"
                                     class="form-control" @input="onChangeOperation" id="incentive-date" required>
                                 <label for="incentive-date">Date</label>
                             </div>
                         </div>
-                        <div class="col-sm-2 pb-0 pl-0">
+                        <div class="col-sm-2 col-xx-3 pb-0 pl-0">
                             <div class="form-group text-center pull-right">
                                 <button type="button" class="btn btn-success" @click="dailyProductionLoad"><i class="fa fa-search"></i> </button>
                             </div>
@@ -66,7 +66,7 @@
                         </div>
                     </div>
                     <div v-else class="row mx-1" style="overflow-x:scroll;">
-                        <div class="col-md-12 px-0">
+                        <div v-if="!isMobile" class="col-md-12 px-0">
                             <div class="table-responsive" style="max-height: calc(100vh - 190px)">
                                 <table class="table table-bordered table-sm custom-table">
                                   <thead>
@@ -157,17 +157,70 @@
                                         </td>
                                     </tr>
                                     <tr v-if="result_data.length === 0">
-                                      <td colspan="10"><h4 class="text-center">No records found, please add a new one.</h4></td>
+                                      <td colspan="10"><h4 class="text-center">No records found.</h4></td>
                                     </tr>
                                   </tbody>
                                 </table>
                             </div>
                             
                         </div>
-                        
+                        <div v-if="isMobile" class="col-md-12 px-0">
+                            <div class="table-responsive" style="max-height: calc(100vh - 190px)">
+                                <table class="table table-bordered table-sm custom-table">
+                                  <thead>
+                                    <tr class="bg-primary sticky-top">
+                                        
+                                        <th width="12%" class="text-center bg-custom">
+                                            Style
+                                        </th>
+                                        <th nowrap class="text-center bg-custom">
+                                            Color Name <br>
+                                            (Color Qty)
+                                        </th>
+                                        <th class="text-center bg-custom">Cutting</th>
+                                        <th class="text-center bg-custom">Sewing</th>
+                                        <th class="text-center bg-custom">Finish</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    
+                                    <tr v-for="(item, index) in result_data" :key="index" @click="onClickModalProd(item)">
+                                        <td class="bg-custom">
+                                            <a class="nowrap" data-toggle="tooltip" data-placement="top" :title="item.style" :data-original-title="item.style">{{ item.style.length >= 15 ? item.style.substring(0,15) + ".." : item.style }}</a>
+                                        </td>
+                                        <td class="bg-custom">
+                                            <span class="nowrap">
+                                                {{
+                                                  (attributes.color_list[item.clr_id] || '').length >= 10
+                                                    ? (attributes.color_list[item.clr_id] || '').substring(0, 10) + '..'
+                                                    : attributes.color_list[item.clr_id]
+                                                }}
+                                              </span>
+                                              <br>
+                                              ({{ item.clr_qty }})
+                                        </td>
+                                        <td class='text-center'>
+                                            <span class="nowrap">{{ item.cutting_qty }} | {{ item.total_cutting}}</span>
+                                        </td>
+                                        <td class='text-center'>
+                                            <span class="nowrap">{{ item.sewing_qty }} | {{ item.total_sewing }}</span>
+                                        </td>
+                                        
+                                        <td class='text-center'>
+                                            <span class="nowrap">{{ item.finish_qty }} | {{ item.total_finish }}</span>
+                                        </td>
+                                        
+                                    </tr>
+                                    <tr v-if="result_data.length === 0">
+                                      <td colspan="5"><h4 class="text-center">No records found.</h4></td>
+                                    </tr>
+                                  </tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="panel-footer">
+                <div v-if="!isMobile" class="panel-footer">
                     <div class="action_but_section pb-2">
                         <div v-if="result_data.length > 0">
                             <button type="button" class="btn btn-outline-primary pull-right" @click="saveProd">
@@ -177,7 +230,123 @@
                     </div>
                 </div>
             </div>
-            
+            <!-- modal for mobile prod entry -->
+            <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+              <div class="modal-dialog modal-lg right-modal-width" role="document" >
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="row w-100">
+                            <div class="col-md-8 d-flex">
+                                <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+                                <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Production Entry - {{ fields.production_date }}</h5>
+                            </div>
+                            
+                            <!-- <div class="col-md-4 d-flex justify-content-end">
+                                <div>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                            </div> -->
+                        </div>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <div class="h-min-400 modal-content-result" id="content-result-common">
+                            <div class="panel">
+                                <div class="panel-body pl-0 pr-0 pt-0">
+                                    <h5 class="text-left">Style: {{ prod_entry.style }}, &nbsp; Color Qty: {{ prod_entry.clr_qty }}</h5>
+                                    <h5 class="text-left">Color: {{ (attributes.color_list[prod_entry.clr_id] || '') }}</h5>
+                                    <div class="table-responsive" >
+                                        <table class="table table-bordered table-hover table-fixed modal-table" id="itemList">
+                                            <tbody>
+                                                <tr>
+                                                    <th style="" class="modal-th"> Cutting</th>
+                                                    <td>
+                                                        <div class="input-group">
+                                                          <input v-model="prod_entry.cutting_qty" type="number" class="form-control entry-control" @click="(e) => e.target.select()">
+                                                          <span class="input-group-text fwb">{{ prod_entry.total_cutting }}</span>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <th style="" class="modal-th"> Sewing </th>
+                                                    <td>
+                                                        <div class="input-group">
+                                                          <input v-model="prod_entry.sewing_qty" type="number" class="form-control entry-control" @click="(e) => e.target.select()">
+                                                          <span class="input-group-text fwb">{{ prod_entry.total_sewing }}</span>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <th style="" class="modal-th"> Wash Send </th>
+                                                    <td>
+                                                        <div v-if="prod_entry.type == 'C2P'" class="input-group">
+                                                          <input v-model="prod_entry.wash_send" type="number" class="form-control entry-control" @click="(e) => e.target.select()">
+                                                          <span class="input-group-text fwb">{{ prod_entry.total_wash_send }}</span>
+                                                        </div>
+                                                        <span class='text-center' v-else>-</span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <th style="" class="modal-th"> Wash Receive </th>
+                                                    <td>
+                                                        <div v-if="prod_entry.type == 'C2P'" class="input-group">
+                                                          <input v-model="prod_entry.wash_qty" type="number" class="form-control entry-control" @click="(e) => e.target.select()">
+                                                          <span class="input-group-text fwb">{{ prod_entry.total_wash_prod }}</span>
+                                                        </div>
+                                                        <span class='text-center' v-else>-</span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <th style="" class="modal-th"> Finish </th>
+                                                    <td>
+                                                        <div v-if="prod_entry.type == 'C2P'" class="input-group">
+                                                          <input v-model="prod_entry.finish_qty" type="number" class="form-control entry-control" @click="(e) => e.target.select()">
+                                                          <span class="input-group-text fwb">{{ prod_entry.total_finish }}</span>
+                                                        </div>
+                                                        <span class='text-center' v-else>-</span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <th style="" class="modal-th"> Packing </th>
+                                                    <td>
+                                                        <div v-if="prod_entry.type == 'C2P'" class="input-group">
+                                                          <input v-model="prod_entry.packing_qty" type="number" class="form-control entry-control" @click="(e) => e.target.select()">
+                                                          <span class="input-group-text fwb">{{ prod_entry.total_packing }}</span>
+                                                        </div>
+                                                        <span class='text-center' v-else>-</span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <th style="" class="modal-th"> Ship </th>
+                                                    <td>
+                                                        <div v-if="prod_entry.type == 'C2P'" class="input-group">
+                                                          <input v-model="prod_entry.ship_qty" type="number" class="form-control entry-control" @click="(e) => e.target.select()">
+                                                          <span class="input-group-text fwb">{{ prod_entry.total_ship }}</span>
+                                                        </div>
+                                                        <span class='text-center' v-else>-</span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <th style="border:0" class="modal-th">&nbsp; </th>
+                                                    <td style="border:0">
+                                                        <button type="button" class="btn btn-outline-primary pull-right" @click="saveProd">
+                                                            <i class="fa fa-save"></i> Save
+                                                        </button>
+                                                    </td>
+                                                </tr>  
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+              </div>
+            </div>
         </div>
     </div>
 </template>
@@ -193,6 +362,7 @@ export default {
         return {
             base_url: window.location.origin,
             attributes:[],
+            isMobile: window.innerWidth < 768,
             pageLoader: false,
             resultLoader: false,
             ordClrLoading: false,
@@ -212,6 +382,7 @@ export default {
                 opr_id:null,
                 production_date:null,
             },
+            prod_entry: {}
         };
     },
     computed: {
@@ -237,6 +408,9 @@ export default {
             .catch((error) => {
                 console.log(error);
             })
+        },
+        handleResize() {
+            this.isMobile = window.innerWidth < 768;
         },
         dailyProductionLoad() {
             let flag = 0;
@@ -280,6 +454,10 @@ export default {
         onChangeOperation() {
             this.resultLoader = false;
         },
+        onClickModalProd(item) {
+            this.prod_entry = item;
+            $("#right_modal_common").modal('show');
+        },
         saveProd() {
             $('.app-loader').show();
             axios.post(this.base_url + '/os-daily-production-save', { data: this.result_data, input: this.fields })
@@ -287,6 +465,7 @@ export default {
                     $('.app-loader').hide();
                     $.notify(response.data.message, response.data.type);
                     if (response.data.type === 'success') {
+                        $("#right_modal_common").modal('hide');
                         this.dailyProductionLoad();
                     }
                 })
@@ -315,6 +494,9 @@ export default {
                     }
                 });
         }
+    },
+    mounted() {
+        window.addEventListener("resize", this.handleResize);
     }
 };
 </script>
@@ -349,6 +531,40 @@ ul.vs__dropdown-menu {
         .input-group-adjust{
             width: 105px;
         }
+        .col-xx-6 {
+            position: relative;
+            width: 50%;
+            float: left;
+        }
+        .col-xx-4 {
+            position: relative;
+            width: 33.33%;
+            float: left;
+        }
+        .col-xx-5 {
+            position: relative;
+            width: 41.66%;
+            float: left;
+        }
+        .col-xx-3 {
+            position: relative;
+            width: 16.66%;
+            float: left;
+        }
+        .input-group input{
+            border-radius: 0;
+        }
+        .entry-control {
+            height: 35px;
+            line-height: 35px;
+        }
+        .bg-custom {
+            font-size: 12px;
+        }
     }
-    
+    .modal-th{
+        width: 120px;
+        padding: 10px;
+        font-size: 12px;
+    }
 </style>

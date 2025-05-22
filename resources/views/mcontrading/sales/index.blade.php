@@ -13,6 +13,7 @@
                 
             </ul>
         </div>
+    
         
         <mcontrading-po-list :attributes ="{{ json_encode($data) }}"  />
     </div>

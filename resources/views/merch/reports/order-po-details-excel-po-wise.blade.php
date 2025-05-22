@@ -25,6 +25,7 @@
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Style</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Season</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Order Quantity</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Order Value</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Ex-Factory Date</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Pcd Date</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">CM</th>
@@ -38,12 +39,12 @@
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Description</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Ex-Factory Date</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Quantity</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Total Po</th>
-        @if (count($wash_columns) > 0)
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Value</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Export Quantity
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Export Value
         @foreach ($wash_columns as $value)
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">{{ ucwords(str_replace('_',' ',$value)) }}</th>
         @endforeach
-        @endif
     </tr>
 
 
@@ -65,7 +66,8 @@
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->brand ?? '' }}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->style ?? '' }}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->season ?? '' }}</td>
-                    <td style="font-size:11px;border:1px solid black;"> {{ $item->order_qty ?? '' }}</td>
+                    <td style="font-size:11px;border:1px solid black;"> {{ $item->order_qty ?? '0' }}</td>
+                    <td style="font-size:11px;border:1px solid black;"> {{ number_format($item->order_qty*$item->orderFob,2) ?? '0' }}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->ex_factory_date ??''}}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->pcd_date??''}}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->cm ?? '' }}</td>
@@ -78,8 +80,10 @@
                     <td style="font-size:11px;border:1px solid black;">{{ $po->clr_name ?? '-' }}</td>
                     <td style="font-size:11px;border:1px solid black;">{{ $po->item_description ?? '-' }}</td>
                     <td style="font-size:11px;border:1px solid black;">{{ $po->po_ex_fty ?? '-' }}</td>
-                    <td style="font-size:11px;border:1px solid black;">{{ $po->po_qty ?? '-' }}</td>
-                    <td style="font-size:11px;border:1px solid black;"> {{ $item->total_po ?? '-' }}</td>
+                    <td style="font-size:11px;border:1px solid black;">{{ $po->po_qty ?? '0' }}</td>
+                    <td style="font-size:11px;border:1px solid black;"> {{ number_format($po->po_qty*$po->selling_fob,2) ?? '0' }}</td>
+                    <td style="font-size:11px;border:1px solid black;"> {{ $po->export_qty ?? '0' }}</td>
+                    <td style="font-size:11px;border:1px solid black;"> {{ number_format($po->export_qty*$po->export_price,2) ?? '0' }}</td>
                     @foreach ($wash_columns as $value)
                     <td style="font-size:11px;border:1px solid black;">
                         @if(isset($item->wash_type_data[$value]))
@@ -110,6 +114,9 @@
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->sah ?? '' }}</td>
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->wash_cm ?? '' }}</td>
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->total_fob ?? '' }}</td>
+                <td style="font-size:11px;border:1px solid black;">{{'-'}}</td>
+                <td style="font-size:11px;border:1px solid black;">{{'-'}}</td>
+                <td style="font-size:11px;border:1px solid black;">{{'-'}}</td>
                 <td style="font-size:11px;border:1px solid black;">{{'-'}}</td>
                 <td style="font-size:11px;border:1px solid black;">{{'-'}}</td>
                 <td style="font-size:11px;border:1px solid black;">{{'-'}}</td>

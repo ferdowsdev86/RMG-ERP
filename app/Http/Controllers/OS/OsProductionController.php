@@ -15,7 +15,7 @@ class OsProductionController extends Controller
         $result['type'] = 'error';
         try {
             $data['unit_select_list'] = DB::table('mbm_os.os_units')->select('unit_name', 'shortcode', 'fty_code', 'id')->get();
-            $data['unit_list'] = collect($data['unit_select_list'])->pluck('unit_name', 'id');
+            $data['unit_list'] = collect($data['unit_select_list'])->pluck('shortcode', 'id');
             $data['buyer_list'] = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
             $data['color_list'] = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
             $data['operation_types'] = Operation::query()->select('opr_id', 'opr_name')->whereIn('opr_id', [1,2,3,4,5,9])->orderBy('opr_id', 'asc')->get()->toArray();
@@ -49,7 +49,7 @@ class OsProductionController extends Controller
                     $join->on('prod.clr_id', '=', 'ordClr.clr_id');
                 })
                 ->select(
-                    'ord.mr_order_code', 'ord.style', 'ord.order_qty',
+                    'ord.mr_order_code', 'ord.type', 'ord.style', 'ord.order_qty',
                     'prod.id', 'prod.clr_id', 'prod.clr_qty', 'prod.prod_qty', 
                     'ordClr.id as ord_clr_id', 'ordClr.cutting_qty', 'ordClr.sewing_qty', 'ordClr.wash_send', 'ordClr.wash_qty', 'ordClr.finish_qty', 'ordClr.packing_qty', 'ordClr.ship_qty', 'ordClr.os_unit_id', 'ordClr.os_order_id', 'ordClr.mr_order_id',
                     DB::raw("CONCAT_WS('-', prod.os_order_id, prod.clr_id) as ord_clr")
@@ -118,7 +118,7 @@ class OsProductionController extends Controller
                 ])
                 ->where('oc.status', 1)
                 ->select(
-                    'o.mr_order_code', 'o.style', 'o.order_qty','o.os_unit_id', 'o.id as os_order_id', 'o.mr_order_id',
+                    'o.mr_order_code', 'o.type', 'o.style', 'o.order_qty','o.os_unit_id', 'o.id as os_order_id', 'o.mr_order_id',
                     'oc.clr_id', 'oc.clr_qty',
                     'oc.id as ord_clr_id',
                     'oc.cutting_qty as total_cutting',

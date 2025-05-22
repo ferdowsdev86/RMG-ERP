@@ -136,7 +136,7 @@ export default {
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
-                    width: '120px',
+                    width: '60px',
                     render: row => this.attributes.unit_list[row.os_unit_id]
                 },
                 {
@@ -269,6 +269,15 @@ export default {
                 //     render: this.renderOrderType,
                 //     width: '60px',
                 // },
+                {
+                    title: "Type",
+                    type: "text",
+                    key: "type",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'center',
+                },
                 {
                     title: "Action",
                     type: "action",

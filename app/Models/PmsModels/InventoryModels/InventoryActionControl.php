@@ -12,8 +12,9 @@ class InventoryActionControl extends Model
     protected $status;
     protected $reference;
     protected $is_material;
+    protected $grn_id;
 
-    public function __construct($product, $warehouses, $totalPrice, $qty, $status, $reference,$is_material)
+    public function __construct($product, $warehouses, $totalPrice, $qty, $status, $reference,$is_material,$grn_id)
     {
         $this->product = $product;
         $this->warehouses = $warehouses;
@@ -22,6 +23,7 @@ class InventoryActionControl extends Model
         $this->status = $status;
         $this->reference = $reference;
         $this->is_material = $is_material;
+        $this->grn_id = $grn_id;
         $this->insertInventorySummaries();
         $this->storeInventoryDetails();
         $this->storeInventoryLog();
@@ -84,6 +86,8 @@ class InventoryActionControl extends Model
         $detail->is_material = $this->is_material;
         $detail->hr_unit_id = isset(auth()->user()->employee->as_unit_id)?auth()->user()->employee->as_unit_id:null;
         $detail->status = $this->status;
+        $detail->grn_id = isset($this->grn_id) ? $this->grn_id : NULL;
+        $detail->rem_qty = $this->qty;
         $detail->save();
     }
 

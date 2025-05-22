@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers\MconTrading\Product;
 
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use DB;
+use Illuminate\Http\Request;
+
 use App\Models\MconTrading\Product;
 use App\Models\MconTrading\Category;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use DB;
-
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\PmsModels\InventoryModels\InventorySummary;
+use App\Models\PmsModels\InventoryModels\InventoryDetails;
 class ProductController extends Controller{
     
     public function index(){
@@ -17,6 +19,11 @@ class ProductController extends Controller{
             'uom' => DB::table('uom')->get()
         ];
         return view('mcontrading.product.list', compact('data'));
+    }
+
+    public function stock(){
+        $data['qry'] = Product::with(['category', 'productUnit', 'stock'])->get();
+        return view('mcontrading.product.stock', compact('data'));
     }
     
     public function data(Request $e){

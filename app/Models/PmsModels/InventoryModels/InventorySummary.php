@@ -33,6 +33,11 @@ class InventorySummary extends Model
         return $this->belongsTo(\App\Models\PmsModels\Product::class, 'product_id', 'id');
     }
 
+    public function mconItem()
+    {
+        return $this->belongsTo(\App\Models\MconTrading\Product::class, 'product_id', 'id');
+    }
+
     //define static boot/register for created_by & updated_by
     public static function boot(){
         parent::boot();

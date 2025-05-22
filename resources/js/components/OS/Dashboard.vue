@@ -116,7 +116,7 @@
             <div class="row">
                 <div class="col-sm-6 pr-0">
                     <div class="panel">
-                        <div class="panel-heading"><h4 class="">Production Status As Off Today()</h4></div>
+                        <div class="panel-heading"><h4 class="">Production Status As Off Today</h4></div>
                         <div class="panel-body table-responsive">
                             <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100 mb-1">
                                 <thead>

@@ -22,7 +22,7 @@
                                     <th>Approved Qty</th>
                                     <th>Approved By</th>
                                     <th>Approved Date</th>
-                                    <th></th>
+                                    <th>Packing</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -42,9 +42,10 @@
                                     <td class="text-center">{{ getGateInQtyTotal(dt.challan_items) }}</td>
                                     <td class="text-center">{{ getQualityEnsureQtyTotal(dt.challan_items) }}</td>
                                     <td class="text-center">{{ dt.quality_ensure_by?.name }}</td>
-                                    <td class="text-center">{{ dt.quality_ensure_date }}</td>
+                                    <td class="text-center">{{ dt.quality_ensure_date }} {{ dt.packing_status }}</td>
                                     <td class="text-center">
-                                        <a :href="`/mcontrading/packing/${dt.id}?terms=mcon`" class="btn btn-sm btn-warning"> Packing </a>
+                                        <label v-if="parseFloat(dt.packing_status) === 1" class="text-success"><i class="fa fa-check"></i> Done</label>
+                                        <a v-else :href="`/mcontrading/packing/${dt.id}?terms=mcon`" class="btn btn-sm btn-warning"> Packing </a>
                                     </td>
                                 </tr>
                                 <tr class="text-center text-danger" v-if="dataLoading == false && rspData.length == 0">

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\MconTrading\Sales;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use DB;
 
 class PurchaseOrderController extends Controller
 {
@@ -24,7 +25,11 @@ class PurchaseOrderController extends Controller
      */
     public function create()
     {
-        //
+        $data['warehouse_list'] = DB::table('pms.warehouses')
+            ->select('id', 'code', 'name')
+            ->where('unit_id', 20)
+            ->get();
+        return view('mcontrading.sales.po_create', compact('data'));
     }
 
     /**

@@ -20,14 +20,32 @@ $segment4 = request()->segment(4);
         <li>
             <a href="{{ url('/mcontrading/challan-list') }}" class="iq-waves-effect"><i class="las la-book"></i><span>Challan List</span></a>
         </li>
-        <li>
+        <!-- <li>
             <a href="{{ url('/mcontrading/challan-list?type=gate-in') }}" class="iq-waves-effect"><i class="las la-book"></i><span>Gate In List</span></a>
-        </li>
+        </li> -->
         <!-- <li>
             <a href="{{ url('/mcontrading/packing-labeling') }}" class="iq-waves-effect">
                 <i class="las la-barcode"></i><span>Packing/Labeling</span>
             </a>
         </li> -->
+        <li>
+            <a href="#mcon-gate-in" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
+                <i class="las la-unlock"></i><span>Gate In</span><i class="las la-angle-right iq-arrow-right"></i>
+            </a>
+            <ul id="mcon-gate-in" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                <li>
+                    <a href="{{ url('/mcontrading/gate-in-entry') }}" class="iq-waves-effect"><i class="las la-unlock"></i><span>Gate In Entry</span></a>
+                </li>
+                <li>
+                    <a href="{{ url('/mcontrading/challan-list?type=gate-in') }}" class="iq-waves-effect">
+                        <i class="las la-book"></i><span>Gate In List</span>
+                    </a>
+                </li>
+                <!-- <li>
+                    <a href="{{ url('/mcontrading/gate-in-list') }}" class="iq-waves-effect"><i class="las la-list"></i><span>Gate In List</span></a>
+                </li> -->
+            </ul>
+        </li>
         <li>
             <a href="#mcon-quality-ensure" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
                 <i class="las la-image"></i><span>Quality Ensure</span><i class="las la-angle-right iq-arrow-right"></i>
@@ -74,21 +92,13 @@ $segment4 = request()->segment(4);
                         <i class="las la-barcode"></i><span>Barcode</span>
                     </a>
                 </li>
-            </ul>
-        </li>
-        <li>
-            <a href="#mcon-gate-in" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
-                <i class="las la-unlock"></i><span>Gate In</span><i class="las la-angle-right iq-arrow-right"></i>
-            </a>
-            <ul id="mcon-gate-in" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 <li>
-                    <a href="{{ url('/mcontrading/gate-in-entry') }}" class="iq-waves-effect"><i class="las la-unlock"></i><span>Gate In Entry</span></a>
-                </li>
-                <li>
-                    <a href="{{ url('/mcontrading/gate-in-list') }}" class="iq-waves-effect"><i class="las la-list"></i><span>Gate In List</span></a>
+                    <a href="{{ url('/mcontrading/stock') }}" class="iq-waves-effect">
+                        <i class="las la-chart"></i><span>Stock</span>
+                    </a>
                 </li>
             </ul>
-        </li>
+        </li>        
         <li>
             <a href="#mcon-bookings" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
                 <i class="las la-book"></i><span>Bookings</span><i class="las la-angle-right iq-arrow-right"></i>

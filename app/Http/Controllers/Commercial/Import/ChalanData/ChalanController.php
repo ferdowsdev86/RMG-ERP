@@ -1423,20 +1423,22 @@ class ChalanController extends Controller
         DB::beginTransaction();
         try {
 
-            $cq = ConsignmentDispatch::where('consignment_id', $consignment_id)->where('warehouse_id', $challan->warehouse_id);
-            if($cq->exists()){
-                $cd = ChallanDetails::where('challan_id', $cq->first()->id);
-                if($cd->exists()){
-                    if($cd->delete()){
-                        $cq->delete();
-                    }
-                }
-            }
+            // $cq = ConsignmentDispatch::where('consignment_id', $consignment_id)->where('warehouse_id', $challan->warehouse_id);
+            // if($cq->exists()){
+            //     $cd = ChallanDetails::where('challan_id', $cq->first()->id);
+            //     if($cd->exists()){
+            //         if($cd->delete()){
+            //             $cq->delete();
+            //         }
+            //     }
+            // }
 
-            $challan_no = count(ConsignmentDispatch::where('challan_date', $challan->challan_date)->get()) + 1;
+            $challan_count = count(ConsignmentDispatch::where('challan_date', $challan->challan_date)->get()) + 1;
+            $challan_no = date('dmy', strtotime($challan->challan_date)) . ($challan_count < 9 ? '0'.$challan_count : $challan_count);
+            // dd($challan_no);
             $cdp = new ConsignmentDispatch;
             $cdp->consignment_id = $consignment_id;
-            $cdp->challan_no = date('dmy', strtotime($challan->challan_date)) . ($challan_no < 9 ? '0'.$challan_no : $challan_no);
+            $cdp->challan_no = $challan_no;
             $cdp->warehouse_id = $challan->warehouse_id;
             $cdp->challan_date = $challan->challan_date;
             $cdp->transport_date = $challan->transport_date;

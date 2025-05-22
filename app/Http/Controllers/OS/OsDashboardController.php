@@ -1,0 +1,296 @@
+<?php
+
+namespace App\Http\Controllers\OS;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use DB;
+use Carbon\Carbon;
+
+class OsDashboardController extends Controller
+{
+    public function dashbardData(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            // as off
+            $ordQuery = DB::table('mbm_os.os_order_color as oc')
+                ->select('o.mr_order_code', 'o.os_unit_id', 'o.order_qty', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty'
+                )
+                ->leftJoin('mbm_os.os_orders as o', 'o.id', 'oc.os_order_id')
+                ->where('oc.status', 1)
+                ->where('o.status', 1);
+            if(isset($request->month_year) && $request->month_year != ''){
+                $ordQuery->where('o.month_year', $request->month_year);
+            }
+            $getOrd = $ordQuery->cursor();
+
+            $collection = collect($getOrd);
+            
+            // as off order wise summary
+            $summary = $this->generateSummary($collection);
+            
+            $buyerNames = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+            $unitNames  = DB::table('mbm_os.os_units')->pluck('shortcode', 'id');
+            
+            $groupedData = $collection->groupBy('os_unit_id')->mapWithKeys(function ($unitOrders, $unitId) use ($unitNames) {
+                return [$unitId => [
+                    'name'    => $unitNames[$unitId] ?? null,
+                    'unit_id' => $unitId,
+                    'summary' => $this->generateSummary($unitOrders)
+                ]];
+            })->values();
+
+            $data['type'] = 'success';
+            $data['values'] = [
+                'summary' => $summary,
+                'data' => $groupedData->values(),
+            ];
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();   
+        }
+        return response()->json($data);
+    }
+
+    public function prodData(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $ordQuery = DB::table('mbm_os.os_daily_productions as oc')
+                ->select('o.mr_order_code', 'o.os_unit_id', 'o.order_qty', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty'
+                )
+                ->leftJoin('mbm_os.os_orders as o', 'o.id', 'oc.os_order_id')
+                ->where('o.status', 1);
+            if(isset($request->prod_date) && $request->prod_date != ''){
+                $ordQuery->where('oc.prod_date', $request->prod_date);
+            }
+            $getOrd = $ordQuery->cursor();
+
+            $collection = collect($getOrd);
+            // as off order wise summary
+            $summary = $this->generateSummary($collection);
+            
+            $buyerNames = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+            $unitNames  = DB::table('mbm_os.os_units')->pluck('shortcode', 'id');
+            
+            $groupedData = $collection->groupBy('os_unit_id')->mapWithKeys(function ($unitOrders, $unitId) use ($unitNames) {
+                return [$unitId => [
+                    'name'    => $unitNames[$unitId] ?? null,
+                    'unit_id' => $unitId,
+                    'summary' => $this->generateSummary($unitOrders)
+                ]];
+            })->values();
+
+            $data['type'] = 'success';
+            $data['values'] = [
+                'summary' => $summary,
+                'data' => $groupedData->values(),
+            ];
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();   
+        }
+        return response()->json($data);
+    }
+
+    public function dashbardDetailsData(Request $request)
+    {
+        $data['type'] = 'error';
+        // dd($request->all());
+        try {
+            $ordQuery = DB::table('mbm_os.os_orders as o')
+                ->select(
+                    'o.id as order_id', 'o.os_unit_id', 'o.os_order_code', 'o.mr_order_code', 'o.buyer_id', 'o.style', 'o.season', 'o.product_type', 'o.order_qty', 'o.month_year', 'o.odd', 'o.pcd', 'o.cm', 'o.order_fob', 'oc.delivery_date', 'oc.clr_id', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty',
+                    DB::raw('o.order_qty * o.order_fob as fob'),
+                    DB::raw('o.order_qty * o.cm as ord_cm'),
+                    DB::raw("CONCAT(o.id, '-', oc.clr_id) as ord_clr")
+                )
+                ->leftJoin('mbm_os.os_order_color as oc', 'o.id', '=', 'oc.os_order_id')
+                ->where('o.status', 1);
+
+            if (!empty($request->unit_id)) {
+                $ordQuery->where('o.os_unit_id', $request->unit_id);
+            }
+            if (!empty($request->month_year)) {
+                $ordQuery->where('o.month_year', $request->month_year);
+            }
+
+            $orders = $ordQuery->get();
+
+            // Get unique ord_clr keys
+            $ordClrIds = $orders->pluck('ord_clr')->unique()->values();
+
+            // Fetch production data grouped by ord_clr
+            $productions = DB::table('mbm_os.os_daily_productions')
+                ->select(
+                    DB::raw("CONCAT(os_order_id, '-', clr_id) as ord_clr"),
+                    'cutting_qty', 'sewing_qty', 'wash_send', 'wash_qty', 'finish_qty', 'packing_qty', 'ship_qty', 'prod_date'
+                )
+                ->whereIn(DB::raw("CONCAT(os_order_id, '-', clr_id)"), $ordClrIds)
+                ->orderByDesc('prod_date')
+                ->get()
+                ->groupBy('ord_clr');
+
+            // Transform orders with production analysis
+            $today = Carbon::today();
+
+            $orders->transform(function ($q) use ($productions, $today) {
+                $lastProd = $productions[$q->ord_clr] ?? collect();
+
+                // Default values
+                $q->lastSewQty = 0;
+                $q->lastSewDate = null;
+                $q->lastFinishQty = 0;
+                $q->lastFinishDate = null;
+                $q->sewing_achive_status = true;
+                $q->finish_achive_status = true;
+
+                if ($lastProd->isNotEmpty()) {
+
+                    $latestSewing = $lastProd
+                        ->filter(fn($row) => $row->sewing_qty > 0)
+                        ->sortByDesc('prod_date')
+                        ->first();
+
+                    if ($latestSewing) {
+                        $q->lastSewQty = $latestSewing->sewing_qty;
+                        $q->lastSewDate = $latestSewing->prod_date;
+
+                        $sewDeliveryDate = Carbon::parse($q->delivery_date)->subDays(2);
+                        $sewingRemainingQty = max(0, $q->clr_qty - $q->sewing_qty);
+                        $q->remainsewDays = $today->diffInDays($sewDeliveryDate, false);
+                        $q->sewAchiveDays = $q->lastSewQty > 0 ? ceil($sewingRemainingQty / $q->lastSewQty) : 0;
+
+                        $q->sewing_achive_status = $q->sewAchiveDays <= $q->remainsewDays;
+                        $q->sewDeliveryDate = $sewDeliveryDate->toDateString();
+                    }
+
+                    $latestFinish = $lastProd
+                        ->filter(fn($row) => $row->finish_qty > 0)
+                        ->sortByDesc('prod_date')
+                        ->first();
+
+                    if ($latestFinish) {
+                        $q->lastFinishQty = $latestFinish->finish_qty;
+                        $q->lastFinishDate = $latestFinish->prod_date;
+
+                        $finishDeliveryDate = Carbon::parse($q->delivery_date)->subDays(1);
+                        $finishRemainingQty = max(0, $q->clr_qty - $q->finish_qty);
+                        $q->remainFinishDays = $today->diffInDays($finishDeliveryDate, false);
+                        $q->finishAchiveDays = $q->lastFinishQty > 0 ? ceil($finishRemainingQty / $q->lastFinishQty) : 0;
+
+                        $q->finish_achive_status = $q->finishAchiveDays <= $q->remainFinishDays;
+                        $q->finishDeliveryDate = $finishDeliveryDate->toDateString();
+                    }
+                }
+
+                return $q;
+            });
+            $collection = collect($orders);
+            // order wise summary
+            $summary = $this->generateSummary($collection);
+            // dd($summary);
+            $unitNames  = DB::table('mbm_os.os_units')->pluck('unit_name', 'id');
+            
+            $groupedData = $collection->groupBy('month_year', true)
+                ->map(function($mc, $k) {
+                    $mg = (object)[];
+                    $mg->summary = $this->generateSummary($mc);
+                    $mg->month_year = $k;
+                    $mg->data = $mc;
+                    return $mg;
+                })->sortBy('month_year');
+            $data['type'] = 'success';
+            $data['values'] = [
+                'unit' => $unitNames[$request->unit_id] ?? null,
+                'summary' => $summary,
+                'data' => $groupedData->values(),
+            ];
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();   
+        }
+        return response()->json($data);
+    }
+
+    public function generateSummary($collection): array {
+        $uniqueOrd = $collection->unique('mr_order_code');
+        return [
+            'total_order'     => $uniqueOrd->sum('order_qty')??0,
+            'total_clr_qty'   => $collection->sum('clr_qty')??0,
+            'total_cutting'   => $collection->sum('cutting_qty'),
+            'total_sewing'    => $collection->sum('sewing_qty'),
+            'total_wash_send' => $collection->sum('wash_send'),
+            'total_wash'      => $collection->sum('wash_qty'),
+            'total_finish'    => $collection->sum('finish_qty'),
+            'total_packing'   => $collection->sum('packing_qty'),
+            'total_ship'      => $collection->sum('ship_qty'),
+        ];
+    }
+
+    public function dashbardOldData(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $ordQuery = DB::table('mbm_os.os_orders as o')
+                ->select('o.os_unit_id', 'o.os_order_code', 'o.mr_order_code', 'o.buyer_id', 'o.style', 'o.season', 'o.product_type', 'o.order_qty', 'o.month_year', 'o.odd', 'o.pcd', 'o.cm', 'o.order_fob', 'oc.delivery_date', 'oc.clr_id', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty',
+                    DB::raw('order_qty * order_fob as fob'),
+                    DB::raw('order_qty * cm as ord_cm')
+                )
+                ->leftJoin('mbm_os.os_order_color as oc', 'o.id', 'oc.os_order_id')
+                ->where('o.status', 1);
+            if(isset($request->month_year) && $request->month_year != ''){
+                $ordQuery->where('o.month_year', $request->month_year);
+            }
+            $getOrd = $ordQuery->cursor();
+            $collection = collect($getOrd);
+            // order wise summary
+            $summary = $this->generateSummary($collection);
+            
+            $buyerNames = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+            $unitNames  = DB::table('mbm_os.os_units')->pluck('unit_name', 'id');
+            
+            $groupedData = $collection->groupBy('buyer_id')->mapWithKeys(function ($buyerOrders, $buyerId) use ($buyerNames, $unitNames) {
+                $units = $buyerOrders->groupBy('os_unit_id')->mapWithKeys(function ($unitOrders, $unitId) use ($unitNames) {
+                    $clrMnGroup = collect($unitOrders)->groupBy('month_year', true)
+                        ->map(function($mc, $k) {
+                            $mg = (object)[];
+                            $mg->summary = $this->generateSummary($mc);
+                            $mg->month_year = $k;
+                            $mg->data = $mc;
+                            return $mg;
+                        });
+                    return [$unitId => [
+                        'name'        => $unitNames[$unitId] ?? null,
+                        'color_data'  => $clrMnGroup,
+                        'data'  => $unitOrders,
+                        'summary'     => $this->generateSummary($unitOrders)
+                    ]];
+                })->values();
+                // dd($units);
+                $clrData = $units->pluck('data')->flatten()->values();
+                $gClrMnGroup = collect($clrData)->groupBy('month_year', true)
+                    ->map(function($mc, $k) {
+                        $mg = (object)[];
+                        $mg->summary = $this->generateSummary($mc);
+                        $mg->month_year = $k;
+                        $mg->data = $mc;
+                        return $mg;
+                    });
+                return [$buyerId => (object)[
+                    'name' => $buyerNames[$buyerId] ?? null,
+                    'data' => $units,
+                    'color_data'  => $gClrMnGroup,
+                    'summary' => $this->generateSummary($clrData)
+                ]];
+            })->values();
+            // dd($groupedData);
+            $data['type'] = 'success';
+            $data['values'] = [
+                'summary' => $summary,
+                'buyer_data' => $groupedData->values(),
+            ];
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();   
+        }
+        return response()->json($data);
+    }
+}

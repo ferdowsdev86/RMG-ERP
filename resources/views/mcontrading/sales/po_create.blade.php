@@ -19,7 +19,7 @@
             </ul><!-- /.breadcrumb -->
         </div>
         
-        <mcontrading-po-create :attrs ="{{ json_encode($data) }}"></mcontrading-po-create>
+        <mcontrading-po-create :attributes ="{{ json_encode($data) }}"></mcontrading-po-create>
     </div>
 </div>
 @endsection

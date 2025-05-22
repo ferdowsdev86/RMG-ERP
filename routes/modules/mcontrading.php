@@ -35,6 +35,7 @@ Route::prefix('/mcontrading')->as('mcontrading.')->group(function (){
     Route::get('labeling', 'MconTrading\Import\InvoiceController@labeling');
     Route::get('labeling/{id}', 'MconTrading\Import\InvoiceController@labelingInfo');
     Route::post('grn-confirm', 'MconTrading\Import\InvoiceController@GrnConfirm');
+    
 });
 
 /*
@@ -42,9 +43,18 @@ Route::prefix('/mcontrading')->as('mcontrading.')->group(function (){
 | Sales
 |--------------------------------------------------------------------------
 */
+
 Route::group(['prefix' => 'mcontrading', 'namespace' => 'MconTrading'], function () {
     /** Purchase Order */
-    Route::group(['prefix' => 'sales', 'namespace' => 'Sales'], function () {
+    // Route::group(['prefix' => 'poSaless', 'namespace' => 'Sales'], function () {
+    //     // Route::POST('poLists', 'PurchaseOrderController@indexList');
+    //     Route::resource('po', 'PurchaseOrderController');
+    //     Route::post('/po-store', 'PurchaseOrderController@store');
+    // });
+    Route::group(['prefix' => 'po-sales', 'namespace' => 'Sales'], function () {
+        Route::get('data-list', 'PurchaseOrderController@dataList');
         Route::resource('po', 'PurchaseOrderController');
+        Route::post('/po-store', 'PurchaseOrderController@store');
     });
 });
+

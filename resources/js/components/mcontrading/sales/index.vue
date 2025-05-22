@@ -1,463 +1,347 @@
 <template>
-    <div class="app-container">
-        <!-- Left: Product Search and Cart -->
-        <div class="left">
-            <div class="form-group">
-                <label>Warehouse</label>
-                <v-select :options="attrs.warehouses" :reduce="(i) => i.id" label="name" v-model="form.warehouse_id"
-                    placeholder="Select Warehouse"></v-select>
-            </div>
-
-            <div class="form-group">
-                <label>Search Product</label>
-                <div class="autocomplete-container">
-                    <input type="text" v-model="searchText" @input="searchProducts" @keydown.down="moveDown"
-                        @keydown.up="moveUp" @keydown.enter="selectProduct" placeholder="Search by product name..."
-                        class="autocomplete-input" />
-                    <ul class="autocomplete-results" v-if="filteredProducts.length > 0 && searchText">
-                        <li v-for="(product, index) in filteredProducts" :key="product.id"
-                            @click="selectProductFromList(product)"
-                            :class="{ highlighted: highlightedIndex === index }">
-                            {{ product.name }} (Stock: {{ product.stock }} kg, Margin: {{ product.margin }})
-                        </li>
-                    </ul>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-info">
+                <div class="panel-body color-list">
+                    <DataTable
+                        :dataUrl="dataUrl"
+                        :columns="columns"
+                        ref="inside"
+                        :exports="exports"
+                    />
                 </div>
             </div>
+        </div>
+           <!-- Show style Modal -->
+          <!-- Slide-in Modal -->
+            <transition name="slide">
+                <div v-if="displayPOForm" class="custom-offcanvas">
+                    <!-- Header -->
+                    <div class="offcanvas-header d-flex justify-between items-center p-3 border-bottom">
+                        <button type="button" class="btn btn-primary btn-sm ml-2 text-white" @click="closeStyleModal" aria-label="Close"> <i class="las la-chevron-circle-right" style=" font-size: 20px;margin-top: 3px; margin-right: 10px;"></i> </button>
 
-            <div class="product-list" v-if="form.products.length > 0">
-                <h4>Added Products ({{ form.products.length }})</h4>
-                <div style="max-height: 500px; overflow-y: auto; margin-top: 1rem;">
-                    <div class="product-card" v-for="(product, index) in form.products" :key="index">
-                        <div class="product-info">
-                            <div class="product-header">
-                                <span class="product-name">{{ product.name }}</span>
-                                <span class="product-stock">Stock: {{ product.stock }} kg</span>
-                                <span class="product-margin">Margin: {{ product.margin }}</span>
+                    <h5 style="    margin-top: 6px;margin-left: 12px;" class="offcanvas-title">PO View</h5>
+                    </div>
+                    <!-- Body -->
+                    <div class="offcanvas-body p-3">
+                          <div class="container bg-white p-4 rounded shadow-sm">
+                            <div class="purchase-header d-flex justify-content-between align-items-center">
+                            <h3 class="mb-0">Purchase Order</h3>
+                            <img src="logo.png" alt="Logo" class="logo">
                             </div>
-                            <div class="product-controls">
-                                <div class="control-group">
-                                    <label>Qty (kg)</label>
-                                    <input type="number" v-model.number="product.qty" min="0" :max="product.stock" />
-                                </div>
-                                <div class="control-group">
-                                    <label>Price</label>
-                                    <input type="number" v-model.number="product.price" min="0" step="0.01" />
-                                </div>
-                                <div class="control-group">
-                                    <label>Discount %</label>
-                                    <input type="number" v-model.number="product.discount" min="0" max="100" />
-                                </div>
-                                <button @click="removeProduct(index)" class="remove-btn">×</button>
+
+                            <div class="row mb-3">
+                            <div class="col-md-12">
+                                <table> 
+                                    <tr> 
+                                        <td><strong>Supplier:</strong> </td>
+                                         <td><strong>Supplier:</strong> </td>
+                                    </tr>
+                                     <tr> 
+                                        <td><strong>Supplier:</strong> </td>
+                                         <td><strong>Supplier:</strong> </td>
+                                    </tr>
+                                </table>
+                                <!-- <p><strong>Vendor Name:</strong> Root Multitrade (240018)</p>
+                                <p><strong>Address:</strong> House 115, Road-7, Sector-4, Uttara, Dhaka-1230. 7, Dhaka-1216</p>
+                                <p><strong>Attention:</strong> Yasin Ali, Proprietor</p>
+                                <p><strong>Mobile:</strong> 01929463015</p>
+                                <p><strong>Email:</strong> rootmultitrade@gmail.com</p> -->
                             </div>
-                        </div>
-                        <div class="product-subtotal">
-                            Subtotal: {{ calculateProductSubtotal(product).toFixed(2) }}
+                            <!-- <div class="col-md-6">
+                                <p><strong>PO Ref. No:</strong> PO-25-CEW-1-9881</p>
+                                <p><strong>PO Date:</strong> 21st May 2025</p>
+                                <p><strong>Quotation Ref.:</strong> QG-25-CEW1-10978</p>
+                                <p><strong>Requisition Ref.:</strong> RQ-25-CEW-1-18752</p>
+                                <p><strong>Delivery Location:</strong> Cutting Edge Industries Ltd., Gazipur</p>
+                                <p><strong>Delivery Contact:</strong> Monowarul Islam, 01737233529</p>
+                                <p><strong>Email:</strong> store.wash@cuttingedgebd.com</p>
+                            </div> -->
+                            </div>
+
+                            <!-- <div class="mb-4">
+                            <p><strong>Payment Mode:</strong> Full Credit (100% Account Payee-cheque in 45 days)</p>
+                            <p><strong>Delivery Date:</strong> 22nd May 2025</p>
+                            <p><strong>Currency:</strong> Taka (BDT)</p>
+                            </div> -->
+
+                            <!-- <div class="section-title">Order Details</div> -->
+                            <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                <th>SL</th>
+                                <th>Description</th>
+                                <th>Unit</th>
+                                <th>Qty</th>
+                                <th>Unit Price</th>
+                                <th>Total Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                <td>1</td>
+                                <td>Acetic Acid (Green Acid)</td>
+                                <td>KG</td>
+                                <td>1,750.00</td>
+                                <td>105</td>
+                                <td>183,750.00</td>
+                                </tr>
+                                <tr>
+                                <td>2</td>
+                                <td>POLYELECTROLYTE (Type: CATIONIC, Packaging: BAG, Size: 25, Material: Solid)</td>
+                                <td>KG</td>
+                                <td>100.00</td>
+                                <td>350</td>
+                                <td>35,000.00</td>
+                                </tr>
+                                <tr>
+                                <td>3</td>
+                                <td>POLY ALUMINIUM CHLORIDE (PAC)</td>
+                                <td>KG</td>
+                                <td>3,000.00</td>
+                                <td>69</td>
+                                <td>207,000.00</td>
+                                </tr>
+                                <tr>
+                                <td colspan="5" class="text-end">Total Amount</td>
+                                <td>425,750.00</td>
+                                </tr>
+                            </tbody>
+                            </table>
+
+                            <p><strong>In Word:</strong> Four Lac Twenty Five Thousand Seven Hundred Fifty Taka only</p>
+
+                            <div class="section-title">Terms & Conditions</div>
+                            <ol class="terms">
+                            <li>Product Terms: The supply must be made as per approved specification.</li>
+                            <li>Quality Terms: If any quality issue arises, the supplier must replace it at their own cost.</li>
+                            <li>Special Terms: Purchaser reserves the right to cancel any order if the terms are violated or conditions demand.</li>
+                            </ol>
                         </div>
                     </div>
-                </div>
-            </div>
 
-            <div v-else class="empty-state">
-                <p>No products added yet. Search and select products to add them.</p>
-            </div>
-        </div>
-
-        <!-- Right: Customer Info and Summary -->
-        <div class="right">
-            <div class="form-section">
-                <div class="form-group">
-                    <label>Customer Name</label>
-                    <v-select :options="attrs.customers" :reduce="(i) => i.id" label="name" v-model="form.customer_id"
-                        placeholder="Select Customer"></v-select>
+                    <!-- Footer -->
+                    <div class="offcanvas-footer p-3 border-top"
+                        style="position: fixed; bottom: 0px; background: #fff; width: 100%; padding: 6px 16px !important;">
+                    <button type="button" class="btn btn-secondary" @click="closeStyleModal" style="width: 12%;">Close</button>
+                    <button type="button" class="btn btn-primary" style="width: 12%;">Save</button>
+                    </div>
+                    
                 </div>
-                <div class="form-group">
-                    <label>Customer Address</label>
-                    <input type="text" v-model="form.customerAddress" disabled />
-                </div>
-            </div>
-
-            <div>
-                <div class="totals">
-                    <p class="line">
-                        <span>Subtotal :</span>
-                        <span>{{ subtotal.toFixed(2) }}</span>
-                    </p>
-                    <p class="line">
-                        <span>(+) VAT :</span>
-                        <span class="vat-input">
-                            <input type="number" v-model.number="form.vat" min="0" max="100" /> %
-                        </span>
-                        <span>{{ vatAmount.toFixed(2) }}</span>
-                    </p>
-                    <p class="line">
-                        <span>(-) Discount :</span>
-                        <span class="discount-input">
-                            <input type="number" v-model.number="form.totalDiscount" min="0"
-                                :max="subtotal + vatAmount" />
-                        </span>
-                        <span>{{ totalDiscountAmount.toFixed(2) }}</span>
-                    </p>
-                    <hr />
-                    <h4 class="line total-line">
-                        <span>Total :</span>
-                        <span>{{ total.toFixed(2) }}</span>
-                    </h4>
-                </div>
-
-                <button class="checkout-btn" @click="checkout" :disabled="form.products.length === 0">
-                    <i class="fa fa-cart-plus"></i> CHECKOUT ({{ total.toFixed(2) }})
-                </button>
-            </div>
-        </div>
+            </transition>
     </div>
 </template>
-
 <script>
+import DataTable from '../../DataTable.vue';
+import { http } from "@/http";
 export default {
+    name: "SalesPOList",
+    components: {
+        DataTable
+    },
     data() {
         return {
-            searchText: '',
-            highlightedIndex: -1,
-            allProducts: [
-                { id: 1, name: 'Shirt 101', stock: 3.4, margin: 320, price: 380 },
-                { id: 2, name: 'Pant 101', stock: 5.2, margin: 350, price: 420 },
-                { id: 3, name: 'Cotton 201', stock: 12.8, margin: 280, price: 320 },
-                { id: 4, name: 'Silk 301', stock: 2.1, margin: 450, price: 520 },
-                { id: 5, name: 'Wool 401', stock: 8.5, margin: 380, price: 450 }
+            dialog: false,
+            loading: false,
+            displayPOForm: false,
+            loading: false,
+            result_data_all: [],
+            dataUrl: "/mcontrading/po-sales/data-list",
+            columns: [
+                {
+                    title: "SL",
+                    type: "sl",
+                    key: "sl",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: 'center'
+                },
+                {
+                    title: "PO Code",
+                    type: "text",
+                    key: "po_code",
+                    isVisible: true,
+                    // isFilter: true,
+                    orderable: true,
+                    textAlign: 'left',
+                },
+                {
+                    title: "PO Date",
+                    type: "text",
+                    key: "po_date",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'left',
+                },
+                {
+                    title: "Customer Name",
+                    type: "text",
+                    key: "customer_name",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'left',
+                },
+                {
+                    title: "Warehouse",
+                    type: "text",
+                    key: "warehouse_name",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'left',
+                },
+                {
+                    title: "Total Amount",
+                    type: "text",
+                    key: "total_amount",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'right',
+                },
+                 {
+                    title: "Discount Amount",
+                    type: "text",
+                    key: "discount_amount",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'right',
+                },
+                 {
+                    title: "Vat Amount",
+                    type: "text",
+                    key: "vat_amount",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'right',
+                },
+                 {
+                    title: "Net Amount",
+                    type: "text",
+                    key: "net_amount",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'right',
+                },
+                 {
+                    title: "Created By",
+                    type: "text",
+                    key: "created_by",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'left',
+                },
+                {
+                    title: "Created At",
+                    type: "text",
+                    key: "created_at",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'left',
+                },
+                {
+                    title: "Action",
+                    type: "custom-link",
+                    key: "actions",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: false,
+                    textAlign: 'center',
+                    render: row => '<button type="button" class="btn btn-primary btn-sm"><i class="ace-icon fa fa-eye bigger-120 text-white"></i></button>',
+                    icon: row => 'ace-icon fa fa-eye bigger-120',
+                    action: row => this.viewData(row),
+                },
             ],
-            filteredProducts: [],
-            form: {
-                warehouse_id: '',
-                customer_id: '',
-                vat: 0,
-                totalDiscount: 0,
-                products: []
-            }
-        }
+            exports: {
+                csv: "",
+                excel: false,
+                pdf: "",
+                print: false,
+            },
+            unitList: [],
+            viewMenu: false,
+            top: '0px',
+            left: '0px',
+            dialog: false,
+            fields: {
+                id: null,
+                mainReference: "",
+                secondReference: "",
+                additionalReference: "",
+                tapeColor: null,
+                article: null
+            },
+
+            tapeColors: [],
+            articles: [],
+        };
     },
-    props: ['attrs'],
     created() {
-        console.log(this.attrs);
+        // this.dataListGet();
     },
-    computed: {
-        subtotal() {
-            return this.form.products.reduce((sum, product) => sum + this.calculateProductSubtotal(product), 0)
-        },
-        vatAmount() {
-            return this.subtotal * (this.form.vat / 100)
-        },
-        totalDiscountAmount() {
-            return Math.min(this.form.totalDiscount, this.subtotal + this.vatAmount)
-        },
-        total() {
-            return this.subtotal + this.vatAmount - this.totalDiscountAmount
-        }
-    },
+    computed: { },
     methods: {
-        searchProducts() {
-            if (!this.searchText) {
-                this.filteredProducts = []
-                this.highlightedIndex = -1
-                return
-            }
-            const query = this.searchText.toLowerCase()
-            this.filteredProducts = this.allProducts.filter(product =>
-                product.name.toLowerCase().includes(query)
-            )
+        // dataListGet(){
+        //     let url = '/mcontrading/po-sales/data-list';
+        //     axios.get(url)
+        //     .then(res => {
+        //         this.tapeColors = res.data.tape_color;
+        //         this.articles = res.data.article;
+        //     })
+        //     .catch(err=>{
+        //         console.log(err);
+        //     });
+        // },
+          openStyleModal() {
+            // this.key = key;
+            this.displayPOForm = true;
         },
-        moveDown() {
-            if (this.highlightedIndex < this.filteredProducts.length - 1) {
-                this.highlightedIndex++
-            }
+        closeStyleModal() {
+            this.displayPOForm = false;
         },
-        moveUp() {
-            if (this.highlightedIndex > 0) {
-                this.highlightedIndex--
-            }
+        viewData(row) {
+            this.openStyleModal();
+            // this.loading = true;
+            // this.$router.push({ name: "SalesPOView", params: { id: row.id } });
         },
-        selectProduct() {
-            if (this.highlightedIndex >= 0) {
-                this.selectProductFromList(this.filteredProducts[this.highlightedIndex])
-            }
-        },
-        selectProductFromList(product) {
-            const exists = this.form.products.find(p => p.id === product.id)
-            if (!exists) {
-                this.form.products.push({ ...product, qty: 1, discount: 0 })
-            }
-            this.searchText = ''
-            this.filteredProducts = []
-            this.highlightedIndex = -1
-        },
-        removeProduct(index) {
-            this.form.products.splice(index, 1)
-        },
-        calculateProductSubtotal(product) {
-            const priceAfterDiscount = product.price * (1 - product.discount / 100)
-            return priceAfterDiscount * product.qty
-        },
-        checkout() {
-            console.log(this.form)
-        }
-    },
-    watch: {
-        'form.customer_id'(newVal) {
-            const selectedCustomer = this.attrs.customers.find(c => c.id === newVal);
-            this.form.customerAddress = selectedCustomer ? selectedCustomer.address : '';
-        }
+       
     }
-}
+};
 </script>
-
-<style scoped>
-.app-container {
-    display: flex;
-    justify-content: space-between;
-    height: 100%;
-    margin-bottom: 10px;
-}
-
-.left {
-    flex: 2;
-    background: #f6f8ff;
-    padding: 20px;
-    border-radius: 10px 0 0 10px;
-    box-shadow: 0 0 8px rgba(0, 0, 0, 0.05);
-}
-
-.right {
-    background: #ffffff;
-    padding: 20px;
-    border-radius: 0 10px 10px 0;
-    box-shadow: 0 0 8px rgba(0, 0, 0, 0.05);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-}
-
-input,
-select,
-textarea {
-    width: 100%;
-    padding: 10px;
-    border-radius: 6px;
-    border: 1px solid #ccc;
-    font-size: 14px;
-    box-sizing: border-box;
-    margin-bottom: 10px;
-}
-
-.autocomplete-container {
-    position: relative;
-}
-
-.autocomplete-input {
-    width: 100%;
-    padding: 10px;
-    border-radius: 6px;
-    border: 1px solid #ccc;
-}
-
-.autocomplete-results {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    max-height: 200px;
-    overflow-y: auto;
-    background: white;
-    border: 1px solid #ddd;
-    border-radius: 0 0 6px 6px;
-    z-index: 10;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.autocomplete-results li {
-    padding: 10px;
-    cursor: pointer;
-    border-bottom: 1px solid #eee;
-}
-
-.autocomplete-results li:hover,
-.autocomplete-results li.highlighted {
-    background-color: #f5f5f5;
-}
-
-.product-list {
-    margin-top: 20px;
-}
-
-.product-card {
-    border: 1px solid #ddd;
-    padding: 15px;
-    margin-top: 10px;
-    border-radius: 8px;
-    background: #fff;
-}
-
-.product-info {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.product-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.product-name {
-    font-weight: bold;
-    flex: 1;
-    min-width: 120px;
-}
-
-.product-stock,
-.product-margin {
-    color: #666;
-    font-size: 0.9em;
-}
-
-.product-controls {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.control-group {
-    display: flex;
-    flex-direction: column;
-    min-width: 80px;
-    flex: 1;
-}
-
-.control-group label {
-    font-size: 0.8em;
-    color: #666;
-    margin-bottom: 4px;
-}
-
-.control-group input {
-    width: 100%;
-    padding: 8px;
-    margin-bottom: 0;
-}
-
-.remove-btn {
-    background: #ff5252;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    width: 30px;
-    height: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    font-size: 16px;
-    flex-shrink: 0;
-}
-
-.remove-btn:hover {
-    background: #ff0000;
-}
-
-.product-subtotal {
-    margin-top: 10px;
-    font-weight: bold;
-    text-align: right;
-    color: #0097a7;
-    padding-top: 10px;
-    border-top: 1px dashed #ddd;
-}
-
-.empty-state {
-    text-align: center;
-    padding: 20px;
-    color: #666;
-}
-
-.checkout-btn {
-    margin-top: 20px;
-    background: #0097a7;
-    color: white;
-    padding: 12px;
-    width: 100%;
-    font-size: 16px;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background 0.3s;
-}
-
-.checkout-btn:disabled {
-    background: #ccc;
-    cursor: not-allowed;
-}
-
-.checkout-btn:hover:not(:disabled) {
-    background: #0097a7;
-}
-
-.totals {
-    font-size: 14px;
-}
-
-.form-section {
-    align-self: flex-start;
-}
-
-
-.line {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin: 8px 0;
-}
-
-.vat-input,
-.discount-input {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
-
-.vat-input input,
-.discount-input input {
-    width: 100px;
-    text-align: center;
-    border: none;
-    border-bottom: 1px solid #000;
-    outline: none;
-}
-
-.total-line {
-    font-weight: bold;
-    font-size: 16px;
-    margin-top: 12px;
-}
-
-hr {
-    margin: 10px 0;
-    border: none;
-    border-top: 1px solid #ccc;
-}
-
-
-@media (max-width: 768px) {
-    .app-container {
-        flex-direction: column;
+<style>
+    .color-list .col-sm-12.col-md-12 {
+        padding-top: 0px;
     }
-
-    .left,
-    .right {
-        width: 100%;
-    }
+    /* Slide from right */
+.slide-enter-active, .slide-leave-active {
+  transition: transform 0.3s ease;
 }
+.slide-enter-from, .slide-leave-to {
+  transform: translateX(100%);
+}
+.slide-enter-to, .slide-leave-from {
+  transform: translateX(0);
+}
+
+/* Optional styling for offcanvas */
+.custom-offcanvas {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: 70%;
+  background: #fff;
+  z-index: 1050;
+  box-shadow: -2px 0 5px rgba(0,0,0,0.3);
+  overflow-y: auto;
+}
+
+
 </style>

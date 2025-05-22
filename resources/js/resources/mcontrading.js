@@ -14,3 +14,4 @@ Vue.component('mcontrading-quality-ensure', require('../components/mcontrading/i
 Vue.component('mcontrading-quality-ensure-approval-list', require('../components/mcontrading/import/QualityEnsureApprovalList.vue').default);
 Vue.component('mcontrading-grn-list', require('../components/mcontrading/import/GRNList.vue').default);
 Vue.component('mcontrading-do-grn', require('../components/mcontrading/import/doGrn.vue').default);
+Vue.component('mcontrading-stock', require('../components/mcontrading/product/stock.vue').default);

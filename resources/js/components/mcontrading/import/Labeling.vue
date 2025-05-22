@@ -24,16 +24,18 @@
                                 <tr class="text-center" v-if="dataLoading">
                                     <th colspan="6"><i class="fa fa-spin fa-spinner"></i> Data Loading. Please wait...</th>
                                 </tr>
-                                <template v-for="(dt2) in challan_items">
-                                    <tr v-for="(dt, k) in dt2.challan_item_childs" :key="k">
-                                        <td class="text-center">{{  k+1 }}</td>
-                                        <td>{{ dt2.mcon_items?.name }}</td>                                    
-                                        <td class="text-center">{{ dt.packing_qty }}</td>
-                                        <td class="text-center">{{ dt.barcode_copy }}</td>
-                                        <td class="text-center">
-                                            <button class="btn btn-sm btn-success" @click="generate(dt2.mcon_items, dt)">Barcode Generate</button>
-                                        </td>
-                                    </tr>
+                                <template v-for="(dt3) in rspData">
+                                    <template v-for="(dt2) in dt3.challan_items">
+                                        <tr v-for="(dt, k) in dt2.challan_item_childs" :key="k">
+                                            <td class="text-center">{{  k+1 }}</td>
+                                            <td>{{ dt2.mcon_items?.name }}</td>                                    
+                                            <td class="text-center">{{ dt.packing_qty }}</td>
+                                            <td class="text-center">{{ dt.barcode_copy }}</td>
+                                            <td class="text-center">
+                                                <button class="btn btn-sm btn-success" @click="generate(dt2.mcon_items, dt)">Barcode Generate</button>
+                                            </td>
+                                        </tr>
+                                    </template>
                                 </template>
                             </tbody>
                         </table>
@@ -91,7 +93,7 @@ export default {
     props: ['attrs'],
     created() { 
         this.rspData = this.attrs.qry;
-        this.challan_items = this.rspData[0].challan_items;
+        // this.challan_items = this.rspData[0].challan_items;
         console.log(this.challan_items);
         this.uoms = this.attrs.uoms;
     },

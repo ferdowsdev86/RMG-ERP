@@ -66,6 +66,7 @@ class InvoiceController extends Controller
             'warehouse', 'gate_in_by',
             'quality_ensure_by', 'grn_by'
         ])->where('packing_status', 1)->get();
+        // return $data['qry'];
         return view('mcontrading.import.labeling', compact('data'));
     }
 
@@ -118,18 +119,19 @@ class InvoiceController extends Controller
 
     public function GrnConfirm(Request $req){
         $grn_items = $req->input('grn_items');
-        $challan_id = $req->input('challan_id');
-        // dd($challan_id, $grn_items);
+        $grn_id = $req->input('challan_id');
+        
         DB::beginTransaction();
         try {
-            $cdp = ConsignmentDispatch::find($challan_id);
-            $cdp->grn_status = 1;
-            $cdp->grn_by = auth()->user()->id;
-            $cdp->grn_date = now();
+            $cdp = ConsignmentDispatch::find($grn_id);
+            $cdp->grn_status    = 1;
+            $cdp->grn_by        = auth()->user()->id;
+            $cdp->grn_date      = now();
             $cdp->save();
+
             foreach ($grn_items as $grn_item) {
                 $product = Product::find($grn_item['item_id']);
-                new InventoryActionControl($product, $cdp->warehouse_id, $grn_item['total_price'], $grn_item['packing_qty'], 'active', $challan_id, 2, $challan_id);
+                new InventoryActionControl($product, $cdp->warehouse_id, $grn_item['total_price'], $grn_item['packing_qty'], 'active', $grn_id, 2, $grn_id);
             }
 
             DB::commit();
@@ -175,11 +177,13 @@ class InvoiceController extends Controller
                         $packing_qty = $challan_item_child->packing_qty;
                         $uom = $uoms[$challan_item_child->packing_uom]->measurement_short_name;
                         $custom_duty_value = 0;
-                        if($duties){                        
-                            foreach($duties->bill_entry->custom_duty as $custom_duty){
-                                if($custom_duty->item_id == $challan_item->item_id){
-                                    $custom_duty_value = collect($custom_duty->chemical_duty)->sum('amount');
-                                }
+                        if($duties){
+                            if($duties->bill_entry){
+                                foreach($duties->bill_entry->custom_duty as $custom_duty){
+                                    if($custom_duty->item_id == $challan_item->item_id){
+                                        $custom_duty_value = collect($custom_duty->chemical_duty)->sum('amount');
+                                    }
+                                }    
                             }
                         }
                         
@@ -277,22 +281,28 @@ class InvoiceController extends Controller
             $cdp->gate_in_status = 1;
             $cdp->gate_in_date = now();
             $cdp->gate_in_by = auth()->user()->id;
-            $cdp->save();
-
-            foreach ($challan_items as $challan_item) {
-                $cld = ChallanDetails::find($challan_item['id']);
-                if($challan_item['receive_qty'] > 0){
-                    $cld->gate_in_qty = $challan_item['receive_qty'];
-                    $cld->gate_in_date = date('Y-m-d');
-                    $cld->gate_in_by = auth()->user()->id;
-                    $cld->save();    
+            if($cdp->save()){
+                foreach ($challan_items as $challan_item) {
+                    $cld = ChallanDetails::find($challan_item['id']);
+                    if($challan_item['receive_qty'] > 0){
+                        $cld->gate_in_qty = $challan_item['receive_qty'];
+                        $cld->gate_in_date = date('Y-m-d');
+                        $cld->gate_in_by = auth()->user()->id;
+                        $cld->save();    
+                    }
                 }
+
+                DB::commit();
+                return response()->json([
+                    'err' => 'success',
+                    'msg' => 'Gate In Successful',
+                ]);
             }
 
             DB::commit();
             return response()->json([
-                'err' => 'success',
-                'msg' => 'Gate In Successful',
+                'err' => 'error',
+                'msg' => 'Unable to Gate In, please try later.',
             ]);
         } catch (\Exception $e) {
             DB::rollBack();

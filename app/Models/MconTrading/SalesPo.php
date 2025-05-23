@@ -11,7 +11,7 @@ class SalesPo extends Model
     protected $guarded = [];
 
     protected $fillable = [
-        'po_code','po_date','customer_id','warehouse_id','unit_id','total_amount','vat_amount','discount_amount','net_amount','created_by','updated_by'
+        'po_code','po_date','customer_id','warehouse_id','unit_id','status','total_dispatch_qty','total_po_qty','total_amount','vat_amount','discount_amount','net_amount','created_by','updated_by'
     ];
 
     protected $dates = [

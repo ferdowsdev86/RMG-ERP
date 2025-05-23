@@ -19,4 +19,4 @@ Vue.component('mcontrading-stock', require('../components/mcontrading/product/st
 Vue.component('mcontrading-po-create', require('../components/mcontrading/sales/PoCreate.vue').default);
 Vue.component('mcontrading-po-list', require('../components/mcontrading/sales/index.vue').default);
 Vue.component('mcontrading-dispatch-list', require('../components/mcontrading/sales/Dispatch.vue').default);
-Vue.component('mcontrading-challan-list', require('../components/mcontrading/sales/Challan.vue').default);
+Vue.component('mcontrading-po-challan-list', require('../components/mcontrading/sales/Challan.vue').default);

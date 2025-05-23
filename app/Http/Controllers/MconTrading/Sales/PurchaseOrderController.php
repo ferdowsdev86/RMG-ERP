@@ -82,7 +82,8 @@ class PurchaseOrderController extends Controller
        
     }
 
-     public function dispatchDataList(Request $request){
+    public function dispatchDataList(Request $request){
+
         $query = DB::table("mcontrading.sales_po as sp")
                 ->leftJoin('mcontrading.customers as c', 'sp.customer_id', '=', 'c.id')
                 ->leftJoin('pms.warehouses as w', 'sp.warehouse_id', '=', 'w.id')
@@ -92,6 +93,7 @@ class PurchaseOrderController extends Controller
                     'c.name as customer_name',
                     'w.name as warehouse_name',
                     'u.name as created_by',
+                    DB::raw("(sp.total_po_qty - sp.total_dispatch_qty) as remaining_qty"),
                     DB::raw("DATE_FORMAT(sp.created_at, '%d %M %Y %H:%i %p') as created_at"),
                     DB::raw("DATE_FORMAT(sp.po_date, '%d %M %Y') as po_date")
                 )
@@ -114,7 +116,6 @@ class PurchaseOrderController extends Controller
                 });
 
 
-
         if ($request->per_page == 'All' && $query->count() > 0) {
             $per_page = $query->count();
         } else if ($request->per_page == 'All' && $query->count() == 0) {
@@ -126,12 +127,54 @@ class PurchaseOrderController extends Controller
         return new QueryBuilderBaseDataTableCollection($results);
     }
 
-     public function challanIndex(Request $request)
+    public function challanIndex(Request $request)
     {
         $data = [];
 
          return view('mcontrading.sales.challan', compact('data'));
        
+    }
+
+     public function challanDataList(Request $request){
+        $query = DB::table("mcontrading.sales_challan as ch")
+                ->leftJoin('mcontrading.customers as c', 'ch.customer_id', '=', 'c.id')
+                ->leftJoin('pms.warehouses as w', 'ch.warehouse_id', '=', 'w.id')
+                ->leftJoin('users as u', 'ch.created_by', '=', 'u.id')
+                ->select(
+                    "ch.*",
+                    'c.name as customer_name',
+                    'w.name as warehouse_name',
+                    'u.name as created_by',
+                    DB::raw("DATE_FORMAT(ch.created_at, '%d %M %Y %H:%i %p') as created_at"),
+                    DB::raw("DATE_FORMAT(ch.challan_date, '%d %M %Y') as challan_date")
+                )
+                ->where('w.unit_id', 20) 
+                ->when($request->filled('search'), function ($q) use ($request) {
+                    $searchValue = "%{$request->search}%";
+                    $q->where(function ($q) use ($searchValue) {
+                        $q->where('ch.challan_code', 'like', $searchValue)
+                        ->orWhere('c.name', 'like', $searchValue)
+                        ->orWhere('w.name', 'like', $searchValue)
+                        ->orWhere('u.name', 'like', $searchValue);
+                    });
+                })
+
+                ->when($request->filled('orderBy'), function ($q) use ($request) {
+                    $q->orderBy($request->get('orderBy'), $request->get('orderDir', 'asc'));
+                }, function ($q) {
+                    $q->orderByDesc('ch.id');
+                });
+
+
+        if ($request->per_page == 'All' && $query->count() > 0) {
+            $per_page = $query->count();
+        } else if ($request->per_page == 'All' && $query->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+        $results = $query->paginate($per_page);
+        return new QueryBuilderBaseDataTableCollection($results);
     }
 
 
@@ -243,7 +286,6 @@ class PurchaseOrderController extends Controller
 
     public function challanStore(Request $request)
     {
-       
        $validated = $request->validate([
             'po_date'         => 'required|date',
             'customer_id'     => 'required|integer',
@@ -267,7 +309,7 @@ class PurchaseOrderController extends Controller
                 'customer_id'      => $validated['customer_id'],
                 'warehouse_id'     => $validated['warehouse_id'],
                 'unit_id'          => auth()->user()->employee->as_unit_id,
-                'total_ch_qty'     => $products->sum('remaining_qty'),
+                'total_ch_qty'     => collect($request->products)->sum('remaining_qty'),
                 'total_amount'     => $validated['total_amount'],
                 'vat_amount'       => $validated['vat_amount'] ?? 0,
                 'discount_amount'  => $validated['discount_amount'] ?? 0,
@@ -280,7 +322,7 @@ class PurchaseOrderController extends Controller
             foreach ($products as $product) {
                 $lastDispatchQty = max(0, $product['po_qty'] - $product['remaining_qty'] - $product['dispatch_qty']);
 
-                if ($product['remaining_qty'] > 0.0001 && $lastDispatchQty > 0.0001) {
+                if ($product['remaining_qty'] > 0.0001) {
                     $poDetails[] = [
                         'challan_id'          => $challan->id,
                         'po_id'               => $po->id,
@@ -303,7 +345,7 @@ class PurchaseOrderController extends Controller
                     ];
 
                     SalesPoDetails::where('id', $product['id'])->update([
-                        'dispatch_qty' => $lastDispatchQty,
+                        'dispatch_qty' => $product['remaining_qty'] + $product['dispatch_qty'],
                         'status'       => $lastDispatchQty > 0 ? 2 : 3,
                     ]);
                 }
@@ -311,11 +353,11 @@ class PurchaseOrderController extends Controller
 
             SalesChallanDetails::insert($poDetails);
 
-            $thisChQty = $products->sum('remaining_qty');
+            $thisChQty = collect($request->products)->sum('remaining_qty');
             $newTotalDispatchQty = max(0, $po['total_po_qty'] - $thisChQty - $po['total_dispatch_qty']);
 
             $po->update([
-                'total_dispatch_qty' => $newTotalDispatchQty,
+                'total_dispatch_qty' => $thisChQty + $po['total_dispatch_qty'],
                 'status'             => $newTotalDispatchQty > 0 ? 2 : 3,
             ]);
 
@@ -348,7 +390,7 @@ class PurchaseOrderController extends Controller
                         IF(NULLIF(c.address, '') IS NOT NULL, CONCAT('<strong>Address:</strong> ', c.address), NULL)
                     ) as address")
                  )
-                ->whereIn('mcontrading.sales_po.status', [0,1])->where('mcontrading.sales_po.id', $id)->first();
+                ->whereNotIn('mcontrading.sales_po.status', [3])->where('mcontrading.sales_po.id', $id)->first();
         $data['products'] = DB::table('mcontrading.sales_po_details as pd')->whereIn('pd.status', [0,1])->where('pd.po_id', $id)
                             ->select('pd.*','p.category_id','p.product_unit_id','pu.unit_name','p.sku','p.name', 'p.unit_price','p.tax',
                             DB::raw("(pd.po_qty - pd.dispatch_qty) as remaining_qty"))
@@ -378,7 +420,7 @@ class PurchaseOrderController extends Controller
 
     function poCodeGenerator(): string {
         $toDays = date('Y-m-d');
-        $lastPo = SalesPo::where('unit_id', auth()->user()->unit_id)
+        $lastPo = SalesPo::where('unit_id', auth()->user()->employee->as_unit_id)
         ->where('po_date', $toDays)->orderBy('id', 'desc')->first();
         if (!$lastPo) {
             $poCode = (int)(date('y') . date('m') . date('d') . '0001');
@@ -389,12 +431,12 @@ class PurchaseOrderController extends Controller
     }
      function challanCodeGenerator(): string {
         $toDays = date('Y-m-d');
-        $lastPo = SalesChallan::where('unit_id', auth()->user()->unit_id)
+        $lastPo = SalesChallan::where('unit_id', auth()->user()->employee->as_unit_id)
         ->where('challan_date', $toDays)->orderBy('id', 'desc')->first();
         if (!$lastPo) {
             $poCode = (int)(date('y') . date('m') . date('d') . '0001');
         } else {
-            $poCode = $lastPo->po_code + 1;
+            $poCode = $lastPo->challan_code + 1;
         }
         return $poCode;
     }

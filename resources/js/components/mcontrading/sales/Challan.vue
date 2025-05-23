@@ -147,7 +147,7 @@ export default {
             displayPOForm: false,
             loading: false,
             result_data_all: [],
-            dataUrl: "/mcontrading/po-sales/data-list",
+            dataUrl: "/mcontrading/po-sales/challan-list",
             columns: [
                 {
                     title: "SL",
@@ -158,18 +158,18 @@ export default {
                     textAlign: 'center'
                 },
                 {
-                    title: "PO Code",
+                    title: "Challan Code",
                     type: "text",
-                    key: "po_code",
+                    key: "challan_code",
                     isVisible: true,
                     // isFilter: true,
                     orderable: true,
                     textAlign: 'left',
                 },
                 {
-                    title: "PO Date",
+                    title: "Challan Date",
                     type: "text",
-                    key: "po_date",
+                    key: "challan_date",
                     isVisible: true,
                     isFilter: false,
                     orderable: true,

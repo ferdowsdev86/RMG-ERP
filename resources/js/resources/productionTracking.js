@@ -9,6 +9,8 @@ Vue.component('cutting-production-report', require('../components/ProductionTrac
 
 Vue.component('po-closing', require('../components/ProductionTracking/PoClosing.vue').default);
 
+Vue.component('po-operation-closing', require('../components/ProductionTracking/PoOperationClosing.vue').default);
+
 Vue.component('finish-hourly-production-entry-manage', require('../components/ProductionTracking/FinishHourlyProductionEntryManage.vue').default);
 Vue.component('style-wise-finish-hourly-production-entry-manage', require('../components/ProductionTracking/StyleWiseFinishHourlyProductionEntryManage.vue').default);
 

@@ -2101,15 +2101,31 @@
                                             <tr>
                                                 <td style="text-align: left">
                                                     <b>Total Order Qty:</b
-                                                    > {{ numberFormat(getData.total_order,0) }}
+                                                    > {{ numberFormat(Math.round(getData.total_order),0) }}
                                                 </td>
                                                 <td style="text-align: left">
                                                     <b>Total PO Qty:</b
-                                                    > {{ numberFormat(getData.total_po,0) }}
+                                                    > {{ numberFormat(Math.round(getData.total_po),0) }}
+                                                </td>
+                                                <td style="text-align: left">
+                                                    <b>Total PO Value:</b
+                                                    > {{ numberFormat(Math.round(getData.total_po_value),0) }}
                                                 </td>
                                                 <td style="text-align: left">
                                                     <b>Total Export Qty:</b
-                                                    > {{ numberFormat(getData.total_export_po,0) }}
+                                                    > {{ numberFormat(Math.round(getData.total_export_po),0) }}
+                                                </td>
+                                                <td style="text-align: left">
+                                                    <b>Total Export Value:</b
+                                                    > {{ numberFormat(Math.round(getData.total_export_po_value),0) }}
+                                                </td>
+                                                <td style="text-align: left">
+                                                    <b>Yet not Export Qty:</b
+                                                    > {{ numberFormat(Math.round(getData.total_po - getData.total_export_po),0) }}
+                                                </td>
+                                                <td style="text-align: left">
+                                                    <b>Yet not Export Value:</b
+                                                    > {{ numberFormat(Math.round(getData.total_po_value - getData.total_export_po_value),0) }}
                                                 </td>
                                                 <td>
                                                     <b>Total CM:</b
@@ -2133,8 +2149,8 @@
                                                     <b>Total Fob:</b
                                                     > {{
                                                         getData.total_fob > 0
-                                                            ? numberFormat(
-                                                                  getData.total_fob,0)
+                                                            ? numberFormat(Math.round(
+                                                                  getData.total_fob),0)
                                                             : "0"
                                                     }}
                                                 </td>

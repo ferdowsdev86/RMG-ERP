@@ -14,12 +14,12 @@
             <!-- order transfer -->
         <div class="row">
              <div class="col-sm-9 pb-0">
-                 <div class="panel mb-2">
+                <div class="panel mb-2">
                     <div class="panel-body pb-0">
                         <div class="filter-option row">
                             <div class="col-sm-3 pb-0">
                                 <div class="form-group has-float-label has-required select-search-group">
-                                        <v-select  class="select-data" id="Warehouse" v-model="fields.warehouse_id"
+                                        <v-select  class="select-data sales-pos" id="Warehouse" v-model="fields.warehouse_id"
                                             :options="attributes.warehouse_list"
                                             label="name" :reduce="(warehouse) => warehouse.id"
                                             placeholder="Select Warehouse Name"
@@ -29,7 +29,7 @@
                             </div>
                              <div class="col-sm-3 pb-0">
                                 <div class="form-group has-float-label has-required select-search-group">
-                                     <v-select  class="select-data" id="categorie" v-model="fields.category_id"
+                                     <v-select  class="select-data sales-pos" id="categorie" v-model="fields.category_id"
                                             :options="attributes.categoriesList"
                                             label="name" :reduce="(categorie) => categorie.id"
                                             placeholder="Select Warehouse Name"
@@ -64,7 +64,7 @@
                         <div class="filter-option row">
                             <div class="col-sm-12 pb-0">
                                 <div class="form-group has-float-label has-required select-search-group">
-                                    <v-select  class="select-data" id="productsList" v-model="fields.product_id"
+                                    <v-select  class="select-data sales-pos" id="productsList" v-model="fields.product_id"
                                             :options="attributes.productsList"
                                             label="name" :reduce="(product) => product.id"  @input="addToCard"
                                             placeholder="Select Product"
@@ -93,7 +93,7 @@
                                             <th style="width: 20%;">Product Name</th>
                                             <th style="width: 1%;">UOM</th>
                                             <th style="width: 2%;">Unit Price</th>
-                                            <th style="width: 3%;">Qty</th>
+                                            <th style="width: 10%;">Qty</th>
                                             <th style="width: 2%;">Avg Unit Price</th>
                                             <th style="width: 10%;">Price X QTY</th>
                                             <th style="width: 5%;">Total Price</th>
@@ -146,7 +146,7 @@
                                     </tbody>
                                     <tbody v-else>
                                         <tr>
-                                            <td colspan="9" class="text-center">No Data Found</td>
+                                            <td colspan="10" class="text-center">No Data Found</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -168,7 +168,7 @@
                             <!-- Customer Select -->
                             <div class="col-12 mb-3">
                                 <div class="form-group has-float-label has-required select-search-group">
-                                    <v-select class="select-data" id="customers" v-model="fields.customer_id"
+                                    <v-select class="select-data sales-pos" id="customers" v-model="fields.customer_id"
                                         :options="attributes.customers"
                                         label="name"
                                         :reduce="(customer) => customer.id"
@@ -572,8 +572,14 @@ export default {
 ul.vs__dropdown-menu {
     z-index: 1111 !important;
 }
+.select-data > .vs__dropdown-toggle > .vs__selected-options > .vs__search{
+        height: 34px !important;
+    }
 </style>
 <style scoped>
+    .select-search-group {
+    height: 45px;
+}
     .tabel-hader{
         text-align: center;
         background: rgb(8 155 171);
@@ -595,10 +601,13 @@ ul.vs__dropdown-menu {
         padding-right:5px;
         vertical-align: middle;
     }
+    .vs__search{
+        height: 34px !important;
+    }
     .input-group-adjust{
         width: auto;
     }
-    .vs__search, .vs__search{
+    .vs__search{
         height: 34px !important;
     }
     .vs__search, .vs__search:focus{

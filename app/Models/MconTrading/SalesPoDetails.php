@@ -11,7 +11,7 @@ class SalesPoDetails extends Model
     protected $guarded = [];
 
     protected $fillable = [
-        'po_id','date','product_id','category_id','uom_id','unit_price','po_qty','unit_cost_price','avg_unit_price','avg_unit_cost_price','vat_amount','discount_amount','created_by','updated_by'
+        'po_id','date','product_id','category_id','uom_id','unit_price','po_qty','dispatch_qty','status','unit_cost_price','avg_unit_price','avg_unit_cost_price','vat_amount','discount_amount','created_by','updated_by'
     ];
 
     protected $dates = [

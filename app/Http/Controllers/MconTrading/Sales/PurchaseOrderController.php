@@ -201,10 +201,12 @@ class PurchaseOrderController extends Controller
 
         $data['categoriesList'] = DB::table('pms.categories')
             ->select('id','name')
+            ->where('unit_id', 20)
             // ->where('type', 'type')
             ->get();
         
         $data['productsList'] = DB::table('pms.products as p')->leftJoin('pms.product_units as pu', 'p.product_unit_id', '=', 'pu.id')
+            ->where('sku', 'like', 'MTL%')
                                 ->select('p.id','p.category_id','p.product_unit_id','pu.unit_name','p.sku','p.name', 'p.unit_price','p.tax')
             ->get();
         // dd( $data['productsList']);    

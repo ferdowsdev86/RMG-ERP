@@ -4,7 +4,7 @@ namespace App\Http\Controllers\MconTrading\Sales;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\MconTrading\Warehouse;
+use App\Models\PmsModels\Warehouses as Warehouse;
 use App\Models\MconTrading\Customer;
 
 class SalesController extends Controller

@@ -302,6 +302,7 @@ class PiForwardingController extends Controller
     $consignment_no = $request->consignment_no ?? null;
     $query = DB::table('cm_pi_master as a')
         ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
+        ->leftJoin('pms.suppliers as b2', 'a.mr_supplier_sup_id', 'b2.id')
         // ->leftJoin('hr_unit as u', 'a.unit_id', 'u.hr_unit_id')
         ->leftJoin('mr_buyer as byr', 'a.mr_buyer_b_id', 'byr.b_id')
         ->leftJoin('mbmcomm.setup_shipping_mode as sm', 'a.ship_mode', 'sm.id')
@@ -316,6 +317,7 @@ class PiForwardingController extends Controller
         ->leftJoin('cm_file as efile', 'elc.file_id', 'efile.id')
         ->leftJoin('cm_file as fi', 'a.file_id', 'fi.id')
         ->select(
+        'a.pi_lc_portion',
         'a.id','a.post_tt_no',
         'a.pi_no',
         'a.total_pi_qty',
@@ -330,7 +332,8 @@ class PiForwardingController extends Controller
         DB::raw("(CASE WHEN a.btb_status = '1' THEN 'DONE' ELSE 'NOT DONE' END) as btb_status_text"),
         DB::raw("(CASE WHEN a.revision_status = '1' THEN a.pi_revision_value ELSE a.total_pi_value END) as total_pi_value"),
         DB::raw("(CASE WHEN a.tt_foc_type = '1' THEN 'TT' WHEN a.tt_foc_type = '2' THEN 'TT' WHEN a.tt_foc_type = '3' THEN 'RTGS' ELSE 'Regular PI' END) as tt_payment"),
-        'b.sup_name',
+        DB::raw("(CASE WHEN a.pi_type = '5' THEN b2.name ELSE b.sup_name END) as sup_name"),
+        // 'b.sup_name',
         // 'u.hr_unit_short_name',
         DB::raw("CASE WHEN a.contract_id IS NOT NULL THEN sbyr.b_shortname WHEN a.elc_id IS NOT NULL THEN ebyr.b_shortname ELSE byr.b_shortname END as b_shortname"),
         // 'byr.b_shortname',

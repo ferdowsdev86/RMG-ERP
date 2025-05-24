@@ -13,7 +13,7 @@ use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\PoBooking;
 use App\Models\Merch\PoBookingPi;
 use App\Models\Merch\Supplier;
-use App\Models\MconTrading\Supplier as MConSupplier;
+use App\Models\PmsModels\Suppliers as PmsSupplier;
 use App\Notifications\Commercial\PiReturn;
 use App\Notifications\Merch\NotifyWithEmail;
 use App\User;
@@ -113,6 +113,7 @@ class ProformaInvoiceController extends Controller
             )->leftJoin("mr_booking_masters as mbm", "a.booking_master_id", "mbm.id")
             ->leftJoin("cm_sales_contract as csc", "a.contract_id", "csc.id")
             ->orderBy("a.id", "DESC")
+            ->whereNotIn('pi_type', [5])
             ->when($request->filled('search'), function ($q) use ($request, $users) {
                 $value = $request->search;
                 $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
@@ -2611,7 +2612,11 @@ class ProformaInvoiceController extends Controller
                 if(isset($r->qty) && $r->qty != ''){
                     $r->qty = collect($p)->sum('qty')??0;
                 }else{
-                    $r->qty = collect($p)->sum('pi_qty')??0;
+                    // if($p->lc_tt_portion == 1){
+                    //     $r->qty = collect($p)->sum("pi_qty")??0;
+                    // } else {
+                        $r->qty = collect($p)->sum("pi_qty")??0;
+                    // }
                 }
                 if(isset($r->pi_value) && $r->pi_value != ''){
                     $r->pi_value = collect($p)->sum('pi_value')??0;
@@ -2776,7 +2781,7 @@ class ProformaInvoiceController extends Controller
         //         $supplierTerms,
         //         $carton_type,
         //         $block_child_pi);
-
+        
         return view(
             "merch.pi.pi_report",
             compact(
@@ -2802,8 +2807,10 @@ class ProformaInvoiceController extends Controller
             ->select([
                 "a.*","nu.hr_unit_name as notify_unit",
                 DB::raw("DATE_FORMAT(a.last_shipment_date,'%d-%b-%y') as last_shipment_date"),
-                "b.sup_id",
-                "b.sup_name",
+                DB::raw("CASE WHEN a.pi_type ='5' THEN pmss.name ELSE b.sup_name END as sup_name"),
+                DB::raw("CASE WHEN a.pi_type ='5' THEN pmss.id ELSE b.sup_id END as sup_id"),
+                // "b.sup_id",
+                // "b.sup_name",
                 "mscpi.scp_details",
                 "c.b_name",
                 "d.hr_unit_name",
@@ -2814,6 +2821,7 @@ class ProformaInvoiceController extends Controller
                 DB::raw("COALESCE(g.file_no,efile.file_no) as file_no"),
             ])
             ->leftJoin("mr_supplier as b", "a.mr_supplier_sup_id", "b.sup_id")
+            ->leftJoin("pms.suppliers as pmss", "a.mr_supplier_sup_id", "pmss.id")
             ->leftJoin(
                 "mr_sup_contact_person_info as mscpi",
                 "b.sup_id",
@@ -2859,9 +2867,11 @@ class ProformaInvoiceController extends Controller
         // dd($reportType);
 
         $query = DB::table("cm_pi_details as a")
+            ->join('cm_pi_master as cmpm', 'cmpm.id', 'a.pi_id')
             ->leftJoin("mr_order_entry as b", "a.order_id", "b.order_id")
             ->leftJoin("mr_style as c", "b.mr_style_stl_id", "c.stl_id")
             ->leftJoin("mr_cat_item as f", "a.mr_cat_item_id", "f.id")
+            ->leftJoin("pms.products as pmsp", "a.mr_cat_item_id", "pmsp.id")
             ->where("a.pi_id", $pi_id);
 
 
@@ -2893,7 +2903,11 @@ class ProformaInvoiceController extends Controller
             "c.stl_no",
             "c.stl_year",
             "c.mr_brand_br_id",
-            "f.item_name","a.garments_qty"
+            "a.lc_tt_portion",
+            // "f.item_name",
+            "cmpm.pi_type",
+            DB::raw("CASE WHEN cmpm.pi_type ='5' THEN pmsp.name ELSE f.item_name END as item_name"),
+            "a.garments_qty"
         ]);
 
         $query->leftJoin('mr_order_entry as o', 'o.order_id', 'a.order_id');
@@ -2969,7 +2983,7 @@ class ProformaInvoiceController extends Controller
             date("d-M-y", strtotime($piDetails->first()->delivery_date)) : "";
         
         if($pIMaster->first()->pi_type == 5){
-            $supplier_data = MConSupplier::findOrFail($supplier_id);
+            $supplier_data = PmsSupplier::findOrFail($supplier_id);
         } else {
             $supplier_data = Supplier::findOrFail($supplier_id);
         }

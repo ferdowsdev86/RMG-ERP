@@ -4,7 +4,7 @@ namespace App\Models\PmsModels\InventoryModels;
 
 //use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-
+use App\Models\PmsModels\Warehouses as Warehouse;
 class InventorySummary extends Model
 {
     //use HasFactory;
@@ -33,9 +33,12 @@ class InventorySummary extends Model
         return $this->belongsTo(\App\Models\PmsModels\Product::class, 'product_id', 'id');
     }
 
-    public function mconItem()
-    {
-        return $this->belongsTo(\App\Models\MconTrading\Product::class, 'product_id', 'id');
+    public function mconItem(){
+        return $this->belongsTo(\App\Models\PmsModels\Product::class, 'product_id', 'id');
+    }
+
+    public function warehouse(){
+        return $this->belongsTo(Warehouse::class, 'warehouse_id', 'id');
     }
 
     //define static boot/register for created_by & updated_by

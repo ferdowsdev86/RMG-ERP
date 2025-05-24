@@ -371,7 +371,7 @@ export default {
             // });
         //},
         openStyleModal(row, key) {
-            // console.log(row);
+            console.log(row);
             this.key = key;
             this.displayStyleForm = true;
             this.lineData = row;
@@ -380,9 +380,7 @@ export default {
             this.fields.production_date = this.$parent.fields.production_date;
             this.fields.status = 'Out';
             this.fields.hour = row.target_hour;
-            if (this.$parent.fields.floor_id) {
-                this.fields.floors = [this.$parent.fields.floor_id];
-            }
+            this.fields.floors = [row.hr_floor_id];
             this.fields.with_color = 'true';
             this.fields.grp_by = ['hr_line_floor_id','hr_line_id', 'lsc_key'];
             this.fields.mode = 'all_mode';
@@ -458,31 +456,32 @@ export default {
                 let result_data_all = null;
                 
                 axios
-                    .get('/production-tracking/style-wise-finish-hourly-production/create', {
+                    .get('/production-tracking/style-wise-finish-hourly-production/create-list', {
                         params: self.fields
                     })
                     .then(response => {
-                        
-                            let result_data = Object.values(response.data);   
-                            const allValues1 = result_data.flatMap(item => item.values); 
-                            const allValues2 = allValues1.flatMap(item => item.values); 
-                            const dataList = allValues2.flatMap(item => item.values); 
-                            const result = [];
-                            const seen = new Set();
-                            dataList.forEach(item => {
-                                const id = item.stl_id;
-                                if (!seen.has(id)) {
-                                    seen.add(id);
-                                    result.push({
-                                    stl_id: id,
-                                    hr_line_id: item.hr_line_id,
-                                    hr_line_floor_id: item.hr_line_floor_id,
-                                    e_stl_no: item.e_stl_no,
-                                    lines_style_for_target: 0,
-                                    });
-                                }
-                            });
-                            this.result_data_all = result;
+                            this.result_data_all = response.data;
+                        // console.log(response.data);
+                            // let result_data = Object.values(response.data);   
+                            // const allValues1 = result_data.flatMap(item => item.values); 
+                            // const allValues2 = allValues1.flatMap(item => item.values); 
+                            // const dataList = allValues2.flatMap(item => item.values); 
+                            // const result = [];
+                            // const seen = new Set();
+                            // dataList.forEach(item => {
+                            //     const id = item.stl_id;
+                            //     if (!seen.has(id)) {
+                            //         seen.add(id);
+                            //         result.push({
+                            //         stl_id: id,
+                            //         hr_line_id: item.hr_line_id,
+                            //         hr_line_floor_id: item.hr_line_floor_id,
+                            //         e_stl_no: item.e_stl_no,
+                            //         lines_style_for_target: 0,
+                            //         });
+                            //     }
+                            // });
+                            // this.result_data_all = result;
                              this.styleloading = false;
                     })
                     .catch(error => {

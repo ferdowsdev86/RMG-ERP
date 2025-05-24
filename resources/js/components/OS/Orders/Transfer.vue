@@ -206,7 +206,7 @@
                                                         :reduce="(report_type) => report_type.value"
                                                         placeholder="Choose report type...">
                                                     </v-select>
-                                                    <label for="report_type">Type </label>
+                                                    <label for="report_type">Generate Type </label>
                                                 </div>
 
                                             </div>
@@ -328,20 +328,34 @@
                                         <td colspan="7"></td>
                                         <td>
                                             <div class="row">
-                                                <div class="col-8 pr-0">
+                                                <div class="col-3"></div>
+                                                <div class="col-3 pr-0">
                                                     <div class="form-group has-required has-float-label select-search-group high-index mb-1">
                                                         <v-select
                                                             :disabled="total_order_qty == 0"
                                                             v-model="search_params.os_unit"
                                                             :options="attributes.unit_select_list"
-                                                            label="unit_name"
+                                                            label="shortcode"
                                                             :reduce="(os_unit) => os_unit"
                                                             placeholder="GSL Unit..."
                                                         ></v-select>
                                                         <label for="os_unit">GSL Unit</label>
                                                     </div>
                                                 </div>
-                                                <div class="col-4">
+                                                <div class="col-3 pr-0">
+                                                    <div class="form-group has-required has-float-label select-search-group high-index mb-1">
+                                                        <v-select
+                                                            :disabled="total_order_qty == 0"
+                                                            v-model="search_params.type"
+                                                            :options="transferType"
+                                                            label="key"
+                                                            :reduce="(type) => type.value"
+                                                            placeholder="Transfer Type..."
+                                                        ></v-select>
+                                                        <label for="transfer_type">Type</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-3">
                                                     <button v-if="total_order_qty > 0" type="button" @click="dialogConfirm = true" class="btn btn-primary btn-sm" ><i class="ace-icon fa fa-share-square-o "></i> Send To Transfer</button>
                                                 </div>
                                             </div>  
@@ -504,11 +518,16 @@ export default {
                 from_date: "",
                 to_date: "",
                 os_unit: "",
+                type: "",
                 report_type: 2,
             },
             getType: [
                 { key: "Not Transfer", value: 2 },
                 { key: "Already Transfer", value: 1 },
+            ],
+            transferType: [
+                { key: "C2P", value: 'C2P' },
+                { key: "C2S", value: 'C2S' },
             ],
             searchOrder:"",
             searchStyle:"",
@@ -841,6 +860,10 @@ export default {
             //     flag = 1;
             //     $.notify('Reason field is required!', 'error');
             // }
+            if(this.search_params.type == '' || this.search_params.type == null){
+                flag = 1;
+                this.errors = { message: 'Type field is required!' };
+            }
             if(this.search_params.os_unit == '' || this.search_params.os_unit == null){
                 flag = 1;
                 this.errors = { message: 'OS unit field is required!' };

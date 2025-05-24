@@ -15,7 +15,7 @@ class OsDashboardController extends Controller
         try {
             // as off
             $ordQuery = DB::table('mbm_os.os_order_color as oc')
-                ->select('o.mr_order_code', 'o.os_unit_id', 'o.order_qty', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty'
+                ->select('o.mr_order_code', 'o.os_order_code', 'o.os_unit_id', 'o.order_qty', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty'
                 )
                 ->leftJoin('mbm_os.os_orders as o', 'o.id', 'oc.os_order_id')
                 ->where('oc.status', 1)
@@ -29,7 +29,7 @@ class OsDashboardController extends Controller
             
             // as off order wise summary
             $summary = $this->generateSummary($collection);
-            
+            // dd($summary);
             $buyerNames = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
             $unitNames  = DB::table('mbm_os.os_units')->pluck('shortcode', 'id');
             
@@ -57,7 +57,7 @@ class OsDashboardController extends Controller
         $data['type'] = 'error';
         try {
             $ordQuery = DB::table('mbm_os.os_daily_productions as oc')
-                ->select('o.mr_order_code', 'o.os_unit_id', 'o.order_qty', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty'
+                ->select('o.mr_order_code', 'o.os_order_code', 'o.os_unit_id', 'o.order_qty', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty'
                 )
                 ->leftJoin('mbm_os.os_orders as o', 'o.id', 'oc.os_order_id')
                 ->where('o.status', 1);
@@ -212,7 +212,8 @@ class OsDashboardController extends Controller
     }
 
     public function generateSummary($collection): array {
-        $uniqueOrd = $collection->unique('mr_order_code');
+        
+        $uniqueOrd = $collection->unique('os_order_code');
         return [
             'total_order'     => $uniqueOrd->sum('order_qty')??0,
             'total_clr_qty'   => $collection->sum('clr_qty')??0,

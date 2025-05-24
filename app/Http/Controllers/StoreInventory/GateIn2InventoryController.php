@@ -2294,6 +2294,18 @@ class GateIn2InventoryController extends Controller
                             $receives = !empty($a->receive) ? $a->receive : 0;
                             $issues = !empty($a->issue) ? $a->issue : 0;
                         }
+                        // receive date
+                        if (is_null($a->receive_date)) {
+                            $challan = explode(',', $a->challan_no)[0];
+
+                            $gateIn = DB::table("mbm_store_inventory.gate_in")
+                                ->select("receive_date")
+                                ->where('challan_no', $challan)
+                                ->first();
+
+                            $a->receive_date = $gateIn ? $gateIn->receive_date : null;
+                        }
+
                         //This condition for CEIL, Instruction by Zinnah vai & sir
                         $data[$a->grp_key] = (object)[
                             'serial' => $serial,

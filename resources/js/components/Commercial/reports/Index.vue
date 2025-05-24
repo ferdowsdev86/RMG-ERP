@@ -62,6 +62,7 @@
                                                 || fields.report_type === 'import_export_performance'
                                                 || fields.report_type === 'import_bank_charge_monitoring'
                                                 || fields.report_type === 'import_history'
+                                                || fields.report_type === 'export_apparel_history'
 
                                             "
                                             v-model="fields.file_no"
@@ -226,7 +227,7 @@
                                         Bank
                                     </button>
                                 </div>
-                                <div class="col-sm-9 input-col z-index-1">
+                                <div class="col-sm-9 input-col z-index-2">
                                     <div
                                         class="form-group has-float-label"
                                         v-if="showAttributes.bank.show"
@@ -238,7 +239,8 @@
                                                 fields.report_type === 'fcy_transaction'
                                                 || fields.report_type === 'po_wise_ex_fty'
                                                 || fields.report_type === 'import_history'
-                                                || fields.report_type === 'po_wise_ex_bd' || fields.report_type === 'consignment_import_monitoring'"
+                                                || fields.report_type === 'po_wise_ex_bd' 
+                                                || fields.report_type === 'consignment_import_monitoring'"
                                             v-model="fields.bank"
                                             :options="attributes.erp_banks"
                                             label="bank_name"
@@ -247,7 +249,7 @@
                                         ></v-select>
 
                                         <v-select
-                                            v-else-if="['import_monitoring','export_commercial_history','export_history','export_hub_monitoring','import_payment_monitoring','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring','import_bank_charge_monitoring'].includes(fields.report_type)"
+                                            v-else-if="['import_monitoring','export_commercial_history','export_history','export_apparel_history','export_hub_monitoring','import_payment_monitoring','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring','import_bank_charge_monitoring'].includes(fields.report_type)"
                                             v-model="fields.bank" multiple
                                             :options="attributes.erp_banks"
                                             label="bank_name"
@@ -270,7 +272,7 @@
                             <!-- End :: File No. Select Box -->
 
                             <!-- Start :: Invoice No. Select Box -->
-                            <div class="row" v-if="['export_commercial_history','export_history','export_hub_monitoring','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_sms_and_photo_sample_history'].includes(fields.report_type)">
+                            <div class="row" v-if="['export_commercial_history','export_history','export_apparel_history','export_hub_monitoring','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_sms_and_photo_sample_history'].includes(fields.report_type)">
                                 <div class="col-sm-3">
                                     <button
                                         class="btn btn-sm w-100p btn-outline-primary"
@@ -300,7 +302,7 @@
                             <!-- End :: Invoice No. Select Box -->
 
                             <!-- Start :: Apparel Reference Code -->
-                            <div class="row" v-if="['export_apparel_payment_monitoring'].includes(fields.report_type)">
+                            <div class="row" v-if="['export_apparel_payment_monitoring','export_apparel_history'].includes(fields.report_type)">
                                 <div class="col-sm-3">
                                     <button
                                         class="btn btn-sm w-100p btn-outline-primary"
@@ -646,6 +648,19 @@
                                 </v-select>
                                 <label for="elc_id" >ELC No.</label>
                             </div>
+                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'export_apparel_history'">
+                                <v-select
+                                    v-model="fields.sc_id"
+                                    :options="attributes.apparel_contract"
+                                    label="lc_contract_no"
+                                    id="sc_id"
+                                    :reduce="
+                                        (sc) => sc.id
+                                    "
+                                    placeholder="Choose Contract..."
+                                ></v-select>
+                                <label for="lc_app_bank">Sales Contract</label>
+                            </div>
                             <div class="form-group has-float-label select-search-group has-required" v-if="fields.report_type === 'lc'">
                                 <v-select
                                     v-model="fields.lc_app_bank"
@@ -812,6 +827,7 @@
                                  && fields.report_type !== 'export_elc_monitoring'
                                  && fields.report_type !== 'import_payment_monitoring'
                                  && fields.report_type !== 'import_export_performance'
+                                 && fields.report_type !== 'export_apparel_history'
                                 "
                             >
                                 <div class="col">
@@ -991,9 +1007,11 @@
                             fields.report_type === 'export_history' ||
                             fields.report_type === 'export_epp_charge' ||
                             fields.report_type === 'export_outstanding' ||
+                            fields.report_type === 'export_apparel_history' ||
                             fields.report_type === 'erp_oracle_export_monitoring' || fields.report_type === 'export_sms_and_photo_sample_history'">
                                 <v-select v-model="export_dates_checked" multiple @input="setExportSearchDates"
-                                    :options="export_search_dates" label="key"
+                                    :options="fields.report_type === 'export_apparel_history' ? export_search_dates.filter(dt =>
+                                        ['ex_factory_date','vessel_sail','apparel_dad_date','paid_date','rdt'].includes(dt.value)) : export_search_dates" label="key"
                                     :reduce="
                                         (dates) => dates.value
                                     " id="dates"
@@ -1006,7 +1024,9 @@
                             fields.report_type === 'export_history' ||
                             fields.report_type === 'export_epp_charge' ||
                             fields.report_type === 'export_outstanding' ||
-                            fields.report_type === 'erp_oracle_export_monitoring' || fields.report_type === 'export_sms_and_photo_sample_history'">
+                            fields.report_type === 'export_apparel_history' || 
+                            fields.report_type === 'erp_oracle_export_monitoring' || 
+                            fields.report_type === 'export_sms_and_photo_sample_history'">
                                 <template v-for="(dates,i) in fields.export_search_dates">
                                     <div class="col-md-12" :key="i">
                                         <template v-if="fields.report_type === 'export_outstanding'">
@@ -1352,6 +1372,7 @@ export default {
                 unit: [],
                 btb:[],
                 elc_id:'',
+                sc_id:'',
                 export_master_id: "",
                 export_invoice_type: 1,
                 shipping_company_id:[],
@@ -1448,6 +1469,8 @@ export default {
                 {key:'Payment Sub Date',value:'payment_inv_sd_date'},
                 {key:'Bank Sub Date',value:'bank_sub_date'},
                 {key:'ETA Destination Date',value:'eta_destination_date'},
+                {key:'Apparel Received Date',value:'apparel_dad_date'},
+                {key:'Apparel Payment Release Date',value:'paid_date'},
                 {key:'RDT',value:'rdt'}
             ],
             import_dates_checked:[],
@@ -1536,6 +1559,7 @@ export default {
                 { key: "ERP & Oracle Export Monitoring", value: "erp_oracle_export_monitoring" },
                 { key: "Export History", value: "export_history" },
                 { key: "Export History (Commercial)", value: "export_commercial_history" },
+                { key: "Export History (Apparel)", value: "export_apparel_history" },
                 { key: "Export Outstanding", value: "export_outstanding" },
                 { key: "Export SMS And Photo Sample History", value: "export_sms_and_photo_sample_history" },
                 { key: "File Wise Export Monitoring", value: "file_wise_export_monitoring" },
@@ -1998,6 +2022,8 @@ export default {
                 this.columnSection = false;
                 this.supplierSection = true;
             } else if (this.fields.report_type === "fund_position_summary") {
+                this.columnSection = false;
+            } else if (this.fields.report_type === "export_apparel_history") {
                 this.columnSection = false;
             } else if (this.fields.report_type === "budgeting_and_forcasting") {
                 this.fields.from_month_year = this.attributes.from_month_year;

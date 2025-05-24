@@ -24,4 +24,6 @@ class PoOperationClose extends Model
     protected $casts = [
         'meta' => 'array', // Automatically cast JSON to array
     ];
+
+    public static $allowedOperations = ['cutting', 'sewing', 'washing', 'finishing', 'packing'];
 }

@@ -23,6 +23,22 @@
                 <div class="modal-body p-3">
                     <div class="row">
 
+                        <div class="col-md-12 d-flex">
+                            <div class="form-group has-float-label mr-3">
+                                <label for="unit"> Unit </label>
+                                <div class="unit-input-div">
+                                    <template v-for="(unit,i) in $parent.units">
+                                        <input type="radio" :id="`unit_${i}`"
+                                            :style="i !== 0 ? 'margin-left:7px;margin-right:2px;' : 'margin-right:2px;'"
+                                            v-model="unit_id" :value="unit.hr_unit_id" :key="`unit_${i}`">
+                                        {{ unit.hr_unit_short_name }}
+                                    </template>
+                                </div>
+                            </div>
+                            <div class="form-group has-float-label select-search-group has-required">
+                                <button type="button" class="btn btn-sm btn-danger" @click="unit_id = null"><i class="fa fa-undo"></i>Reset</button>
+                            </div>
+                        </div>
                         <div class="col-md-12">
 
                                 <div class="panel-body p-0"  id="report-section-fixed">
@@ -33,6 +49,7 @@
                                                 <th>Photo</th>
                                                 <th>Employee Name</th>
                                                 <th>Employee ID</th>
+                                                <th>Unit</th>
                                                 <th>Designation</th>
                                                 <th>Department</th>
                                                 <th>Percentage</th>
@@ -40,32 +57,58 @@
                                         </thead>
                                         <tbody>
                                             <template v-for="(item, i) in operations.user_records">
-                                                <tr class="table-success sticky-head2" :key="i"><td colspan="7"><b>{{operationName(i)}}</b></td></tr>
+                                                <tr class="table-success sticky-head2" :key="`${i}_op_name`"><td colspan="8"><b>{{operationName(i)}}</b></td></tr>
                                                 <template v-if="item.user_records.length > 0">
-                                                    <tr v-for="(record,j) in item.user_records" :key="i+'_'+j" class="text-center">
-                                                        <td>{{ j+1 }}</td>
-                                                        <td>
-                                                            <img @error="handleImageError" :alt="`${$parent.dashboardData.all_users[record[0]]?.name}`" :src="`${$parent.image_src}${$parent.dashboardData.all_users[record[0]]?.as_pic || '/assets/images/modules-icon/user.png'}`" class="rounded-circle" style="width: 30px; height: 30px;">
-                                                        </td>
-                                                        <td>{{ $parent.dashboardData.all_users[record[0]]?.name }}</td>
-                                                        <td>{{ $parent.dashboardData.all_users[record[0]]?.associate_id }}</td>
-                                                        <td>{{ $parent.designations[$parent.dashboardData.all_users[record[0]]?.as_designation_id] }}</td>
-                                                        <td>{{ $parent.dashboardData.all_users[record[0]]?.as_department_id === '55' ? ($parent.dashboardData.all_users[record[0]]?.associate_id !== '19H025009D' ? 'MIS' : 'ICT') : $parent.departments[$parent.dashboardData.all_users[record[0]]?.as_department_id] }}</td>
-                                                        <td>
-                                                            <!-- <div class="progress-bar-wrapper">
-                                                                <div class="progress-label">{{ record[1] }}%</div>
-                                                                <div class="progress-bar" :style="{ width: record[1] + '%',backgroundColor: operations.bg }"></div>
-                                                            </div> -->
-                                                            <div
-                                                            class="circular-progress"
-                                                            :style="`--value: ${record[1]}; --color: ${operations.bg};--size:40px;--border:5px;`">
-                                                            <span>{{record[1]}}%</span>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
+
+                                                        <template v-if="unit_id !== null">
+                                                            <template v-for="(record,j) in item.user_records">
+                                                                <template v-if="parseInt($parent.dashboardData.all_users[record[0]].unit_id) === parseInt(unit_id)">
+                                                                    <tr  :key="i+'_'+j" class="text-center">
+                                                                        <td>{{ j+1 }}</td>
+                                                                        <td>
+                                                                            <img @error="handleImageError" :alt="`${$parent.dashboardData.all_users[record[0]]?.name}`" :src="`${$parent.image_src}${$parent.dashboardData.all_users[record[0]]?.as_pic || '/assets/images/modules-icon/user.png'}`" class="rounded-circle" style="width: 30px; height: 30px;">
+                                                                        </td>
+                                                                        <td>{{ $parent.dashboardData.all_users[record[0]]?.name }}</td>
+                                                                        <td>{{ $parent.dashboardData.all_users[record[0]]?.associate_id }}</td>
+                                                                        <td>{{ $parent.dashboardData.all_users[record[0]]?.unit }}</td>
+                                                                        <td>{{ $parent.designations[$parent.dashboardData.all_users[record[0]]?.as_designation_id] }}</td>
+                                                                        <td>{{ $parent.dashboardData.all_users[record[0]]?.as_department_id === '55' ? ($parent.dashboardData.all_users[record[0]]?.associate_id !== '19H025009D' ? 'MIS' : 'ICT') : $parent.departments[$parent.dashboardData.all_users[record[0]]?.as_department_id] }}</td>
+                                                                        <td>
+                                                                            <div
+                                                                            class="circular-progress"
+                                                                            :style="`--value: ${record[1]}; --color: ${operations.bg};--size:40px;--border:5px;`">
+                                                                            <span>{{record[1]}}%</span>
+                                                                            </div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </template>
+                                                             </template>
+                                                        </template>
+                                                        <template v-else>
+                                                             <template v-for="(record,j) in item.user_records">
+                                                                <tr  :key="i+'_'+j" class="text-center">
+                                                                    <td>{{ j+1 }}</td>
+                                                                    <td>
+                                                                        <img @error="handleImageError" :alt="`${$parent.dashboardData.all_users[record[0]]?.name}`" :src="`${$parent.image_src}${$parent.dashboardData.all_users[record[0]]?.as_pic || '/assets/images/modules-icon/user.png'}`" class="rounded-circle" style="width: 30px; height: 30px;">
+                                                                    </td>
+                                                                    <td>{{ $parent.dashboardData.all_users[record[0]]?.name }}</td>
+                                                                    <td>{{ $parent.dashboardData.all_users[record[0]]?.associate_id }}</td>
+                                                                    <td>{{ $parent.dashboardData.all_users[record[0]]?.unit }}</td>
+                                                                    <td>{{ $parent.designations[$parent.dashboardData.all_users[record[0]]?.as_designation_id] }}</td>
+                                                                    <td>{{ $parent.dashboardData.all_users[record[0]]?.as_department_id === '55' ? ($parent.dashboardData.all_users[record[0]]?.associate_id !== '19H025009D' ? 'MIS' : 'ICT') : $parent.departments[$parent.dashboardData.all_users[record[0]]?.as_department_id] }}</td>
+                                                                    <td>
+                                                                        <div
+                                                                        class="circular-progress"
+                                                                        :style="`--value: ${record[1]}; --color: ${operations.bg};--size:40px;--border:5px;`">
+                                                                        <span>{{record[1]}}%</span>
+                                                                        </div>
+                                                                    </td>
+                                                                </tr>
+                                                            </template>
+                                                        </template>
                                                 </template>
                                                 <template v-else>
-                                                    <tr :key="i"><td colspan="7" class="text-center text-danger"><b>No Records Available</b></td></tr>
+                                                    <tr :key="`${i}_no_records`"><td colspan="8" class="text-center text-danger"><b>No Records Available</b></td></tr>
                                                 </template>
                                             </template>
                                         </tbody>
@@ -90,7 +133,8 @@ export default {
             operationUsageDetails: [],
             loading: true,
             error: null,
-            activeOperationTab:null
+            activeOperationTab:null,
+            unit_id:null
         };
     },
     props:['operations'],
@@ -103,7 +147,7 @@ export default {
             if (userRecords && typeof userRecords === 'object' && !Array.isArray(userRecords)) {
                 const sorted = Object.entries(userRecords)
                     .sort((a, b) => parseFloat(b[1]) - parseFloat(a[1]));
-                console.log(Object.fromEntries(sorted));
+
 
                 // Reassign sorted back to object
                 this.operations.user_records[operation].user_records = sorted;
@@ -213,5 +257,12 @@ export default {
   font-weight: bold;
   color: black;
   font-size: 0.6em;
+}
+.unit-input-div {
+    border: 1px solid #d7dbda;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    padding: 5px;
 }
 </style>

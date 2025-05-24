@@ -3,132 +3,183 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="panel-body color-list">
-                    <DataTable
-                        :dataUrl="dataUrl"
-                        :columns="columns"
-                        ref="inside"
-                        :exports="exports"
-                    />
+                    <DataTable :dataUrl="dataUrl" :columns="columns" ref="inside" :exports="exports" />
                 </div>
             </div>
         </div>
-           <!-- Show style Modal -->
-          <!-- Slide-in Modal -->
-            <transition name="slide">
-                <div v-if="displayPOForm" class="custom-offcanvas">
-                    <!-- Header -->
-                    <div class="offcanvas-header d-flex justify-between items-center p-3 border-bottom">
-                        <button type="button" class="btn btn-primary btn-sm ml-2 text-white" @click="closeStyleModal" aria-label="Close"> <i class="las la-chevron-circle-right" style=" font-size: 20px;margin-top: 3px; margin-right: 10px;"></i> </button>
+        <!-- Show style Modal -->
+        <!-- Slide-in Modal -->
+        <transition name="slide">
+            <div v-if="displayPOForm" class="custom-offcanvas">
+                <!-- Header -->
+                <div class="offcanvas-header d-flex justify-between items-center p-3 border-bottom">
+                    <button type="button" class="btn btn-primary btn-sm ml-2 text-white" @click="closeStyleModal"
+                        aria-label="Close"> <i class="las la-chevron-circle-right"
+                            style=" font-size: 20px;margin-top: 3px; margin-right: 10px;"></i> </button>
 
                     <h5 style="    margin-top: 6px;margin-left: 12px;" class="offcanvas-title">PO View</h5>
-                    </div>
-                    <!-- Body -->
-                    <div class="offcanvas-body p-3">
-                          <div class="container bg-white p-4 rounded shadow-sm">
-                            <div class="purchase-header d-flex justify-content-between align-items-center">
-                            <h3 class="mb-0">Purchase Order</h3>
-                            <img src="logo.png" alt="Logo" class="logo">
+                </div>
+                <!-- Body -->
+                <!-- Header -->
+                <div class="container bg-white p-4">
+                    <div class="container-fluid py-3">
+                        <div class="row align-items-start">
+                            <!-- Left: Logo and Purchase Order -->
+                            <div class="col-6 d-flex flex-column align-items-start">
+                                <div>
+                                    <img src="/public/images/mbm-logo.png" alt="MCon Logo" style="height: 48px;" class="mb-1" />
+                                    
+                                </div>
+                                <div class="mt-2">
+                                    <span class="fw-bold fs-5">Purchase Order</span>
+                                </div>
                             </div>
-
-                            <div class="row mb-3">
-                            <div class="col-md-12">
-                                <table> 
-                                    <tr> 
-                                        <td><strong>Supplier:</strong> </td>
-                                         <td><strong>Supplier:</strong> </td>
-                                    </tr>
-                                     <tr> 
-                                        <td><strong>Supplier:</strong> </td>
-                                         <td><strong>Supplier:</strong> </td>
-                                    </tr>
-                                </table>
-                                <!-- <p><strong>Vendor Name:</strong> Root Multitrade (240018)</p>
-                                <p><strong>Address:</strong> House 115, Road-7, Sector-4, Uttara, Dhaka-1230. 7, Dhaka-1216</p>
-                                <p><strong>Attention:</strong> Yasin Ali, Proprietor</p>
-                                <p><strong>Mobile:</strong> 01929463015</p>
-                                <p><strong>Email:</strong> rootmultitrade@gmail.com</p> -->
+                            <!-- Right: Company Info -->
+                            <div class="col-6">
+                                <div class="d-flex align-items-start">
+                                    <!-- Vertical line using Bootstrap utility (or use a border) -->
+                                    <div class="border-end border-4 border-warning me-3" style="height: 80px;"></div>
+                                    <div>
+                                        <div class="fw-bold">MCon Trading Ltd.</div>
+                                        <div class="small">
+                                            <div><span class="text-muted">&#128222;</span> +88 096 7841 1412 (Ext. –
+                                                1131)</div>
+                                            <div><span class="text-primary">&#128231;</span> info@mconbd.com</div>
+                                            <div><span class="text-primary">&#128279;</span> www.mconbd.com</div>
+                                            <div><span class="text-primary">&#128205;</span> M-19 & M-14, Section–14,
+                                                Mirpur, Dhaka–1216, Bangladesh.</div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                            <!-- <div class="col-md-6">
-                                <p><strong>PO Ref. No:</strong> PO-25-CEW-1-9881</p>
-                                <p><strong>PO Date:</strong> 21st May 2025</p>
-                                <p><strong>Quotation Ref.:</strong> QG-25-CEW1-10978</p>
-                                <p><strong>Requisition Ref.:</strong> RQ-25-CEW-1-18752</p>
-                                <p><strong>Delivery Location:</strong> Cutting Edge Industries Ltd., Gazipur</p>
-                                <p><strong>Delivery Contact:</strong> Monowarul Islam, 01737233529</p>
-                                <p><strong>Email:</strong> store.wash@cuttingedgebd.com</p>
-                            </div> -->
-                            </div>
-
-                            <!-- <div class="mb-4">
-                            <p><strong>Payment Mode:</strong> Full Credit (100% Account Payee-cheque in 45 days)</p>
-                            <p><strong>Delivery Date:</strong> 22nd May 2025</p>
-                            <p><strong>Currency:</strong> Taka (BDT)</p>
-                            </div> -->
-
-                            <!-- <div class="section-title">Order Details</div> -->
-                            <table class="table table-bordered table-striped">
-                            <thead>
-                                <tr>
-                                <th>SL</th>
-                                <th>Description</th>
-                                <th>Unit</th>
-                                <th>Qty</th>
-                                <th>Unit Price</th>
-                                <th>Total Amount</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                <td>1</td>
-                                <td>Acetic Acid (Green Acid)</td>
-                                <td>KG</td>
-                                <td>1,750.00</td>
-                                <td>105</td>
-                                <td>183,750.00</td>
-                                </tr>
-                                <tr>
-                                <td>2</td>
-                                <td>POLYELECTROLYTE (Type: CATIONIC, Packaging: BAG, Size: 25, Material: Solid)</td>
-                                <td>KG</td>
-                                <td>100.00</td>
-                                <td>350</td>
-                                <td>35,000.00</td>
-                                </tr>
-                                <tr>
-                                <td>3</td>
-                                <td>POLY ALUMINIUM CHLORIDE (PAC)</td>
-                                <td>KG</td>
-                                <td>3,000.00</td>
-                                <td>69</td>
-                                <td>207,000.00</td>
-                                </tr>
-                                <tr>
-                                <td colspan="5" class="text-end">Total Amount</td>
-                                <td>425,750.00</td>
-                                </tr>
-                            </tbody>
-                            </table>
-
-                            <p><strong>In Word:</strong> Four Lac Twenty Five Thousand Seven Hundred Fifty Taka only</p>
-
-                            <div class="section-title">Terms & Conditions</div>
-                            <ol class="terms">
-                            <li>Product Terms: The supply must be made as per approved specification.</li>
-                            <li>Quality Terms: If any quality issue arises, the supplier must replace it at their own cost.</li>
-                            <li>Special Terms: Purchaser reserves the right to cancel any order if the terms are violated or conditions demand.</li>
-                            </ol>
                         </div>
                     </div>
 
-                    <!-- Footer -->
-                    <div class="offcanvas-footer p-3 border-top"
-                        style="position: fixed; bottom: 0px; background: #fff; width: 100%; padding: 6px 16px !important;">
-                    <button type="button" class="btn btn-secondary" @click="closeStyleModal" style="width: 12%;">Close</button>
-                    <button type="button" class="btn btn-primary" style="width: 12%;">Save</button>
+                    <div class="mx-auto">
+                        <table class="table table-bordered align-middle mb-0">
+                            <tbody>
+                                <tr>
+                                    <td colspan="2" class="w-50">
+                                        <strong>Vendor Name:</strong> Maruf ENT (210002)
+                                    </td>
+                                    <td colspan="2" class="text-center">
+                                        <div>
+                                            <img src="/barcode-placeholder.png" alt="Barcode" height="30"
+                                                class="mb-1" />
+                                            <div class="fw-bold text-monospace letter-spacing-2">PO-25-MTL-006036
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2">
+                                        <strong>Address:</strong>
+                                    </td>
+                                    <td colspan="2" class="text-right">
+                                        <strong>PO Ref. No:</strong> PO-25-MTL-006036<br />
+                                        <strong>PO Date:</strong> 11th May 2025<br />
+                                        <strong>Quotation Ref. No:</strong> QG-25-MTL-007052<br />
+                                        <strong>Requisition Ref. No:</strong> RQ-25-MTL-11923
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2">
+                                        <strong>Attention:</strong>
+                                    </td>
+                                    <td colspan="2" class="text-right">
+                                        <strong>Delivery Location:</strong> MCON TRADING LTD House-1358,<br />
+                                        Road-50 (old), 9 (New), Avenue-11, Mirpur-DOHS,<br />
+                                        Dhaka-1216
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2">
+                                        <strong>Payment Mode:</strong><br />
+                                        <span class="small">- Advance Payment (10% Cash Cheque in 30 days)</span>
+                                    </td>
+                                    <td colspan="2" class="text-right">
+                                        <strong>Delivery Contact:</strong> MD. NIAMAT ULLAH KHAN<br />
+                                        <strong>Mobile:</strong> 01712032435<br />
+                                        <strong>Mail:</strong> niamat.khan@mbm.group
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2">
+                                        <strong>Delivery Date:</strong> <span class="fw-bold">31st May 2025</span>
+                                    </td>
+                                    <td colspan="2">
+                                        <strong>Currency:</strong> <span class="fw-bold">Taka (BDT)</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
-                    
+
+                    <table class="table table-bordered align-middle mt-3">
+                        <thead>
+                            <tr>
+                                <th class="text-center" style="width: 5%;">SL</th>
+                                <th style="width: 35%;">Description</th>
+                                <th class="text-center" style="width: 10%;">Unit</th>
+                                <th class="text-center" style="width: 10%;">Qty</th>
+                                <th class="text-center" style="width: 20%;">Unit Price</th>
+                                <th class="text-center" style="width: 20%;">Total Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-center">1</td>
+                                <td>New Product 1</td>
+                                <td class="text-center">kg</td>
+                                <td class="text-center">1.00</td>
+                                <td class="text-right">100</td>
+                                <td class="text-right">100.00</td>
+                            </tr>
+                            <tr>
+                                <td class="text-center">2</td>
+                                <td>pr 1</td>
+                                <td class="text-center">kg</td>
+                                <td class="text-center">2.00</td>
+                                <td class="text-right">200</td>
+                                <td class="text-right">400.00</td>
+                            </tr>
+                            <tr>
+                                <td class="text-center">3</td>
+                                <td>pr 2</td>
+                                <td class="text-center">kg</td>
+                                <td class="text-center">7.00</td>
+                                <td class="text-right">300</td>
+                                <td class="text-right">2,100.00</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th colspan="4" class="border-0"></th>
+                                <th class="text-right">Total Amount</th>
+                                <th class="text-right fw-bold">2,600.00</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <div><strong>In word: Two Thousand Six Hundred Taka only </strong></div>
+                    <div class="mt-3"><strong>Remarks:</strong> on test</div>
+                    <div class="mt-4">
+                        <div><strong>Terms & Conditions</strong></div>
+                        <ol>
+                            <li>The Supply has to be completed within 03 Days from the date of issuance of purchase
+                                order.</li>
+                            <li>The Supply must be done as per the direction of the consultant who has been appointed by
+                                MBM authority.</li>
+                            <!-- Add more terms as needed -->
+                        </ol>
+                    </div>
+                    <div class="text-right mt-5">
+                        <strong>PO Issued by MD. NIAMAT ULLAH KHAN</strong>
+                    </div>
                 </div>
-            </transition>
+
+            </div>
+        </transition>
     </div>
 </template>
 <script>
@@ -201,7 +252,7 @@ export default {
                     orderable: true,
                     textAlign: 'right',
                 },
-                 {
+                {
                     title: "Discount Amount",
                     type: "text",
                     key: "discount_amount",
@@ -210,7 +261,7 @@ export default {
                     orderable: true,
                     textAlign: 'right',
                 },
-                 {
+                {
                     title: "Vat Amount",
                     type: "text",
                     key: "vat_amount",
@@ -219,7 +270,7 @@ export default {
                     orderable: true,
                     textAlign: 'right',
                 },
-                 {
+                {
                     title: "Net Amount",
                     type: "text",
                     key: "net_amount",
@@ -228,7 +279,7 @@ export default {
                     orderable: true,
                     textAlign: 'right',
                 },
-                 {
+                {
                     title: "Created By",
                     type: "text",
                     key: "created_by",
@@ -286,7 +337,7 @@ export default {
     created() {
         // this.dataListGet();
     },
-    computed: { },
+    computed: {},
     methods: {
         // dataListGet(){
         //     let url = '/mcontrading/po-sales/data-list';
@@ -299,8 +350,7 @@ export default {
         //         console.log(err);
         //     });
         // },
-          openStyleModal() {
-            // this.key = key;
+        openStyleModal() {
             this.displayPOForm = true;
         },
         closeStyleModal() {
@@ -311,7 +361,7 @@ export default {
             // this.loading = true;
             // this.$router.push({ name: "SalesPOView", params: { id: row.id } });
         },
-       
+
     }
 };
 </script>

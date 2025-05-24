@@ -230,4 +230,14 @@ class PoClose
         }
         
     }
+
+    public function close(array $data, string $operation, bool $wantsReturn = false) 
+    {
+        $statusCol = 'is_'.$operation.'_close';
+        if ($data[$statusCol]) {
+            $this->closeOperation($operation, (int)$data['po_id'], $wantsReturn);
+        } else {
+            $this->openOperation($operation, (int)$data['po_id'], $wantsReturn);
+        }
+    }
 }

@@ -12,7 +12,8 @@ class ERPUsageTrackingController extends Controller
     {
         $departments = DB::table('hr_department')->pluck('hr_department_name','hr_department_id')->toArray();
         $designations = DB::table('hr_designation')->pluck('hr_designation_name','hr_designation_id')->toArray();
-        return view('general_setting.erp-usage-tracking',compact('departments','designations'));
+        $units = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3,8,9,10,17])->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get();
+        return view('general_setting.erp-usage-tracking',compact('departments','designations','units'));
     }
 
     public function dashboardData(Request $request)
@@ -564,7 +565,8 @@ class ERPUsageTrackingController extends Controller
     {
         return DB::table('users as u')
         ->join('hr_as_basic_info as b','u.associate_id','b.associate_id')
-        ->select('u.id','u.name','u.associate_id','b.as_department_id','b.as_designation_id','b.as_pic')
+        ->join('hr_unit as h','b.as_unit_id','h.hr_unit_id')
+        ->select('u.id','u.name','u.associate_id','b.as_department_id','b.as_designation_id','b.as_pic','h.hr_unit_short_name as unit','h.hr_unit_id as unit_id')
         // ->where('b.as_status',1)
         ->orderBy('u.id','asc')
         ->get()->keyBy('id');

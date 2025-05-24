@@ -60,7 +60,7 @@
                                             <tbody>
                                                 <loader v-if="options.loader" :columns="options.columns" />
                                                 <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index">
-                                                    <td :style="`text-align:${column.textAlign}`" v-for="(column, column_index) in options.columns" :key="column_index">
+                                                    <td :style="{textAlign:column.textAlign,backgroundColor:(column.key === 'total_actual_invoice_value' ? '#d9ffd9' : '')}" v-for="(column, column_index) in options.columns" :key="column_index">
                                                         <template v-if="column.type === 'sl'">
                                                             {{ (parseInt(row_index) + parseInt(1)) }}
                                                         </template>
@@ -1006,7 +1006,8 @@
                                                                             <input type="text" class="form-control text-right" style="width: 60px;" v-model="po_list.custom_price"  />
                                                                         </td>
                                                                         <td class="text-center" v-if="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0">
-                                                                            <input type="number" class="form-control text-right" style="width: 60px;" v-model="po_list.actual_upx" />
+                                                                            <input type="number" class="form-control text-right" @keyup="
+                                                                                    calculateActualValue(po_list)" style="width: 60px;" v-model="po_list.actual_upx" />
                                                                         </td>
                                                                         <td class="text-right"  :class="
                                                                                 po_list.price_status ===
@@ -1442,7 +1443,7 @@
                                                                     </td>
                                                                     <td>
                                                                         <input type="text"
-                                                                            class="form-control wd100 text-right"
+                                                                            class="form-control wd100 text-right bg-primary text-white"
                                                                             v-model="fields.total_invoice_value" readonly />
                                                                     </td>
                                                                     <td v-if="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0">
@@ -1552,7 +1553,7 @@
                                             @click="dialog = false">
                                             <i class="las la-times"></i> Close
                                         </button>
-                                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                        <button type="button" :disabled="btnDisable" id="splTrackDone" class="btn btn-primary btn-sm text-white"
                                             @click="
                                                 modalType === 'Add' ? save() : update()
                                             ">
@@ -2620,7 +2621,8 @@ export default {
     data() {
         return {
             loader: true,
-            btnloader: true,
+            btnloader: false,
+            btnDisable: false,
             po_remove_loader: false,
             filterLCNumberInput: "",
             modalType: "Add",
@@ -2875,6 +2877,14 @@ export default {
                         orderable: true,
                         textAlign:'center'
                     },
+                    {
+                        title: "Actual Value",
+                        type: "text",
+                        key: "total_actual_invoice_value",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
 
                     {
                         title: "Action",
@@ -2931,7 +2941,6 @@ export default {
     props: ["attributes"],
     mounted() {
         this.getListData();
-
     },
     watch: {
         "options.request.per_page": function () {
@@ -3361,6 +3370,7 @@ export default {
             this.transfer_invoice_id='';
             this.fields = {
                 id: "",
+                code: moment().format('YYYYMMDDHHmmss'),
                 lc_type:1,
                 file_id: "",
                 file_no: "",
@@ -3683,6 +3693,7 @@ export default {
         },
 
         save() {
+            if(this.btnDisable) return;
             let count = 0;
             if(parseInt(this.fields.buyer_id) !== 51)
             {
@@ -3697,11 +3708,11 @@ export default {
             }
             if(parseInt(count) === 0)
             {
-                this.btnloader = true;
+                this.btnDisable = this.btnloader = true;
                 axios
                 .post("/commercial/export/export-entry/store", this.fields)
                 .then((res) => {
-                    this.btnloader = false;
+                    this.btnDisable = this.btnloader = false;
                     $.notify(res.data.message, res.data.type);
                     if (res.data.type === 'success') {
                         this.invoice_no = res.data.invoice_no;
@@ -3788,7 +3799,7 @@ export default {
                 discount_remarks: data.discount_remarks,
                 total_invoice_value: parseFloat(data.total_invoice_value).toFixed(2),
                 invoice_value: parseFloat(data.invoice_value).toFixed(2),
-                total_actual_invoice_value: parseFloat(data.total_invoice_value).toFixed(2),
+                total_actual_invoice_value: parseFloat(data.total_actual_invoice_value).toFixed(2),
                 actual_invoice_value: parseFloat(data.actual_invoice_value).toFixed(2),
                 total_discount_amount: parseFloat(data.total_discount_amount).toFixed(2),
                 pli_discount_amount: parseFloat(data.pli_discount_amount).toFixed(2),
@@ -4325,7 +4336,13 @@ export default {
                 this.sc_msg = `Your total export value $${parseFloat(total_sc_export_value).toFixed(2)} crossing the sales contract exportable value. Your sales contract current exportable value with 5% tolerance is $${parseFloat(sc_tolerance_value).toFixed(2)}.`;
             }
         },
-
+        calculateActualValue(po)
+        {
+            po.upx = parseFloat(po.actual_upx) > 0 ? (parseFloat(po.actual_upx) * 0.03).toFixed(2) : 0;
+            po.value = parseFloat(po.upx || 0) * parseFloat(po.invoice_qty || 0);
+            po.actual_value = parseFloat(po.actual_upx || 0) * parseFloat(po.invoice_qty || 0);
+            this.calculateTotalValue();
+        },
         calculateValue(index, type) {
             let value = 0;
             let actual_value = 0;

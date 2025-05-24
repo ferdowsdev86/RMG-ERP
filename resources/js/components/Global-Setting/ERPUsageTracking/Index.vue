@@ -226,7 +226,7 @@ export default {
             module_data:null
         }
     },
-    props:['departments','designations'],
+    props:['departments','designations','units'],
     created(){
         this.month = moment().format('YYYY-MM');
         this.fields.to_date = moment().format('YYYY-MM-DD');

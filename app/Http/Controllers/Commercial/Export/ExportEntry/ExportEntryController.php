@@ -182,7 +182,9 @@ class ExportEntryController extends Controller
         ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
         ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
         ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
-        ->select('e.*',DB::raw("REPLACE(FORMAT(IFNULL(e.total_invoice_value,0),2),',','') as total_invoice_value"),
+        ->select('e.*',
+        DB::raw("REPLACE(FORMAT(IFNULL(e.total_invoice_value,0),2),',','') as total_invoice_value"),
+        DB::raw("REPLACE(FORMAT(IFNULL(e.total_actual_invoice_value,0),2),',','') as total_actual_invoice_value"),
         DB::raw("DATE_FORMAT(e.invoice_date,'%d-%b-%y') as invdate"),
         DB::raw("DATE_FORMAT(e.exp_date,'%d-%b-%y') as expdate"),
         DB::raw("DATE_FORMAT(e.elc_date,'%d-%b-%y') as elcdate"),
@@ -346,6 +348,13 @@ class ExportEntryController extends Controller
         // dd($request->all());
         DB::beginTransaction();
         try {
+            if(DB::table('mbmcomm.export_master')
+                ->where('code',$request->code)
+                ->exists())
+            {
+                $data['message'] = "Double clicked not allowed";
+                return response()->json($data);
+            }
             $invoice_no = $this->invoice_no($request);
             $lsa_status = $actual_invoice_value = $total_actual_invoice_value =  0;
             $ref_buyer_id = $ref_unit_id = null;
@@ -367,7 +376,7 @@ class ExportEntryController extends Controller
                 "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address_id", "country_dccode_id",
                 "warehouse_address_id","size_group_status","cm_shipping_documents_id","invoice_value","inspection_charge","elc_no","elc_date",
                 "pli_discount_amount","spl_discount_amount","io_no","file_id","lc_type","buyer_id","buyer_address_id","master_lc","master_lc_dt","transport_charge","transport_value",
-                "total_prc_amount","prc_remarks","buyer_apparel_address_id"
+                "total_prc_amount","prc_remarks","buyer_apparel_address_id","code"
             ])->merge([
                 'invoice_no' => $invoice_no,
                 'cm_sales_contract_id' => $request->lc_type != 2 ? $request->elc_id : '',

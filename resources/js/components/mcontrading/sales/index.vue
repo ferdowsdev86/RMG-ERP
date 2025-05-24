@@ -13,32 +13,44 @@
             <div v-if="displayPOForm" class="custom-offcanvas">
                 <!-- Header -->
                 <div class="offcanvas-header d-flex justify-between items-center p-3 border-bottom">
-                    <button type="button" class="btn btn-primary btn-sm ml-2 text-white" @click="closeStyleModal"
+                    <!-- <button type="button" class="btn btn-primary btn-sm ml-2 text-white" @click="closeStyleModal"
                         aria-label="Close"> <i class="las la-chevron-circle-right"
-                            style=" font-size: 20px;margin-top: 3px; margin-right: 10px;"></i> </button>
-
-                    <h5 style="    margin-top: 6px;margin-left: 12px;" class="offcanvas-title">PO View</h5>
+                            style=" font-size: 20px;margin-top: 3px; margin-right: 10px;"></i> </button> -->
+                    <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report" @click="closeStyleModal">
+                    <i class="las la-chevron-left"></i>
+                    </a>
+                    <h5 style="    margin-top: 6px;margin-left: 12px;" class="offcanvas-title">PO View
+                    </h5>
+                    <button
+                          type="button"
+                          class="btn btn-sm btn-primary hidden-print pull-right"
+                          @click="printReport()"
+                          data-toggle="tooltip"
+                          data-placement="top"
+                          title=""
+                          data-original-title="Print Report"
+                          style="font-size: 14px;margin-left: 10px;margin-right: 10px;position:absolute; right:0;"
+                      >
+                          <i class="las la-print"></i>
+                      </button>
                 </div>
                 <!-- Body -->
                 <!-- Header -->
-                <div class="container bg-white p-4">
-                    <div class="container-fluid py-3">
+                <div class="container bg-white pt-0" id="printArea">
+                    <div class="container-fluid py-3" style="margin-bottom:10px;">
+                        
                         <div class="row align-items-start">
                             <!-- Left: Logo and Purchase Order -->
-                            <div class="col-6 d-flex flex-column align-items-start">
+                            <div class="col-sm-6 " style="width:49%; float: left;">
                                 <div>
-                                    <img src="/public/images/mbm-logo.png" alt="MCon Logo" style="height: 48px;" class="mb-1" />
+                                    <img :src="base_url+'/images/mconlogo.png'" alt="MCon Logo" style="height: 48px;" class="mb-1" />
                                     
-                                </div>
-                                <div class="mt-2">
-                                    <span class="fw-bold fs-5">Purchase Order</span>
                                 </div>
                             </div>
                             <!-- Right: Company Info -->
-                            <div class="col-6">
-                                <div class="d-flex align-items-start">
+                            <div class="col-sm-6" style="width:50%; float: left;">
+                                <div class="">
                                     <!-- Vertical line using Bootstrap utility (or use a border) -->
-                                    <div class="border-end border-4 border-warning me-3" style="height: 80px;"></div>
                                     <div>
                                         <div class="fw-bold">MCon Trading Ltd.</div>
                                         <div class="small">
@@ -53,8 +65,10 @@
                                 </div>
                             </div>
                         </div>
+                        <br>
+                        <h4 style="marging-top:10px; text-align:center; font-weight:600">Purchase Order</h4>
                     </div>
-
+                    
                     <div class="mx-auto">
                         <table class="table table-bordered align-middle mb-0">
                             <tbody>
@@ -64,10 +78,11 @@
                                     </td>
                                     <td colspan="2" class="text-center">
                                         <div>
-                                            <img src="/barcode-placeholder.png" alt="Barcode" height="30"
-                                                class="mb-1" />
-                                            <div class="fw-bold text-monospace letter-spacing-2">PO-25-MTL-006036
-                                            </div>
+                                            <barcode value="PO-25-MTL-006036" tag="svg"
+                                                :options="{ height: 20, width: 1, displayValue: true, }">
+                                            </barcode>
+                                            <!-- <div class="fw-bold text-monospace letter-spacing-2">PO-25-MTL-006036
+                                            </div> -->
                                         </div>
                                     </td>
                                 </tr>
@@ -115,7 +130,7 @@
                         </table>
                     </div>
 
-                    <table class="table table-bordered align-middle mt-3">
+                    <table class="table table-bordered align-middle mt-3 w-100" style="width:100%">
                         <thead>
                             <tr>
                                 <th class="text-center" style="width: 5%;">SL</th>
@@ -192,6 +207,7 @@ export default {
     },
     data() {
         return {
+            base_url: window.location.origin,
             dialog: false,
             loading: false,
             displayPOForm: false,
@@ -361,7 +377,15 @@ export default {
             // this.loading = true;
             // this.$router.push({ name: "SalesPOView", params: { id: row.id } });
         },
-
+        printReport(){
+            var base_url = window.location.origin;
+            var print = new SimplePrint({
+              styles: [
+                  base_url + "/assets/css/print/production/bundle_slip2.css",
+              ],
+            });
+            print.render(document.getElementById("printArea"));
+        },
     }
 };
 </script>

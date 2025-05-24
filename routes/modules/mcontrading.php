@@ -53,7 +53,7 @@ Route::group(['prefix' => 'mcontrading', 'namespace' => 'MconTrading'], function
     // });
     Route::group(['prefix' => 'po-sales', 'namespace' => 'Sales'], function () {
         Route::get('data-list', 'PurchaseOrderController@dataList');
-        Route::resource('po', 'PurchaseOrderController');
+        Route::resource('sales-po', 'PurchaseOrderController');
         Route::post('/po-store', 'PurchaseOrderController@store');
         Route::get('dispatch', 'PurchaseOrderController@dispatchIndex');
         Route::get('dispatch-list', 'PurchaseOrderController@dispatchDataList');

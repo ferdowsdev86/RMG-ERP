@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Category extends Model
 {
-	protected $table = 'mcontrading.categories';
+	protected $table = 'pms.categories';
 	protected $primaryKey = 'id';
     protected $guarded = [];
 

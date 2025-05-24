@@ -75,7 +75,10 @@ class ReportBuilderController extends Controller
         $data['user'] = auth()->user()->name;
         $data['shipping_companies'] = DB::table('mbmcomm.setup_shipping_company_name')->select('id','ship_company_name as name')->get();
         $data['uds'] = DB::table('mbmcomm.ud_master')->select('id as value', 'ud_no as label')->get()->toArray();
-
+        $data['apparel_contract'] = DB::table('cm_sales_contract')
+            ->select('id', 'lc_contract_no')
+            ->where('lsa_status', 1)
+            ->get();
         return view('commercial.reports.index', compact('data'));
     }
 
@@ -501,6 +504,20 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             } elseif ($input['report_type'] == 'export_history') {
                 $data =  $this->export_history_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['total_invoice_value']     = number_format(collect($data)->sum('value'),2,'.',',');
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'export_apparel_history') {
+                $data =  $this->export_apparel_history_report($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
@@ -3981,6 +3998,7 @@ class ReportBuilderController extends Controller
                 });
         return $exports;
     }
+
     public function export_commercial_history_report($input)
     {
 
@@ -4126,6 +4144,154 @@ class ReportBuilderController extends Controller
                     return $p;
                 });
         return $exports;
+    }
+
+    public function export_apparel_history_report($input)
+    {
+        $exports = DB::table('mbmcomm.export_master as e')
+            ->join('cm_file as f', 'e.file_id', 'f.id')
+            ->join('hr_unit as u', 'f.hr_unit', 'u.hr_unit_id')
+            ->join('cm_sales_contract as s', 'e.cm_sales_contract_id', 's.id')
+            ->join('bank as b', 's.lc_open_bank_id', 'b.id')
+            ->join('mr_country as c', 'e.country_id', 'c.cnt_id')
+            ->leftJoin('mbmcomm.cm_bank_advice_child as ba', 'e.id', 'ba.export_master_id')
+            ->leftJoin('mbmcomm.apparel_invoice_tracking as ait', 'e.ait_id', 'ait.id')
+            ->leftJoin('mbmcomm.apparel_payment_release as apr', 'e.apr_id', 'apr.id')
+            ->selectRaw("e.id, f.file_no, f.hr_unit as unit_id,u.hr_unit_short_name as unit_name, e.buyer_id, e.invoice_no, e.cm_sales_contract_id as sc_id,
+                s.lc_contract_no, c.cnt_name as destination,e.total_invoice_qty, e.ex_factory_date,s.lc_open_bank_id as bank_id,b.short_code as bank_name,
+                e.vessel_sail,  e.total_actual_invoice_value,e.total_invoice_value,e.buyer_adjustment_value,
+                e.buyer_approved_value,e.ifc_received_value as apparel_received_value,e.ifc_charge_value as apparel_rcv_bank_charge_value,
+                e.apparel_adjustment_value,
+                e.apparel_paid_value,buyer_adjustment_type,apparel_adjustment_type,ait.code,ait.tt_charge,e.payment_due_date,
+                ait.apparel_dad_date,apr.paid_date,e.ait_id,(REPLACE(FORMAT(IFNULL(ba.rim_value,0),2),',','')) as ram,
+                (REPLACE(FORMAT(IFNULL(ba.fc_amount,0),2),',','')) as fc_amount,
+                (REPLACE(FORMAT(IFNULL(ba.cd_amount,0),2),',','')) as cd_amount,
+                (REPLACE(FORMAT(IFNULL(ba.fcy_amount,0),2),',','')) as fcy_amount,
+                (REPLACE(FORMAT(IFNULL(ba.tax_at_source,0),2),',','')) as tax_at_source,
+                (REPLACE(FORMAT(IFNULL(ba.rmg_fund,0),2),',','')) as rmg_fund,
+                (REPLACE(FORMAT(IFNULL(ba.fcc_charge,0),2),',','')) as fcc_charge,
+                (REPLACE(FORMAT(IFNULL(ba.dad_amount,0),2),',','')) as dad,
+                (REPLACE(FORMAT(IFNULL(ba.rate,0),2),',','')) as ex_rate,
+                ba.rdt"
+            )
+            ->where([['s.lsa_status',1],['e.total_invoice_qty','>',0]])
+            ->whereNotNull('e.buyer_approved_value')
+            ->when(isset($input['export_invoices']) && !empty($input['export_invoices']),function($q) use ($input){
+                $q->whereIn('e.invoice_no',preg_split("/,|:| |;/", $input['export_invoices']));
+            })
+            ->when(isset($input['file_no']) && count($input['file_no']) > 0,function($q) use ($input){
+                $q->whereIn('f.file_no',$input['file_no']);
+            })
+            ->when(isset($input['unit']) && !empty($input['unit']),function($q) use ($input){
+                $q->where('f.hr_unit', $input['unit']);
+            })
+            ->when(isset($input['sc_id']) && !empty($input['sc_id']),function($q) use ($input){
+                $q->where('e.cm_sales_contract_id', $input['sc_id']);
+            })
+            ->when(isset($input['reference_code']) && !empty($input['reference_code']),function($q) use ($input){
+                $q->where('ait.code', $input['reference_code']);
+            })
+            ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
+                $q->whereIn("s.lc_open_bank_id",$input['bank']);
+            });
+
+        if(isset($input['export_search_dates']) && count($input['export_search_dates']) > 0)
+        {
+            foreach ($input['export_search_dates'] as $value) {
+                // dd($value);
+                if(isset($input['export']) && $input['export'] == 'excel')
+                {
+                    $value = json_decode(collect($value));
+                }else{
+                    $value = json_decode($value);
+                }
+
+                $exports = $exports->when(!empty($value->from_value) && !empty($value->to_value),function($q) use ($value,$input){
+                    if($value->search_key == 'rdt')
+                    {
+                        $column = "ba.".$value->search_key;
+                    }elseif ($value->search_key == 'apparel_dad_date') {
+                        $column = "ait.".$value->search_key;
+                    }elseif ($value->search_key == 'paid_date') {
+                        $column = "apr.".$value->search_key;
+                    }else{
+                        $column = "e.".$value->search_key;
+                    }
+                    $q->whereBetween($column,[$value->from_value,$value->to_value])->orderBy($column,'asc');
+                });
+            }
+        }
+        $exports = $exports->orderBy('e.id','asc')
+            ->get();
+        // dd($exports);
+        $contractIds = $exports->pluck('sc_id')->unique()->values()->all();
+        $contract_data = DB::table('cm_sales_contract as sc')
+        ->leftJoin('cm_sales_contract_amend as sca', function ($join) {
+            $join->on('sc.id', '=', 'sca.cm_sales_contract_id')
+                ->where('sca.lock_status', 1);
+        })
+        ->select(
+            'sc.id',
+            'sc.lc_contract_no',
+            DB::raw('DATE_FORMAT(sc.contract_issue_date,"%d-%b-%Y") as contract_date'),
+            DB::raw('DATE_FORMAT(sc.lsd,"%d-%b-%Y") as lsd'),
+            DB::raw('DATE_FORMAT(sc.close_date,"%d-%b-%Y") as expiry_date'),
+            'sc.lc_contract_type',
+            'sca.amend_no','sca.lsa_value','sca.contract_value'
+        )
+        ->whereIn('sc.id',$contractIds)
+        ->whereIn('sca.amend_no', function($query) {
+            $query->select(DB::raw('MAX(amend_no)'))
+                ->from('cm_sales_contract_amend')
+                ->whereColumn('cm_sales_contract_id', 'sc.id')
+                ->where('lock_status', 1)
+                ->groupBy('cm_sales_contract_id');
+        })
+        ->orderBy('sca.amend_no', 'desc')
+        ->orderBy('sc.contract_issue_date','asc')
+        ->get();
+        $exports = $exports->groupBy('sc_id');
+        foreach ($contract_data as $key => $sc) {
+            $sc->invoices = isset($exports[$sc->id]) ? collect($exports[$sc->id])->map(function($q){
+                if(empty($q->paid_date))
+                {
+                    $q->apparel_adjustment_value = 0;
+                    $q->apparel_paid_value = 0;
+                    $q->ram = 0;
+                    $q->fc_amount = 0;
+                    $q->cd_amount = 0;
+                    $q->fcy_amount = 0;
+                    $q->fcc_charge = 0;
+                    $q->tax_at_source = 0;
+                    $q->rmg = 0;
+                    $q->dad  = 0;
+                    $q->ex_rate  = 0;
+                    $q->rdt  = '';
+                }
+                $q->apparel_profit = number_format(($q->apparel_received_value??0) - ($q->apparel_paid_value ?? 0),2,'.','');
+                $q->apparel_profit_pct = $q->apparel_profit > 0 && $q->total_actual_invoice_value > 0 ? number_format(($q->apparel_profit / $q->total_actual_invoice_value) * 100,2,'.','') : 0;
+                return $q;
+            })->values() : [];
+            $sc->total_actual_invoice_value = number_format(collect($sc->invoices)->sum('total_actual_invoice_value'),2,'.','');
+            $sc->total_invoice_value = number_format(collect($sc->invoices)->sum('total_invoice_value'),2,'.','');
+            // $sc->buyer_adjustment_value = number_format(collect($sc->invoices)->sum('buyer_adjustment_value'),2,'.','');
+            $sc->buyer_approved_value = number_format(collect($sc->invoices)->sum('buyer_approved_value'),2,'.','');
+            $sc->apparel_received_value = number_format(collect($sc->invoices)->sum('apparel_received_value'),2,'.','');
+            $sc->apparel_rcv_bank_charge_value = number_format(collect($sc->invoices)->sum('apparel_rcv_bank_charge_value'),2,'.','');
+            // $sc->apparel_adjustment_value = number_format(collect($sc->invoices)->sum('apparel_adjustment_value'),2,'.','');
+            $sc->apparel_paid_value = number_format(collect($sc->invoices)->sum('apparel_paid_value'),2,'.','');
+            $sc->ram = number_format(collect($sc->invoices)->sum('ram'),2,'.','');
+            $sc->fc_amount = number_format(collect($sc->invoices)->sum('fc_amount'),2,'.','');
+            $sc->cd_amount = number_format(collect($sc->invoices)->sum('cd_amount'),2,'.','');
+            $sc->fcy_amount = number_format(collect($sc->invoices)->sum('fcy_amount'),2,'.','');
+            $sc->tax_at_source = number_format(collect($sc->invoices)->sum('tax_at_source'),2,'.','');
+            $sc->rmg_fund = number_format(collect($sc->invoices)->sum('rmg_fund'),2,'.','');
+            $sc->fcc_charge = number_format(collect($sc->invoices)->sum('fcc_charge'),2,'.','');
+            $sc->dad = number_format(collect($sc->invoices)->sum('dad'),2,'.','');
+            $sc->apparel_profit = number_format(collect($sc->invoices)->sum('apparel_profit'),2,'.','');
+            $sc->total_invoice_qty = (int) collect($sc->invoices)->sum('total_invoice_qty');
+        }
+        return $contract_data;
     }
 
     public function export_epp_charge_report($input)

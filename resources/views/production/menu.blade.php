@@ -246,6 +246,15 @@ $segment5 = request()->segment(5);
                 </a>
             </li>
         @endif
+
+
+        @if (auth()->user()->canany(['PO Operation Close']))
+            <li class="{{ $segment2 == 'get-po-operation-list' ? 'active' : '' }}">
+                <a href="{{ url('production-tracking/get-po-operation-list') }}" class="iq-waves-effect">
+                    <i class="las la-times-circle"></i><span>PO Opeartion Close </span>
+                </a>
+            </li>
+        @endif
         <!-- <li class="{{ $segment2 == 'finish-hourly-production' ? 'active' : '' }}">
             <a href="{{ url('production-tracking/finish-hourly-production') }}" class="iq-waves-effect">
                 <i class="las la-plus-circle"></i><span>Finish Hourly Production Entry </span>

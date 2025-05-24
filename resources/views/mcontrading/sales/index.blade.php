@@ -9,16 +9,13 @@
                     <i class="ace-icon fa fa-home home-icon"></i>
                     <a href="#">MCON Trading</a>
                 </li>
-                <li class="active">Sales</li>
-                <!-- <li class="top-nav-btn">                
-                    <a class="btn btn-sm btn-primary text-white" href="#" @click.prevent="showSupplierModal">
-                        <i class="las la-plus"></i> Create New
-                    </a>
-                </li> -->
-            </ul><!-- /.breadcrumb -->
+                <li class="active">Sales List</li>
+                
+            </ul>
         </div>
+    
         
-        <mcontrading-sales :attrs ="{{ json_encode($data) }}"  />
+        <mcontrading-po-list :attributes ="{{ json_encode($data) }}"  />
     </div>
 </div>
 @endsection

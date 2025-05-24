@@ -11,8 +11,8 @@ class SalesController extends Controller
 {
     public function index(){
         $data =[
-            'warehouses' => Warehouse::orderBy('name', 'asc')->get(),
-            'customers' => Customer::orderBy('name', 'asc')->get()
+            // 'warehouses' => Warehouse::orderBy('name', 'asc')->get(),
+            // 'customers' => Customer::orderBy('name', 'asc')->get()
         ];
         return view('mcontrading.sales.index', compact('data'));
     }

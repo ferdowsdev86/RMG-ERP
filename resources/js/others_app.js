@@ -1,10 +1,10 @@
 require('./bootstrap');
 
-//import vue barcoade
-// import VueBarcode from '@chenfengyuan/vue-barcode';
-// Vue.component(VueBarcode.name, VueBarcode);
-
 window.Vue = require('vue');
+
+// import vue barcoade
+import VueBarcode from '@chenfengyuan/vue-barcode';
+Vue.component(VueBarcode.name, VueBarcode);
 
 // register global components
 import vSelect from 'vue-select'

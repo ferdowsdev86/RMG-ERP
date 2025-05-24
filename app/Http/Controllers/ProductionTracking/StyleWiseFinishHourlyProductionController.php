@@ -1331,4 +1331,119 @@ class StyleWiseFinishHourlyProductionController extends Controller
         // dd($data);
         return response()->json($data, $statusCode);
     }
+
+    // public function styleListGet(Request $request)
+    // {
+    //     DB::table("mr_style as s")
+    //         ->select("s.stl_id", "s.stl_no", "")
+    //         ->leftJoin("mr_order_entry as o", "o.mr_style_stl_id", "s.stl_id")
+    //         ->leftJoin("mr_purchase_order as po", "po.mr_order_entry_order_id", "o.order_id")
+    //         ->leftJoin("po_operation_closes as pcls", "pcls.po_id", "dp.po_id")
+    //         ->leftJoin("daily_line_style_target as tg", "tg.style_id", "s.stl_id")
+    //         ->when($request->opr_id == 2, function ($query) {
+    //             $query->where(function ($sub) {
+    //                 $sub->whereNull('pcls.is_sewing_close')
+    //                     ->orWhere('pcls.is_sewing_close', '!=', true);
+    //             });
+    //         })
+    //         ->when($request->opr_id == 3, function ($query) {
+    //             $query->where(function ($sub) {
+    //                 $sub->whereNull('pcls.is_finishing_close')
+    //                     ->orWhere('pcls.is_finishing_close', '!=', true);
+    //             });
+    //         });
+    // }
+
+    // public function styleListGet(Request $request) {
+    // //    po_operation_closes
+    //     $poIds = DB::table("mr_purchase_order as po")
+    //             ->select("po.po_id")
+    //             ->leftJoin("po_operation_closes as pcls", "po.po_id", "pcls.po_id")
+    //             ->when($request->opr_id == 2, function ($query) {
+    //                 $query->where(function ($sub) {
+    //                     $sub->whereNull('pcls.is_sewing_close')
+    //                         ->orWhere('pcls.is_sewing_close', '!=', true);
+    //                 });
+    //             })
+    //             ->when($request->opr_id == 3, function ($query) {
+    //                 $query->where(function ($sub) {
+    //                     $sub->whereNull('pcls.is_finishing_close')
+    //                         ->orWhere('pcls.is_finishing_close', '!=', true);
+    //                 });
+    //             })->distinct()->get()->toArray();
+             
+    //     $styles = DB::table("mr_purchase_order as po")
+    //         ->select("s.stl_id", "s.stl_no as e_stl_no", "oe.order_code", "po.po_no")
+    //         ->whereIn('po_id', $poIds)
+    //         ->leftJoin("mr_order_entry as oe", "oe.order_id", "po.mr_order_entry_order_id")
+    //         ->leftJoin("mr_style as s", "s.stl_id", "oe.mr_style_stl_id")
+    //         ->get();
+           
+    //     $target_date = DB::table('pt_sewing_daily_line_targets as tgt')
+    //             ->leftJoin("daily_line_style_targets as dlst", "dlst.pt_sewing_id", "tgt.id")
+    //             ->select("dlst.*", DB::raw('SUM(dlst.target_qty) as target_qty'), "tgt.hr_line_id", "tgt.hr_floor_id")
+    //             ->where('tgt.hr_unit_id', $request->unit_id)
+    //             ->where('tgt.production_date', $request->production_date)
+    //             ->where("tgt.opr_id", $request->opr_id)
+    //             ->whereIn("tgt.hr_floor_id", $request->floors) 
+    //             ->groupBy('style_id')
+    //             ->get()->keyBy('style_id');
+                
+    //     $styles->map(function ($q) use ($target_date) {
+    //         $q->lines_style_for_target = isset($target_date[$q->stl_id]) ? $target_date[$q->stl_id]->target_qty : 0;
+    //         return $q;
+    //     });
+
+    //     return response()->json($styles, 200);
+    // }
+
+    public function styleListGet(Request $request)
+    {
+        $poIds = DB::table("mr_purchase_order as po")
+            ->select("po.po_id")
+            ->leftJoin("po_operation_closes as pcls", "po.po_id", "pcls.po_id")
+            ->when($request->opr_id == 2, function ($query) {
+                $query->where(function ($sub) {
+                    $sub->whereNull('pcls.is_sewing_close')
+                        ->orWhere('pcls.is_sewing_close', '!=', true);
+                });
+            })
+            ->when($request->opr_id == 3, function ($query) {
+                $query->where(function ($sub) {
+                    $sub->whereNull('pcls.is_finishing_close')
+                        ->orWhere('pcls.is_finishing_close', '!=', true);
+                });
+            })
+            ->pluck("po.po_id");
+
+        if ($poIds->isEmpty()) {
+            return response()->json([], 200);
+        }
+
+        $styles = DB::table("mr_purchase_order as po")
+            ->select("s.stl_id", "s.stl_no as e_stl_no", "oe.order_code", "po.po_no")
+            ->whereIn('po.po_id', $poIds)
+            ->leftJoin("mr_order_entry as oe", "oe.order_id", "po.mr_order_entry_order_id")
+            ->leftJoin("mr_style as s", "s.stl_id", "oe.mr_style_stl_id")
+            ->get();
+
+        $target_date = DB::table('pt_sewing_daily_line_targets as tgt')
+            ->leftJoin("daily_line_style_targets as dlst", "dlst.pt_sewing_id", "tgt.id")
+            ->select("dlst.style_id", DB::raw('SUM(dlst.target_qty) as target_qty'))
+            ->where('tgt.hr_unit_id', $request->unit_id)
+            ->where('tgt.production_date', $request->production_date)
+            ->where('tgt.opr_id', $request->opr_id)
+            ->whereIn('tgt.hr_floor_id', $request->floors)
+            ->groupBy('dlst.style_id')
+            ->get()
+            ->keyBy('style_id');
+
+        $styles->map(function ($q) use ($target_date) {
+            $q->lines_style_for_target = $target_date[$q->stl_id]->target_qty ?? 0;
+            return $q;
+        });
+
+        return response()->json($styles, 200);
+    }
+
 }

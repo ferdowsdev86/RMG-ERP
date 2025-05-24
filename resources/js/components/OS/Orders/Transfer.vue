@@ -206,7 +206,7 @@
                                                         :reduce="(report_type) => report_type.value"
                                                         placeholder="Choose report type...">
                                                     </v-select>
-                                                    <label for="report_type">Type </label>
+                                                    <label for="report_type">Generate Type </label>
                                                 </div>
 
                                             </div>
@@ -328,20 +328,34 @@
                                         <td colspan="7"></td>
                                         <td>
                                             <div class="row">
-                                                <div class="col-8 pr-0">
+                                                <div class="col-3"></div>
+                                                <div class="col-3 pr-0">
                                                     <div class="form-group has-required has-float-label select-search-group high-index mb-1">
                                                         <v-select
                                                             :disabled="total_order_qty == 0"
                                                             v-model="search_params.os_unit"
                                                             :options="attributes.unit_select_list"
-                                                            label="unit_name"
+                                                            label="shortcode"
                                                             :reduce="(os_unit) => os_unit"
                                                             placeholder="GSL Unit..."
                                                         ></v-select>
                                                         <label for="os_unit">GSL Unit</label>
                                                     </div>
                                                 </div>
-                                                <div class="col-4">
+                                                <div class="col-3 pr-0">
+                                                    <div class="form-group has-required has-float-label select-search-group high-index mb-1">
+                                                        <v-select
+                                                            :disabled="total_order_qty == 0"
+                                                            v-model="search_params.type"
+                                                            :options="transferType"
+                                                            label="key"
+                                                            :reduce="(type) => type.value"
+                                                            placeholder="Transfer Type..."
+                                                        ></v-select>
+                                                        <label for="transfer_type">Type</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-3">
                                                     <button v-if="total_order_qty > 0" type="button" @click="dialogConfirm = true" class="btn btn-primary btn-sm" ><i class="ace-icon fa fa-share-square-o "></i> Send To Transfer</button>
                                                 </div>
                                             </div>  
@@ -369,16 +383,21 @@
                                                 Product
                                             </th>
                                             <th nowrap class="capitalize cursor-pointer text-center bg-custom">style no</th>
+                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">
+                                                Order <br>
+                                                Qty
+                                            </th>
+                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">
+                                                GSL <br>
+                                                Qty
+                                            </th>
                                             <th class="capitalize cursor-pointer text-center bg-custom">CM</th>
                                             <th class="capitalize cursor-pointer text-center bg-custom">GSL CM</th>
                                             <th nowrap class="capitalize cursor-pointer text-center bg-custom">Delivery Date</th>
                                             <th nowrap class="capitalize cursor-pointer text-center bg-custom">GSL Delivery Date</th>
                                             <th nowrap class="capitalize cursor-pointer text-center bg-custom">Prod Month</th>
                                             <th nowrap class="capitalize cursor-pointer text-center bg-custom">GSL Prod Month</th>
-                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">
-                                                Order <br>
-                                                Qty
-                                            </th>
+                                            
                                             <th nowrap class="capitalize cursor-pointer text-center bg-custom">
                                                 Order <br>
                                                 FOB
@@ -415,6 +434,11 @@
                                                     </div>
                                                     
                                                 </td>
+                                                <td class="text-center">{{ item.order_qty }}</td>
+                                                <td class="text-center">
+                                                    <a v-if="item.checked == '1'" class="text-primary" @click="onClickOrderSplit(item)">{{ item.os_order_qty }}</a>
+                                                    <span v-else>-</span>
+                                                </td>
                                                 <td class="text-center">{{ item.order_cm }}</td>
                                                 <td class="text-center" :class="parseFloat(item.cm) > parseFloat(item.max_cm)?'bg-warning':''">
                                                     <input type="number" v-model="item.cm" :disabled="item.checked == '1' ? false : true" class="form-control" style="width:80px;" />
@@ -427,7 +451,7 @@
                                                 <td class="text-center">
                                                     <input type="month" v-model="item.month_year" :disabled="item.checked == '1' ? false : true" :min="item.min_month_year" :max="item.max_month_year" class="form-control" />
                                                 </td>
-                                                <td class="text-center">{{ item.order_qty }}</td>
+                                                
                                                 <td class="text-center">{{ item.order_fob }}</td>
                                                 <td nowrap class="text-center">{{ item.pcd }}</td>
                                             </tr>
@@ -435,7 +459,7 @@
                                     </tbody>
                                     <tfoot v-if="tableData.length">
                                         <tr class="tsticky-bottom">
-                                            <td colspan="9"><h5 class="text-right">Total Order Qty</h5></td>
+                                            <td colspan="7"><h5 class="text-right">Total Order Qty</h5></td>
                                             <td><h5 class="text-right">{{ total_order_qty }}</h5></td>
                                             <td colspan="5"></td>
                                         </tr>
@@ -459,6 +483,76 @@
                                 <div class="col-md-12 pt-3">
                                     <button text @click="dialogConfirm = false" class="btn btn-danger btn-sm text-white mr-5"><i class="fa fa-times-circle"></i> Cancel</button>
                                     <button text @click="sendToTransfer()" class="btn btn-primary btn-sm text-white"><i class="fa fa-check-circle"></i>Yes</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- order split -->
+            <div class="modal fade apps-modal apps-data-modal" id="orderClrModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+                <div class="modal-dialog modal-dialog-centered" role="document">
+                    <div class="modal-content" style="height:auto;left:18%;width: 55%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                        <div class="content-area p-4">
+                            <h4 class="font-weight-bold text-center"> Order Split - {{ order_clr.title }}</h4>
+                            <hr>
+                            <div class="item_section row">
+                                <div class='col quick-bom-table table-custom-scrollbar' id="po-list-section">
+                                    <div v-if="order_clr.loader" class="panel">
+                                        <div class="panel-body">
+                                            <div class="pageload report-section-fixed">
+                                                <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <table v-else class="table table-bordered table-hover table-fixed modal-table" id="itemList">
+                                        <thead>
+                                            <tr>
+                                                <th>Color Name</th>
+                                                <th>Color Qty</th>
+                                                <th>Already Transfer</th>
+                                                <th>Available Qty</th>
+                                                <th>Transfer Qty</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-if="typeof order_clr.item.data !== 'undefined' && order_clr.item.data.length > 0">
+                                                <tr v-for="clr in order_clr.item.data">
+                                                    <td nowrap="">{{ clr.clr_name }}</td>
+                                                    <td>{{ clr.po_clr_qty }}</td>
+                                                    <td>{{ clr.already_transfer }}</td>
+                                                    <td>{{ clr.max_transfer_qty }}</td>
+                                                    <td>
+                                                        <input type="number" v-model="clr.clr_qty" @input="onChangeTransQty(order_clr.item)" :disabled="clr.max_transfer_qty > 0 ? false : true" class="form-control" />
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td><h4 class="text-center">Total</h4></td>
+                                                    <td><h4>{{ order_clr.item.summary.clr_qty }}</h4></td>
+                                                    <td><h4>{{ order_clr.item.summary.already_transfer }}</h4></td>
+                                                    <td><h4></h4></td>
+                                                    <td><h4>{{ order_clr.item.os_order_qty }}</h4></td>
+                                                </tr>
+                                            </template>
+                                            <tr v-else>
+                                                <td colspan="5" class="text-center">No PO/Color found!</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <hr>
+                            <div v-if="!order_clr.loader" class="row">
+                                <div class="col">
+                                    <div class="info-box1 has-float-text">
+
+                                    </div>
+                                </div>
+                                <div class="col pl-0">
+                                    <div class="submit-invoice invoice-save-btn pull-right">
+                                        <button type="button" class="btn btn-outline-success" @click="okModal"> <i class="fa fa-check"></i> OK &nbsp; </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -504,11 +598,17 @@ export default {
                 from_date: "",
                 to_date: "",
                 os_unit: "",
+                type: "",
                 report_type: 2,
             },
             getType: [
                 { key: "Not Transfer", value: 2 },
                 { key: "Already Transfer", value: 1 },
+            ],
+            transferType: [
+                { key: "C2P", value: 'C2P' },
+                { key: "C2S", value: 'C2S' },
+                { key: "F2P", value: 'F2P' },
             ],
             searchOrder:"",
             searchStyle:"",
@@ -521,6 +621,11 @@ export default {
             order_id:[],
             selectedData:[],
             errors:{},
+            order_clr: {
+                loader: false,
+                title: '',
+                item: {}
+            },
             loaderContent: '<div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>'
         };
     },
@@ -758,7 +863,7 @@ export default {
                     if (!this.selectedData.includes(item.order_id)) {
                         this.selectedData.push(item.order_id);
                     }
-                    this.total_order_qty += parseInt(item.order_qty);
+                    this.total_order_qty += parseInt(item.os_order_qty);
                 });
 
             } else {
@@ -794,7 +899,7 @@ export default {
                     this.tableDataList.forEach(item => {
                         if (this.order_id.includes(item.order_id)) {
                             item.checked = "1";
-                            this.total_order_qty += parseInt(item.order_qty);
+                            this.total_order_qty += parseInt(item.os_order_qty);
                         } else {
                             item.checked = "0";
                         }
@@ -818,7 +923,7 @@ export default {
                 if (this.order_id.length > 0) {
                     this.tableDataList.forEach(item => {
                         if (this.order_id.includes(item.order_id) && item.checked === "1") {
-                            this.total_order_qty += parseInt(item.order_qty);
+                            this.total_order_qty += parseInt(item.os_order_qty);
                         }
                     });
                 }
@@ -841,6 +946,10 @@ export default {
             //     flag = 1;
             //     $.notify('Reason field is required!', 'error');
             // }
+            if(this.search_params.type == '' || this.search_params.type == null){
+                flag = 1;
+                this.errors = { message: 'Type field is required!' };
+            }
             if(this.search_params.os_unit == '' || this.search_params.os_unit == null){
                 flag = 1;
                 this.errors = { message: 'OS unit field is required!' };
@@ -929,6 +1038,59 @@ export default {
                 this.dialogConfirm = false;
                 $.notify(this.errors.message, 'error');
             }
+        },
+        onClickOrderSplit(item) {
+            $('#orderClrModal').modal('show');
+            this.order_clr.loader = true;
+            this.order_clr.title = item.order_code;
+            if(item.data.length === 0){
+                axios.post('/os-order-wise-transfer-color', { order_id: item.order_id })
+                .then(response => {
+                    if(response.data.type == 'success')
+                    {
+                        item.data = response.data.values.data;
+                        item.summary = response.data.values.summary;
+                        this.order_clr.item = item;
+                        this.order_clr.loader = false;
+                    }else {
+                        $.notify(response.data.message, response.data.type);
+                    }
+                })
+                .catch(error => {
+                    console.log(error);
+                    this.errors = true;
+                });
+            }else{
+                this.order_clr.item = item;
+                this.order_clr.loader = false;
+            }
+            
+        },
+        okModal() {
+            $('#orderClrModal').modal('hide');
+        },
+        onChangeTransQty(clrData) {
+          let total = 0;
+
+          clrData.data.forEach(val => {
+            let transferQty = Number(val.clr_qty) || 0;
+            let maxTransferQty = Number(val.max_transfer_qty) || 0;
+
+            if (transferQty > 0) {
+              if (transferQty > maxTransferQty && maxTransferQty > 0) {
+                transferQty = maxTransferQty;
+                val.clr_qty = transferQty;
+              }
+              total += transferQty;
+            }
+          });
+
+          clrData.os_order_qty = total;
+          this.totalSelectedQty();
+        },
+        totalSelectedQty() {
+          this.total_order_qty = this.tableDataList.reduce((sum, item) =>
+            item.checked === "1" ? sum + (+item.os_order_qty || 0) : sum, 0);
         }
     }
 };

@@ -12,10 +12,12 @@ Route::get('os', function () {
 
 
 Route::group(['namespace' => 'OS'], function () {
+    // Dashboard
+    Route::get('os-dashboard-data', 'OsDashboardController@dashbardData');
+    Route::get('os-prod-data', 'OsDashboardController@prodData');
+    Route::get('os-dashboard-details-data', 'OsDashboardController@dashbardDetailsData');
     // order section
     Route::resource('os-orders', 'OsOrdersController');
-    Route::get('os-dashboard-data', 'OsOrdersController@dashbardData');
-    Route::get('os-dashboard-details-data', 'OsOrdersController@dashbardDetailsData');
     Route::get('os-orders-transfer-attributes', 'OsOrdersController@transferAttributes');
     Route::get('os-orders-list-attributes', 'OsOrdersController@listAttributes');
     Route::get('os-orders-list', 'OsOrdersController@list');
@@ -23,6 +25,10 @@ Route::group(['namespace' => 'OS'], function () {
     Route::get('os-orders-po-list', 'OsOrdersController@poList');
     Route::get('os-buyer-wise-brand-list', 'OsOrdersController@brandList');
     Route::post('os-orders-filter', 'OsOrdersController@ordFilter');
+    // 
+    Route::post('os-order-wise-transfer-color', 'OsOrdersController@transfreOrdClrData');
+    
+
     // status change
     Route::post('os-orders-color-status-change', 'OsOrdersController@changeStatus');
     // approval

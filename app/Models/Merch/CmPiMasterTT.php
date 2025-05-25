@@ -23,4 +23,9 @@ class CmPiMasterTT extends Model
     {
         return $this->belongsTo(CmPiMaster::class,'pi_id','id');
     }
+
+    public function tt_payments()
+    {
+        return $this->hasMany(CmPiMasterTTPaid::class,'cm_pi_master_tt_portion_id','id');
+    }
 }

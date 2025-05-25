@@ -10,6 +10,7 @@ use App\Models\Merch\CmPiDetail;
 use App\Models\Merch\CmPiDetailCash;
 use App\Models\Merch\CmPiMasterTT;
 use App\Models\Merch\CmPiMasterLC;
+use App\Models\Commercial\CmFile;
 use App\Models\Merch\MrCommonApproval;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -95,5 +96,9 @@ class CmPiMaster extends Model
 
     public function lc_portion(){
         return $this->belongsTo(CmPiMasterLC::class,'id','pi_id');
+    }
+
+    public function file_info(){
+        return $this->belongsTo(CmFile::class,'file_id','id');
     }
 }

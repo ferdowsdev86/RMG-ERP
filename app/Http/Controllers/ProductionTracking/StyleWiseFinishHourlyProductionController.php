@@ -1421,11 +1421,12 @@ class StyleWiseFinishHourlyProductionController extends Controller
         }
 
         $styles = DB::table("mr_purchase_order as po")
-            ->select("s.stl_id", "s.stl_no as e_stl_no", "oe.order_code", "po.po_no")
-            ->whereIn('po.po_id', $poIds)
-            ->leftJoin("mr_order_entry as oe", "oe.order_id", "po.mr_order_entry_order_id")
-            ->leftJoin("mr_style as s", "s.stl_id", "oe.mr_style_stl_id")
-            ->get();
+                ->select("s.stl_id", "s.stl_no as e_stl_no", "oe.order_code", "po.po_no")
+                ->whereIn('po.po_id', $poIds)
+                ->leftJoin("mr_order_entry as oe", "oe.order_id", "po.mr_order_entry_order_id")
+                ->leftJoin("mr_style as s", "s.stl_id", "oe.mr_style_stl_id")
+                ->groupBy("s.stl_id")
+                ->get();
 
         $target_date = DB::table('pt_sewing_daily_line_targets as tgt')
             ->leftJoin("daily_line_style_targets as dlst", "dlst.pt_sewing_id", "tgt.id")
@@ -1434,6 +1435,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
             ->where('tgt.production_date', $request->production_date)
             ->where('tgt.opr_id', $request->opr_id)
             ->whereIn('tgt.hr_floor_id', $request->floors)
+            ->where('tgt.hr_line_id', $request->hr_line_id)
             ->groupBy('dlst.style_id')
             ->get()
             ->keyBy('style_id');
@@ -1442,6 +1444,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
             $q->lines_style_for_target = $target_date[$q->stl_id]->target_qty ?? 0;
             return $q;
         });
+
 
         return response()->json($styles, 200);
     }

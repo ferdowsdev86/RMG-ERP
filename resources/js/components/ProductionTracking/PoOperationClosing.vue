@@ -399,12 +399,17 @@ td {
   display: none;
 }
 
+.checkmark.checked {
+    font-family: 'Line Awesome Free';
+    font-weight: 900;
+}
+
 .checkmark.checked::after {
-  content: "×";
-  font-size: 30px;
+  content: "\f00d";
+  font-size: 20px;
   color: red;
   display: block;
-  line-height: 23px;
+  line-height: 21px;
   top: 10px;
   right: 10px;
 }

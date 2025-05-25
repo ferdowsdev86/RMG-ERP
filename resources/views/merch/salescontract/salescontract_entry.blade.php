@@ -493,16 +493,6 @@
                                             <input type="number" step="any" name="common_additional_cost"  value="" placeholder="Enter Common Cost" id="common_additional_cost" class="col-xs-12 form-control" autocomplete="off"/>\
                                             <label for="common_additional_cost" > Additional Cost: </label>\
                                         </div>\
-                                    </div>\
-                                    <div class="col pl-0">\
-                                        <div class="form-group has-float-label">\
-                                            <select class="form-control" name="group_type" id="lsa_status_select">\
-                                            <option value="0"> -Select- </option>\
-                                            <option value="1"> LSA </option>\
-                                            <option value="2"> Non LSA </option>\
-                                            </select>\
-                                            <label for="lsa_status_select" >LSA Status</label>\
-                                        </div>\
                                     </div>';
 
             $("#lev_info").html(lev_info);
@@ -650,7 +640,9 @@
                     var ord_fabric_art_id= $(this).next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_id').val();
                     var ord_fabric_art_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_name').val();
                     var ord_type= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_type').val();
+                    var ord_type= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_type').val();
                     var order_type_text= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next('.order_type_text').val();
+                    var lsa_status_text= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next().next('.lsa_status_text').val();
                     // var cvalue=(qty*fob).toFixed(4);
                     // console.log('item_name:'+item_name);
                     // console.log('qty:'+qty);
@@ -694,7 +686,7 @@
                             <td class="text-center" width="10%"><input type="hidden" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
                             <td width="10%">\
                             <input type="text" name="order_value[]" class="order_value text-center" value="'+cvalue+'" id="final_value_'+id+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
-                            <td class="text-center" width="10%"><input type="hidden" name="orderType[]" class="orderType" placeholder="" value="'+ord_type+'"  readonly/>'+order_type_text+'</td>\
+                            <td class="text-center" width="10%"><input type="hidden" name="lsa_status[]" placeholder="" value="'+lsa_status_text+'"  readonly/><input type="hidden" name="orderType[]" class="orderType" placeholder="" value="'+ord_type+'"  readonly/>'+order_type_text+'</td>\
                             </tr>';
 
                     }else{
@@ -950,9 +942,9 @@
      * -----------------------
      */
     $(document).on('change', '#buyer,#c_number_by, #unit,#lsa_status_select', function(event) {
-        var buyer = $("#buyer").val();
-        var unit  = $("#unit").val();
-        var lsa_status  = $("#lsa_status_select").val();
+        var buyer          = $("#buyer").val();
+        var unit           = $("#unit").val();
+        var lsa_status     = 1; //$("#lsa_status_select").val();
         var contractText   = $("#c_number_by option:selected").html();
         var contract       = contractText.trim().replace(/ /g,'');
         var contractChar   = (contract.substr(0, 3)).toUpperCase();

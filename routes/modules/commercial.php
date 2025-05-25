@@ -100,6 +100,9 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
     Route::get('tt-payment-pi-data/{id}/{type}', 'TT\TTPaymentController@pi_data');
     Route::get('tt-payment-list', 'TT\TTPaymentController@dataTable');
     Route::get('btb-lc-list', 'TT\TTPaymentController@btb_lc_list');
+
+    //mcon tt payment module
+    Route::get('mcon-tt-payment', 'TT\TTPaymentController@mcon_tt_payment');
 });
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
     Route::resource('bank-acceptance-entry', 'BankAcceptanceEntry\BankAcceptanceEntryController');

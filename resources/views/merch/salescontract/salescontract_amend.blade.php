@@ -140,7 +140,8 @@
                                         @php
                                           $groupType = $sales->lsa_status == 1?'LSA':'Non LSA';
                                         @endphp
-                                        <input type="hidden" name="lsa_status" id="contract_lsa_status" value="{{ $sales->lsa_status }}">
+                                        <!-- <input type="hidden" name="lsa_status" id="contract_lsa_status" value="{{ $sales->lsa_status }}"> -->
+                                        <input type="hidden" name="lsa_status" id="contract_lsa_status" value="">
                                         <input type="text" id="group_type" class=" form-control" value="{{$groupType}}" readonly />
                                         <label for="group_type" > LSA Status </label>
                                       </div>
@@ -678,10 +679,11 @@
                                   <button name="type" value="comm_sales_contract" type="submit" data-toggle="tooltip" data-placement="top" title="Download GSL Contract Report" class="btn btn-sm btn-success mr-3"><i class="las la-file-medical"></i></button>
                                   @endif
                                   @if($sales->mr_buyer_b_id == 68 && $sales->lsa_status == 1)
-                                  <button name="type" value="lsa_sales_contract" type="submit" data-toggle="tooltip" data-placement="top" title="Download LSA Contract Report" class="btn btn-sm btn-success mr-3"><i class="las la-file-medical"></i></button>
-                                  @endif
-
+                                  <button name="type" value="lsa_sales_contract" type="submit" data-toggle="tooltip" data-placement="top" title="Download APPAREL TO MBM Contract Report" class="btn btn-sm btn-success mr-3"><i class="las la-file-medical"></i>APPAREL</button>
+                                  <button type="submit" data-toggle="tooltip" data-placement="top" title="Download Levi's To APPAREL Contract Report" class="btn btn-sm btn-danger mr-3"><i class="las la-file-pdf"></i> Levi's</button>
+                                  @else
                                   <button type="submit" data-toggle="tooltip" data-placement="top" title="Download Merch Contract Report" class="btn btn-sm btn-danger mr-3"><i class="las la-file-pdf"></i></button>
+                                  @endif
                                 </form>
                             </div>
                         </div>
@@ -836,7 +838,7 @@ function check_all() {
                     var rowLsaStatus = $(this).find("td:eq(7)").text().toLowerCase();
                     var rowCreatedBy = $(this).find("td:eq(8)").text().toLowerCase();
 
-                    if(Array.isArray(lsa_status) && lsa_status.length > 0){
+                    if(Array.isArray(lsa_status) && lsa_status.length > 0){
                       var matches = rowOrder.indexOf(order) > -1 &&
                       rowStyle.indexOf(style) > -1 &&
                       rowBrand.indexOf(brand) > -1 &&
@@ -1130,6 +1132,7 @@ function check_all() {
         var table_foot='';
         var sum_qty = 0;
         var sum_value = 0;
+        var lsa_status_text = '';
         var contractText   = $("#c_number_by option:selected").html();
 
         if(b_id == 68){
@@ -1234,6 +1237,7 @@ function check_all() {
                     var ord_fabric_art_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_name').val();
                     var ord_type= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_type').val();
                     var order_type_text= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next('.order_type_text').val();
+                    lsa_status_text= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next().next('.lsa_status_text').val();
                   }else{
                     var common_destination = $(this).next().next().next('.destination').val();
                     var common_additional_cost = $(this).next().next().next().next('.additional_cost').val();
@@ -1259,7 +1263,7 @@ function check_all() {
                     var ord_fabric_art_name= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_fabric_art_name').val();
                     var ord_type= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next().next().next('.ord_type').val();
                     var order_type_text= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next().next().next().next('.order_type_text').val();
-
+                    lsa_status_text= $(this).next().next().next().next().next().next().next().next().next().next().next().next().next().next().next().next().next().next('.lsa_status_text').val();
                     console.log(ord_type,order_type_text);
                   }
 
@@ -1391,7 +1395,7 @@ function check_all() {
                               <td class="text-center" width="10%"><input type="hidden" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
                               <td width="10%">\
                               <input type="text" name="order_value[]" class="order_value text-center" value="'+cvalue+'" id="final_value_'+id+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
-                              <td class="text-center" width="10%"><input type="hidden" name="orderType[]" class="orderType" placeholder="" value="'+ord_type+'"  readonly/>'+order_type_text+'</td>\
+                              <td class="text-center" width="10%"><input type="text" name="lsa_status[]" placeholder="" value="'+lsa_status_text+'"  readonly/><input type="hidden" name="orderType[]" class="orderType" placeholder="" value="'+ord_type+'"  readonly/>'+order_type_text+'</td>\
                               </tr>';
 
                       }
@@ -1418,7 +1422,7 @@ function check_all() {
                             <td class="text-center" width="10%"><input type="hidden" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
                             <td width="10%">\
                             <input type="text" name="order_value[]" class="order_value text-center" value="'+cvalue+'" id="final_value_'+id+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
-                            <td class="text-center" width="10%"><input type="hidden" name="orderType[]" class="orderType" placeholder="" value="'+ord_type+'"  readonly/>'+order_type_text+'</td>\
+                            <td class="text-center" width="10%"><input type="text" name="lsa_status[]" placeholder="" value="'+lsa_status_text+'"  readonly/><input type="hidden" name="orderType[]" class="orderType" placeholder="" value="'+ord_type+'"  readonly/>'+order_type_text+'</td>\
                             </tr>';
 
                     }

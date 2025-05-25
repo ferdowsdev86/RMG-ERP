@@ -174,6 +174,7 @@
                         </div>
                     </form>
                     <form v-else>
+                        <input type="text" v-model="style_id" @input="searchStyle" placeholder="Search Style" class="form-control" />
                         <h4 class="capilize">Floor: {{ lineData.hr_floor_name }}</h4>
                         <table class="table table-bordered table-hover table-head">
                             <thead data-v-36abebfb>
@@ -298,8 +299,10 @@ export default {
             lineLists: [],
             result_data: [],
             result_data_all: [],
+            result_data_allList: [],
             closed_po: [],
             exported_po: [],
+            style_id: null,
             outside_production: [],
             isAllFloorActive: false,
             styleData:{
@@ -431,6 +434,12 @@ export default {
         openModalStyle() {
             this.$parent.openModalStyle();
         },
+        searchStyle() {
+            const keyword = this.style_id.toLowerCase();
+            this.result_data_all = this.result_data_allList.filter(item =>
+                item.e_stl_no.toLowerCase().includes(keyword)
+            );
+        },
 
         loadProductions() {
             let flag = 0;
@@ -462,6 +471,7 @@ export default {
                     })
                     .then(response => {
                             this.result_data_all = response.data;
+                            this.result_data_allList = response.data;
                         // console.log(response.data);
                             // let result_data = Object.values(response.data);   
                             // const allValues1 = result_data.flatMap(item => item.values); 

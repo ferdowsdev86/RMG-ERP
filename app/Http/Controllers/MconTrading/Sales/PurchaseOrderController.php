@@ -3,18 +3,19 @@
 namespace App\Http\Controllers\MconTrading\Sales;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\MconTrading\SalesPo;
-use App\Models\MconTrading\SalesPoDetails;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\MconTrading\Product;
+use App\Models\MconTrading\Sales;
 use App\Models\MconTrading\SalesChallan;
 use App\Models\MconTrading\SalesChallanDetails;
-use App\Models\MconTrading\Product;
+use App\Models\MconTrading\SalesPo;
+use App\Models\MconTrading\SalesPoDetails;
+use App\Packages\QueryExtra\QueryExtra;
 use Facade\FlareClient\Http\Response;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\MconTrading\Sales;
+use Illuminate\Support\Facades\Validator;
 
 class PurchaseOrderController extends Controller
 {
@@ -101,6 +102,7 @@ class PurchaseOrderController extends Controller
                 )
                 ->where('w.unit_id', 20) 
                 ->whereNotIn('sp.status', [3])
+                ->where('sp.approval_status', 1 )
                 ->when($request->filled('search'), function ($q) use ($request) {
                     $searchValue = "%{$request->search}%";
                     $q->where(function ($q) use ($searchValue) {
@@ -325,22 +327,36 @@ class PurchaseOrderController extends Controller
 
     public function challanStore(Request $request)
     {
-       $validated = $request->validate([
-            'po_date'         => 'required|date',
-            'customer_id'     => 'required|integer',
-            'warehouse_id'    => 'required|integer',
-            'total_amount'    => 'required|numeric',
-            'vat_amount'      => 'nullable|numeric',
-            'discount_amount' => 'nullable|numeric',
-            'net_amount'      => 'required|numeric',
-        ]);
-
+       // $validated = $request->validate([
+       //      'po_date'         => 'required|date',
+       //      'customer_id'     => 'required|integer',
+       //      'warehouse_id'    => 'required|integer',
+       //      'total_amount'    => 'required|numeric',
+       //      'vat_amount'      => 'nullable|numeric',
+       //      'discount_amount' => 'nullable|numeric',
+       //      'net_amount'      => 'required|numeric',
+       //  ]);
         DB::beginTransaction();
+        $products = collect($request->data);
+        $validated = $request->fields;
+        $id = $validated['id'];
+        if($request->dispatch_type == 1){
+            $sumRemQty = $products->flatMap(function ($item) {
+                return collect($item['data'] ?? [])->pluck('rem_qty');
+            })->sum();
+        }else{
+            $sumRemQty = $products->sum('remaining_qty');
+        }
+        if($sumRemQty == 0){
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Dispatch Qty can not be 0',
+            ], 500);
+        }
 
         try {
-            $po = SalesPo::whereNotIn('status', [3])->findOrFail($request->id);
-            $products = collect($request->products);
-
+            // dd($request->all());
+            $po = SalesPo::whereNotIn('status', [3])->findOrFail($id);
             $challan = SalesChallan::create([
                 'challan_code'     => $this->challanCodeGenerator(),
                 'po_id'            => $po->id,
@@ -348,7 +364,7 @@ class PurchaseOrderController extends Controller
                 'customer_id'      => $validated['customer_id'],
                 'warehouse_id'     => $validated['warehouse_id'],
                 'unit_id'          => auth()->user()->employee->as_unit_id,
-                'total_ch_qty'     => collect($request->products)->sum('remaining_qty'),
+                'total_ch_qty'     => $sumRemQty,
                 'total_amount'     => $validated['total_amount'],
                 'vat_amount'       => $validated['vat_amount'] ?? 0,
                 'discount_amount'  => $validated['discount_amount'] ?? 0,
@@ -357,11 +373,30 @@ class PurchaseOrderController extends Controller
             ]);
 
             $poDetails = [];
-
+            $updateInvDetails = [];
             foreach ($products as $product) {
-                $lastDispatchQty = max(0, $product['po_qty'] - $product['remaining_qty'] - $product['dispatch_qty']);
+                if($request->dispatch_type == 1){
+                    $remQty = collect($product['data'] ?? [])->sum('rem_qty')??0;
+                    if($remQty == 0){
+                        continue;
+                    }
+                    foreach ($product['data'] as $key => $value) {
+                        $updateInvDetails[] =
+                        [
+                            'data' => [
+                                'rem_qty' =>  $value['stock_qty'] - $value['rem_qty']
+                            ],
+                            'keyval' => $value['id']
+                        ];
+                    }
+                    
+                }else{
+                    $remQty = $product['remaining_qty'];
+                }
+                
+                $lastDispatchQty = max(0, $product['po_qty'] - $remQty - $product['dispatch_qty']);
 
-                if ($product['remaining_qty'] > 0.0001) {
+                if ($remQty > 0.0001) {
                     $poDetails[] = [
                         'challan_id'          => $challan->id,
                         'po_id'               => $po->id,
@@ -371,8 +406,8 @@ class PurchaseOrderController extends Controller
                         'category_id'         => $product['category_id'],
                         'uom_id'              => $product['uom_id'],
                         'unit_price'          => $product['unit_price'],
-                        'ch_qty'              => $product['remaining_qty'],
-                        'total_price'         => $product['unit_price'] * $product['remaining_qty'],
+                        'ch_qty'              => $remQty,
+                        'total_price'         => $product['unit_price'] * $remQty,
                         'unit_cost_price'     => $product['unit_cost_price'] ?? 0,
                         'avg_unit_price'      => $product['avg_unit_price'] ?? 0,
                         'avg_unit_cost_price' => $product['avg_unit_cost_price'] ?? 0,
@@ -384,15 +419,24 @@ class PurchaseOrderController extends Controller
                     ];
 
                     SalesPoDetails::where('id', $product['id'])->update([
-                        'dispatch_qty' => $product['remaining_qty'] + $product['dispatch_qty'],
+                        'dispatch_qty' => $remQty + $product['dispatch_qty'],
                         'status'       => $lastDispatchQty > 0 ? 2 : 3,
                     ]);
                 }
             }
-
+            
             SalesChallanDetails::insert($poDetails);
+            // update inv details
+            if(count($updateInvDetails) > 0) {
+                if(count($updateInvDetails) > 0){
+                    (new QueryExtra)
+                    ->table('pms.inventory_details')
+                    ->whereKey('id')
+                    ->bulkup($updateInvDetails);
+                }
+            }
 
-            $thisChQty = collect($request->products)->sum('remaining_qty');
+            $thisChQty = $sumRemQty;
             $newTotalDispatchQty = max(0, $po['total_po_qty'] - $thisChQty - $po['total_dispatch_qty']);
 
             $po->update([

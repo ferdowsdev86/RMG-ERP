@@ -71,6 +71,7 @@ Route::group(['prefix' => 'mcontrading', 'namespace' => 'MconTrading'], function
         Route::get('challan-list', 'PurchaseOrderController@challanDataList');
         Route::post('po-info/{id}', 'PurchaseOrderController@poInfo');
         Route::post('/challan-store', 'PurchaseOrderController@challanStore');
+        Route::post('/barcode-dispatch-data', 'DispatchController@barcodeDispatch');
     });
 });
 

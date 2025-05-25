@@ -915,6 +915,9 @@ methods: {
         if (this.fields.operationLists.length > 0)
         {
             this.btnDisable = this.btnLoader = true;
+            this.fields.total_aml = this.total_aml();
+            this.fields.total_op = this.total_op();
+            this.fields.total_hp = this.total_hp();
             axios
             .put("/industrial_engineering/operation-breakdown/"+this.fields.id, this.fields)
             .then(res => {
@@ -958,6 +961,9 @@ methods: {
             total_smv:row.total_smv,
             planed_target:row.planed_target,
             pitch_time:row.pitch_time,
+            total_aml: row.total_aml,
+            total_op: row.total_op,
+            total_hp:row.total_hp,
             operationLists:[],
         };
         this.fetchStyleTotalQty();

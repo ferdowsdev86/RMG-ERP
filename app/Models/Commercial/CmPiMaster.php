@@ -2,14 +2,18 @@
 
 namespace App\Models\Commercial;
 
+use App\User;
 use App\Models\ApprovalProcess;
 use App\Models\Commercial\CmPiBom;
 use App\Models\Hr\Unit;
 use App\Models\Merch\CmPiDetail;
+use App\Models\Merch\CmPiDetailCash;
+use App\Models\Merch\CmPiMasterTT;
+use App\Models\Merch\CmPiMasterLC;
 use App\Models\Merch\MrCommonApproval;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
-
+use App\Models\PmsModels\Suppliers as Supplier;
 class CmPiMaster extends Model
 {
     use LogsActivity;
@@ -39,6 +43,18 @@ class CmPiMaster extends Model
         return $this->belongsTo(Unit::class,'unit_id','hr_unit_id');
     }
 
+    public function supplier(){
+        return $this->belongsTo(Supplier::class,'mr_supplier_sup_id','id');
+    }
+
+    public function created_by(){
+        return $this->belongsTo(User::class,'created_by','id');
+    }
+
+    public function audited_by(){
+        return $this->belongsTo(User::class,'audited_by','id');
+    }
+
     public static function getBlockPiProcess()
     {
         $module = CmPiMaster::$block_process;
@@ -49,6 +65,11 @@ class CmPiMaster extends Model
     public function pi_details()
     {
         return $this->hasMany(CmPiDetail::class, 'pi_id', 'id');
+    }
+
+    public function pi_details_tt()
+    {
+        return $this->hasMany(CmPiDetailCash::class, 'pi_id', 'id');
     }
 
     public function block_process()
@@ -66,5 +87,13 @@ class CmPiMaster extends Model
     public function tt_process()
     {
         return $this->hasMany(MrCommonApproval::class, 'subject_id', 'id')->where('approval_name','pi_tt_payment');
+    }
+
+    public function tt_portion(){
+        return $this->belongsTo(CmPiMasterTT::class,'id','pi_id');
+    }
+
+    public function lc_portion(){
+        return $this->belongsTo(CmPiMasterLC::class,'id','pi_id');
     }
 }

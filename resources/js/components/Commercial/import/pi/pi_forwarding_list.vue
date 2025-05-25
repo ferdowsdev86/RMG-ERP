@@ -90,6 +90,7 @@
                                                                 <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 2"  class="badge badge-danger w-100"  style="background:darkred !important;">CHEMICAL PI</span>
                                                                 <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 3"  class="badge badge-info w-100"  style="background:chocolate !important;">MACHINARIS PI</span>
                                                                 <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 4"  class="badge badge-secondary w-100"  style="background:grey !important;">OTHERS PI</span>
+                                                                <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 5"  class="badge badge-secondary w-100"  style="background:grey !important;">TRADING PI</span>
                                                             </template>
                                                         </template>
                                                         <template v-else-if="column.key === 'tt_approval_status'">
@@ -108,7 +109,10 @@
                                                             </template>
                                                         </template>
                                                         <template v-else>
-                                                            {{ row[column.key] }}
+                                                            <label v-if="parseInt(row.pi_type) === 5 && column.key === 'total_pi_value'">
+                                                                {{ row.pi_lc_portion > 0 ? row.pi_lc_portion : row[column.key] }}
+                                                            </label>
+                                                            <label v-else>{{ row[column.key] }}</label>
                                                         </template>
                                                 </template>
                                                 <template v-else-if="column.type === 'link'">
@@ -151,7 +155,7 @@
                                                                 <i class="fa fa-arrow-circle-left" :class="parseInt(row.status) == 1 || parseInt(row.status) == 6 ? '' : 'text-muted'"></i>
                                                                 <span class="text-black">Return</span>
                                                             </a>
-                                                            <a v-if="row.btb_status=='0'&&(row.pi_type == '1' || row.pi_type == '2' || row.pi_type == '3' || row.pi_type == '4')" @click="add_file(row)"
+                                                            <a v-if="row.btb_status=='0'&&(row.pi_type == '1' || row.pi_type == '2' || row.pi_type == '3' || row.pi_type == '4' || row.pi_type == '5')" @click="add_file(row)"
                                                                 class="dropdown-item btn btn-sm btn-secondary hidden-print">
                                                                 <i class="fa fa-file"></i>
                                                                 <span class="text-black">File</span>

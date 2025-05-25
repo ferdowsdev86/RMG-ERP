@@ -13,8 +13,10 @@ Route::group(['prefix' => 'industrial_engineering', 'namespace' => 'IndustrialEn
     Route::resource('operation-config', 'OperationConfig\OperationConfigController');
     Route::get('/operation-config-list', 'OperationConfig\OperationConfigController@indexList');
     Route::post('/part-name-add', 'OperationConfig\OperationConfigController@partNamestore');
+    Route::post('/operation-config-update', 'OperationConfig\OperationConfigController@update');
     Route::get('/operation-attributes', 'OperationConfig\OperationConfigController@attributes');
-    Route::get('operation-config/by-part/{part}', 'OperationConfig\OperationConfigController@show');
+    Route::get('operation-config/by-part/{part}/{unit_id}', 'OperationConfig\OperationConfigController@show');
+    Route::get('operation-config-edit/{part}/{unit_id}', 'OperationConfig\OperationConfigController@edit_operations');
 
 
     Route::resource('operation-breakdown', 'OperationBreakdown\OperationBreakdownController');
@@ -23,6 +25,9 @@ Route::group(['prefix' => 'industrial_engineering', 'namespace' => 'IndustrialEn
     Route::post('/operation-breakdown-part-operations', 'OperationBreakdown\OperationBreakdownController@unitPartOperations');
     Route::get('/operation-breakdown-attributes', 'OperationBreakdown\OperationBreakdownController@attributes');
     Route::get('operation-breakdown/by-part/{part}', 'OperationBreakdown\OperationBreakdownController@show');
+
+    // Route::resource('machine-line-layout-plan', 'LineLayoutPlan\MachineLineLayoutPlanController');
+    // Route::get('/machine-line-layout-plan-list', 'LineLayoutPlan\MachineLineLayoutPlanController@dataTable');
 
     Route::resource('process-grades', 'ProcessGrades\ProcessGradesController');
     Route::get('/process-grades-list', 'ProcessGrades\ProcessGradesController@indexList');

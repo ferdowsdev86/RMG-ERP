@@ -6,6 +6,11 @@ Vue.component('mcontrading-product', require('./../components/mcontrading/produc
 Vue.component('mcontrading-booking', require('./../components/mcontrading/booking/list.vue').default);
 Vue.component('mcontrading-create-booking', require('./../components/mcontrading/booking/create.vue').default);
 Vue.component('mcontrading-edit-booking', require('./../components/mcontrading/booking/edit.vue').default);
+
+Vue.component('mcontrading-pi', require('./../components/mcontrading/pi/list.vue').default);
+Vue.component('mcontrading-pi-create', require('./../components/mcontrading/pi/create.vue').default);
+Vue.component('mcontrading-pi-edit', require('./../components/mcontrading/pi/edit.vue').default);
+
 Vue.component('mcontrading-sales', require('./../components/mcontrading/sales/index.vue').default);
 Vue.component('mcontrading-invoice-list', require('../components/mcontrading/import/InvoiceList.vue').default); 
 Vue.component('mcontrading-challan-list', require('../components/mcontrading/import/ChallanList.vue').default); 

@@ -459,15 +459,14 @@ export default {
     }
 };
 </script>
-<style>
+
+<style scoped>
 ul.vs__dropdown-menu {
     z-index: 1111 !important;
 }
 .select-data > .vs__dropdown-toggle > .vs__selected-options > .vs__search{
         height: 34px !important;
     }
-</style>
-<style scoped>
     .select-search-group {
     height: 45px;
 }

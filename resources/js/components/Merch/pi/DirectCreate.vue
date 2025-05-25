@@ -4,14 +4,14 @@
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h4 class="card-title mb-0">Direct PI</h4>
                 <div class="card-tools">
-                    <!-- <div class="input-group" v-if="attributes.req_u == 'mcon'">
+                    <div class="input-group" v-if="attributes.req_u == 'mcon'">
                         <input placeholder="Booking ID" v-model="booking.search" class="form-control bg-white">
                         <div class="input-group-append">
                             <div class="input-group-text p-0">
                                 <a type="button" @click="bookingSearch" class="btn btn-sm btn-primary"><i class="fa fa-search"></i></a>
                             </div>
                         </div>
-                    </div>-->
+                    </div>
                 </div>
             </div>
             <div class="card-body">
@@ -99,7 +99,7 @@
                                 <th style="vertical-align: middle;" width="2%"> <button class="btn btn-xs btn-outline-success" @click="addRow"><i class="ace-icon fa fa-plus"></i></button></th>
                                 <th v-if="fields.pi_type === 1" style="vertical-align: middle;" width="16%">Order/PO</th>
                                 <th style="vertical-align: middle;" width="15%">Item</th>
-                                <th style="vertical-align: middle;" width="8%">
+                                <th v-if="fields.pi_type != 5" style="vertical-align: middle;" width="8%">
                                     <p v-if="fields.pi_type === 1">
                                         Additional Item
                                     </p>
@@ -107,10 +107,10 @@
                                 </th>
                                 <th style="vertical-align: middle;" width="8%">UOM</th>
                                 <th style="vertical-align: middle;" width="10%">Unit Price</th>
-                                <th style="vertical-align: middle;" width="8%">Garment Qty</th>
+                                <th v-if="fields.pi_type != 5" style="vertical-align: middle;" width="8%">Garment Qty</th>
                                 <th style="vertical-align: middle;" width="8%">PI Qty</th>
                                 <th style="vertical-align: middle;" width="8%">Total Value</th>
-                                <th style="vertical-align: middle;" width="8%">HS Code</th>
+                                <th v-if="fields.pi_type != 5" style="vertical-align: middle;" width="8%">HS Code</th>
                             </tr>
                         </thead>
 
@@ -139,7 +139,7 @@
                                     <v-select v-else v-model="item.item_bom" :options="otherItems" label="item_name" :reduce="(item_name) => item_name" @input="itemChoose(item)" placeholder="Choose item..."
                                     ></v-select>
                                 </td>
-                                <td>
+                                <td v-if="fields.pi_type != 5">
                                     <input type="text" class="form-control" v-model="item.additional_item">
                                 </td>
                                 <td>
@@ -157,14 +157,18 @@
                                 </td>
 
                                 <td><input type="number" class="form-control" v-model="item.price"></td>
-                                <td><input type="number" class="form-control" v-model="item.garments_qty" ></td>
+                                <td v-if="fields.pi_type != 5"><input type="number" class="form-control" v-model="item.garments_qty" ></td>
                                 <td><input type="number" class="form-control" v-model="item.qty" @input="onChangeQty(item)"></td>
                                 <td><input type="number" class="form-control" v-model="item.value" @input="onChangeValue"></td>
-                                <td><input type="text" class="form-control" v-model="item.hs_code"></td>
+                                <td v-if="fields.pi_type != 5"><input type="text" class="form-control" v-model="item.hs_code"></td>
                             </tr>
                         </tbody>
                     </table>
 
+                    <template v-if="attributes.req_u == 'mcon'">
+                        <a @click="getPendingBookingList" class="text-primary"><i class="fa fa-plus-circle"></i> Booking List</a>
+                    </template>
+                    
                 </div>
             </div>
             <div class="panel">
@@ -349,6 +353,37 @@ export default {
         }
     },
     methods:{
+        getPendingBookingList(){
+            axios.get('/merch/booking/get-peinding-list')
+            .then(rsp => {
+                console.log(rsp);
+                // if(rsp.data.type === 'success'){
+                //     // console.log(rsp.data.data);
+                //     rsp.data.data.forEach((row, index) => {
+                //         // console.log(`Row ${index + 1}:`, row);
+                //         console.log(row.item_id);
+                //         this.items.push({
+                //             order_po: '',
+                //             order_id: '',
+                //             item_id: row.item_id,
+                //             bom_id: '',
+                //             uom_id: row.uom_id,
+                //             additional_item: "",
+                //             price:"",
+                //             qty: row.qty,
+                //             garments_qty: row.qty,
+                //             price:"0",
+                //             value:"0",
+                //             hs_code:"0"
+                //         });
+                //         console.log(this.items);
+                //     });
+                //     console.log(this.items);
+                // }else{
+                //     $.notify(rsp.data.msg, rsp.data.type);
+                // }
+            });
+        },
         bookingSearch(){
             axios.get(this.url+'/merch/booking/search', {
                 params: {terms: this.booking.search}
@@ -359,13 +394,13 @@ export default {
                     // console.log(rsp.data.data);
                     rsp.data.data.forEach((row, index) => {
                         // console.log(`Row ${index + 1}:`, row);
-                        console.log(row.item_id);
+                        // console.log(row.item_id);
                         this.items.push({
-                            order_po: '',
-                            order_id: '',
-                            item_id: row.item_id,
-                            bom_id: '',
-                            uom_id: row.uom_id,
+                            order_po: "",
+                            order_id: "",
+                            item_id: parseInt(row.item_id),
+                            bom_id: parseInt(row.item_id),
+                            uom_id: parseInt(row.uom_id),
                             additional_item: "",
                             price:"",
                             qty: row.qty,

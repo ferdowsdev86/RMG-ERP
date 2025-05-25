@@ -2,31 +2,30 @@
 
 namespace App\Http\Controllers\MconTrading\Booking;
 
+use DB, Auth;
+use Carbon\Carbon;
+
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\MconTrading\Supplier;
-use App\Models\MconTrading\Product;
-use DB;
-use App\Models\MconTrading\Category;
+
+use App\Models\PmsModels\Suppliers as Supplier;
+use App\Models\PmsModels\Product;
+use App\Models\PmsModels\Category;
+use App\Models\PmsModels\ProductUnit;
 use App\Models\MconTrading\BookingMaster;
 use App\Models\MconTrading\BookingChild;
-use Carbon\Carbon;
-use Auth;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
-class BookingController extends Controller
-{
-    public function index()
-    {
+class BookingController extends Controller{
+    public function index(){
         $data = [
-            'categories' => Category::orderBy('name', 'asc')->get()->keyBy('id'),
-            'uom' => DB::table('uom')->get()->keyBy('id'),
+            'categories' => Category::orderBy('name', 'asc')->whereUnitId(20)->get()->keyBy('id'),
+            'uom' => ProductUnit::get()->keyBy('id'),
         ];
         return view('mcontrading.bookings.list',compact('data'));
     }
 
-    public function data(Request $request)
-    {
+    public function data(Request $request){
         $query =  BookingMaster::with(['supplier', 'category', 'bookingChild.product'])->orderBy('booking_id', 'desc')
         ->when($request->booking_id, function ($q) use ($request) {
             $q->where('booking_id', 'like', '%' . $request->booking_id . '%');
@@ -40,24 +39,26 @@ class BookingController extends Controller
             $per_page = $request->per_page;
         }
         $qry = $query->paginate($per_page);
-
-        // Return paginated data
         return new QueryBuilderBaseDataTableCollection($qry);
     }
 
     public function create()
     {
-        $products = Product::with(['category', 'productUnit'])->orderBy('name', 'asc')->get()->map(function ($p) {
+        $products = Product::with(['category', 'productUnit'])
+        ->where('sku', 'like', 'MTL-%')
+        ->orderBy('name', 'asc')
+        ->get()
+        ->map(function ($p) {
             return [
                 'id' => $p->id,
                 'name' => $p->name,
                 'category_name' => optional($p->category)->name,
-                'uom_name' => optional($p->productUnit)->measurement_name,
+                'uom_name' => optional($p->productUnit)->unit_name,
             ];
         });
 
         $data = [
-            'suppliers' => Supplier::orderBy('name', 'asc')->get(),
+            'suppliers' => Supplier::orderBy('name', 'asc')->where('code', 'like', 'MTL-%')->get(),
             'products' => $products
         ];
 
@@ -72,12 +73,12 @@ class BookingController extends Controller
         try {
             // Generate booking ID (format: BOOK-YYYYMMDD-XXXX)
             $datePart = Carbon::now()->format('Ymd');
-            $lastBooking = BookingMaster::where('booking_id', 'like', 'BOOK-'.$datePart.'-%')
+            $lastBooking = BookingMaster::where('booking_id', 'like', 'MTL-'.$datePart.'-%')
                 ->orderBy('booking_id', 'desc')
                 ->first();
                         
             $sequence = $lastBooking ? (int)substr($lastBooking->booking_id, -4) + 1 : 1;
-            $bookingId = 'BOOK-' . $datePart . '-' . str_pad($sequence, 4, '0', STR_PAD_LEFT);
+            $bookingId = 'MTL-' . $datePart . '-' . str_pad($sequence, 4, '0', STR_PAD_LEFT);
 
             // Calculate total quantity
             $totalQty = array_reduce($request->items, function($carry, $item) {
@@ -87,7 +88,7 @@ class BookingController extends Controller
             // Create booking master
             $bookingMaster = BookingMaster::create([
                 'booking_id' => $bookingId,
-                'unit_id' => 10, // Fixed value as per requirement
+                'unit_id' => 20, // Fixed value as per requirement
                 'supplier_id' => $request->supplier_id,
                 'remarks' => $request->notes,
                 'total_booking_qty' => $totalQty,
@@ -140,13 +141,17 @@ class BookingController extends Controller
     public function edit($id)
     {
         $booking = BookingMaster::with(['bookingChild.product', 'supplier'])->findOrFail($id);
-        $suppliers = Supplier::orderBy('name', 'asc')->get();
-        $products = Product::with(['category', 'productUnit'])->orderBy('name', 'asc')->get()->map(function ($p) {
+        $suppliers = Supplier::orderBy('name', 'asc')->where('code', 'like', 'MTL-%')->get();
+        $products = Product::with(['category', 'productUnit'])
+        ->where('sku', 'like', 'MTL-%')
+        ->orderBy('name', 'asc')
+        ->get()
+        ->map(function ($p) {
             return [
                 'id' => $p->id,
                 'name' => $p->name,
                 'category_name' => optional($p->category)->name,
-                'uom_name' => optional($p->productUnit)->measurement_name,
+                'uom_name' => optional($p->productUnit)->unit_name,
             ];
         });
 

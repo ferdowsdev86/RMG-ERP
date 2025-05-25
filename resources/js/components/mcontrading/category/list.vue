@@ -3,7 +3,7 @@
         <div class="col-md-12">
             <div class="card card-info">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    <h3 class="card-title mb-0"><i class="fa fa-users"></i> Category List</h3>
+                    <h3 class="card-title mb-0"><i class="fa fa-list"></i> Category List</h3>
                     <div class="card-tool">
                         <a class="btn btn-sm btn-primary text-white" @click.prevent="showCategoryModal()">
                             <i class="fa fa-plus-circle"></i> Add New
@@ -59,13 +59,11 @@
                                     <tr class="text-center" v-if="dataLoading">
                                         <th colspan="10">Data Loading. Please wait...</th>
                                     </tr>
-                                    <tr v-else v-for="(category, index) in categoryData" :key="index"
-                                        class="text-center">
-                                        <td>{{ index + 1 }}</td>
+                                    <tr v-else v-for="(category, index) in categoryData" :key="index">
+                                        <td class="text-center">{{ index + 1 }}</td>
                                         <td>{{ category.name }}</td>
-                                        <td>
-                                            <a href="#" @click.prevent="showCategoryModal(category, index)"
-                                                class="btn btn-sm btn-primary">
+                                        <td class="text-center">
+                                            <a href="#" @click.prevent="showCategoryModal(category, index)" class="btn btn-sm btn-primary">
                                                 <i class="las la-edit"></i>
                                             </a>
                                             <!-- <a href="#" @click.prevent="deleteCategory(index)"
@@ -173,7 +171,7 @@ export default {
                 meta: {},
                 links: {},
                 request: {
-                    per_page: 10,
+                    per_page: 50,
                     search: "",
                 },
                 filter: {
@@ -196,12 +194,12 @@ export default {
                 params: Object.assign(this.options.request, this.options.filter)
             })
                 .then((rsp) => {
-                    console.log(rsp);
+                    // console.log(rsp);
                     this.dataLoading = false;
                     this.categoryData = rsp.data.data;
                     this.options.links = rsp.data.links;
                     this.options.meta = rsp.data.meta;
-                    console.log(this.categoryData);
+                    // console.log(this.categoryData);
                 })
         },
         showCategoryModal(category = null, index = null) {

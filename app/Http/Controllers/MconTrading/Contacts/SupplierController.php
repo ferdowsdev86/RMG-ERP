@@ -2,40 +2,21 @@
 
 namespace App\Http\Controllers\MconTrading\Contacts;
 
-use App\Models\MconTrading\Supplier;
+use App\Models\PmsModels\Suppliers as Supplier;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use DB;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
-class SupplierController extends Controller
-{
-    protected function supplierCode($supplier = false)
-    {
-        $count = Supplier::when($supplier, function($query) use($supplier) {
-                return $query->where('id', '<', $supplier->id)
-                    ->where(DB::raw('substr(`created_at`, 1, 4)'), date('Y', strtotime($supplier->created_at)));
-            })
-            ->when(!$supplier, function($query) {
-                return $query->where(DB::raw('substr(`created_at`, 1, 4)'), date('Y'));
-            })
-            ->count();
-
-        return ($supplier ? date('y', strtotime($supplier->created_at)) : date('y')) . sprintf("%04d", $count + 1);
-    }
+class SupplierController extends Controller{
     public function index(){
-
-        //first load blade file
-        //2nd call vue file in blade file
-        //3rd call ajax/datat
-        return view('mcontrading.suppliers.list');
-        
+        return view('mcontrading.suppliers.list');        
     }
 
-    public function data(Request $request)
-    {
+    public function data(Request $request){
         // id, desc order
-        $query = Supplier::orderBy('id', 'desc');
+        $query = Supplier::orderBy('id', 'desc')
+        ->where('code', 'like', 'MTL-%');
     
         if ($request->filled('name')) {
             $query->where('name', 'like', '%' . $request->name . '%');
@@ -57,25 +38,41 @@ class SupplierController extends Controller
         // Return paginated data
         return new QueryBuilderBaseDataTableCollection($qry);
     }
+    
     public function create()
     {
         //
     }
-    public function store(Request $request)
-    {
-        $supplierCode = $this->supplierCode();
 
-        Supplier::create(collect($request)->only(['name', 'owner_name', 'email', 'mobile_no', 'corporate_address', 'factory_address'])->merge([
-            'code' => $supplierCode,
+    public function store(Request $request){
+        $code = Supplier::where('code', 'like', 'MTL-%')->count() + 1;
+        $sup_code = 'MTL-'. $code;        
+        if($code < 10){
+            $sup_code = 'MTL-00000'. $code;
+        } else if($code < 100){
+            $sup_code = 'MTL-0000'. $code;
+        } else if($code < 1000){
+            $sup_code = 'MTL-000'. $code;
+        } else if($code < 10000){
+            $sup_code = 'MTL-00'. $code;
+        } else if($code < 100000){
+            $sup_code = 'MTL-0'. $code;
+        }
+
+        Supplier::create(collect($request)->only(['name', 'owner_name', 'email', 'mobile_no', 'corporate_address', 'factory_address'])
+        ->merge([
+            'code' => $sup_code,
             'created_by' => auth()->user()->id
         ])->all());
 
         return redirect()->back()->with('message', 'Supplier created successfully.');
     }
+
     public function show(Supplier $supplier)
     {
         //
     }
+
     public function edit(Supplier $supplier)
     {
         //
@@ -85,7 +82,8 @@ class SupplierController extends Controller
     {
         try {
             $supplier->update(
-                collect($request)->only(['name', 'owner_name', 'email', 'mobile_no', 'corporate_address', 'factory_address'])->merge([
+                collect($request)->only(['name', 'owner_name', 'email', 'mobile_no', 'corporate_address', 'factory_address'])
+                ->merge([
                     'updated_by' => auth()->user()->id
                 ])->all()
             );

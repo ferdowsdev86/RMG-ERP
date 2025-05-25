@@ -64,7 +64,7 @@ class BTBController extends Controller
         ->leftJoin('cm_file as f','btb.file_id','=','f.id')
         ->leftJoin('bank as b','btb.bank_id','=','b.id')
         ->leftJoin('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
-        ->leftJoin('mcontrading.suppliers as mcons','btb.mr_supplier_id','=','mcons.id')
+        ->leftJoin('pms.suppliers as mcons','btb.mr_supplier_id','=','mcons.id')
         ->leftJoin('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
         ->leftJoin('mbmcomm.setup_btb_from_date as fd','btb.from_date_id','=','fd.id')
         ->where('btb.status',1)
@@ -121,7 +121,7 @@ class BTBController extends Controller
             }else{
 
                 $btb_master = BTBMaster::create(collect($request->validated())
-                ->except(['id','bank','item','btb_child'])
+                ->except(['id','bank','item','btb_child','pi_lc_portion'])
                 ->merge(['mr_cat_id'=>$request->item_id,'mr_supplier_id'=>$request->mr_supplier_id,
                 'lc_opening_amount' => $request->total_amend_amount,
                 'is_dummy' => $request->is_dummy == true ? 1 : 2,
@@ -156,7 +156,7 @@ class BTBController extends Controller
                             // $lc_charge = $lc_charge >= $bank_coa->min_charge ? $lc_charge : $bank_coa->min_charge;
                             $lc_charge = $value['lc_charge'] ?? 0;
                             $total_lc_charge += $lc_charge;
-                            $btb_child = BTBChild::create(collect($value)->except(['id','pi_id','insurance'])
+                            $btb_child = BTBChild::create(collect($value)->except(['id','pi_id','insurance','pi_lc_portion'])
                             ->merge(['btb_master_id' => $btb_master->id,'lc_charge'=>$lc_charge,'created_by'=>auth()->user()->id])->all());
                             $btb_child_insurance = [];
                             if(count($value['insurance']) > 0 && $insurance_company)
@@ -301,7 +301,7 @@ class BTBController extends Controller
         $btb_master = BTBMaster::with('file','bank','supplier','mcon_supplier','from_date','lc_type','has_btb_child')->findOrFail($id);
         $item_name = "";
         if($btb_master->btb_type == 7){
-            $items = DB::table('mcontrading.products')->whereIn('id',explode(',',$btb_master->mr_cat_id))->pluck('name');
+            $items = DB::table('pms.products')->whereIn('id',explode(',',$btb_master->mr_cat_id))->pluck('name');
         } else {
             $items = DB::table('mr_material_category')->whereIn('mcat_id',explode(',',$btb_master->mr_cat_id))->pluck('mcat_name');
         }
@@ -325,7 +325,7 @@ class BTBController extends Controller
         $btb_master = BTBMaster::with('file','bank','supplier','mcon_supplier','from_date','lc_type','has_btb_child','has_btb_child_insurance','has_btb_child_pi','bank_branch')->findOrFail($id);
         $item_name = "";
         if($btb_master->btb_type == 7){
-            $items = DB::table('mcontrading.products')->whereIn('id',explode(',',$btb_master->mr_cat_id))->pluck('name');
+            $items = DB::table('pms.products')->whereIn('id',explode(',',$btb_master->mr_cat_id))->pluck('name');
         } else {
             $items = DB::table('mr_material_category')->whereIn('mcat_id',explode(',',$btb_master->mr_cat_id))->pluck('mcat_name');
         }
@@ -1084,7 +1084,7 @@ class BTBController extends Controller
         ->leftJoin('bank_branch as bnbr','pim.branch_id','=','bnbr.id')
 
         ->leftJoin('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
-        ->leftJoin('mcontrading.suppliers as mcons','pim.mr_supplier_sup_id', 'mcons.id')
+        ->leftJoin('pms.suppliers as mcons','pim.mr_supplier_sup_id', 'mcons.id')
 
         ->leftJoin('cm_pi_master as rpm','pim.ref_pi_id','=','rpm.id')
         ->whereIn('pim.status',[1,6])
@@ -1139,7 +1139,9 @@ class BTBController extends Controller
         })
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
-            'pim.mr_supplier_sup_id','s.tenor_day',DB::raw("COALESCE(s.sup_name,mcons.name) as sup_name"),
+            'pim.mr_supplier_sup_id','s.tenor_day','pim.pi_lc_portion',
+            // DB::raw("COALESCE(s.sup_name,mcons.name) as sup_name"),
+            DB::raw("CASE WHEN pim.pi_type ='5' THEN mcons.name ELSE s.sup_name END sup_name"),
             DB::raw("COALESCE(f.file_no,efile.file_no,fi.file_no) as file_no"),
             DB::raw("COALESCE(sc.lc_open_bank_id,elc.lean_bank_id,fi.bank_id) as lc_open_bank_id"),
             DB::raw("COALESCE(b.bank_name,eb.bank_name,bnk.bank_name) as bank_name"),
@@ -1155,7 +1157,7 @@ class BTBController extends Controller
 
         if($lc_type == 7){
             $pi_details = DB::table('cm_pi_details as pid')
-            ->join('mcontrading.products as p','pid.mr_cat_item_id','=','p.id')
+            ->join('pms.products as p','pid.mr_cat_item_id','=','p.id')
             ->join('cm_pi_master as pim','pid.pi_id','=','pim.id')
             ->select('pim.id as pi_id','p.id as item_id','pim.audit_status','p.name as item_name')
             ->whereIn('pim.id',collect($pi_data)->pluck('pi_id')->all())
@@ -1302,7 +1304,7 @@ class BTBController extends Controller
             $q->where('pim.tt_foc_type',0)->where('pim.pi_type',4)->where('sc.file_no_id',$request->file_id);//4=Others PI
         })
         ->select(
-            'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
+            'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty','pim.pi_lc_portion',
             'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','pim.cancel_status',
             DB::raw("COALESCE(f.file_no,efile.file_no,fi.file_no) as file_no"),
             DB::raw("COALESCE(sc.lc_open_bank_id,elc.lean_bank_id,fi.bank_id) as lc_open_bank_id"),
@@ -1319,6 +1321,7 @@ class BTBController extends Controller
             $q->pi_value = $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;//pi value only for showing
             $pi_value =  $q->pi_value;
             $q->total_pi_value = $q->ref_pi_id ? number_format($q->pi_value - $q->ref_pi_value,2,'.','') :  $q->pi_value;
+            // $q->pi_lc_portion = $q->ref_pi_id ? number_format($q->pi_value - $q->pi_lc_portion,2,'.','') :  $q->pi_value;
             if($q->cancel_status == 1)
             {
                 $q->total_pi_value = -$q->pi_value;
@@ -1346,6 +1349,7 @@ class BTBController extends Controller
                 $pi->current_date         = date('Y-m-d');
                 $pi->pi_data              = collect($pi_data)->all();
                 $pi->total_pi_value       = number_format(collect($pi_data)->sum('total_pi_value'),2,'.','');
+                $pi->pi_lc_portion       = number_format(collect($pi_data)->sum('pi_lc_portion'),2,'.','');
                 $pi->last_shipment_date   = collect($pi_data)->sortByDesc('pi_date')->first()->pi_date;
                 $pi->expiry_date          = date('Y-m-d',strtotime($pi->last_shipment_date.'+15 days'));
             }else{

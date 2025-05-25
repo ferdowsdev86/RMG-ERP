@@ -526,7 +526,41 @@ created() {
 },
 
 computed: {
-    
+    operation_list()
+    {
+        return Object.keys(fields.operationLists).length ? this.fields.operationLists.flatMap(part => part.operations || []) : [];
+    },
+    total_smv() {
+        if (!this.operation_list || !this.operation_list.length) return 0;
+        return (this.operation_list
+        .flatMap(part => part.operations || [])
+        .reduce((total, { smv }) => total + parseFloat(smv || 0), 0)).toFixed(2);
+    },
+
+    total_aml() {
+        if (!this.operation_list || !this.operation_list.length) return 0;
+        return (this.operation_list
+        .flatMap(part => part.operations || [])
+        .reduce((total, { aml }) => total + parseFloat(aml || 0), 0)).toFixed(2);
+    },
+
+    total_op() {
+        if (!this.operation_list || !this.operation_list.length) return 0;
+        return (this.operation_list
+        .flatMap(part => part.operations || [])
+        .reduce((total, { op }) => total + parseFloat(op || 0), 0)).toFixed(2);
+    },
+
+    total_hp() {
+        if (!this.operation_list || !this.operation_list.length) return 0;
+        return (this.operation_list
+        .flatMap(part => part.operations || [])
+        .reduce((total, { hp }) => total + parseFloat(hp || 0), 0)).toFixed(2);
+    },
+    total_operator()
+    {
+        this.fields.total_operator = parseFloat(this.fields.total_manpower||0) - parseFloat(this.total_hp);
+    }
 },
 watch: {
     'fields.total_smv': 'effeciency_calculation',
@@ -553,33 +587,7 @@ methods: {
         this.fields.target_given_eff_one_hrs = 0;
       }
     },
-    total_smv() {
-        if (!this.fields.operationLists || !this.fields.operationLists.length) return 0;
-        return (this.fields.operationLists
-        .flatMap(part => part.operations || [])
-        .reduce((total, { smv }) => total + parseFloat(smv || 0), 0)).toFixed(2);
-    },
-
-    total_aml() {
-        if (!this.fields.operationLists || !this.fields.operationLists.length) return 0;
-        return (this.fields.operationLists
-        .flatMap(part => part.operations || [])
-        .reduce((total, { aml }) => total + parseFloat(aml || 0), 0)).toFixed(2);
-    },
-
-    total_op() {
-        if (!this.fields.operationLists || !this.fields.operationLists.length) return 0;
-        return (this.fields.operationLists
-        .flatMap(part => part.operations || [])
-        .reduce((total, { op }) => total + parseFloat(op || 0), 0)).toFixed(2);
-    },
-
-    total_hp() {
-        if (!this.fields.operationLists || !this.fields.operationLists.length) return 0;
-        return (this.fields.operationLists
-        .flatMap(part => part.operations || [])
-        .reduce((total, { hp }) => total + parseFloat(hp || 0), 0)).toFixed(2);
-    },
+ 
     pitchTimeCalculation()
     {
         this.fields.pitch_time = parseFloat(this.fields.total_smv) > 0 && parseFloat(this.fields.total_manpower) > 0 ? ( parseFloat(this.fields.total_smv)/parseFloat(this.fields.total_manpower)).toFixed(2) : 0;
@@ -745,6 +753,8 @@ methods: {
                     this.tableLoader = false;
                     this.fields.operationLists = response.data.operations;
                     this.fields.total_smv = response.data.total_smv;
+                    this.fields.manual_smv = response.data.manual_smv;
+                    this.fields.machine_smv = response.data.machine_smv;
                     this.fields.pitch_time = response.data.pitch_time;
                 });
         },
@@ -839,6 +849,9 @@ methods: {
             total_smv:null,
             planed_Target:null,
             pitch_time:null,
+            total_aml: null,
+            total_op: null,
+            total_hp: null,
             operationLists:[],
         };
 
@@ -854,6 +867,9 @@ methods: {
         if (this.fields.operationLists.length > 0)
         {
             this.btnDisable = this.btnLoader = true;
+            this.fields.total_aml = this.total_aml();
+            this.fields.total_op = this.total_op();
+            this.fields.total_hp = this.total_hp();
             axios
             .post("/industrial_engineering/operation-breakdown", this.fields)
             .then(res => {
@@ -899,6 +915,9 @@ methods: {
         if (this.fields.operationLists.length > 0)
         {
             this.btnDisable = this.btnLoader = true;
+            this.fields.total_aml = this.total_aml();
+            this.fields.total_op = this.total_op();
+            this.fields.total_hp = this.total_hp();
             axios
             .put("/industrial_engineering/operation-breakdown/"+this.fields.id, this.fields)
             .then(res => {
@@ -942,6 +961,9 @@ methods: {
             total_smv:row.total_smv,
             planed_target:row.planed_target,
             pitch_time:row.pitch_time,
+            total_aml: row.total_aml,
+            total_op: row.total_op,
+            total_hp:row.total_hp,
             operationLists:[],
         };
         this.fetchStyleTotalQty();

@@ -419,8 +419,6 @@ class SupplierLedgerController extends Controller
         ->where('e.subject_type', 'Bill Payable')
         ->where('e.date', '>', '2024-10-30')
         ->where('br.suptype', '<>', 7)
-        // ->where('br.supplier_id', 178)
-        // ->where('br.suptype', 2)
         ->select(
             DB::raw("CONCAT_WS('_',supplier_id,suptype) as id"),
             DB::raw('sum(br.amount) as bill_amount'),
@@ -441,19 +439,6 @@ class SupplierLedgerController extends Controller
         ->groupBy('br.supplier_id')
         ->groupBy('br.suptype')
         ->get();
-
-        // $brcv = $brcv->map(function ($row) {
-        //     $row->bill_amount = $row->bill_amount;
-        //     $row->paid_amount = $row->paid_amount;
-        //     $row->due_30 = $row->due_30;
-        //     $row->due_60 = $row->due_60;
-        //     $row->due_90 = $row->due_90;
-        //     $row->due_120 = $row->due_120;
-        //     $row->total = $row->total;
-        //     return $row;
-        // });
-
-        // $clc1 = collect($brcv);
         
         $rslt = DB::table('pms.billing_master as bm')
             ->join('pms.purchase_orders as po', 'po.id', 'bm.po_id')
@@ -463,7 +448,6 @@ class SupplierLedgerController extends Controller
             ->where('bm.supplier_id', '>', 0)
             ->where('bm.supplier_id', '<>', 12)
             ->where('bm.audit_date', '>', '2024-10-30')
-            // ->where('bm.supplier_id', 178)
             ->select(
                 's.name',
                 DB::raw("CONCAT_WS('_',supplier_id,'2') as id"),
@@ -501,7 +485,7 @@ class SupplierLedgerController extends Controller
             if(isset($get_suppliers[$ftc1->id])){
                 $sup_name = $get_suppliers[$ftc1->id]['name'];
             }
-            if(!isset($rsltIds[$ftc1->id])) {
+            if(!isset($rsltIds[$ftc1->id]) && $sup_name) {
                 $arr[] = [
                     'name' => $sup_name,
                     'id' => $ftc1->id,
@@ -531,26 +515,12 @@ class SupplierLedgerController extends Controller
                 }
             } 
         }
-        // dd($arr);
-        // return $arr;
-            
-        // $rslt = $arr->map(function ($row) {
-        //     $row->bill_amount = $row->bill_amount;
-        //     $row->paid_amount = $row->paid_amount;
-        //     $row->due_30 = $row->due_30;
-        //     $row->due_60 = $row->due_60;
-        //     $row->due_90 = $row->due_90;
-        //     $row->due_120 = $row->due_120;
-        //     $row->total = $row->total;
-        //     return $row;
-        // });
-        // return $rslt;
 
         $clc = collect($arr);
-        $total_due_30 = $clc->sum('due_30');// + $clc1->sum('due_30');
-        $total_due_60 = $clc->sum('due_60');// + $clc1->sum('due_60');
-        $total_due_90 = $clc->sum('due_90');// + $clc1->sum('due_90');
-        $total_due_gt_90 = $clc->sum('due_120');// + $clc1->sum('due_120');
+        $total_due_30 = $clc->sum('due_30');
+        $total_due_60 = $clc->sum('due_60');
+        $total_due_90 = $clc->sum('due_90');
+        $total_due_gt_90 = $clc->sum('due_120');
         $total_due = $total_due_30 + $total_due_60 + $total_due_90 + $total_due_gt_90;
 
         $brcv_unit_summary = DB::table('mbm_bt.bill_receive as br')
@@ -588,6 +558,7 @@ class SupplierLedgerController extends Controller
             DB::raw("sum(case when bm.audit_date >= '". $_60days ."' and bm.audit_date <= '". $_30days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_60"),
             DB::raw("sum(case when bm.audit_date >= '". $_90days ."' and bm.audit_date <= '". $_60days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_90"),
             DB::raw("sum(case when bm.audit_date < '". $_90days ."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_120"),
+            DB::raw('sum(bm.bill_amount - bm.paid_amount) as total'),
         )
         ->where('bm.status', '2')
         ->where('bm.payment_status', '!=', '2')
@@ -628,7 +599,7 @@ class SupplierLedgerController extends Controller
             'due_90' => $total_due_90,
             'due_120' => $total_due_gt_90,
         ];
-        // return $unit_summary;
+        
         $uarr = [];
         foreach($unit_summary as $unit_summary_ftc){
             foreach($brcv_unit_summary as $brcv_unit_summary_ftc){
@@ -644,9 +615,8 @@ class SupplierLedgerController extends Controller
                 }
             }
         }
-        // return $uarr;
-        $data['unit_summary'] = $uarr;
-        // $data['br_unit_summary'] = $brcv_unit_summary;
+        
+        $data['unit_summary'] = $uarr;        
         $uclc = collect($unit_summary);
         $uclc1 = collect($brcv_unit_summary);
         $unit_total = $uclc->sum('due_30') + $uclc->sum('due_60') + $uclc->sum('due_90') + $uclc->sum('due_120') + $uclc1->sum('due_30') + $uclc1->sum('due_60') + $uclc1->sum('due_90') + $uclc1->sum('due_120');
@@ -792,10 +762,6 @@ class SupplierLedgerController extends Controller
         }
 
         foreach($rslt as $rslt_ftc){
-            // $sup_name = "";
-            // if(isset($get_suppliers[$brcv_ftc->id])){
-            //     $sup_name = $get_suppliers[$brcv_ftc->id]['name'];
-            // }
             $arr[] = [
                 'notes' => $rslt_ftc->notes,
                 'date' => $rslt_ftc->date,
@@ -812,20 +778,6 @@ class SupplierLedgerController extends Controller
             ];
         }
 
-        // return $arr;
-        // $data['rslt'] = $arr;
-
-        // $data['rslt'] = $rslt->map(function ($row) {
-        //     $row->bill_amount = $row->bill_amount;
-        //     $row->paid_amount = $row->paid_amount;
-        //     $row->due_30 = $row->due_30;
-        //     $row->due_60 = $row->due_60;
-        //     $row->due_90 = $row->due_90;
-        //     $row->due_120 = $row->due_120;
-        //     $row->amount = $row->due_amount;
-        //     return $row;
-        // });
-
         $clc = collect($arr);
         $data['total'] = [            
             'due_30' => $clc->sum('due_30'),
@@ -838,16 +790,6 @@ class SupplierLedgerController extends Controller
         ];
 
         $data['rslt'] = $arr;
-        // $rslt->map(function ($row) {
-        //     $row->bill_amount = $row->bill_amount;
-        //     $row->paid_amount = $row->paid_amount;
-        //     $row->due_30 = $row->due_30;
-        //     $row->due_60 = $row->due_60;
-        //     $row->due_90 = $row->due_90;
-        //     $row->due_120 = $row->due_120;
-        //     $row->amount = $row->due_amount;
-        //     return $row;
-        // });
 
         $clc = collect($data['rslt']);
         $data['total'] = [            
@@ -862,117 +804,21 @@ class SupplierLedgerController extends Controller
         return $data;
     }
 
-    public function get_supplier_aging_report(){
-        $date = request()->has('date') ? request()->date : '';
-        $supplier_id = request()->has('supplier_id') ? request()->supplier_id : '';
-
-        $_30days = date('Y-m-d', strtotime('-30 days'));
-        $_30days1 = date('Y-m-d', strtotime('-31 days'));
-        $_60days = date('Y-m-d', strtotime('-60 days'));
-        $_60days1 = date('Y-m-d', strtotime('-61 days'));
-        $_90days = date('Y-m-d', strtotime('-90 days'));
-
-        $unit_summary = DB::table('pms.supplier_payments as ss')
-        ->join('pms.purchase_orders as po', 'po.id', 'ss.purchase_order_id')
-        ->join('hr_unit as unit', 'unit.hr_unit_id', 'po.hr_unit_id')
-        ->select(
-            'unit.hr_unit_short_name as unit',
-            DB::raw("sum(ss.bill_amount) as amount"),
-            DB::raw("sum(ss.pay_amount) as pay_amount"),
-        )
-        //->havingRaw('amount > 0')
-        ->whereIn('ss.payment_status', [0, 1]);
-        if($date){
-            $unit_summary = $unit_summary->whereDate('ss.created_at', '<=', $date);
-        }
-
-        if($supplier_id){
-            $unit_summary = $unit_summary->where('ss.supplier_id', $supplier_id);
-        }
-
-        $unit_summary = $unit_summary->groupBy('po.hr_unit_id')
-        ->get();
-
-        $suppliers = DB::table('pms.supplier_payments as ss')
-            ->join('pms.suppliers as s', 's.id', 'ss.supplier_id')
-            ->leftJoin('pms.supplier_addresses as adrs', 'adrs.supplier_id', 's.id')
-            ->select(
-                's.id',
-                's.name',
-                'adrs.address',
-                DB::raw("sum(case when ss.created_at > '". $_30days ." 00:00:00' then ss.bill_amount - (case when ss.paid_amount then ss.paid_amount else 0 end) else 0 end) / 2 due_30"),
-                DB::raw("sum(case when ss.created_at > '". $_60days ." 00:00:00' and ss.created_at < '". $_30days1." 23:59:59' then ss.bill_amount - (case when ss.paid_amount then ss.paid_amount else 0 end) else 0 end) / 2 due_60"),
-                DB::raw("sum(case when ss.created_at >= '". $_90days ." 00:00:00' and ss.created_at < '". $_60days1." 23:59:59' then ss.bill_amount - (case when ss.paid_amount then ss.paid_amount else 0 end) else 0 end) / 2 due_90"),
-                DB::raw("sum(case when ss.created_at < '". $_90days ." 00:00:00' then ss.bill_amount - (case when ss.paid_amount then ss.paid_amount else 0 end) else 0 end) / 2 due_120"),
-            )
-            ->where('ss.bill_amount', '>', 0)
-            ->whereIn('ss.payment_status', [0, 1]);
-
-            if($date){
-                $suppliers = $suppliers->whereDate('ss.created_at', '<=', $date);
-            }
-
-            if($supplier_id){
-                $suppliers = $suppliers->where('ss.supplier_id', $supplier_id);
-            }
-
-            $suppliers = $suppliers->havingRaw('due_30 > 0')
-            ->orHavingRaw('due_60 > 0')
-            ->orHavingRaw('due_90 > 0')
-            ->orHavingRaw('due_120 > 0')
-            ->groupBy('ss.supplier_id')
-            ->orderBy('s.name', 'asc')
-            ->get();
-
-        $data = [];
-        $total_due_30 = $total_due_60 = $total_due_90 = $total_due_gt_90 = $total_due = 0;
-        foreach($suppliers as $supplier){
-            $total_due_30 += $supplier->due_30;
-            $total_due_60 += $supplier->due_60;
-            $total_due_90 += $supplier->due_90;
-            $total_due_gt_90 += $supplier->due_120;
-            $total_due += $supplier->due_30 + $supplier->due_60 + $supplier->due_90 + $supplier->due_120;
-
-            $data[] = [
-                'id' => $supplier->id,
-                'name' => $supplier->name,
-                'address' => $supplier->address,
-                'total' => number_format($supplier->due_30 + $supplier->due_60 + $supplier->due_90 + $supplier->due_120),
-                'due_30' => number_format($supplier->due_30),
-                'due_60' => number_format($supplier->due_60),
-                'due_90' => number_format($supplier->due_90),
-                'due_120' => number_format($supplier->due_120),
-            ];
-        }
-
-        $data['suppliers'] = $data;
-        $data['total'] = [
-            'total_due' => number_format($total_due),
-            'due_30' => number_format($total_due_30),
-            'due_60' => number_format($total_due_60),
-            'due_90' => number_format($total_due_90),
-            'due_120' => number_format($total_due_gt_90),
-        ];
-        $data['unit_summary'] = $unit_summary;
-        $data['unit_summary_total'] = $unit_summary->sum('amount');
-        return response()->json($data);
-    }
-
     public function getSuppliers($type = null){
-        $sup1 = MrSupplier::select('sup_id as id', 'sup_name as name', DB::raw("CONCAT_WS('_',sup_id,1) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'1' AS stype")->get()->toArray();
-        $sup2 = Suppliers::select('id', 'name', DB::raw("CONCAT_WS('_',id,2) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'2' AS stype")->get()->toArray();
-        $sup3 = TrSupplier::select('id', 'name', DB::raw("CONCAT_WS('_',id,3) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'3' AS stype")->get()->toArray();
-        $sup4 = ShippingCompany::select('id', 'short_name as name', DB::raw("CONCAT_WS('_',id,4) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'4' AS stype")->get()->toArray();
-        $sup5 = ExportForwarder::select('id', 'name', DB::raw("CONCAT_WS('_',id,5) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'5' AS stype")->get()->toArray();
-        $sup6 = InsuranceCompany::select('id', 'company_name as name', DB::raw("CONCAT_WS('_',id,6) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'6' AS stype")->get()->toArray();
-        $sup7 = TrVehicle::select('id', 'vehicle_no as name', DB::raw("CONCAT_WS('_',id,7) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'7' AS stype")->get()->toArray();
-        $sup8 = CnfAgent::select('id', 'agent_name as name', DB::raw("CONCAT_WS('_',id,8) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'8' AS stype")->get()->toArray();
-        $sup9 = MrBuyer::select('b_id as id', 'b_name as name', DB::raw("CONCAT_WS('_',b_id,9) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'9' AS stype")->get()->toArray();
-        $sup10 = SubContractSupplier::select('id', 'sup_name as name', DB::raw("CONCAT_WS('_',id,10) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'10' AS stype")->get()->toArray();
-        $sup11 = FCLCustomer::select('id', 'name', DB::raw("CONCAT_WS('_',id,11) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'11' AS stype")->get()->toArray();
-        $sup12 = Utilities::select('id', 'name', DB::raw("CONCAT_WS('_',id,12) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'12' AS stype")->get()->toArray();
-        $sup13 = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("CONCAT_WS('_',id,13) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'13' AS stype")->get()->toArray();
-        $sup15 = LicenseRenewalSupplier::select('id', 'name', DB::raw("CONCAT_WS('_',id,15) as sup_group"))->whereHas('supplierLedgers')->selectRaw("'15' AS stype")->get()->toArray();
+        $sup1 = MrSupplier::select('sup_id as id', 'sup_name as name', DB::raw("CONCAT_WS('_',sup_id,1) as sup_group"))->selectRaw("'1' AS stype")->get()->toArray();
+        $sup2 = Suppliers::select('id', 'name', DB::raw("CONCAT_WS('_',id,2) as sup_group"))->selectRaw("'2' AS stype")->get()->toArray();
+        $sup3 = TrSupplier::select('id', 'name', DB::raw("CONCAT_WS('_',id,3) as sup_group"))->selectRaw("'3' AS stype")->get()->toArray();
+        $sup4 = ShippingCompany::select('id', 'short_name as name', DB::raw("CONCAT_WS('_',id,4) as sup_group"))->selectRaw("'4' AS stype")->get()->toArray();
+        $sup5 = ExportForwarder::select('id', 'name', DB::raw("CONCAT_WS('_',id,5) as sup_group"))->selectRaw("'5' AS stype")->get()->toArray();
+        $sup6 = InsuranceCompany::select('id', 'company_name as name', DB::raw("CONCAT_WS('_',id,6) as sup_group"))->selectRaw("'6' AS stype")->get()->toArray();
+        $sup7 = TrVehicle::select('id', 'vehicle_no as name', DB::raw("CONCAT_WS('_',id,7) as sup_group"))->selectRaw("'7' AS stype")->get()->toArray();
+        $sup8 = CnfAgent::select('id', 'agent_name as name', DB::raw("CONCAT_WS('_',id,8) as sup_group"))->selectRaw("'8' AS stype")->get()->toArray();
+        $sup9 = MrBuyer::select('b_id as id', 'b_name as name', DB::raw("CONCAT_WS('_',b_id,9) as sup_group"))->selectRaw("'9' AS stype")->get()->toArray();
+        $sup10 = SubContractSupplier::select('id', 'sup_name as name', DB::raw("CONCAT_WS('_',id,10) as sup_group"))->selectRaw("'10' AS stype")->get()->toArray();
+        $sup11 = FCLCustomer::select('id', 'name', DB::raw("CONCAT_WS('_',id,11) as sup_group"))->selectRaw("'11' AS stype")->get()->toArray();
+        $sup12 = Utilities::select('id', 'name', DB::raw("CONCAT_WS('_',id,12) as sup_group"))->selectRaw("'12' AS stype")->get()->toArray();
+        $sup13 = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("CONCAT_WS('_',id,13) as sup_group"))->selectRaw("'13' AS stype")->get()->toArray();
+        $sup15 = LicenseRenewalSupplier::select('id', 'name', DB::raw("CONCAT_WS('_',id,15) as sup_group"))->selectRaw("'15' AS stype")->get()->toArray();
         $rslt = array_merge($sup1,$sup2,$sup3,$sup4,$sup5,$sup6,$sup7,$sup8+$sup9,$sup10,$sup11,$sup12,$sup13,$sup15);
         $arr = [];
         foreach($rslt as $k => $f){

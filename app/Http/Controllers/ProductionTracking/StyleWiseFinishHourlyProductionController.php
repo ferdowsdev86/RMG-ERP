@@ -1405,6 +1405,8 @@ class StyleWiseFinishHourlyProductionController extends Controller
             ->when($request->opr_id == 2, function ($query) {
                 $query->where(function ($sub) {
                     $sub->whereNull('pcls.is_sewing_close')
+                        ->whereNull('pcls.is_finishing_close')
+                        ->orWhere('pcls.is_finishing_close', '!=', true)
                         ->orWhere('pcls.is_sewing_close', '!=', true);
                 });
             })
@@ -1420,13 +1422,22 @@ class StyleWiseFinishHourlyProductionController extends Controller
             return response()->json([], 200);
         }
 
-        $styles = DB::table("mr_purchase_order as po")
-                ->select("s.stl_id", "s.stl_no as e_stl_no", "oe.order_code", "po.po_no")
-                ->whereIn('po.po_id', $poIds)
-                ->leftJoin("mr_order_entry as oe", "oe.order_id", "po.mr_order_entry_order_id")
-                ->leftJoin("mr_style as s", "s.stl_id", "oe.mr_style_stl_id")
-                ->groupBy("s.stl_id")
-                ->get();
+        $styles = DB::table("daily_productions as dp")
+            ->select("s.stl_id", "s.stl_no as e_stl_no","dp.po_id")
+            ->where('dp.mr_operation_type_id', 1)
+            ->whereIn('dp.po_id', $poIds)
+            // ->leftJoin("mr_order_entry as oe", "oe.order_id", "po.mr_order_entry_order_id")
+            ->leftJoin("mr_style as s", "s.stl_id", "dp.stl_id")
+            ->groupBy("s.stl_id")
+            ->get();
+
+        // $styles = DB::table("mr_purchase_order as po")
+        //         ->select("s.stl_id", "s.stl_no as e_stl_no", "oe.order_code", "po.po_no")
+        //         ->whereIn('po.po_id', $poIds)
+        //         ->leftJoin("mr_order_entry as oe", "oe.order_id", "po.mr_order_entry_order_id")
+        //         ->leftJoin("mr_style as s", "s.stl_id", "oe.mr_style_stl_id")
+        //         ->groupBy("s.stl_id")
+        //         ->get();
 
         $target_date = DB::table('pt_sewing_daily_line_targets as tgt')
             ->leftJoin("daily_line_style_targets as dlst", "dlst.pt_sewing_id", "tgt.id")

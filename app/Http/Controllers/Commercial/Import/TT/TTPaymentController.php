@@ -11,6 +11,7 @@ use App\Services\Finance\FinanceService;
 use App\Models\PmsModels\Accounts\AccountGroup;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\Commercial\CmPiMaster;
+use App\Models\Merch\CmPiMasterTT;
 
 class TTPaymentController extends Controller
 {
@@ -207,6 +208,13 @@ class TTPaymentController extends Controller
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);
+    }
+
+    public function mcon_tt_payment(){
+        $qry = CmPiMasterTT::with(['tt_payments', 'pi_master.file_info.bank'])->get();
+        // return $qry;
+        $data['qry'] = $qry;
+        return view('mcontrading.import.tt-payment', compact('data'));
     }
 
     public function pi_data(int $id,int $type)

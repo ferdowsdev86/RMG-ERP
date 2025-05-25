@@ -17,7 +17,7 @@
                 <div class="panel mb-2">
                     <div class="panel-body pb-0">
                         <div class="filter-option row">
-                            <div class="col-sm-3 pb-0">
+                            <div class="col-sm-5 pb-0">
                                 <div class="form-group has-float-label has-required select-search-group">
                                         <v-select  class="select-data sales-pos" id="Warehouse" v-model="fields.warehouse_id"
                                             :options="attributes.warehouse_list"
@@ -27,15 +27,15 @@
                                         <label for="Warehouse">Warehouse</label>
                                 </div>
                             </div>
-                             <div class="col-sm-3 pb-0">
-                                <div class="form-group has-float-label has-required select-search-group">
+                             <div class="col-sm-1 pb-0">
+                                <!-- <div class="form-group has-float-label has-required select-search-group">
                                      <v-select  class="select-data sales-pos" id="categorie" v-model="fields.category_id"
                                             :options="attributes.categoriesList"
                                             label="name" :reduce="(categorie) => categorie.id"
                                             placeholder="Select Warehouse Name"
                                     ></v-select>
                                     <label for="categorie">Categories</label>
-                                </div>
+                                </div> -->
                             </div>
                              <!-- <div class="col-sm-3 pb-0">
                                 <div class="form-group has-float-label has-required select-search-group">
@@ -64,7 +64,7 @@
                         <div class="filter-option row">
                             <div class="col-sm-12 pb-0">
                                 <div class="form-group has-float-label has-required select-search-group">
-                                    <v-select  class="select-data sales-pos" id="productsList" v-model="fields.product_id"
+                                    <v-select class="select-data sales-pos" id="productsList" v-model="fields.product_id"
                                             :options="attributes.productsList"
                                             label="name" :reduce="(product) => product.id"  @input="addToCard"
                                             placeholder="Select Product"
@@ -92,6 +92,8 @@
                                             <th style="width: 5%;">SKU</th>
                                             <th style="width: 20%;">Product Name</th>
                                             <th style="width: 1%;">UOM</th>
+                                            <th style="width: 2%;">Available Qty</th>
+                                            <th style="width: 2%;">Sales Margin</th>
                                             <th style="width: 2%;">Unit Price</th>
                                             <th style="width: 10%;">Qty</th>
                                             <!-- <th style="width: 2%;">Avg Unit Price</th> -->
@@ -106,7 +108,8 @@
                                              <td class="text-left">{{ p.sku }}</td>
                                             <td class="text-left">{{ p.name }}</td>
                                             <td class="text-center">{{ p.uom ?? 'Kg' }}</td>
-                                            <!-- <td class="text-right">{{ p.unit_price }}</td> -->
+                                            <td class="text-right">{{ p.rem_qty }}</td>
+                                            <td class="text-right">{{ p.sales_margin }}</td>
                                             <td class="text-right">
                                                 <input type="text" v-model="p.unit_price" @change="amountCalculation(p)" class="form-control text-right" />
                                             </td>
@@ -265,117 +268,6 @@
             </div>
 
         </div>
-           
-
-            <!-- <div class="panel panel-info">
-                <div class="panel-body p-1" style="min-height:250px;" >
-                    <div class="row mx-1" style="overflow-x:scroll;">
-                        <div class="col-md-12 px-0">
-                            <div class="table-responsive" style="max-height: calc(100vh - 190px)">
-                                <table class="table table-bordered table-sm custom-table">
-                                  <thead>
-                                    <tr class="bg-primary sticky-top">
-                                        
-                                        <th width="12%" class="text-center bg-custom">
-                                            Style <br>
-                                            Order no
-                                        </th>
-                                        <th nowrap class="text-center bg-custom">
-                                            Color Name <br>
-                                            Color Qty
-                                        </th>
-                                        <th class="text-center bg-custom">Cutting Qty</th>
-                                        <th class="text-center bg-custom">Sewing Qty</th>
-                                        <th class="text-center bg-custom">Wash Send</th>
-                                        <th class="text-center bg-custom">Wash Receive</th>
-                                        <th class="text-center bg-custom">Finish Qty</th>
-                                        <th class="text-center bg-custom">Packing Qty</th>
-                                        <th class="text-center bg-custom">Ship Qty</th>
-                                    </tr>
-                                  </thead>
-                                  <tbody>
-                                    
-                                    <tr v-for="(item, index) in result_data" :key="index">
-                                        
-                                        <td class="bg-custom">
-                                            <a class="nowrap" data-toggle="tooltip" data-placement="top" :title="item.style" :data-original-title="item.style">{{ item.style.length >= 15 ? item.style.substring(0,15) + ".." : item.style }}</a> <br>
-                                            {{ item.mr_order_code }}
-                                        </td>
-                                        <td class="bg-custom">
-                                            <span class="nowrap">
-                                                {{
-                                                  (attributes.color_list[item.clr_id] || '').length >= 10
-                                                    ? (attributes.color_list[item.clr_id] || '').substring(0, 10) + '..'
-                                                    : attributes.color_list[item.clr_id]
-                                                }}
-                                              </span>
-                                              <br>
-                                              {{ item.clr_qty }}
-                                        </td>
-                                        <td>
-                                            <div class="input-group mb-3 input-group-adjust">
-                                              <input v-model="item.cutting_qty" type="number" class="form-control entry-control">
-                                              <span class="input-group-text">{{ item.total_cutting }}</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="input-group mb-3 input-group-adjust">
-                                              <input v-model="item.sewing_qty" type="number" class="form-control entry-control">
-                                              <span class="input-group-text">{{ item.total_sewing }}</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="input-group mb-3 input-group-adjust">
-                                              <input v-model="item.wash_send" type="number" class="form-control entry-control">
-                                              <span class="input-group-text">{{ item.total_wash_send }}</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="input-group mb-3 input-group-adjust">
-                                              <input v-model="item.wash_qty" type="number" class="form-control entry-control">
-                                              <span class="input-group-text">{{ item.total_wash_prod }}</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="input-group mb-3 input-group-adjust">
-                                              <input v-model="item.finish_qty" type="number" class="form-control entry-control">
-                                              <span class="input-group-text">{{ item.total_finish }}</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="input-group mb-3 input-group-adjust">
-                                              <input v-model="item.packing_qty" type="number" class="form-control entry-control">
-                                              <span class="input-group-text">{{ item.total_packing }}</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="input-group mb-3 input-group-adjust">
-                                              <input v-model="item.ship_qty" type="number" class="form-control entry-control">
-                                              <span class="input-group-text">{{ item.total_ship }}</span>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr v-if="result_data.length === 0">
-                                      <td colspan="10"><h4 class="text-center">No records found, please add a new one.</h4></td>
-                                    </tr>
-                                  </tbody>
-                                </table>
-                            </div>
-                            
-                        </div>
-                        
-                    </div>
-                </div>
-                <div class="panel-footer">
-                    <div class="action_but_section pb-2">
-                        <div v-if="result_data.length > 0">
-                            <button type="button" class="btn btn-outline-primary pull-right" @click="saveProd">
-                                <i class="fa fa-save"></i> Save
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div> -->
             
         </div>
     </div>
@@ -477,6 +369,8 @@ export default {
                 uom_id: getproduct.product_unit_id,
                 category_id: getproduct.category_id,
                 stock_qty: getproduct.stock_qty || 0,
+                sales_margin: getproduct.sales_margin || 0,
+                rem_qty: getproduct.rem_qty || 0,
                 unit_price: getproduct.unit_price || 0,
                 po_qty: 1,
                 cost_price: getproduct.cost_price || 0,
@@ -499,19 +393,15 @@ export default {
             this.totalAmountCalculation();
         },
         totalAmountCalculation() {
-            // প্রথমে টোটাল এমাউন্ট রিসেট করুন
             this.fields.total_amount = 0;
 
-            // টোটাল প্রাইসগুলো যোগ করুন
             this.fields.products.forEach(p => {
                 this.fields.total_amount += parseFloat(p.total_price) || 0;
             });
 
-            // ডিসকাউন্ট ও ভ্যাট হিসাব করুন
             this.fields.discount_amount = (this.fields.total_amount * (this.fields.discount || 0)) / 100;
             this.fields.vat_amount = (this.fields.total_amount * (this.fields.vat || 0)) / 100;
 
-            // নেট এমাউন্ট হিসাব করুন
             this.fields.net_amount = this.fields.total_amount - this.fields.discount_amount + this.fields.vat_amount;
         },
 
@@ -553,7 +443,7 @@ export default {
             }
             if(!flag){
                 this.btnDisable = this.btnLoader = true;
-                axios.post('/mcontrading/po-sales/po-store', this.fields)
+                axios.post('/mcontrading/sales/sales-po', this.fields)
                 .then(res => {
                     this.btnDisable = this.btnLoader = false;
                     $.notify(res.data.message, res.data.status);

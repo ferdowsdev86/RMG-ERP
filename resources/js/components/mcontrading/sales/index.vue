@@ -9,201 +9,17 @@
         </div>
         <!-- Show style Modal -->
         <!-- Slide-in Modal -->
-        <transition name="slide">
-            <div v-if="displayPOForm" class="custom-offcanvas">
-                <!-- Header -->
-                <div class="offcanvas-header d-flex justify-between items-center p-3 border-bottom">
-                    <!-- <button type="button" class="btn btn-primary btn-sm ml-2 text-white" @click="closeStyleModal"
-                        aria-label="Close"> <i class="las la-chevron-circle-right"
-                            style=" font-size: 20px;margin-top: 3px; margin-right: 10px;"></i> </button> -->
-                    <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report" @click="closeStyleModal">
-                    <i class="las la-chevron-left"></i>
-                    </a>
-                    <h5 style="    margin-top: 6px;margin-left: 12px;" class="offcanvas-title">PO View
-                    </h5>
-                    <button
-                          type="button"
-                          class="btn btn-sm btn-primary hidden-print pull-right"
-                          @click="printReport()"
-                          data-toggle="tooltip"
-                          data-placement="top"
-                          title=""
-                          data-original-title="Print Report"
-                          style="font-size: 14px;margin-left: 10px;margin-right: 10px;position:absolute; right:0;"
-                      >
-                          <i class="las la-print"></i>
-                      </button>
-                </div>
-                <!-- Body -->
-                <!-- Header -->
-                <div class="container bg-white pt-0" id="printArea">
-                    <div class="container-fluid py-3" style="margin-bottom:10px;">
-                        
-                        <div class="row align-items-start">
-                            <!-- Left: Logo and Purchase Order -->
-                            <div class="col-sm-6 " style="width:49%; float: left;">
-                                <div>
-                                    <img :src="base_url+'/images/mconlogo.png'" alt="MCon Logo" style="height: 48px;" class="mb-1" />
-                                    
-                                </div>
-                            </div>
-                            <!-- Right: Company Info -->
-                            <div class="col-sm-6" style="width:50%; float: left;">
-                                <div class="">
-                                    <!-- Vertical line using Bootstrap utility (or use a border) -->
-                                    <div>
-                                        <div class="fw-bold">MCon Trading Ltd.</div>
-                                        <div class="small">
-                                            <div><span class="text-muted">&#128222;</span> +88 096 7841 1412 (Ext. –
-                                                1131)</div>
-                                            <div><span class="text-primary">&#128231;</span> info@mconbd.com</div>
-                                            <div><span class="text-primary">&#128279;</span> www.mconbd.com</div>
-                                            <div><span class="text-primary">&#128205;</span> M-19 & M-14, Section–14,
-                                                Mirpur, Dhaka–1216, Bangladesh.</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <br>
-                        <h4 style="marging-top:10px; text-align:center; font-weight:600">Purchase Order</h4>
-                    </div>
-                    
-                    <div class="mx-auto">
-                        <table class="table table-bordered align-middle mb-0">
-                            <tbody>
-                                <tr>
-                                    <td colspan="2" class="w-50">
-                                        <strong>Vendor Name:</strong> Maruf ENT (210002)
-                                    </td>
-                                    <td colspan="2" class="text-center">
-                                        <div>
-                                            <barcode value="PO-25-MTL-006036" tag="svg"
-                                                :options="{ height: 20, width: 1, displayValue: true, }">
-                                            </barcode>
-                                            <!-- <div class="fw-bold text-monospace letter-spacing-2">PO-25-MTL-006036
-                                            </div> -->
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td colspan="2">
-                                        <strong>Address:</strong>
-                                    </td>
-                                    <td colspan="2" class="text-right">
-                                        <strong>PO Ref. No:</strong> PO-25-MTL-006036<br />
-                                        <strong>PO Date:</strong> 11th May 2025<br />
-                                        <strong>Quotation Ref. No:</strong> QG-25-MTL-007052<br />
-                                        <strong>Requisition Ref. No:</strong> RQ-25-MTL-11923
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td colspan="2">
-                                        <strong>Attention:</strong>
-                                    </td>
-                                    <td colspan="2" class="text-right">
-                                        <strong>Delivery Location:</strong> MCON TRADING LTD House-1358,<br />
-                                        Road-50 (old), 9 (New), Avenue-11, Mirpur-DOHS,<br />
-                                        Dhaka-1216
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td colspan="2">
-                                        <strong>Payment Mode:</strong><br />
-                                        <span class="small">- Advance Payment (10% Cash Cheque in 30 days)</span>
-                                    </td>
-                                    <td colspan="2" class="text-right">
-                                        <strong>Delivery Contact:</strong> MD. NIAMAT ULLAH KHAN<br />
-                                        <strong>Mobile:</strong> 01712032435<br />
-                                        <strong>Mail:</strong> niamat.khan@mbm.group
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td colspan="2">
-                                        <strong>Delivery Date:</strong> <span class="fw-bold">31st May 2025</span>
-                                    </td>
-                                    <td colspan="2">
-                                        <strong>Currency:</strong> <span class="fw-bold">Taka (BDT)</span>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <table class="table table-bordered align-middle mt-3 w-100" style="width:100%">
-                        <thead>
-                            <tr>
-                                <th class="text-center" style="width: 5%;">SL</th>
-                                <th style="width: 35%;">Description</th>
-                                <th class="text-center" style="width: 10%;">Unit</th>
-                                <th class="text-center" style="width: 10%;">Qty</th>
-                                <th class="text-center" style="width: 20%;">Unit Price</th>
-                                <th class="text-center" style="width: 20%;">Total Amount</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td class="text-center">1</td>
-                                <td>New Product 1</td>
-                                <td class="text-center">kg</td>
-                                <td class="text-center">1.00</td>
-                                <td class="text-right">100</td>
-                                <td class="text-right">100.00</td>
-                            </tr>
-                            <tr>
-                                <td class="text-center">2</td>
-                                <td>pr 1</td>
-                                <td class="text-center">kg</td>
-                                <td class="text-center">2.00</td>
-                                <td class="text-right">200</td>
-                                <td class="text-right">400.00</td>
-                            </tr>
-                            <tr>
-                                <td class="text-center">3</td>
-                                <td>pr 2</td>
-                                <td class="text-center">kg</td>
-                                <td class="text-center">7.00</td>
-                                <td class="text-right">300</td>
-                                <td class="text-right">2,100.00</td>
-                            </tr>
-                        </tbody>
-                        <tfoot>
-                            <tr>
-                                <th colspan="4" class="border-0"></th>
-                                <th class="text-right">Total Amount</th>
-                                <th class="text-right fw-bold">2,600.00</th>
-                            </tr>
-                        </tfoot>
-                    </table>
-
-                    <div><strong>In word: Two Thousand Six Hundred Taka only </strong></div>
-                    <div class="mt-3"><strong>Remarks:</strong> on test</div>
-                    <div class="mt-4">
-                        <div><strong>Terms & Conditions</strong></div>
-                        <ol>
-                            <li>The Supply has to be completed within 03 Days from the date of issuance of purchase
-                                order.</li>
-                            <li>The Supply must be done as per the direction of the consultant who has been appointed by
-                                MBM authority.</li>
-                            <!-- Add more terms as needed -->
-                        </ol>
-                    </div>
-                    <div class="text-right mt-5">
-                        <strong>PO Issued by MD. NIAMAT ULLAH KHAN</strong>
-                    </div>
-                </div>
-
-            </div>
-        </transition>
+        <poSingleView  v-if="displayPOForm" :po="po" :is_approval="approval_flag" @close-modal="closeStyleModal"></poSingleView>
     </div>
 </template>
 <script>
+import poSingleView from './PoSingleView.vue';
 import DataTable from '../../DataTable.vue';
 import { http } from "@/http";
 export default {
     name: "SalesPOList",
     components: {
-        DataTable
+        DataTable,poSingleView
     },
     data() {
         return {
@@ -211,9 +27,11 @@ export default {
             dialog: false,
             loading: false,
             displayPOForm: false,
+            approval_flag: false,
             loading: false,
+            po:{},
             result_data_all: [],
-            dataUrl: "/mcontrading/po-sales/data-list",
+            dataUrl: "/mcontrading/sales/po-data-list",
             columns: [
                 {
                     title: "SL",
@@ -269,31 +87,32 @@ export default {
                     textAlign: 'right',
                 },
                 {
-                    title: "Discount Amount",
+                    title: "Total Qty",
                     type: "text",
-                    key: "discount_amount",
+                    key: "total_po_qty",
                     isVisible: true,
                     isFilter: false,
                     orderable: true,
                     textAlign: 'right',
                 },
                 {
-                    title: "Vat Amount",
+                    title: "Delivery Qty",
                     type: "text",
-                    key: "vat_amount",
+                    key: "total_dispatch_qty",
                     isVisible: true,
                     isFilter: false,
                     orderable: true,
                     textAlign: 'right',
                 },
                 {
-                    title: "Net Amount",
-                    type: "text",
-                    key: "net_amount",
+                    title: "Approval Status",
+                    type: "custom-html",
+                    key: "approval_status",
                     isVisible: true,
                     isFilter: false,
-                    orderable: true,
-                    textAlign: 'right',
+                    orderable: false,
+                    textAlign: 'center',
+                    render: this.renderStatus
                 },
                 {
                     title: "Created By",
@@ -351,31 +170,25 @@ export default {
         };
     },
     created() {
-        // this.dataListGet();
+        
     },
     computed: {},
     methods: {
-        // dataListGet(){
-        //     let url = '/mcontrading/po-sales/data-list';
-        //     axios.get(url)
-        //     .then(res => {
-        //         this.tapeColors = res.data.tape_color;
-        //         this.articles = res.data.article;
-        //     })
-        //     .catch(err=>{
-        //         console.log(err);
-        //     });
-        // },
-        openStyleModal() {
-            this.displayPOForm = true;
-        },
         closeStyleModal() {
             this.displayPOForm = false;
         },
         viewData(row) {
-            this.openStyleModal();
-            // this.loading = true;
-            // this.$router.push({ name: "SalesPOView", params: { id: row.id } });
+            this.displayPOForm = true;
+            this.po = row;
+        },
+        renderStatus(row) {
+            let status = "";
+            if (row.approval_status == 1) {
+                status = '<span class="badge badge-primary">Approved</span>';
+            } else{
+                status = '<span class="badge badge-warning">Pending</span>';
+            }
+            return status;
         },
         printReport(){
             var base_url = window.location.origin;

@@ -142,7 +142,7 @@
                 
                 <tr>
                     <td style="border-bottom:0 !important;width:100px;border-right:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>Contract No.</b></td>
-                    <td style="border-bottom:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b> {{ $sales->lc_contract_no }}</</b></td>
+                    <td style="border-bottom:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b> {{ $sales->ref_contract_no != null?$sales->ref_contract_no:$sales->contract_no }}</b></td>
                     <td rowspan="{{ $sales->last_amend_no != 0 ? '3' : '2' }}" style="text-align:right;">
                         
                     </td>
@@ -197,6 +197,7 @@
                         <p>#01-03 SINGAPORE 048623, SINGAPORE, SG</p>
                     </td>
                 </tr>
+                @if($sales->ref_contract_no == null)
                 <tr>
                     <td width="50%" style="border-bottom:0 !important;padding-bottom:0 !important;">
                         <p><b class="text-upercase">ULTIMATE BUYER</b></p>
@@ -228,8 +229,9 @@
                         
                     </td>
                 </tr>
+                @endif
                 <tr>
-                    <td width="50%" style="border-bottom:0 !important;padding-top:30px !important;padding-bottom:0 !important;">
+                    <td width="50%" style="border-bottom:0 !important;padding-top:0px !important;padding-bottom:0 !important;">
                         <br>
                         <p style="margin-top:11px;"><b>MANUFACTURER/SELLER</b></p>
                     </td>
@@ -301,9 +303,13 @@
                         <!-- <td style="font-size:8px; text-align: center; border:1px solid black;">${{ number_format($item->order_fob,2,'.',',') }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item->additional_cost??''}}</td> -->
                         @php
-                            $percentage = 3;
-                            $calLess = ($percentage / 100) * $item->contract_fob;
-                            $contractFob = number_format(($item->contract_fob - $calLess),2,'.',',');
+                            if(isset($item->lsa_status) && $item->lsa_status == 'LSA'){
+                                $percentage = 3;
+                                $calLess = ($percentage / 100) * $item->contract_fob;
+                                $contractFob = number_format(($item->contract_fob - $calLess),2,'.',',');
+                            }else{
+                                $contractFob = number_format(($item->contract_fob),2,'.',',');
+                            }
                             $contractValue = (float)($contractFob * $item->order_qty);
                         @endphp
                         <td style="font-size:8px; text-align: center; border:1px solid black;">${{ number_format($contractFob,2,'.',',') }}</td>

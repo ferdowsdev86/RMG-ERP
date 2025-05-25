@@ -7,101 +7,125 @@
                         :dataUrl="dataUrl"
                         :columns="columns"
                         ref="inside"
+                        @data-fetched="handleDataFetched"
                         :exports="exports"
                     />
                 </div>
             </div>
         </div>
-           <!-- Show style Modal -->
-          <!-- Slide-in Modal -->
-            <transition name="slide">
-                <div v-if="displayPOForm" class="custom-offcanvas">
-                    <!-- Header -->
-                    <div class="offcanvas-header d-flex justify-between items-center p-3 border-bottom">
-                        <button type="button" class="btn btn-primary btn-sm ml-2 text-white" @click="closeStyleModal" aria-label="Close"> <i class="las la-chevron-circle-right" style=" font-size: 20px;margin-top: 3px; margin-right: 10px;"></i> </button>
+        <!-- Show style Modal -->
+        <!-- Slide-in Modal -->
+        <transition name="slide">
+            <div v-if="displayPOForm" class="custom-offcanvas">
+                <!-- Header -->
+                <div class="offcanvas-header d-flex justify-between items-center p-3 border-bottom">
+                    <!-- <button type="button" class="btn btn-primary btn-sm ml-2 text-white" @click="closeStyleModal" aria-label="Close"> <i class="las la-chevron-circle-right" style=" font-size: 20px;margin-top: 3px; margin-right: 10px;"></i> </button> -->
+                    <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report" @click="closeStyleModal">
+                    <i class="las la-chevron-left"></i>
+                    </a>
 
-                    <h5 style="    margin-top: 6px;margin-left: 12px;" class="offcanvas-title">PO View</h5>
-                    </div>
-                    <!-- Body -->
-                    <div class="offcanvas-body p-3">
-                           <div class="panel">
-                                <div class="panel-body pb-0">
-                                    <div class="filter-option row">
-                                        <div class="table-container" style="width: 100%; text-align: end;">
-                                             <div class="panel mb-2">
-                                                <div class="panel-body pb-0">
-                                                    <div class="filter-option row">
-                                                        <div class="col-sm-3 pb-0">
-                                                            <div class="form-group has-float-label has-required select-search-group">
-                                                                    <v-select  class="select-data sales-pos" id="Warehouse" v-model="fields.warehouse_id"
-                                                                        :options="fields.warehouse_list"
-                                                                        label="name" :reduce="(warehouse) => warehouse.id"
-                                                                        placeholder="Select Warehouse Name"
-                                                                    ></v-select>
-                                                                    <label for="Warehouse">Warehouse</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-sm-2 pb-0">
-                                                            <div class="form-group has-float-label has-required select-search-group">
-                                                                <v-select  class="select-data sales-pos" id="categorie" v-model="fields.category_id"
-                                                                        :options="fields.categoriesList"
-                                                                        label="name" :reduce="(categorie) => categorie.id"
-                                                                        placeholder="Select Warehouse Name"
+                <h5 style="margin-top: 6px;margin-left: 12px;" class="offcanvas-title">PO View</h5>
+                </div>
+                <!-- Body -->
+                <div class="offcanvas-body p-3">
+                       <div class="panel">
+                            <div class="panel-body pb-0 pt-0">
+                                <div class="filter-option row">
+                                    <div class="table-container" style="width: 100%; text-align: end;">
+                                         <div class="panel mb-2">
+                                            <div class="panel-body pb-0">
+                                                <div class="filter-option row">
+                                                    <!-- <div class="col-sm-3 pb-0">
+                                                        <div class="form-group has-float-label has-required select-search-group">
+                                                                <v-select  class="select-data sales-pos" id="Warehouse" v-model="fields.warehouse_id"
+                                                                    :options="fields.warehouse_list"
+                                                                    label="name" :reduce="(warehouse) => warehouse.id"
+                                                                    placeholder="Select Warehouse Name"
                                                                 ></v-select>
-                                                                <label for="categorie">Categorie</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-sm-2 pb-0">
-                                                            <div class="form-group has-float-label has-required">
-                                                                <input type="date" v-model="fields.po_date"
-                                                                    class="form-control" id="po-date" required>
-                                                                <label for="po-date">PO Date</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-sm-2 pb-0">
-                                                            <div class="form-group has-float-label has-required select-search-group">
-                                                               <v-select class="select-data sales-pos" id="customers" v-model="fields.customer_id"
-                                                                    :options="fields.customers"
-                                                                    label="name"
-                                                                    :reduce="(customer) => customer.id"
-                                                                    placeholder="Select Customer Name"
-                                                                ></v-select>
-                                                                <label for="customers">Customer</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-sm-3 pb-0">
-                                                                <div class="form-group has-float-label has-required">
-                                                                    <div id="customer_address"
-                                                                        class="form-control customer-address text-left"
-                                                                        style="width: 100%; resize: none; height: auto; white-space: pre-wrap;"
-                                                                        v-html="fields.address">
-                                                                    </div>
-                                                                    <label for="customer_address">Address</label>
-                                                                </div>
+                                                                <label for="Warehouse">Warehouse</label>
                                                         </div>
                                                     </div>
-                                                
+                                                    <div class="col-sm-2 pb-0">
+                                                        <div class="form-group has-float-label has-required select-search-group">
+                                                            <v-select  class="select-data sales-pos" id="categorie" v-model="fields.category_id"
+                                                                    :options="fields.categoriesList"
+                                                                    label="name" :reduce="(categorie) => categorie.id"
+                                                                    placeholder="Select Warehouse Name"
+                                                            ></v-select>
+                                                            <label for="categorie">Categories</label>
+                                                        </div>
+                                                    </div> -->
+                                                    <div v-if="dispatch_type == 1" class="col-md-3">
+                                                        <div class="form-group has-float-label">
+                                                            <input type="text" v-model="product_no"
+                                                                class="form-control" id="products-no" required ref="barcodeInput" @keyup.enter="onBarcodeEnter">
+                                                            <label for="products-no">Product Barcode</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-2">
+                                                        <div class="form-group has-float-label has-required select-search-group capitalize">
+                                                            <v-select
+                                                                v-model="dispatch_type"
+                                                                :options="getType"
+                                                                label="key"
+                                                                :reduce="(report_type) => report_type.value"
+                                                                placeholder="Type...">
+                                                            </v-select>
+                                                            <label for="report_type">Type </label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-2 pb-0">
+                                                        <div class="form-group has-float-label has-required">
+                                                            <input type="date" v-model="fields.po_date"
+                                                                class="form-control" id="po-date" required>
+                                                            <label for="po-date">Dispatch Date</label>
+                                                        </div>
+                                                    </div>
+                                                    <!-- <div class="col-sm-2 pb-0">
+                                                        <div class="form-group has-float-label has-required select-search-group">
+                                                           <v-select class="select-data sales-pos" id="customers" v-model="fields.customer_id"
+                                                                :options="fields.customers"
+                                                                label="name"
+                                                                :reduce="(customer) => customer.id"
+                                                                placeholder="Select Customer Name"
+                                                            ></v-select>
+                                                            <label for="customers">Customer</label>
+                                                        </div>
+                                                    </div> -->
+                                                    <!-- <div class="col-sm-5 pb-0">
+                                                        <div class="form-group has-float-label has-required">
+                                                            <div id="customer_address"
+                                                                class="form-control customer-address text-left"
+                                                                style="width: 100%; resize: none; height: auto; white-space: pre-wrap;"
+                                                                v-html="fields.address">
+                                                            </div>
+                                                            <label for="customer_address">Address</label>
+                                                        </div>
+                                                    </div> -->
                                                 </div>
+                                            
                                             </div>
-                                            <table class="table table-striped table-bordered table-sm datatable-custom-grid w-100" >
-                                                <thead class="tabel-hader">
-                                                    <tr>
-                                                        <th style="width: 1%;">Sl</th>
-                                                        <th style="width: 5%;">SKU</th>
-                                                        <th style="width: 20%;">Product Name</th>
-                                                        <th style="width: 1%;">UOM</th>
-                                                        <th style="width: 10%;">Unit Price</th>
-                                                        <th style="width: 10%;">PO Qty</th>
-                                                        <th style="width: 10%;">Dispatch Qty</th>
-                                                         <th style="width: 10%;">Remaining Qty</th>
-                                                        <th style="width: 2%;">Avg Unit Price</th>
-                                                        <th style="width: 10%;">Price X QTY</th>
-                                                        <th style="width: 5%;">Total Price</th>
-                                                        <th style="width: 2%;">Action</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody v-if="fields.products.length > 0">
-                                                    <tr v-for="(p, index) in fields.products" :key="p.id">
+                                        </div>
+                                        <table class="table table-striped table-bordered table-sm datatable-custom-grid w-100" >
+                                            <thead class="tabel-hader">
+                                                <tr>
+                                                    <th style="width: 1%;">Sl</th>
+                                                    <th style="width: 5%;">SKU</th>
+                                                    <th style="width: 20%;">Product Name</th>
+                                                    <th style="width: 1%;">UOM</th>
+                                                    <th style="width: 10%;">Unit Price</th>
+                                                    <th style="width: 10%;">PO Qty</th>
+                                                    <th style="width: 10%;">Dispatch Qty</th>
+                                                     <th style="width: 10%;">Remaining Qty</th>
+                                                    <th style="width: 2%;">Avg Unit Price</th>
+                                                    <th style="width: 10%;">Price X QTY</th>
+                                                    <th style="width: 5%;">Total Price</th>
+                                                    <th style="width: 2%;">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template v-if="dispatch_type == 2">
+                                                    <tr v-for="(p, index) in manual_products" :key="p.id">
                                                         <td class="text-center">{{ index + 1 }}</td>
                                                         <td class="text-left">{{ p.sku }}</td>
                                                         <td class="text-left">{{ p.name }}</td>
@@ -125,60 +149,56 @@
                                                         <td class="text-right">{{ p.total_price }}</td>
                                                         <td class="text-center"><button class="btn btn-danger btn-xs" @click="removeProduct(p)"><i class="fa fa-trash"></i></button></td>
                                                     </tr>
-                                                    <tr>
-                                                        <td colspan="10" class="text-right">Total</td>
-                                                        <td class="text-right">{{ fields.total_amount || 0 }}</td>
-                                                        <td class="text-right"></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td colspan="9" class="text-right">Discount Amount(%) (-)</td>
+                                                </template>
+                                                <template v-if="dispatch_type == 1">
+                                                    <tr v-for="(p, index) in barcode_products" :key="p.id">
+                                                        <td class="text-center">{{ index + 1 }}</td>
+                                                        <td class="text-left">{{ p.sku }}</td>
+                                                        <td class="text-left">{{ p.name }}</td>
+                                                        <td class="text-center">{{ p.uom ?? 'Kg' }}</td>
                                                         <td class="text-right">
-                                                            <input type="text" v-model="fields.discount" @change="totalAmountCalculation()" placeholder="0%" class="form-control text-right" />
+                                                            <input type="text" v-model="p.unit_price" @change="amountCalculation(p)" class="form-control text-center" />
                                                         </td>
-                                                        <td class="text-right">{{ fields.discount_amount || 0}}</td>
-                                                        <td class="text-right"></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td colspan="9" class="text-right">Vat Amount(%) (+)</td>
+                                                        <td class="text-center">
+                                                            <input type="text" readonly v-model="p.po_qty" @change="amountCalculation(p)" class="form-control text-center" />
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <input type="text" readonly v-model="p.dispatch_qty" @change="amountCalculation(p)" class="form-control text-center" />
+                                                        </td>
+                                                         <td class="text-center">
+                                                            <input type="text"  v-model="p.remaining_qty" @change="amountCalculation(p)" class="form-control text-center" />
+                                                        </td>
                                                         <td class="text-right">
-                                                            <input type="text" v-model="fields.vat" placeholder="0%"  @change="totalAmountCalculation()" class="form-control text-right" />
+                                                            <input type="text" v-model="p.avg_unit_price" @change="amountCalculation(p)" class="form-control text-right" />
                                                         </td>
-                                                        <td class="text-right">{{ fields.vat_amount || 0}}</td>
-                                                        <td class="text-right"></td>
+                                                        <td class="text-left">{{ p.unit_price }}</td>
+                                                        <td class="text-right">{{ p.total_price }}</td>
+                                                        <td class="text-center"><button class="btn btn-danger btn-xs" @click="removeProduct(p)"><i class="fa fa-trash"></i></button></td>
                                                     </tr>
-                                                    <tr>
-                                                        <td colspan="10" class="text-right"><strong>Net Amount </strong></td>
-                                                        <td class="text-right"><strong>{{ fields.net_amount || 0}}</strong></td>
-                                                        <td class="text-right"></td>
-                                                    </tr>
-                                                </tbody>
-                                                <tbody v-else>
-                                                    <tr>
-                                                        <td colspan="10" class="text-center">No Data Found</td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                    
 
-                                            <!-- <div class="offcanvas-footer p-3 border-top"  style="position: fixed; bottom: 0px; background: #fff; width: 100%; padding: 6px 16px !important;">
-                                                <button type="button" style="width: 12%;" class="btn btn-secondary" @click="closeStyleModal">Close</button>
-                                                <button  v-if="fields.products.length > 0" type="button" style="width: 12%;" class="btn btn-primary" @click="saveProd(fields)">Save</button>
-                                            </div> -->
-                                        </div>
+                                        <!-- <div class="offcanvas-footer p-3 border-top"  style="position: fixed; bottom: 0px; background: #fff; width: 100%; padding: 6px 16px !important;">
+                                            <button type="button" style="width: 12%;" class="btn btn-secondary" @click="closeStyleModal">Close</button>
+                                            <button  v-if="fields.products.length > 0" type="button" style="width: 12%;" class="btn btn-primary" @click="saveProd(fields)">Save</button>
+                                        </div> -->
                                     </div>
                                 </div>
                             </div>
-                    </div>
-
-                    <!-- Footer -->
-                    <div class="offcanvas-footer p-3 border-top"
-                        style="position: fixed; bottom: 0px; background: #fff; width: 100%; padding: 6px 16px !important;">
-                    <button type="button" class="btn btn-secondary" @click="closeStyleModal" style="width: 12%;">Close</button>
-                    <button type="button" class="btn btn-primary"  @click="saveProd(fields)" style="width: 12%;">Save</button>
-                    </div>
-                    
+                        </div>
                 </div>
-            </transition>
+
+                <!-- Footer -->
+                <div class="offcanvas-footer p-3 border-top"
+                    style="position: fixed; bottom: 0px; background: #fff; width: 100%; padding: 6px 16px !important;">
+                <button type="button" class="btn btn-secondary" @click="closeStyleModal" style="width: 12%;">Close</button>
+                <button type="button" class="btn btn-primary"  @click="saveProd(fields)" style="width: 12%;">Save</button>
+                </div>
+                
+            </div>
+        </transition>
     </div>
 </template>
 <script>
@@ -260,52 +280,52 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                 },
-                 {
-                    title: "Rem. Qty",
-                    type: "text",
-                    key: "remaining_qty",
-                    isVisible: true,
-                    isFilter: false,
-                    orderable: true,
-                    textAlign: 'center',
-                },
+                // {
+                //     title: "Rem. Qty",
+                //     type: "text",
+                //     key: "remaining_qty",
+                //     isVisible: true,
+                //     isFilter: false,
+                //     orderable: true,
+                //     textAlign: 'center',
+                // },
+                // {
+                //     title: "Total Amount",
+                //     type: "text",
+                //     key: "total_amount",
+                //     isVisible: true,
+                //     isFilter: false,
+                //     orderable: true,
+                //     textAlign: 'right',
+                // },
+                //  {
+                //     title: "Discount Amount",
+                //     type: "text",
+                //     key: "discount_amount",
+                //     isVisible: true,
+                //     isFilter: false,
+                //     orderable: true,
+                //     textAlign: 'right',
+                // },
+                //  {
+                //     title: "Vat Amount",
+                //     type: "text",
+                //     key: "vat_amount",
+                //     isVisible: true,
+                //     isFilter: false,
+                //     orderable: true,
+                //     textAlign: 'right',
+                // },
+                //  {
+                //     title: "Net Amount",
+                //     type: "text",
+                //     key: "net_amount",
+                //     isVisible: true,
+                //     isFilter: false,
+                //     orderable: true,
+                //     textAlign: 'right',
+                // },
                 {
-                    title: "Total Amount",
-                    type: "text",
-                    key: "total_amount",
-                    isVisible: true,
-                    isFilter: false,
-                    orderable: true,
-                    textAlign: 'right',
-                },
-                 {
-                    title: "Discount Amount",
-                    type: "text",
-                    key: "discount_amount",
-                    isVisible: true,
-                    isFilter: false,
-                    orderable: true,
-                    textAlign: 'right',
-                },
-                 {
-                    title: "Vat Amount",
-                    type: "text",
-                    key: "vat_amount",
-                    isVisible: true,
-                    isFilter: false,
-                    orderable: true,
-                    textAlign: 'right',
-                },
-                 {
-                    title: "Net Amount",
-                    type: "text",
-                    key: "net_amount",
-                    isVisible: true,
-                    isFilter: false,
-                    orderable: true,
-                    textAlign: 'right',
-                },
-                 {
                     title: "Created By",
                     type: "text",
                     key: "created_by",
@@ -341,13 +361,18 @@ export default {
                 excel: false,
                 pdf: "",
                 print: false,
+                back_response: true
             },
             unitList: [],
             viewMenu: false,
             top: '0px',
             left: '0px',
             dialog: false,
-           fields: {
+            product_no: null,
+            dispatch_type: 1,
+            manual_products:[],
+            barcode_products:[],
+            fields: {
                 warehouse_id:null,
                 category_id:null,
                 customer_id:null,
@@ -363,40 +388,54 @@ export default {
                 net_amount:0,
                 products: []
             },
-
+            barcodes:[],
+            getType: [
+                { key: "Barcode", value: 1 },
+                { key: "Manual", value: 2 },
+            ],
             tapeColors: [],
             articles: [],
         };
     },
     created() {
+        var now = moment(new Date());
+        this.fields.po_date = moment(now).format('YYYY-MM-DD');
         // this.dataListGet();
+    },
+    watch: {
+        dispatch_type(newVal) {
+          if (newVal === 1) {
+            this.$nextTick(() => {
+              this.$refs.barcodeInput.focus();
+            });
+          }
+        }
     },
     computed: { },
     methods: {
-        // dataListGet(){
-            // let url = '/mcontrading/sales/data-list';
-            // axios.get(url)
-            // .then(res => {
-            //     this.tapeColors = res.data.tape_color;
-            //     this.articles = res.data.article;
-            // })
-            // .catch(err=>{
-            //     console.log(err);
-            // });
-        // },
+        handleDataFetched(data) {
+            // console.log(data)
+            this.viewData(data, 'barcode');
+        },
         openStyleModal() {
             this.displayPOForm = true;
         },
         closeStyleModal() {
             this.displayPOForm = false;
         },
-        viewData(row) {
+        viewData(row, type=null) {
             let url = '/mcontrading/sales/po-info/'+row.id;
             axios.post(url)
             .then(res => {
-                console.log(res);
+                // console.log(res);
                 this.fields = res.data;
-                 this.openStyleModal();
+                if(type == null){
+                    this.dispatch_type = 2;
+                    this.manual_products = res.data.products
+                }else{
+                    this.dispatch_type = 1;
+                }
+                this.openStyleModal();
             })
             .catch(err=>{
                 console.log(err);
@@ -479,6 +518,21 @@ export default {
                 products: []
             }
         },
+        onBarcodeEnter() {
+            // console.log(this.product_no)
+            let data = {
+                barcodes: this.barcodes,
+                sale_id: this.fields.id,
+                product_no: this.product_no
+            };
+            axios.post('/mcontrading/sales/barcode-dispatch-data', data)
+                .then(res => {
+                    console.log(res.data)
+                })
+                .catch(err => {
+                    console.log(err);
+                });
+        },
         saveProd(){
             if(this.btnDisable) return;
             let flag = false;
@@ -547,7 +601,7 @@ export default {
   top: 0;
   right: 0;
   height: 100%;
-  width: 70%;
+  width: 82%;
   background: #fff;
   z-index: 1050;
   box-shadow: -2px 0 5px rgba(0,0,0,0.3);

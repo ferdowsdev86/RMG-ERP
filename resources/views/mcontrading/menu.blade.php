@@ -9,7 +9,11 @@ $segment4 = request()->segment(4);
 <nav class="iq-sidebar-menu">
     <ul id="iq-sidebar-toggle" class="iq-menu">
         <li>
-            <a href="{{ url('/mcontrading') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
+            <a href="{{ url('/') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
+        </li>
+          
+        <li class="{{ $segment2 == ''?'active':'' }}">
+            <a href="{{ url('/mcontrading') }}" class="iq-waves-effect"><i class="las la-shopping-cart"></i><span>MconTrading Dashboard</span></a>
         </li>
         <li class="booking-list">
             <a href="#mcon-bookings" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
@@ -56,7 +60,7 @@ $segment4 = request()->segment(4);
                 </li> -->
             </ul>
         </li>
-        <li class="invoice-list">
+        <li>
             <a href="{{ url('/mcontrading/invoice-list') }}" class="iq-waves-effect">
                 <i class="las la-list"></i><span>Invoice List</span>
             </a>

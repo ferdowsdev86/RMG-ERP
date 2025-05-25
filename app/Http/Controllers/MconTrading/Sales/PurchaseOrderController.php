@@ -101,6 +101,7 @@ class PurchaseOrderController extends Controller
                 )
                 ->where('w.unit_id', 20) 
                 ->whereNotIn('sp.status', [3])
+                ->where('sp.approval_status', 1 )
                 ->when($request->filled('search'), function ($q) use ($request) {
                     $searchValue = "%{$request->search}%";
                     $q->where(function ($q) use ($searchValue) {

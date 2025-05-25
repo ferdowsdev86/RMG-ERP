@@ -17,11 +17,8 @@ Route::prefix('/mcontrading')->as('mcontrading.')->group(function (){
     Route::get('categoryData', 'MconTrading\Category\CategoryController@data');
     Route::resource('bookings', 'MconTrading\Booking\BookingController');
     Route::get('bookingData', 'MconTrading\Booking\BookingController@data');
-    
     Route::resource('pi', 'MconTrading\PI\PIController');
     Route::get('piData', 'MconTrading\PI\PIController@data');
-
-    Route::resource('sales', 'MconTrading\Sales\SalesController');
     Route::get('invoice-list', 'MconTrading\Import\InvoiceController@index');
     Route::get('challan-list', 'MconTrading\Import\InvoiceController@challanList');
     Route::get('challan/{id}', 'MconTrading\Import\InvoiceController@challanDownload');
@@ -55,10 +52,15 @@ Route::group(['prefix' => 'mcontrading', 'namespace' => 'MconTrading'], function
     //     Route::resource('po', 'PurchaseOrderController');
     //     Route::post('/po-store', 'PurchaseOrderController@store');
     // });
-    Route::group(['prefix' => 'po-sales', 'namespace' => 'Sales'], function () {
-        Route::get('data-list', 'PurchaseOrderController@dataList');
+    Route::group(['prefix' => 'sales', 'namespace' => 'Sales'], function () {
+        Route::get('po-data-list', 'PurchaseOrderController@dataList');
+        
+        Route::get('po-approval-pending-list', 'PurchaseOrderController@approvalPending');
+        Route::get('po-approval-pending-data-list', 'PurchaseOrderController@approvalPendingDataList');
+        Route::post('po-approved/{id}', 'PurchaseOrderController@poApproved');
+
         Route::resource('sales-po', 'PurchaseOrderController');
-        Route::post('/po-store', 'PurchaseOrderController@store');
+        // Route::post('/po-store', 'PurchaseOrderController@store');
         Route::get('dispatch', 'PurchaseOrderController@dispatchIndex');
         Route::get('dispatch-list', 'PurchaseOrderController@dispatchDataList');
         Route::get('challan', 'PurchaseOrderController@challanIndex');

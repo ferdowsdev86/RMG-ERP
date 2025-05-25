@@ -59,6 +59,7 @@ class SalesContractController extends Controller
         $list = 1;
 
         if($request->b_id == 68){
+            $request->lsa_status = 1;
             $queryList = SalesContract::where("hr_unit_id", $request->unit_id)
             ->where("mr_buyer_b_id", $request->b_id)
             ->where('contract_no_by', 'In House');
@@ -71,12 +72,14 @@ class SalesContractController extends Controller
             $unitName = strtoupper(unit_by_id()[$request->unit_id]['hr_unit_name'])??"MBM";
             $lsa = '';
             $unitName = substr($unitName,0,3);
-            if(isset($request->lsa_status) && $request->lsa_status == 1){
+            /*if(isset($request->lsa_status) && $request->lsa_status == 1){
                 $lsa = 'ARAL';
                 $replaces = ['LEV',$unitName, date('Y'), date('Y', strtotime('-1 year')), $lsa, '/'];
             }else{
                 $replaces = ['LEV',$unitName, date('Y'), date('Y', strtotime('-1 year')), '/'];
-            }
+            }*/
+            $lsa = 'ARAL';
+            $replaces = ['LEV',$unitName, date('Y'), date('Y', strtotime('-1 year')), $lsa, '/'];
             $repNo = str_replace($replaces, '', $maxLcNo);
             
             if(is_numeric($repNo)){
@@ -223,7 +226,7 @@ class SalesContractController extends Controller
     # Order list
     public function getOrderListForAmendment(Request $request)
     {
-
+        // dd($request->all());
         $list = "";
         $amendmentId = $request->amendment_id;
         $contract_id = $request->contract_id;
@@ -1242,9 +1245,12 @@ class SalesContractController extends Controller
             if ($checkExisting == false) {
                 DB::beginTransaction();
                 $lsa_status = 0;
-                if($request->buyer == 68 && isset($request->group_type)){
-                    $lsa_status = $request->group_type??0;
+                if($request->buyer == 68){
+                    $lsa_status = 1;
                 }
+                // if($request->buyer == 68 && isset($request->group_type)){
+                //     $lsa_status = $request->group_type??0;
+                // }
                 // dd($lsa_status);
                 try {
                     $newsales = new SalesContract();
@@ -1258,6 +1264,17 @@ class SalesContractController extends Controller
                     $newsales->close_date = $request->close_date;
                     $newsales->lsd = $request->lsd;
                     $newsales->created_by = auth()->user()->id;
+                    if($request->buyer == 68) {
+                        $lsa_status = 1;
+                        $newsales->ref_unit_id = DB::table('hr_unit')->where('hr_unit_short_name', 'ARAL')->select('hr_unit_id')->pluck('hr_unit_id')->first()??null;
+                        $newsales->ref_buyer_id = DB::table('mr_buyer')->where('b_shortname', 'ARAL')->select('b_id')->pluck('b_id')->first()??null;
+                        $getCont = (object)[
+                            'unit_id' => $request->unit,
+                            'b_id' => $request->buyer,
+                            'lsa_status' => $lsa_status,
+                        ];
+                        $newsales->ref_contract_no = $this->getContractSerial($getCont, 'ref_contract_no');
+                    }
                     $newsales->lsa_status = $lsa_status;
                     $newsales->save();
 
@@ -1386,9 +1403,14 @@ class SalesContractController extends Controller
                                 ? $request->order_fob[$i]
                                 : 0;
                                 if($lsa_status == 1){
-                                    $percentage = 3;
-                                    $calLess = ($percentage / 100) * $dValue['contract_fob'];
-                                    $contractFob = number_format(($dValue['contract_fob'] - $calLess),2,'.',',');
+                                    if(isset($request->lsa_status[$i]) && $request->lsa_status[$i] == 'LSA'){
+                                        $percentage = 3;
+                                        $calLess = ($percentage / 100) * $dValue['contract_fob'];
+                                        $contractFob = number_format(($dValue['contract_fob'] - $calLess),2,'.',',');
+                                        
+                                    }else{
+                                        $contractFob = number_format(($dValue['contract_fob']),2,'.',',');
+                                    }
                                     $contractValue = (float)($contractFob * $dValue['order_qty']);
                                     $lsa_value += $contractValue;
                                 }
@@ -1454,6 +1476,34 @@ class SalesContractController extends Controller
         }
     }
 
+    public function getContractSerial($request, $select_column='lc_contract_no')
+    {
+        $list = 1;
+
+        $query = SalesContract::where([
+            ['hr_unit_id', $request->unit_id],
+            ['mr_buyer_b_id', $request->b_id],
+            ['contract_no_by', 'In House'],
+        ]);
+
+        $lsaStatus = $request->lsa_status == 1 ? 1 : 0;
+        $query->where('lsa_status', $lsaStatus);
+        $maxLcNo = $query->orderByDesc('id')->pluck($select_column)->first();
+        $unitName = strtoupper(unit_by_id()[$request->unit_id]['hr_unit_name'] ?? 'MBM');
+        $unitShort = substr($unitName, 0, 3);
+        $lsa = 'ARAL';
+
+        $replaces = [$lsa, $unitShort, date('Y'), date('Y', strtotime('-1 year')), $lsa, '/'];
+        $repNo = str_replace($replaces, '', $maxLcNo);
+
+        // Generate the incremental list number
+        $order = is_numeric($repNo) ? (int)$repNo : -1;
+        $list = $order >= 0 ? $order + 1 : 0;
+        $list = str_pad($list, 2, '0', STR_PAD_LEFT);
+
+        return "$lsa/$unitShort/$list/".date('Y');
+    }
+
     # Contract Sales list
     public function salesContractList()
     {
@@ -1501,7 +1551,7 @@ class SalesContractController extends Controller
                     "b.b_name",
                     "u.hr_unit_name",
                     "f.file_no",
-                    DB::raw('CASE WHEN co.ref_contract_no IS NOT NULL THEN co.ref_contract_no ELSE co.lc_contract_no END as lc_contract_no')
+                    DB::raw('CASE WHEN co.ref_contract_no IS NOT NULL AND created_at < "2025-05-01 00:00:00" THEN co.ref_contract_no ELSE co.lc_contract_no END as lc_contract_no')
                 )
                 ->leftJoin("mr_buyer AS b", "b.b_id", "=", "co.mr_buyer_b_id")
                 ->leftJoin("hr_unit AS u", "u.hr_unit_id", "=", "co.hr_unit_id")
@@ -2205,7 +2255,7 @@ class SalesContractController extends Controller
             DB::beginTransaction();
             try {
                 $lsa_status = 0;
-                if($request->buyer == 68 && isset($request->lsa_status) && $request->lsa_status == 1){
+                if($request->buyer == 68){
                     $lsa_status = 1;
                 }
                 if (isset($request->order_id)) {
@@ -2357,9 +2407,14 @@ class SalesContractController extends Controller
                                     ? $request->order_fob[$i]
                                     : 0;
                                     if($lsa_status == 1 && isset($request->orderType[$i]) && in_array($request->orderType[$i], [1,3,5])){
-                                        $percentage = 3;
-                                        $calLess = ($percentage / 100) * $dValue['contract_fob'];
-                                        $contractFob = number_format(($dValue['contract_fob'] - $calLess),2,'.',',');
+                                        if(isset($request->lsa_status) && $request->lsa_status[$i] == 'LSA') {
+                                            $percentage = 3;
+                                            $calLess = ($percentage / 100) * $dValue['contract_fob'];
+                                            $contractFob = number_format(($dValue['contract_fob'] - $calLess),2,'.',',');
+                                        }else{
+                                            $contractFob = number_format(($dValue['contract_fob']),2,'.',',');
+                                        }
+                                        
                                         $contractValue = (float)($contractFob * $dValue['order_qty']);
                                         $lsa_value += $contractValue;
                                     }
@@ -2533,9 +2588,13 @@ class SalesContractController extends Controller
                                         ? $request->order_fob[$i]
                                         : 0;
                                         if($lsa_status == 1 && isset($request->orderType[$i]) && in_array($request->orderType[$i], [1,3,5])){
-                                            $percentage = 3;
-                                            $calLess = ($percentage / 100) * $dValue['contract_fob'];
-                                            $contractFob = number_format(($dValue['contract_fob'] - $calLess),2,'.',',');
+                                            if(isset($request->lsa_status) && $request->lsa_status[$i] == 'LSA') {
+                                                $percentage = 3;
+                                                $calLess = ($percentage / 100) * $dValue['contract_fob'];
+                                                $contractFob = number_format(($dValue['contract_fob'] - $calLess),2,'.',',');
+                                            }else{
+                                                $contractFob = number_format(($dValue['contract_fob']),2,'.',',');
+                                            }
                                             $contractValue = (float)($contractFob * $dValue['order_qty']);
                                             $lsa_value += $contractValue;
                                         }
@@ -3544,7 +3603,8 @@ class SalesContractController extends Controller
                 ->orderBy("co.order_exfactory_date", "ASC")
                 ->where("co.cm_sales_contract_id", $id)
                 ->where("co.cm_sales_contract_amend_id", $last_amend_id)
-                ->where("co.order_type",'!=', 2)
+                // ->where("co.order_type",'!=', 2)
+                ->whereIn("co.order_type", [1,3,5])
                 ->get();
 
         } else {

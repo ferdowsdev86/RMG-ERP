@@ -57,7 +57,7 @@ Route::group(['prefix' => 'mcontrading', 'namespace' => 'MconTrading'], function
         
         Route::get('po-approval-pending-list', 'PurchaseOrderController@approvalPending');
         Route::get('po-approval-pending-data-list', 'PurchaseOrderController@approvalPendingDataList');
-        Route::post('po-approved/{id}', 'PurchaseOrderController@poApproved');
+        Route::post('po-approved', 'PurchaseOrderController@poApproved');
 
         Route::resource('sales-po', 'PurchaseOrderController');
         // Route::post('/po-store', 'PurchaseOrderController@store');

@@ -34,7 +34,7 @@
                                 <th>
                                     <label class="custom-checkbox">
                                         <input type="checkbox" v-model="_data.is_close">
-                                        <span class="checkmark"></span>
+                                        <span class="checkmark" :class="{ checked: _data.is_close }"></span>
                                     </label>
                                 </th>
                                 <th style="font-size: 22px;">{{ _data.po_no }}</th>
@@ -102,47 +102,43 @@ export default {
 
 <style scoped>
 .custom-checkbox {
-    position: relative;
-    width: 24px;
-    height: 24px;
-    border: 2px solid #444;
-    cursor: pointer;
-    display: inline-block;
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #444;
+  cursor: pointer;
+  display: inline-block;
 }
 
 .custom-checkbox input {
-    opacity: 0;
-    width: 0;
-    height: 0;
-    position: absolute;
-}
-
-.custom-checkbox::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 30px;
-    color: #e00;
-    display: none;
-
-}
-
-.custom-checkbox input:checked + .checkmark::after {
-    content: "×";
-    display: block;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
 }
 
 .checkmark {
-    width: 100%;
-    height: 100%;
-    position: relative;
+  width: 100%;
+  height: 100%;
+  position: relative;
 }
 
-.custom-checkbox input:checked + .checkmark[data-v-590dfc3b]::after {
-    color: red;
-    font-size: 30px;
-    line-height: 23px;
+.checkmark::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: none;
+}
+
+.checkmark.checked::after {
+  content: "×";
+  font-size: 30px;
+  color: red;
+  display: block;
+  line-height: 23px;
+  top: 10px;
+  right: 10px;
 }
 </style>

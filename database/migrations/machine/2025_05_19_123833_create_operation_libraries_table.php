@@ -18,12 +18,12 @@ class CreateOperationLibrariesTable extends Migration
         {
             Schema::create('mbm_ie.operation_libraries', function (Blueprint $table) {
                 $table->id();
-                $table->string('code')->unique();
-                $table->string('name')->unique();
-                $table->tinyInteger('type')->comment("1=Critical,2=Non Critical");
+                $table->string('operation_name')->unique();
+                $table->tinyInteger('operation_type')->comment("1=Very Critical,2=Critical,3=Semi Critical,4=Basic");
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
                 $table->timestamps();
+                $table->softDeletes();
             });
         }
     }

@@ -26,8 +26,11 @@ Route::group(['prefix' => 'industrial_engineering', 'namespace' => 'IndustrialEn
     Route::get('/operation-breakdown-attributes', 'OperationBreakdown\OperationBreakdownController@attributes');
     Route::get('operation-breakdown/by-part/{part}', 'OperationBreakdown\OperationBreakdownController@show');
 
-    // Route::resource('machine-line-layout-plan', 'LineLayoutPlan\MachineLineLayoutPlanController');
-    // Route::get('/machine-line-layout-plan-list', 'LineLayoutPlan\MachineLineLayoutPlanController@dataTable');
+    Route::resource('line-layout-plan', 'LineLayoutPlan\LineLayoutPlanController');
+    Route::get('/line-layout-plan-list', 'LineLayoutPlan\LineLayoutPlanController@dataTable');
+    Route::get('/line-layout-plan-attributes', 'LineLayoutPlan\LineLayoutPlanController@attributes');
+    Route::get('/line-layout-plan-styles/{unit_id}/{line_id}', 'LineLayoutPlan\LineLayoutPlanController@styles');
+    Route::get('/line-layout-plan-operation-breakdown-data/{id}', 'LineLayoutPlan\LineLayoutPlanController@machine_data');
 
     Route::resource('process-grades', 'ProcessGrades\ProcessGradesController');
     Route::get('/process-grades-list', 'ProcessGrades\ProcessGradesController@indexList');

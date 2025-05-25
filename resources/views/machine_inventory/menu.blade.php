@@ -51,12 +51,12 @@ $segment4 = request()->segment(4);
         </li>
         @endif
 
-        @if(auth()->user()->canany(['Operation Library']) || $user->hasRole('Super Admin'))
+        {{-- @if(auth()->user()->canany(['Operation Library']) || $user->hasRole('Super Admin'))
         <li class="{{ $segment2 == 'operation-library'?'active':'' }}">
             <a href="{{ url('/operation-library') }}" class="iq-waves-effect"><i class="lab la-centos"></i><span>Operation Library
                 </span></a>
         </li>
-        @endif
+        @endif --}}
 
        @if (auth()->user()->canany(['IE Style List']))
         <li class="{{ $segment2 == 'style_list' ? 'active' : '' }}">
@@ -96,7 +96,7 @@ $segment4 = request()->segment(4);
                 @endif
                 @if (auth()->user()->canany(['New Operation Library']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'defect_point') active @endif">
-                    <a href="{{ url('industrial_engineering/new-operation-library') }}"><i class="fa fa-yelp" aria-hidden="true"></i>New Operation Library</a>
+                    <a href="{{ url('industrial_engineering/new-operation-library') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Operation Library</a>
                 </li>
                 @endif
                 @if (auth()->user()->canany(['Operation Config']))

@@ -5,7 +5,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Hr\Operation;
 use App\Models\MachineInventory\OperationLibrary;
+use App\Models\MachineInventory\OperationList;
 
 class NewOperationLibraryController extends Controller
 {
@@ -17,11 +19,11 @@ class NewOperationLibraryController extends Controller
     public function dataTable(Request $request)
     {
         $query = DB::table('mbm_ie.operation_libraries')
-            ->select('id','name','type')
+            ->select('id','operation_name','operation_type')
             ->when($request->filled('search'), function ($q) use ($request) {
                 $searchValue = "%{$request->search}%";
                 $q->where(function ($q) use ($searchValue) {
-                    $q->where('name', 'like', $searchValue);
+                    $q->where('operation_name', 'like', $searchValue);
                 });
             })
             ->when($request->filled('filter'), function ($q) use ($request) {
@@ -31,8 +33,8 @@ class NewOperationLibraryController extends Controller
                         $value = trim($value);
                         if (!empty($value)) {
                             switch ($name) {
-                                case 'name':
-                                    $q->where('name', 'like', "%{$value}%");
+                                case 'operation_name':
+                                    $q->where('operation_name', 'like', "%{$value}%");
                                     break;
                             }
                         }
@@ -83,14 +85,14 @@ class NewOperationLibraryController extends Controller
             if(empty($request->id))
             {
                 $result = OperationLibrary::create([
-                    'name' => $request->name,
-                    'type' => $request->type,
+                    'operation_name' => $request->operation_name,
+                    'operation_type' => $request->operation_type,
                     'created_by' => auth()->user()->id
                 ]);
             }else{
                 $result = OperationLibrary::findOrFail($request->id)->update([
-                    'name' => $request->name,
-                    'type' => $request->type,
+                    'operation_name' => $request->operation_name,
+                    'operation_type' => $request->operation_type,
                     'updated_by' => auth()->user()->id
                 ]);
             }

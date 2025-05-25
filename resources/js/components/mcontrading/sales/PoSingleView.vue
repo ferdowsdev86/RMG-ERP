@@ -67,7 +67,7 @@
                     </div>
                     
                     <div class="mx-auto">
-                        <table class="table table-bordered align-middle mb-0">
+                        <table class="table table-bordered align-middle mb-0 w-100" style="width:100%;">
                             <tbody>
                                 <tr>
                                     <td colspan="2" class="w-50">
@@ -104,8 +104,8 @@
                             </tbody>
                         </table>
                     </div>
-
-                    <table class="table table-bordered align-middle mt-3 w-100" style="width:100%">
+                    <br>
+                    <table class="table table-bordered align-middle mt-3 w-100" style="width:100%; margin-top: 10px;">
                         <thead>
                             <tr>
                                 <th class="text-center" style="width: 5%; background: #e4e4e4; border: 1px solid #ccc;">SL</th>
@@ -123,8 +123,12 @@
                                 <td class="text-center">{{ item.category_name }}</td>
                                 <td>{{ item.product_name }}</td>
                                 <td class="text-center">{{ item.unit_name }}</td>
-                                <td class="text-center">{{ item.unit_price }}</td>
-                                <td class="text-right">{{ item.po_qty }}</td>
+                                <td class="text-center">
+                                    <input type="text" v-model="item.unit_price" @change="amountCalculation(item)" class="form-control text-right" />
+                                </td>
+                                <td class="text-right">
+                                    <input type="text" v-model="item.po_qty" @change="amountCalculation(item)" class="form-control text-center" />
+                                </td>
                                 <td class="text-right">{{ item.total_price }}</td>
                             </tr>
                         </tbody>
@@ -201,6 +205,23 @@ export default {
                     console.log(err);
                 });
         },
+
+        amountCalculation(p) {
+            p.total_price = p.unit_price * p.po_qty;
+            this.totalAmountCalculation();
+        },
+        totalAmountCalculation() {
+            this.po.total_amount = 0;
+            // po.total_amount
+            this.po_details.forEach(p => {
+                this.po.total_amount += parseFloat(p.total_price) || 0;
+            });
+
+            this.po.discount_amount = (this.po.total_amount * (this.po.discount || 0)) / 100;
+            this.fields.vat_amount = (this.po.total_amount * (this.po.vat || 0)) / 100;
+
+            this.po.net_amount = this.po.total_amount - this.po.discount_amount + this.po.vat_amount;
+        },
         printReport(){
             var base_url = window.location.origin;
             var print = new SimplePrint({
@@ -213,7 +234,9 @@ export default {
         approvedPO() {
             if (confirm('Are you sure you want to approve this po?')) {
                 $('.app-loader').show();
-                axios.post(this.base_url+'/mcontrading/sales/po-approved/'+this.po.id)
+                //  axios.post('/mcontrading/sales/sales-po', this.fields)
+                let data = {po_id: this.po, po_details: this.po_details,};
+                axios.post(this.base_url+'/mcontrading/sales/po-approved/', data)
                     .then(res => {
                         $.notify(res.data.message, res.data.type);
                         if(res.data.type == 'success'){

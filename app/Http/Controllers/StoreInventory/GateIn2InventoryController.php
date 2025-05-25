@@ -127,8 +127,6 @@ class GateIn2InventoryController extends Controller
 
     public function attributes(Request $request)
     {
-        ini_set('memory_limit', '812M');
-
         $result = ['type' => 'error'];
 
         try {

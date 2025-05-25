@@ -31,11 +31,13 @@
                                 <th style="font-size: 22px;" v-for="n in 12" :key="'h' + n">{{ n }}{{ n == 1 ? 'st' : n == 2 ? 'nd' : n == 3 ? 'rd' : 'th' }}</th>
                             </tr> -->
                             <tr v-for="(_data, _d) in data.values" :key="'v' + _d">
-                                <th>
-                                    <label class="custom-checkbox">
-                                        <input type="checkbox" v-model="_data.is_close">
-                                        <span class="checkmark" :class="{ checked: _data.is_close }"></span>
-                                    </label>
+                                <th style="vertical-align: middle; padding: 8px 17px 8px 8px;">
+                                    <div style="display: flex; justify-content: center; align-items: center;">
+                                        <label class="custom-checkbox">
+                                            <input type="checkbox" v-model="_data.is_close">
+                                            <span class="checkmark" :class="{ checked: _data.is_close }"></span>
+                                        </label>
+                                    </div>
                                 </th>
                                 <th style="font-size: 22px;">{{ _data.po_no }}</th>
                                 <th style="font-size: 22px;">{{ _data.po_qty }}</th>
@@ -83,6 +85,9 @@ export default {
                 this.saving = true;
                 const response = await axios.post('/production-tracking/save-po-closeing-record', payload);
                 if (response.data.status === 'success') {
+                    console.log('closing');
+                    this.$emit('closeModal');
+                    console.log('end closing');
                     this.saving = false;
                     // this.$emit('saveSuccess', response.data.data);
                     $.notify('PO closing status updated successfully!', 'success');
@@ -101,13 +106,19 @@ export default {
 </script>
 
 <style scoped>
+th {
+    vertical-align: middle;
+}
 .custom-checkbox {
   position: relative;
+  margin-top: 8px;
+  margin-right: -10px;
   width: 24px;
   height: 24px;
   border: 2px solid #444;
   cursor: pointer;
   display: inline-block;
+  vertical-align: middle;
 }
 
 .custom-checkbox input {

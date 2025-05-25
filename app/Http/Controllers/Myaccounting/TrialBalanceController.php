@@ -93,13 +93,13 @@ class TrialBalanceController extends Controller
             ->where('e.date', '<', $startDate)
             ->whereNotNull('coa.code')
             ->when(!empty($unit_id) && !in_array(-1, $unit_id), function ($q) use ($unit_id) {
-                $q->whereIn('coa.unit_id', $unit_id);
+                $q->whereIn('e.unit_id', $unit_id);
             })
             ->selectRaw('COALESCE(IF(coa.type = "D", coa.opening_balance, -coa.opening_balance) + SUM(IF(ei.debit_credit = "D", ei.amount, -ei.amount)), 0) as opening_balance')
             ->groupBy('coa.id', 'coa.name', 'coa.code')
             ->get()
             ->keyBy('id');
-        // dd($op_bal, $openingBalances);
+        // dd($openingBalances);
 
         // Fetch transactions within the period
         $transactions = DB::table('pms.chart_of_accounts as coa')

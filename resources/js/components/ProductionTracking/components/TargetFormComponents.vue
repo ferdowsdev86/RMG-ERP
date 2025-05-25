@@ -381,6 +381,7 @@ export default {
             this.fields.status = 'Out';
             this.fields.hour = row.target_hour;
             this.fields.floors = [row.hr_floor_id];
+            this.fields.hr_line_id = row.hr_line_id;
             this.fields.with_color = 'true';
             this.fields.grp_by = ['hr_line_floor_id','hr_line_id', 'lsc_key'];
             this.fields.mode = 'all_mode';

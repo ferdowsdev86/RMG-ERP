@@ -292,7 +292,8 @@ export default {
         this.options.getData = this.rslt;
         this.options.getTotal = this.total;
         this.options.getUnitSummary = this.unit_summary;
-        this.options.getSuppliers = this.supplier_data;
+        // this.options.getSuppliers = this.supplier_data;
+        this.options.getSuppliers = this.get_suppliers;
 
         this.unit_summary_total = Object.values(this.unit_summary).reduce((sum, item) => {
             return sum + item.due_amount;
@@ -318,6 +319,7 @@ export default {
     },
     methods: {
         getDataLoad() {
+            console.log(this.filter.supplier_id);
             this.options.getData = [];
             axios.get(this.dataUrl , {params: Object.assign(this.filter)})
             .then((rsp) => {

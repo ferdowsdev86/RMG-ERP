@@ -317,6 +317,19 @@ class InvoiceController extends Controller
         //
     }
 
+    public function salesMarginSetupItemData($id){
+        return $id;
+    }
+
+    public function salesMarginSetupData(Request $e){
+        $qry = ChallanDetails::with(['mcon_items'])->groupBy('item_id')->get();
+        return $qry;
+    }
+
+    public function salesMarginSetup(){
+        return view('mcontrading.import.setup-sales-margin');
+    }
+
     public function show($id){
         $qry = ImportMaster::with(['btb_master', 'uom', 'btb_master.mcon_supplier', 'bill_entry.custom_duty.mcon_item', 'bill_entry.custom_duty.chemical_duty.chemical_duty_info'])->find($id);
         return $qry;

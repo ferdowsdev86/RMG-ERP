@@ -37,6 +37,9 @@ Route::prefix('/mcontrading')->as('mcontrading.')->group(function (){
     Route::get('labeling/{id}', 'MconTrading\Import\InvoiceController@labelingInfo');
     Route::post('grn-confirm', 'MconTrading\Import\InvoiceController@GrnConfirm');
     Route::get('stock', 'MconTrading\Product\ProductController@stock');
+    Route::get('sales-margin-setup', 'MconTrading\Import\InvoiceController@salesMarginSetup');
+    Route::get('sales-margin-setup-data', 'MconTrading\Import\InvoiceController@salesMarginSetupData');
+    Route::get('sales-margin-setup/get-item-info/{item_id}', 'MconTrading\Import\InvoiceController@salesMarginSetupItemData');
 });
 
 /*

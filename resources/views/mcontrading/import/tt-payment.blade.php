@@ -19,7 +19,7 @@
             </ul><!-- /.breadcrumb -->
         </div>
         
-        <mcontrading-tt-payment :attrs="{{ json_encode($data) }}">
+        <mcontrading-tt-payment>
     </div>
 </div>
 @endsection

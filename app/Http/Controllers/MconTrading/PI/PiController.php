@@ -119,6 +119,11 @@ class PiController extends Controller{
         DB::beginTransaction();
         try {
             // dd($input->items);
+            $lc_portion_count = DB::table('cm_pi_master_lc_portion')->whereDate('created_at', 'like', date('Y-m').'%')->count() + 1;
+            $lc_ref_no = $input->pi_no.'LC'. ($lc_portion_count < 100 ? '00'.$lc_portion_count : $lc_portion_count);
+            $tt_portion_count = DB::table('cm_pi_master_tt_portion')->whereDate('created_at', 'like', date('Y-m').'%')->count() + 1;
+            $tt_ref_no = $input->pi_no.'TT'.($tt_portion_count < 100 ? '00'.$tt_portion_count : $tt_portion_count);
+
             $pi_master_id = DB::table('cm_pi_master')->insertGetId([
                 "pi_no" => $input->pi_no,
                 "ship_mode" => $input->ship_mode,
@@ -134,7 +139,9 @@ class PiController extends Controller{
                 "pi_status" => "Active",
                 "pi_lc_portion" => $input->pi_lc_portion,
                 "pi_cash_portion" => $input->pi_cash_portion,
-                'created_by'=>auth()->user()->id
+                'created_by'=>auth()->user()->id, 
+                'pi_lc_portion_no' => $lc_ref_no,
+                'pi_tt_portion_no' => $tt_ref_no
             ]);
             // file upload
             if ($request->hasFile("files")) {
@@ -143,19 +150,17 @@ class PiController extends Controller{
             }
 
             //cm_pi_master_partition
-            $lc_portion_count = DB::table('cm_pi_master_lc_portion')->whereDate('created_at', 'like', date('Y-m').'%')->count() + 1;
             DB::table('cm_pi_master_lc_portion')->insertGetId([
                 'pi_id' => $pi_master_id,
-                'ref_no' => $input->pi_no.'-LC-'. ($lc_portion_count < 100 ? '00'.$lc_portion_count : $lc_portion_count),
+                'ref_no' => $lc_ref_no,
                 'qty' => $input->total_qty,
                 'value' => $input->pi_lc_portion,
                 'created_at' => now()
             ]);
-
-            $tt_portion_count = DB::table('cm_pi_master_tt_portion')->whereDate('created_at', 'like', date('Y-m').'%')->count() + 1;
+            
             DB::table('cm_pi_master_tt_portion')->insertGetId([
                 'pi_id' => $pi_master_id,
-                'ref_no' => $input->pi_no.'-TT-'.($tt_portion_count < 100 ? '00'.$tt_portion_count : $tt_portion_count),
+                'ref_no' => $tt_ref_no,
                 'qty' => $input->total_qty,
                 'value' => $input->pi_cash_portion,
                 'created_at' => now()

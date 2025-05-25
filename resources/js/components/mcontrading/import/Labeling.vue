@@ -93,8 +93,8 @@ export default {
     props: ['attrs'],
     created() { 
         this.rspData = this.attrs.qry;
-        // this.challan_items = this.rspData[0].challan_items;
-        console.log(this.challan_items);
+        console.log(this.rspData);
+        // console.log(this.challan_items);
         this.uoms = this.attrs.uoms;
     },
     computed: {

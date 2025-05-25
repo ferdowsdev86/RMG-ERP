@@ -133,6 +133,11 @@ $segment4 = request()->segment(4);
                         <i class="las la-list"></i><span>GRN List</span>
                     </a>
                 </li>
+                <li>
+                    <a href="{{ url('/mcontrading/sales-margin-setup') }}" class="iq-waves-effect">
+                        <i class="las la-image"></i><span>Set Sales Margin</span>
+                    </a>
+                </li>
             </ul>
         </li>
         <li class="@if($segment2 == 'sales') active @endif">

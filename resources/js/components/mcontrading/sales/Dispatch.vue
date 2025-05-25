@@ -107,83 +107,83 @@
                                             </div>
                                         </div>
                                         <table class="table table-striped table-bordered table-sm datatable-custom-grid w-100" >
-                                            <thead class="tabel-hader">
-                                                <tr>
-                                                    <th style="width: 1%;">Sl</th>
-                                                    <th style="width: 5%;">SKU</th>
-                                                    <th style="width: 20%;">Product Name</th>
-                                                    <th style="width: 1%;">UOM</th>
-                                                    <th style="width: 10%;">Unit Price</th>
-                                                    <th style="width: 10%;">PO Qty</th>
-                                                    <th style="width: 10%;">Dispatch Qty</th>
-                                                     <th style="width: 10%;">Remaining Qty</th>
-                                                    <th style="width: 2%;">Avg Unit Price</th>
-                                                    <th style="width: 10%;">Price X QTY</th>
-                                                    <th style="width: 5%;">Total Price</th>
-                                                    <th style="width: 2%;">Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <template v-if="dispatch_type == 2">
+                                            <template v-if="dispatch_type == 2">
+                                                <thead class="tabel-hader">
+                                                    <tr>
+                                                        <th style="width: 1%;">Sl</th>
+                                                        <th style="width: 5%;">SKU</th>
+                                                        <th style="width: 20%;">Product Name</th>
+                                                        <th style="width: 1%;">UOM</th>
+                                                        <!-- <th style="width: 10%;">Unit Price</th> -->
+                                                        <th style="width: 10%;">PO Qty</th>
+                                                        <th style="width: 10%;">Dispatch Qty</th>
+                                                         <!-- <th style="width: 10%;">Remaining Qty</th> -->
+                                                        <!-- <th style="width: 2%;">Avg Unit Price</th> -->
+                                                        <!-- <th style="width: 10%;">Price X QTY</th> -->
+                                                        <!-- <th style="width: 5%;">Total Price</th> -->
+                                                        <th style="width: 2%;">Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
                                                     <tr v-for="(p, index) in manual_products" :key="p.id">
                                                         <td class="text-center">{{ index + 1 }}</td>
                                                         <td class="text-left">{{ p.sku }}</td>
                                                         <td class="text-left">{{ p.name }}</td>
                                                         <td class="text-center">{{ p.uom ?? 'Kg' }}</td>
-                                                        <td class="text-right">
+                                                        <!-- <td class="text-right">
                                                             <input type="text" v-model="p.unit_price" @change="amountCalculation(p)" class="form-control text-center" />
-                                                        </td>
+                                                        </td> -->
                                                         <td class="text-center">
-                                                            <input type="text" readonly v-model="p.po_qty" @change="amountCalculation(p)" class="form-control text-center" />
+                                                            <input type="text" readonly v-model="p.po_qty" class="form-control text-center" />
                                                         </td>
+                                                        <!-- <td class="text-center">
+                                                            <input type="text" v-model="p.dispatch_qty" @change="amountCalculation(p)" class="form-control text-center" />
+                                                        </td> -->
                                                         <td class="text-center">
-                                                            <input type="text" readonly v-model="p.dispatch_qty" @change="amountCalculation(p)" class="form-control text-center" />
-                                                        </td>
-                                                         <td class="text-center">
                                                             <input type="text"  v-model="p.remaining_qty" @change="amountCalculation(p)" class="form-control text-center" />
                                                         </td>
-                                                        <td class="text-right">
+                                                        <!-- <td class="text-right">
                                                             <input type="text" v-model="p.avg_unit_price" @change="amountCalculation(p)" class="form-control text-right" />
                                                         </td>
                                                         <td class="text-left">{{ p.unit_price }}</td>
-                                                        <td class="text-right">{{ p.total_price }}</td>
+                                                        <td class="text-right">{{ p.total_price }}</td> -->
                                                         <td class="text-center"><button class="btn btn-danger btn-xs" @click="removeProduct(p)"><i class="fa fa-trash"></i></button></td>
                                                     </tr>
-                                                </template>
-                                                <template v-if="dispatch_type == 1">
-                                                    <tr v-for="(p, index) in barcode_products" :key="p.id">
-                                                        <td class="text-center">{{ index + 1 }}</td>
-                                                        <td class="text-left">{{ p.sku }}</td>
-                                                        <td class="text-left">{{ p.name }}</td>
-                                                        <td class="text-center">{{ p.uom ?? 'Kg' }}</td>
-                                                        <td class="text-right">
-                                                            <input type="text" v-model="p.unit_price" @change="amountCalculation(p)" class="form-control text-center" />
-                                                        </td>
-                                                        <td class="text-center">
-                                                            <input type="text" readonly v-model="p.po_qty" @change="amountCalculation(p)" class="form-control text-center" />
-                                                        </td>
-                                                        <td class="text-center">
-                                                            <input type="text" readonly v-model="p.dispatch_qty" @change="amountCalculation(p)" class="form-control text-center" />
-                                                        </td>
-                                                         <td class="text-center">
-                                                            <input type="text"  v-model="p.remaining_qty" @change="amountCalculation(p)" class="form-control text-center" />
-                                                        </td>
-                                                        <td class="text-right">
-                                                            <input type="text" v-model="p.avg_unit_price" @change="amountCalculation(p)" class="form-control text-right" />
-                                                        </td>
-                                                        <td class="text-left">{{ p.unit_price }}</td>
-                                                        <td class="text-right">{{ p.total_price }}</td>
-                                                        <td class="text-center"><button class="btn btn-danger btn-xs" @click="removeProduct(p)"><i class="fa fa-trash"></i></button></td>
+                                                </tbody>
+                                            </template>
+                                            <template v-if="dispatch_type == 1">
+                                                <thead class="tabel-hader">
+                                                    <tr>
+                                                        <th style="width: 1%;">Sl</th>
+                                                        <th style="width: 10%;">Product Name</th>
+                                                        <th style="width: 1%;">UOM</th>
+                                                        <th style="width: 5%;">Require Qty</th>
+                                                        <th style="width: 5%;">Dispatch Qty</th>
+                                                        <th style="width: 5%;">Barcode</th>
+                                                        <th style="width: 10%;">Product Qty</th>
                                                     </tr>
-                                                </template>
-                                            </tbody>
-                                        </table>
-                                    
+                                                </thead>
+                                                <tbody>
+                                                  <template v-for="(product, productIndex) in barcode_products" >
+                                                    <tr v-if="Array.isArray(product.data) && product.data.length > 0"
+                                                        :key="product.id">
+                                                      <td :rowspan="product.data.length + 1" class="text-center">{{ productIndex + 1 }}</td>
+                                                      <td :rowspan="product.data.length + 1" class="text-left">{{ product.name }}</td>
+                                                      <td :rowspan="product.data.length + 1" class="text-left">{{ product.unit_name }}</td>
+                                                      <td :rowspan="product.data.length + 1" class="text-left">{{ product.po_qty }}</td>
+                                                      <td :rowspan="product.data.length + 1" class="text-left">{{ sumRemQty(product) }}</td>
+                                                    </tr>
 
-                                        <!-- <div class="offcanvas-footer p-3 border-top"  style="position: fixed; bottom: 0px; background: #fff; width: 100%; padding: 6px 16px !important;">
-                                            <button type="button" style="width: 12%;" class="btn btn-secondary" @click="closeStyleModal">Close</button>
-                                            <button  v-if="fields.products.length > 0" type="button" style="width: 12%;" class="btn btn-primary" @click="saveProd(fields)">Save</button>
-                                        </div> -->
+                                                    <tr v-for="(p, pIndex) in product.data" :key="p.id || pIndex">
+                                                      <td class="text-left">{{ p.barcode }}</td>
+                                                      <td class="text-right">
+                                                        <input type="text" v-model="p.rem_qty" class="form-control text-center" @input="updateDispatchQty(product)" />
+                                                      </td>
+                                                    </tr>
+                                                  </template>
+                                                </tbody>
+                                            </template>
+                                        </table>
                                     </div>
                                 </div>
                             </div>
@@ -372,6 +372,7 @@ export default {
             dispatch_type: 1,
             manual_products:[],
             barcode_products:[],
+            product_ids:[],
             fields: {
                 warehouse_id:null,
                 category_id:null,
@@ -429,13 +430,20 @@ export default {
             .then(res => {
                 // console.log(res);
                 this.fields = res.data;
-                if(type == null){
-                    this.dispatch_type = 2;
-                    this.manual_products = res.data.products
-                }else{
-                    this.dispatch_type = 1;
-                }
+                // if(type == null){
+                //     this.dispatch_type = 2;
+                // }else{
+                //     this.dispatch_type = 1;
+                //     // this.$refs.barcodeInput.focus();
+                // }
+                this.dispatch_type = 1;
+                this.barcode_products = res.data.products
+                this.manual_products = res.data.products
+                this.product_ids = res.data.products.map(product => product.product_id);
                 this.openStyleModal();
+                ['products', 'customers', 'warehouse_list'].forEach(key => {
+                  this.$delete(this.fields, key);
+                });
             })
             .catch(err=>{
                 console.log(err);
@@ -523,37 +531,51 @@ export default {
             let data = {
                 barcodes: this.barcodes,
                 sale_id: this.fields.id,
-                product_no: this.product_no
+                product_no: this.product_no,
+                product_ids: this.product_ids
             };
             axios.post('/mcontrading/sales/barcode-dispatch-data', data)
                 .then(res => {
-                    console.log(res.data)
+                    if(res.data.type == 'success') {
+                        // this.barcode_products.push(res.data.value);
+                        let newData = res.data.value;
+                        const product = this.barcode_products.find(p => String(p.product_id) === String(newData.product_id));
+
+                        if (product) {
+                          if (!Array.isArray(product.data)) {
+                            this.$set(product, 'data', []);
+                          }
+                          product.data.push(newData);
+                        }
+                        this.barcodes.push(this.product_no);
+                        this.product_no = '';
+                        this.$refs.barcodeInput.focus();
+                    }else {
+                        this.product_no = '';
+                    }
+                    $.notify(res.data.message, res.data.type);
                 })
                 .catch(err => {
                     console.log(err);
                 });
         },
         saveProd(){
-            if(this.btnDisable) return;
+            // if(this.btnDisable) return;
             let flag = false;
-            if(!this.fields.warehouse_id)
-            {
-                $.notify('Warehouse is required','error');
-                flag = true;
-            }
-            if(!this.fields.customer_id)
-            {
-                $.notify('Customer is required','error');
-                flag = true;
-            }
-            if(!this.fields.products)
-            {
-                $.notify('Product Lists is required','error');
-                flag = true;
-            }
             if(!flag){
                 this.btnDisable = this.btnLoader = true;
-                axios.post('/mcontrading/sales/challan-store', this.fields)
+                let products = [];
+                if(this.dispatch_type == 1){
+                    products = this.manual_products;
+                }else {
+                    products = this.barcode_products;
+                }
+                let data = {
+                    fields: this.fields,
+                    data: products,
+                    dispatch_type: this.dispatch_type
+                };
+                axios.post('/mcontrading/sales/challan-store', data)
                 .then(res => {
                     this.btnDisable = this.btnLoader = false;
                     $.notify(res.data.message, res.data.status);
@@ -567,7 +589,16 @@ export default {
                 });
             }
         },
-       
+        sumRemQty(product) {
+            if (!Array.isArray(product.data)) return 0;
+            return product.data.reduce((total, p) => {
+              const val = parseFloat(p.rem_qty);
+              return total + (isNaN(val) ? 0 : val);
+            }, 0);
+        },
+        updateDispatchQty(product) {
+            product.dispatch_qty = this.sumRemQty(product);
+        }
     }
 };
 </script>

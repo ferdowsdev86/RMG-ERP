@@ -98,22 +98,23 @@
               <td>
 
               <input name="selected_item[]" type="checkbox" value="{{$value->order_id}}" class="ace col-sm-2 checkbox-input select_data" @if(in_array($value->order_id,$amendOderList)) checked @endif>  <span class="lbl">&nbsp;&nbsp;{{$value->order_code}}</span>
-                <input                 type="hidden" class="qty" value="{{$value->order_qty}}">
+                <input type="hidden" class="qty" value="{{$value->order_qty}}">
                 <input type="hidden" class="destination" value="{{!empty($value->destination)?$value->destination:$common_destination}}">
                 <input type="hidden" class="additional_cost" value="{{$value->additional_cost}}">
-                <input type="hidden" class="fob" value=" {{$value->agent_fob}} ">
-                <input type="hidden" class="ord_del_date" value=" {{$value->order_delivery_date}} ">
-                <input type="hidden" class="sales_order_id" value=" {{$value->sales_order_id}} ">
-                <input type="hidden" class="ord_style" value=" {{$value->style_no}} ">
-                <input type="hidden" class="ord_code" value=" {{$value->order_code}} ">
-                <input type="hidden" class="ord_style_id" value=" {{$value->mr_style_stl_id}} ">
-                <input type="hidden" class="ord_style_gmt_desc" value=" {{$value->stl_garment_description}} ">
-                <input type="hidden" class="ord_fabric_sup_id" value=" {{$value->fabric_sup_id}} ">
-                <input type="hidden" class="ord_fabric_sup_name" value=" {{$value->fabric_sup_name}} ">
-                <input type="hidden" class="ord_fabric_art_id" value=" {{$value->fabric_art_id}} ">
-                <input type="hidden" class="ord_fabric_art_name" value=" {{$value->fabric_art_name}} ">
-                <input type="hidden" class="ord_type" value=" {{$value->order_type}} ">
-                <input type="hidden" class="order_type_text" value=" {{$value->order_type_text}} ">
+                <input type="hidden" class="fob" value="{{$value->agent_fob}}">
+                <input type="hidden" class="ord_del_date" value="{{$value->order_delivery_date}}">
+                <input type="hidden" class="sales_order_id" value="{{$value->sales_order_id}}">
+                <input type="hidden" class="ord_style" value="{{$value->style_no}}">
+                <input type="hidden" class="ord_code" value="{{$value->order_code}}">
+                <input type="hidden" class="ord_style_id" value="{{$value->mr_style_stl_id}}">
+                <input type="hidden" class="ord_style_gmt_desc" value="{{$value->stl_garment_description}}">
+                <input type="hidden" class="ord_fabric_sup_id" value="{{$value->fabric_sup_id}}">
+                <input type="hidden" class="ord_fabric_sup_name" value="{{$value->fabric_sup_name}}">
+                <input type="hidden" class="ord_fabric_art_id" value="{{$value->fabric_art_id}}">
+                <input type="hidden" class="ord_fabric_art_name" value="{{$value->fabric_art_name}}">
+                <input type="hidden" class="ord_type" value="{{$value->order_type}}">
+                <input type="hidden" class="order_type_text" value="{{$value->order_type_text}}">
+                <input type="hidden" class="lsa_status_text" value="{{$value->lsa_status==null?'NON LSA':$value->lsa_status}}">
 
               </td>
               <td>
@@ -136,7 +137,7 @@
              </td>
              @if($orderList[0]->mr_buyer_b_id == '68')
              <td>
-                <span class="lbl">{{$value->lsa_status}}  </span>
+                <span class="lbl">{{$value->lsa_status == null?'NON LSA':$value->lsa_status}}  </span>
              </td>
              @endif
               <td>

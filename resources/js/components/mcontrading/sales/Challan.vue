@@ -147,7 +147,7 @@ export default {
             displayPOForm: false,
             loading: false,
             result_data_all: [],
-            dataUrl: "/mcontrading/po-sales/challan-list",
+            dataUrl: "/mcontrading/sales/challan-list",
             columns: [
                 {
                     title: "SL",
@@ -290,7 +290,7 @@ export default {
     computed: { },
     methods: {
         // dataListGet(){
-        //     let url = '/mcontrading/po-sales/data-list';
+        //     let url = '/mcontrading/sales/data-list';
         //     axios.get(url)
         //     .then(res => {
         //         this.tapeColors = res.data.tape_color;

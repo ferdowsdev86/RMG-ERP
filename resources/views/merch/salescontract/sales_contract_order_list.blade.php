@@ -120,6 +120,7 @@
           <input type="hidden" class="ord_fabric_art_name" value=" {{$value->fabric_art_name}} ">
           <input type="hidden" class="ord_type" value=" {{$value->order_type}} ">
           <input type="hidden" class="order_type_text" value=" {{$value->order_type_text}} ">
+          <input type="hidden" class="lsa_status_text" value="{{$value->lsa_status==null?'NON LSA':$value->lsa_status}}">
 
         </td>
         <td style="white-space: nowrap;">
@@ -142,7 +143,7 @@
         </td>
         @if($orderList[0]->mr_buyer_b_id == '68')
         <td>
-           <span class="lbl">{{$value->lsa_status}}  </span>
+           <span class="lbl">{{$value->lsa_status == null?'NON LSA':$value->lsa_status}}  </span>
         </td>
         @endif
         <td>

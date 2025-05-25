@@ -112,22 +112,26 @@ $segment4 = request()->segment(4);
                 </li>
             </ul>
         </li>
-        <li>
+        <li class="@if($segment2 == 'sales') active @endif">
             <a href="#mcon-sales" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
                 <i class="las la-shopping-cart"></i><span>Sales</span><i class="las la-angle-right iq-arrow-right"></i>
             </a>
             <ul id="mcon-sales" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                <li>
-                    <a href="{{ url('/mcontrading/po-sales/po/create') }}" class="iq-waves-effect"><i class="las la-users"></i><span>PO Create</span></a>
+                <li class="@if($segment3 == 'sales-po' && $segment4=='create') active @endif">
+                    <a href="{{ url('/mcontrading/sales/sales-po/create') }}" class="iq-waves-effect"><i class="las la-users"></i><span>PO Create</span></a>
+                </li>
+                
+                <li class="@if($segment3 == 'sales-po' && $segment4=='list') active @endif">
+                    <a href="{{ url('/mcontrading/sales/sales-po') }}" class="iq-waves-effect"><i class="las la-users"></i><span>PO List</span></a>
+                </li>
+                <li class="@if($segment3 == 'po-approval-pending-list') active @endif">
+                    <a href="{{ url('/mcontrading/sales/po-approval-pending-list') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Approval Pending</span></a>
                 </li>
                 <li>
-                    <a href="{{ url('/mcontrading/po-sales/po') }}" class="iq-waves-effect"><i class="las la-users"></i><span>PO List</span></a>
+                    <a href="{{ url('/mcontrading/sales/dispatch') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Dispatch</span></a>
                 </li>
                 <li>
-                    <a href="{{ url('/mcontrading/po-sales/dispatch') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Dispatch</span></a>
-                </li>
-                <li>
-                    <a href="{{ url('/mcontrading/po-sales/challan') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Challan</span></a>
+                    <a href="{{ url('/mcontrading/sales/challan') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Challan</span></a>
                 </li>
             </ul>
         </li>

@@ -196,7 +196,7 @@ export default {
             displayPOForm: false,
             loading: false,
             result_data_all: [],
-            dataUrl: "/mcontrading/po-sales/dispatch-list",
+            dataUrl: "/mcontrading/sales/dispatch-list",
             columns: [
                 {
                     title: "SL",
@@ -374,7 +374,7 @@ export default {
     computed: { },
     methods: {
         // dataListGet(){
-            // let url = '/mcontrading/po-sales/data-list';
+            // let url = '/mcontrading/sales/data-list';
             // axios.get(url)
             // .then(res => {
             //     this.tapeColors = res.data.tape_color;
@@ -391,7 +391,7 @@ export default {
             this.displayPOForm = false;
         },
         viewData(row) {
-            let url = '/mcontrading/po-sales/po-info/'+row.id;
+            let url = '/mcontrading/sales/po-info/'+row.id;
             axios.post(url)
             .then(res => {
                 console.log(res);
@@ -499,7 +499,7 @@ export default {
             }
             if(!flag){
                 this.btnDisable = this.btnLoader = true;
-                axios.post('/mcontrading/po-sales/challan-store', this.fields)
+                axios.post('/mcontrading/sales/challan-store', this.fields)
                 .then(res => {
                     this.btnDisable = this.btnLoader = false;
                     $.notify(res.data.message, res.data.status);

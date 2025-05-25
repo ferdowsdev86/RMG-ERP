@@ -30,7 +30,8 @@ class PurchaseOrderController extends Controller
          return view('mcontrading.sales.index', compact('data'));
        
     }
-    public function dataList(Request $request){
+    public function dataList(Request $request)
+    {
         $query = DB::table("mcontrading.sales_po as sp")
                 ->leftJoin('mcontrading.customers as c', 'sp.customer_id', '=', 'c.id')
                 ->leftJoin('pms.warehouses as w', 'sp.warehouse_id', '=', 'w.id')
@@ -44,7 +45,7 @@ class PurchaseOrderController extends Controller
                     DB::raw("DATE_FORMAT(sp.po_date, '%d %M %Y') as po_date")
                 )
                 ->where('w.unit_id', 20)
-
+                // ->where('sp.approval_status', 1)
                 ->when($request->filled('search'), function ($q) use ($request) {
                     $searchValue = "%{$request->search}%";
                     $q->where(function ($q) use ($searchValue) {
@@ -82,7 +83,8 @@ class PurchaseOrderController extends Controller
        
     }
 
-    public function dispatchDataList(Request $request){
+    public function dispatchDataList(Request $request)
+    {
 
         $query = DB::table("mcontrading.sales_po as sp")
                 ->leftJoin('mcontrading.customers as c', 'sp.customer_id', '=', 'c.id')
@@ -135,35 +137,36 @@ class PurchaseOrderController extends Controller
        
     }
 
-     public function challanDataList(Request $request){
+    public function challanDataList(Request $request)
+    {
         $query = DB::table("mcontrading.sales_challan as ch")
-                ->leftJoin('mcontrading.customers as c', 'ch.customer_id', '=', 'c.id')
-                ->leftJoin('pms.warehouses as w', 'ch.warehouse_id', '=', 'w.id')
-                ->leftJoin('users as u', 'ch.created_by', '=', 'u.id')
-                ->select(
-                    "ch.*",
-                    'c.name as customer_name',
-                    'w.name as warehouse_name',
-                    'u.name as created_by',
-                    DB::raw("DATE_FORMAT(ch.created_at, '%d %M %Y %H:%i %p') as created_at"),
-                    DB::raw("DATE_FORMAT(ch.challan_date, '%d %M %Y') as challan_date")
-                )
-                ->where('w.unit_id', 20) 
-                ->when($request->filled('search'), function ($q) use ($request) {
-                    $searchValue = "%{$request->search}%";
-                    $q->where(function ($q) use ($searchValue) {
-                        $q->where('ch.challan_code', 'like', $searchValue)
-                        ->orWhere('c.name', 'like', $searchValue)
-                        ->orWhere('w.name', 'like', $searchValue)
-                        ->orWhere('u.name', 'like', $searchValue);
-                    });
-                })
-
-                ->when($request->filled('orderBy'), function ($q) use ($request) {
-                    $q->orderBy($request->get('orderBy'), $request->get('orderDir', 'asc'));
-                }, function ($q) {
-                    $q->orderByDesc('ch.id');
+            ->leftJoin('mcontrading.customers as c', 'ch.customer_id', '=', 'c.id')
+            ->leftJoin('pms.warehouses as w', 'ch.warehouse_id', '=', 'w.id')
+            ->leftJoin('users as u', 'ch.created_by', '=', 'u.id')
+            ->select(
+                "ch.*",
+                'c.name as customer_name',
+                'w.name as warehouse_name',
+                'u.name as created_by',
+                DB::raw("DATE_FORMAT(ch.created_at, '%d %M %Y %H:%i %p') as created_at"),
+                DB::raw("DATE_FORMAT(ch.challan_date, '%d %M %Y') as challan_date")
+            )
+            ->where('w.unit_id', 20) 
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $searchValue = "%{$request->search}%";
+                $q->where(function ($q) use ($searchValue) {
+                    $q->where('ch.challan_code', 'like', $searchValue)
+                    ->orWhere('c.name', 'like', $searchValue)
+                    ->orWhere('w.name', 'like', $searchValue)
+                    ->orWhere('u.name', 'like', $searchValue);
                 });
+            })
+
+            ->when($request->filled('orderBy'), function ($q) use ($request) {
+                $q->orderBy($request->get('orderBy'), $request->get('orderDir', 'asc'));
+            }, function ($q) {
+                $q->orderByDesc('ch.id');
+            });
 
 
         if ($request->per_page == 'All' && $query->count() > 0) {
@@ -176,12 +179,6 @@ class PurchaseOrderController extends Controller
         $results = $query->paginate($per_page);
         return new QueryBuilderBaseDataTableCollection($results);
     }
-
-
-    //  Route::post('dispatch', 'PurchaseOrderController@dispatch');
-    //     Route::post('dispatch-list', 'PurchaseOrderController@dispatchDataList');
-    //     Route::post('challan', 'PurchaseOrderController@challan');
-    //     Route::post('challan-list', 'PurchaseOrderController@challanDataList');
 
     /**
      * Show the form for creating a new resource.
@@ -205,11 +202,20 @@ class PurchaseOrderController extends Controller
             // ->where('type', 'type')
             ->get();
         
-        $data['productsList'] = DB::table('pms.products as p')->leftJoin('pms.product_units as pu', 'p.product_unit_id', '=', 'pu.id')
+        $data['productsList'] = DB::table('pms.inventory_details as pid')
+            ->leftJoin('pms.products as p', 'p.id', '=', 'pid.product_id')
+            ->leftJoin('pms.product_units as pu', 'p.product_unit_id', '=', 'pu.id')
             ->where('sku', 'like', 'MTL%')
-                                ->select('p.id','p.category_id','p.product_unit_id','pu.unit_name','p.sku','p.name', 'p.unit_price','p.tax')
+            ->where('pid.rem_qty', '>', 0)
+            ->select('p.id','p.category_id','p.product_unit_id','pu.unit_name','p.sku','p.name',
+                DB::raw('AVG(pid.unit_price) as min_avg_price'),
+                DB::raw('AVG(pid.sales_margin) as unit_price'),
+                DB::raw('AVG(pid.sales_margin) as sales_margin'),
+                DB::raw('SUM(pid.rem_qty) as rem_qty')
+            )
+            ->groupBy('pid.product_id')
             ->get();
-        // dd( $data['productsList']);    
+        // dd($data['productsList']);    
 
         return view('mcontrading.sales.po_create', compact('data'));
     }
@@ -220,7 +226,6 @@ class PurchaseOrderController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-
 
     public function store(Request $request)
     {
@@ -377,11 +382,8 @@ class PurchaseOrderController extends Controller
 
     }
 
-
-
- 
-
-    public function poInfo($id) {
+    public function poInfo($id) 
+    {
         
         $data = SalesPo::leftJoin('mcontrading.customers as c', 'c.id', '=', 'mcontrading.sales_po.customer_id')
                 ->select('mcontrading.sales_po.*', 'mcontrading.sales_po.id', 
@@ -451,7 +453,22 @@ class PurchaseOrderController extends Controller
      */
     public function show($id)
     {
-        dd("HI");
+        $data['type'] = 'error';
+        try {
+            $poDetails = DB::table('mcontrading.sales_po_details as pd')
+                ->select('pd.unit_price', 'pd.po_qty', 'pd.total_price', 'p.name as product_name', 'c.name as category_name', 'pu.unit_name')
+                ->leftJoin('pms.products as p', 'pd.product_id', 'p.id')
+                ->leftJoin('pms.product_units as pu', 'p.product_unit_id', '=', 'pu.id')
+                ->leftJoin('pms.categories as c', 'p.category_id', 'c.id')
+                ->where('pd.po_id', $id)
+                ->get();
+            // dd($poDetails);
+            $data['type'] = 'success';
+            $data['values'] = $poDetails;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
     }
 
     /**
@@ -486,5 +503,72 @@ class PurchaseOrderController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    public function approvalPending(Request $request)
+    {
+        $data = [];
+
+        return view('mcontrading.sales.approval-pending-list', compact('data'));
+    }
+
+    public function approvalPendingDataList(Request $request) {
+        $query = DB::table("mcontrading.sales_po as sp")
+                ->leftJoin('mcontrading.customers as c', 'sp.customer_id', '=', 'c.id')
+                ->leftJoin('pms.warehouses as w', 'sp.warehouse_id', '=', 'w.id')
+                ->leftJoin('users as u', 'sp.created_by', '=', 'u.id')
+                ->select(
+                    "sp.*",
+                    'c.name as customer_name',
+                    'w.name as warehouse_name',
+                    'u.name as created_by',
+                    DB::raw("DATE_FORMAT(sp.created_at, '%d %M %Y %H:%i %p') as created_at"),
+                    DB::raw("DATE_FORMAT(sp.po_date, '%d %M %Y') as po_date")
+                )
+                ->where('w.unit_id', 20)
+                ->where('sp.approval_status', 0)
+
+                ->when($request->filled('search'), function ($q) use ($request) {
+                    $searchValue = "%{$request->search}%";
+                    $q->where(function ($q) use ($searchValue) {
+                        $q->where('sp.po_code', 'like', $searchValue)
+                        ->orWhere('c.name', 'like', $searchValue)
+                        ->orWhere('w.name', 'like', $searchValue)
+                        ->orWhere('u.name', 'like', $searchValue);
+                    });
+                })
+
+                ->when($request->filled('orderBy'), function ($q) use ($request) {
+                    $q->orderBy($request->get('orderBy'), $request->get('orderDir', 'asc'));
+                }, function ($q) {
+                    $q->orderByDesc('sp.id');
+                });
+
+
+
+        if ($request->per_page == 'All' && $query->count() > 0) {
+            $per_page = $query->count();
+        } else if ($request->per_page == 'All' && $query->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+        $results = $query->paginate($per_page);
+        return new QueryBuilderBaseDataTableCollection($results);
+    }
+
+    public function poApproved($id)
+    {
+        $data['type'] = 'error';
+        try {
+            DB::table('mcontrading.sales_po')
+            ->where('id', $id)
+            ->update(['approval_status' => 1, 'updated_by' => auth()->user()->id]);
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully Approved Purchase Order';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);       
     }
 }

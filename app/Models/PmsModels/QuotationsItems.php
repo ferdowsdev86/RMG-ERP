@@ -37,7 +37,7 @@ class QuotationsItems extends Model
     }
     public function mconTradingItems()
     {
-        return $this->belongsTo(\App\Models\MconTrading\Product::class, 'product_id', 'id');
+        return $this->belongsTo(Product::class, 'product_id', 'id');
     }
     public function relMaterial()
     {

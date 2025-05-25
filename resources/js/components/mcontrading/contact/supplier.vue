@@ -61,13 +61,13 @@
                   <tr class="text-center" v-if="dataLoading">
                     <th colspan="6">Data Loading. Please wait...</th>
                   </tr>
-                  <tr v-else v-for="(supplier, index) in rspData" :key="index" class="text-center">
-                    <td>{{ index + 1 }}</td>
+                  <tr v-else v-for="(supplier, index) in rspData" :key="index">
+                    <td class="text-center">{{ index + 1 }}</td>
                     <td>{{ supplier.name }}</td>
                     <td>{{ supplier.email }}</td>
-                    <td>{{ supplier.mobile_no }}</td>
+                    <td class="text-center">{{ supplier.mobile_no }}</td>
                     <td>{{ supplier.corporate_address }}</td>
-                    <td>
+                    <td class="text-center">
                       <a href="#" @click.prevent="showSupplierModal(supplier, index)" class="btn btn-sm btn-primary">
                         <i class="las la-edit"></i>
                       </a>
@@ -278,6 +278,7 @@ export default {
         this.btnDisable = this.btnLoader = false;
         this.getSupplierList(); // Refresh the list after saving
       } catch (error) {
+        this.btnDisable = this.btnLoader = false;
         console.error("Error saving supplier:", error);
         alert("An error occurred while saving the supplier.");
       }

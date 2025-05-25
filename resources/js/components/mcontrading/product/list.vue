@@ -1,10 +1,10 @@
 <template>
     <div>
         <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h3 class="card-title mb-0"><i class="fa fa-list"></i> Product List</h3>
+            <div class="card-header bg-primary d-flex justify-content-between align-items-center">
+                <h3 class="card-title mb-0 text-white"><i class="fa fa-list"></i> Product List</h3>
                 <div class="card-tool">
-                    <a class="btn btn-sm btn-primary text-white" @click="dataModal=true">
+                    <a class="btn btn-sm bg-white" @click="dataModal=true">
                         <i class="fa fa-plus-circle"></i> Add New
                     </a>
                 </div>
@@ -48,13 +48,12 @@
                     <div class="col-lg-12">
                         <table class="table table-bordered mb-0">
                             <thead>
-                                <tr class="bg-primary text-center">
+                                <tr class="bg-secondary text-center">
                                     <th>Sl</th>
-                                    <th>SKU</th>
-                                    <th>Category</th>
                                     <th>Name</th>
+                                    <th>Category</th>
+                                    <th>SKU</th>
                                     <th>Uom</th>
-                                    <th>Unit Price</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -64,13 +63,12 @@
                                 </tr>
                                 <tr v-for="(dt, k) in rspData" :key="k">
                                     <td class="text-center">{{ k+1 }}</td>
-                                    <td class="text-center">{{ dt.sku }}</td>
-                                    <td>{{ dt.category?.name }}</td>
                                     <td>{{ dt.name }}</td>
-                                    <td class="text-center">{{ dt.product_unit?.measurement_short_name }}</td>
-                                    <td class="text-right">{{ dt.unit_price }}</td>
+                                    <td>{{ dt.category?.name }}</td>
+                                    <td class="text-center">{{ dt.sku }}</td>
+                                    <td class="text-center">{{ dt.product_unit?.unit_name }}</td>
                                     <td class="text-center">
-
+                                        <a @click="edit(dt)" class="btn btn-sm bg-secondary"><i class="fa fa-edit"></i></a>
                                     </td>
                                 </tr>
                                 <tr class="text-center text-danger" v-if="dataLoading == false && rspData.length == 0">
@@ -148,19 +146,19 @@
                         <div class="row">
                             <div class="col-lg-12">
                                 <div class="form-group has-float-label has-required">
-                                    <v-select :options="attrs.uom" :reduce="(i) => i.id" label="measurement_short_name" v-model="inputField.uom_id"></v-select>
+                                    <v-select :options="attrs.uom" :reduce="(i) => i.id" label="unit_name" v-model="inputField.product_unit_id"></v-select>
                                     <label>Uom</label>
                                 </div>
                             </div>
                         </div>
-                        <div class="row">
+                        <!-- <div class="row">
                             <div class="col-lg-12">
                                 <div class="form-group has-float-label">
                                     <input type="text" class="form-control" v-model="inputField.unit_price" placeholder="Unit Price" autocomplete="off">
                                     <label>Unit Price</label>
                                 </div>
                             </div>
-                        </div>
+                        </div> -->
                         <div class="row">
                             <div class="col-lg-12">
                                 <div class="form-group has-float-label has-required">
@@ -205,10 +203,11 @@ export default {
             dataModal: false,
             isEditing: false,
             inputField: {
+                id: "",
                 category_id: "",
                 name: "",
-                unit_price: "",
-                uom_id: "",
+                // unit_price: "",
+                product_unit_id: "",
                 inventory_account_id:'',
                 expense_account_id:'',
             },
@@ -290,41 +289,53 @@ export default {
                 console.log(err);
             });
         },
+        edit(row){
+            console.log(row);
+            this.inputField = {
+                id: parseInt(row.id),
+                name: row.name,
+                category_id: parseInt(row.category_id),                
+                product_unit_id: parseInt(row.product_unit_id),
+                inventory_account_id: parseInt(row.inventory_account_id),
+                expense_account_id: parseInt(row.expense_account_id)
+            };
+            this.dataModal = true;
+            this.isEditing = true;
+        },
         async save(){
             this.btnDisable = this.btnLoader = true;
-            await axios.post('/mcontrading/products', {params: this.inputField})
-                .then((rsp) => {
-                    console.log(rsp);
-                    this.btnDisable = false;
-                    this.getDataList();
-                    this.dataModal = false;
-                    this.inputField = {
-                        category_id: "",
-                        name: "",
-                        unit_price: "",
-                        uom_id: "",
-                        inventory_account_id:'',
-                        expense_account_id:''
-                    }
+            await axios.post('/mcontrading/products', {params: this.inputField}).then((rsp) => {
+                console.log(rsp);
+                this.btnDisable = this.btnLoader = this.dataModal = false;
+                this.getDataList();
+                this.inputField = {
+                    id: "",
+                    category_id: "",
+                    name: "",
+                    // unit_price: "",
+                    product_unit_id: "",
+                    inventory_account_id:'',
+                    expense_account_id:''
+                }
 
-                    // $.notify(rsp.data.message, rsp.data.status);
-                    // if (rsp.data.status === 'success') {
-                    //     this.getDataList();
-                    //     this.inputField = {
-                    //         category_id: "",
-                    //         name: "",
-                    //         unit_price: "",
-                    //         unit: ""
-                    //     }
-                    // }
-                })
-                .catch((err) => {
-                    let errors = err.errors;
-                    let errorsHtml = "";
+                // $.notify(rsp.data.message, rsp.data.status);
+                // if (rsp.data.status === 'success') {
+                //     this.getDataList();
+                //     this.inputField = {
+                //         category_id: "",
+                //         name: "",
+                //         unit_price: "",
+                //         unit: ""
+                //     }
+                // }
+            })
+            .catch((err) => {
+                let errors = err.errors;
+                let errorsHtml = "";
 
-                    //$.notify(err.message, 'error');
-                    console.log(err);
-                });
+                //$.notify(err.message, 'error');
+                console.log(err);
+            });
         },
     }
 }

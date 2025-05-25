@@ -96,7 +96,7 @@
         <div class="panel">
             <!-- Widget Body -->
             <div class="panel-body">
-                <pi-list />
+                <pi-list>
             </div><!-- /.Widget Body -->
         </div><!-- /.row -->
         {{-- show modal --}}

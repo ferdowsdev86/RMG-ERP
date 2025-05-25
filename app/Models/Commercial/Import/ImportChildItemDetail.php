@@ -3,7 +3,7 @@
 namespace App\Models\Commercial\Import;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\MconTrading\Product as MConItem;
+use App\Models\PmsModels\Product as MConItem;
 class ImportChildItemDetail extends Model
 {
 	protected $table = 'mbmcomm.import_child_item_details';

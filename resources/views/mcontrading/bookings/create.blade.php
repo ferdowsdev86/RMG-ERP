@@ -25,3 +25,9 @@
     </div>
 </div>
 @endsection
+<script>
+jQuery(document).ready(function() {
+    jQuery('.booking-list').addClass('menu-level active main-active');
+    jQuery('.booking-list .create').addClass('active main-active');
+});
+</script>

@@ -154,7 +154,7 @@ $segment4 = request()->segment(4);
                     <a href="{{ url('/mcontrading/sales/dispatch') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Dispatch</span></a>
                 </li>
                 <li>
-                    <a href="{{ url('/mcontrading/po-sales/challan') }}" class="iq-waves-effect">
+                    <a href="{{ url('/mcontrading/sales/challan') }}" class="iq-waves-effect">
                         <i class="las la-book"></i><span>Challan</span>
                     </a>
                 </li>

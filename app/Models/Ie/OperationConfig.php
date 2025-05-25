@@ -16,7 +16,7 @@ class OperationConfig extends Model
     protected $guarded = [];
 
     protected $dates = [
-        'created_at', 'updated_at','delete_at'
+        'created_at', 'updated_at'
     ];
 
     protected static $logName = 'operation_configuration';

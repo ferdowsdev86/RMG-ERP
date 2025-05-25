@@ -24,7 +24,7 @@ class SkillMatrixController extends Controller
     {
         $linId =  DB::table('mbm_ie.skill_matrix_master')->pluck('line_id')->unique();
         // dd($linId);
-        $data['operationList'] = DB::table('mbm_ie.operation_list')->select('id', 'operation_name')->distinct()->orderBy('operation_name','ASC')->get();
+        $data['operationList'] = DB::table('mbm_ie.operation_libraries')->select('id', 'operation_name')->distinct()->orderBy('operation_name','ASC')->get();
         $data['process_grade'] = DB::table('process_grades')->select('id', 'grade_name as name')->orderBy('id','ASC')->get();
 
         $data['processGradeList'] = $data['process_grade']->pluck('name', 'id')->toArray();
@@ -58,7 +58,7 @@ class SkillMatrixController extends Controller
             ->get();
 
         $data['machines'] = DB::table('mbm_ie.machine_library')->select('id', 'machine_short_name')->get();
-        $data['operations'] = DB::table('mbm_ie.operation_list')->select('id', 'operation_name')->get();
+        $data['operations'] = DB::table('mbm_ie.operation_libraries')->select('id', 'operation_name')->get();
         $data['hr_designation'] = DB::table('hr_designation')
         // // ->select('hr_designation_id', 'hr_designation_name')
         ->whereIn('hr_designation_id', [298, 374, 398])->pluck('hr_designation_name', 'hr_designation_id');
@@ -82,7 +82,7 @@ class SkillMatrixController extends Controller
         }
         $data['unitList'] = $data['hr_units']->pluck('hr_unit_short_name', 'hr_unit_id')->prepend('All', 0)->toArray();
         $data['current_date'] = date('Y-m-d');
-        $data['point'] = DB::table('mbm_ie.operation_list as op')
+        $data['point'] = DB::table('mbm_ie.operation_libraries as op')
             ->select('op.*', 'pep.*', 'op.id as op_id', 'pep.id as pep_id')
             ->leftJoin('mbm_ie.process_efficiency_point as pep', 'op.operation_type', 'pep.operation_type')
             ->get();
@@ -158,7 +158,6 @@ class SkillMatrixController extends Controller
                     ->pluck('associate_id') // Fetch only 'associate_id'
                     ->toArray();
 
-
         $after3day =  date('Y-m-d', strtotime('-3 days'));
         // dd($today);
 
@@ -218,24 +217,29 @@ class SkillMatrixController extends Controller
                             switch ($name) {
                                 case 'employee_id':
 
-                                    $id = DB::table('hr_as_basic_info')
-                                        ->select('associate_id', 'worker_id')
-                                        ->Where('associate_id', $value)
-                                        ->orWhere('worker_id', $value)->first();
+                                    // $id = DB::table('hr_as_basic_info')
+                                    //     ->select('associate_id', 'worker_id')
+                                    //     ->Where('associate_id', $value)
+                                    //     ->orWhere('worker_id', $value)->first();
 
-                                    if (!empty($id->worker_id) && !empty($id->associate_id)) {
-                                        $q->where('sm.employee_id', $id->associate_id);
-                                    }else if(!empty($id->worker_id)) {
-                                        $q->where('sm.temp_id', $id->worker_id);
-                                    } else if (!empty($id->associate_id)) {
-                                        $q->where('sm.employee_id', $id->associate_id);
-                                    } else {
-                                        $id2 = DB::table('hr_worker_recruitment')
-                                            ->select('worker_id')
-                                            ->Where('worker_id', 'like', "%{$value}%")
-                                            ->first();
-                                        $q->where('sm.temp_id',  $id2->worker_id);
-                                    }
+                                    // if (!empty($id->worker_id) && !empty($id->associate_id)) {
+                                    //     $q->where('sm.employee_id', $id->associate_id);
+                                    // }else if(!empty($id->worker_id)) {
+                                    //     $q->where('sm.temp_id', $id->worker_id);
+                                    // } else if (!empty($id->associate_id)) {
+                                    //     $q->where('sm.employee_id', $id->associate_id);
+                                    // } else {
+                                    //     $id2 = DB::table('hr_worker_recruitment')
+                                    //         ->select('worker_id')
+                                    //         ->Where('worker_id', 'like', "%{$value}%")
+                                    //         ->first();
+                                    //     $q->where('sm.temp_id',  $id2->worker_id);
+                                    // }
+                                    $q->whereRaw("COALESCE(sm.employee_id, sm.temp_id) LIKE ?", "%{$value}%");
+                                    // $q->where(function ($query) use ($value) {
+                                    //     $query->where('sm.employee_id','LIKE', "%".$value."%")
+                                    //           ->orWhere('sm.temp_id', 'LIKE', "%".$value."%");
+                                    // });
                                     break;
                                 // case 'section':
                                     // dd(section_by_id());
@@ -285,15 +289,15 @@ class SkillMatrixController extends Controller
                                 //     }
                                 //     break;
                                 case 'name':
-                                    $q->where('sm.name', $value);
+                                    $q->where('sm.name', 'like', "%{$value}%");
                                     break;
 
                                 case 'contract_no':
-                                    $q->where('sm.contract_no', $value);
+                                    $q->where('sm.contract_no', 'like', "%{$value}%");
                                     break;
 
                                 case 'contact_no':
-                                    $q->where('sm.contract_no', $value);
+                                    $q->where('sm.contract_no', 'like', "%{$value}%");
                                     break;
 
                                 case 'pg_name': // pg id
@@ -390,9 +394,7 @@ class SkillMatrixController extends Controller
                 }
             })
             ->where(function ($q) use ($employeeIds) {
-                $q->whereNotIn('sm.employee_id', $employeeIds)
-                  ->orWhereNull('sm.employee_id')  // Use orWhereNull for NULL values
-                  ->orWhere('sm.employee_id', ''); // Explicitly check for empty string
+                $q->whereNotIn('sm.employee_id', $employeeIds);
             })
             // ->whereNotIn('sm.employee_id',$employeeIds)
             // ->Orwhere('sm.employee_id','')
@@ -709,9 +711,9 @@ class SkillMatrixController extends Controller
     public function operationListGet($master_id)
     {
         $data['operationList'] = DB::table('mbm_ie.skill_matrix_details as smd')
-            ->leftJoin('mbm_ie.operation_list as ol', 'smd.operation_id', 'ol.id')
-            ->select('ol.id', 'smd.master_id as master_id', 'operation_name')
-            ->where('master_id', $master_id)
+            ->leftJoin('mbm_ie.operation_libraries as ol', 'smd.operation_id', 'ol.id')
+            ->select('ol.id', 'smd.master_id as master_id', 'ol.operation_name')
+            ->where('smd.master_id', $master_id)
             ->get();
 
         return response()->json($data);
@@ -892,8 +894,7 @@ class SkillMatrixController extends Controller
                         $data = DB::table('hr_worker_recruitment as h')
                             ->leftJoin('hr_section as s', 'h.worker_section_id', 's.hr_section_id')
                             ->leftJoin('hr_subsection as b', 'h.worker_subsection_id', 'b.hr_subsec_id')
-                            ->lcollect($operationList)->where('master_id', $q->master_id)->pluck('operation_name');
-                        eftJoin('hr_designation as d', 'h.worker_designation_id', 'd.hr_designation_id')
+                            ->leftJoin('hr_designation as d', 'h.worker_designation_id', 'd.hr_designation_id')
                             ->leftJoin('hr_grade as g', 'd.grade_id', 'g.id')
                             ->leftJoin('hr_unit as u', 'h.worker_unit_id', 'u.hr_unit_id')
                             ->select(
@@ -1130,16 +1131,16 @@ class SkillMatrixController extends Controller
 
 
 
-            $textLent = strlen($search_text);
-            if ($textLent <= 5) {
-                $employees = DB::table('hr_worker_recruitment as r')
-                    ->select('r.worker_id as associate_id', 'r.worker_name', DB::raw('CONCAT(r.worker_id, " - ", r.worker_name) as employee_name'))
-                    ->where(function ($query) use ($search_text) {
-                        $query->where('r.worker_id', 'like', "%{$search_text}%")
-                            ->orWhere('r.worker_name', 'like', "%{$search_text}%");
-                    })
-                    ->get();
-            } else {
+            // $textLent = strlen($search_text);
+            // if ($textLent <= 5) {
+            //     $employees = DB::table('hr_worker_recruitment as r')
+            //         ->select('r.worker_id as associate_id', 'r.worker_name', DB::raw('CONCAT(r.worker_id, " - ", r.worker_name) as employee_name'))
+            //         ->where(function ($query) use ($search_text) {
+            //             $query->where('r.worker_id', 'like', "%{$search_text}%")
+            //                 ->orWhere('r.worker_name', 'like', "%{$search_text}%");
+            //         })
+            //         ->get();
+            // } else {
 
                 $employees = DB::table('hr_as_basic_info as h')
                     ->leftJoin('hr_designation as d', 'h.as_designation_id', 'd.hr_designation_id')
@@ -1169,7 +1170,7 @@ class SkillMatrixController extends Controller
                     ->where('h.as_status', 1)
                     ->whereIn('u.hr_unit_id', auth()->user()->unit_permissions())
                     ->get();
-            }
+            // }
             // dd($employees);
         }
 
@@ -1744,7 +1745,7 @@ class SkillMatrixController extends Controller
     public function newIndex()
     {
 
-        $data['operationList'] = DB::table('mbm_ie.operation_list')->select('id', 'operation_name')->distinct()->orderBy('operation_name','ASC')->get();
+        $data['operationList'] = DB::table('mbm_ie.operation_libraries')->select('id', 'operation_name')->distinct()->orderBy('operation_name','ASC')->get();
 
         $data['process_grade'] = DB::table('process_grades')->select('id', 'grade_name as name')->orderBy('id','ASC')->get();
 

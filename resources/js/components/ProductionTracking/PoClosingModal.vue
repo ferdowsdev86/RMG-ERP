@@ -1,58 +1,58 @@
 <template>
     <div>
         <div class="modal fade show" tabindex="-1" aria-modal="true" role="dialog" style="display: block; background-color: #00000090;">
-            <div class="modal-dialog modal-dialog-scrollable" style="background-color: white;">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable" style="background-color: white;">
                 <div class="modal-content">
-                <div class="modal-header">
-                    <h2 class="modal-title">PO Closing...</h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <table class="table table-bordered" style="font-size: 22px;">
-                        <thead>
-                            <tr>
-                                <th colspan="2" style="font-size: 22px;">Style</th>
-                                <td colspan="2" style="font-size: 22px;">: {{ data.style_no }}</td>
-                            </tr>
-                            <tr>
-                                <th colspan="2" style="font-size: 22px;">Order Code</th>
-                                <td colspan="2" style="font-size: 22px;">: {{ data.order_code }}</td>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>&nbsp;</td>
-                                <th>PO No.</th>
-                                <th>PO Qty</th>
-                                <th>PO Ex Fty Date</th>
-                            </tr>
-                            <!-- <tr>
-                                <th style="font-size: 22px;" v-for="n in 12" :key="'h' + n">{{ n }}{{ n == 1 ? 'st' : n == 2 ? 'nd' : n == 3 ? 'rd' : 'th' }}</th>
-                            </tr> -->
-                            <tr v-for="(_data, _d) in data.values" :key="'v' + _d">
-                                <th style="vertical-align: middle; padding: 8px 17px 8px 8px;">
-                                    <div style="display: flex; justify-content: center; align-items: center;">
-                                        <label class="custom-checkbox">
-                                            <input type="checkbox" v-model="_data.is_close">
-                                            <span class="checkmark" :class="{ checked: _data.is_close }"></span>
-                                        </label>
-                                    </div>
-                                </th>
-                                <th style="font-size: 22px;">{{ _data.po_no }}</th>
-                                <th style="font-size: 22px;">{{ _data.po_qty }}</th>
-                                <th style="font-size: 22px;">{{ _data.po_ex_fty }}</th>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                <div class="modal-footer" style="position: relative;">
-                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal" @click="$emit('closeModal')">Close</button>
-                    <button type="button" class="btn btn-success" @click="savePoClosingRecord">
-                        <i v-if="saving" class="las la-spinner la-spin"></i>
-                        Save Changes
-                    </button>
-                </div>
+                    <div class="modal-header">
+                        <h2 class="modal-title">PO Closing...</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <table class="table table-bordered" style="font-size: 22px;">
+                            <thead>
+                                <tr>
+                                    <th colspan="2" style="font-size: 22px;">Style</th>
+                                    <td nowrap colspan="2" style="font-size: 22px;">: {{ data.style_no }}</td>
+                                </tr>
+                                <tr>
+                                    <th colspan="2" style="font-size: 22px;">Order Code</th>
+                                    <td nowrap colspan="2" style="font-size: 22px;">: {{ data.order_code }}</td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>&nbsp;</td>
+                                    <th nowrap style="font-size: 20px;">PO No.</th>
+                                    <th nowrap style="font-size: 20px;">PO Qty</th>
+                                    <th nowrap style="font-size: 20px;">PO Ex Fty Date</th>
+                                </tr>
+                                <!-- <tr>
+                                    <th style="font-size: 22px;" v-for="n in 12" :key="'h' + n">{{ n }}{{ n == 1 ? 'st' : n == 2 ? 'nd' : n == 3 ? 'rd' : 'th' }}</th>
+                                </tr> -->
+                                <tr v-for="(_data, _d) in data.values" :key="'v' + _d">
+                                    <th style="vertical-align: middle; padding: 8px 17px 8px 8px;">
+                                        <div style="display: flex; justify-content: center; align-items: center;">
+                                            <label class="custom-checkbox">
+                                                <input type="checkbox" v-model="_data.is_close">
+                                                <span class="checkmark" :class="{ checked: _data.is_close }"></span>
+                                            </label>
+                                        </div>
+                                    </th>
+                                    <th nowrap style="font-size: 22px;">{{ _data.po_no }}</th>
+                                    <th style="font-size: 22px;">{{ _data.po_qty }}</th>
+                                    <th style="font-size: 22px;">{{ _data.po_ex_fty }}</th>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="modal-footer" style="position: relative;">
+                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal" @click="$emit('closeModal')">Close</button>
+                        <button type="button" class="btn btn-success" @click="savePoClosingRecord">
+                            <i v-if="saving" class="las la-spinner la-spin"></i>
+                            Save Changes
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>

@@ -412,7 +412,8 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 // ->where('dp.out_status', 0)
                 ->orderBy('h.serial', 'ASC')
                 ->orderBy('dp.updated_at', 'desc')
-                ->get()->keyBy('po_id');
+                ->get();//->keyBy('po_id');
+
             $poIds = $productions->pluck('po_id')->unique()->toArray();
 
             $closedPoIds = DB::table("po_operation_closes")->select('po_id')->when($request->opr_id == 2, function ($query) {
@@ -421,14 +422,14 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 $query->where('is_cutting_close', true);
             })->whereIn('po_id', $poIds)->get()->pluck('po_id')->toArray();
 
-            // dd($closedPo);
-            $productions = $productions->filter(function ($item, $poId) use ($closedPoIds) {
-                return !in_array($poId, $closedPoIds);
-            })->values();
-
+            if (count($closedPoIds) > 0) {
+                $productions = $productions->filter(function ($item) use ($closedPoIds) {
+                    return !in_array($item->po_id, $closedPoIds);
+                })->values();
+            }
+            
             $styleIds = $productions->pluck('stl_id')->unique()->filter()->toArray();
             $styles = DB::table('mr_style')->select('stl_id', 'stl_no')->whereIn('stl_id', $styleIds)->get()->keyBy('stl_id');
-            // dd($styles);
 
             $currentDateProductions = $productions->where("prod_date", $request->production_date)->where("status", "Out");
 
@@ -486,14 +487,8 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 $ittr = 0;
                 $productions = $productions->map(function ($lineScope, $lineId) use ($lines, $inProductions, $outProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $colorCondition, &$ittr) {
                     $ittr++;
-                    return [
-                        'name' => $lines[$lineId]['hr_line_name'] ?? '',
-                        'line_id' => $lineId,
-                        // 'tab_button_class' => $ittr == 1 ? 'active' : '',
-                        // 'tab_content_class' => $ittr == 1 ? 'active show': '',
-                        'tab_button_class' => '',
-                        'tab_content_class' => '',
-                        'values' => $lineScope->map(function ($stlScope) use ($inProductions, $outProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $lineId, $colorCondition) {
+
+                    $values = $lineScope->map(function ($stlScope) use ($inProductions, $outProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $lineId, $colorCondition) {
                             // dd($stlScope);
                             $firstStl = $stlScope->first();
 
@@ -529,19 +524,25 @@ class StyleWiseFinishHourlyProductionController extends Controller
                                     'production' => isset($currentProductionByLp[$key]) ? $currentProductionByLp[$key]->sum('prod_qty') : 0,
                                 ];
                             }
-                        })->filter()->values(),
+                        })->filter()->values();
+
+                    return [
+                        'name' => $lines[$lineId]['hr_line_name'] ?? '',
+                        'line_id' => $lineId,
+                        // 'tab_button_class' => $ittr == 1 ? 'active' : '',
+                        // 'tab_content_class' => $ittr == 1 ? 'active show': '',
+                        'tab_button_class' => '',
+                        'tab_content_class' => '',
+                        'values' => $values,
+                        'todays_production' => collect($values)->sum('production')
                     ];
                 })->filter()->values();
             } else { // floor wise response
-
                 $productions = $productions->map(function ($floorScope, $floorId) use ($floors, $lines, $inProductions, $outProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $colorCondition) {
                     return [
                         'name' => $floors[$floorId]['hr_floor_name'] ?? '',
                         'values' => $floorScope->map(function ($lineScope, $lineId) use ($lines, $inProductions, $outProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $colorCondition) {
-                            return [
-                                'name' => $lines[$lineId]['hr_line_name'] ?? '',
-                                'line_id' => $lineId,
-                                'values' => $lineScope->map(function ($stlScope) use ($inProductions, $outProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $lineId, $colorCondition) {
+                            $values = $lineScope->map(function ($stlScope) use ($inProductions, $outProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $lineId, $colorCondition) {
                                     // dd($stlScope);
                                     $firstStl = $stlScope->first();
 
@@ -577,7 +578,13 @@ class StyleWiseFinishHourlyProductionController extends Controller
                                             'production' => isset($currentProductionByLp[$key]) ? $currentProductionByLp[$key]->sum('prod_qty') : 0,
                                         ];
                                     }
-                                })->filter()->values(),
+                                })->filter()->values();
+
+                            return [
+                                'name' => $lines[$lineId]['hr_line_name'] ?? '',
+                                'line_id' => $lineId,
+                                'values' => $values,
+                                'todays_production' => collect($values)->sum('production')
                             ];
                         })->filter()->values(),
                     ];

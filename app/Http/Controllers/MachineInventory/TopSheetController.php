@@ -82,6 +82,7 @@ class TopSheetController extends Controller
         ];
         $unit = $unitMap[$fields->unit_id] ?? 'mbm';
         $startOfTheMonth = Carbon::parse($fields->production_date)->startOfMonth()->format('Y-m-d');
+        $lastOfTheMonth = Carbon::parse($fields->production_date)->format('Y-m-d');
         $query = DB::table('pt_sewing_daily_line_targets as a')
                     ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
                     ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
@@ -162,7 +163,8 @@ class TopSheetController extends Controller
                             ->where('d.mr_operation_type_id', 2)
                             // ->where('d.prod_qty', '>', '0')
                             ->where('a.hr_unit_id', $fields->unit_id)
-                            ->whereBetween('a.production_date', [$startOfTheMonth, $lastDateThisMonth])
+                            ->whereBetween('a.production_date', [$startOfTheMonth, $lastOfTheMonth])
+                            ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
                             ->whereIn('b.hr_floor_name', $query->pluck('hr_floor_name'))
                             // ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
                             ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
@@ -298,6 +300,7 @@ class TopSheetController extends Controller
             foreach ($style_wise_item as $s_item) {
                 $stl_smv += $s_item[0]->stl_smv;
             }
+            
             $d['plan_day_sah'] = ($stl_smv / $style_wise_item->count()) * $plan_target / 60;
             $d['plan_day_sah_count'] = $style_wise_item->count();
             $d['plan_day_sah'] = number_format((float) ($d['plan_day_sah']), 2, '.', '');
@@ -326,9 +329,11 @@ class TopSheetController extends Controller
                     $dateItem->where('d_p_status', 'Out')->groupBy('po_id')->map(function($poItem) use (&$mtdSahInLine) {
                         // PO SCOPE
                         $_item = $poItem->first();
-                        $output = $_item->d_p_prod_qty ? 0 :  $_item->d_p_prod_qty;
+                        $output = $_item->d_p_prod_qty ? $_item->d_p_prod_qty : 0;
                         $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
                         $mtdSah = ($output * $smv) / 60;
+                        // dd($mtdSah);
+                        // dd($output, $smv);
 
                         $mtdSahInLine += $mtdSah;
                     });

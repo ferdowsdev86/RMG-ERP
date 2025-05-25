@@ -121,6 +121,12 @@
                                                         <template v-if="column.key === 'invoices'">
                                                             <span v-html="addNewLine(row.invoices)"></span>
                                                         </template>
+                                                        <template v-else-if="column.key === 'code'">
+                                                            <span v-html="addNewCodeLine(row.code)"></span>
+                                                        </template>
+                                                        <!-- <template v-else-if="column.key === 'tt_code'">
+                                                            <span v-html="addNewCodeLine(row.tt_code)"></span>
+                                                        </template> -->
                                                         <template v-else>
                                                             {{ row[column.key] }}
                                                         </template>
@@ -272,14 +278,14 @@ export default {
                         orderable: true,
                         textAlign: "center",
                     },
-                    {
-                        title: "TT Ref. Code",
-                        type: "text",
-                        key: "tt_code",
-                        isVisible: true,
-                        orderable: true,
-                        textAlign: "center",
-                    },
+                    // {
+                    //     title: "TT Ref. Code",
+                    //     type: "text",
+                    //     key: "tt_code",
+                    //     isVisible: true,
+                    //     orderable: true,
+                    //     textAlign: "center",
+                    // },
                     {
                         title: "Invoices",
                         type: "text",
@@ -433,29 +439,51 @@ export default {
             this.viewModal = true;
         },
 
-        addNewLine(invoices)
+        addNewLine(item)
         {
-            // Split the invoices string by ', '
-            let parts = invoices.split(', ');
+            let parts = item.split(', ').map(p => p.trim()).filter(p => p); // clean parts
 
-            // Define the threshold for new line insertion
-            // let threshold = containsMBLorHBL ? 2 : 3;
-            let threshold = 6;
-
-            // Join the parts array, adding a newline after every threshold element
-            let result = parts.reduce((acc, cur, index) => {
-            // Add current part to the accumulator
-            acc += cur.trim();
-
-            // Add newline after every threshold element
-            if ((index + 1) % threshold === 0 && index !== parts.length - 1) {
-                acc += '<br>';
-            } else {
-                acc += ', ';
+            if (parts.length === 1) {
+                return parts[0]; // just return the single item without any comma or line break
             }
 
-            return acc;
-            }, '');
+            let threshold = 6;
+            let result = '';
+
+            parts.forEach((part, index) => {
+                result += part;
+
+                const isLast = index === parts.length - 1;
+                const nextIsNewline = (index + 1) % threshold === 0 && !isLast;
+
+                if (!isLast) {
+                    result += nextIsNewline ? '<br>' : ', ';
+                }
+            });
+
+            return result;
+        },
+        addNewCodeLine(item)
+        {
+           let parts = item.split(', ').map(p => p.trim()).filter(p => p); // clean parts
+
+            if (parts.length === 1) {
+                return parts[0]; // just return the single item without any comma or line break
+            }
+
+            let threshold = 2;
+            let result = '';
+
+            parts.forEach((part, index) => {
+                result += part;
+
+                const isLast = index === parts.length - 1;
+                const nextIsNewline = (index + 1) % threshold === 0 && !isLast;
+
+                if (!isLast) {
+                    result += nextIsNewline ? '<br>' : ', ';
+                }
+            });
 
             return result;
         }

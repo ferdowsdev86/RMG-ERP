@@ -37,13 +37,14 @@
                                 </div>
                                 <div class="col-md-12 py-1">
                                     <div class="form-group mb-0 d-flex justify-content-between">
-                                        <div style="width:75%;text-align: left;">
+                                        <div style="width:60%;text-align: left;">
                                             <button type="button" class="btn btn-sm btn-success text-white" :disabled="fields.workerId && fields.smv && fields.operation && fields.machine ? false : true" @click="startStop"><i class="fa fa-play" aria-hidden="true"></i> Start</button>
-                                            <button type="button" class="btn btn-sm mx-2" style="background: lightgray !important;" @click="pauseTime"><i class="fa fa-pause" aria-hidden="true"></i> {{paused ? 'Resume' : 'Pause'}}</button>
+                                            <button type="button" class="btn btn-sm ml-3" style="background: #ff9824 !important;border-color: #ff9824 !important;color:white;" @click="capac" :disabled="fields.laps.length === 5 || cycleDisable"><i class="fa fa-plus-square" aria-hidden="true"></i> Lap</button>
+                                            
                                             <!-- <button type="button" class="btn btn-sm btn-danger text-white" @click="startStop"><i class="fa fa-stop" aria-hidden="true"></i> Stop</button> -->
                                         </div>
-                                        <div style="width:25%;text-align: right;">
-                                            <button type="button" class="btn btn-sm" style="background: #ff9824 !important;border-color: #ff9824 !important;color:white;" @click="capac" :disabled="fields.laps.length === 5 || cycleDiable"><i class="fa fa-plus-square" aria-hidden="true"></i> Cycle</button>
+                                        <div style="width:30%;text-align: right;">
+                                            <button type="button" class="btn btn-sm mx-2" style="background: lightgray !important;" @click="pauseTime"><i class="fa fa-pause" aria-hidden="true"></i> {{paused ? 'Resume' : 'Pause'}}</button>
                                         </div>
 
                                     </div>
@@ -201,10 +202,11 @@
                                 </tbody> -->
                                 <tbody>
                                     <tr class="bg-primary text-white">
-                                        <td class="text-center" :colspan="fields.laps.length"><b>Cycle</b></td>
+                                        <td class="text-center" :colspan="fields.laps.length"><b>Lap</b></td>
                                     </tr>
-                                    <tr class="bg-primary text-white">
-                                        <td class="text-center" v-for="(cycle,i) in fields.laps" :key="`${i}_cycle_head`"><b>{{ i+1 }}</b></td>
+                                    <tr>
+                                        <td class="text-center" v-for="(cycle,i) in fields.laps" :key="`${i}_cycle_head`"><b>{{ i+1 }}</b> 
+                                            <button type="button" class="btn btn-xs btn-danger ml-3 text-white" @click="RemoveCycle(i)"><i class="fa fa-times-circle"></i></button></td>
                                     </tr>
                                     <tr>
                                         <td class="text-center" v-for="(cycle,i) in fields.laps" :key="`${i}_cycle_body`">{{ cycle.lap }}</td>
@@ -420,7 +422,7 @@ export default {
             totalPausedDuration: 0,
             previousLap: 0,
             point:[],
-            cycleDiable:true,
+            cycleDisable:true,
             qrCodeScanner:false,
             camera: 'auto',
             destroyed: false,
@@ -432,6 +434,7 @@ export default {
             noRearCamera: false,
             noFrontCamera: false,
             showFocusBox: true,
+            lastLapTime: 0,
         };
     },
     created() {
@@ -762,6 +765,7 @@ export default {
                 this.fields.time = 0;
                 this.runTimer();
                 this.running = true;
+                this.cycleDisable = false;
                 this.paused = false;
             }
         },
@@ -770,12 +774,12 @@ export default {
                 clearInterval(this.timer);
                 this.paused = true;
                 this.pauseTimeAt = Date.now();
-                this.cycleDiable = false;
+                this.cycleDisable = true;
             } else if (this.running && this.paused) {
                 this.totalPausedDuration += Date.now() - this.pauseTimeAt;
                 this.runTimer();
                 this.paused = false;
-                this.cycleDiable = true;
+                this.cycleDisable = false;
             }
         },
         runTimer() {
@@ -794,43 +798,49 @@ export default {
 
             return `${paddedMinutes}:${paddedSeconds}`;
         },
-
+        RemoveCycle(i)
+        {
+            if(confirm(`Are you sure you want to remove lap ${i+1}?`)) {
+                this.fields.laps.splice(i, 1);
+                this.fields.cycle = this.fields.laps.length || null;
+                if (this.fields.cycle && this.fields.laps.length > 0) {
+                    const avg = Math.round(parseInt(this.fields.laps.reduce((total,{lap}) => parseInt(total)+parseInt(lap||0),0)) / parseInt(this.fields.cycle));
+                    this.fields.avgTime = avg;
+                    const cap = (3600 / avg).toFixed(2);
+                    this.fields.capacity = cap;
+                    this.calculateEfficiencyLevel(this.fields.avgTime);
+                }
+            }
+        },
 
         reset() {
             clearInterval(this.timer);
             this.running = false;
-            this.fields =  {
-                time: 0,
-                capacity: '',
-                workerId: '',
-                line: '',
-                machine: '',
-                allowance: '',
-                cycle: '',
-                operation: '',
-                avgTime: '',
-                countId: '',
-                master_id:'',
-                smv:'',
-                efficiency_level:'',
-                earn_point:'',
-                laps:[],
-                employee_type:false,
-                max_eff_level:0,
-                pg_id:null
-            };
-            this.skillDetails = [];
+            this.paused = false;
+            this.cycleDisable = true;
+            this.fields.time= 0;
+            this.fields.machine = '';
+            this.fields.cycle = '';
+            this.fields.operation = '';
+            this.fields.laps=[];
+            this.fields.pg_id='';
+            this.fields.capacity = '';
+            this.fields.avgTime = '';
+            this.fields.efficiency_level = '';
+            this.fields.earn_point = '';
+            this.lastLapTime = 0;
         },
         capac() {
-            this.cycleDiable = true;
+            // this.cycleDisable = true;
             const total = parseInt(this.fields.time || 0);
             if(this.fields.laps.length > 0)
             {
-                this.fields.laps.push({ lap: parseInt(total) - parseInt(this.fields.laps.reduce((total,{lap}) => parseInt(total)+parseInt(lap||0),0)) });
+                // this.fields.laps.push({ lap: parseInt(total) - parseInt(this.fields.laps.reduce((total,{lap}) => parseInt(total)+parseInt(lap||0),0)) });
+                this.fields.laps.push({ lap: parseInt(total) - parseInt(this.lastLapTime) });
             }else{
                 this.fields.laps.push({ lap: total });
             }
-
+            this.lastLapTime = total;
             this.fields.cycle = this.fields.laps.length || null;
             if (this.fields.cycle && this.fields.laps.length > 0) {
                 const avg = Math.round(parseInt(this.fields.laps.reduce((total,{lap}) => parseInt(total)+parseInt(lap||0),0)) / parseInt(this.fields.cycle));
@@ -894,9 +904,20 @@ export default {
                         this.btnDisable = this.btnLoader = false;
                         $.notify(res.data.message,res.data.status);
                         if(res.data.status === 'success'){
-                            this.clearForm();
-                            this.skillDetails = [];
-                            // this.loader = false;
+                            this.running = false;
+                            this.paused = false;
+                            this.cycleDisable = true;
+                            this.fields.time= 0;
+                            this.fields.machine = '';
+                            this.fields.cycle = '';
+                            this.fields.operation = '';
+                            this.fields.laps=[];
+                            this.fields.pg_id='';
+                            this.fields.capacity = '';
+                            this.fields.avgTime = '';
+                            this.fields.efficiency_level = '';
+                            this.fields.earn_point = '';
+                            this.lastLapTime = 0;
                         }
 
                 })

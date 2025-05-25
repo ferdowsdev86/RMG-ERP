@@ -34,7 +34,7 @@
                                             label="name" :reduce="(categorie) => categorie.id"
                                             placeholder="Select Warehouse Name"
                                     ></v-select>
-                                    <label for="categorie">Categorie</label>
+                                    <label for="categorie">Categories</label>
                                 </div>
                             </div>
                              <!-- <div class="col-sm-3 pb-0">
@@ -94,8 +94,8 @@
                                             <th style="width: 1%;">UOM</th>
                                             <th style="width: 2%;">Unit Price</th>
                                             <th style="width: 10%;">Qty</th>
-                                            <th style="width: 2%;">Avg Unit Price</th>
-                                            <th style="width: 10%;">Price X QTY</th>
+                                            <!-- <th style="width: 2%;">Avg Unit Price</th> -->
+                                            <!-- <th style="width: 10%;">Price X QTY</th> -->
                                             <th style="width: 5%;">Total Price</th>
                                             <th style="width: 2%;">Action</th>
                                         </tr>
@@ -106,14 +106,15 @@
                                              <td class="text-left">{{ p.sku }}</td>
                                             <td class="text-left">{{ p.name }}</td>
                                             <td class="text-center">{{ p.uom ?? 'Kg' }}</td>
-                                            <td class="text-right">{{ p.unit_price }}</td>
+                                            <!-- <td class="text-right">{{ p.unit_price }}</td> -->
+                                            <td class="text-right">
+                                                <input type="text" v-model="p.unit_price" @change="amountCalculation(p)" class="form-control text-right" />
+                                            </td>
                                             <td class="text-center">
                                                 <input type="text" v-model="p.po_qty" @change="amountCalculation(p)" class="form-control text-center" />
                                             </td>
-                                            <td class="text-right">
-                                                <input type="text" v-model="p.avg_unit_price" @change="amountCalculation(p)" class="form-control text-right" />
-                                            </td>
-                                            <td class="text-left">{{ p.unit_price }}</td>
+                                            
+                                            <!-- <td class="text-left">{{ p.unit_price }}</td> -->
                                             <td class="text-right">{{ p.total_price }}</td>
                                             <td class="text-center"><button class="btn btn-danger btn-xs" @click="removeProduct(p)"><i class="fa fa-trash"></i></button></td>
                                         </tr>
@@ -568,15 +569,14 @@ export default {
     }
 };
 </script>
-<style>
+
+<style scoped>
 ul.vs__dropdown-menu {
     z-index: 1111 !important;
 }
 .select-data > .vs__dropdown-toggle > .vs__selected-options > .vs__search{
         height: 34px !important;
     }
-</style>
-<style scoped>
     .select-search-group {
     height: 45px;
 }

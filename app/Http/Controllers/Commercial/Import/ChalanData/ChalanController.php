@@ -34,6 +34,7 @@ use App\Http\Resources\Commercial\ConsignmentListDataTableCollectionEloquent;
 use Dotenv\Result\Success;
 use App\Models\MconTrading\ConsignmentDispatch;
 use App\Models\MconTrading\ChallanDetails;
+use App\Models\PmsModels\Warehouses as Warehouse;
 class ChalanController extends Controller
 {
 
@@ -77,7 +78,7 @@ class ChalanController extends Controller
             ->leftJoin("mbmcomm.btb_master as bm", "bm.id", "im.btb_master_id")
             ->leftJoin("cm_file as f", "f.id", "bm.file_id")
             ->leftJoin("mr_supplier as s", "s.sup_id", "bm.mr_supplier_id")
-            ->leftJoin('mcontrading.suppliers as mcons', 'bm.mr_supplier_id', '=', 'mcons.id')
+            ->leftJoin('pms.suppliers as mcons', 'bm.mr_supplier_id', '=', 'mcons.id')
 
             ->leftJoinSub(
                 DB::table("mbmcomm.btb_child as bc1")
@@ -188,7 +189,7 @@ class ChalanController extends Controller
         $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
             ->select('btb.*', 's.sup_name', 'mcons.name', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
             ->leftJoin('mr_supplier as s', 'btb.mr_supplier_id', '=', 's.sup_id')
-            ->leftJoin('mcontrading.suppliers as mcons', 'btb.mr_supplier_id', 'mcons.id')
+            ->leftJoin('pms.suppliers as mcons', 'btb.mr_supplier_id', 'mcons.id')
             ->join('cm_file as f', 'btb.file_id', '=', 'f.id')
             ->leftJoin('hr_unit as u', 'f.hr_unit', '=', 'u.hr_unit_id')
             ->leftJoin('bank as b', 'btb.bank_id', '=', 'b.id')
@@ -238,7 +239,7 @@ class ChalanController extends Controller
             $numItems = count($mr_cat_ids);
             $i = 0;
             if($q->btb_type == 7){
-                $r = DB::table('mcontrading.products')->whereIn('id', $mr_cat_ids)->pluck('name')->implode(', ');
+                $r = DB::table('pms.products')->whereIn('id', $mr_cat_ids)->pluck('name')->implode(', ');
                 $q->item_name .= $r;
             } else {
                 foreach ($mr_cat_ids as $key => $cat_id) {
@@ -624,7 +625,7 @@ class ChalanController extends Controller
         $data = [];
         $shipModes = SetupShippingMode::toBase()->select('shipping_mode_name', 'id')->get();
         $suppliers = DB::table('mr_supplier')->select('sup_name', 'sup_id')->orderBy('sup_id','asc')->get();
-        $mcon_suppliers = DB::table('mcontrading.suppliers')->select('name as sup_name', 'id as sup_id')->orderBy('name','asc')->get();
+        $mcon_suppliers = DB::table('pms.suppliers')->select('name as sup_name', 'id as sup_id')->orderBy('name','asc')->get();
         $incoterms = DB::table('mbmcomm.setup_inco_term')->select('name', 'id')->get();
         // dd($suppliers);
         // $ports = DB::table('mr_port')->select('port_name', 'id')->get()->keyBy('id');
@@ -1344,7 +1345,7 @@ class ChalanController extends Controller
             $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
                 ->select('btb.*', DB::raw("CASE WHEN btb.btb_type = '7' THEN mcons.name ELSE s.sup_name END AS sup_name"), 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
                 ->leftJoin('mr_supplier as s', 'btb.mr_supplier_id', '=', 's.sup_id')
-                ->leftJoin('mcontrading.suppliers as mcons', 'btb.mr_supplier_id', '=', 'mcons.id')
+                ->leftJoin('pms.suppliers as mcons', 'btb.mr_supplier_id', '=', 'mcons.id')
                 ->join('cm_file as f', 'btb.file_id', '=', 'f.id')
                 ->leftJoin('hr_unit as u', 'f.hr_unit', '=', 'u.hr_unit_id')
                 ->leftJoin('bank as b', 'btb.bank_id', '=', 'b.id')
@@ -1389,7 +1390,7 @@ class ChalanController extends Controller
                 $numItems = count($mr_cat_ids);
                 $i = 0;
                 if($q->btb_type == 7){
-                    $r = DB::table('mcontrading.products')->whereIn('id', $mr_cat_ids)->pluck('name')->implode(', ');
+                    $r = DB::table('pms.products')->whereIn('id', $mr_cat_ids)->pluck('name')->implode(', ');
                     $q->item_name .= $r;
                 } else {
                     foreach ($mr_cat_ids as $key => $cat_id) {
@@ -1478,7 +1479,7 @@ class ChalanController extends Controller
     public function dispatchForm($id){
         try {
             $data = [];
-            $data['mcon_warehouses'] = DB::table('mcontrading.warehouses')->orderBy('name', 'asc')->get();
+            $data['mcon_warehouses'] = Warehouse::orderBy('id', 'desc')->whereUnitId(20)->get();
             $data['cons_dispatches'] = ConsignmentDispatch::where('consignment_id', $id)->get();
             $data['item_units'] = DB::table('uom')->select('measurement_name as name', 'id')->orderBy('measurement_name', 'asc')->get();
             $data['import_master'] = DB::table('mbmcomm.import_master')->where('id', $id)->first();
@@ -1578,7 +1579,7 @@ class ChalanController extends Controller
                  DB::raw("CASE WHEN btb.btb_type = '7' THEN mcons.name ELSE s.sup_name END AS sup_name"),
                  'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
                 ->leftJoin('mr_supplier as s', 'btb.mr_supplier_id', '=', 's.sup_id')
-                ->leftJoin('mcontrading.suppliers as mcons', 'btb.mr_supplier_id', '=', 'mcons.id')
+                ->leftJoin('pms.suppliers as mcons', 'btb.mr_supplier_id', '=', 'mcons.id')
                 ->join('cm_file as f', 'btb.file_id', '=', 'f.id')
                 ->leftJoin('hr_unit as u', 'f.hr_unit', '=', 'u.hr_unit_id')
                 ->leftJoin('mbmcomm.btb_child as bc', 'btb.id', '=', 'bc.btb_master_id')
@@ -1774,7 +1775,7 @@ class ChalanController extends Controller
                  DB::raw("CASE WHEN btb.btb_type = '7' THEN mcons.name ELSE s.sup_name END AS sup_name"),
                  'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
                 ->leftJoin('mr_supplier as s', 'btb.mr_supplier_id', '=', 's.sup_id')
-                ->leftJoin('mcontrading.suppliers as mcons', 'btb.mr_supplier_id', '=', 'mcons.id')
+                ->leftJoin('pms.suppliers as mcons', 'btb.mr_supplier_id', '=', 'mcons.id')
                 ->join('cm_file as f', 'btb.file_id', '=', 'f.id')
                 ->leftJoin('hr_unit as u', 'f.hr_unit', '=', 'u.hr_unit_id')
                 ->leftJoin('mbmcomm.btb_child as bc', 'btb.id', '=', 'bc.btb_master_id')
@@ -2391,7 +2392,7 @@ class ChalanController extends Controller
             ->leftJoin('mr_article as i', 'b.art_id', 'i.id')
             // ->leftJoin('mr_material_color as c', 'b.clr_id', 'c.clr_id')
             ->leftJoin('mr_cat_item as d', 'b.mr_cat_item_id', 'd.id')
-            ->leftJoin('mcontrading.products as mconp', 'b.mr_cat_item_id', 'mconp.id')
+            ->leftJoin('pms.products as mconp', 'b.mr_cat_item_id', 'mconp.id')
             ->leftJoin('mr_product_size as e', 'b.size', 'e.id')
             ->select([
                 'a.*',
@@ -2942,7 +2943,7 @@ class ChalanController extends Controller
                 ->leftJoin('bank AS e', 'd.bank_id', 'e.id')
                 ->leftJoin('cm_file AS f', 'b.file_id', 'f.id')
                 ->leftJoin('mr_supplier AS g', 'b.mr_supplier_id', 'g.sup_id')
-                ->leftJoin('mcontrading.suppliers as mcons', 'b.mr_supplier_id', '=', 'mcons.id')
+                ->leftJoin('pms.suppliers as mcons', 'b.mr_supplier_id', '=', 'mcons.id')
                 ->leftJoin('mbmcomm.setup_shipping_company_name AS h', 'a.ship_company_id', 'h.id')
                 ->leftJoin('mbmcomm.setup_vessel_name AS i', 'a.vessel_id', 'i.id')
                 ->select(
@@ -3005,7 +3006,7 @@ class ChalanController extends Controller
                 ->leftJoin('bank AS e', 'd.bank_id', 'e.id')
                 ->leftJoin('cm_file AS f', 'b.file_id', 'f.id')
                 ->leftJoin('mr_supplier AS g', 'b.mr_supplier_id', 'g.sup_id')
-                ->leftJoin('mcontrading.suppliers as mcons', 'b.mr_supplier_id', '=', 'mcons.id')
+                ->leftJoin('pms.suppliers as mcons', 'b.mr_supplier_id', '=', 'mcons.id')
                 ->leftJoin('mbmcomm.setup_shipping_company_name AS h', 'a.ship_company_id', 'h.id')
                 ->select(
                     'a.*',
@@ -3064,7 +3065,7 @@ class ChalanController extends Controller
                 ->leftJoin('bank AS e', 'd.bank_id', 'e.id')
                 ->leftJoin('cm_file AS f', 'b.file_id', 'f.id')
                 ->leftJoin('mr_supplier AS g', 'b.mr_supplier_id', 'g.sup_id')
-                ->leftJoin('mcontrading.suppliers as mcons', 'b.mr_supplier_id', '=', 'mcons.id')
+                ->leftJoin('pms.suppliers as mcons', 'b.mr_supplier_id', '=', 'mcons.id')
                 ->leftJoin('mbmcomm.setup_shipping_company_name AS h', 'a.ship_company_id', 'h.id')
                 ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
                 ->select(
@@ -3199,7 +3200,7 @@ class ChalanController extends Controller
                 ->leftJoin('bank AS e', 'd.bank_id', 'e.id')
                 ->leftJoin('cm_file AS f', 'b.file_id', 'f.id')
                 ->leftJoin('mr_supplier AS g', 'b.mr_supplier_id', 'g.sup_id')
-                ->leftJoin('mcontrading.suppliers as mcons', 'b.mr_supplier_id', '=', 'mcons.id')
+                ->leftJoin('pms.suppliers as mcons', 'b.mr_supplier_id', '=', 'mcons.id')
                 ->leftJoin('mbmcomm.setup_shipping_company_name AS h', 'a.ship_company_id', 'h.id')
                 ->select(
                     'a.*',
@@ -3327,7 +3328,7 @@ class ChalanController extends Controller
                 ->leftJoin('bank AS e', 'd.bank_id', 'e.id')
                 ->leftJoin('cm_file AS f', 'b.file_id', 'f.id')
                 ->leftJoin('mr_supplier AS g', 'b.mr_supplier_id', 'g.sup_id')
-                ->leftJoin('mcontrading.suppliers as mcons', 'b.mr_supplier_id', '=', 'mcons.id')
+                ->leftJoin('pms.suppliers as mcons', 'b.mr_supplier_id', '=', 'mcons.id')
                 ->leftJoin('currencies AS cr', 'a.pkg_currency_id', 'cr.id')
                 ->leftJoin('mbmcomm.setup_shipping_company_name AS h', 'a.ship_company_id', 'h.id')
                 ->select(

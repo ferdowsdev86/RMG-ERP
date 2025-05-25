@@ -4,7 +4,8 @@ namespace App\Models\MconTrading;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Models\UOM;
-
+use App\Models\PmsModels\Suppliers as Supplier;
+use App\Models\PmsModels\Category;
 class BookingMaster extends Model
 {
 	protected $table = 'mcontrading.booking_master';

@@ -3027,11 +3027,19 @@
                                                 </template>
 
                                                 <p style="margin:0;">
-                                                    <b>{{ item.lc_issue_bank }}</b><br>
-                                                    <b v-html="item.buyer_bank_branch_address"></b>
-                                                    <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
+
+                                                    <!-- <template v-if="apparel_invoice === false && parseInt(item.mr_buyer_b_id) === 68 && parseInt(item.lsa_status) === 2 && [30,283].includes(parseInt(item.country_id))">
                                                        <br><b> ACCOUNT NO : 260-648449-178<br>SWIFT CODE :HSBCSGSG</b>
+                                                    </template> -->
+                                                    <template v-if="apparel_invoice === false">
+                                                        <b>{{ item.lsa_bank_name }}</b><br>
+                                                        <b v-html="item.lsa_bank_branch_address"></b>
                                                     </template>
+                                                    <template v-else>
+                                                        <b>{{ item.lc_issue_bank }}</b><br>
+                                                        <b v-html="item.buyer_bank_branch_address"></b>
+                                                    </template>
+
                                                 </p>
                                                 <br>
                                                 <template v-if="parseInt(item.country_id) === 10">

@@ -210,6 +210,10 @@ class Product extends Model
         return $this->hasMany(CcAgCoa::class, 'product_id', 'id');
     }
 
+    public function stock(){
+        return $this->belongsTo(InventorySummary::class, 'id', 'product_id');
+    }
+
     public static function boot(){
         parent::boot();
         static::creating(function($query){

@@ -7,7 +7,7 @@ use App\Repository\Merch\BookingPiRepository;
 use App\Services\Merch\BookingPiService;
 use DB, Validator;
 use Illuminate\Http\Request;
-use App\Models\MconTrading\Supplier as MConSupplier;
+use App\Models\PmsModels\Suppliers;
 use App\Models\MconTrading\BookingMaster;
 use App\Models\MconTrading\BookingChild;
 
@@ -54,7 +54,7 @@ class DirectPiController extends Controller
             ->get()
             ->toArray();
 
-        $mcon_items = DB::table('mcontrading.products')
+        $mcon_items = DB::table('pms.products')
             ->select('id as mr_cat_item_id', 'name as item_name', 'category_id as item_cat_id')
             ->get()
             ->toArray();
@@ -65,9 +65,15 @@ class DirectPiController extends Controller
         $data['mcon_items'] = collect($mcon_items)->all();
         $data['req_u'] = request()->has('u') ? request()->u : '';
         if($data['req_u'] == 'mcon'){
-            $data['supplier'] = MConSupplier::orderBy('name', 'asc')->select('id as sup_id', 'name as sup_name')->get();
+            $data['supplier'] = Suppliers::orderBy('name', 'asc')->where('code', 'like', 'MTL-%')
+            ->select('id as sup_id', 'name as sup_name')->get();
         }
         return view('merch.direct_pi.create', compact('data'));
+    }
+
+    public function getPeindingList(){
+        $qry =  BookingMaster::with(['bookingChild.product'])->where('status', 0)->get();
+        return $qry;
     }
 
     public function bookingSearch(Request $req){
@@ -78,9 +84,12 @@ class DirectPiController extends Controller
                 $arr = [];
                 foreach($query->bookingChild as $item){
                     $arr[] = [
+                        'name' => $item->product->name,
                         'item_id' => (int) $item->product_id,
+                        'category_id' => $item->product ? (int) $item->product->category_id : null,
+                        'category_name' => $item->product ? $item->product->category->name : null,
                         'qty' => $item->qty,
-                        'uom_id' =>$item->product ? (int) $item->product->product_unit_id : null,
+                        'uom_id' => $item->product ? (int) $item->product->product_unit_id : null,
                     ];
                 }
                 

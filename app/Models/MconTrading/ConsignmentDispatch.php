@@ -5,6 +5,7 @@ namespace App\Models\MconTrading;
 use App\Models\Commercial\ImportMaster;
 use Illuminate\Database\Eloquent\Model;
 use App\User;
+use App\Models\PmsModels\Warehouses as Warehouse;
 class ConsignmentDispatch extends Model
 {
 	protected $table = 'mcontrading.consignment_dispatch';

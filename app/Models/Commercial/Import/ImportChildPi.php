@@ -6,7 +6,7 @@ use App\Models\Commercial\CmPiMaster;
 use App\Models\Inventory\MrCatItem;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Models\MconTrading\Product as MConItem;
+use App\Models\PmsModels\Product as MConItem;
 
 class ImportChildPi extends Model
 {

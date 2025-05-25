@@ -330,7 +330,7 @@
                                                         <td>{{ mn_data.summary.total_ship }}</td>
                                                     </tr>
                                                     <tr v-for="(item, f) in mn_data.data" :key="f" class="">
-                                                        <td class="bg-custom1">{{ item.mr_order_code }}</td>
+                                                        <td class="bg-custom1">{{ item.os_order_code }}</td>
                                                         <td class="bg-custom1">{{ item.delivery_date }}</td>
                                                         <td class="bg-custom1" nowrap>
                                                             <a data-toggle="tooltip" data-placement="top" :title="item.style" :data-original-title="item.style">{{ item.style.length >= 15 ? item.style.substring(0,15) + ".." : item.style }}</a>

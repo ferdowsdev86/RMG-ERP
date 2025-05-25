@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('/mcontrading')->as('mcontrading.')->group(function (){
-    Route::get('/', 'MconTrading\Product\ProductController@index');
+    Route::get('/', 'MconTrading\Import\InvoiceController@index');
     Route::resource('suppliers', 'MconTrading\Contacts\SupplierController');
     Route::get('supplierData', 'MconTrading\Contacts\SupplierController@data');
     Route::resource('customers', 'MconTrading\Contacts\CustomerController');
@@ -17,6 +17,10 @@ Route::prefix('/mcontrading')->as('mcontrading.')->group(function (){
     Route::get('categoryData', 'MconTrading\Category\CategoryController@data');
     Route::resource('bookings', 'MconTrading\Booking\BookingController');
     Route::get('bookingData', 'MconTrading\Booking\BookingController@data');
+    
+    Route::resource('pi', 'MconTrading\PI\PIController');
+    Route::get('piData', 'MconTrading\PI\PIController@data');
+
     Route::resource('sales', 'MconTrading\Sales\SalesController');
     Route::get('invoice-list', 'MconTrading\Import\InvoiceController@index');
     Route::get('challan-list', 'MconTrading\Import\InvoiceController@challanList');
@@ -53,7 +57,7 @@ Route::group(['prefix' => 'mcontrading', 'namespace' => 'MconTrading'], function
     // });
     Route::group(['prefix' => 'po-sales', 'namespace' => 'Sales'], function () {
         Route::get('data-list', 'PurchaseOrderController@dataList');
-        Route::resource('po', 'PurchaseOrderController');
+        Route::resource('sales-po', 'PurchaseOrderController');
         Route::post('/po-store', 'PurchaseOrderController@store');
         Route::get('dispatch', 'PurchaseOrderController@dispatchIndex');
         Route::get('dispatch-list', 'PurchaseOrderController@dispatchDataList');

@@ -5,7 +5,8 @@ namespace App\Models\Merch;
 use App\Models\UOM;
 use App\Models\Commercial\CmPiMaster;
 use Illuminate\Database\Eloquent\Model;
-
+use App\Models\PmsModels\Product as PmsProduct;
+use App\Models\PmsModels\ProductUnit as PmsUom;
 class CmPiDetail extends Model
 {
 	protected $table = 'cm_pi_details';
@@ -38,8 +39,18 @@ class CmPiDetail extends Model
         return $this->belongsTo(McatItem::class, 'mr_cat_item_id', 'id');
     }
 
+    public function pms_item()
+    {
+        return $this->belongsTo(PmsProduct::class, 'mr_cat_item_id', 'id');
+    }
+
     public function _uom()
     {
         return $this->belongsTo(UOM::class, 'uom', 'id');
+    }
+
+    public function pms_uom()
+    {
+        return $this->belongsTo(PmsUom::class, 'uom', 'id');
     }
 }

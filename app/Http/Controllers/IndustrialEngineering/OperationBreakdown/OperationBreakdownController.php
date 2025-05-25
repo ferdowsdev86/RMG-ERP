@@ -182,7 +182,7 @@ class OperationBreakdownController extends Controller
         ->join('mbm_ie.operation_part_list as opl','obc.part_id','opl.id')
         ->join('mbm_ie.operation_libraries as ol','obc.operation_id','ol.id')
         ->join('mbm_ie.machine_library as ml','obc.mc_id','ml.id')
-        ->selectRaw("obc.*,opl.name as part_name,ol.name as operation_name,ml.machine_short_name as machine_name")
+        ->selectRaw("obc.*,opl.name as part_name,ol.operation_name,ml.machine_short_name as machine_name")
         ->where('obc.obm_id',$id)
         ->orderBy('obc.id','asc')
         ->get();
@@ -252,12 +252,14 @@ class OperationBreakdownController extends Controller
         ->join('mbm_ie.operation_part_list as opl','oc.part','opl.id')
         ->join('mbm_ie.operation_libraries as ol','oc.operation_id','ol.id')
         ->join('mbm_ie.machine_library as ml','oc.mc','ml.id')
-        ->selectRaw("oc.part as part_id,opl.name as part_name,ol.name as operation_name,oc.operation_id,oc.mc as mc_id,ml.machine_short_name,oc.smv,oc.capacity")
+        ->selectRaw("oc.part as part_id,opl.name as part_name,ol.operation_name,oc.operation_id,oc.mc as mc_id,ml.machine_short_name,oc.smv,oc.capacity")
         ->where('unit_id',$request->unit_id)
         ->whereIn('part',$request->part_ids)
         ->orderByRaw('FIELD(part, ' . implode(',', array_map(fn($id) => "'$id'", $request->part_ids)) . ')')
         ->get();
         $data['total_smv'] = number_format($operations->sum('smv'),2,'.','');
+        $data['manual_smv'] = number_format($operations->whereIn('mc_id',[59,60])->sum('smv'),2,'.','');
+        $data['machine_smv'] = number_format($data['total_smv'] - $data['manual_smv'],2,'.','');
         $data['pitch_time'] = $data['total_smv'] > 0 && $request->total_manpower > 0 ? number_format($data['total_smv']/$request->total_manpower,2,'.','') : 0;
         $data['operations'] = $operations->groupBy('part_id')->map(function($q,$part_id) use (&$sl,$data){
             $part = (Object)[];

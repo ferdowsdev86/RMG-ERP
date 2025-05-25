@@ -4,7 +4,10 @@
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
-        <erp-usage-tracking :departments="{{json_encode($departments)}}"  :designations="{{json_encode($designations)}}" />
+        <erp-usage-tracking :departments="{{json_encode($departments)}}"
+        :designations="{{json_encode($designations)}}"
+        :units="{{json_encode($units)}}"
+         />
     </div>
 </div>
 

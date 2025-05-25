@@ -8,8 +8,8 @@
                 </div>
             </div>
             <div class="card-body">
-                <!-- <div class="row filter-form-custom-container">
-                    <div class="col-md-2">
+                <div class="row filter-form-custom-container">
+                    <!-- <div class="col-md-2">
                         <div class="form-group has-float-label">
                             <label>Name</label>
                             <input class="form-control" type="text" placeholder="Name" v-model.lazy="options.filter.name">
@@ -20,14 +20,14 @@
                             <label>SKU</label>
                             <input class="form-control" type="text" placeholder="SKU" v-model.lazy="options.filter.sku">
                         </div>
-                    </div>
+                    </div> -->
                     <div class="col-md-2">
                         <div class="form-group has-float-label">
-                            <v-select :options="attrs.categories" :reduce="(i) => i.id" label="name" v-model="options.filter.category_id"></v-select>
-                            <label>Category</label>
+                            <v-select :options="warehouse" :reduce="(i) => i.id" label="name" v-model="filter.warehouse_id"></v-select>
+                            <label>Warehouse</label>
                         </div>
                     </div>
-                    <div class="col-lg-6 text-right">
+                    <!-- <div class="col-lg-6 text-right">
                         <div class="btn-group" role="group" aria-label="Button group with nested dropdown">
                             <div class="btn-group" role="group">
                                 <button id="btnGroupDrop1" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -39,8 +39,8 @@
                             </div>
                         </div>
                         <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh </a>
-                    </div>
-                </div> -->
+                    </div> -->
+                </div>
                 
                 <div class="row">
                     <div class="col-lg-12">
@@ -48,32 +48,38 @@
                             <thead>
                                 <tr class="bg-primary text-center">
                                     <th>Sl</th>
-                                    <th>SKU</th>
+                                    <th>Warehouse</th>
+                                    <th>SKU</th>                                    
+                                    <th>Product Name</th>
                                     <th>Category</th>
-                                    <th>Name</th>
                                     <th>In Stock</th>
-                                    <th></th>
+                                    <th>UOM</th>
+                                    <!-- <th>Stock Value</th> -->
+                                    <!-- <th></th> -->
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr class="text-center" v-if="dataLoading">
-                                    <th colspan="6"><i class="fa fa-spin fa-spinner"></i> Data Loading. Please wait...</th>
+                                    <th colspan="7"><i class="fa fa-spin fa-spinner"></i> Data Loading. Please wait...</th>
                                 </tr>
                                 <template v-for="(dt, k) in rspData">
                                     <tr v-if="dt.stock?.qty > 0" :key="k">
                                         <td class="text-center">{{ k+1 }}</td>
+                                        <td class="text-center">{{ dt.stock?.warehouse?.name }}</td>
                                         <td class="text-center">{{ dt.sku }}</td>
-                                        <td>{{ dt.category?.name }}</td>
                                         <td>{{ dt.name }}</td>
-                                        <td class="text-right">{{ dt.stock?.qty }}{{ dt.product_unit?.measurement_short_name }}</td>
-                                        <td class="text-center">
+                                        <td>{{ dt.category?.name }}</td>
+                                        <td class="text-center">{{ dt.stock?.qty }}</td>
+                                        <td class="text-center">{{ dt.product_unit?.unit_name }}</td>
+                                        <!-- <td class="text-right">{{ dt.stock?.qty * dt.stock?.unit_price }}</td> -->
+                                        <!-- <td class="text-center">
                                             <a @click="stock_view(dt.id)" class="btn btn-sm btn-primary"><i class="fa fa-eye"></i></a>
-                                        </td>
+                                        </td> -->
                                     </tr>
                                 </template>
                                 
                                 <tr class="text-center text-danger" v-if="dataLoading == false && rspData.length == 0">
-                                    <th colspan="6"><i class="fa fa-times"></i> No Record Found! <i class="fa fa-times"></i></th>
+                                    <th colspan="7"><i class="fa fa-times"></i> No Record Found! <i class="fa fa-times"></i></th>
                                 </tr>
                             </tbody>
                         </table>
@@ -194,6 +200,8 @@
 </template>
 
 <script>
+import { filter } from 'lodash';
+
 export default {
     name: "ProductList",
     data() {
@@ -202,57 +210,39 @@ export default {
             btnDisable: false,
             dataLoading: false,
             dataModal: false,
-            // isEditing: false,
-            // inputField: {
-            //     category_id: "",
-            //     name: "",
-            //     unit_price: "",
-            //     uom_id: "",
-            //     inventory_account_id:'',
-            //     expense_account_id:'',
-            // },
             rspData: [],
-            // ledgers:[],
-            // all_ledgers:[],
-            // checkPerPage: "",
-            // showPerPage: [10, 20, 30, 50, 100, "All"],
-            // options:{
-            //     meta: {},
-            //     links: {},
-            //     request: {
-            //         per_page: 100,
-            //     },
-            //     filter: {
-            //         name: "",
-            //         category_id: "",
-            //         sku: ""
-            //     },
-            // }
+            warehouse: [],
+            filter: {
+                warehouse_id: ''
+            }
         }
     },
     props: ['attrs'],
     created() {
         this.rspData = this.attrs.qry;
+        this.warehouse = this.attrs.warehouse;
         console.log(this.rspData);
-        // this.getDataList();
     },
     watch: {
-        // "options.request.per_page": function () {
+        // "filter.per_page": function () {
         //     this.getDataList();
         // },
-        // "options.filter.name": function () {
+        // "filter.name": function () {
         //     this.getDataList();
         // },
-        // "options.filter.category_id": function () {
-        //     this.getDataList();
-        // },
-        // "options.filter.sku": function () {
+        "filter.warehouse_id": function () {
+            this.getDataList();
+        },
+        // "filter.sku": function () {
         //     this.getDataList();
         // }
     },
     methods: {
         stock_view(id){
             alert('Under Construction');
+        },
+        getDataList(){
+
         }
     }
 }

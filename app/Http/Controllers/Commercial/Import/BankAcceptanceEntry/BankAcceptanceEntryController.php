@@ -45,7 +45,7 @@ class BankAcceptanceEntryController extends Controller
             ->join('bank as b','btb.bank_id','=','b.id')
             ->join('cm_file as f','btb.file_id','=','f.id')
             ->leftJoin('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
-            ->leftJoin('mcontrading.suppliers as mcons', 'btb.mr_supplier_id', '=', 'mcons.id')
+            ->leftJoin('pms.suppliers as mcons', 'btb.mr_supplier_id', '=', 'mcons.id')
             ->when($terms, function($q){
                 $q->where('dad_lock_status', 1);
             })
@@ -271,7 +271,7 @@ class BankAcceptanceEntryController extends Controller
         ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
         ->join('cm_file as g', 'b.file_id', 'g.id')
         ->leftJoin('mr_supplier as s','b.mr_supplier_id','=','s.sup_id')
-        ->leftJoin('mcontrading.suppliers as mcons', 'b.mr_supplier_id', '=', 'mcons.id')        
+        ->leftJoin('pms.suppliers as mcons', 'b.mr_supplier_id', '=', 'mcons.id')        
         ->orderByDesc('a.id')
         ->where([['a.btb_master_id',$btb_master_id],['a.bank_acceptance_status',0]])
         ->get();
@@ -628,7 +628,7 @@ class BankAcceptanceEntryController extends Controller
 
             $btb_master = DB::table('mbmcomm.btb_master as btb')
                 ->leftJoin('mr_supplier as s','btb.mr_supplier_id','s.sup_id')
-                ->leftJoin('mcontrading.suppliers as mcons', 'btb.mr_supplier_id', 'mcons.id')
+                ->leftJoin('pms.suppliers as mcons', 'btb.mr_supplier_id', 'mcons.id')
                 ->join('mbmcomm.setup_lc_type as lt','btb.lc_type_id','lt.id')
                 ->join('currencies as c','btb.lc_currency','c.id')
                 ->select('btb.id','btb.lc_number','btb.file_id',
@@ -872,7 +872,7 @@ class BankAcceptanceEntryController extends Controller
         ->join('mbmcomm.setup_lc_type as lt','btb.lc_type_id','lt.id')
         ->join('currencies as c','btb.lc_currency','c.id')
         ->leftJoin('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
-        ->leftJoin('mcontrading.suppliers as mcons', 'btb.mr_supplier_id', 'mcons.id')
+        ->leftJoin('pms.suppliers as mcons', 'btb.mr_supplier_id', 'mcons.id')
         ->where('acc.id',$bank_acceptance->id)
         ->first();
 

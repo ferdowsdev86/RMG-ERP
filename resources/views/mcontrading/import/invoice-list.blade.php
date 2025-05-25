@@ -23,3 +23,13 @@
     </div>
 </div>
 @endsection
+
+<style>
+.invoice-list{
+    background-color: #ffffff;
+    border-radius: 25px;
+}
+.invoice-list a{
+    color: #089bab !important;
+}
+</style>

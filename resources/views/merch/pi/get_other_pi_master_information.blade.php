@@ -45,7 +45,17 @@
 
 
                     <td><b>Pi Value:</b></td>
-                    <td>{{ $pIMaster->first()->total_pi_value??'' }}</td>
+                    <td>
+                        @if($pIMaster->first()->pi_type == 5 && $pIMaster->first()->pi_lc_portion > 0)
+                            @if($pIMaster->first()->pi_lc_portion > 0)
+                                {{ $pIMaster->first()->pi_lc_portion }}
+                            @else
+                                {{ $pIMaster->first()->total_pi_value }}
+                            @endif
+                        @else
+                            {{ $pIMaster->first()->total_pi_value??'' }}
+                        @endif
+                    </td>
 
                 </tr>
                 <tr>

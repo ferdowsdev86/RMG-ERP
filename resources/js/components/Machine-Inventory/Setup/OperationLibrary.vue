@@ -10,15 +10,18 @@
                         <div class="panel-body px-0">
                             <form class="form-horizontal" >
                                 <div class="form-group has-required has-float-label">
-                                    <input type="text" id="operation_name" v-model="fields.name" class="form-control"/>
+                                    <input type="text" id="operation_name" v-model="fields.operation_name" class="form-control"/>
                                     <label for="operation_name">Operation Name </label>
                                 </div>
                                 <div class="form-group has-required has-float-label">
-                                    <label>Operation Type</label>
-                                    <div class="custom-input-div">
-                                        <input type="radio" class="mr-2" name="type_1" id="type_1" value="1" v-model="fields.type" /> Critical
-                                        <input type="radio" class="ml-3 mr-2" name="type_2" id="type_2" value="2" v-model="fields.type" /> Non Critical
-                                    </div>
+                                    <v-select
+                                        v-model="fields.operation_type"
+                                        :options="operation_types"
+                                        label="key" id="operation_type"
+                                        :reduce="(ot) => ot.value"
+                                        placeholder="Choose type...">
+                                    </v-select>
+                                    <label for="operation_type">Operation Type</label>
                                 </div>
 
                                 <div class="form-group text-right">
@@ -87,9 +90,9 @@ export default {
                 //     textAlign: 'center',
                 // },
                 {
-                    title: "Name",
+                    title: "Operation Name",
                     type: "text",
-                    key: "name",
+                    key: "operation_name",
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
@@ -98,7 +101,7 @@ export default {
                 {
                     title: "Type",
                     type: "text",
-                    key: "type",
+                    key: "operation_type",
                     isVisible: true,
                     isFilter: false,
                     orderable: true,
@@ -134,11 +137,15 @@ export default {
             dialog: false,
             fields: {
                 id: null,
-                process_name: "",
-                elc_status: "2",
-                elc_head_mail_time: "",
-                factory_head_mail_time: "",
+                operation_name: "",
+                operation_type: "",
             },
+            operation_types:[
+                { key: 'Very Critical', value: 1 },
+                { key: 'Critical', value: 2 },
+                { key: 'Semi Critical', value: 3 },
+                { key: 'Basic', value: 4 }
+            ]
         };
     },
     created() {
@@ -150,13 +157,21 @@ export default {
         {
             let styleStatus = null;
             let backgroundColor = null;
-            if(parseInt(row.type) === 1)
+            if(parseInt(row.operation_type) === 1)
+            {
+                styleStatus = 'Very Critical';
+                backgroundColor = 'badge-danger';
+            }else if(parseInt(row.operation_type) === 2)
             {
                 styleStatus = 'Critical';
-                backgroundColor = 'badge-danger';
+                backgroundColor = 'badge-warning';
+            }else if(parseInt(row.operation_type) === 3)
+            {
+                styleStatus = 'Semi Critical';
+                backgroundColor = 'badge-info';
             }else{
-                styleStatus = 'Non Critical';
-                backgroundColor = 'badge-success';
+                styleStatus = 'Basic';
+                backgroundColor = 'badge-primary';
             }
 
             return `<span class="badge ${backgroundColor}">
@@ -166,12 +181,12 @@ export default {
 
         save(){
             if(this.btnDisable) return;
-            if(!this.fields.name)
+            if(!this.fields.operation_name)
             {
                 $.notify('Operation Name is required','error');
                 return
             }
-            if(!this.fields.type)
+            if(!this.fields.operation_type)
             {
                 $.notify('Operation type is required','error');
                 return
@@ -195,16 +210,16 @@ export default {
         {
             this.fields = {
                 id:data.id,
-                name:data.name,
-                type: data.type
+                operation_name:data.operation_name,
+                operation_type: data.operation_type ? parseInt(data.operation_type) : "",
             };
         },
 
         clearForm(){
             this.fields = {
                 id: null,
-                name: "",
-                type: "",
+                operation_name: "",
+                operation_type: "",
             };
         }
     }

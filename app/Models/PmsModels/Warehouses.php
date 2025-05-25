@@ -10,7 +10,7 @@ class Warehouses extends Model
 {
     protected $table = 'pms.warehouses';
     //use HasFactory;
-    protected $fillable = ['code', 'name', 'phone', 'email', 'location', 'address'];
+    protected $fillable = ['unit_id', 'code', 'name', 'phone', 'email', 'location', 'address'];
 
     public function relUsersWarehouse()
     {

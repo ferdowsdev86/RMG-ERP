@@ -5,7 +5,7 @@ namespace App\Http\Controllers\MconTrading\Import;
 use DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\MconTrading\Warehouse;
+use App\Models\PmsModels\Warehouses as Warehouse;
 use App\Models\MconTrading\Customer;
 use App\Models\Commercial\BTBMaster;
 use App\Models\Commercial\ImportMaster;
@@ -13,7 +13,7 @@ use App\Models\Commercial\ChemicalDutyInfo;
 use App\Models\MconTrading\ConsignmentDispatch;
 use App\Models\MconTrading\ChallanDetails;
 use App\Models\MconTrading\ChallanItemsChild;
-use App\Models\MconTrading\Product;
+use App\Models\PmsModels\Product;
 use App\Models\PmsModels\InventoryModels\InventoryActionControl;
 class InvoiceController extends Controller
 {

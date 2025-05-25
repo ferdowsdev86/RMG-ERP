@@ -69,7 +69,7 @@
                                                                 <span v-else-if="parseInt(row.btb_type) === 4"  class="label label-info"  style="background:chocolate !important;">MACHINARIS</span>
                                                                 <span v-else-if="parseInt(row.btb_type) === 5"  class="label label-secondary"  style="background:#00b0ff !important">RTGS</span>
                                                                 <span v-else-if="parseInt(row.btb_type) === 6"  class="label label-secondary"  style="background:grey !important;">OTHERS</span>
-                                                                <span v-else-if="parseInt(row.btb_type) === 7"  class="label label-secondary"  style="background:grey !important;">MCon Trading</span>
+                                                                <span v-else-if="parseInt(row.btb_type) === 7"  class="label label-secondary"  style="background:grey !important;">TRADING</span>
                                                             </template>
                                                             <template v-else-if="column.key === 'btb_status'">
                                                                 <button type="button" class="btn btn-sm btn-outline-danger" v-if="row.cancel_date" :title="row.cancel_date">Cancelled</button>
@@ -793,7 +793,7 @@
                                                 {{ pi.total_pi_qty }}
                                             </td>
                                             <td class="text-right">
-                                                {{ pi.total_pi_value }}
+                                                {{ pi.pi_lc_portion && pi.pi_lc_portion > 0 ? pi.pi_lc_portion : pi.total_pi_value }}
                                             </td>
                                             <td class="text-center">
                                                 <template v-if="parseInt(pi.block_status) === 1">
@@ -808,7 +808,7 @@
                                                     <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 2"  class="label label-primary" style="background:darkred !important;">CHEMICAL PI</span>
                                                     <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 3"  class="label label-primary" style="background:chocolate !important;">MACHINARIS PI</span>
                                                     <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 4"  class="label label-primary" style="background:grey !important;">OTHERS PI</span>
-                                                    <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 5"  class="label label-primary" style="background:grey !important;">MCon Trading PI</span>
+                                                    <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 5"  class="label label-primary" style="background:grey !important;">Trading PI</span>
                                                 </template>
                                             </td>
                                             <td class="text-center">
@@ -1118,7 +1118,7 @@ export default {
                 {key:'Machinaris',value:4},
                 {key:'RTGS',value:5},
                 {key:'Others',value:6},
-                {key:'MCon Trading',value:7},
+                {key:'Trading',value:7},
             ],
             epz_status:[{key:'Yes',value:1},{key:'No',value:2}],
             fields:{
@@ -1766,6 +1766,7 @@ export default {
 
             axios.get(`/commercial/import/btb/file_information/${this.fields.file_id}/${this.fields.btb_type}`)
                 .then(response => {
+                    console.log('niamat');
                     console.log(response);
                     if(response.data.bank_id)
                     {
@@ -1844,8 +1845,8 @@ export default {
                     let pi_data = this.pi_list.filter((pi) => {
                         return parseInt(pi.pi_id) == parseInt(item);
                     })[0];
-                    this.total_pi_qty += parseFloat(pi_data.total_pi_qty);
-                    this.total_pi_value += parseFloat(pi_data.total_pi_value);
+                    this.total_pi_qty += parseFloat(pi_data.total_pi_qty);                    
+                    this.total_pi_value += parseFloat(pi_data.pi_lc_portion && pi_data.pi_lc_portion > 0 ? pi_data.pi_lc_portion : pi_data.total_pi_value);
                 });
             }
             this.total_pi_value = (this.total_pi_value).toFixed(2);
@@ -1860,7 +1861,7 @@ export default {
                         return parseInt(pi.pi_id) == parseInt(item);
                     })[0];
                     this.fields.btb_child[0].pi_id.push(pi_data);
-                    amount += parseFloat(pi_data.total_pi_value);
+                    amount += parseFloat(pi_data.pi_lc_portion && pi_data.pi_lc_portion > 0 ? pi_data.pi_lc_portion : pi_data.total_pi_value);
                 });
                 this.fields.btb_child[0].amend_value = parseFloat(amount).toFixed(2);
                 this.fields.btb_child[0].amount = parseFloat(amount).toFixed(2);

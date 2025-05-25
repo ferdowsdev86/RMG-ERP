@@ -3,7 +3,7 @@
 namespace App\Models\Commercial;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\MconTrading\Product as MConItem;
+use App\Models\PmsModels\Product;
 class BillOfEntryChemicalDuty extends Model
 {
 	protected $table = 'mbmcomm.bill_of_entry_chemical_duties';
@@ -12,7 +12,7 @@ class BillOfEntryChemicalDuty extends Model
     public $timestamps = false;
 
     public function mcon_item(){
-        return $this->hasOne(MConItem::class, 'id','item_id');
+        return $this->hasOne(Product::class, 'id','item_id');
     }
 
     public function chemical_duty(){

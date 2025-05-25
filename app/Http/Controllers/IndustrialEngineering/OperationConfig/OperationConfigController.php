@@ -11,6 +11,7 @@ use App\Services\Common\CommonService;
 use App\Models\MachineInventory\MachineModel;
 use App\Models\MachineInventory\MachineLibrary;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Ie\OperationConfig;
 use App\Models\MachineInventory\OperationLibrary;
 
 class OperationConfigController extends Controller
@@ -34,7 +35,7 @@ class OperationConfigController extends Controller
     {   $result['type'] = 'error';
         try {
                 $data['machineLibrary'] = [];
-                $data['operationList'] = DB::table('mbm_ie.operation_libraries')->select('id','name','type')->orderBy('name','ASC')->get();
+                $data['operationList'] = DB::table('mbm_ie.operation_libraries')->select('id','operation_name','operation_type')->orderBy('operation_name','ASC')->get();
                 $data['machineList'] = DB::table('mbm_ie.machine_library')->distinct()->orderBy('machine_full_name','ASC')->get();
                 $data['operationPartList'] = DB::table('mbm_ie.operation_part_list')->distinct()->orderBy('name','ASC')->get();
                 $linId =  DB::table('mbm_ie.skill_matrix_master')->pluck('line_id')->unique();
@@ -52,7 +53,7 @@ class OperationConfigController extends Controller
                 $data['linesList'] = collect($data['lines'])->flatten(1)->toArray();
                 $data['hr_units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->whereIn('hr_unit_id', auth()->user()->unit_permissions())->get();
                 // ->whereNotIn('hr_unit_id', [4,5,8,9,16])
-                $data['point'] = DB::table('mbm_ie.operation_list as op')
+                $data['point'] = DB::table('mbm_ie.operation_libraries as op')
                 ->select('op.*', 'pep.*', 'op.id as op_id', 'pep.id as pep_id')
                 ->leftJoin('mbm_ie.process_efficiency_point as pep', 'op.operation_type', 'pep.operation_type')
                 ->get();
@@ -71,7 +72,7 @@ class OperationConfigController extends Controller
             ->select([
                 'oc.*',
                 'opl.name',
-                'hu.hr_unit_short_name As unit_name',DB::raw("GROUP_CONCAT(ol.name SEPARATOR ', ') as operation_name")
+                'hu.hr_unit_short_name As unit_name',DB::raw("GROUP_CONCAT(ol.operation_name SEPARATOR ', ') as operation_name")
             ])
             ->leftJoin('mbm_ie.operation_part_list AS opl', 'opl.id', 'oc.part')
             ->leftJoin('mbm_ie.operation_libraries AS ol', 'oc.operation_id', 'ol.id')
@@ -80,8 +81,7 @@ class OperationConfigController extends Controller
                 $searchValue = "%{$request->search}%";
                 $q->where(function ($q) use ($searchValue) {
                     $q->where('hu.hr_unit_short_name', 'like', $searchValue)
-                        ->orWhere('opl.name', 'like', $searchValue)
-                        ->orWhere('opl.id', 'like', $searchValue);
+                        ->orWhere('opl.name', 'like', $searchValue);
                 });
             })
             ->when($request->filled('filter'), function ($q) use ($request) {
@@ -230,15 +230,115 @@ class OperationConfigController extends Controller
         }
         return response()->json($data);
     }
+    public function update(Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $counter = 0;
+            foreach($request->operationLists as $x => $val)
+            {
+                $file_path = $process_video = $extension = null;
+                if (isset($val['file']) && !empty($val['file']) && $val['file'] != "null") {
+                    $file = $val['file'];
+                    $filename = time() . "-" . preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName());
+                    $directory = 'assets/files/industrial-engineering/operation-configuration/'.$request['hr_unit_id'].'/'.$request['part'].'/';
+                    if (!is_dir($directory)) {
+                        mkdir($directory, 0755, true);
+                    }
+                    $file->move(public_path($directory), $filename);
+                    $dir = $directory . $filename;
+                    $file_path = $dir;
+                    $process_video = preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName());
+                    $extension = $file->getClientOriginalExtension();
+                }
+                if(isset($val['id']) && !empty($val['id']))
+                {
+                    if(!empty($file_path) && !empty($val['file_path'])){
+                        if(file_exists(public_path($val['file_path']))){
+                            unlink(public_path($val['file_path']));
+                        }
+                    }
+
+                    $op_config = OperationConfig::findOrFail($val['id']);
+                    if($op_config)
+                    {
+                        $result = $op_config->update([
+                            'part' => $request['part'],
+                            'unit_id' => $request['hr_unit_id'],
+                            'main_operation_name' => $request['main_operation_name'] ?? '',
+                            'operation_id' => $val['operation_id'] ?? '',
+                            'mc' => $val['mc'] ?? '',
+                            'smv' => $val['smv'] ?? '',
+                            'reference_style_name' => $val['reference_style_name'] ?? '',
+                            'process_video' => $process_video,
+                            'file_path' => $file_path,
+                            'extension' => $extension,
+                            'reason_for_updating' => $val['reason_for_updating'] ?? '',
+                            'remarks' => $val['remarks'] ?? '',
+                            'capacity' => $val['capacity'] ?? '',
+                            'updated_by' => auth()->user()->id
+                        ]);
+                        if($result)
+                        {
+                            $counter++;
+                        }
+                    }
+                }else{
+                    $op_config = OperationConfig::create([
+                        'part' => $request['part'],
+                        'unit_id' => $request['hr_unit_id'],
+                        'main_operation_name' => $request['main_operation_name'] ?? '',
+                        'operation_id' => $val['operation_id'] ?? '',
+                        'mc' => $val['mc'] ?? '',
+                        'smv' => $val['smv'] ?? '',
+                        'reference_style_name' => $val['reference_style_name'] ?? '',
+                        'process_video' => $process_video,
+                        'file_path' => $file_path,
+                        'extension' => $extension,
+                        'reason_for_updating' => $val['reason_for_updating'] ?? '',
+                        'remarks' => $val['remarks'] ?? '',
+                        'capacity' => $val['capacity'] ?? '',
+                        'created_by' => auth()->user()->id
+                    ]);
+                    if($op_config)
+                    {
+                        $counter++;
+                    }
+                }
+            }
+            if(count($request->operationLists) == $counter){
+                DB::commit();
+                $data['status'] = 'success';
+                $data['message'] = 'Data saved successfully';
+            }else{
+                $data['message'] = 'Failed to save data';
+            }
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function edit_operations($part,$unit_id)
+    {
+        $data = DB::table('mbm_ie.operation_configuration')
+        ->where('part',$part)
+        ->where('unit_id',$unit_id)
+        ->orderBy('id','asc')
+        ->get();
+        return response()->json($data);
+    }
 
 
-    public function show($part)
+    public function show($part,$unit_id)
     {
         $data = DB::table('mbm_ie.operation_configuration AS oc')
         ->select([
             'oc.*',
             'opl.name',
-            'ol.name as operation_name',
+            'ol.operation_name',
             'ml.machine_short_name',
             'hu.hr_unit_short_name As unit_name'
         ])
@@ -247,6 +347,7 @@ class OperationConfigController extends Controller
         ->leftJoin('mbm_ie.machine_library AS ml', 'ml.id', 'oc.mc')
         ->leftJoin('mbm_ie.operation_libraries AS ol', 'ol.id', 'oc.operation_id')
         ->where('oc.part',$part)
+        ->where('oc.unit_id',$unit_id)
         ->get()->GroupBy('opl.id');
         $_data =[];
         $data->map(function ($a) use(&$_data){
@@ -263,115 +364,6 @@ class OperationConfigController extends Controller
         return response()->json($_data);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        dd($id);
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-
-     //
-     $input = $request->all();
-     $data['status'] = false;
-     $validator = Validator::make(collect($input)->all(), [
-        "machine_full_name" => 'required',
-        "machine_short_name" => 'required',
-        "brand_name" => 'required',
-     ]);
-
-     if ($validator->fails()) {
-         foreach ($validator->errors()->all() as $message) {
-             $data["message"][] = $message;
-         }
-         return $data;
-     }
 
 
-     DB::beginTransaction();
-     try {
-
-         $machineLibrary = MachineLibrary::findOrFail($id);
-         $machineLibrary->machine_full_name = $input['machine_full_name'];
-         $machineLibrary->machine_short_name = $input['machine_short_name'];
-         $machineLibrary->brand_name = $input['brand_name'];
-         $machineLibrary->updated_by = auth()->user()->id;
-         $machineLibrary->save();
-
-         if(count($input['machine_model']) != 0 )
-         {
-
-            $inputArray = array_column($input['machine_model'],'model_name');
-            $databaseArray = array_column(collect(DB::table('mbm_ie.machine_model')->where('machine_id',$id)->get())->all(),'model_name');
-            $diffArray =array_diff($databaseArray,$inputArray);
-            foreach($input['machine_model'] as $x => $val)
-              {
-
-                 if(DB::table('mbm_ie.machine_model')->where([['model_name',$val['model_name']],['machine_id',$id]])->exists())
-                 {
-                  continue;
-                 }
-                 else
-                 {
-                    $machineModel = new MachineModel();
-                    $machineModel->machine_id = $id;
-                    $machineModel->model_name = $val['model_name'];
-                    $machineModel->created_by = auth()->user()->id;
-                    $machineModel->save();
-                 }
-             }
-         }
-            foreach($diffArray as $x => $val)
-             {
-                DB::table('mbm_ie.machine_model')->where('machine_id', $id)->where('model_name', $val)->delete();
-             }
-
-         $data['status'] = true;
-         $data['message'] = 'Data Update Successfully';
-         $data["value"] = MachineLibrary::with('machine_model')->findOrFail($id);
-         DB::commit();
-     } catch (\Throwable $th) {
-         DB::rollback();
-         $data['message'] = $th->getMessage();
-     }
-     return response()->json($data);
-
-
-
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        $data["type"] = "error";
-        try {
-            $machineLibrary = MachineLibrary::findOrFail($id);
-            $machineLibrary->delete();
-            DB::table('mbm_ie.machine_model')->where('machine_id', $id)->delete();
-            $data["type"] = "success";
-            $data["message"] = "Successfully Deleted";
-            return response($data);
-        } catch (\Exception $e) {
-            $data["message"] = $e->getMessage();
-            return response($data);
-        }
-    }
 }

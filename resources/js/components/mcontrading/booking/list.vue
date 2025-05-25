@@ -3,7 +3,7 @@
         <div class="col-md-12">
             <div class="card card-info">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    <h3 class="card-title mb-0"><i class="fa fa-users"></i> Booking List</h3>
+                    <h3 class="card-title mb-0"><i class="fa fa-list"></i> Booking List</h3>
                     <div class="card-tool">
                         <a class="btn btn-sm btn-primary text-white" href="/mcontrading/bookings/create">
                                 <i class="las la-plus"></i> Create New
@@ -15,8 +15,7 @@
                         <div class="col-md-4">
                             <div class="form-group has-float-label">
                                 <label>Booking No.</label>
-                                <input class="form-control" type="text" placeholder="Booking No."
-                                    v-model.lazy="options.filter.booking_id" />
+                                <input class="form-control" type="text" placeholder="Booking No." v-model.lazy="options.filter.booking_id">
                             </div>
                         </div>
                         <div class="col-md-8 text-right">
@@ -34,8 +33,8 @@
                                 <div id="filter-button-div"></div>
                             </div>
                             <a href="javascript:void(0)" @click.prevent="refreshTable"
-                                class="btn btn-primary btn-sm ml-2">
-                                <i class="la la-refresh"></i> Refresh
+                                class="btn btn-danger btn-sm ml-2 px-2">
+                                <i class="la la-refresh"></i>
                             </a>
                         </div>
                     </div>
@@ -56,19 +55,16 @@
                                     <tr class="text-center" v-if="dataLoading">
                                         <th colspan="10">Data Loading. Please wait...</th>
                                     </tr>
-                                    <tr v-else v-for="(booking, index) in bookingData" :key="index" class="text-center">
-                                        <td>{{ index + 1 }}</td>
-                                        <td>
+                                    <tr v-else v-for="(booking, index) in bookingData" :key="index">
+                                        <td class="text-center">{{ index + 1 }}</td>
+                                        <td class="text-center">
                                             <a href="javascript:void(0)" @click="openBookingModal(booking)">{{
                                                 booking.booking_id }}</a>
                                         </td>
                                         <td>{{ booking.supplier.name }}</td>
-                                        <td>{{ booking.total_booking_qty }}</td>
-                                        <td>
-                                            <a class="btn btn-sm btn-info text-white"
-                                                :href="'/mcontrading/bookings/' + booking.id + '/edit'">
-                                                <i class="las la-edit"></i>
-                                            </a>
+                                        <td class="text-center">{{ booking.total_booking_qty }}</td>
+                                        <td class="text-center">
+                                            <a class="btn btn-sm btn-primary" :href="'/mcontrading/bookings/' + booking.id + '/edit'"><i class="fa fa-edit"></i></a>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -125,10 +121,13 @@
                 :style="{ display: showBookingModal ? 'block' : 'none' }">
                 <div class="modal-dialog modal-lg" role="document">
                     <div class="modal-content">
-                        <div class="modal-header d-flex flex-column align-items-start">
-                            <div class="w-100 d-flex justify-content-between">
-                                <h5 class="modal-title">Booking Details</h5>
-                            </div>
+                        <div class="modal-header">
+                            <h5 class="modal-title">Booking Details</h5>
+                            <button type="button" class="close" @click="showBookingModal = false">
+                            <span>&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
                             <template v-if="selectedBooking">
                                 <div class="w-100 d-flex justify-content-between">
                                     <!-- Left Side -->
@@ -141,15 +140,10 @@
                                     <div class="text-end">
                                         <p><strong>Supplier:</strong> {{ selectedBooking.supplier?.name }}</p>
                                         <p><strong>Total Quantity:</strong> {{ selectedBooking.total_booking_qty }}</p>
-                                        
                                     </div>
                                 </div>
                             </template>
-
-                        </div>
-                        <div class="modal-body">
-                            <template
-                                v-if="selectedBooking && selectedBooking.booking_child && selectedBooking.booking_child.length">
+                            <template v-if="selectedBooking && selectedBooking.booking_child && selectedBooking.booking_child.length">
                                 <table class="table table-sm table-bordered">
                                     <thead>
                                         <tr>
@@ -157,7 +151,6 @@
                                             <th>Category</th>
                                             <th>Quantity</th>
                                             <th>UOM</th>
-
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -165,9 +158,7 @@
                                             <td>{{ child?.product?.name }}</td>
                                             <td>{{ attributes.categories[child?.product?.category_id]?.name }}</td>
                                             <td>{{ child.qty }}</td>
-                                            <td>{{
-                                                attributes.uom[child?.product?.product_unit_id]?.measurement_short_name
-                                            }}</td>
+                                            <td>{{ attributes.uom[child?.product?.product_unit_id]?.unit_name }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -175,13 +166,11 @@
                             <p v-else>No booking details data available.</p>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary"
-                                @click="showBookingModal = false">Close</button>
+                            <button type="button" class="btn btn-danger" @click="showBookingModal = false">Close</button>
                         </div>
                     </div>
                 </div>
             </div>
-
         </div>
     </div>
 </template>

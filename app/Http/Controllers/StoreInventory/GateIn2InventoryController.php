@@ -127,77 +127,75 @@ class GateIn2InventoryController extends Controller
 
     public function attributes(Request $request)
     {
-        $result['type'] = 'error';
-        try {
-            $units = [];
-            unit_by_id()->map(function ($unit) use (&$units) {
-                if (in_array($unit['hr_unit_id'], [1, 2, 3])) {
-                    $units[] = [
-                        'label' => $unit['hr_unit_short_name'],
-                        'value' => $unit['hr_unit_id'],
-                    ];
-                }
-            });
-            $buyers = [];
-            buyer_by_id()->map(function ($buyer) use (&$buyers) {
-                    $buyers[] = [
-                        'label' => $buyer->b_shortname,
-                        'value' => $buyer->b_id,
-                    ];
-            });
-            $supplier = collect(supplier_by_id())->pluck('sup_name', 'sup_id');
+        $result = ['type' => 'error'];
 
-            $suppliers = $supplier->map(function ($name, $id) {
-                return [
+        try {
+            // Filtered Units (only 1,2,3)
+            $units = collect(unit_by_id())
+                ->filter(fn($unit) => in_array($unit['hr_unit_id'], [1, 2, 3]))
+                ->map(fn($unit) => [
+                    'label' => $unit['hr_unit_short_name'],
+                    'value' => $unit['hr_unit_id'],
+                ])
+                ->values();
+
+            // Buyers
+            $buyers = collect(buyer_by_id())->map(fn($buyer) => [
+                'label' => $buyer->b_shortname,
+                'value' => $buyer->b_id,
+            ])->values();
+
+            // Suppliers
+            $suppliers = collect(supplier_by_id())
+                ->pluck('sup_name', 'sup_id')
+                ->map(fn($name, $id) => [
                     'label' => $name,
                     'value' => $id,
-                ];
-            })->values()->all();
+                ])
+                ->values();
 
-            // dd(collect(buyer_by_id())->toArray());
+            // Bin List
+            $binLists = DB::table("mbm_store_inventory.st_bin as sb")
+                ->select("sb.name", "sb.id", "sb.warehouse_id")
+                ->get();
+
+            // Warehouses
+            $warehouses = DB::table("mbm_store_inventory.st_warehouse as w")
+                ->select("w.name", "w.id", "w.unit_id")
+                ->get();
 
             $data = [
+                'binLists' => $binLists,
+                'warehouses' => $warehouses,
                 'units' => $units,
                 'categories' => [
-                    [
-                        'label' => 'Fabric',
-                        'value' => 1,
-                    ],
-                    [
-                        'label' => 'Accessories',
-                        'value' => 2,
-                    ]
+                    ['label' => 'Fabric', 'value' => 1],
+                    ['label' => 'Accessories', 'value' => 2],
                 ],
                 'reportTypes' => [
-                    [
-                        'label' => 'All',
-                        'value' => 1,
-                    ],
-                    [
-                        'label' => 'Bulk',
-                        'value' => 2,
-                    ],
-                    [
-                        'label' => 'Replenishment',
-                        'value' => 3,
-                    ],
-                    [
-                        'label' => 'Sample',
-                        'value' => 4,
-                    ]
+                    ['label' => 'All', 'value' => 1],
+                    ['label' => 'Bulk', 'value' => 2],
+                    ['label' => 'Replenishment', 'value' => 3],
+                    ['label' => 'Sample', 'value' => 4],
                 ],
                 'inventory_modify' => auth()->user()->can('Store Inventory Modify'),
                 'buyers' => $buyers,
                 'suppliers' => $suppliers,
+                'request' => $request->all(),
             ];
-            $data['request'] = $request->all();
-            $result['values'] = $data;
-            $result['type'] = 'success';
+
+            $result = [
+                'type' => 'success',
+                'values' => $data,
+            ];
+
         } catch (\Exception $e) {
             $result['message'] = $e->getMessage();
         }
+
         return response()->json($result);
     }
+
 
     private function _getOrderWiseExcel(Request $request)
     {
@@ -1711,7 +1709,6 @@ class GateIn2InventoryController extends Controller
     }
     public function getReport(Request $request)
     {
-
         try {
             if (!$request->has('unit')) {
                 throw new UserDisplayableException("Please mention Unit.");
@@ -1801,7 +1798,8 @@ class GateIn2InventoryController extends Controller
             // dd($request->report_type);
 
             if ($request->category == 1) {
-
+                $bin = $request->bin ?? null;
+                $warehouse = $request->warehouse_id ?? null;
                 $now = Carbon::now()->format('Y-m-d');
                 // DB::enableQueryLog();
                 $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
@@ -1838,6 +1836,8 @@ class GateIn2InventoryController extends Controller
                     )
                     ->join("mbm_store_inventory.gate_in as gi", "gi.id", "f.gi_id")
                     ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "f.gi_child_id")
+                    ->leftJoin('mbm_store_inventory.st_bin as b', "b.id", "f.bin_id")
+                    // ->leftJoin('mbm_store_inventory.st_warehouse as w', "w.id", "b.warehouse_id")
                     ->leftJoin('mr_style as s', 's.stl_id', 'f.stl_id')
                     // ->leftJoin('mr_cat_item as i', 'i.id', 'gid.mr_cat_item_id')
                     ->leftJoin('mr_cat_item as i', function ($join) {
@@ -1852,6 +1852,13 @@ class GateIn2InventoryController extends Controller
                 if ($request->report_type == 2) {
                     $data->whereNotIn('pid.order_id', $orderIds);
                 }
+                if ($warehouse) {
+                    $data->where('b.warehouse_id', $warehouse);
+                }
+                if ($bin) {
+                    $data->where('f.bin_id', $bin);
+                }
+
                 $data =  $data->leftJoin('mbm_store_inventory.st_inventory as inv', "inv.roll", "f.roll_no")
                     ->leftJoin('mr_buyer as b', 'b.b_id', 'gi.mr_buyer_b_id')
                     ->leftJoin('mr_supplier as sup', 'sup.sup_id', 'gi.mr_supplier_id')

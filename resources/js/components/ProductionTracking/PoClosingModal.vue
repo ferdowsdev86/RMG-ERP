@@ -22,7 +22,20 @@
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td>&nbsp;</td>
+                                    <td style="vertical-align: middle; padding: 8px 17px 8px 8px;">
+                                        <div v-if="partiallyChecked == false" style="display: flex; justify-content: center; align-items: center;">
+                                            <label class="custom-checkbox">
+                                                <input type="checkbox" v-model="checkedAll">
+                                                <span class="checkmark" :class="{ checked: checkedAll }"></span>
+                                            </label>
+                                        </div>
+                                        <div v-if="partiallyChecked == true" style="display: flex; justify-content: center; align-items: center;">
+                                            <label class="custom-checkbox-partial">
+                                                <input type="checkbox" v-model="checkedAll">
+                                                <span class="checkmark-partial" :class="{ checked: checkedAll }"></span>
+                                            </label>
+                                        </div>
+                                    </td>
                                     <th nowrap style="font-size: 20px;">PO No.</th>
                                     <th nowrap style="font-size: 20px;">PO Qty</th>
                                     <th nowrap style="font-size: 20px;">PO Ex Fty Date</th>
@@ -67,7 +80,34 @@ export default {
     data() {
         return {
             saving: false,
+            checkedAll: false,
         }
+    },
+
+    // computed: {
+    computed: {
+        allChecked() {
+            return this.data.values.length > 0 && this.data.values.every(item => item.is_close === true);
+        },
+        allUnchecked() {
+            return this.data.values.length > 0 && this.data.values.every(item => !item.is_close);
+        },
+        partiallyChecked() {
+            return !this.allChecked && !this.allUnchecked;
+        }
+    },
+    // },
+
+    watch: {
+        'checkedAll': function (n, p) {
+            this.$emit('checkAll', this.checkedAll);
+        },
+        // 'allChecked': function (n, p) {
+        //     this.$emit('checkAll', true);
+        // },
+        // 'allUnchecked': function (n, p) {
+        //     this.$emit('checkAll', false);
+        // }
     },
 
     mounted() {
@@ -147,6 +187,50 @@ th {
   content: "×";
   font-size: 30px;
   color: red;
+  display: block;
+  line-height: 23px;
+  top: 10px;
+  right: 10px;
+}
+
+.custom-checkbox-partial {
+  position: relative;
+  margin-top: 8px;
+  margin-right: -10px;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #444;
+  cursor: pointer;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.custom-checkbox-partial input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.checkmark-partial {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+/* .checkmark-partial::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: none;
+} */
+
+.checkmark-partial::after {
+  content: "⬛";
+  font-size: 16px;
+  color: gray;
   display: block;
   line-height: 23px;
   top: 10px;

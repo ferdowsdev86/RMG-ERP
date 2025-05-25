@@ -319,59 +319,112 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 ->when($request->has('floors') && is_array($request->floors) && count($request->floors) > 0, function ($q) use ($request) {
                     $q->whereIn("pt.hr_floor_id", $request->floors);
                 })
-                // ->when($request->opr_id == 2, function ($query) {
-                //     // $query->whereNotExists(function ($q) {
-                //     //     $q->select(DB::raw(1))
-                //     //     ->from('po_operation_closes as p')
-                //     //     ->whereColumn('p.po_id', 'dp.po_id')
-                //     //     ->where('p.is_sewing_close', true);
-                //     // });
-                //     $query->where(function ($sub) {
-                //         $sub->whereNull('pcls.is_sewing_close')
-                //             ->orWhere('pcls.is_sewing_close', '!=', true);
-                //     });
-                // })
-                // ->when($request->opr_id == 3, function ($query) {
-                //     // $query->whereNotExists(function ($q) {
-                //     //     $q->select(DB::raw(1))
-                //     //     ->from('po_operation_closes as p')
-                //     //     ->whereColumn('p.po_id', 'dp.po_id')
-                //     //     ->where('p.is_finishing_close', true);
-                //     // });
-                //     $query->where(function ($sub) {
-                //         $sub->whereNull('pcls.is_finishing_close')
-                //             ->orWhere('pcls.is_finishing_close', '!=', true);
-                //     });
-                // })
                 ->when($request->opr_id == 2, function ($query) {
-                    $query->whereExists(function ($sub) {
-                        $sub->select(DB::raw(1))
-                            ->from('daily_productions as dp2')
-                            ->leftJoin('po_operation_closes as pcls2', 'pcls2.po_id', '=', 'dp2.po_id')
-                            ->whereColumn('dp2.stl_id', 'dp.stl_id')
-                            ->where(function ($q) {
-                                $q->whereNull('pcls2.is_sewing_close')
-                                ->orWhere('pcls2.is_sewing_close', '!=', true);
-                            });
+                    // $query->whereNotExists(function ($q) {
+                    //     $q->select(DB::raw(1))
+                    //     ->from('po_operation_closes as p')
+                    //     ->whereColumn('p.po_id', 'dp.po_id')
+                    //     ->where('p.is_sewing_close', true);
+                    // });
+                    $query->where(function ($sub) {
+                        $sub->whereNull('pcls.is_sewing_close')
+                            ->orWhere('pcls.is_sewing_close', '!=', true);
                     });
                 })
                 ->when($request->opr_id == 3, function ($query) {
-                    $query->whereExists(function ($sub) {
-                        $sub->select(DB::raw(1))
-                            ->from('daily_productions as dp2')
-                            ->leftJoin('po_operation_closes as pcls2', 'pcls2.po_id', '=', 'dp2.po_id')
-                            ->whereColumn('dp2.stl_id', 'dp.stl_id')
-                            ->where(function ($q) {
-                                $q->whereNull('pcls2.is_finishing_close')
-                                ->orWhere('pcls2.is_finishing_close', '!=', true);
-                            });
+                    // $query->whereNotExists(function ($q) {
+                    //     $q->select(DB::raw(1))
+                    //     ->from('po_operation_closes as p')
+                    //     ->whereColumn('p.po_id', 'dp.po_id')
+                    //     ->where('p.is_finishing_close', true);
+                    // });
+                    $query->where(function ($sub) {
+                        $sub->whereNull('pcls.is_finishing_close')
+                            ->orWhere('pcls.is_finishing_close', '!=', true);
                     });
                 })
+                // ->when($request->opr_id == 2, function ($query) {
+                //     $query->whereExists(function ($sub) {
+                //         $sub->select(DB::raw(1))
+                //             ->from('daily_productions as dp2')
+                //             ->leftJoin('po_operation_closes as pcls2', 'pcls2.po_id', '=', 'dp2.po_id')
+                //             ->whereColumn('dp2.stl_id', 'dp.stl_id')
+                //             ->where(function ($q) {
+                //                 $q->whereNull('pcls2.is_sewing_close')
+                //                 ->orWhere('pcls2.is_sewing_close', '!=', true);
+                //             });
+                //     });
+                // })
+                // ->when($request->opr_id == 3, function ($query) {
+                //     $query->whereExists(function ($sub) {
+                //         $sub->select(DB::raw(1))
+                //             ->from('daily_productions as dp2')
+                //             ->leftJoin('po_operation_closes as pcls2', 'pcls2.po_id', '=', 'dp2.po_id')
+                //             ->whereColumn('dp2.stl_id', 'dp.stl_id')
+                //             ->where(function ($q) {
+                //                 $q->whereNull('pcls2.is_finishing_close')
+                //                 ->orWhere('pcls2.is_finishing_close', '!=', true);
+                //             });
+                //     });
+                // })
+                // ->when($request->opr_id == 2, function ($query) {
+                //     $query->where(function ($q) {
+                //         $q->where(function ($sub) {
+                //             $sub->whereNull('pcls.is_sewing_close')
+                //                 ->orWhere('pcls.is_sewing_close', '!=', true);
+                //         })
+                //         ->orWhereExists(function ($sub) {
+                //             $sub->select(DB::raw(1))
+                //                 ->from('daily_productions as dp2')
+                //                 ->leftJoin('po_operation_closes as pcls2', 'pcls2.po_id', '=', 'dp2.po_id')
+                //                 ->whereColumn('dp2.stl_id', 'dp.stl_id')
+                //                 ->whereRaw('dp2.po_id != dp.po_id')
+                //                 ->whereColumn('dp2.mr_operation_type_id', 'dp.mr_operation_type_id')
+                //                 ->where(function ($q2) {
+                //                     $q2->whereNull('pcls2.is_sewing_close')
+                //                         ->orWhere('pcls2.is_sewing_close', '!=', true);
+                //                 });
+                //         });
+                //     });
+                // })
+                // ->when($request->opr_id == 3, function ($query) {
+                //     $query->where(function ($q) {
+                //         $q->where(function ($sub) {
+                //             $sub->whereNull('pcls.is_finishing_close')
+                //                 ->orWhere('pcls.is_finishing_close', '!=', true);
+                //         })
+                //         ->orWhereExists(function ($sub) {
+                //             $sub->select(DB::raw(1))
+                //                 ->from('daily_productions as dp2')
+                //                 ->leftJoin('po_operation_closes as pcls2', 'pcls2.po_id', '=', 'dp2.po_id')
+                //                 ->whereColumn('dp2.stl_id', 'dp.stl_id')
+                //                 ->whereRaw('dp2.po_id != dp.po_id')
+                //                 ->whereColumn('dp2.mr_operation_type_id', 'dp.mr_operation_type_id')
+                //                 ->where(function ($q2) {
+                //                     $q2->whereNull('pcls2.is_finishing_close')
+                //                         ->orWhere('pcls2.is_finishing_close', '!=', true);
+                //                 });
+                //         });
+                //     });
+                // })
                 // ->whereIn("dp.po_id", [28982, 28983, 28984])
+                // ->where("dp.po_id", 28306)
                 // ->where('dp.out_status', 0)
                 ->orderBy('h.serial', 'ASC')
                 ->orderBy('dp.updated_at', 'desc')
-                ->get();
+                ->get()->keyBy('po_id');
+            $poIds = $productions->pluck('po_id')->unique()->toArray();
+
+            $closedPoIds = DB::table("po_operation_closes")->select('po_id')->when($request->opr_id == 2, function ($query) {
+                $query->where('is_sewing_close', true);
+            })->when($request->opr_id == 3, function ($query) {
+                $query->where('is_cutting_close', true);
+            })->whereIn('po_id', $poIds)->get()->pluck('po_id')->toArray();
+
+            // dd($closedPo);
+            $productions = $productions->filter(function ($item, $poId) use ($closedPoIds) {
+                return !in_array($poId, $closedPoIds);
+            })->values();
 
             $styleIds = $productions->pluck('stl_id')->unique()->filter()->toArray();
             $styles = DB::table('mr_style')->select('stl_id', 'stl_no')->whereIn('stl_id', $styleIds)->get()->keyBy('stl_id');

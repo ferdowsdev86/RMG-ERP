@@ -27,6 +27,7 @@ class Category extends Model
         'sales_account_id',
         'depreciation_cost_account_id',
         'depreciation_disposal_account_id',
+        'unit_id'
     ];
 
     public function subCategory()

@@ -3,73 +3,74 @@
         <div class="col-md-12">
             <div class="card card-info">
                 <div class="card-header">
-                    <h4 class="card-title">MCON Trading Booking Create</h4>
+                    <h4 class="card-title mb-0"><i class="fa fa-plus-circle"></i> Booking Create</h4>
                 </div>
                 <div class="card-body">
                     <div class="form-group row">
                         <div class="col-md-3">
                             <label>Date and Time *</label>
-                            <input type="datetime-local" v-model="form.dateTime" class="form-control" />
+                            <input type="datetime-local" v-model="form.dateTime" class="form-control">
                         </div>
                         <div class="col-md-3">
                             <label>Supplier *</label>
-                            <v-select :options="attrs.suppliers" :reduce="(i) => i.id" label="name"
-                                v-model="form.supplier_id" placeholder="Select Supplier" />
+                            <v-select :options="attrs.suppliers" :reduce="(i) => i.id" label="name" v-model="form.supplier_id" placeholder="Select Supplier"></v-select>
                         </div>
                     </div>
 
-                    <table class="table table-bordered mt-3">
-                        <thead class="bg-primary text-white">
-                            <tr>
-                                <th>S.No</th>
-                                <th>Product</th>
-                                <th>Category</th>
-                                <th>UOM</th>
-                                <th>Quantity</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="(item, index) in form.items" :key="index">
-                                <td>{{ index + 1 }}</td>
-                                <td style="width: 40%;">
-                                    <v-select :options="attrs.products" :reduce="(i) => i.id" label="name"
-                                        v-model="item.product_id" @input="onProductSelect(index)"
-                                        placeholder="Select Product" />
-                                </td>
-                                <td>
-                                    <input v-model="item.category" class="form-control" readonly />
-                                </td>
-                                <td>
-                                    <input v-model="item.uom" class="form-control" readonly />
-                                </td>
-                                <td>
-                                    <input v-model="item.quantity" type="number" class="form-control"
-                                        placeholder="Quantity *" />
-                                </td>
-                                <td>
-                                    <button class="btn btn-danger btn-md" @click="removeRow(index)">
-                                        <i class="fa fa-trash"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <div class="d-flex justify-content-end mb-3">
-                        <button class="btn btn-success mr-3 btn-md text-white" @click="addRow">
-                            <i class="fa fa-plus"></i>
-                        </button>
+                    <div class="form-group row mb-0">
+                        <div class="col-lg-12">
+                            <table class="table table-bordered mt-3">
+                                <thead class="bg-primary text-white">
+                                    <tr class="text-center">
+                                        <th>Sl</th>
+                                        <th>Product</th>
+                                        <th>Category</th>
+                                        <th>UOM</th>
+                                        <th>Qty</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(item, index) in form.items" :key="index">
+                                        <td>{{ index + 1 }}</td>
+                                        <td style="width: 40%;">
+                                            <v-select :options="attrs.products" :reduce="(i) => i.id" label="name" v-model="item.product_id" @input="onProductSelect(index)" placeholder="Select Product"></v-select>
+                                        </td>
+                                        <td>
+                                            <input v-model="item.category" class="form-control" readonly>
+                                        </td>
+                                        <td>
+                                            <input v-model="item.uom" class="form-control" readonly>
+                                        </td>
+                                        <td>
+                                            <input v-model="item.quantity" type="number" class="form-control" placeholder="Quantity *">
+                                        </td>
+                                        <td class="text-center">
+                                            <a class="btn btn-sm btn-danger" @click="removeRow(index)">
+                                                <i class="fa fa-times-circle"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
-
-                    <div class="form-group">
-                        <label>Notes:</label>
-                        <textarea v-model="form.notes" rows="4" class="form-control"></textarea>
+                    <div class="form-group row">
+                        <div class="col-lg-12">
+                            <a @click="addRow" class="text-primary"> <i class="fa fa-plus-circle"></i> Add More Item </a>
+                        </div>
                     </div>
-
-                    <div class="text-right">
-                        <button class="btn btn-info mr-2" @click="save(true)">Save & New Booking</button>
-                        <button class="btn btn-primary" @click="save(false)">Save Booking</button>
+                    <div class="form-group row">
+                        <div class="col-lg-12">
+                            <label>Notes:</label>
+                            <textarea v-model="form.notes" class="form-control"></textarea>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-lg-12">
+                            <button class="btn btn-info mr-2" @click="save(true)">Save & New Booking</button>
+                            <button class="btn btn-primary" @click="save(false)">Save Booking</button>    
+                        </div>
                     </div>
                 </div>
             </div>

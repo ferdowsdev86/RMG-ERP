@@ -4,7 +4,7 @@ namespace App\Models\Commercial;
 
 use App\Models\Merch\McatItem;
 use App\Models\Merch\Supplier;
-use App\Models\MconTrading\Supplier as MConSupplier;
+use App\Models\PmsModels\Suppliers as MConSupplier;
 
 use App\Models\Commercial\CmFile;
 use App\Models\Commercial\Setup\LcType;

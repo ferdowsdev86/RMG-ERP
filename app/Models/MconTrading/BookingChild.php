@@ -3,7 +3,7 @@
 namespace App\Models\MconTrading;
 
 use Illuminate\Database\Eloquent\Model;
-
+use App\Models\PmsModels\Product;
 class BookingChild extends Model
 {
 	protected $table = 'mcontrading.booking_child';

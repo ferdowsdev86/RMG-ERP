@@ -6,7 +6,6 @@ use Carbon\Carbon;
 use DB, Auth, DataTables;
 use Illuminate\Http\Request;
 use App\Models\PmsModels\Product;
-use App\Models\MconTrading\Product as MConItem;
 use App\Models\Inventory\MrCatItem;
 use App\Http\Controllers\Controller;
 use App\Models\PmsModels\Warehouses;
@@ -366,17 +365,9 @@ class GRNStockInController extends Controller
 
                 $requisition = Requisition::with('requisitionItems')->find($purchaseOrder->purchaseOrderRequisitions[0]['requisition_id']);
                 if (count($warehouse_ids) > 0) {
-                    if($requisition->type == 5){
-                        $warehouses = DB::table('mcontrading.warehouses')->select('name', 'id')->get();
-                    } else {
-                        $warehouses = Warehouses::whereIn('id', $warehouse_ids)->select('name', 'id')->get();
-                    }
+                    $warehouses = Warehouses::whereIn('id', $warehouse_ids)->select('name', 'id')->get();
                 } else {
-                    if($requisition->type == 5){
-                        $warehouses = DB::table('mcontrading.warehouses')->select('name', 'id')->get();
-                    } else {
-                        $warehouses = Warehouses::select('name', 'id')->get();
-                    }                    
+                    $warehouses = Warehouses::select('name', 'id')->get();
                 }
 
                 return view('pms.backend.pages.grn-stock-in.grn-stock-in-list', compact('grn_stock_in_lists', 'title', 'warehouses', 'id', 'grn','requisition'));
@@ -437,11 +428,7 @@ class GRNStockInController extends Controller
                 $requisition = Requisition::with('requisitionItems')->find( $purchaseOrder->purchaseOrderRequisitions[0]['requisition_id']);
 
                 if ($request->warehouse_id[$key]) {
-                    if($requisition->type == 5){
-                        $wareHouse = DB::table('mcontrading.warehouses')->where('id', $request->warehouse_id[$key])->first();
-                    } else {
-                        $wareHouse = Warehouses::findOrFail($request->warehouse_id[$key]);
-                    }
+                    $wareHouse = Warehouses::findOrFail($request->warehouse_id[$key]);
                 }
 
                 if (count((array)$model) > 0) {
@@ -449,11 +436,7 @@ class GRNStockInController extends Controller
                     {
                         $product = MrCatItem::findOrFail($model->relGoodsReceivedItems->product_id);
                     }else{
-                        if($requisition->type == 5){
-                            $product = MConItem::findOrFail($model->relGoodsReceivedItems->product_id);
-                        } else {
-                            $product = Product::findOrFail($model->relGoodsReceivedItems->product_id);
-                        }
+                        $product = Product::findOrFail($model->relGoodsReceivedItems->product_id);
                     }
 
                     new InventoryActionControl($product, $wareHouse, $model->total_amount, $model->received_qty, 'active', $model->relGoodsReceivedItems->relGoodsReceivedNote->grn_reference_no,$is_material,'');
@@ -476,11 +459,7 @@ class GRNStockInController extends Controller
                         }
 
                         if($model->relGoodsReceivedItems->relProduct->category->is_fixed_asset == 1 || $model->relGoodsReceivedItems->relProduct->category->is_cwip == 1 || $project){
-                            if($requisition->type == 5){
-                                $category_id = $model->relGoodsReceivedItems->mconTradingItem->category->id;
-                            } else {
-                                $category_id = $model->relGoodsReceivedItems->relProduct->category->parent_id;
-                            }
+                            $category_id = $model->relGoodsReceivedItems->relProduct->category->parent_id;
                             $fixedAssetLocation = \App\Models\FixedAssets\FixedAssetLocation::where([
                                 'unit_id' => $model->relPurchaseOrder->hr_unit_id,
                                 'category_id' => $category_id,

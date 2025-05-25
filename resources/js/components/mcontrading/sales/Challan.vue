@@ -11,134 +11,18 @@
                     />
                 </div>
             </div>
-        </div>
-           <!-- Show style Modal -->
-          <!-- Slide-in Modal -->
-            <transition name="slide">
-                <div v-if="displayPOForm" class="custom-offcanvas">
-                    <!-- Header -->
-                    <div class="offcanvas-header d-flex justify-between items-center p-3 border-bottom">
-                        <button type="button" class="btn btn-primary btn-sm ml-2 text-white" @click="closeStyleModal" aria-label="Close"> <i class="las la-chevron-circle-right" style=" font-size: 20px;margin-top: 3px; margin-right: 10px;"></i> </button>
-
-                    <h5 style="    margin-top: 6px;margin-left: 12px;" class="offcanvas-title">PO View</h5>
-                    </div>
-                    <!-- Body -->
-                    <div class="offcanvas-body p-3">
-                          <div class="container bg-white p-4 rounded shadow-sm">
-                            <div class="purchase-header d-flex justify-content-between align-items-center">
-                            <h3 class="mb-0">Purchase Order</h3>
-                            <img src="logo.png" alt="Logo" class="logo">
-                            </div>
-
-                            <div class="row mb-3">
-                            <div class="col-md-12">
-                                <table> 
-                                    <tr> 
-                                        <td><strong>Supplier:</strong> </td>
-                                         <td><strong>Supplier:</strong> </td>
-                                    </tr>
-                                     <tr> 
-                                        <td><strong>Supplier:</strong> </td>
-                                         <td><strong>Supplier:</strong> </td>
-                                    </tr>
-                                </table>
-                                <!-- <p><strong>Vendor Name:</strong> Root Multitrade (240018)</p>
-                                <p><strong>Address:</strong> House 115, Road-7, Sector-4, Uttara, Dhaka-1230. 7, Dhaka-1216</p>
-                                <p><strong>Attention:</strong> Yasin Ali, Proprietor</p>
-                                <p><strong>Mobile:</strong> 01929463015</p>
-                                <p><strong>Email:</strong> rootmultitrade@gmail.com</p> -->
-                            </div>
-                            <!-- <div class="col-md-6">
-                                <p><strong>PO Ref. No:</strong> PO-25-CEW-1-9881</p>
-                                <p><strong>PO Date:</strong> 21st May 2025</p>
-                                <p><strong>Quotation Ref.:</strong> QG-25-CEW1-10978</p>
-                                <p><strong>Requisition Ref.:</strong> RQ-25-CEW-1-18752</p>
-                                <p><strong>Delivery Location:</strong> Cutting Edge Industries Ltd., Gazipur</p>
-                                <p><strong>Delivery Contact:</strong> Monowarul Islam, 01737233529</p>
-                                <p><strong>Email:</strong> store.wash@cuttingedgebd.com</p>
-                            </div> -->
-                            </div>
-
-                            <!-- <div class="mb-4">
-                            <p><strong>Payment Mode:</strong> Full Credit (100% Account Payee-cheque in 45 days)</p>
-                            <p><strong>Delivery Date:</strong> 22nd May 2025</p>
-                            <p><strong>Currency:</strong> Taka (BDT)</p>
-                            </div> -->
-
-                            <!-- <div class="section-title">Order Details</div> -->
-                            <table class="table table-bordered table-striped">
-                            <thead>
-                                <tr>
-                                <th>SL</th>
-                                <th>Description</th>
-                                <th>Unit</th>
-                                <th>Qty</th>
-                                <th>Unit Price</th>
-                                <th>Total Amount</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                <td>1</td>
-                                <td>Acetic Acid (Green Acid)</td>
-                                <td>KG</td>
-                                <td>1,750.00</td>
-                                <td>105</td>
-                                <td>183,750.00</td>
-                                </tr>
-                                <tr>
-                                <td>2</td>
-                                <td>POLYELECTROLYTE (Type: CATIONIC, Packaging: BAG, Size: 25, Material: Solid)</td>
-                                <td>KG</td>
-                                <td>100.00</td>
-                                <td>350</td>
-                                <td>35,000.00</td>
-                                </tr>
-                                <tr>
-                                <td>3</td>
-                                <td>POLY ALUMINIUM CHLORIDE (PAC)</td>
-                                <td>KG</td>
-                                <td>3,000.00</td>
-                                <td>69</td>
-                                <td>207,000.00</td>
-                                </tr>
-                                <tr>
-                                <td colspan="5" class="text-end">Total Amount</td>
-                                <td>425,750.00</td>
-                                </tr>
-                            </tbody>
-                            </table>
-
-                            <p><strong>In Word:</strong> Four Lac Twenty Five Thousand Seven Hundred Fifty Taka only</p>
-
-                            <div class="section-title">Terms & Conditions</div>
-                            <ol class="terms">
-                            <li>Product Terms: The supply must be made as per approved specification.</li>
-                            <li>Quality Terms: If any quality issue arises, the supplier must replace it at their own cost.</li>
-                            <li>Special Terms: Purchaser reserves the right to cancel any order if the terms are violated or conditions demand.</li>
-                            </ol>
-                        </div>
-                    </div>
-
-                    <!-- Footer -->
-                    <div class="offcanvas-footer p-3 border-top"
-                        style="position: fixed; bottom: 0px; background: #fff; width: 100%; padding: 6px 16px !important;">
-                    <button type="button" class="btn btn-secondary" @click="closeStyleModal" style="width: 12%;">Close</button>
-                    <button type="button" class="btn btn-primary" style="width: 12%;">Save</button>
-                    </div>
-                    
-                </div>
-            </transition>
-            
+        </div>  
+        <challanSingleView v-if="displayPOForm" :challan="challan" @close-modal="closeStyleModal"></challanSingleView>          
     </div>
 </template>
 <script>
+import challanSingleView from './ChallanSingleView.vue';
 import DataTable from '../../DataTable.vue';
 import { http } from "@/http";
 export default {
     name: "ChallanList",
     components: {
-        DataTable
+        DataTable, challanSingleView
     },
     data() {
         return {
@@ -146,6 +30,7 @@ export default {
             loading: false,
             displayPOForm: false,
             loading: false,
+            challan: {},
             result_data_all: [],
             dataUrl: "/mcontrading/sales/challan-list",
             columns: [
@@ -289,30 +174,22 @@ export default {
     },
     computed: { },
     methods: {
-        // dataListGet(){
-        //     let url = '/mcontrading/sales/data-list';
-        //     axios.get(url)
-        //     .then(res => {
-        //         this.tapeColors = res.data.tape_color;
-        //         this.articles = res.data.article;
-        //     })
-        //     .catch(err=>{
-        //         console.log(err);
-        //     });
-        // },
-          openStyleModal() {
-            // this.key = key;
-            this.displayPOForm = true;
-        },
         closeStyleModal() {
             this.displayPOForm = false;
         },
         viewData(row) {
-            this.openStyleModal();
-            // this.loading = true;
-            // this.$router.push({ name: "SalesPOView", params: { id: row.id } });
+            this.displayPOForm = true;
+            this.challan = row;
         },
-       
+        printReport(){
+            var base_url = window.location.origin;
+            var print = new SimplePrint({
+              styles: [
+                  base_url + "/assets/css/print/production/bundle_slip2.css",
+              ],
+            });
+            print.render(document.getElementById("printArea"));
+        },
     }
 };
 </script>

@@ -85,9 +85,9 @@ export default {
                 this.saving = true;
                 const response = await axios.post('/production-tracking/save-po-closeing-record', payload);
                 if (response.data.status === 'success') {
-                    console.log('closing');
+                    // console.log('closing');
                     this.$emit('closeModal');
-                    console.log('end closing');
+                    // console.log('end closing');
                     this.saving = false;
                     // this.$emit('saveSuccess', response.data.data);
                     $.notify('PO closing status updated successfully!', 'success');

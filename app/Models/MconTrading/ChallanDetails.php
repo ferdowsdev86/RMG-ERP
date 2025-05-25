@@ -4,6 +4,7 @@ namespace App\Models\MconTrading;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Models\UOM;
+use App\Models\PmsModels\Product;
 class ChallanDetails extends Model
 {
 	protected $table = 'mcontrading.challan_items';

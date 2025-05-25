@@ -178,8 +178,6 @@ export default {
             .then((rsp) => {
                 console.log(rsp);
                 this.import_master_data = rsp.data;
-                // this.modalDataLoading = false;
-                // this.import_master_data = rsp.data.data;
             })
             .catch((err) => {
                 console.log(err);

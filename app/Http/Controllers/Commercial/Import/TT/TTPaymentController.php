@@ -242,30 +242,45 @@ class TTPaymentController extends Controller
         ]);
     }
 
-    public function mcon_tt_payment(){
-        $qry = CmPiMasterTT::with(['tt_payments', 'pi_master.file_info.bank','pi_master.supplier'])->get();
-        // return $qry;
-        $arr = [];
-        foreach($qry as $ftc){
-            $payments = collect($ftc->tt_payments);
-            $arr[] = [
-                'id' => $ftc->id,
-                'pi_id' => $ftc->pi_id,
-                'ref_no' => $ftc->ref_no,
-                'value' => $ftc->value,
-                'supplier' => $ftc->pi_master->supplier ? $ftc->pi_master->supplier->name : "",
-                'file_no' => $ftc->pi_master->file_info ? $ftc->pi_master->file_info->file_no : "",
-                'bank_name' => $ftc->pi_master->file_info ? $ftc->pi_master->file_info->bank->bank_name : "",
-                'tt_numbers' => $payments->pluck('tt_number')->implode(', '),
-                'bank_charge' => $payments->sum('bank_charge'),
-                'usd' => $payments->sum('usd'),
-                'bdt' => $payments->sum('bdt'),
-                'due' => $ftc->value - $payments->sum('usd'),
-            ];
+    public function mcon_tt_payment(Request $req){
+
+        if(request()->has('get_data')){
+            $qry = CmPiMasterTT::with(['tt_payments', 'pi_master.file_info.bank','pi_master.supplier'])
+            ->when($req->pi_no, function($q) use($req){
+                $q->where('ref_no', 'like', '%'.$req->pi_no.'%');
+            });
+            if ($req->per_page == 'All' && $qry->count() > 0) {
+                $per_page = $qry->count();
+            } else if ($req->per_page == 'All' && $qry->count() == 0) {
+                $per_page = 1;
+            } else {
+                $per_page = $req->per_page;
+            }
+            $qry = $qry->paginate($per_page);
+        
+            $arr = [];
+            foreach($qry as $ftc){
+                $payments = collect($ftc->tt_payments);
+                $arr[] = [
+                    'id' => $ftc->id,
+                    'pi_id' => $ftc->pi_id,
+                    'ref_no' => $ftc->ref_no,
+                    'value' => $ftc->value,
+                    'supplier' => $ftc->pi_master->supplier ? $ftc->pi_master->supplier->name : "",
+                    'file_no' => $ftc->pi_master->file_info ? $ftc->pi_master->file_info->file_no : "",
+                    'bank_name' => $ftc->pi_master->file_info ? $ftc->pi_master->file_info->bank->bank_name : "",
+                    'tt_numbers' => $payments->pluck('tt_number')->implode(', '),
+                    'bank_charge' => $payments->sum('bank_charge'),
+                    'usd' => $payments->sum('usd'),
+                    'bdt' => $payments->sum('bdt'),
+                    'due' => $ftc->value - $payments->sum('usd'),
+                ];
+            }
+            
+            return $arr;
         }
-        // return $arr;
-        $data['qry'] = $arr;
-        return view('mcontrading.import.tt-payment', compact('data'));
+        
+        return view('mcontrading.import.tt-payment');
     }
 
     public function pi_data(int $id,int $type)

@@ -123,21 +123,21 @@
                                             <span class='text-center' v-else>-</span>
                                         </td>
                                         <td>
-                                            <div v-if="item.type == 'C2P'" class="input-group mb-3 input-group-adjust">
+                                            <div v-if="['C2P', 'C2S'].includes(item.type)" class="input-group mb-3 input-group-adjust">
                                               <input v-model="item.wash_send" type="number" class="form-control entry-control">
                                               <span class="input-group-text fwb">{{ item.total_wash_send }}</span>
                                             </div>
                                             <span class='text-center' v-else>-</span>
                                         </td>
                                         <td>
-                                            <div v-if="item.type == 'C2P'" class="input-group mb-3 input-group-adjust">
+                                            <div v-if="['C2P', 'F2P'].includes(item.type)" class="input-group mb-3 input-group-adjust">
                                               <input v-model="item.wash_qty" type="number" class="form-control entry-control">
                                               <span class="input-group-text fwb">{{ item.total_wash_prod }}</span>
                                             </div>
                                             <span class='text-center' v-else>-</span>
                                         </td>
                                         <td>
-                                            <div  v-if="['C2P', 'F2P'].includes(item.type)" class="input-group mb-3 input-group-adjust">
+                                            <div v-if="['C2P', 'F2P'].includes(item.type)" class="input-group mb-3 input-group-adjust">
                                               <input v-model="item.finish_qty" type="number" class="form-control entry-control">
                                               <span class="input-group-text fwb">{{ item.total_finish }}</span>
                                             </div>
@@ -284,7 +284,7 @@
                                                 <tr>
                                                     <th style="" class="modal-th"> Wash Send </th>
                                                     <td>
-                                                        <div v-if="['C2P'].includes(prod_entry.type)" class="input-group">
+                                                        <div v-if="['C2P', 'C2S'].includes(prod_entry.type)" class="input-group">
                                                           <input v-model="prod_entry.wash_send" type="number" class="form-control entry-control" @click="(e) => e.target.select()">
                                                           <span class="input-group-text fwb">{{ prod_entry.total_wash_send }}</span>
                                                         </div>
@@ -294,7 +294,7 @@
                                                 <tr>
                                                     <th style="" class="modal-th"> Wash Receive </th>
                                                     <td>
-                                                        <div v-if="['C2P'].includes(prod_entry.type)" class="input-group">
+                                                        <div v-if="['C2P', 'F2P'].includes(prod_entry.type)" class="input-group">
                                                           <input v-model="prod_entry.wash_qty" type="number" class="form-control entry-control" @click="(e) => e.target.select()">
                                                           <span class="input-group-text fwb">{{ prod_entry.total_wash_prod }}</span>
                                                         </div>

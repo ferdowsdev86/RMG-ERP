@@ -81,83 +81,54 @@
                                                 <td>
                                                     <ul style="list-style: none; display: inline-flex;">
                                                         <li style="border: 1px solid #efefef; margin-right: 10px;">
-                                                            <i style="font-size: 20px;" class="las la-cut"></i>: 
-                                                            <label class="custom-checkbox">
-                                                                <input type="checkbox" v-model="d.is_cutting_close" @change="savePoOperationCloses(d, 'cutting')">
-                                                                <span class="checkmark"></span>
-                                                            </label>
+                                                            <div style="display: flex; align-items: center; gap: 6px; padding: 2px;">
+                                                                <i style="font-size: 20px;" class="las la-cut"></i>:
+                                                                <label class="custom-checkbox">
+                                                                    <input type="checkbox" v-model="d.is_cutting_close" @change="savePoOperationCloses(d, 'cutting')">
+                                                                    <span class="checkmark" :class="{ checked: d.is_cutting_close }"></span>
+                                                                </label>
+                                                            </div>
                                                         </li>
                                                         <li style="border: 1px solid #efefef; margin-right: 10px;">
-                                                            <i style="font-size: 20px;" class="las la-ruler-combined"></i>
-        : 
-                                                            <label class="custom-checkbox">
-                                                                <input type="checkbox" v-model="d.is_sewing_close" @change="savePoOperationCloses(d, 'sewing')">
-                                                                <span class="checkmark"></span>
-                                                            </label>
+                                                            <div style="display: flex; align-items: center; gap: 6px; padding: 2px;">
+                                                                <i style="font-size: 20px;" class="las la-ruler-combined"></i>:
+                                                                <label class="custom-checkbox">
+                                                                    <input type="checkbox" v-model="d.is_sewing_close" @change="savePoOperationCloses(d, 'sewing')">
+                                                                    <span class="checkmark" :class="{ checked: d.is_sewing_close }"></span>
+                                                                </label>
+                                                            </div>
                                                         </li>
                                                         <li style="border: 1px solid #efefef; margin-right: 10px;">
-                                                            <i style="font-size: 20px;" class="las la-tint"></i>: 
-                                                            <label class="custom-checkbox">
-                                                                <input type="checkbox" v-model="d.is_washing_close" @change="savePoOperationCloses(d, 'washing')">
-                                                                <span class="checkmark"></span>
-                                                            </label>
+                                                            <div style="display: flex; align-items: center; gap: 6px; padding: 2px;">
+                                                                <i style="font-size: 20px;" class="las la-tint"></i>:
+                                                                <label class="custom-checkbox">
+                                                                    <input type="checkbox" v-model="d.is_washing_close" @change="savePoOperationCloses(d, 'washing')">
+                                                                    <span class="checkmark" :class="{ checked: d.is_washing_close }"></span>
+                                                                </label>
+                                                            </div>
                                                         </li>
                                                         <li style="border: 1px solid #efefef; margin-right: 10px;">
-                                                            <i style="font-size: 20px;" class="las la-tshirt"></i>: 
-                                                            <label class="custom-checkbox">
-                                                                <input type="checkbox" v-model="d.is_finishing_close" @change="savePoOperationCloses(d, 'finishing')">
-                                                                <span class="checkmark"></span>
-                                                            </label>
+                                                            <div style="display: flex; align-items: center; gap: 6px; padding: 2px;">
+                                                                <i style="font-size: 20px;" class="las la-tshirt"></i>:
+                                                                <label class="custom-checkbox">
+                                                                    <input type="checkbox" v-model="d.is_finishing_close" @change="savePoOperationCloses(d, 'finishing')">
+                                                                    <span class="checkmark" :class="{ checked: d.is_finishing_close }"></span>
+                                                                </label>
+                                                            </div>
                                                         </li>
                                                         <li style="border: 1px solid #efefef;">
-                                                            <i style="font-size: 20px;" class="las la-box-open"></i>: 
-                                                            <label class="custom-checkbox">
-                                                                <input type="checkbox" v-model="d.is_packing_close" @change="savePoOperationCloses(d, 'packing')">
-                                                                <span class="checkmark"></span>
-                                                            </label>
+                                                            <div style="display: flex; align-items: center; gap: 6px; padding: 2px;">
+                                                                <i style="font-size: 20px;" class="las la-box-open"></i>:
+                                                                <label class="custom-checkbox">
+                                                                    <input type="checkbox" v-model="d.is_packing_close" @change="savePoOperationCloses(d, 'packing')">
+                                                                    <span class="checkmark" :class="{ checked: d.is_packing_close }"></span>
+                                                                </label>
+                                                            </div>
                                                         </li>
                                                     </ul>
                                                     
                                                 </td>
                                             </tr>
-                                            <!-- <tr>
-                                                <td colspan="1">
-                                                    <i style="font-size: 20px;" class="las la-cut"></i>: 
-                                                    <label class="custom-checkbox">
-                                                        <input type="checkbox" v-model="d.is_cutting_close" @change="savePoOperationCloses(d, 'cutting')">
-                                                        <span class="checkmark"></span>
-                                                    </label>
-                                                </td>
-                                                <td colspan="1">
-                                                    <i style="font-size: 20px;" class="las la-ruler-combined"></i>
-: 
-                                                    <label class="custom-checkbox">
-                                                        <input type="checkbox" v-model="d.is_sewing_close" @change="savePoOperationCloses(d, 'sewing')">
-                                                        <span class="checkmark"></span>
-                                                    </label>
-                                                </td>
-                                                <td colspan="1">
-                                                    <i style="font-size: 20px;" class="las la-tint"></i>: 
-                                                    <label class="custom-checkbox">
-                                                        <input type="checkbox" v-model="d.is_washing_close" @change="savePoOperationCloses(d, 'washing')">
-                                                        <span class="checkmark"></span>
-                                                    </label>
-                                                </td>
-                                                <td colspan="1">
-                                                    <i style="font-size: 20px;" class="las la-tshirt"></i>: 
-                                                    <label class="custom-checkbox">
-                                                        <input type="checkbox" v-model="d.is_finishing_close" @change="savePoOperationCloses(d, 'finishing')">
-                                                        <span class="checkmark"></span>
-                                                    </label>
-                                                </td>
-                                                <td colspan="1">
-                                                    <i style="font-size: 20px;" class="las la-box-open"></i>: 
-                                                    <label class="custom-checkbox">
-                                                        <input type="checkbox" v-model="d.is_packing_close" @change="savePoOperationCloses(d, 'packing')">
-                                                        <span class="checkmark"></span>
-                                                    </label>
-                                                </td>
-                                            </tr> -->
                                         </template>
                                         
                                     </template>
@@ -169,9 +140,9 @@
                                 </template>
                             </tbody>
                         </table>
-                        <template v-if="closed.length > 0">
+                        <!-- <template v-if="closed.length > 0">
                             <button type="button" class="btn btn-sm btn-success pull-right" @click="save()">Save</button>
-                        </template>
+                        </template> -->
                         <pagination v-if="data.length > 0" v-model="fields.page" :records="meta.total" :per-page="meta.per_page" @paginate="getPoOperationCloses"/>
                     </div>
                 </div>
@@ -280,26 +251,26 @@ export default {
             })
         },
 
-        async save() {
-            this.loading = true;
+        // async save() {
+        //     this.loading = true;
 
-            await axios.post('po-closing', {
-                po_ids: this.closed
-            })
-            .then(res => {
-                if (res.status == 200) {
-                    $.notify(res.data.message, 'success');
+        //     await axios.post('po-closing', {
+        //         po_ids: this.closed
+        //     })
+        //     .then(res => {
+        //         if (res.status == 200) {
+        //             $.notify(res.data.message, 'success');
                     
-                    this.getPo();
-                }
-            })
-            .catch(err => {
-                if (err && err.response && err.response.data && err.response.data.message) {
-                    $.notify(err.response.data.message, 'error');
-                    this.loading = false;
-                }
-            })
-        }
+        //             this.getPo();
+        //         }
+        //     })
+        //     .catch(err => {
+        //         if (err && err.response && err.response.data && err.response.data.message) {
+        //             $.notify(err.response.data.message, 'error');
+        //             this.loading = false;
+        //         }
+        //     })
+        // }
     }
 }
 </script>
@@ -397,47 +368,44 @@ td {
 }
 
 .custom-checkbox {
-    position: relative;
-    width: 24px;
-    height: 24px;
-    border: 2px solid #444;
-    cursor: pointer;
-    display: inline-block;
+  position: relative;
+  top: 5px;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #444;
+  cursor: pointer;
+  display: inline-block;
 }
 
 .custom-checkbox input {
-    opacity: 0;
-    width: 0;
-    height: 0;
-    position: absolute;
-}
-
-.custom-checkbox::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 30px;
-    color: #e00;
-    display: none;
-
-}
-
-.custom-checkbox input:checked + .checkmark::after {
-    content: "×";
-    display: block;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
 }
 
 .checkmark {
-    width: 100%;
-    height: 100%;
-    position: relative;
+  width: 100%;
+  height: 100%;
+  position: relative;
 }
 
-.custom-checkbox input:checked + .checkmark[data-v-590dfc3b]::after {
-    color: red;
-    font-size: 30px;
-    line-height: 23px;
+.checkmark::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: none;
+}
+
+.checkmark.checked::after {
+  content: "×";
+  font-size: 30px;
+  color: red;
+  display: block;
+  line-height: 23px;
+  top: 10px;
+  right: 10px;
 }
 </style>

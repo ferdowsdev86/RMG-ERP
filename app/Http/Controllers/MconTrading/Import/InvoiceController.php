@@ -86,11 +86,22 @@ class InvoiceController extends Controller
             $cdp->packing_status = 1;
             $cdp->save();
 
+            $cq = ChallanItemsChild::whereDate('created_at', date('Y-m-d'))->count() + 1;
+            $barcode = date('ymd').$cq;        
+            if($cq < 10){
+                $barcode = date('ymd').'000'.$cq;
+            } else if($cq < 100){
+                $barcode = date('ymd').'00'.$cq;
+            } else if($cq < 1000){
+                $barcode = date('ymd').'0'.$cq;
+            }
+
             $cic = new ChallanItemsChild;
             $cic->challan_items_id = $items['id'];
             $cic->packing_qty = $items['packing_qty'];
             $cic->packing_uom = $items['packing_unit_id'];
             $cic->barcode_copy = $items['barcode_copy'];
+            $cic->barcode = $barcode;
             $cic->created_by = auth()->user()->id;
             $cic->save();
 

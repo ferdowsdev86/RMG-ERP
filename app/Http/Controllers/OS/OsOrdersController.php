@@ -7,9 +7,10 @@ use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\Merch\MrCommonApproval;
 use App\Models\OS\OsOrder;
 use App\Notifications\Merch\OrderCostingApprovalNotification;
+use App\Packages\QueryExtra\QueryExtra;
 use App\User;
-use DB, Cache;
 use Carbon\Carbon;
+use DB, Cache;
 use Illuminate\Http\Request;
 
 class OsOrdersController extends Controller
@@ -137,7 +138,7 @@ class OsOrdersController extends Controller
                                 case 'unit_id':
                                     $q->where('ord.os_unit_id', $value);
                                     break;
-                                case 'ref_order_code':
+                                case 'ref_order_no':
                                     $q->where('ord.mr_order_code', 'like', "%{$value}%");
                                     break;
                                 case 'os_order_code':
@@ -287,20 +288,35 @@ class OsOrdersController extends Controller
         $osUnit = $request->search_data['os_unit'];
         DB::beginTransaction();
         try {
-            $ordIds = collect($request->order_data)->pluck('order_id')->unique();
-            $ordsClr = $this->getOrdsClrData($ordIds);
+            $orderTransfer = collect($request->order_data)->where('os_order_qty', '>', 0)->values();
+            if(count($orderTransfer) == 0){
+                $data['message'] = 'Transfer Order Qty can not be 0';
+                DB::rollback();
+                return $data;
+            }
+            $ordSumIds = collect($orderTransfer)->whereNull('summary')->pluck('order_id')->unique();
+            $ordIds = collect($orderTransfer)->pluck('order_id')->unique();
+            $getMrOrds = DB::table('mr_order_entry')
+                ->select('order_id', 'order_qty', 'os_qty')
+                ->whereIn('order_id', $ordIds)
+                ->get()
+                ->keyBy('order_id');
+            $ordsClr = $this->getOrdsClrData($ordSumIds);
+            // dd($orderTransfer);
             $insertOrdClr = [];
-            foreach ($request->order_data as $key => $ord) {
+            $updateMrOrd = [];
+            foreach ($orderTransfer as $key => $ord) {
                 // check and get order po clr
-                if(!isset($ordsClr[$ord['order_id']])){
+                if(!isset($ordsClr[$ord['order_id']]) && count($ord['data']) == 0){
                     $data['message'] = $ord['order_code'].' Order PO Not Found!';
                     DB::rollback();
                     return $data;
                 }
                 $style = $this->getStyleCode($ord);
-                $insOrd = collect($ord)->only(['season', 'product_type', 'order_qty', 'month_year', 'pcd', 'cm', 'order_fob', 'odd'])
+                $insOrd = collect($ord)->only(['season', 'product_type', 'month_year', 'pcd', 'cm', 'order_fob', 'odd'])
                     ->merge([
                         'style' => $style,
+                        'order_qty' => $ord['os_order_qty'],
                         'type' => $request->search_data['type'],
                         'mr_style' => $ord['style'],
                         'os_unit_id' => $osUnit['id'],
@@ -321,17 +337,42 @@ class OsOrdersController extends Controller
                     // approve process
                     $this->orderProcessForApproval($ordId, $ord['order_code']);
                 }
-                $ordClrData = collect($ordsClr[$ord['order_id']])->map(function ($item) use($osUnit, $ordId){
-                    $item['os_unit_id'] = $osUnit['id'];
-                    $item['os_order_id'] = $ordId;
-                    return $item;
+                if(isset($ord['data']) && count($ord['data']) > 0){
+                    $setClrData = $ord['data'];
+                }else{
+                    $setClrData = $ordsClr[$ord['order_id']];
+                }
+                $ordClrData = collect($setClrData)->where('clr_qty', '>', 0)->map(function ($item) use($osUnit, $ordId){
+                    return collect($item)->only(['mr_order_id', 'delivery_date', 'clr_id', 'clr_qty'])
+                        ->merge([
+                            'os_unit_id' => $osUnit['id'],
+                            'os_order_id' => $ordId,
+                        ]);
                 })->toArray();
+
                 $insertOrdClr = array_merge($insertOrdClr, $ordClrData);
+                // update order
+                $mrOrd = $getMrOrds[$ord['order_id']];
+                $osQty = $mrOrd->os_qty+$ord['os_order_qty'];
+                $osStatus = $osQty >= $mrOrd->order_qty?1:2;
+                $updateMrOrd[] = [
+                    'data' => [
+                        'os_status' =>  $osStatus,
+                        'os_qty' =>  $osQty,
+                    ],
+                    'keyval' => $ord['order_id']
+                ];
             }
             if(count($insertOrdClr) > 0){
                 DB::table('mbm_os.os_order_color')->insert($insertOrdClr);
             }
-
+            // update mr order entry
+            if(count($updateMrOrd) > 0){
+                (new QueryExtra)
+                ->table('mr_order_entry')
+                ->whereKey('order_id')
+                ->bulkup($updateMrOrd);
+            }
             $data['message'] = 'Successfully Transfer Order';
             $data['type'] = 'success';
             DB::commit();
@@ -531,26 +572,26 @@ class OsOrdersController extends Controller
         try {
             $queryOrder = DB::table('mr_order_entry as o')
                 ->select('o.order_id', 'o.prod_unit', 'o.unit_id', 'o.order_code', 
-                    'o.order_qty', 'o.mr_buyer_b_id', 'o.order_delivery_date', 'o.pcd', 'o.mr_brand_br_id', 
-                    // 'ms.se_name as season', 
-                    // 'p.prd_type_name as product_type', 
-                    // 'oboc.cm', 'oboc.agent_fob as order_fob',
+                    'o.order_qty', 'o.mr_buyer_b_id', 'o.order_delivery_date', 'o.pcd', 'o.mr_brand_br_id', 'o.os_status', 'o.os_qty',
+                    DB::raw("(o.order_qty-o.os_qty) as os_order_qty"),
                     's.stl_no', 's.stl_product_name', 's.mr_season_se_id', 's.prd_type_id',
-                    'ord.style', 'ord.season', 'ord.product_type', 'ord.cm','ord.order_fob', 'ord.odd', 'ord.month_year as month_year',
                     DB::raw("CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0')) as ord_month_year"),
                     DB::raw("'0' as checked"),
                 )
-                // ->leftJoin('mr_order_bom_other_costing as oboc', 'o.order_id', 'oboc.mr_order_entry_order_id')
-                ->leftJoin('mbm_os.os_orders as ord', 'o.order_id', 'ord.mr_order_id')
-                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-                // ->leftJoin('mr_season as ms', 'o.mr_season_se_id', 'ms.se_id')
-                // ->leftJoin('mr_product_type as p', 's.prd_type_id', 'p.prd_type_id')
                 ->whereIn('o.mr_buyer_b_id', $request->buyer)
-                ->where('o.order_qty', '>', 0);
+                ->where('o.order_qty', '>', 0)
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id');
             if (isset($request->report_type)) {
+                if($request->report_type == 1){
+                $queryOrder->leftJoin('mbm_os.os_orders as ord', 'o.order_id', 'ord.mr_order_id')
+                    ->addSelect('ord.style', 'ord.season', 'ord.product_type', 'ord.cm','ord.order_fob', 'ord.odd', 'ord.month_year as month_year');
+                }
                 $request->report_type == 1
                     ? $queryOrder->whereNotNull('ord.mr_order_id')
-                    : $queryOrder->whereNull('ord.mr_order_id');
+                    : $queryOrder->whereNotIn('o.os_status', [1]);
+                // $request->report_type == 1
+                //     ? $queryOrder->whereNotNull('ord.mr_order_id')
+                //     : $queryOrder->whereNull('ord.mr_order_id');
             }
             if (isset($request->date_type)) {
                 if ($request->date_type === 'range' && !empty($request->from_date) && !empty($request->to_date)) {
@@ -611,6 +652,8 @@ class OsOrdersController extends Controller
                     $q->mr_style = $q->style;
                     $q->min_month_year = date('Y-m', strtotime($minMonYr));
                     $q->max_month_year = date('Y-m', strtotime($q->month_year));
+                    $q->data = [];
+                    $q->summary = null;
                     return $q;
                 });
             }
@@ -634,6 +677,46 @@ class OsOrdersController extends Controller
             ]);
             $data['type'] = 'success';
             $data['message'] = 'Successfully update status';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function transfreOrdClrData(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $po = DB::table('mr_purchase_order as p')
+                ->select('p.clr_id', 'clr.clr_name','p.po_ex_fty as delivery_date', 'p.mr_order_entry_order_id as mr_order_id', 
+                    DB::raw('SUM(p.po_qty) as po_clr_qty'),
+                    DB::raw('CONCAT_WS("_", p.mr_order_entry_order_id, p.clr_id) as ord_clr')
+                )
+                ->leftJoin('mr_material_color as clr', 'p.clr_id', 'clr.clr_id')
+                ->where('p.mr_order_entry_order_id', $request->order_id)
+                ->groupBy('p.po_id')
+                ->orderBy('p.po_ex_fty', 'asc')
+                ->get(); 
+
+            $transferOrder = DB::table('mbm_os.os_order_color')
+                ->where('mr_order_id', $request->order_id)
+                ->pluck('clr_qty', DB::raw('CONCAT_WS("_", mr_order_id, clr_id) as ord_clr'));
+            $po = collect($po)->map(function($q)use($transferOrder){
+                $q->already_transfer = $transferOrder[$q->ord_clr]??0;
+                $q->clr_qty = $q->po_clr_qty - $q->already_transfer;
+                $q->max_transfer_qty = $q->clr_qty;
+                return $q;
+            });
+            $summary = [
+                'clr_qty' => collect($po)->sum('po_clr_qty')??0,
+                'already_transfer' => collect($po)->sum('already_transfer')??0,
+                'total_qty' => collect($po)->sum('clr_qty')??0,
+            ];
+            $data['values'] = [
+                'data' => $po,
+                'summary' => $summary
+            ];
+            $data['type'] = 'success';
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
         }

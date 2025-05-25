@@ -109,16 +109,18 @@
                                               ({{ item.clr_qty }})
                                         </td>
                                         <td>
-                                            <div class="input-group mb-3 input-group-adjust">
+                                            <div v-if="['C2P', 'C2S'].includes(item.type)" class="input-group mb-3 input-group-adjust">
                                               <input v-model="item.cutting_qty" type="number" class="form-control entry-control">
                                               <span class="input-group-text fwb">{{ item.total_cutting }}</span>
                                             </div>
+                                            <span class='text-center' v-else>-</span>
                                         </td>
                                         <td>
-                                            <div class="input-group mb-3 input-group-adjust">
+                                            <div v-if="['C2P', 'C2S'].includes(item.type)" class="input-group mb-3 input-group-adjust">
                                               <input v-model="item.sewing_qty" type="number" class="form-control entry-control">
                                               <span class="input-group-text fwb">{{ item.total_sewing }}</span>
                                             </div>
+                                            <span class='text-center' v-else>-</span>
                                         </td>
                                         <td>
                                             <div v-if="item.type == 'C2P'" class="input-group mb-3 input-group-adjust">
@@ -135,21 +137,21 @@
                                             <span class='text-center' v-else>-</span>
                                         </td>
                                         <td>
-                                            <div v-if="item.type == 'C2P'" class="input-group mb-3 input-group-adjust">
+                                            <div  v-if="['C2P', 'F2P'].includes(item.type)" class="input-group mb-3 input-group-adjust">
                                               <input v-model="item.finish_qty" type="number" class="form-control entry-control">
                                               <span class="input-group-text fwb">{{ item.total_finish }}</span>
                                             </div>
                                             <span class='text-center' v-else>-</span>
                                         </td>
                                         <td>
-                                            <div v-if="item.type == 'C2P'" class="input-group mb-3 input-group-adjust">
+                                            <div  v-if="['C2P', 'F2P'].includes(item.type)" class="input-group mb-3 input-group-adjust">
                                               <input v-model="item.packing_qty" type="number" class="form-control entry-control">
                                               <span class="input-group-text fwb">{{ item.total_packing }}</span>
                                             </div>
                                             <span class='text-center' v-else>-</span>
                                         </td>
                                         <td>
-                                            <div v-if="item.type == 'C2P'" class="input-group mb-3 input-group-adjust">
+                                            <div  v-if="['C2P', 'F2P'].includes(item.type)" class="input-group mb-3 input-group-adjust">
                                               <input v-model="item.ship_qty" type="number" class="form-control entry-control">
                                               <span class="input-group-text fwb">{{ item.total_ship }}</span>
                                             </div>
@@ -264,7 +266,7 @@
                                                 <tr>
                                                     <th style="" class="modal-th"> Cutting</th>
                                                     <td>
-                                                        <div class="input-group">
+                                                        <div v-if="['C2P', 'C2S'].includes(prod_entry.type)" class="input-group">
                                                           <input v-model="prod_entry.cutting_qty" type="number" class="form-control entry-control" @click="(e) => e.target.select()">
                                                           <span class="input-group-text fwb">{{ prod_entry.total_cutting }}</span>
                                                         </div>
@@ -273,7 +275,7 @@
                                                 <tr>
                                                     <th style="" class="modal-th"> Sewing </th>
                                                     <td>
-                                                        <div class="input-group">
+                                                        <div v-if="['C2P', 'C2S'].includes(prod_entry.type)" class="input-group">
                                                           <input v-model="prod_entry.sewing_qty" type="number" class="form-control entry-control" @click="(e) => e.target.select()">
                                                           <span class="input-group-text fwb">{{ prod_entry.total_sewing }}</span>
                                                         </div>
@@ -282,7 +284,7 @@
                                                 <tr>
                                                     <th style="" class="modal-th"> Wash Send </th>
                                                     <td>
-                                                        <div v-if="prod_entry.type == 'C2P'" class="input-group">
+                                                        <div v-if="['C2P'].includes(prod_entry.type)" class="input-group">
                                                           <input v-model="prod_entry.wash_send" type="number" class="form-control entry-control" @click="(e) => e.target.select()">
                                                           <span class="input-group-text fwb">{{ prod_entry.total_wash_send }}</span>
                                                         </div>
@@ -292,7 +294,7 @@
                                                 <tr>
                                                     <th style="" class="modal-th"> Wash Receive </th>
                                                     <td>
-                                                        <div v-if="prod_entry.type == 'C2P'" class="input-group">
+                                                        <div v-if="['C2P'].includes(prod_entry.type)" class="input-group">
                                                           <input v-model="prod_entry.wash_qty" type="number" class="form-control entry-control" @click="(e) => e.target.select()">
                                                           <span class="input-group-text fwb">{{ prod_entry.total_wash_prod }}</span>
                                                         </div>
@@ -302,7 +304,7 @@
                                                 <tr>
                                                     <th style="" class="modal-th"> Finish </th>
                                                     <td>
-                                                        <div v-if="prod_entry.type == 'C2P'" class="input-group">
+                                                        <div v-if="['C2P', 'F2P'].includes(prod_entry.type)" class="input-group">
                                                           <input v-model="prod_entry.finish_qty" type="number" class="form-control entry-control" @click="(e) => e.target.select()">
                                                           <span class="input-group-text fwb">{{ prod_entry.total_finish }}</span>
                                                         </div>
@@ -312,7 +314,7 @@
                                                 <tr>
                                                     <th style="" class="modal-th"> Packing </th>
                                                     <td>
-                                                        <div v-if="prod_entry.type == 'C2P'" class="input-group">
+                                                        <div v-if="['C2P', 'F2P'].includes(prod_entry.type)" class="input-group">
                                                           <input v-model="prod_entry.packing_qty" type="number" class="form-control entry-control" @click="(e) => e.target.select()">
                                                           <span class="input-group-text fwb">{{ prod_entry.total_packing }}</span>
                                                         </div>
@@ -322,7 +324,7 @@
                                                 <tr>
                                                     <th style="" class="modal-th"> Ship </th>
                                                     <td>
-                                                        <div v-if="prod_entry.type == 'C2P'" class="input-group">
+                                                        <div v-if="['C2P', 'F2P'].includes(prod_entry.type)" class="input-group">
                                                           <input v-model="prod_entry.ship_qty" type="number" class="form-control entry-control" @click="(e) => e.target.select()">
                                                           <span class="input-group-text fwb">{{ prod_entry.total_ship }}</span>
                                                         </div>

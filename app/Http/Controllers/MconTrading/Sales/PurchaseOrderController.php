@@ -572,4 +572,24 @@ class PurchaseOrderController extends Controller
         }
         return response()->json($data);       
     }
+
+    public function challanDetail($id)
+    {
+        $data['type'] = 'error';
+        try {
+            $challanDetails = DB::table('mcontrading.sales_challan_details as cd')
+                ->select('cd.ch_qty','p.name as product_name', 'c.name as category_name', 'pu.unit_name')
+                ->leftJoin('pms.products as p', 'cd.product_id', 'p.id')
+                ->leftJoin('pms.product_units as pu', 'p.product_unit_id', '=', 'pu.id')
+                ->leftJoin('pms.categories as c', 'p.category_id', 'c.id')
+                ->where('cd.challan_id', $id)
+                ->get();
+            // dd($poDetails);
+            $data['type'] = 'success';
+            $data['values'] = $challanDetails;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
 }

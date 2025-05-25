@@ -261,7 +261,7 @@
                                                         </thead>
                                                         <tbody>
                                                             <template v-if="Object.keys(fields.operationLists).length">
-                                                                <template v-for="(part,i) in fields.operationLists">
+                                                                <template v-for="(part,i) in operation_list">
                                                                     <tr v-for="(op,j) in part.operations" :key="`${i}_${j}`">
                                                                         <td class="text-center">{{ op.sl }}</td>
                                                                         <td style="vertical-align: top;" :rowspan="part.operations.length" v-if="j===0">{{ part.part_name }}</td>
@@ -281,11 +281,11 @@
                                                                 </template>
                                                                 <tr class="sticky-footer">
                                                                     <td colspan="4"><b>Total</b></td>
-                                                                    <td class="text-center"><b>{{ total_smv() }}</b></td>
+                                                                    <td class="text-center"><b>{{ total_smv }}</b></td>
                                                                     <td colspan="2"></td>
-                                                                    <td class="text-center"><b>{{ total_aml() }}</b></td>
-                                                                    <td class="text-center"><b>{{ total_op() }}</b></td>
-                                                                    <td class="text-center"><b>{{ total_hp() }}</b></td>
+                                                                    <td class="text-center"><b>{{ total_aml }}</b></td>
+                                                                    <td class="text-center"><b>{{ total_op }}</b></td>
+                                                                    <td class="text-center"><b>{{ total_hp }}</b></td>
                                                                     <td colspan="4"></td>
                                                                 </tr>
                                                             </template>
@@ -528,7 +528,7 @@ created() {
 computed: {
     operation_list()
     {
-        return Object.keys(fields.operationLists).length ? this.fields.operationLists.flatMap(part => part.operations || []) : [];
+        return Object.keys(this.fields.operationLists).length ? this.fields.operationLists : [];
     },
     total_smv() {
         if (!this.operation_list || !this.operation_list.length) return 0;
@@ -559,7 +559,7 @@ computed: {
     },
     total_operator()
     {
-        this.fields.total_operator = parseFloat(this.fields.total_manpower||0) - parseFloat(this.total_hp);
+        this.fields.no_of_operator = parseFloat(this.fields.total_manpower||0) - parseFloat(this.total_hp);
     }
 },
 watch: {
@@ -867,9 +867,9 @@ methods: {
         if (this.fields.operationLists.length > 0)
         {
             this.btnDisable = this.btnLoader = true;
-            this.fields.total_aml = this.total_aml();
-            this.fields.total_op = this.total_op();
-            this.fields.total_hp = this.total_hp();
+            this.fields.total_aml = this.total_aml;
+            this.fields.total_op = this.total_op;
+            this.fields.total_hp = this.total_hp;
             axios
             .post("/industrial_engineering/operation-breakdown", this.fields)
             .then(res => {
@@ -915,9 +915,9 @@ methods: {
         if (this.fields.operationLists.length > 0)
         {
             this.btnDisable = this.btnLoader = true;
-            this.fields.total_aml = this.total_aml();
-            this.fields.total_op = this.total_op();
-            this.fields.total_hp = this.total_hp();
+            this.fields.total_aml = this.total_aml;
+            this.fields.total_op = this.total_op;
+            this.fields.total_hp = this.total_hp;
             axios
             .put("/industrial_engineering/operation-breakdown/"+this.fields.id, this.fields)
             .then(res => {

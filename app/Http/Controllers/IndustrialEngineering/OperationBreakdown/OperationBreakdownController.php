@@ -158,9 +158,9 @@ class OperationBreakdownController extends Controller
                     foreach ($part['operations'] as  $value) {
                         if(isset($value['id']) && !empty($value['id']))
                         {
-                            OperationBreakdownChild::findOrFail($value['id'])->update(collect($value)->except(['sl','id','operation_name','machine_name'])->all());
+                            OperationBreakdownChild::findOrFail($value['id'])->update(collect($value)->except(['sl','id','operation_name','machine_name','part_name','created_at','updated_at'])->all());
                         }else{
-                            OperationBreakdownChild::create( collect($value)->except(['sl','id','operation_name','machine_name'])->merge(['part_id' => $part['part_id'],'obm_id' => $id])->all());
+                            OperationBreakdownChild::create( collect($value)->except(['sl','id','operation_name','machine_name','part_name','created_at','updated_at'])->merge(['part_id' => $part['part_id'],'obm_id' => $id])->all());
                         }
                     }
                 }

@@ -501,7 +501,16 @@ export default {
             this.options.request.search = value;
             clearTimeout(this.delayTimeout);
             this.delayTimeout = setTimeout(() => {
-                this.getListData();
+                if(typeof this.exports.back_response !== 'undefined' && this.exports.back_response == true){
+                    this.getListData().then(() => {
+                        if(this.options.responseData.length === 1){
+                            this.$emit('data-fetched', this.options.responseData[0]);
+                        }
+                    });
+                }else{
+                    this.getListData();
+                }
+                
             }, 1000);
         },
         async filterRange(column_title) {
@@ -599,7 +608,7 @@ export default {
             await axios
                 .get(url ?? dataUrl, { params: Object.assign(this.options.request, this.options.filter, { export: '' }, { range: this.daterange }) })
                 .then((res) => {
-                    console.log(res);
+                    // console.log(res);
                     this.options.loader = false;
                     this.options.responseData = res.data.data;
                     this.options.links = res.data.links;

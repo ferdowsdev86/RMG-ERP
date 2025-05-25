@@ -64,6 +64,7 @@
                                                         :filterable="false"
                                                         :options="attributes.units"
                                                         id="unit"
+                                                        @input="unitChange"
                                                         placeholder="Unit"
                                                     >
                                                     </v-select>
@@ -72,16 +73,7 @@
                                             </div>
                                             <div class="col-md-2 pb-0" style="max-width: 9.666667%;">
                                                 <div class="form-group has-float-label has-required select-search-group">
-                                                    <!-- <v-select
-                                                        v-model="fields.buyer"
-                                                        label="label"
-                                                        :reduce="buyer => buyer.value"
-                                                        :filterable="false"
-                                                        :options="attributes.buyers"
-                                                        id="Buyer"
-                                                        placeholder="Select Buyer"
-                                                    >
-                                                    </v-select> -->
+                                                   
                                                     <v-select
                                                                     v-model="fields.buyer"
                                                                     class="custom-select"
@@ -129,6 +121,36 @@
                                                     <label for="category">Category</label>
                                                 </div>
                                             </div>
+                                            <!-- <div class="col-md-2 pb-0" style="max-width: 9.666667%;" v-if="fields.unit && fields.category == 1">
+                                                <div class="form-group has-float-label has-required select-search-group">
+                                                   <v-select 
+                                                        v-model="fields.warehouse_id"
+                                                        :options="warehouses"
+                                                        label="name"
+                                                        :reduce="item => item.id"
+                                                        @input="warehouseChange"
+                                                        placeholder="Type to search warehouse...">
+                                                        <template #no-options>
+                                                            Type to search warehouse...
+                                                        </template>
+                                                    </v-select>
+                                                    <label for="warehouse">Warehouse</label>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="col-md-2 pb-0" style="max-width: 9.666667%;" v-if="fields.warehouse_id && fields.category == 1">
+                                                <div class="form-group has-float-label has-required select-search-group">
+                                                    <v-select 
+                                                        v-model="fields.bin"
+                                                        :options="binLists"
+                                                        label="name"
+                                                        :reduce="(item) => item.id"
+                                                        placeholder="Choose a Bin"
+                                                    ></v-select>
+                                                    <label for="Bin">Bin</label>
+                                                </div>
+                                            </div> -->
+                                           
 
                                             <div class="col-md-1">
                                                 <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative; margin-top: -8px;">
@@ -198,6 +220,9 @@
                                                     </button>
                                                     <!-- <button  class="btn btn-sm btn-success mt-5"  @click="syncTotalTest(tableData)"><i class="las la-sync"></i> Sync</button> -->
                                                 </div>
+                                                 <div class="row mb-1">
+                                                    
+                                                 </div>
                                             </div>
 
                                         </div>
@@ -1671,6 +1696,8 @@
                 stockReportCategory:false,
                 loading: false,
                 viewType:'view',
+                warehouses: [],
+                binLists: [],
                 roll_info:{
                     loading: false,
                     fields:{},
@@ -1700,6 +1727,9 @@
                 fields: {
                     category: null,
                     unit: null,
+                    buyer: null,
+                    bin: null,
+                    warehouse_id: null,
                     report_type:1,
                     has_incomplete: true,
                     has_inventory: true,
@@ -1860,6 +1890,19 @@
             });
         },
         methods: {
+
+            unitChange() {
+                if (!this.fields.unit) return [];
+                this.warehouses = this.attributes.warehouses.filter(
+                w => parseInt(w.unit_id) === parseInt(this.fields.unit)
+                );
+            },
+           warehouseChange() {
+                if (!this.fields.warehouse_id) return [];
+                this.binLists = this.attributes.binLists.filter(
+                b => parseInt(b.warehouse_id) === parseInt(this.fields.warehouse_id)
+                );
+            },
             async claim () {
 
                 let checkedRolls = [];
@@ -2163,7 +2206,7 @@
                     console.log(this.fields.unit+', '+this.fields.category+', '+this.fields.report_type+', '+this.fields.buyer);
                     let data = action != 'web' ?
                                             {action: action, unit: this.fields.unit, category: this.fields.category,report_type: this.fields.report_type, buyer:this.fields.buyer} :
-                                            {unit: this.fields.unit, category: this.fields.category, report_type: this.fields.report_type, buyer:this.fields.buyer}
+                                            {unit: this.fields.unit, category: this.fields.category, report_type: this.fields.report_type, buyer:this.fields.buyer,bin:this.fields.bin,warehouse_id:this.fields.warehouse_id}
                     console.log(data);
                     data.page = this.page;
                     data.search = this.search;
@@ -2629,13 +2672,24 @@
     .custom-select > .vs__dropdown-toggle{
         border: var(--vs-border-width) var(--vs-border-style) rgb(255 255 255 / 0%) !important;
         margin-top: -5px !important;
-        height: 37px !important;
+        height: 36px !important;
     }
     .custom-select > ul >li{
         padding-left: 0px !important;
     }
 </style>
 <style scoped>
+    @media (min-width: 768px) {
+        .col-md-1 {
+            flex: 0 0 8.33333333%;
+            max-width: 5.333333%;
+        }
+    }
+    .custom-select > .vs__dropdown-toggle {
+        border: var(--vs-border-width) var(--vs-border-style) rgb(255 255 255 / 0%) !important;
+        margin-top: -5px !important;
+        height: 35px !important;
+    }
     .cost_making{
         height: calc(100vh - 200px);
         overflow: auto;

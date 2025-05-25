@@ -355,7 +355,7 @@
             </div>
         </div>
         <StyleWiseFinishHrsModal v-if="finishHrsData" :data="finishHrsData" @closeModal="finishHrsData = null" @saveSuccess="saveSuccess"></StyleWiseFinishHrsModal>
-        <PoClosingModal v-if="poClosingData" :data="poClosingData" :opr_id="fields.opr_id" @closeModal="poClosingData = null"></PoClosingModal>
+        <PoClosingModal v-if="poClosingData" :data="poClosingData" :opr_id="fields.opr_id" @closeModal="poClosingData = null" @checkAll="checkAll"></PoClosingModal>
     </div>
 </template>
 <!-- <script>
@@ -577,7 +577,13 @@ export default {
     }, 
 
     methods: {
+        checkAll(data) {
+            this.poClosingData.values = this.poClosingData.values.map(item => {
+                item.is_close = data;
 
+                return item;
+            })
+        },
         poClosingModal(data, fk, lk, sk, unit, date)
         {
             axios.get('/production-tracking/get-po-closing-records', {

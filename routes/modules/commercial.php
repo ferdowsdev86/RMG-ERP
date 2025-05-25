@@ -103,6 +103,7 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
 
     //mcon tt payment module
     Route::get('mcon-tt-payment', 'TT\TTPaymentController@mcon_tt_payment');
+    Route::post('mcon-trading-tt-payment', 'TT\TTPaymentController@mcon_tt_payment_save');
 });
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
     Route::resource('bank-acceptance-entry', 'BankAcceptanceEntry\BankAcceptanceEntryController');

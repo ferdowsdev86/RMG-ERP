@@ -37,6 +37,9 @@ Route::prefix('/mcontrading')->as('mcontrading.')->group(function (){
     Route::get('labeling/{id}', 'MconTrading\Import\InvoiceController@labelingInfo');
     Route::post('grn-confirm', 'MconTrading\Import\InvoiceController@GrnConfirm');
     Route::get('stock', 'MconTrading\Product\ProductController@stock');
+    Route::get('sales-margin-setup', 'MconTrading\Import\InvoiceController@salesMarginSetup');
+    Route::get('sales-margin-setup-data', 'MconTrading\Import\InvoiceController@salesMarginSetupData');
+    Route::get('sales-margin-setup/get-item-info/{item_id}', 'MconTrading\Import\InvoiceController@salesMarginSetupItemData');
 });
 
 /*
@@ -57,16 +60,18 @@ Route::group(['prefix' => 'mcontrading', 'namespace' => 'MconTrading'], function
         
         Route::get('po-approval-pending-list', 'PurchaseOrderController@approvalPending');
         Route::get('po-approval-pending-data-list', 'PurchaseOrderController@approvalPendingDataList');
-        Route::post('po-approved/{id}', 'PurchaseOrderController@poApproved');
+        Route::post('po-approved', 'PurchaseOrderController@poApproved');
 
         Route::resource('sales-po', 'PurchaseOrderController');
         // Route::post('/po-store', 'PurchaseOrderController@store');
         Route::get('dispatch', 'PurchaseOrderController@dispatchIndex');
         Route::get('dispatch-list', 'PurchaseOrderController@dispatchDataList');
         Route::get('challan', 'PurchaseOrderController@challanIndex');
+        Route::get('challan/{id}', 'PurchaseOrderController@challanDetail');
         Route::get('challan-list', 'PurchaseOrderController@challanDataList');
         Route::post('po-info/{id}', 'PurchaseOrderController@poInfo');
         Route::post('/challan-store', 'PurchaseOrderController@challanStore');
+        Route::post('/barcode-dispatch-data', 'DispatchController@barcodeDispatch');
     });
 });
 

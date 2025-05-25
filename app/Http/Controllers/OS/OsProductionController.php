@@ -320,6 +320,7 @@ class OsProductionController extends Controller
                     'ord_clr_id' => $value['ord_clr_id'],
                     'ord_clr' => $value['ord_clr'],
                     'order_code' => $value['mr_order_code'],
+                    'type' => $value['type'],
                     'clr_name' => $colorList[$value['clr_id']] ?? null
                 ];
 
@@ -383,7 +384,6 @@ class OsProductionController extends Controller
             foreach ($ordClrData as $value) {
                 $prodData = $getOrdClr[$value['ord_clr']] ?? null;
                 if (!$prodData) continue;
-
                 $validation = $this->validateProductionSteps($prodData, $value);
                 if ($validation['error']) {
                     DB::rollback();
@@ -429,15 +429,19 @@ class OsProductionController extends Controller
 
     private function validateProductionSteps($prodData, $value)
     {
-        $steps = [
-            ['cutting', 'sewing'],
-            ['sewing', 'wash_send'],
-            ['wash_send', 'wash'],
+        $baseSteps = [
             ['wash', 'finish'],
             ['finish', 'packing'],
             ['packing', 'ship']
         ];
 
+        $steps = ($value['type'] === 'F2P') 
+            ? $baseSteps
+            : array_merge([
+                ['cutting', 'sewing'],
+                ['sewing', 'wash_send'],
+                ['wash_send', 'wash']
+            ], $baseSteps);
         foreach ($steps as [$from, $to]) {
             $fromQty = $prodData->{'total_' . $from};
             $toQty = $prodData->{'total_' . $to};

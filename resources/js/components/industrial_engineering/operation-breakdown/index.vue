@@ -577,10 +577,18 @@ methods: {
 
       if (smv > 0 && manpower > 0 && hours > 0) {
         this.fields.target_hndrd_eff_ten_hrs = Math.round(manpower * 60 * hours / smv);
-        this.fields.target_given_eff_ten_hrs =
-          efficiency > 0 ? Math.round(this.fields.target_hndrd_eff_ten_hrs / efficiency) : 0;
-        this.fields.target_given_eff_one_hrs =
-          this.fields.target_given_eff_ten_hrs > 0 ? Math.round(this.fields.target_given_eff_ten_hrs / 10) : 0;
+        this.fields.target_given_eff_ten_hrs = efficiency > 0 ? Math.round(this.fields.target_hndrd_eff_ten_hrs / efficiency) : 0;
+        this.fields.target_given_eff_one_hrs = this.fields.target_given_eff_ten_hrs > 0 ? Math.round(this.fields.target_given_eff_ten_hrs / 10) : 0;
+
+        const extra_pct = 0.1;
+        const total_per_hour_pcs = this.fields.target_given_eff_one_hrs + (this.fields.target_given_eff_one_hrs * extra_pct);
+        if( this.fields.operationLists.length > 0) {
+            this.fields.operationLists.forEach((part, i) => {
+                part.operations.forEach((op, j) => {
+                    op.aml = parseFloat(op.smv) > 0 && parseFloat(total_per_hour_pcs) > 0 ? (parseFloat(op.smv) * parseFloat(total_per_hour_pcs)/60).toFixed(2) : '';
+                });
+            });
+        } 
       } else {
         this.fields.target_hndrd_eff_ten_hrs = 0;
         this.fields.target_given_eff_ten_hrs = 0;
@@ -751,11 +759,13 @@ methods: {
                 })
                 .then((response) => {
                     this.tableLoader = false;
-                    this.fields.operationLists = response.data.operations;
+                    
                     this.fields.total_smv = response.data.total_smv;
                     this.fields.manual_smv = response.data.manual_smv;
                     this.fields.machine_smv = response.data.machine_smv;
                     this.fields.pitch_time = response.data.pitch_time;
+                    this.fields.operationLists = response.data.operations;
+                    
                 });
         },
 
@@ -854,7 +864,8 @@ methods: {
             total_hp: null,
             operationLists:[],
         };
-
+        this.styles = [];
+        this.part_ids = [];
         this.modalType = 'Add';
         this.entryModal = true;
         this.modalTitle = 'Operation Breakdown';

@@ -37,6 +37,12 @@ $segment4 = request()->segment(4);
                 </span></a>
         </li>
         @endif
+        @if(auth()->user()->canany(['Line Layout Plan']) || $user->hasRole('Super Admin'))
+        <li class="{{ $segment1 == 'employee-qrcode-scanner'?'active':'' }}">
+            <a href="{{ url('/industrial_engineering/line-layout-plan') }}" class="iq-waves-effect"><i class="fa fa-qrcode"></i><span>Line Layout Plan
+                </span></a>
+        </li>
+        @endif
         @if(auth()->user()->canany(['NPT Process']) || $user->hasRole('Super Admin'))
         <li class="{{ $segment1 == 'employee-qrcode-scanner'?'active':'' }}">
             <a href="{{ url('/industrial_engineering/npt-process') }}" class="iq-waves-effect"><i class="fa fa-qrcode"></i><span>NPT Process

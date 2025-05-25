@@ -140,9 +140,9 @@
                                 </template>
                             </tbody>
                         </table>
-                        <template v-if="closed.length > 0">
+                        <!-- <template v-if="closed.length > 0">
                             <button type="button" class="btn btn-sm btn-success pull-right" @click="save()">Save</button>
-                        </template>
+                        </template> -->
                         <pagination v-if="data.length > 0" v-model="fields.page" :records="meta.total" :per-page="meta.per_page" @paginate="getPoOperationCloses"/>
                     </div>
                 </div>
@@ -251,26 +251,26 @@ export default {
             })
         },
 
-        async save() {
-            this.loading = true;
+        // async save() {
+        //     this.loading = true;
 
-            await axios.post('po-closing', {
-                po_ids: this.closed
-            })
-            .then(res => {
-                if (res.status == 200) {
-                    $.notify(res.data.message, 'success');
+        //     await axios.post('po-closing', {
+        //         po_ids: this.closed
+        //     })
+        //     .then(res => {
+        //         if (res.status == 200) {
+        //             $.notify(res.data.message, 'success');
                     
-                    this.getPo();
-                }
-            })
-            .catch(err => {
-                if (err && err.response && err.response.data && err.response.data.message) {
-                    $.notify(err.response.data.message, 'error');
-                    this.loading = false;
-                }
-            })
-        }
+        //             this.getPo();
+        //         }
+        //     })
+        //     .catch(err => {
+        //         if (err && err.response && err.response.data && err.response.data.message) {
+        //             $.notify(err.response.data.message, 'error');
+        //             this.loading = false;
+        //         }
+        //     })
+        // }
     }
 }
 </script>

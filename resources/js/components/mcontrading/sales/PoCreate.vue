@@ -109,7 +109,7 @@
                                             <td class="text-left">{{ p.name }}</td>
                                             <td class="text-center">{{ p.uom ?? 'Kg' }}</td>
                                             <td class="text-right">{{ p.rem_qty }}</td>
-                                            <td class="text-right">{{ p.sales_margin }}</td>
+                                            <td class="text-right" @click="addSalesMargin(p)">{{ p.sales_margin }}</td>
                                             <td class="text-right">
                                                 <input type="text" v-model="p.unit_price" @change="amountCalculation(p)" class="form-control text-right" />
                                             </td>
@@ -267,6 +267,59 @@
                 </div>
             </div>
 
+            <div v-if="salesMarginVisible" class="modal fade show d-block" @click.self="close" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5);">
+                <div class="modal-dialog modal-dialog-centered" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                        <h5 class="modal-title">Sales Margin</h5>
+                        <button type="button" class="close" @click="salesMarginClose">
+                            <span>&times;</span>
+                        </button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <div class="table-responsive">
+                                    <div class="row m-0">
+                                        <div class="form-group col-sm-6">
+                                            <label for="product_name"><strong>Product Name:</strong> {{ salesMarginData.name }} </label>
+                                        </div>
+                                        <div class="form-group col-sm-6">
+                                            <label for="product_name"><strong>SKU:</strong> {{ salesMarginData.sku }} </label>
+                                        </div>
+                                    </div>
+
+
+                                    <table class="table table-bordered table-hover table-sm align-middle text-center">
+                                        <thead class="table-primary">
+                                        <tr>
+                                            <th scope="col">SL</th>
+                                            <th scope="col">Qty</th>
+                                            <th scope="col">Unit Price</th>
+                                            <th scope="col">Sales Margin Price</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        <tr v-for="(pd, index) in salesMarginData.details" :key="index">
+                                            <td>{{ index + 1 }}</td>
+                                            <td>{{ pd.qty }}</td>
+                                            <td class="text-right">{{ pd.unit_price }}</td>
+                                            <td class="text-right">{{ pd.sales_margin }}</td>
+                                        </tr>
+                                        <tr v-if="salesMarginData.length === 0">
+                                            <td colspan="4" class="text-muted">No data available</td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                    </div>
+                                </div>
+                        </div>
+                        <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @click="salesMarginClose">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
             
         </div>
@@ -283,6 +336,7 @@ export default {
     },
     data() {
         return {
+            salesMarginVisible: false,
             btnDisable:false,
             buttonType:'Add',
             btnLoader:false,
@@ -290,6 +344,7 @@ export default {
             pageLoader: false,
             resultLoader: false,
             loader: false,
+            salesMarginData:[],
             fields: {
                 warehouse_id:null,
                 category_id:null,
@@ -343,6 +398,15 @@ export default {
         this.fields.po_date = moment(now).format('YYYY-MM-DD');
     },
     methods: {
+        addSalesMargin(product) {
+            console.log(product);
+            this.salesMarginData = product;
+            this.salesMarginVisible = true;
+        },
+        salesMarginClose() {
+            this.salesMarginVisible = false;
+        },
+
         addToCard(product) {
             console.log(product);
             // if (!product || !product.id) return;
@@ -375,7 +439,8 @@ export default {
                 po_qty: 1,
                 cost_price: getproduct.cost_price || 0,
                 avg_unit_price: getproduct.avg_unit_price || getproduct.cost_price || 0,
-                total_price: 0
+                total_price: 0,
+                details: getproduct.details,
             };
             newProduct.total_price = newProduct.unit_price * newProduct.po_qty;
             // Push to product list

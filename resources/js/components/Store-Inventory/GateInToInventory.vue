@@ -121,7 +121,7 @@
                                                     <label for="category">Category</label>
                                                 </div>
                                             </div>
-                                            <div class="col-md-2 pb-0" style="max-width: 9.666667%;" v-if="fields.unit && fields.category == 1">
+                                            <!-- <div class="col-md-2 pb-0" style="max-width: 9.666667%;" v-if="fields.unit && fields.category == 1">
                                                 <div class="form-group has-float-label has-required select-search-group">
                                                    <v-select 
                                                         v-model="fields.warehouse_id"
@@ -149,7 +149,7 @@
                                                     ></v-select>
                                                     <label for="Bin">Bin</label>
                                                 </div>
-                                            </div>
+                                            </div> -->
                                            
 
                                             <div class="col-md-1">

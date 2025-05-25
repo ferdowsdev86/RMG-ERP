@@ -204,21 +204,53 @@ class PurchaseOrderController extends Controller
             // ->where('type', 'type')
             ->get();
         
-        $data['productsList'] = DB::table('pms.inventory_details as pid')
-            ->leftJoin('pms.products as p', 'p.id', '=', 'pid.product_id')
-            ->leftJoin('pms.product_units as pu', 'p.product_unit_id', '=', 'pu.id')
-            ->where('sku', 'like', 'MTL%')
-            ->where('pid.rem_qty', '>', 0)
-            ->select('p.id','p.category_id','p.product_unit_id','pu.unit_name','p.sku','p.name',
-                DB::raw('AVG(pid.unit_price) as min_avg_price'),
-                DB::raw('AVG(pid.sales_margin) as unit_price'),
-                DB::raw('AVG(pid.sales_margin) as sales_margin'),
-                DB::raw('SUM(pid.rem_qty) as rem_qty')
-            )
-            ->groupBy('pid.product_id')
-            ->get();
-        // dd($data['productsList']);    
+        // $data['productsList'] = DB::table('pms.inventory_details as pid')
+        //     ->leftJoin('pms.products as p', 'p.id', '=', 'pid.product_id')
+        //     ->leftJoin('pms.product_units as pu', 'p.product_unit_id', '=', 'pu.id')
+        //     ->where('sku', 'like', 'MTL%')
+        //     ->where('pid.rem_qty', '>', 0)
+        //     ->select('p.id','p.category_id','p.product_unit_id','pu.unit_name','p.sku','p.name',
+        //         DB::raw('AVG(pid.unit_price) as min_avg_price'),
+        //         DB::raw('AVG(pid.sales_margin) as unit_price'),
+        //         DB::raw('AVG(pid.sales_margin) as sales_margin'),
+        //         DB::raw('SUM(pid.rem_qty) as rem_qty')
+        //     )
+        //     ->groupBy('pid.product_id')
+        //     ->get();
 
+
+
+        $rawProducts = DB::table('pms.inventory_details as pid')
+        ->leftJoin('pms.products as p', 'p.id', '=', 'pid.product_id')
+        ->leftJoin('pms.product_units as pu', 'p.product_unit_id', '=', 'pu.id')
+        ->where('p.sku', 'like', 'MTL%')
+        ->where('pid.rem_qty', '>', 0)
+        ->select('p.id','p.category_id','p.product_unit_id','pu.unit_name','p.sku','p.name','pid.unit_price','pid.sales_margin','pid.rem_qty','pid.product_id')
+        ->orderBy('pid.product_id')
+        ->get();
+
+        $data['productsList'] = $rawProducts->groupBy('product_id')->map(function ($items, $product_id) {
+            return [
+                'id' => $product_id,
+                'sku' => $items->first()->sku,
+                'name' => $items->first()->name,
+                'category_id' => $items->first()->category_id,
+                'product_unit_id' => $items->first()->product_unit_id,
+                'unit_name' => $items->first()->unit_name,
+                'min_avg_price' => number_format($items->avg('unit_price'), 2),
+                'unit_price' => number_format($items->avg('sales_margin'), 2),
+                'sales_margin' => number_format($items->avg('sales_margin'), 2),
+                'rem_qty' => $items->sum('rem_qty'),
+                'details' => $items->groupBy('unit_price','sales_margin')->map(function ($d) {
+                    return [
+                        'qty' => $d->sum('rem_qty'), 
+                        'sales_margin' => $d->first()->sales_margin,
+                        'unit_price' => $d->first()->unit_price
+                    ];
+                })->values()
+            ];
+        })->values();
+        // dd($data);
         return view('mcontrading.sales.po_create', compact('data'));
     }
 
@@ -500,7 +532,7 @@ class PurchaseOrderController extends Controller
         $data['type'] = 'error';
         try {
             $poDetails = DB::table('mcontrading.sales_po_details as pd')
-                ->select('pd.unit_price', 'pd.po_qty', 'pd.total_price', 'p.name as product_name', 'c.name as category_name', 'pu.unit_name')
+                ->select('pd.id','pd.unit_price', 'pd.po_qty', 'pd.total_price', 'p.name as product_name', 'c.name as category_name', 'pu.unit_name')
                 ->leftJoin('pms.products as p', 'pd.product_id', 'p.id')
                 ->leftJoin('pms.product_units as pu', 'p.product_unit_id', '=', 'pu.id')
                 ->leftJoin('pms.categories as c', 'p.category_id', 'c.id')
@@ -601,16 +633,40 @@ class PurchaseOrderController extends Controller
         return new QueryBuilderBaseDataTableCollection($results);
     }
 
-    public function poApproved($id)
+    public function poApproved(Request $request)
     {
         $data['type'] = 'error';
+        DB::beginTransaction();
         try {
             DB::table('mcontrading.sales_po')
-            ->where('id', $id)
-            ->update(['approval_status' => 1, 'updated_by' => auth()->user()->id]);
+                ->where('id', $request->po_id['id'])
+                ->update([
+                    'total_po_qty' => $request->po_id['total_po_qty'] ?? 0, 
+                    'total_amount' => $request->po_id['total_amount'] ?? 0, 
+                    'vat_amount' => $request->po_id['vat_amount'] ?? 0, 
+                    'discount_amount' => $request->po_id['discount_amount'] ?? 0, 
+                    'net_amount' => $request->po_id['net_amount'] ?? 0, 
+                    'approval_status' => 1, 
+                    'updated_by' => auth()->user()->id,
+                    'updated_at' => now()
+                ]);
+            foreach ($request->po_details as $value) {
+                DB::table('mcontrading.sales_po_details')
+                    ->where('id', $value['id']) 
+                    ->update([
+                        'unit_price' => $value['unit_price'],  
+                        'po_qty' => $value['po_qty'],
+                        'total_price' => ($value['unit_price'] * $value['po_qty']) ?? 0,
+                        'updated_by' => auth()->user()->id,
+                        'updated_at' => now(),
+                    ]);
+            }
+
+             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Successfully Approved Purchase Order';
         } catch (\Exception $e) {
+             DB::rollBack();
             $data['message'] = $e->getMessage();
         }
         return response()->json($data);       

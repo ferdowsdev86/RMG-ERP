@@ -1836,7 +1836,7 @@ class GateIn2InventoryController extends Controller
                     )
                     ->join("mbm_store_inventory.gate_in as gi", "gi.id", "f.gi_id")
                     ->leftJoin('mbm_store_inventory.gate_in_details as gid', "gid.id", "f.gi_child_id")
-                    ->leftJoin('mbm_store_inventory.st_bin as b', "b.id", "f.bin_id")
+                    // ->leftJoin('mbm_store_inventory.st_bin as b', "b.id", "f.bin_id")
                     // ->leftJoin('mbm_store_inventory.st_warehouse as w', "w.id", "b.warehouse_id")
                     ->leftJoin('mr_style as s', 's.stl_id', 'f.stl_id')
                     // ->leftJoin('mr_cat_item as i', 'i.id', 'gid.mr_cat_item_id')
@@ -1852,12 +1852,12 @@ class GateIn2InventoryController extends Controller
                 if ($request->report_type == 2) {
                     $data->whereNotIn('pid.order_id', $orderIds);
                 }
-                if ($warehouse) {
-                    $data->where('b.warehouse_id', $warehouse);
-                }
-                if ($bin) {
-                    $data->where('f.bin_id', $bin);
-                }
+                // if ($warehouse) {
+                //     $data->where('b.warehouse_id', $warehouse);
+                // }
+                // if ($bin) {
+                //     $data->where('f.bin_id', $bin);
+                // }
 
                 $data =  $data->leftJoin('mbm_store_inventory.st_inventory as inv', "inv.roll", "f.roll_no")
                     ->leftJoin('mr_buyer as b', 'b.b_id', 'gi.mr_buyer_b_id')

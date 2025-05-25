@@ -12,6 +12,7 @@ use App\Models\PmsModels\Accounts\AccountGroup;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\Commercial\CmPiMaster;
 use App\Models\Merch\CmPiMasterTT;
+use App\Models\Merch\CmPiMasterTTPaid;
 
 class TTPaymentController extends Controller
 {
@@ -210,10 +211,60 @@ class TTPaymentController extends Controller
         return response()->json($data);
     }
 
+    public function mcon_tt_payment_save(Request $req){
+        $req = $req->data;
+        // dd($req['tt_number']);
+        $qry = new CmPiMasterTTPaid;
+        $qry->tt_number = $req['tt_number'];
+        $qry->date = $req['tt_date'];
+        $qry->pi_id = $req['pi_id'];
+        $qry->cm_pi_master_tt_portion_id = $req['cm_pi_master_tt_portion_id'];
+        $qry->ref_no = uniqid();
+        $qry->usd = $req['usd'];
+        $qry->rate = $req['rate'];
+        $qry->bdt = $req['bdt'];
+        $qry->bank_charge = $req['bank_charge'];
+        if($qry->save()){
+
+            $upd = CmPiMasterTT::find($req['cm_pi_master_tt_portion_id']);
+            $upd->paid = $upd->paid + $req['bdt'];
+            $upd->save();
+
+            return response()->json([
+                'error' => false,
+                'msg' => 'Payment successfully saved'
+            ]);
+        }
+
+        return response()->json([
+            'error' => true,
+            'msg' => 'Unable to save payment data'
+        ]);
+    }
+
     public function mcon_tt_payment(){
-        $qry = CmPiMasterTT::with(['tt_payments', 'pi_master.file_info.bank'])->get();
+        $qry = CmPiMasterTT::with(['tt_payments', 'pi_master.file_info.bank','pi_master.supplier'])->get();
         // return $qry;
-        $data['qry'] = $qry;
+        $arr = [];
+        foreach($qry as $ftc){
+            $payments = collect($ftc->tt_payments);
+            $arr[] = [
+                'id' => $ftc->id,
+                'pi_id' => $ftc->pi_id,
+                'ref_no' => $ftc->ref_no,
+                'value' => $ftc->value,
+                'supplier' => $ftc->pi_master->supplier ? $ftc->pi_master->supplier->name : "",
+                'file_no' => $ftc->pi_master->file_info ? $ftc->pi_master->file_info->file_no : "",
+                'bank_name' => $ftc->pi_master->file_info ? $ftc->pi_master->file_info->bank->bank_name : "",
+                'tt_numbers' => $payments->pluck('tt_number')->implode(', '),
+                'bank_charge' => $payments->sum('bank_charge'),
+                'usd' => $payments->sum('usd'),
+                'bdt' => $payments->sum('bdt'),
+                'due' => $ftc->value - $payments->sum('usd'),
+            ];
+        }
+        // return $arr;
+        $data['qry'] = $arr;
         return view('mcontrading.import.tt-payment', compact('data'));
     }
 

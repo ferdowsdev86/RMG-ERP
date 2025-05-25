@@ -68,7 +68,7 @@
                                         <div v-else class="row" >
                                                 <div class="col-2">
                                                     <div class="form-group has-required has-float-label mb-4">
-                                                        <v-select class="select-data" id="unit" v-model="fields.hr_unit_id"
+                                                        <v-select class="select-data" id="unit" :disabled="fields.id ? true : false" v-model="fields.hr_unit_id"
                                                             :options="hr_units" label="hr_unit_short_name"
                                                             :reduce="(unit) => unit.hr_unit_id" placeholder="Select Unit Name">
                                                         </v-select>
@@ -80,7 +80,7 @@
                                                     <div class="form-group has-required has-float-label d-flex align-items-center">
                                                         <v-select
                                                             class="select-data flex-grow-1"
-                                                            id="part"
+                                                            id="part"  :disabled="fields.id ? true : false" 
                                                             v-model="fields.part"
                                                             :options="operationPartList"
                                                             label="name"
@@ -97,7 +97,7 @@
                                                 <div class="col-12 p-0 " style="margin-top: -6px;border-top: 1px solid #eee;">
                                                     <!-- <hr> -->
                                                 </div>
-                                                <div class="col-12 table-responsive" style="height: calc(100vh - 50px);z-index:99;">
+                                                <div class="col-12 table-responsive py-0" style="height: calc(100vh - 50px);z-index:99;">
 
                                                     <table  class="table table-bordered">
                                                         <thead>
@@ -120,9 +120,9 @@
                                                         <tbody>
                                                             <tr v-show="fields.operationLists.length" v-for="(opList,i) in fields.operationLists" :key="i">
                                                                 <td class="text-center">
-                                                                    <v-select id="operation_id"  style="width:250px;"  class="select-data" v-model="opList.operation_id"
+                                                                    <v-select id="operation_id"  style="width:450px;"  class="select-data" v-model="opList.operation_id"
                                                                         :options="operationList"
-                                                                        label="name" :reduce="(operation) => operation.id"
+                                                                        label="operation_name" :reduce="(operation) => operation.id"
                                                                         placeholder="Choose operation ..."
                                                                     ></v-select>
                                                                 </td>
@@ -155,13 +155,15 @@
                                                                     <input type="text" :id="`nit_smv_${i}`" class="form-control text-center" read style="width:100px;" v-model="opList.nit_smv" readonly @input="calculateAvgCycleTime(opList)" />
                                                                 </td> -->
                                                                 <td class="text-center">
-                                                                    <input type="text" :id="`reference_style_name_${i}`" class="form-control" style="width:100px;" v-model="opList.reference_style_name" />
+                                                                    <input type="text" :id="`reference_style_name_${i}`" class="form-control" style="width:100%;" v-model="opList.reference_style_name" />
                                                                 </td>
                                                                 <td class="text-center">
                                                                     <!-- <input type="file" :id="`process_video_${i}`" class="form-control1" style="width:100px;" @change="handleFileChange" accept="video/*" /> -->
                                                                     <input type="file" :id="`process_video_${i}}`"  :ref="`fileInput_${i}`" class="file-btn"  @change="onFileChange($event, i)" />
                                                                     <button type="button" @click="removeFile(i)" class="btn btn-sm btn-outline-danger ml-2"><i class="fa fa-window-close"></i></button>
-                                                                    <!-- <input type="file"  @change="handleFileChange" accept="video/*" /> -->
+                                                                    <template v-if="opList.process_video">
+                                                                        <a :href="url+'/'+opList.file_path" target="_blank" class="btn btn-sm btn-primary"><i class="fa fa-file-video-o" aria-hidden="true"></i></a>
+                                                                    </template>
                                                                 </td>
 
                                                                 <td class="text-center">
@@ -215,7 +217,7 @@
                                                         </tbody>
 
                                                     </table>
-                                                    <button type="button" class="btn btn-primary btn-sm text-white"   @click="addOperationLists">
+                                                    <button type="button" class="btn btn-primary btn-sm text-white mb-5"   @click="addOperationLists">
                                                             <i class="las la-plus-circle"></i> Add
                                                     </button>
                                                 </div>
@@ -536,6 +538,12 @@ data() {
                 actions: [
 
                         {
+                            label: "Edit",
+                            icon: "fa-edit",
+                            action: this.edit,
+                            disabled: row => false
+                        },
+                        {
                             label: "View",
                             icon: "fa-eye",
                             action: this.viewDetails,
@@ -663,7 +671,7 @@ methods: {
         this.viewData = {};
         try {
             axios
-                .get(`operation-config/by-part/${row.part}`)
+                .get(`operation-config/by-part/${row.part}/${row.unit_id}`)
                 .then((response) => {
                     this.viewData = response.data;
                     this.viewModalShow = true;
@@ -875,84 +883,19 @@ methods: {
         this.errors={};
         this.editIndex= index;
         this.fields = {
-            id:'',
-            as_name:'',
-            contact:'',
-            employee_id:'',
-            hr_unit_short_name:'',
-            designation:'',
-            new_emp_designation_id:'',
-            hr_section_name:'',
-            hr_subsec_name:'',
-            doj:'',
-            total_experience:'',
-            last_update_date: '',
-            noom:'',
-            noop:'',
-            line_no:'',
-            line_id:'',
-            present_salary:'',
-            new_employee_salary:'',
-            proposed_increment:0,
-            proposed_grade_id:'',
-            proposed_gross_salary:'',
-            average_efficiency:'',
-            total_earn_point:'',
-            employee_type:false,
-            skills:[]
+            id:item.id,
+            hr_unit_id:item.unit_id,
+            part:item.part,
+            operationLists:[]
         };
         try {
             axios
-                .get("/operation-config/" + item.id+"/edit")
+                .get(`/industrial_engineering/operation-config-edit/${item.part}/${item.unit_id}`)
                 .then((response) => {
-                    if(response.data.type == 'success')
-                    {
-                        let master = response.data.master;
-                        let details = response.data.details;
-                        this.fields.id=master.id;
-                        this.fields.hr_unit_short_name = master.hr_unit_short_name;
-                        this.fields.as_name=master.as_name;
-                        this.fields.contact=master.contact;
-                        this.fields.employee_id=master.employee_id;
-                        this.fields.designation=master.hr_designation_name;
-                        this.fields.new_emp_designation_id = master.new_emp_designation_id;
-                        this.fields.new_employee_salary = master.new_employee_salary;
-                        this.fields.doj=master.as_doj;
-                        this.fields.last_update_date=master.last_update_date;
-                        this.fields.noom=master.noom;
-                        this.fields.noop=master.noop;
-                        this.fields.line_no=master.line_no;
-                        this.fields.line_id=master.line_id;
-                        this.fields.associate_id = master.associate_id;
-                        this.fields.process_grade = master.process_grade;
-
-
-                        this.fields.average_efficiency = master.average_efficiency;
-                        this.fields.total_earn_point = master.total_earn_point;
-                        if(this.fields.employee_id)
-                        {
-                            this.fields.total_experience=master.emp_adv_info_work_exp;
-                            this.fields.present_salary=master.ben_current_salary;
-                            this.fields.proposed_increment=master.proposed_increment;
-                            this.fields.proposed_grade_id= master.proposed_grade_id;
-                            this.fields.proposed_gross_salary=master.proposed_gross_salary;
-                            this.fields.old_grade = master.hr_designation_grade;
-                            this.designationWiseGradeOld();
-                        }else{
-                            this.fields.employee_type = true;
-                            this.fields.hr_section_name = master.hr_section_name;
-                            this.fields.hr_subsec_name = master.hr_subsec_name;
-                            this.designationWiseGradeNew();
-                        }
-
-                        this.fields.skills=details;
-                        //this.calculateTotalAvgCycle();
-                        this.modalType = 'Edit';
-                        this.entryModal = true;
-                        this.modalTitle = `Edit ${this.fields.as_name} Skill Matrix`;
-                    }else{
-                        $.notify(response.data.message,response.data.type);
-                    }
+                    this.fields.operationLists = response.data;
+                    this.modalType = 'Edit';
+                    this.entryModal = true;
+                    this.modalTitle = `Edit Operation Configuration`;
 
                 });
         } catch (e) {
@@ -962,42 +905,52 @@ methods: {
 
     },
     update() {
-        if (this.fields.skills.length > 0)
+        if(this.btnDisable) return;
+        if (this.fields.operationLists.length > 0)
         {
-            if(!this.fields.last_update_date)
+            if(!this.fields.part)
             {
-                $.notify('The last update date is required!','error');
-            }else if(!this.fields.noom)
-            {
-                $.notify('The number of operating machine is required!','error');
-            }else if(!this.fields.noop)
-            {
-                $.notify('The number of operation is required!','error');
-            }else if(!this.fields.line_id)
-            {
-                $.notify('The line no is required!','error');
-            }else{
-                axios
-                    .put(
-                        "/operation-config/"+this.fields.id,
-                        this.fields
-                    )
-                    .then((res) => {
-                        if (res.data.type == 'success') {
-                            this.getData();
-                            this.entryModal = false;
-                            this.fields.employee_type = false;
+                $.notify('The Part Name field is required!','error');
+            }
+            else{
+                const contentType = {
+                    headers: {
+                    'Content-Type': 'multipart/form-data'
+                    }
+                };
+                const formData = new FormData();
+
+                for (const [key, value] of Object.entries(this.fields)) {
+                    if (key !== 'operationLists') {
+                        formData.append(key, value === null ? '' : value);
+                    }
+                }
+
+                this.fields.operationLists.forEach((operation, index) => {
+                    for (const [key, value] of Object.entries(operation)) {
+                        if (key === 'file' && value) {
+                            formData.append(`operationLists[${index}][file]`, value);
                         } else {
-                            this.errors = res.data.errors;
+                            formData.append(`operationLists[${index}][${key}]`, value === null ? '' : value);
                         }
-                        $.notify(
-                            res.data.message,
-                            res.data.type
-                        );
-                    })
-                    .catch((err) => {
-                        console.log(err);
-                    });
+                    }
+                });
+                this.btnDisable = this.btnLoader = true;
+                axios
+                .post("/industrial_engineering/operation-config-update", formData,contentType)
+                .then(res => {
+                    this.btnDisable = this.btnLoader = false;
+                    $.notify(res.data.message,res.data.status);
+                    if(res.data.status === 'success')
+                    {
+                        this.entryModal=false;
+                        this.getData();
+                    }
+
+                })
+                .catch(err=>{
+                    console.log(err);
+                });
             }
         }else{
             $.notify('Please add at least one row into table!','error');

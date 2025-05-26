@@ -98,6 +98,7 @@ class PiController extends Controller{
         $result['type'] = 'error';
         // $input = json_decode($request->fields);
         $input = $request;
+        // dd($input);
         // dd($input->adjustedItems, $input->adjustedItemsTT);
         // dd($input);
         // $validator = Validator::make(collect($input)->all(), [

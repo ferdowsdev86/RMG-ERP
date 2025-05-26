@@ -19,8 +19,10 @@ class InvoiceController extends Controller
 {
     public function index(){
         $data['duties'] = ChemicalDutyInfo::get();
-        $qry = ImportMaster::with(['btb_master', 'uom', 'btb_master.mcon_supplier'])->whereHas('btb_master', function($q){
+        $qry = ImportMaster::with(['btb_master', 'uom', 'product_unit', 'btb_master.mcon_supplier'])->whereHas('btb_master', function($q){
             $q->where('btb_type', 7);
+        })->where(function($q){
+            $q->whereNotNull('delivery')->orWhere('delivery', '!=', '');
         })->get();
         // return $qry;
         $data['qry'] = $qry;
@@ -59,14 +61,31 @@ class InvoiceController extends Controller
 
     public function labeling(){
         $data['uoms'] = DB::table('uom')->orderBy('measurement_short_name', 'asc')->get();
-        $data['qry'] = ConsignmentDispatch::with([
+        $qry = ConsignmentDispatch::with([
             'challan_items.mcon_items.productUnit', 
             'challan_items.uom', 
             'challan_items.challan_item_childs',
             'warehouse', 'gate_in_by',
             'quality_ensure_by', 'grn_by'
         ])->where('packing_status', 1)->get();
-        // return $data['qry'];
+        $arr = [];
+        foreach($qry as $ftc){
+            $challan_items = $ftc->challan_items;
+            foreach($challan_items as $challan_item){
+                $challan_item_childs = collect($challan_item->challan_item_childs);
+                if($challan_item_childs->count() > 0){
+                    $arr[] = [
+                        'name' => $challan_item->mcon_items->name,
+                        'packing_qty' => (int) $challan_item_childs[0]['packing_qty'],
+                        'barcodes' => $challan_item_childs->pluck('barcode'),
+                        'barcode_copy' => $challan_item_childs->count(),
+                        'packing_uom' => (int) $challan_item_childs[0]['packing_uom']
+                    ];
+                }
+            }
+        }
+        
+        $data['qry'] = $arr;
         return view('mcontrading.import.labeling', compact('data'));
     }
 
@@ -89,29 +108,29 @@ class InvoiceController extends Controller
             $cq = ChallanItemsChild::whereDate('created_at', date('Y-m-d'))->count() + 1;
             $barcode = date('ymd').$cq;        
             if($cq < 10){
-                $barcode = date('ymd').'000'.$cq;
-            } else if($cq < 100){
                 $barcode = date('ymd').'00'.$cq;
-            } else if($cq < 1000){
+            } else if($cq < 100){
                 $barcode = date('ymd').'0'.$cq;
             }
+            
+            for($i = 1; $i <= $items['barcode_copy']; $i++){
+                $cic = new ChallanItemsChild;
+                $cic->challan_items_id = $items['id'];
+                $cic->packing_qty = $items['packing_qty'];
+                $cic->packing_uom = $items['packing_unit_id'];
+                $cic->barcode_copy = 1;//$items['barcode_copy'];
+                $cic->barcode = $barcode.$i;
+                $cic->created_by = auth()->user()->id;
+                $cic->save();    
+            }
 
-            $cic = new ChallanItemsChild;
-            $cic->challan_items_id = $items['id'];
-            $cic->packing_qty = $items['packing_qty'];
-            $cic->packing_uom = $items['packing_unit_id'];
-            $cic->barcode_copy = $items['barcode_copy'];
-            $cic->barcode = $barcode;
-            $cic->created_by = auth()->user()->id;
-            $cic->save();
-
-            $info = ChallanItemsChild::with(['challan_info.mcon_items', 'challan_info.uom'])->find($cic->id);
+            // $info = ChallanItemsChild::with(['challan_info.mcon_items', 'challan_info.uom'])->find($cic->id);
 
             DB::commit();
             return response()->json([
                 'err' => 'success',
                 'msg' => 'Action is Successful',
-                'data' => $info
+                'data' => [], //$info
             ]);
         } catch (\Exception $e) {
             DB::rollBack();
@@ -131,7 +150,7 @@ class InvoiceController extends Controller
     public function GrnConfirm(Request $req){
         $grn_items = $req->input('grn_items');
         $grn_id = $req->input('challan_id');
-        
+        // dd($grn_items);
         DB::beginTransaction();
         try {
             $cdp = ConsignmentDispatch::find($grn_id);
@@ -141,11 +160,31 @@ class InvoiceController extends Controller
             $cdp->save();
 
             foreach ($grn_items as $grn_item) {
-                $product = Product::find($grn_item['item_id']);
-                new InventoryActionControl($product, $cdp->warehouse_id, $grn_item['total_price'], $grn_item['packing_qty'], 'active', $grn_id, 2, $grn_id, $grn_item['barcode']);
+                // dd($grn_item['challan_id'], $grn_item['item_id'], $grn_item['total_price']);
+                $dd = DB::table('mcontrading.challan_items')->where([
+                    'challan_id' => $grn_item['challan_id'],
+                    'item_id' => $grn_item['item_id']
+                    ])->first();
+                $cc = ChallanDetails::find((int) $dd->id);
+                $cc->landed_cost = $grn_item['total_price'];
+                $cc->save();
+                    // dd($cc);
+                    
+                $qry = ChallanDetails::with(['challan_item_childs'])->where('challan_id', $grn_item['challan_id'])->where('item_id', $grn_item['item_id'])->get();
+                // dd($qry);
+                if($qry){
+                    foreach($qry as $ftc){
+                        foreach($ftc->challan_item_childs as $challan_item_child){
+                            $product = Product::find($ftc['item_id']);
+                            // dd($ftc['landed_cost']);
+                            new InventoryActionControl($product, $cdp->warehouse_id, $ftc['landed_cost'], $challan_item_child['packing_qty'], 'active', $grn_id, 2, $grn_id, $challan_item_child['barcode']);
+                        }    
+                    }
+                }                
             }
 
             DB::commit();
+            // dd('33');
             return response()->json([
                 'err' => 'success',
                 'msg' => 'GRN is Successfully Done',
@@ -160,6 +199,7 @@ class InvoiceController extends Controller
     }
 
     public function DoGRN($id){
+        $data['uoms'] = DB::table('uom')->orderBy('measurement_short_name', 'asc')->get();
         $qry = ConsignmentDispatch::with([
             'import_master.import_child_item_details',
             'challan_items.mcon_items.productUnit', 
@@ -171,13 +211,14 @@ class InvoiceController extends Controller
             'grn_by'
         ])->where('packing_status', 1)->whereNull('grn_status')->find($id);
         // return $qry;
-        // return $qry->consignment_id;
+
         $uoms = DB::table('uom')->orderBy('measurement_short_name', 'asc')->get()->keyBy('id');
         $duties = isset($qry->consignment_id) ? ImportMaster::with(['bill_entry.custom_duty.chemical_duty'])->find($qry->consignment_id) : '';
         // return $duties;
         $acceptance_amount = $duty_amount_tk = $freight_charge = 0;
-        //bill of entry values
+        //bill of entry cost
         $total_cost = $bill_of_entry_cost = 0;
+        //bill of entry - custom duty cost
         $duty_amount = $assesment_value = $other_cost = $transport_cost = $others_charge = 0;
         if($duties){
             $acceptance_amount = $duties->acceptance_amount;
@@ -195,75 +236,52 @@ class InvoiceController extends Controller
                 $total_cost += $bill_of_entry_cost;
             }
         }
-        // return $total_cost;
-        $arr = [];
-        if($qry){
-            foreach($qry->challan_items as $challan_item){
-                $item_name = $uom = $item_id = '';
-                $packing_qty = 0;
-                $barcode_copy = 0;
-                foreach($challan_item->challan_item_childs as $challan_item_child){
-                    if((int) $challan_item_child->challan_items_id == (int) $challan_item->id){
-                        // dd((int) $challan_item_child->challan_items_id, (int) $challan_item->id);
-                        $item_name = $challan_item->mcon_items->name;
-                        $item_id = $challan_item->mcon_items->id;
-                        $packing_qty = $challan_item_child->packing_qty;
-                        $barcode_copy = $challan_item_child->barcode_copy;
-                        $uom = $uoms[$challan_item_child->packing_uom]->measurement_short_name;
-                        $custom_duty_value = $bill_of_entry_cost;
-                        $duty_cost = 0;
-                        if($duties){
-                            if($duties->bill_entry){
-                                foreach($duties->bill_entry->custom_duty as $custom_duty){
-                                    // dd($custom_duty->item_id, $challan_item->item_id);
-                                    if($custom_duty->item_id == $challan_item->item_id){
-                                        $custom_duty_value += collect($custom_duty->chemical_duty)->sum('amount');
-                                        // dd($custom_duty_value);
-                                    }
-                                }    
-                            }
-                        }
-                        
-                        $unit_price = 0;
-                        foreach($qry->import_master->import_child_item_details as $import_child_item_detail){
-                            if($import_child_item_detail->mr_cat_item_id == $challan_item->item_id){
-                                // dd($import_child_item_detail->mr_cat_item_id, $challan_item->item_id);
-                                $unit_price = ($import_child_item_detail->imp_value + $custom_duty_value) / $import_child_item_detail->pi_qty;
-                            }
-                        }
 
-                        $arr[] = [
-                            'item_id' => $item_id,
-                            'challan_id' => $challan_item->id,
-                            'item_name' => $item_name,
-                            'packing_qty' => $packing_qty,
-                            'barcode_copy' => $barcode_copy,
-                            'barcode' => $challan_item_child->barcode,
-                            'packing_uom' => $uom,
-                            'unit_price' => number_format($unit_price, 2, '.', ''),
-                            'total_price' => number_format($packing_qty * $unit_price, 2, '.', ''),
-                            'bill_of_entry_cost' => $bill_of_entry_cost,
-                            'duty_cost' => $duty_cost
-                        ];
+        $arr = [];
+        $challan_items = $qry->challan_items;
+        foreach($challan_items as $challan_item){
+            $challan_item_childs = collect($challan_item->challan_item_childs);
+            if($challan_item_childs->count() > 0){
+                $unit_price = 0;
+                foreach($challan_item->challan_item_childs as $challan_item_child){
+                    $custom_duty_value = $bill_of_entry_cost;
+                    $duty_cost = 0;
+                    if($duties){
+                        if($duties->bill_entry){
+                            foreach($duties->bill_entry->custom_duty as $custom_duty){
+                                // dd($custom_duty->item_id, $challan_item->item_id);
+                                if($custom_duty->item_id == $challan_item->item_id){
+                                    $custom_duty_value += collect($custom_duty->chemical_duty)->sum('amount');
+                                    // dd($custom_duty_value);
+                                }
+                            }    
+                        }
+                    }
+                    
+                    foreach($qry->import_master->import_child_item_details as $import_child_item_detail){
+                        if($import_child_item_detail->mr_cat_item_id == $challan_item->item_id){
+                            // dd($import_child_item_detail->mr_cat_item_id, $challan_item->item_id);
+                            $unit_price = ($import_child_item_detail->imp_value + $custom_duty_value) / $import_child_item_detail->pi_qty;
+                        }
                     }
                 }
+                $arr[] = [
+                    'id' => $challan_item->id,
+                    'challan_id' => (int) $challan_item->challan_id,
+                    'item_name' => $challan_item->mcon_items->name,
+                    'item_id' => $challan_item->mcon_items->id,
+                    'packing_qty' => (int) $challan_item_childs[0]['packing_qty'],
+                    'barcode_copy' => $challan_item_childs->count(),
+                    'packing_uom' => (int) $challan_item_childs[0]['packing_uom'],
 
-                // if($item_name && $item_id){
-                //     $arr[] = [
-                //         'item_id' => $item_id,
-                //         'challan_id' => $challan_item->id,
-                //         'item_name' => $item_name,
-                //         'packing_qty' => $packing_qty. ' * '. $barcode_copy,
-                //         'packing_uom' => $uom,
-                //         'unit_price' => number_format($unit_price, 2, '.', ''),
-                //         'total_price' => number_format($packing_qty * $unit_price, 2, '.', '')
-                //     ];
-                // }
+                    'unit_price' => number_format($unit_price, 2, '.', ''),
+                    'total_price' => number_format($challan_item_childs[0]['packing_qty'] * $unit_price, 2, '.', ''),
+                    'bill_of_entry_cost' => $bill_of_entry_cost,
+                    'duty_cost' => $duty_cost
+                ];
             }
-
-            // return $arr;
         }
-        
+
         $data['qry'] = $arr;
         $data['challan_id'] = $id;
         return view('mcontrading.import.do-grn', compact('data'));
@@ -373,12 +391,80 @@ class InvoiceController extends Controller
         //
     }
 
+    public function saveLandingCost(Request $req){
+        $data = $req->data;
+        // dd($data['item_id']);
+        $qry = ChallanDetails::where('challan_id', $data['challan_id'])->where('item_id', $data['item_id'])->update([
+            'landed_cost' => $data['landed_cost'],
+            'sales_margin_p' => $data['sales_margin_p'],
+            'sales_margin' => $data['sales_margin'],
+            'selling_price_p' => $data['selling_price_p'],
+            'selling_price' => $data['selling_price'],
+        ]);
+    }
+
     public function salesMarginSetupItemData($id){
-        return $id;
+        
+        $qry = ConsignmentDispatch::with([
+            'import_master.import_child_item_details',
+            'challan_items.mcon_items.productUnit', 
+            'challan_items.uom', 
+            'challan_items.challan_item_childs',
+            'warehouse', 
+            'gate_in_by',
+            'quality_ensure_by',
+            'grn_by'
+        ])
+        ->where('packing_status', 1)
+        ->whereHas('challan_items', function($q) use($id){
+            $q->where('item_id', $id);
+            // ->where(function($r){
+            //     $r->whereNull('landed_cost')->orWhere('landed_cost', 0);
+            // });
+        })
+        // ->whereNull('grn_status')
+        ->first();
+        // dd($qry);
+
+        $uoms = DB::table('uom')->orderBy('measurement_short_name', 'asc')->get()->keyBy('id');
+        $data['challan_info'] = $qry->challan_items;
+        $data['duties'] = $qry && isset($qry->consignment_id) ? ImportMaster::with(['bill_entry.custom_duty.chemical_duty.chemical_duty_info'])->find($qry->consignment_id) : '';
+
+        // return $duties;
+        // $acceptance_amount = $duty_amount_tk = $freight_charge = 0;
+        // //bill of entry cost
+        // $total_cost = $bill_of_entry_cost = 0;
+        // //bill of entry - custom duty cost
+        // $duty_amount = $assesment_value = $other_cost = $transport_cost = $others_charge = 0;
+        // if($duties){
+        //     $acceptance_amount = $duties->acceptance_amount;
+        //     $duty_amount_tk = $duties->duty_amount_tk;
+        //     $freight_charge = $duties->freight_charge;
+        //     $total_cost += $acceptance_amount + $duty_amount_tk + $freight_charge;
+        //     if($duties->bill_entry){
+        //         $bill_of_entry = $duties->bill_entry;
+        //         $duty_amount = $bill_of_entry->duty_amount;
+        //         $assesment_value = $bill_of_entry->assesment_value;
+        //         $other_cost = $bill_of_entry->other_cost;
+        //         $transport_cost = $bill_of_entry->transport_cost;
+        //         $others_charge = $bill_of_entry->others_charge;
+        //         $bill_of_entry_cost += $duty_amount + $assesment_value + $other_cost + $transport_cost + $others_charge;
+        //         $total_cost += $bill_of_entry_cost;
+        //     }
+        // }
+        return $data;
+        // return $qry->consignment_id;
+        // $arr = [];
+        // foreach($qry as $ftc){
+        //     $duties = isset($qry->consignment_id) ? ImportMaster::with(['bill_entry.custom_duty.chemical_duty'])->find($qry->consignment_id) : '';
+        //     $arr[] = [
+
+        //     ];
+        // }
     }
 
     public function salesMarginSetupData(Request $e){
-        $qry = ChallanDetails::with(['mcon_items'])->groupBy('item_id')->get();
+        $qry = ChallanDetails::with(['mcon_items', 'challan_info'])->groupBy('item_id')->groupBy('challan_id')->latest()->get();
         return $qry;
     }
 

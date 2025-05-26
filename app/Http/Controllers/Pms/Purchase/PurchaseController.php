@@ -488,6 +488,7 @@ class PurchaseController extends BaseController
         $data['users'] = User::with('employee.department')->get();
         $data['requisition'] = Requisition::with('requisitionItems')->find($data['purchaseOrder']->purchaseOrderRequisitions[0]['requisition_id']);
         $data['chartOfAccountsOptions'] = chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers());
+
         return view('pms.backend.pages.purchase.edit', $data);
 
     }
@@ -497,16 +498,19 @@ class PurchaseController extends BaseController
         // dd($request->all());
         $data['status'] = 'error';
         DB::beginTransaction();
+        
         try {
             $purchaseOrder = PurchaseOrder::with('purchaseOrderRequisitions.requisition.requisitionItems')->find($request->update_id);
             $is_payment_term_changed = 0;
             $new_payment_terms = [];
             $notified_to = $new_payment_terms_request_by = $new_payment_terms_requested_at = $new_payment_terms_id = $new_payment_terms_status = $new_payment_terms_approved_by = $new_payment_terms_approved_at = NULL;
             if($request->new_payment_terms_id){
+                // dd(User::where('associate_id',auth()->user()->employee->reporting_to)->first());
                 $is_payment_term_changed = 1;
                 $new_payment_terms_id = $request->new_payment_terms_id;
-                $notified_to = User::where('associate_id',auth()->user()->employee->reporting_to)->first();
-                $notified_to = $notified_to ? $notified_to->id : NULL;
+                $notified_to_check = User::where('associate_id',auth()->user()->employee->reporting_to)->first();
+                $notified_to = $notified_to_check ? $notified_to_check->id : NULL;
+                // dd($notified_to);
                 $new_payment_terms_status = 'pending';
                 $new_payment_terms_request_by = auth()->user()->id;
                 $new_payment_terms_requested_at = now();                
@@ -536,7 +540,8 @@ class PurchaseController extends BaseController
                 $new_payment_terms_approved_by = auth()->user()->id;
                 $new_payment_terms_approved_at = now();
             }
-            
+
+            // dd($notified_to);
             $purchaseOrder->update([
                 'hr_unit_id' => $request->hr_unit_id,
                 'receiver_id' => $request->receiver_id,
@@ -554,6 +559,8 @@ class PurchaseController extends BaseController
                 'new_payment_terms_approved_by' => $new_payment_terms_approved_by,
                 'new_payment_terms_approved_at' => $new_payment_terms_approved_at
             ]);
+
+            // dd($purchaseOrder);
             $productIds=collect($request->po_items)->pluck('product_id')->unique()->toArray();
             if($request->product_type != 3){
                 $productData = Product::whereIn('id',$productIds)->pluck('expense_account_id','id')->toArray();

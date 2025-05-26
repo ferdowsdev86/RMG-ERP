@@ -22,6 +22,7 @@ Route::group(['prefix' => 'industrial_engineering', 'namespace' => 'IndustrialEn
     Route::resource('operation-breakdown', 'OperationBreakdown\OperationBreakdownController');
     Route::get('/operation-breakdown-list', 'OperationBreakdown\OperationBreakdownController@indexList');
     Route::get('/operation-breakdown-style-qty/{style_id}', 'OperationBreakdown\OperationBreakdownController@styleQty');
+    Route::get('/operation-breakdown-style-shipment-info/{style_id}', 'OperationBreakdown\OperationBreakdownController@shipmentInfo');
     Route::post('/operation-breakdown-part-operations', 'OperationBreakdown\OperationBreakdownController@unitPartOperations');
     Route::get('/operation-breakdown-attributes', 'OperationBreakdown\OperationBreakdownController@attributes');
     Route::get('operation-breakdown/by-part/{part}', 'OperationBreakdown\OperationBreakdownController@show');
@@ -41,6 +42,14 @@ Route::group(['prefix' => 'industrial_engineering', 'namespace' => 'IndustrialEn
     Route::resource('new-operation-library', 'Setup\NewOperationLibraryController');
     Route::get('/new-operation-library-list', 'Setup\NewOperationLibraryController@dataTable');
 
+    Route::resource('pressure-foots', 'Setup\PressureFootsController');
+    Route::get('/pressure-foots-list', 'Setup\PressureFootsController@dataTable');
+
+    Route::resource('folder', 'Setup\FolderController');
+    Route::get('/folder-list', 'Setup\FolderController@dataTable');
+
+    Route::resource('guide', 'Setup\GuideController');
+    Route::get('/guide-list', 'Setup\GuideController@dataTable');
 
     Route::resource('npt-process', 'NptProcessController');
     Route::get('npt-process-list', 'NptProcessController@dataTable');

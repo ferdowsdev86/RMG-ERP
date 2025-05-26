@@ -68,18 +68,18 @@
                         <br>
                         <h4 style="marging-top:10px; text-align:center; font-weight:600">Delivery Challan</h4>
                     </div>
-
-                    <div class="row mb-6">
-                        <div class="col-md-4">
-                            <p class="mb-1"><strong>Challan No.:</strong>{{`MTL-${challan.challan_code}`.toUpperCase()}}</p>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Challan No.: </strong>{{`MTL-${challan.challan_code}`.toUpperCase()}}</p>
+                            <p class="mb-1"><strong>Challan Date: </strong> {{ challan.challan_date }}</p> 
+                            <p class="mb-1"><strong>PO No :</strong> {{ challan.po_code }}</p> 
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Customer Name: </strong>{{`MTL-${challan.challan_code}`.toUpperCase()}}</p>
+                            <p class="mb-1"><strong>Delivery Address: </strong>{{ challan.delivery_address }}</p>
                         </div>
                     </div>
-
-                    <div class="row mb-6">
-                        <div class="col-md-4">
-                            <p class="mb-1"><strong>Challan Date :</strong> {{ challan.challan_date }}</p> 
-                        </div>
-                    </div>
+                    
                     <table class="table table-bordered align-middle mt-3 w-100" style="width:100%">
                         <thead>
                             <tr>
@@ -108,7 +108,7 @@
                             </tr>
                         </tbody>
                     </table>
-                    <div class="mt-3"><strong>Remarks:</strong> </div>
+                    <div class="mt-3"><strong>Remarks: {{ challan.remarks }}</strong> </div>
 
                     <div class="row mt-5">
                         <div class="col-md-4 text-center">

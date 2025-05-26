@@ -296,7 +296,6 @@ class PiForwardingController extends Controller
     }
   }
 
-
   public function pifowdinglistdata(Request $request)
   {
     $consignment_no = $request->consignment_no ?? null;
@@ -318,8 +317,10 @@ class PiForwardingController extends Controller
         ->leftJoin('cm_file as fi', 'a.file_id', 'fi.id')
         ->select(
         'a.pi_lc_portion',
+        'a.pi_lc_portion_no',
         'a.id','a.post_tt_no',
-        'a.pi_no',
+        // 'a.pi_no',
+        DB::raw("(CASE WHEN a.pi_lc_portion_no is not null THEN a.pi_lc_portion_no ELSE a.pi_no END) as pi_no"),
         'a.total_pi_qty',
         'a.status',
         'a.pi_category',
@@ -369,6 +370,7 @@ class PiForwardingController extends Controller
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('a.pi_no', 'like', "%{$request->search}%")
+                ->orWhere('a.pi_lc_portion_no', 'like', "%{$request->search}%")
                 ->orWhereRaw("CASE WHEN a.contract_id IS NOT NULL THEN sbyr.b_shortname WHEN a.elc_id IS NOT NULL THEN ebyr.b_shortname ELSE byr.b_shortname END like ?", "%{$request->search}%")
                 ->orWhere('b.sup_name', 'like', "%{$request->search}%")
                 ->orWhere('f.file_no', 'like', "%{$request->search}%")

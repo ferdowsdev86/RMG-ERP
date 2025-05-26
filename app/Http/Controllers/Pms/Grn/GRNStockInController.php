@@ -439,7 +439,7 @@ class GRNStockInController extends Controller
                         $product = Product::findOrFail($model->relGoodsReceivedItems->product_id);
                     }
 
-                    new InventoryActionControl($product, $wareHouse, $model->total_amount, $model->received_qty, 'active', $model->relGoodsReceivedItems->relGoodsReceivedNote->grn_reference_no,$is_material,'');
+                    new InventoryActionControl($product, $wareHouse, $model->total_amount, $model->received_qty, 'active', $model->relGoodsReceivedItems->relGoodsReceivedNote->grn_reference_no,$is_material,'','');
 
                     $model->is_grn_complete = 'yes';
                     $model->warehouse_id = $wareHouse->id;

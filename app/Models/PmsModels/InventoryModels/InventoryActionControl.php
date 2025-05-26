@@ -13,8 +13,9 @@ class InventoryActionControl extends Model
     protected $reference;
     protected $is_material;
     protected $grn_id;
+    protected $barcode;
 
-    public function __construct($product, $warehouses, $totalPrice, $qty, $status, $reference,$is_material,$grn_id)
+    public function __construct($product, $warehouses, $totalPrice, $qty, $status, $reference,$is_material,$grn_id,$barcode)
     {
         $this->product = $product;
         $this->warehouses = $warehouses;
@@ -24,6 +25,7 @@ class InventoryActionControl extends Model
         $this->reference = $reference;
         $this->is_material = $is_material;
         $this->grn_id = $grn_id;
+        $this->barcode = $barcode;
         $this->insertInventorySummaries();
         $this->storeInventoryDetails();
         $this->storeInventoryLog();
@@ -31,6 +33,7 @@ class InventoryActionControl extends Model
 
     public function insertInventorySummaries()
     {
+        // dd($this->totalPrice);
         if($this->is_material == 1)
         {
             $model = InventorySummary::where(['category_id'=> $this->product->mcat_id,'product_id'=>$this->product->id,'is_material'=>$this->is_material])->first();
@@ -64,7 +67,17 @@ class InventoryActionControl extends Model
         {
             $model =InventoryDetails::where(['category_id'=>$this->product->mcat_id,'product_id'=>$this->product->id,'warehouse_id'=>$this->warehouses->id,'is_material'=>$this->is_material])->first();
         }else{
-            $model =InventoryDetails::where(['category_id'=>$this->product->category->id,'product_id'=>$this->product->id,'warehouse_id'=> ($this->is_material == 2 ? $this->warehouses : $this->warehouses->id)])->first();
+            $model =InventoryDetails::where([
+                'category_id' => $this->product->category->id,
+                'product_id' => $this->product->id,
+                'warehouse_id' => ($this->is_material == 2 ? $this->warehouses : $this->warehouses->id)
+            ]);
+            
+            if($this->barcode){
+                $model = $model->where('barcode', $this->barcode);
+            }
+
+            $model = $model->first();
         }
 
 
@@ -87,6 +100,7 @@ class InventoryActionControl extends Model
         $detail->hr_unit_id = isset(auth()->user()->employee->as_unit_id)?auth()->user()->employee->as_unit_id:null;
         $detail->status = $this->status;
         $detail->grn_id = isset($this->grn_id) ? $this->grn_id : NULL;
+        $detail->barcode = isset($this->barcode) ? $this->barcode : NULL;
         $detail->rem_qty = $this->qty;
         $detail->save();
     }

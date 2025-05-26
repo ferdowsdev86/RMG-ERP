@@ -649,6 +649,7 @@ export default {
                     let bk_qty = 0;
                     txData.req_qty = 0;
                     txData.total_value = 0;
+                    txData.stock_data = [];
                     //     }
                     // });
                 });

@@ -106,7 +106,7 @@
             <div class="panel-body">
                 <div v-for="code in itemCode">
                     <template v-for="n in parseInt(noOfCopy)">
-                        <div class="text-center font-weight-bold" style="width: 288px">{{ code.name }}<br>Qty: {{ code.qty }}</div>
+                        <div class="text-center font-weight-bold" style="width: 200px">{{ code.name }}<br>Qty: {{ code.qty }}</div>
                         <barcode :value="code.code" tag="svg"></barcode>
                     </template>
                 </div>
@@ -190,7 +190,7 @@ export default {
 
                 this.barcode_items.push({
                     'name': rsp_dt.challan_info?.mcon_items?.name,
-                    'sku': rsp_dt.challan_info?.mcon_items?.sku,
+                    'sku': rsp_dt.barcode,
                     'qty': rsp_dt.packing_qty+this.uom_name,
                     'barcode_copy': rsp_dt.barcode_copy
                 });

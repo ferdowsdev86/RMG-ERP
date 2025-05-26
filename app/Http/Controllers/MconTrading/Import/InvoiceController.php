@@ -394,7 +394,7 @@ class InvoiceController extends Controller
     public function saveLandingCost(Request $req){
         $data = $req->data;
         // dd($data['item_id']);
-        $qry = ChallanDetails::where('challan_id', $data['challan_id'])->where('item_id', $data['item_id'])->update([
+        $qry = ChallanDetails::where('id', $data['challan_id'])->update([
             'landed_cost' => $data['landed_cost'],
             'sales_margin_p' => $data['sales_margin_p'],
             'sales_margin' => $data['sales_margin'],

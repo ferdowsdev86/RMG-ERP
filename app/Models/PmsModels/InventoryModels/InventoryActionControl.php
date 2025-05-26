@@ -33,6 +33,7 @@ class InventoryActionControl extends Model
 
     public function insertInventorySummaries()
     {
+        // dd($this->totalPrice);
         if($this->is_material == 1)
         {
             $model = InventorySummary::where(['category_id'=> $this->product->mcat_id,'product_id'=>$this->product->id,'is_material'=>$this->is_material])->first();

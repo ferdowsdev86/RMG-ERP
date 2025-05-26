@@ -24,19 +24,15 @@
                                 <tr class="text-center" v-if="dataLoading">
                                     <th colspan="6"><i class="fa fa-spin fa-spinner"></i> Data Loading. Please wait...</th>
                                 </tr>
-                                <template v-for="(dt3) in rspData">
-                                    <template v-for="(dt2) in dt3.challan_items">
-                                        <tr v-for="(dt, k) in dt2.challan_item_childs" :key="k">
-                                            <td class="text-center">{{  k+1 }}</td>
-                                            <td>{{ dt2.mcon_items?.name }}</td>                                    
-                                            <td class="text-center">{{ dt.packing_qty }}</td>
-                                            <td class="text-center">{{ dt.barcode_copy }}</td>
-                                            <td class="text-center">
-                                                <button class="btn btn-sm btn-success" @click="generate(dt2.mcon_items, dt)">Barcode Generate</button>
-                                            </td>
-                                        </tr>
-                                    </template>
-                                </template>
+                                <tr v-for="(dt, k) in rspData" :key="k">
+                                    <td class="text-center">{{  k+1 }}</td>
+                                    <td>{{ dt.name }}</td>                                    
+                                    <td class="text-center">{{ dt.packing_qty }}</td>
+                                    <td class="text-center">{{ dt.barcode_copy }}</td>
+                                    <td class="text-center">
+                                        <button class="btn btn-sm btn-success" @click="generate(dt)">Barcode Generate</button>
+                                    </td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -49,15 +45,20 @@
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title">Barcode List</h5>
+                        <button type="button" class="btn btn-sm btn-primary hidden-print pull-right" @click="printReport()"
+                        data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"
+                        style="font-size: 14px;margin-left: 10px;margin-right: 50px;position:absolute; right:0;">
+                            <i class="las la-print"></i>
+                        </button>
                         <button type="button" class="close" @click="barcodeModal = false">
                         <span>&times;</span>
                         </button>
                     </div>
-                    <div class="modal-body" style="height: 700px; overflow-y: scroll;">
+                    <div class="modal-body" style="height: 700px; overflow-y: scroll;" id="printArea">
                         <div v-for="code in itemCode">
                             <template v-for="n in parseInt(noOfCopy)">
-                                <div class="text-center font-weight-bold" style="width: 288px">{{ code.name }}<br>Qty: {{ code.qty }}</div>
-                                <barcode :value="code.code" tag="svg"></barcode>
+                                <div class="text-center font-weight-bold" style="width: 200px">{{ code.name }}<br>Qty: {{ code.qty }}</div>
+                                <barcode :value="code.code[n-1]" tag="svg"></barcode>
                             </template>
                         </div>
                     </div>
@@ -101,13 +102,22 @@ export default {
         
     },
     methods: {
-        generate(item, row) {
+        generate(item) {
+            console.log(item);
             this.barcodeModal = true;
-            this.getUomName(row.packing_uom);
-            this.itemCode = [{name: item.name, code: row.barcode, qty: row.packing_qty+this.uom_name}];
-            this.noOfCopy = row.barcode_copy ?? this.barcodeGenerate;
+            this.getUomName(item.packing_uom);
+            this.itemCode = [{name: item.name, code: item.barcodes, qty: item.packing_qty+this.uom_name}];
+            this.noOfCopy = item.barcode_copy ?? this.barcodeGenerate;
         },
-
+        printReport() {
+            var base_url = window.location.origin;
+            var print = new SimplePrint({
+                styles: [
+                    base_url + "/assets/css/print/production/bundle_slip2.css",
+                ],
+            });
+            print.render(document.getElementById("printArea"));
+        },
         getUomName(id) {
             this.uoms.forEach(u => {
                 if(u.id == id){

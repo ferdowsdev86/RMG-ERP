@@ -23,7 +23,21 @@ class ProductController extends Controller{
 
     public function stock(){
         $data['warehouse'] = Warehouse::whereUnitId(20)->get();
-        $data['qry'] = Product::with(['category', 'productUnit', 'stock.warehouse'])->where('sku', 'like', 'MTL-%')->get();
+        // $data['qry'] = Product::with(['category', 'productUnit', 'stock.warehouse'])->where('sku', 'like', 'MTL-%')->get();
+        $data['qry'] = DB::table('pms.inventory_details as pid')
+            ->select('p.name as product_name','p.sku', 'pu.unit_name', 'c.name as category_name', 'w.name as warehouse_name',
+                DB::raw('SUM(pid.rem_qty) as stock')    
+            )
+            ->where('pid.rem_qty', '>', 0)
+            ->where('pid.is_material', 2)
+            ->leftJoin('pms.products as p', 'pid.product_id', 'p.id')
+            ->leftJoin('pms.warehouses as w', 'pid.warehouse_id', 'w.id')
+            ->leftJoin('pms.categories as c', 'p.category_id', 'c.id')
+            ->leftJoin('pms.product_units as pu', 'p.product_unit_id', 'pu.id')
+            ->groupBy(['pid.warehouse_id', 'pid.product_id'])
+            ->get();
+
+        // return $data['qry'];
         return view('mcontrading.product.stock', compact('data'));
     }
     

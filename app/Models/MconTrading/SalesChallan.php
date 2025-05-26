@@ -11,7 +11,7 @@ class SalesChallan extends Model
     protected $guarded = [];
 
     protected $fillable = [
-        'challan_code','po_id','challan_date','customer_id','warehouse_id','unit_id','total_ch_qty','total_amount','vat_amount','discount_amount','net_amount','created_by','updated_by'
+        'challan_code','po_id','challan_date','customer_id','warehouse_id','unit_id','total_ch_qty','total_amount','vat_amount','discount_amount','net_amount','created_by','updated_by', 'delivery_address', 'remarks'
     ];
 
     protected $dates = [

@@ -94,7 +94,7 @@
                                             <th style="width: 1%;">UOM</th>
                                             <th style="width: 2%;">Available Qty</th>
                                             <th style="width: 2%;">Sales Margin</th>
-                                            <th style="width: 2%;">Unit Price</th>
+                                            <th style="width: 10%;">Unit Price</th>
                                             <th style="width: 10%;">Qty</th>
                                             <!-- <th style="width: 2%;">Avg Unit Price</th> -->
                                             <!-- <th style="width: 10%;">Price X QTY</th> -->
@@ -294,16 +294,20 @@
                                         <tr>
                                             <th scope="col">SL</th>
                                             <th scope="col">Qty</th>
-                                            <th scope="col">Unit Price</th>
                                             <th scope="col">Sales Margin Price</th>
+                                            <th scope="col">Selling Price</th>
                                         </tr>
                                         </thead>
                                         <tbody>
                                         <tr v-for="(pd, index) in salesMarginData.details" :key="index">
                                             <td>{{ index + 1 }}</td>
                                             <td>{{ pd.qty }}</td>
-                                            <td class="text-right">{{ pd.unit_price }}</td>
-                                            <td class="text-right">{{ pd.sales_margin }}</td>
+                                            <td class="text-right">{{ parseFloat(pd.unit_price).toFixed(2) }}</td>
+                                            <td class="text-right">{{ parseFloat(pd.sales_margin) > 0?parseFloat(pd.sales_margin).toFixed(2):0 }}</td>
+                                        </tr>
+                                        <tr v-if="salesMarginData.details.length > 0">
+                                            <td colspan="3" class="text-muted">Sales Margin Price</td>
+                                            <td class="text-right">{{ salesMarginData.sales_margin }}</td>
                                         </tr>
                                         <tr v-if="salesMarginData.length === 0">
                                             <td colspan="4" class="text-muted">No data available</td>

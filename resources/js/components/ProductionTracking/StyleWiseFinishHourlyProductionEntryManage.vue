@@ -196,7 +196,9 @@
 
                                                                             <template v-if="lineData.values && lineData.values.length">
                                                                                 <tr :key="`${fk}_${lk}`">
-                                                                                    <td colspan="10"><strong>LINE:</strong> {{ lineData.name }}</td>
+                                                                                    <td colspan="4"><strong>LINE:</strong> {{ lineData.name }}</td>
+                                                                                    <td style="font-size: 20px;">{{ lineData.todays_production }}</td>
+                                                                                    <td colspan="2">&nbsp;</td>
                                                                                 </tr>
                                                                                 <tr v-for="(styleData, sk) in lineData.values" :key="`${fk}_${lk}_${sk}`" :style="`background-color: ${styleData.background_color};`">
                                                                                     <!-- <td>{{ styleData.values }}</td> -->
@@ -247,7 +249,9 @@
                                                             <tbody>
                                                                 <template v-if="lineData.values && lineData.values.length">
                                                                     <tr>
-                                                                        <td colspan="2">Line: {{ lineData.name }} </td>
+                                                                        <td colspan="3">Line: {{ lineData.name }} </td>
+                                                                        <td style="font-size: 20px;">{{ lineData.todays_production }}</td>
+                                                                        <td colspan="3">&nbsp;</td>
                                                                     </tr>
                                                                     <tr v-for="(styleData, sk) in lineData.values" :key="`${lk}_${sk}`" :style="`background-color: ${styleData.background_color};`">
 
@@ -311,7 +315,9 @@
 
                                                             <template v-if="lineData.values && lineData.values.length">
                                                                 <tr :key="`${fk}_${lk}`">
-                                                                    <td colspan="10"><strong>LINE:</strong> {{ lineData.name }}</td>
+                                                                    <td colspan="4"><strong>LINE:</strong> {{ lineData.name }}</td>
+                                                                    <td style="font-size: 22px;">{{ lineData.todays_production }}</td>
+                                                                    <td colspan="2">&nbsp;</td>
                                                                 </tr>
                                                                 <tr v-for="(styleData, sk) in lineData.values" :key="`${fk}_${lk}_${sk}`" :style="`background-color: ${styleData.background_color};`">
                                                                     <!-- <td>{{ styleData.values }}</td> -->

@@ -174,7 +174,51 @@
                         </div>
                     </form>
                     <form v-else>
-                        <input type="text" v-model="style_id" @input="searchStyle" placeholder="Search Style" class="form-control" />
+                        <!-- <input type="text" v-model="style_id" @input="searchStyle" placeholder="Search Style" class="form-control" />
+                        <button type="button" @click="searchStyle" class="btn btn-primary">Search</button> -->
+                        <div class="input-group" v-if="!newStyleSerchView">
+                            <input type="text" v-model="style_id" @input="searchStyle" placeholder="Search Style" class="form-control" />
+                            <div class="input-group-append">
+                                <button type="button" @click="newStyleSerch" class="btn btn-primary p-0">
+                                <i class="las la-plus-square" style="font-size: x-large;padding: 4px;"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2" v-if="newStyleSerchView">
+                            <v-select
+                                v-model="styleNameGet"
+                                :filterable="false"
+                                :options="stylesDatas"
+                                label="stl_no_name"
+                                :reduce="style => style.stl_id"
+                                @input="onStyleAdd"
+                                @search="onSearchStyle"
+                                id="style_id"
+                                placeholder="Type to search style..."
+                                >
+                                <template #no-options>
+                                    Type at least 3 characters to search style ...
+                                </template>
+                            </v-select>
+                            <!-- <input type="text" v-model="styleData.style_id"  placeholder="Search Style"  class="form-control" /> -->
+                            <!-- <v-select v-model="styleNameGet" :filterable="false" :options="stylesDatas" label="e_stl_no"
+                                                :reduce="style=>style.stl_id" @search="onSearchStyle" id="employee_id" placeholder="Type to search style ...">
+                                <template slot="no-options">
+                                Type to search style ...
+                                </template>
+                            </v-select> -->
+                            <!-- <label for="employee_id">Employee ID</label> -->
+                            <input type="text" v-model="styleData.lines_style_for_target" placeholder="Style Target" class="form-control text-center" style="margin-left: 2px; margin-right: 2px; width: 72px;"/>
+
+                            <button type="button" @click="addStyle(styleData, lineData)" class="btn btn-primary d-flex align-items-center justify-content-center" style="height: 38px;    padding-left: 2px; padding-right: 2px;margin-left: 2px; margin-right: 2px;">
+                               <i class="las la-arrow-circle-up" style="font-size: x-large;"></i>
+                            </button>
+
+                            <button type="button" @click="backStyleSerch" class="btn btn-primary d-flex align-items-center justify-content-center" style="height: 38px; padding-left: 2px; padding-right: 2px;margin-left: 2px; margin-right: 2px;">
+                                <i class="las la-undo"></i>
+                            </button>
+                        </div>
+
                         <h4 class="capilize">Floor: {{ lineData.hr_floor_name }}</h4>
                         <table class="table table-bordered table-hover table-head">
                             <thead data-v-36abebfb>
@@ -292,12 +336,15 @@ export default {
         return {
             loading: false,
             styleloading: false,
+            newStyleSerchView: false,
             line: null,
             key: null,
             displayStyleForm: false,
             lineData: [],
+            styleNameGet: '',
             lineLists: [],
             result_data: [],
+            stylesDatas: [],
             result_data_all: [],
             result_data_allList: [],
             closed_po: [],
@@ -363,6 +410,48 @@ export default {
             const pattern = new RegExp(`(${this.escapeRegex(this.search)})`, "gi");
             return text.replace(pattern, `<mark style="font-size: 22px; background-color: #fad61a;">$1</mark>`);
         },
+        newStyleSerch() {
+            this.newStyleSerchView = true;
+        },
+        onSearchStyle(search, loading) {
+            console.log("Search Term:", search);
+
+            if (search.length >= 3) {
+                this.stylesDatas = [];
+                loading(true);
+
+                axios.post(`/production-tracking/style-wise-finish-hourly-production/style-search`, { search: search })
+                    .then(response => {
+                        console.log("Search Result:", response.data);
+                        this.stylesDatas = response.data;
+                    })
+                    .catch(error => {
+                        console.log(error);
+                        this.errors = true;
+                    })
+                    .finally(() => {
+                        loading(false);
+                    });
+            }
+        },
+        backStyleSerch() {
+            this.newStyleSerchView = false;
+        },
+        onStyleAdd(stl_id) {
+            this.styleData.stl_id = stl_id;
+            const selected = this.stylesDatas.find(style => style.stl_id === stl_id);
+            this.styleData.e_stl_no = selected.e_stl_no;
+        },
+        addStyle(styleData) {
+            this.result_data_allList.push({
+                    e_stl_no: styleData.e_stl_no ?? null,
+                    lines_style_for_target: styleData.lines_style_for_target,
+                    po_id: styleData.po_id ?? null,
+                    stl_id: styleData.stl_id,
+                });
+            this.result_data_all = this.result_data_allList.sort((a, b) => b.lines_style_for_target - a.lines_style_for_target);
+        },
+
        // updateStyleTarget(styleData) {
             // alert('update');
             // console.log(styleData);
@@ -399,7 +488,7 @@ export default {
         closeStyleModal() {
             this.displayStyleForm = false;
         },
-       saveStyleTarget(data){
+       saveStyleTarget(data){        
         // let result_data = Object.values(data);   
         // const allValues1 = result_data.flatMap(item => item.values); 
         // const allValues2 = allValues1.flatMap(item => item.values); 
@@ -612,6 +701,20 @@ export default {
 </script>
 
 <style scoped>
+    .vs--open .vs__dropdown-toggle{
+         width: 150% !important;
+    }
+    .vs__dropdown-toggle > ul{
+        width: 150% !important;
+    }
+    .vs__dropdown-menu {
+        width: 200% !important;
+            z-index: 999999 !important;
+
+    }
+    .vs--single {
+        width: 100% !important;
+    }
     .custom-offcanvas {
         position: fixed;
         top: 0;

@@ -1565,9 +1565,25 @@ class StyleWiseFinishHourlyProductionController extends Controller
             $q->lines_style_for_target = $target_date[$q->stl_id]->target_qty ?? 0;
             return $q;
         });
+        $stylesAll = collect($styles)->sortByDesc('lines_style_for_target')->values()->toArray();
+        return response()->json($stylesAll, 200);
+    }
 
+    public function styleSearch(Request $request)
+    {
+         $search_text = $request->search ?? null;
+         $data = [];
+         $data = DB::table("mr_style as s")
+            ->leftJoin("mr_season as se", "s.mr_season_se_id", "se.se_id")
+            ->select("s.stl_id", "s.stl_no as e_stl_no",
+                DB::raw("CONCAT_WS('-', s.stl_no, se.se_name, s.stl_year) as stl_no_name"))
+            ->where(function ($q) use ($search_text) {
+                    $q->where('s.stl_no', 'LIKE', "%{$search_text}%")
+                        ->orWhere('s.stl_id', 'LIKE', "%{$search_text}%");
+            })
+            ->get();
 
-        return response()->json($styles, 200);
+        return response()->json($data, 200);
     }
 
 }

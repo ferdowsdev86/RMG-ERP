@@ -40,6 +40,7 @@ Route::prefix('/mcontrading')->as('mcontrading.')->group(function (){
     Route::get('sales-margin-setup', 'MconTrading\Import\InvoiceController@salesMarginSetup');
     Route::get('sales-margin-setup-data', 'MconTrading\Import\InvoiceController@salesMarginSetupData');
     Route::get('sales-margin-setup/get-item-info/{item_id}', 'MconTrading\Import\InvoiceController@salesMarginSetupItemData');
+    Route::post('save-landing-cost', 'MconTrading\Import\InvoiceController@saveLandingCost');
 });
 
 /*

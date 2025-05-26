@@ -80,45 +80,50 @@
                                                 <td>{{ d.po_ex_fty }}</td>
                                                 <td>
                                                     <ul style="list-style: none; display: inline-flex;">
-                                                        <li style="border: 1px solid #efefef; margin-right: 10px;">
+                                                        <li style="border: 1px solid #a7a6a6; margin-right: 10px;">
                                                             <div style="display: flex; align-items: center; gap: 6px; padding: 2px;">
-                                                                <i style="font-size: 20px;" class="las la-cut"></i>:
+                                                                <img style="height: 30px;" src="/assets/images/operation/cutting-opr-clr.png" alt="cutting"/>
+                                                                <!-- <i style="font-size: 20px;" class="las la-cut"></i>: -->
                                                                 <label class="custom-checkbox">
                                                                     <input type="checkbox" v-model="d.is_cutting_close" @change="savePoOperationCloses(d, 'cutting')">
                                                                     <span class="checkmark" :class="{ checked: d.is_cutting_close }"></span>
                                                                 </label>
                                                             </div>
                                                         </li>
-                                                        <li style="border: 1px solid #efefef; margin-right: 10px;">
+                                                        <li style="border: 1px solid #a7a6a6; margin-right: 10px;">
                                                             <div style="display: flex; align-items: center; gap: 6px; padding: 2px;">
-                                                                <i style="font-size: 20px;" class="las la-ruler-combined"></i>:
+                                                                <img style="height: 30px;" src="/assets/images/operation/sewing-opr-clr.png" alt="sewing"/>
+                                                                <!-- <i style="font-size: 20px;" class="las la-ruler-combined"></i>: -->
                                                                 <label class="custom-checkbox">
                                                                     <input type="checkbox" v-model="d.is_sewing_close" @change="savePoOperationCloses(d, 'sewing')">
                                                                     <span class="checkmark" :class="{ checked: d.is_sewing_close }"></span>
                                                                 </label>
                                                             </div>
                                                         </li>
-                                                        <li style="border: 1px solid #efefef; margin-right: 10px;">
+                                                        <li style="border: 1px solid #a7a6a6; margin-right: 10px;">
                                                             <div style="display: flex; align-items: center; gap: 6px; padding: 2px;">
-                                                                <i style="font-size: 20px;" class="las la-tint"></i>:
+                                                                <img style="height: 30px;" src="/assets/images/operation/washing-opr-clr.png" alt="washing"/>
+                                                                <!-- <i style="font-size: 20px;" class="las la-tint"></i>: -->
                                                                 <label class="custom-checkbox">
                                                                     <input type="checkbox" v-model="d.is_washing_close" @change="savePoOperationCloses(d, 'washing')">
                                                                     <span class="checkmark" :class="{ checked: d.is_washing_close }"></span>
                                                                 </label>
                                                             </div>
                                                         </li>
-                                                        <li style="border: 1px solid #efefef; margin-right: 10px;">
+                                                        <li style="border: 1px solid #a7a6a6; margin-right: 10px;">
                                                             <div style="display: flex; align-items: center; gap: 6px; padding: 2px;">
-                                                                <i style="font-size: 20px;" class="las la-tshirt"></i>:
+                                                                <img style="height: 30px;" src="/assets/images/operation/finishing-opr-clr.png" alt="finishing"/>
+                                                                <!-- <i style="font-size: 20px;" class="las la-tshirt"></i>: -->
                                                                 <label class="custom-checkbox">
                                                                     <input type="checkbox" v-model="d.is_finishing_close" @change="savePoOperationCloses(d, 'finishing')">
                                                                     <span class="checkmark" :class="{ checked: d.is_finishing_close }"></span>
                                                                 </label>
                                                             </div>
                                                         </li>
-                                                        <li style="border: 1px solid #efefef;">
+                                                        <li style="border: 1px solid #a7a6a6;">
                                                             <div style="display: flex; align-items: center; gap: 6px; padding: 2px;">
-                                                                <i style="font-size: 20px;" class="las la-box-open"></i>:
+                                                                <img style="height: 30px;" src="/assets/images/operation/packing-opr-clr.png" alt="packing"/>
+                                                                <!-- <i style="font-size: 20px;" class="las la-box-open"></i>: -->
                                                                 <label class="custom-checkbox">
                                                                     <input type="checkbox" v-model="d.is_packing_close" @change="savePoOperationCloses(d, 'packing')">
                                                                     <span class="checkmark" :class="{ checked: d.is_packing_close }"></span>

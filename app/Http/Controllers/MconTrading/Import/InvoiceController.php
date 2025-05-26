@@ -142,7 +142,7 @@ class InvoiceController extends Controller
 
             foreach ($grn_items as $grn_item) {
                 $product = Product::find($grn_item['item_id']);
-                new InventoryActionControl($product, $cdp->warehouse_id, $grn_item['total_price'], $grn_item['packing_qty'], 'active', $grn_id, 2, $grn_id);
+                new InventoryActionControl($product, $cdp->warehouse_id, $grn_item['total_price'], $grn_item['packing_qty'], 'active', $grn_id, 2, $grn_id, $grn_item['barcode']);
             }
 
             DB::commit();
@@ -171,53 +171,98 @@ class InvoiceController extends Controller
             'grn_by'
         ])->where('packing_status', 1)->whereNull('grn_status')->find($id);
         // return $qry;
-
+        // return $qry->consignment_id;
         $uoms = DB::table('uom')->orderBy('measurement_short_name', 'asc')->get()->keyBy('id');
         $duties = isset($qry->consignment_id) ? ImportMaster::with(['bill_entry.custom_duty.chemical_duty'])->find($qry->consignment_id) : '';
-
+        // return $duties;
+        $acceptance_amount = $duty_amount_tk = $freight_charge = 0;
+        //bill of entry values
+        $total_cost = $bill_of_entry_cost = 0;
+        $duty_amount = $assesment_value = $other_cost = $transport_cost = $others_charge = 0;
+        if($duties){
+            $acceptance_amount = $duties->acceptance_amount;
+            $duty_amount_tk = $duties->duty_amount_tk;
+            $freight_charge = $duties->freight_charge;
+            $total_cost += $acceptance_amount + $duty_amount_tk + $freight_charge;
+            if($duties->bill_entry){
+                $bill_of_entry = $duties->bill_entry;
+                $duty_amount = $bill_of_entry->duty_amount;
+                $assesment_value = $bill_of_entry->assesment_value;
+                $other_cost = $bill_of_entry->other_cost;
+                $transport_cost = $bill_of_entry->transport_cost;
+                $others_charge = $bill_of_entry->others_charge;
+                $bill_of_entry_cost += $duty_amount + $assesment_value + $other_cost + $transport_cost + $others_charge;
+                $total_cost += $bill_of_entry_cost;
+            }
+        }
+        // return $total_cost;
         $arr = [];
         if($qry){
             foreach($qry->challan_items as $challan_item){
                 $item_name = $uom = $item_id = '';
                 $packing_qty = 0;
-                $unit_price = 0;
+                $barcode_copy = 0;
                 foreach($challan_item->challan_item_childs as $challan_item_child){
-                    if($challan_item_child->challan_items_id == $challan_item->id){
+                    if((int) $challan_item_child->challan_items_id == (int) $challan_item->id){
+                        // dd((int) $challan_item_child->challan_items_id, (int) $challan_item->id);
                         $item_name = $challan_item->mcon_items->name;
                         $item_id = $challan_item->mcon_items->id;
                         $packing_qty = $challan_item_child->packing_qty;
+                        $barcode_copy = $challan_item_child->barcode_copy;
                         $uom = $uoms[$challan_item_child->packing_uom]->measurement_short_name;
-                        $custom_duty_value = 0;
+                        $custom_duty_value = $bill_of_entry_cost;
+                        $duty_cost = 0;
                         if($duties){
                             if($duties->bill_entry){
                                 foreach($duties->bill_entry->custom_duty as $custom_duty){
+                                    // dd($custom_duty->item_id, $challan_item->item_id);
                                     if($custom_duty->item_id == $challan_item->item_id){
-                                        $custom_duty_value = collect($custom_duty->chemical_duty)->sum('amount');
+                                        $custom_duty_value += collect($custom_duty->chemical_duty)->sum('amount');
+                                        // dd($custom_duty_value);
                                     }
                                 }    
                             }
                         }
                         
+                        $unit_price = 0;
                         foreach($qry->import_master->import_child_item_details as $import_child_item_detail){
                             if($import_child_item_detail->mr_cat_item_id == $challan_item->item_id){
+                                // dd($import_child_item_detail->mr_cat_item_id, $challan_item->item_id);
                                 $unit_price = ($import_child_item_detail->imp_value + $custom_duty_value) / $import_child_item_detail->pi_qty;
                             }
                         }
+
+                        $arr[] = [
+                            'item_id' => $item_id,
+                            'challan_id' => $challan_item->id,
+                            'item_name' => $item_name,
+                            'packing_qty' => $packing_qty,
+                            'barcode_copy' => $barcode_copy,
+                            'barcode' => $challan_item_child->barcode,
+                            'packing_uom' => $uom,
+                            'unit_price' => number_format($unit_price, 2, '.', ''),
+                            'total_price' => number_format($packing_qty * $unit_price, 2, '.', ''),
+                            'bill_of_entry_cost' => $bill_of_entry_cost,
+                            'duty_cost' => $duty_cost
+                        ];
                     }
                 }
-                if($item_name && $item_id){
-                    $arr[] = [
-                        'item_id' => $item_id,
-                        'challan_id' => $challan_item->id,
-                        'item_name' => $item_name,
-                        'packing_qty' => $packing_qty,
-                        'packing_uom' => $uom,
-                        'unit_price' => number_format($unit_price, 2, '.', ''),
-                        'total_price' => number_format($packing_qty * $unit_price, 2, '.', '')
-                    ];
-                }
-            }    
-        }        
+
+                // if($item_name && $item_id){
+                //     $arr[] = [
+                //         'item_id' => $item_id,
+                //         'challan_id' => $challan_item->id,
+                //         'item_name' => $item_name,
+                //         'packing_qty' => $packing_qty. ' * '. $barcode_copy,
+                //         'packing_uom' => $uom,
+                //         'unit_price' => number_format($unit_price, 2, '.', ''),
+                //         'total_price' => number_format($packing_qty * $unit_price, 2, '.', '')
+                //     ];
+                // }
+            }
+
+            // return $arr;
+        }
         
         $data['qry'] = $arr;
         $data['challan_id'] = $id;

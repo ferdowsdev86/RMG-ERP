@@ -73,7 +73,7 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
 
     $router->get('/get-po-operation-closes', 'PoOperationCloseController@getPoOperationCloses');
     $router->patch('/save-po-operation-closes', 'PoOperationCloseController@savePoOperationCloses');
-
+    $router->post('style-wise-finish-hourly-production/style-search', 'StyleWiseFinishHourlyProductionController@styleSearch');
 
     // hourly production entry
     $router->resource('hourly-production', 'HourlyProductionEntryController')->middleware('role:Super Admin|Developer');

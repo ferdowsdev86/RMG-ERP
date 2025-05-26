@@ -17,7 +17,7 @@
                 </ul><!-- /.breadcrumb -->
             </div>
             @include('inc/message')
-            <store-inventory-warehouse-setup :attributes="{{ json_encode($data) }}" />
+            <store-inventory-warehouse-setup :attributes="{{ json_encode($data) }}"  :candelete="{{ json_encode(auth()->user()->can('Warehouse Delete')) }}" />
         </div>
     </div><!--main-content-->
 @endsection

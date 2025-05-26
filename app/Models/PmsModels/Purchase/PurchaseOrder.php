@@ -54,7 +54,8 @@ class PurchaseOrder extends Model
         'new_payment_terms_requested_at',
         'new_payment_terms_approved_by',
         'new_payment_terms_approved_at',
-        'new_payment_terms_id'
+        'new_payment_terms_id',
+        'notified_to'
     ];
 
     public function relQuotation()

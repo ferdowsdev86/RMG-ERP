@@ -104,7 +104,7 @@ export default {
         generate(item, row) {
             this.barcodeModal = true;
             this.getUomName(row.packing_uom);
-            this.itemCode = [{name: item.name, code: item.sku, qty: row.packing_qty+this.uom_name}];
+            this.itemCode = [{name: item.name, code: row.barcode, qty: row.packing_qty+this.uom_name}];
             this.noOfCopy = row.barcode_copy ?? this.barcodeGenerate;
         },
 

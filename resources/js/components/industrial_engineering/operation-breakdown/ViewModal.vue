@@ -8,7 +8,7 @@
                                 <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
                                     <i class="las la-chevron-left"></i>
                                 </a>
-                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Operations Configuration Details</h5>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Operation Breakdown Details</h5>
                             </div>
                             <div class="col-md-4 text-right">
                                  <button
@@ -77,9 +77,9 @@
                                                 <td><strong>ORDER QTY</strong></td>
                                                 <td>{{ style_qty }}</td>
                                                 <td><strong>SEWING START DATE</strong></td>
-                                                <td></td>
+                                                <td>{{ sewing_date }}</td>
                                                 <td><strong>SHIPMENT DATE</strong></td>
-                                                <td style="color: red;"><strong></strong></td>
+                                                <td style="color: red;"><strong>{{ shipment_date }}</strong></td>
 
                                             </tr>
                                             <tr>
@@ -118,7 +118,7 @@
                                     </table>
 
                                 </div>
-                                <div class="col-md-12 table-responsive py-0" style="height:600px;z-index: 99;">
+                                <div class="col-md-12 table-responsive py-0">
                                     <table class="table table-bordered table-sm" style="width: 100%;">
                                         <thead>
                                             <tr class="bg-primary text-center sticky-head">
@@ -152,9 +152,9 @@
                                                         <td>{{ op.aml }}</td>
                                                         <td>{{ op.op }}</td>
                                                         <td>{{ op.hp }}</td>
-                                                        <td>{{ op.pressure_foots }}</td>
-                                                        <td>{{ op.folder }}</td>
-                                                        <td>{{ op.attachemnt_gauge }}</td>
+                                                        <td>{{ op.pf_name }}</td>
+                                                        <td>{{ op.folder_name }}</td>
+                                                        <td>{{ op.guide_name }}</td>
                                                         <td>{{ op.remarks }}</td>
                                                     </tr>
                                                 </template>
@@ -186,6 +186,14 @@
                                                 </template>
                                             </tr>
                                         </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <td colspan="2" class="text-center"><b>Total Op/Hp</b></td>
+                                                <td class="text-center"><b>{{ machine_data.op_machine_total }}</b></td>
+                                                <td class="text-center"><b>{{ machine_data.hp_machine_total }}</b></td>
+                                                <td colspan="2"  class="text-center"><b>{{ parseFloat(machine_data.op_machine_total||0) + parseFloat(machine_data.hp_machine_total||0) }}</b></td>
+                                            </tr>
+                                        </tfoot>
                                     </table>
 
                                 </div>
@@ -208,12 +216,15 @@ export default {
             operationLists:[],
             machine_data:[],
             style_qty:0,
-            total_column:3
+            total_column:3,
+            sewing_date: null,
+            shipment_date: null,
         }
     },
     created(){
         this.loader = true;
         this.fetchStyleTotalQty();
+        this.fetchStyleShipmentInfo();
         this.fetchOperationList();
     },
     computed:{
@@ -228,6 +239,18 @@ export default {
             axios.get(`/industrial_engineering/operation-breakdown-style-qty/${this.item.style_id}`)
                         .then((response) => {
                             this.style_qty = response.data.qty;
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                        });
+        },
+        fetchStyleShipmentInfo()
+        {
+            this.sewing_date = this.shipment_date = null;
+            axios.get(`/industrial_engineering/operation-breakdown-style-shipment-info/${this.item.style_id}`)
+                        .then((response) => {
+                            this.sewing_date = response.data.sewing_date;
+                            this.shipment_date = response.data.shipment_date;
                         })
                         .catch((error) => {
                             console.log(error);

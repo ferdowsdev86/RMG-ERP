@@ -400,10 +400,13 @@ export default {
 
     },
     created() {
-        var now = moment(new Date());
-        this.fields.po_date = moment(now).format('YYYY-MM-DD');
+        this.setPoDate();
     },
     methods: {
+        setPoDate() {
+            var now = moment(new Date());
+            this.fields.po_date = moment(now).format('YYYY-MM-DD');
+        },
         addSalesMargin(product) {
             console.log(product);
             this.salesMarginData = product;
@@ -423,7 +426,7 @@ export default {
                 $.notify('Product already added','error');
                 return;
             }
-             console.log(product);
+             // console.log(product);
             // Find full product details from list
             const getproduct = this.productsList.find(p => p.id === product);
             if (!getproduct) {
@@ -484,7 +487,7 @@ export default {
                 product_id:null,
                 unit_id:null,
                 opr_id:null,
-                po_date:null,
+                po_date: this.fields.po_date,
                 total_amount:0,
                 discount_amount:0,
                 discount:0,

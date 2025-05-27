@@ -3094,7 +3094,7 @@ class ReportBuilderController extends Controller
                 ->leftJoin('hr_unit as e', $unitName, '=', 'e.hr_unit_id')
                 ->leftJoin('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
                 ->leftJoin('mr_order_bom_other_costing as bc', 'a.order_id', '=', 'bc.mr_order_entry_order_id')
-                ->whereNotNull('p.mr_order_entry_order_id')
+                // ->whereNotNull('p.mr_order_entry_order_id')
                 ->when(count($unit) > 0, function ($q) use ($unit) {
                     $q->whereIn('e.hr_unit_short_name', $unit);
                 })
@@ -3122,6 +3122,7 @@ class ReportBuilderController extends Controller
                 })
                 ->whereIn('a.order_type', [1,3,5])
                 // ->unique('a.order_id')
+                ->groupBy('a.order_id')
                 ->orderBy('a.order_year', 'desc')
                 ->orderBy('a.order_month', 'desc')
                 ->get())->all();
@@ -3131,7 +3132,7 @@ class ReportBuilderController extends Controller
         ->unique('erp_id')
         ->values();
         // $monthlyOrder = array_merge($nullPoOrders, $notNullPoOrders);
-        // dd($monthlyOrder);
+        // dd(collect($nullPoOrders)->sum('order_qty'), collect($notNullPoOrders)->unique('erp_id')->sum('order_qty'),collect($monthlyOrder)->sum('order_qty'), $nullPoOrders, $monthlyOrder);
         // $MonthlyOracleOrders = $this->getMonthlyOracleOrders($unit, $input, $year, $month);
         $MonthlyOracleOrders = [];
 
@@ -3196,7 +3197,7 @@ class ReportBuilderController extends Controller
             ->where('mr_operation_opr_id', 9)
             ->get()->keyBy('mr_style_stl_id');
 
-        $poList = DB::table('mr_purchase_order as a')
+        $poQuery = DB::table('mr_purchase_order as a')
             ->select([
                 'a.po_id as id', 'a.mr_order_entry_order_id', 'b.order_code as mbm_order', 'a.po_no', 'a.po_qty', 'a.po_ex_fty', 'c.clr_name', 'cnt.cnt_name as country', 'a.item_description', 'a.selling_fob',
                 DB::raw('a.po_qty * a.selling_fob as po_value'),
@@ -3208,9 +3209,14 @@ class ReportBuilderController extends Controller
             ->leftJoin('mbmcomm.export_master as em', 'epo.export_master_id', '=', 'em.id')
             ->leftJoin('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
             ->leftJoin('mr_material_color as c', 'c.clr_id', '=', 'a.clr_id')
-            ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
-            ->whereIn('a.mr_order_entry_order_id', $orderId)
-            ->groupBy('a.po_id')
+            ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id');
+        if(isset($input['ex_factory_from']) && $input['ex_factory_from'] != ''){
+            $poQuery->whereBetween('a.po_ex_fty', [$input['ex_factory_from'], $input['ex_factory_to']]);
+        }else {
+            $poQuery->whereIn('a.mr_order_entry_order_id', $orderId);
+        }
+         
+        $poList = $poQuery->groupBy('a.po_id')
             ->get()
             ->groupBy('mbm_order');
 

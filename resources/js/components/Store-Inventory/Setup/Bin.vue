@@ -25,7 +25,7 @@
                                         </template>
                                         <template v-slot:item.actions="{ item }">
                                             <a class="btn btn-xs btn-info text-white" @click="editBin(item, tableData.indexOf(item))"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                            <a class="btn btn-xs btn-danger text-white" @click="deleteBin(item, tableData.indexOf(item))"><i class="fa fa-trash"></i></a>
+                                            <a class="btn btn-xs btn-danger text-white" v-if="is_approval" @click="deleteBin(item, tableData.indexOf(item))"><i class="fa fa-trash"></i></a>
                                         </template>
                                     </v-data-table>
                                 </div>
@@ -124,6 +124,7 @@
             return {
                 url: window.location.origin,
                 loading: true,
+                is_approval: false,
                 totalDesserts: 0,
                 options: {},
                 dialogDelete: false,
@@ -181,10 +182,11 @@
                 errors: {},
             };
         },
-        props: ["attributes"],
+        props: ["attributes", "candelete"],
         created() {
             this.tableData = this.attributes.bin;
             this.warehouseList = this.attributes.warehouseList;
+            this.is_approval = this.candelete;
         },
         watch: {
             options: {

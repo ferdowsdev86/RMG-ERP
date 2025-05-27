@@ -303,12 +303,12 @@
                                         <tr v-for="(pd, index) in salesMarginData.details" :key="index">
                                             <td>{{ index + 1 }}</td>
                                             <td>{{ pd.qty }}</td>
-                                            <td class="text-right">{{ parseFloat(pd.unit_price).toFixed(2) }}</td>
                                             <td class="text-right">{{ parseFloat(pd.sales_margin) > 0?parseFloat(pd.sales_margin).toFixed(2):0 }}</td>
+                                            <td class="text-right">{{ parseFloat(pd.unit_price).toFixed(2) }}</td>
                                         </tr>
                                         <tr v-if="salesMarginData.details.length > 0">
                                             <td colspan="3" class="text-muted">Sales Margin Price</td>
-                                            <td class="text-right">{{ salesMarginData.sales_margin }}</td>
+                                            <td class="text-right">{{ salesMarginData.unit_price }}</td>
                                         </tr>
                                         <tr v-if="salesMarginData.length === 0">
                                             <td colspan="4" class="text-muted">No data available</td>

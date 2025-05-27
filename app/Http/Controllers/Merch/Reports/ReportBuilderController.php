@@ -417,6 +417,7 @@ class ReportBuilderController extends Controller
                 $result['total_po'] = collect($getData['buyer_wise_data'])->flatten(1)->sum('total_po');
                 $result['total_po_value'] = collect($getData['buyer_wise_data'])->flatten(1)->sum('total_po_value');
                 $result['total_export_po'] = collect($getData['buyer_wise_data'])->flatten(1)->sum('total_export_po');
+                $result['total_hub_export_po'] = collect($getData['buyer_wise_data'])->flatten(1)->sum('total_hub_export_po');
                 $result['total_export_po_value'] = collect($getData['buyer_wise_data'])->flatten(1)->sum('total_export_po_value');
 
             }
@@ -3202,6 +3203,7 @@ class ReportBuilderController extends Controller
                 'a.po_id as id', 'a.mr_order_entry_order_id', 'b.order_code as mbm_order', 'a.po_no', 'a.po_qty', 'a.po_ex_fty', 'c.clr_name', 'cnt.cnt_name as country', 'a.item_description', 'a.selling_fob',
                 DB::raw('a.po_qty * a.selling_fob as po_value'),
                 DB::raw("SUM(CASE WHEN em.ex_factory_date IS NULL THEN 0 ELSE epo.inv_qty END) as export_qty"),
+                DB::raw("SUM(CASE WHEN em.hub_ex_factory_date IS NOT NULL THEN (epo.inv_qty-epo.transfer_qty) ELSE 0 END) as hub_export_qty"),
                 DB::raw("MAX(CASE WHEN em.ex_factory_date IS NULL THEN 0 ELSE epo.unit_price END) as export_price"),
                 DB::raw("SUM(CASE WHEN em.ex_factory_date IS NULL THEN 0 ELSE epo.unit_price * epo.inv_qty END) as export_value"),
             ])
@@ -3251,9 +3253,7 @@ class ReportBuilderController extends Controller
             $q->total_fob = $orderFob[$q->order_id]->orderFob ?? 0;
             $q->wash_cm = $washCost[$q->stl_id]->unit_price ?? 0;
             $q->wsh_cm = $washCost[$q->stl_id]->wash_price ?? 0;
-            $q->total_order_fob = $q->order_qty * $q->total_fob;
-            $q->total_order_cm = $q->order_qty * $q->cm;
-            $q->total_order_wash = $q->order_qty * $q->wsh_cm;
+            
             $q->wash_type = '';
             $q->wash_type_data = '';
             $q->unit_sort = $unitsSortingOrder[$q->unit] ?? 5;
@@ -3296,16 +3296,23 @@ class ReportBuilderController extends Controller
                 $q->total_po = collect($q->poList)->sum('po_qty');
                 $q->total_po_value = collect($q->poList)->sum('po_value');
                 $q->total_export_po = collect($q->poList)->sum('export_qty');
+                $q->total_hub_export_po = collect($q->poList)->sum('hub_export_qty');
                 $q->total_export_po_value = collect($q->poList)->sum('export_value');
                 $q->count_po = collect($q->poList)->count();
             } else {
                 $q->total_po = 0;
                 $q->total_po_value = 0;
                 $q->total_export_po = 0;
+                $q->total_hub_export_po = 0;
                 $q->total_export_po_value = 0;
                 $q->count_po = 0;
             }
-
+            if($q->total_po > 0 && $q->total_po != $q->order_qty) {
+                $q->order_qty = $q->total_po;
+            }
+            $q->total_order_fob = $q->order_qty * $q->total_fob;
+            $q->total_order_cm = $q->order_qty * $q->cm;
+            $q->total_order_wash = $q->order_qty * $q->wsh_cm;
 
             if (isset($input['po_no']) && $input['po_no'] != '') {
                 if (collect($q->poList)->contains('po_no', $input['po_no'])) {
@@ -3334,6 +3341,7 @@ class ReportBuilderController extends Controller
                     $buyer->po_qty        = $b->sum('total_po');
                     $buyer->total_po_value = $b->sum('total_po_value');
                     $buyer->export_po_qty = $b->sum('total_export_po');
+                    $buyer->hub_export_po_qty = $b->sum('total_hub_export_po');
                     $buyer->total_export_po_value = $b->sum('total_export_po_value');
                     $buyer->cm            = $b->avg('cm');
                     $buyer->total_cm      = $b->sum('total_order_cm');
@@ -3350,6 +3358,7 @@ class ReportBuilderController extends Controller
                 $unit->po_qty         = $u->sum('total_po');
                 $unit->total_po_value = $u->sum('total_po_value');
                 $unit->export_po_qty = $u->sum('total_export_po');
+                $unit->hub_export_po_qty = $u->sum('total_hub_export_po');
                 $unit->total_export_po_value = $u->sum('total_export_po_value');
                 $unit->cm             = $u->avg('cm');
                 $unit->total_cm       = $u->sum('total_order_cm');

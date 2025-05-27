@@ -145,9 +145,28 @@
                                             </div>
                                             
                                            
-                                            <div class="col-md-12 d-flex justify-content-between mb-2 pt-0">
-                                                <button type="button" class="btn btn-sm btn-success text-white" title="Add More Part" @click="addMorePart()"><i class="fa fa-plus-circle"></i></button>
-                                                <button type="button" class="btn btn-sm btn-primary text-white" @click="confirmSMV()"><i class="fa fa-check-circle"></i> Confirm SMV</button>
+                                            <div class="col-md-12 mb-2 pt-0">
+                                                <div class="row">
+                                                    <div class="col-md-3">
+                                                        <v-select
+                                                            class="select-data flex-grow-1"
+                                                            v-model="part_id"
+                                                            :options="operationPartList"
+                                                            label="name"
+                                                            :reduce="(operationPart) => operationPart.id"
+                                                            placeholder="Select Part Name" style="width: 100%;"
+                                                        ></v-select>
+                                                    </div>
+                                                     <div class="col-md-1 text-left">
+                                                        <button type="button" class="btn btn-sm btn-success text-white" title="Add More Part" @click="addMorePart()"><i class="fa fa-plus-circle"></i></button>
+                                                    </div>
+                                                    <div class="col-md-8 text-right">
+                                                        <button type="button" class="btn btn-sm btn-primary text-white" @click="confirmSMV()"><i class="fa fa-check-circle"></i> Confirm SMV</button>
+                                                    </div>
+                                                </div>
+                                               
+                                                
+                                                
                                             </div>
                                             <div class="col-md-12 table-responsive py-0" style="height:500px;z-index: 99;">
                                                 <table class="table table-bordered table-sm" style="width: 100%;">
@@ -179,24 +198,66 @@
                                                             </tr>
                                                         </template>
                                                         <template v-else>
+                                                            <tr class="sticky-head-search">
+                                                                <td colspan="2"></td>
+                                                                <td>
+                                                                    <input type="text" class="form-control" v-model="filter.operation_name" placeholder="Search Operation" />
+                                                                </td>
+                                                                <td>
+                                                                     <v-select
+                                                                        class="select-data flex-grow-1"
+                                                                        id="mc_id" 
+                                                                        v-model="filter.mc_id"
+                                                                        :options="machineList"
+                                                                        label="name" 
+                                                                        :reduce="(mc) => mc.id"
+                                                                        placeholder="Select" style="min-width: 100px;"
+                                                                    ></v-select>
+                                                                </td>
+                                                                 <td colspan="6"></td>
+                                                                <td>
+                                                                     <v-select
+                                                                        class="select-data flex-grow-1"
+                                                                        id="pf_id" 
+                                                                        v-model="filter.pf_id"
+                                                                        :options="pressureFoots"
+                                                                        label="name" 
+                                                                        :reduce="(pf) => pf.id"
+                                                                        placeholder="Select" style="min-width: 100px;"
+                                                                    ></v-select>
+                                                                </td>
+                                                                <td>
+                                                                     <v-select
+                                                                        class="select-data flex-grow-1"
+                                                                        id="folder_id" 
+                                                                        v-model="filter.folder_id"
+                                                                        :options="folders"
+                                                                        label="name" 
+                                                                        :reduce="(f) => f.id"
+                                                                        placeholder="Select" style="min-width: 100px;"
+                                                                    ></v-select>
+                                                                </td>
+                                                                <td>
+                                                                     <v-select
+                                                                        class="select-data flex-grow-1"
+                                                                        id="guide_id" 
+                                                                        v-model="filter.guide_id"
+                                                                        :options="guides"
+                                                                        label="name" 
+                                                                        :reduce="(g) => g.id"
+                                                                        placeholder="Select" style="min-width: 100px;"
+                                                                    ></v-select>
+                                                                </td>
+                                                                <td><button type="button" class="btn btn-sm btn-danger text-white" title="Reset Filter" @click="resetFilter()"><i class="fa fa-undo"></i></button></td>
+                                                            </tr>
                                                             <template v-if="Object.keys(fields.operationLists).length">
                                                                 <template v-for="(part,i) in operation_list">
                                                                     <tr :key="`${i}`" class="table-success">
                                                                         <td class="text-center">
                                                                             <button type="button" class="btn btn-sm btn-danger text-white" @click="removePart(i)"><i class="fa fa-trash"></i></button>
                                                                         </td>
-                                                                        <td colspan="4">
-                                                                            <v-select
-                                                                                class="select-data flex-grow-1"
-                                                                                :id="`part_id_${i}`" 
-                                                                                v-model="part.part_id"
-                                                                                :options="operationPartList"
-                                                                                label="name" @input="fetchPartOperations(part,i)"
-                                                                                :reduce="(operationPart) => operationPart.id"
-                                                                                placeholder="Select Part Name"
-                                                                            ></v-select>
-                                                                        </td>
-                                                                        <td colspan="9" class="text-left">
+                                                                        <td colspan="3">{{ part.part_name }} </td>
+                                                                        <td colspan="10" class="text-left">
                                                                             <button v-if="part.part_id" type="button" class="btn btn-sm btn-warning text-white" @click="fetchPartOperations(part,i)"><i class="fa fa-th-list"></i></button>
                                                                         </td>
                                                                     </tr>
@@ -600,7 +661,15 @@ data() {
         checkAll:false,
         op_machine_total:null,
         hp_machine_total:null,
-        summary:[]
+        summary:[],
+        filter: {
+            operation_name: null,
+            mc_id: null,
+            pf_id: null,
+            folder_id: null,
+            guide_id: null,
+        },
+        part_id:null
     };
 },
 
@@ -613,10 +682,94 @@ created() {
 },
 
 computed: {
-    operation_list()
-    {
-       return  Object.keys(this.fields.operationLists).length ? this.fields.operationLists : [];
-    },
+    operation_list() {
+    const op_data = Array.isArray(this.fields.operationLists) ? this.fields.operationLists : [];
+
+    const hasFilter =
+      this.filter.operation_name ||
+      this.filter.mc_id ||
+      this.filter.pf_id ||
+      this.filter.folder_id ||
+      this.filter.guide_id;
+
+    if (!op_data.length) return [];
+
+    return op_data.map(part => {
+      // Always use original ops safely
+      const originalOps = Object.values(part.operations || {});
+
+      const filteredOps = hasFilter
+        ? originalOps.filter(op =>
+            (!this.filter.operation_name || op.operation_name?.includes(this.filter.operation_name)) &&
+            (!this.filter.mc_id || op.mc_id?.includes(this.filter.mc_id)) &&
+            (!this.filter.pf_id || op.pf_id?.includes(this.filter.pf_id)) &&
+            (!this.filter.folder_id || op.folder_id?.includes(this.filter.folder_id)) &&
+            (!this.filter.guide_id || op.guide_id?.includes(this.filter.guide_id))
+          )
+        : originalOps;
+
+      return {
+        ...part,
+        operations: filteredOps
+      };
+    }).filter(part => {
+      // Only filter parts out if filter is active and ops are empty
+      return hasFilter ? part.operations.length > 0 : true;
+    });
+  },
+    // operation_list()
+    // {
+    //    const op_data =  Object.keys(this.fields.operationLists).length ? this.fields.operationLists : [];
+    //    if(op_data.length) {
+    //         return op_data.filter(part => {
+    //            if(this.filter.operation_name || this.filter.mc_id || this.filter.pf_id || this.filter.folder_id || this.filter.guide_id)
+    //             {
+    //                 part.operations =  Object.values(part.operations).filter(op => (
+    //                     (!this.filter.operation_name || op.operation_name.includes(this.filter.operation_name)) &&
+    //                     (!this.filter.mc_id || op.mc_id.includes(this.filter.mc_id)) &&
+    //                     (!this.filter.pf_id || op.pf_id.includes(this.filter.pf_id)) &&
+    //                     (!this.filter.folder_id || op.folder_id.includes(this.filter.folder_id)) &&
+    //                     (!this.filter.guide_id || op.guide_id.includes(this.filter.guide_id))
+    //                 ));
+    //                 return part.operations.length > 0;
+    //             }
+    //             return true;
+    //         });
+    //     }
+    //     return [];
+    // },
+    // operation_list() {
+    //         const parts = Array.isArray(this.fields.operationLists) ? this.fields.operationLists : [];
+
+    //         const hasFilter = Boolean(
+    //         this.filter.operation_name ||
+    //         this.filter.mc_id ||
+    //         this.filter.pf_id ||
+    //         this.filter.folder_id ||
+    //         this.filter.guide_id
+    //         );
+
+    //         return parts.map(part => {
+    //         const originalOperations = Object.values(part.operations || {});
+
+    //         const filteredOperations = hasFilter
+    //             ? originalOperations.filter(op => (
+    //                 (!this.filter.operation_name || op.operation_name?.includes(this.filter.operation_name)) &&
+    //                 (!this.filter.mc_id || op.mc_id?.includes(this.filter.mc_id)) &&
+    //                 (!this.filter.pf_id || op.pf_id?.includes(this.filter.pf_id)) &&
+    //                 (!this.filter.folder_id || op.folder_id?.includes(this.filter.folder_id)) &&
+    //                 (!this.filter.guide_id || op.guide_id?.includes(this.filter.guide_id))
+    //             ))
+    //             : originalOperations;
+
+    //         // Return a clean copy
+    //         return {
+    //             part_id: part.part_id || "", // fallbacks just in case
+    //             ...part,
+    //             operations: filteredOperations
+    //         };
+    //         }).filter(part => hasFilter ? part.operations.length > 0 : true);
+    //     },
     total_smv() {
         if (!this.operation_list || !this.operation_list.length) return 0;
         return (this.operation_list
@@ -745,6 +898,15 @@ watch: {
     'fields.total_hp': 'total_operator',
   },
 methods: {
+    resetFilter(){
+        this.filter = {
+            operation_name: null,
+            mc_id: null,
+            pf_id: null,
+            folder_id: null,
+            guide_id: null,
+        };
+    },
     total_operator()
     {
         this.fields.no_of_operator = parseFloat(this.fields.total_manpower||0) - parseFloat(this.fields.no_of_helper||0);
@@ -791,6 +953,17 @@ methods: {
                     op.sl = sl;
                 });
             });
+
+        this.machineList = Object.values(
+            this.fields.operationLists
+                .flatMap(part => Object.values(part.operations || {}))
+                .reduce((acc, op) => {
+                if (!acc[op.mc_id]) {
+                    acc[op.mc_id] = { id: op.mc_id, name: op.machine_name };
+                }
+                return acc;
+                }, {})
+            );
     },
     effeciency_calculation() {
         const smv = parseFloat(this.fields.total_smv || 0);
@@ -935,10 +1108,26 @@ methods: {
     },
     addMorePart()
     {
-        this.fields.operationLists.push({
-            part_id: '',
-            operations: []
-        });
+        const exists = this.fields.operationLists.some(part => part.part_id === this.part_id);
+
+        if (!exists) {
+            const selectedPart = this.operationPartList.find(p => parseInt(p.id) === parseInt(this.part_id));
+            
+            if (selectedPart) {
+                this.fields.operationLists.push({
+                    part_id: this.part_id,
+                    part_name: selectedPart.name,
+                    operations: []
+                });
+                this.part_id = null;
+                const index = this.fields.operationLists.length - 1;
+                const part = this.fields.operationLists[index];
+                this.fetchPartOperations(part, index);
+            }
+        }else {
+            $.notify('This part already exists!', 'error');
+        }
+        
     },
     confirmSMV()
     {
@@ -962,6 +1151,7 @@ methods: {
                 this.pressureFoots = attributes.pressure_foots;
                 this.folders = attributes.folders;
                 this.guides = attributes.guides;
+                // this.machineList = attributes.machineList;
                 this.pageLoader = false;
             }else{
                 $.notify(response.data.message, response.data.type);
@@ -1340,7 +1530,7 @@ input:checked + .slider:before {
 }
 .sticky-head2{
     position: sticky;
-    top: 25px;
+    top: 50px;
     background: #fff;
     z-index: 9999;
 }
@@ -1351,5 +1541,10 @@ input:checked + .slider:before {
     color: white;
     z-index: 99;
 }
-
+.sticky-head-search{
+    position: sticky;
+    top: 30px;
+    background: #fff;
+    z-index: 9999;
+}
 </style>

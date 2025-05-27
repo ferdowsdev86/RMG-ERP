@@ -1459,6 +1459,8 @@ class SupportController extends Controller
                     return $this->aqlBillTiffin($request->fields, $request->process);
                 }elseif($request->fields['bill_type'] == 5){
                     return $this->aqlBillNight($request->fields, $request->process);
+                }elseif($request->fields['bill_type'] == 2){
+                    return $this->aqlBillDinner($request->fields, $request->process);
                 }
             } elseif($request->fields['unit_id'] == 10){
                 if($request->fields['bill_type'] == 1){
@@ -2226,6 +2228,81 @@ class SupportController extends Controller
             // Insert all new records in bulk
             if (count($insert) > 0) {
                 collect($insert)->chunk(100)->each(function ($chunk) {
+                    DB::table('hr_bill')->insertOrIgnore($chunk->toArray());
+                });
+            }
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Done';
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function aqlBillDinner($request, $process)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $startDate = date('Y-m-d', strtotime($request['from_date']));
+            $endDate = date('Y-m-d', strtotime($request['to_date']));
+            $billType = $request['bill_type'];
+            $unitId = 3;
+            $locationId = 9;
+            $insert = [];
+
+            // Fetch existing bills once
+            $getBill = DB::table('hr_bill')
+                ->select(DB::raw("CONCAT(bill_date, as_id) AS asdate"), 'bill_date', 'bill_type')
+                ->whereBetween('bill_date', [$startDate, $endDate])
+                ->where('bill_type', $billType)
+                ->get()
+                ->keyBy('asdate');
+
+            // Fetch attendance data once with conditions for multiple shifts
+            $getatt = DB::table('hr_attendance_aql AS m')
+                ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'm.shift_start', 'm.shift_end', 'b.as_unit_id')
+                ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
+                ->whereBetween('m.in_date', [$startDate, $endDate])
+                ->where('m.night_flag', 1)
+                ->where('b.as_unit_id', $unitId)
+                ->where('b.as_location', $locationId)
+                ->where('m.remarks', '!=', 'DSI')
+                ->where('b.as_subsection_id', '!=', 108)
+                ->whereNotIn('b.as_department_id', [53, 64])
+                ->where(function ($query) {
+                    $query->where(function ($q) {
+                        $q->where('m.shift_start', 'like', '%18:00:00')
+                          ->where('m.out_time', '>', DB::raw("DATE_ADD(m.in_date, INTERVAL '26:44:59' HOUR_SECOND)"));
+                    })
+                    ->orWhere(function ($q) {
+                        $q->where('m.shift_start', 'like', '%20:00:00')
+                          ->where('m.out_time', '>', DB::raw("DATE_ADD(m.in_date, INTERVAL '28:44:59' HOUR_SECOND)"));
+                    });
+                })
+                ->get()
+                ->keyBy('asdate');
+
+            // Prepare data for insertion
+            $insert = $getatt->reject(function ($att) use ($getBill, $billType) {
+                $asdate = $att->in_date . $att->as_id;
+                return isset($getBill[$asdate]) && $getBill[$asdate]->bill_type == $billType;
+            })->map(function ($att) use ($billType) {
+                return [
+                    'as_id' => $att->as_id,
+                    'bill_date' => $att->in_date,
+                    'bill_type' => $billType,
+                    'amount' => 50,
+                    'pay_status' => 0,
+                    'created_by' => auth()->user()->id,
+                ];
+            })->values();
+
+            // Insert records in chunks
+            if ($insert->isNotEmpty()) {
+                $insert->chunk(100)->each(function ($chunk) {
                     DB::table('hr_bill')->insertOrIgnore($chunk->toArray());
                 });
             }

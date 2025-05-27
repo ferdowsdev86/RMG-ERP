@@ -524,7 +524,7 @@ class SkillMatrixController extends Controller
                   ->whereIn('unit_id',$unit_id)->pluck('line_id')->unique();
 
 
-        $data = DB::table('mbm_ie.operation_list as op')
+        $data = DB::table('mbm_ie.operation_libraries as op')
             ->select('op.id', 'op.operation_name')
             ->when($op_id, function ($q) use ($op_id) { // Use `$op_id` inside closure
                 return $q->where('op.id', $op_id);
@@ -758,14 +758,14 @@ class SkillMatrixController extends Controller
             ->get();
 
         $data['machines'] = DB::table('mbm_ie.machine_library')->select('id', 'machine_short_name')->get();
-        $data['operations'] = DB::table('mbm_ie.operation_list')->select('id', 'operation_name')->get();
+        $data['operations'] = DB::table('mbm_ie.operation_libraries')->select('id', 'operation_name')->get();
         $data['hr_designation'] = DB::table('hr_designation')->select('hr_designation_id', 'hr_designation_name')->whereIn('hr_designation_id', [298, 374, 398])->get();
         $data['designation'] = DB::table('hr_designation')->select('hr_designation_id', 'hr_designation_name')->whereIn('hr_designation_id', [298, 374, 398])->pluck('hr_designation_name', 'hr_designation_id');
         $data['hr_section'] = DB::table('hr_section')->select('hr_section_id', 'hr_section_name')->get();
         $data['hr_subsection'] = DB::table('hr_subsection')->select('hr_subsec_id', 'hr_subsec_name')->get();
         $data['hr_units'] = DB::table('hr_unit')->select('hr_unit_id', 'hr_unit_short_name')->whereIn('hr_unit_id', auth()->user()->unit_permissions())->whereNotIn('hr_unit_id', [4, 5, 8, 9, 16])->get();
         $data['current_date'] = date('Y-m-d');
-        $data['point'] = DB::table('mbm_ie.operation_list as op')
+        $data['point'] = DB::table('mbm_ie.operation_libraries as op')
             ->select('op.*', 'pep.*', 'op.id as op_id', 'pep.id as pep_id')
             ->leftJoin('mbm_ie.process_efficiency_point as pep', 'op.operation_type', 'pep.operation_type')
             ->get();
@@ -1516,7 +1516,7 @@ class SkillMatrixController extends Controller
         $master = collect($master)->merge($info);
         $master['details'] = DB::table('mbm_ie.skill_matrix_details as d')
             ->leftJoin('mbm_ie.machine_library as m', 'd.machine_id', 'm.id')
-            ->leftJoin('mbm_ie.operation_list as o', 'd.operation_id', 'o.id')
+            ->leftJoin('mbm_ie.operation_libraries as o', 'd.operation_id', 'o.id')
             ->select('d.*', 'm.machine_short_name', 'o.operation_name')
             ->where('d.master_id', $id)
             ->get();
@@ -1542,7 +1542,7 @@ class SkillMatrixController extends Controller
         if(!empty($data['skill'])){
             $data['details'] = DB::table('mbm_ie.skill_matrix_details as d')
                             ->leftJoin('mbm_ie.machine_library as m', 'd.machine_id', 'm.id')
-                            ->leftJoin('mbm_ie.operation_list as o', 'd.operation_id', 'o.id')
+                            ->leftJoin('mbm_ie.operation_libraries as o', 'd.operation_id', 'o.id')
                             ->select('d.*', 'm.machine_short_name', 'o.operation_name')
                             ->where('d.master_id', $data['skill']->id)
                             ->get();
@@ -1668,7 +1668,7 @@ class SkillMatrixController extends Controller
                 // dd($master->as_pic);
                 $master->details = DB::table('mbm_ie.skill_matrix_details as d')
                     ->leftJoin('mbm_ie.machine_library as m', 'd.machine_id', 'm.id')
-                    ->leftJoin('mbm_ie.operation_list as o', 'd.operation_id', 'o.id')
+                    ->leftJoin('mbm_ie.operation_libraries as o', 'd.operation_id', 'o.id')
                     ->select('d.*', 'm.machine_short_name', 'o.operation_name')
                     ->where('d.master_id', $master->id)
                     ->get();
@@ -1690,7 +1690,7 @@ class SkillMatrixController extends Controller
         DB::beginTransaction();
         try {
 
-            $point = DB::table('mbm_ie.operation_list as op')
+            $point = DB::table('mbm_ie.operation_libraries as op')
                 ->leftJoin('mbm_ie.process_efficiency_point as pep', 'op.operation_type', 'pep.operation_type')
                 ->where('op.id', $request->skills['operation_id'])
                 ->Where('pep.from_avg', '<=', $request->skills['efficiency_level'])
@@ -1779,7 +1779,7 @@ class SkillMatrixController extends Controller
             ->get();
 
         $data['machines'] = DB::table('mbm_ie.machine_library')->select('id', 'machine_short_name')->get();
-        $data['operations'] = DB::table('mbm_ie.operation_list')->select('id', 'operation_name')->get();
+        $data['operations'] = DB::table('mbm_ie.operation_libraries')->select('id', 'operation_name')->get();
 
         return view('industrial_engineering.skill-matrix.index');
     }

@@ -137,11 +137,15 @@
                                                             >
                                                             <div v-for="mc in column1" :key="mc.mc_id" class="box" :class="mc.mc_id ? 'machine-exist' : ''">
                                                                 <template v-if="mc.mc_id">
+                                                                    
+                                                                    <div style="width: 5%;float: left;height:100%;text-align: center;">
+                                                                        <span class="badge badge-primary">{{ mc.sl }}</span>
+                                                                    </div>
                                                                     <div style="width: 15%;float: left;height:100%;text-align: center;">
                                                                         <img :src="`${url}/assets/images/${mc.mc_id === 59 ? 'user' : (mc.mc_id === 60 ? 'iron' : 'sewing-machine')}.png`" class="machine-icon" :alt="mc.mc_name"/>
                                                                         <p>{{ mc.mc_name }}</p>
                                                                     </div>
-                                                                    <div style="width: 75%;float: left;height:100%;">
+                                                                    <div style="width: 70%;float: left;height:100%;">
                                                                         <ul style="padding: 0; margin: 0; list-style: none;text-align: left;">
                                                                             <li v-for="(opr,j) in mc.operations" :key="`${mc.id}_${j}`">{{ opr.operation_name }}</li>
                                                                         </ul>
@@ -165,11 +169,14 @@
                                                             >
                                                             <div v-for="mc in column2" :key="mc.mc_id" class="box" :class="mc.mc_id ? 'machine-exist' : ''">
                                                                <template v-if="mc.mc_id">
+                                                                <div style="width: 5%;float: left;height:100%;text-align: center;">
+                                                                        <span class="badge badge-primary">{{ mc.sl }}</span>
+                                                                    </div>
                                                                     <div style="width: 15%;float: left;height:100%;text-align: center;">
                                                                         <img :src="`${url}/assets/images/${mc.mc_id === 59 ? 'user' : (mc.mc_id === 60 ? 'iron' : 'sewing-machine')}.png`" class="machine-icon" :alt="mc.mc_name"/>
                                                                         <p>{{ mc.mc_name }}</p>
                                                                     </div>
-                                                                    <div style="width: 75%;float: left;height:100%;">
+                                                                    <div style="width: 70%;float: left;height:100%;">
                                                                         <ul style="padding: 0; margin: 0; list-style: none;text-align: left;">
                                                                             <li v-for="(opr,j) in mc.operations" :key="`${mc.id}_${j}`">{{ opr.operation_name }}</li>
                                                                         </ul>
@@ -450,8 +457,9 @@ methods: {
                 this.tableLoader = false;
                 this.machines = response.data;
                 // const mid = Math.ceil(this.machines.length / 2);
-                this.column1 = this.machines.filter((_, index) => index % 2 === 1);
-                this.column2 = this.machines.filter((_, index) => index % 2 === 0);
+                const total = this.machines.length;
+                this.column1 = this.machines.filter((_, index) => index % 2 === 1).map((mc,index) => ({ ...mc,sl: total - 1 - (index * 2) }));
+                this.column2 = this.machines.filter((_, index) => index % 2 === 0).map((mc,index) => ({ ...mc,sl: total - (index * 2) }));
             });
     },
 

@@ -2975,7 +2975,7 @@ class ReportBuilderController extends Controller
         }else{
             $unitName = 'a.unit_id';
         }
-        $monthlyOrder = collect(DB::table('mr_order_entry as a')
+        $nullPoOrders = collect(DB::table('mr_order_entry as a')
                 ->select(
                     'a.order_id as erp_id',
                     'a.unit_id as contract_unit',
@@ -3012,12 +3012,14 @@ class ReportBuilderController extends Controller
                     'c.stl_id', 'd.b_id',
                     DB::raw('round((a.order_qty*c.stl_smv)/60) as sah')
                 )
+                ->leftJoin('mr_purchase_order as p', 'a.order_id', '=', 'p.mr_order_entry_order_id')
                 ->leftJoin('mr_season as b', 'a.mr_season_se_id', '=', 'b.se_id')
                 ->leftJoin('mr_style as c', 'a.mr_style_stl_id', '=', 'c.stl_id')
                 ->leftJoin('mr_buyer as d', 'a.mr_buyer_b_id', '=', 'd.b_id')
                 ->leftJoin('hr_unit as e', $unitName, '=', 'e.hr_unit_id')
                 ->leftJoin('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
                 ->leftJoin('mr_order_bom_other_costing as bc', 'a.order_id', '=', 'bc.mr_order_entry_order_id')
+                ->whereNull('p.mr_order_entry_order_id')
                 ->when(count($unit) > 0, function ($q) use ($unit) {
                     $q->whereIn('e.hr_unit_short_name', $unit);
                 })
@@ -3044,12 +3046,95 @@ class ReportBuilderController extends Controller
                     $q->where('a.order_month', $order_month);
                 })
                 ->whereIn('a.order_type', [1,3,5])
+                // ->unique('a.order_id')
                 ->orderBy('a.order_year', 'desc')
                 ->orderBy('a.order_month', 'desc')
                 ->get())->all();
-
-        // dd($monthlyOrder);
-        $MonthlyOracleOrders = $this->getMonthlyOracleOrders($unit, $input, $year, $month);
+        $notNullPoOrders = collect(DB::table('mr_order_entry as a')
+                ->select(
+                    'a.order_id as erp_id',
+                    'a.unit_id as contract_unit',
+                    'a.prod_unit as production_unit',
+                    'e.hr_unit_short_name as unit',
+                    'a.order_code as order_no',
+                    'a.order_qty',
+                    'a.order_delivery_date as ex_factory_date',
+                    'b.se_name as season',
+                    'c.stl_no as style',
+                    'f.br_name as brand',
+                    'c.stl_smv as smv',
+                    'bc.cm',
+                    // DB::raw('0 as cm '),
+                    'a.pcd as pcd_date',
+                    DB::raw('substring(a.order_year,3,2) as year'),
+                    \DB::raw('(CASE
+                    WHEN a.order_month = "1" THEN "Jan"
+                    WHEN a.order_month = "2" THEN "Feb"
+                    WHEN a.order_month = "3" THEN "Mar"
+                    WHEN a.order_month = "4" THEN "Apr"
+                    WHEN a.order_month = "5" THEN "May"
+                    WHEN a.order_month = "6" THEN "Jun"
+                    WHEN a.order_month = "7" THEN "Jul"
+                    WHEN a.order_month = "8" THEN "Aug"
+                    WHEN a.order_month = "9" THEN "Sep"
+                    WHEN a.order_month = "10" THEN "Oct"
+                    WHEN a.order_month = "11" THEN "Nov"
+                    WHEN a.order_month = "12" THEN "Dec"
+                    ELSE 0
+                    END) AS month'),
+                    'd.b_name as buyer',
+                    'a.order_id',
+                    'c.stl_id', 'd.b_id',
+                    DB::raw('round((a.order_qty*c.stl_smv)/60) as sah')
+                )
+                ->leftJoin('mr_purchase_order as p', 'a.order_id', '=', 'p.mr_order_entry_order_id')
+                ->leftJoin('mr_season as b', 'a.mr_season_se_id', '=', 'b.se_id')
+                ->leftJoin('mr_style as c', 'a.mr_style_stl_id', '=', 'c.stl_id')
+                ->leftJoin('mr_buyer as d', 'a.mr_buyer_b_id', '=', 'd.b_id')
+                ->leftJoin('hr_unit as e', $unitName, '=', 'e.hr_unit_id')
+                ->leftJoin('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
+                ->leftJoin('mr_order_bom_other_costing as bc', 'a.order_id', '=', 'bc.mr_order_entry_order_id')
+                // ->whereNotNull('p.mr_order_entry_order_id')
+                ->when(count($unit) > 0, function ($q) use ($unit) {
+                    $q->whereIn('e.hr_unit_short_name', $unit);
+                })
+                ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
+                    $q->whereIn('d.b_id', $input['buyer']);
+                })
+                ->when(isset($input['brand']) && count($input['brand']) > 0, function ($q) use ($input) {
+                    $q->whereIn('f.br_name', $input['brand']);
+                })
+                ->when(isset($input['style']) && count($input['style']) > 0, function ($q) use ($input) {
+                    $q->whereIn('c.stl_no', $input['style']);
+                })
+                ->when(isset($input['order']) && $input['order'] != '', function ($q) use ($input) {
+                    $q->where('a.order_code', $input['order']);
+                })
+                ->when(isset($input['ex_factory_from']) && $input['ex_factory_from'] != '', function ($q) use ($input) {
+                    // $q->where('a.order_delivery_date', $input['ex_factory_date']);
+                    $q->whereBetween('p.po_ex_fty', [$input['ex_factory_from'], $input['ex_factory_to']]);
+                })
+                ->when($order_year, function ($q) use ($order_year) {
+                    $q->where('a.order_year', $order_year);
+                })
+                ->when($order_month, function ($q) use ($order_month) {
+                    $q->where('a.order_month', $order_month);
+                })
+                ->whereIn('a.order_type', [1,3,5])
+                // ->unique('a.order_id')
+                ->groupBy('a.order_id')
+                ->orderBy('a.order_year', 'desc')
+                ->orderBy('a.order_month', 'desc')
+                ->get())->all();
+        
+        $monthlyOrder = collect($nullPoOrders ?? [])
+        ->merge($notNullPoOrders ?? [])
+        ->unique('erp_id')
+        ->values();
+        // $monthlyOrder = array_merge($nullPoOrders, $notNullPoOrders);
+        // dd(collect($nullPoOrders)->sum('order_qty'), collect($notNullPoOrders)->unique('erp_id')->sum('order_qty'),collect($monthlyOrder)->sum('order_qty'), $nullPoOrders, $monthlyOrder);
+        // $MonthlyOracleOrders = $this->getMonthlyOracleOrders($unit, $input, $year, $month);
+        $MonthlyOracleOrders = [];
 
         $orderId = collect($monthlyOrder)->pluck('order_id');
 
@@ -3112,7 +3197,7 @@ class ReportBuilderController extends Controller
             ->where('mr_operation_opr_id', 9)
             ->get()->keyBy('mr_style_stl_id');
 
-        $poList = DB::table('mr_purchase_order as a')
+        $poQuery = DB::table('mr_purchase_order as a')
             ->select([
                 'a.po_id as id', 'a.mr_order_entry_order_id', 'b.order_code as mbm_order', 'a.po_no', 'a.po_qty', 'a.po_ex_fty', 'c.clr_name', 'cnt.cnt_name as country', 'a.item_description', 'a.selling_fob',
                 DB::raw('a.po_qty * a.selling_fob as po_value'),
@@ -3124,9 +3209,14 @@ class ReportBuilderController extends Controller
             ->leftJoin('mbmcomm.export_master as em', 'epo.export_master_id', '=', 'em.id')
             ->leftJoin('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
             ->leftJoin('mr_material_color as c', 'c.clr_id', '=', 'a.clr_id')
-            ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
-            ->whereIn('a.mr_order_entry_order_id', $orderId)
-            ->groupBy('a.po_id')
+            ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id');
+        if(isset($input['ex_factory_from']) && $input['ex_factory_from'] != ''){
+            $poQuery->whereBetween('a.po_ex_fty', [$input['ex_factory_from'], $input['ex_factory_to']]);
+        }else {
+            $poQuery->whereIn('a.mr_order_entry_order_id', $orderId);
+        }
+         
+        $poList = $poQuery->groupBy('a.po_id')
             ->get()
             ->groupBy('mbm_order');
 

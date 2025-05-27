@@ -157,7 +157,7 @@
                             <span>&times;</span>
                         </button>
                     </div>
-                    <div class="modal-body p-4" style="overflow-x: scroll;">
+                    <div class="modal-body p-4" style="overflow-x: scroll; height: 500px;">
                         <div class="row">
                             <label class="col-lg-6 font-weight-bold">Duty Amount TK</label>
                             <div class="col-lg-6 text-right">{{ itemData.duty_amount_tk }}</div>
@@ -239,8 +239,20 @@
                             </template>
                         </template>
                         <div class="row">
+                            <label class="col-lg-9 font-weight-bold">TT Payment</label>
+                            <div class="col-lg-3 text-right font-weight-bold">{{ fields.tt_payment }}</div>
+                        </div>
+                        <div class="row">
                             <label class="col-lg-9 font-weight-bold">Total</label>
-                            <div class="col-lg-3 text-right font-weight-bold"><hr><u>{{ this.fields.landed_cost }}</u></div>
+                            <div class="col-lg-3 text-right font-weight-bold"><hr><u>{{ fields.landed_cost }}</u></div>
+                        </div>
+                        <div class="row">
+                            <label class="col-lg-9 font-weight-bold">Consignment Qty</label>
+                            <div class="col-lg-3 text-right font-weight-bold">{{ fields.qty }}</div>
+                        </div>
+                        <div class="row">
+                            <label class="col-lg-9 font-weight-bold">Unit Price</label>
+                            <div class="col-lg-3 text-right font-weight-bold">{{ fields.unit_price }}</div>
                         </div>
                         <div class="row">
                             <div class="col-lg-12">
@@ -266,7 +278,7 @@
                         <div class="row mb-2">
                             <label class="col-lg-6 font-weight-bold">Landed Cost</label>
                             <div class="col-lg-6 text-right">
-                                <a class="text-primary" @click="landed_cost_details = true">{{ fields.landed_cost }}</a>
+                                <a class="text-primary" @click="landed_cost_details = true">{{ fields.unit_price }}</a>
                             </div>
                         </div>
 
@@ -331,8 +343,11 @@ export default {
                 selling_price: '',
                 selling_price_p: '',
                 landed_cost: 0,
+                unit_price: 0,
+                qty: 0,
                 challan_id: "",
-                item_id: this.selected_item_id
+                item_id: this.selected_item_id,
+                tt_payment: 0
             },
             options: {
                 loader: false,
@@ -371,6 +386,7 @@ export default {
     methods: {
         save(){
             this.btnDisable = this.btnLoader = true;
+            // console.log(this.fields);
             axios.post('/mcontrading/save-landing-cost', {
                 data: this.fields
             })
@@ -386,8 +402,11 @@ export default {
                     selling_price: '',
                     selling_price_p: '',
                     landed_cost: 0,
+                    unit_price: 0,
+                    qty: 0,
                     challan_id: "",
-                    item_id: ""
+                    item_id: "",
+                    tt_payment: 0
                 };
             })
             .catch(error => {
@@ -421,12 +440,10 @@ export default {
             this.selected_item_id = id;
             this.fields.challan_id = challan_id;
             this.fields.item_id = id;
-            await axios.get('/mcontrading/sales-margin-setup/get-item-info/'+id)
+            await axios.get('/mcontrading/sales-margin-setup/get-item-info/'+challan_id)
             .then((rsp) => {
                 console.log(rsp);
                 this.itemData = rsp.data.duties;
-                let challan_items = rsp.data.challan_items;
-                console.log(challan_items);
                 this.fields.landed_cost = (this.itemData.duty_amount_tk ? parseFloat(this.itemData.duty_amount_tk) : 0) + (this.itemData.freight_charge ? parseFloat(this.itemData.freight_charge) : 0);
                 // console.log('1 - '+this.fields.landed_cost);
                 if(this.itemData.bill_entry){
@@ -448,6 +465,7 @@ export default {
                     if(this.itemData.bill_entry.custom_duty){
                         this.itemData.bill_entry.custom_duty.forEach(el => {
                             if(parseInt(el.item_id) == parseInt(this.selected_item_id)){
+                                console.log(parseInt(el.item_id), parseInt(this.selected_item_id));
                                 this.fields.landed_cost += 
                                     (el.additional_price ? parseFloat(el.additional_price) : 0) + 
                                     (el.additional_price ? parseFloat(el.adjustment) : 0) + 
@@ -468,8 +486,45 @@ export default {
                         });
                     }
                 }
+                
+                let iteminfo = rsp.data.info;
+                if(iteminfo){
+                    if(iteminfo.challan_info){
+                        if(iteminfo.challan_info.import_child){
+                            let import_childs = iteminfo.challan_info.import_child;
+                            let tt_payments = 0;
+                            import_childs.forEach(el4 => {
+                                if(el4.cm_pi_master){
+                                    if(el4.cm_pi_master.tt_portion){
+                                        tt_payments += el4.cm_pi_master.tt_portion.value ? parseFloat(el4.cm_pi_master.tt_portion.value) : 0;
+                                    }
+                                }
+                            });
+
+                            if(iteminfo.challan_info.import_master){
+                                let weight = iteminfo.challan_info.import_master.weight;
+                                this.fields.tt_payment = tt_payments / weight;
+                            }
+                        }
+                        if(iteminfo.challan_info.import_master){
+                            if(iteminfo.challan_info.import_master.import_child_item_details){
+                                let import_child_item_details = iteminfo.challan_info.import_master.import_child_item_details;
+                                import_child_item_details.forEach(el3 => {
+                                    if(parseInt(el3.mr_cat_item_id) == id){
+                                        this.fields.tt_payment = this.fields.tt_payment  * el3.qty;
+                                        this.fields.landed_cost = this.fields.tt_payment ? parseFloat(this.fields.tt_payment) + this.fields.landed_cost : 0;
+                                        this.fields.unit_price = this.fields.landed_cost / el3.qty;
+                                        this.fields.qty = el3.qty;
+                                    }
+                                });
+                            }
+                        }
+                    }
+                }
 
                 this.fields.landed_cost = parseFloat(this.fields.landed_cost).toFixed(2);
+                this.fields.unit_price = parseFloat(this.fields.unit_price).toFixed(2);
+                this.fields.tt_payment = parseFloat(this.fields.tt_payment).toFixed(2);
                 // console.log('5 - '+this.fields.landed_cost);
             })
             .catch((err) => {
@@ -477,15 +532,15 @@ export default {
             });
         },
         cost_calc(val){
-            let landed_cost = parseFloat(this.fields.landed_cost);
-            console.log(landed_cost);
+            let unit_price = parseFloat(this.fields.unit_price);
+            console.log(unit_price);
             if(val == 1){
-                let sales_margin = landed_cost + (landed_cost * (this.fields.sales_margin_p/100));
+                let sales_margin = unit_price + (unit_price * (this.fields.sales_margin_p/100));
                 this.fields.sales_margin = parseFloat(sales_margin).toFixed(2);
             }
 
             if(val == 2){
-                let selling_price = landed_cost + (landed_cost * (this.fields.selling_price_p/100));
+                let selling_price = unit_price + (unit_price * (this.fields.selling_price_p/100));
                 this.fields.selling_price = parseFloat(selling_price).toFixed(2);
             }
         }

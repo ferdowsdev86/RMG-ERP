@@ -23,6 +23,7 @@
                                             :options="attributes.warehouse_list"
                                             label="name" :reduce="(warehouse) => warehouse.id"
                                             placeholder="Select Warehouse Name"
+                                            @input="onChangeWareHouse()"
                                         ></v-select>
                                         <label for="Warehouse">Warehouse</label>
                                 </div>
@@ -65,7 +66,7 @@
                             <div class="col-sm-12 pb-0">
                                 <div class="form-group has-float-label has-required select-search-group">
                                     <v-select class="select-data sales-pos" id="productsList" v-model="fields.product_id"
-                                            :options="attributes.productsList"
+                                            :options="productsList"
                                             label="name" :reduce="(product) => product.id"  @input="addToCard"
                                             placeholder="Select Product"
                                     ></v-select>
@@ -111,10 +112,10 @@
                                             <td class="text-right">{{ p.rem_qty }}</td>
                                             <td class="text-right" @click="addSalesMargin(p)">{{ p.sales_margin }}</td>
                                             <td class="text-right">
-                                                <input type="text" v-model="p.unit_price" @change="amountCalculation(p)" class="form-control text-right" />
+                                                <input type="text" v-model="p.unit_price" @input="amountCalculation(p)" class="form-control text-right" />
                                             </td>
                                             <td class="text-center">
-                                                <input type="text" v-model="p.po_qty" @change="amountCalculation(p)" class="form-control text-center" />
+                                                <input type="text" v-model="p.po_qty" @input="amountCalculation(p)" class="form-control text-center" />
                                             </td>
                                             
                                             <!-- <td class="text-left">{{ p.unit_price }}</td> -->
@@ -302,12 +303,12 @@
                                         <tr v-for="(pd, index) in salesMarginData.details" :key="index">
                                             <td>{{ index + 1 }}</td>
                                             <td>{{ pd.qty }}</td>
-                                            <td class="text-right">{{ parseFloat(pd.unit_price).toFixed(2) }}</td>
                                             <td class="text-right">{{ parseFloat(pd.sales_margin) > 0?parseFloat(pd.sales_margin).toFixed(2):0 }}</td>
+                                            <td class="text-right">{{ parseFloat(pd.unit_price).toFixed(2) }}</td>
                                         </tr>
                                         <tr v-if="salesMarginData.details.length > 0">
                                             <td colspan="3" class="text-muted">Sales Margin Price</td>
-                                            <td class="text-right">{{ salesMarginData.sales_margin }}</td>
+                                            <td class="text-right">{{ salesMarginData.unit_price }}</td>
                                         </tr>
                                         <tr v-if="salesMarginData.length === 0">
                                             <td colspan="4" class="text-muted">No data available</td>
@@ -348,6 +349,7 @@ export default {
             pageLoader: false,
             resultLoader: false,
             loader: false,
+            productsList: [],
             salesMarginData:[],
             fields: {
                 warehouse_id:null,
@@ -384,7 +386,7 @@ export default {
             );
         },
         selectedProductsList() {
-            return this.attributes.productsList.find(
+            return this.productsList.find(
                 (w) => w.id == this.fields.product_id
             );
         },
@@ -423,7 +425,7 @@ export default {
             }
              console.log(product);
             // Find full product details from list
-            const getproduct = this.attributes.productsList.find(p => p.id === product);
+            const getproduct = this.productsList.find(p => p.id === product);
             if (!getproduct) {
                  $.notify('Product not found in list','error');
                 return;
@@ -440,7 +442,7 @@ export default {
                 sales_margin: getproduct.sales_margin || 0,
                 rem_qty: getproduct.rem_qty || 0,
                 unit_price: getproduct.unit_price || 0,
-                po_qty: 1,
+                po_qty: 0,
                 cost_price: getproduct.cost_price || 0,
                 avg_unit_price: getproduct.avg_unit_price || getproduct.cost_price || 0,
                 total_price: 0,
@@ -476,7 +478,7 @@ export default {
 
         clearForm(){
             this.fields = {
-                warehouse_id:null,
+                warehouse_id:this.fields.warehouse_id,
                 category_id:null,
                 customer_id:null,
                 product_id:null,
@@ -491,6 +493,27 @@ export default {
                 net_amount:0,
                 products: []
             }
+        },
+        onChangeWareHouse() {
+            $('.app-loader').show();
+            
+            this.productsList = [];
+            axios.get('/mcontrading/sales/sales-product-filter', {
+                params: {warehouse_id: this.fields.warehouse_id}
+            })
+            .then(res => {
+                // console.log(res.data)
+                $('.app-loader').hide();
+                if(res.data.type == 'success'){
+                    this.productsList = res.data.productsList;
+                }else {
+                    $.notify(res.data.message, res.data.status);
+                }
+                this.clearForm();
+            })
+            .catch(err => {
+                console.log(err);
+            });
         },
         saveProd(){
             if(this.btnDisable) return;

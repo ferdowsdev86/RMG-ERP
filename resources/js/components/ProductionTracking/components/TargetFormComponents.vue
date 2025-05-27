@@ -449,7 +449,10 @@ export default {
                     po_id: styleData.po_id ?? null,
                     stl_id: styleData.stl_id,
                 });
+            
             this.result_data_all = this.result_data_allList.sort((a, b) => b.lines_style_for_target - a.lines_style_for_target);
+            this.styleNameGet = '';
+            this.styleData.lines_style_for_target = 0;
         },
 
        // updateStyleTarget(styleData) {

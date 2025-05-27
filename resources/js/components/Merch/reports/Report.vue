@@ -2116,6 +2116,10 @@
                                                     > {{ numberFormat(Math.round(getData.total_export_po),0) }}
                                                 </td>
                                                 <td style="text-align: left">
+                                                    <b>Total Hub Qty:</b
+                                                    > {{ numberFormat(Math.round(getData.total_hub_export_po),0) }}
+                                                </td>
+                                                <td style="text-align: left">
                                                     <b>Total Export Value:</b
                                                     > {{ numberFormat(Math.round(getData.total_export_po_value),0) }}
                                                 </td>

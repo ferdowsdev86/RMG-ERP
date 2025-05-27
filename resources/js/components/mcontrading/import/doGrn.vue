@@ -27,13 +27,13 @@
                                     <th>Packing Qty</th>
                                     <th>UOM</th>
                                     <th>Barcode Copy</th>
-                                    <th>Unit Price</th>
-                                    <th>Total Price</th>
+                                    <!-- <th>Unit Price</th>
+                                    <th>Total Price</th> -->
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr class="text-center text-warning" v-if="dataLoading">
-                                    <th colspan="7"> <i class="fa fa-spin fa-spinner"></i> Loading... </th>
+                                    <th colspan="5"> <i class="fa fa-spin fa-spinner"></i> Loading... </th>
                                 </tr>
                                 <tr v-for="(dt, k) in rspData" :key="k">
                                     <td class="text-center">{{  k+1 }}</td>
@@ -41,11 +41,11 @@
                                     <td class="text-center">{{ dt.packing_qty }}</td>
                                     <td class="text-center">{{ dt.packing_uom }}</td>
                                     <td class="text-center">{{ dt.barcode_copy }}</td>
-                                    <td class="text-right">{{ dt.unit_price }}</td>
-                                    <td class="text-right">{{ dt.total_price }}</td>
+                                    <!-- <td class="text-right">{{ dt.unit_price }}</td>
+                                    <td class="text-right">{{ dt.total_price }}</td> -->
                                 </tr>
                                 <tr class="text-center text-danger" v-if="!dataLoading && parseFloat(rspData.length) === 0">
-                                    <th colspan="7">No Record Found!</th>
+                                    <th colspan="5">No Record Found!</th>
                                 </tr>
                             </tbody>
                         </table>

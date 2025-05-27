@@ -156,7 +156,7 @@
                                                             <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_balance_prod }}</td>
                                                         </template>
                                                         <template v-if="d.floor_lags_prod">
-                                                            <td v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="height: 61.16px;">{{ d.floor_lags_prod }} dddd</td>
+                                                            <td v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="height: 61.16px;">{{ d.floor_lags_prod }}</td>
                                                             <td v-else> - </td>
                                                         </template>
                                                     </template>
@@ -264,7 +264,7 @@ export default {
                     opr_id: null,
                     production_date: "",
                     columns:[
-                        {'sl':1,'name':'line_no'},{'sl':2,'name':'style_number'},{'sl':3,'name':'daily_target','label':'daily_target'},{'sl':4,'name':'production_hours','label':'working_hour'},{'sl':5,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':6,'name':'current_target','label':'required_target'},{'sl':30,'name':'total_prod','label':'total_prod'},{'sl':31,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':32,'name':'balance_prod','label':'balance_prod'}
+                        {'sl':1,'name':'line_no'},{'sl':2,'name':'style_number'},{'sl':3,'name':'daily_target','label':'daily_target'},{'sl':4,'name':'production_hours','label':'working_hour'},{'sl':5,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':6,'name':'current_target','label':'required_target'},{'sl':30,'name':'total_prod','label':'total_prod'},{'sl':31,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':32,'name':'production_percent','label':'production_percent'},{'sl':33,'name':'balance_prod','label':'balance_prod'}
                     ],
                     new: this.isSuperAdmin() ? true : false,
                 },
@@ -642,7 +642,8 @@ export default {
                 {'sl':6,'name':'current_target','label':'required_target'},
                 {'sl':30,'name':'total_prod','label':'total_prod'},
                 {'sl':31,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},
-                {'sl':32,'name':'balance_prod','label':'balance_prod'}
+                {'sl':32,'name':'short_dev._%','label':'short_dev._%'},
+                {'sl':33,'name':'balance_prod','label':'balance_prod'}
             ];
 
             this.availcolumn = this.availableColumn;
@@ -1138,7 +1139,7 @@ export default {
                     }
                     // this.fields.production_date = '2025-05-04'
                     const query = $.param(this.fields);
-                    console.log(this.fields);
+                    // console.log(this.fields);
                     axios
                     .post(this.url + "/production-tracking/hourly-production-status", this.fields)
                         .then((response) => {
@@ -1160,6 +1161,9 @@ export default {
                                 }
 
                                 this.tableData = response.data.value;
+                                // console.log(this.tableData);
+                                // console.log('this.tableData');
+                                // console.log(this.tableData);
 
                                 this.nthClass = [];
                                 if(!this.backgroundFetch) {
@@ -1168,12 +1172,12 @@ export default {
                                     this.largestNthHour = 23;
                                     let pushAt = 7;
                                     let columns = [
-                                        {'sl':1,'name':'line_no'},{'sl':2,'name':'style_number'},{'sl':3,'name':'daily_target','label':'daily_target'},{'sl':4,'name':'production_hours','label':'working_hour'},{'sl':5,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':6,'name':'current_target','label':'required_target'},{'sl':30,'name':'total_prod','label':'total_prod'},{'sl':31,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':32,'name':'balance_prod','label':'balance_prod'}
+                                        {'sl':1,'name':'line_no'},{'sl':2,'name':'style_number'},{'sl':3,'name':'daily_target','label':'daily_target'},{'sl':4,'name':'production_hours','label':'working_hour'},{'sl':5,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':6,'name':'current_target','label':'required_target'},{'sl':30,'name':'total_prod','label':'total_prod'},{'sl':31,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':32,'name':'production_percent','label':'short_dev._%'},{'sl':33,'name':'balance_prod','label':'balance_prod'}
                                         // {'sl':1,'name':'line_no','label':'line_no'},{'sl':2,'name':'daily_target','label':'daily_target'},{'sl':3,'name':'production_hours','label':'working_hour'},{'sl':4,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':5,'name':'current_target','label':'required_target'},{'sl':29,'name':'total_prod','label':'total_prod'},{'sl':30,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':31,'name':'balance_prod','label':'balance_prod'}
                                     ];
 
                                     let columnsForFields = [
-                                        {'sl':1,'name':'line_no'},{'sl':2,'name':'style_number'},{'sl':3,'name':'daily_target','label':'daily_target'},{'sl':4,'name':'production_hours','label':'working_hour'},{'sl':5,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':6,'name':'current_target','label':'required_target'},{'sl':30,'name':'total_prod','label':'total_prod'},{'sl':31,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':32,'name':'balance_prod','label':'balance_prod'}
+                                        {'sl':1,'name':'line_no'},{'sl':2,'name':'style_number'},{'sl':3,'name':'daily_target','label':'daily_target'},{'sl':4,'name':'production_hours','label':'working_hour'},{'sl':5,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':6,'name':'current_target','label':'required_target'},{'sl':30,'name':'total_prod','label':'total_prod'},{'sl':31,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':32,'name':'production_percent','label':'short_dev._%'}, {'sl':33,'name':'balance_prod','label':'balance_prod'}
                                         // {'sl':1,'name':'line_no','label':'line_no'},{'sl':2,'name':'daily_target','label':'daily_target'},{'sl':3,'name':'production_hours','label':'working_hour'},{'sl':4,'name':'average_target','label':'avg&nbsp;target_per&nbsp;hour'},{'sl':5,'name':'current_target','label':'required_target'},{'sl':29,'name':'total_prod','label':'total_prod'},{'sl':30,'name':'lags_behind_the_target','label':'lags&nbsp;behind_the&nbsp;target'},{'sl':31,'name':'balance_prod','label':'balance_prod'}
                                     ];
 
@@ -1183,11 +1187,11 @@ export default {
                                     const pad = n => String(n).padStart(2, '0');
                                     let CurintDate = `${todayTime.getFullYear()}-${pad(todayTime.getMonth() + 1)}-${pad(todayTime.getDate())}`; // current date
                                     let CurintHour = `${pad(todayTime.getHours())}`; // current hour
-                                    console.log('current hour', CurintHour);
-                                    console.log('current date', CurintDate);
-                                    console.log(this.fields.production_date); 
-                                    console.log(CurintDate === this.fields.production_date); 
-                                     console.log(CurintHour - 8); 
+                                    // console.log('current hour', CurintHour);
+                                    // console.log('current date', CurintDate);
+                                    // console.log(this.fields.production_date); 
+                                    // console.log(CurintDate === this.fields.production_date); 
+                                    //  console.log(CurintHour - 8); 
                                     //  let phoneView = window.innerWidth < 768;
                                      let StartHours = 1;
                                      if(CurintDate === this.fields.production_date && (parseInt(CurintHour) - 8) > 0){
@@ -1243,7 +1247,7 @@ export default {
                                 let dailyTargetFloorWise = [];
                                 let totalProductionFloorWise = [];
                                 let balanceProductionFloorWise = [];
-                                
+                                console.log(this.isAllReport)
                                     if (this.isAllReport == true) {
                                         // console.log('is all report true')
                                         this.hourSummary = response.data.summary.hours;
@@ -1297,6 +1301,8 @@ export default {
                                                 tableRow.total_prod = line.total_production;
                                                 tableRow.balance_prod = line.balance_production;
                                                 tableRow.line_id = line.line_id
+                                                // tableRow.floor_id = floorKey
+                                                // hours
 
                                                 // console.log(this.floors)
 
@@ -1336,10 +1342,21 @@ export default {
 
                                                 // this.nthClass.push(_newNthClass);
                                                 let currentHour = this.getCurrentHour(tableRow.production_hours);
-                                                tableRow.lags_behind_the_target = (tableRow.average_target * currentHour) - tableRow.total_prod;
+                                                // tableRow.lags_behind_the_target = (tableRow.average_target * currentHour) - tableRow.total_prod;
+                                                // console.log("tableRow.lags_behind_the_target")
+                                                
+                                                let number_Of_hours = Object.keys(line.hours).length;
+                                                // console.log([tableRow.average_target, number_Of_hours, line.total_production])
+                                                tableRow.lags_behind_the_target = (line.average_target ?? 0) *(number_Of_hours) - line.total_production;
                                                 lags_behind_the_target += tableRow.lags_behind_the_target;
-
-                                                console.log(tableRow)
+                                                let total_prod_target = (tableRow.average_target * number_Of_hours);
+                                                let due_target = line.total_production - (line.average_target ?? 0) *(number_Of_hours);
+                                                let production_percent = (due_target / total_prod_target) * 100;
+                                                console.log("production percent %f", production_percent);
+                                                tableRow.production_percent_cal = ((due_target / total_prod_target) * 100).toFixed(2);
+                                                tableRow.production_percent = ((due_target / total_prod_target) * 100).toFixed(2)+'%';
+                                                // console.log(tableRow.production_percent)
+                                                // console.log(tableRow)
                                                 this.resultData.push(tableRow);
                                             });
 
@@ -1457,9 +1474,19 @@ export default {
                                                 // styling part end
                                             }
                                             let currentHour = this.getCurrentHour(tableRow.production_hours);
+                                            console.log(currentHour);
+                                            
                                             // this.nthClass.push(newNthClass);
-                                            tableRow.lags_behind_the_target = (tableRow.average_target * currentHour) - tableRow.total_prod;
+                                             let number_Of_hours = Object.keys(line.hours).length;
+                                            tableRow.lags_behind_the_target = (line.average_target ?? 0) *(number_Of_hours) - line.total_production;
                                             lags_behind_the_target += tableRow.lags_behind_the_target;
+                                            let total_prod_target = (tableRow.average_target * number_Of_hours);
+                                            let due_target = line.total_production - (line.average_target ?? 0) *(number_Of_hours);
+                                            tableRow.production_percent_cal = ((due_target / total_prod_target) * 100).toFixed(2);
+                                            tableRow.production_percent = ((due_target / total_prod_target) * 100).toFixed(2)+'%';
+
+                                            // tableRow.lags_behind_the_target = (tableRow.average_target * currentHour) - tableRow.total_prod;
+                                            // lags_behind_the_target += tableRow.lags_behind_the_target;
                                             this.resultData.push(tableRow);
                                         });
 

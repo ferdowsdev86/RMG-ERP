@@ -223,7 +223,7 @@ class PurchaseOrderController extends Controller
                 ->where('p.sku', 'like', 'MTL%')
                 ->where('pid.rem_qty', '>', 0)
                 ->where('pid.warehouse_id', $request->warehouse_id)
-                ->select('p.id','p.category_id','p.product_unit_id','pu.unit_name','p.sku','p.name','pid.unit_price','pid.sales_margin','pid.rem_qty','pid.product_id')
+                ->select('p.id','p.category_id','p.product_unit_id','pu.unit_name','p.sku','p.name','pid.unit_price', 'pid.cost_price','pid.sales_margin','pid.rem_qty','pid.product_id')
                 ->orderBy('pid.product_id')
                 ->get();
             if(count($rawProducts) == 0){
@@ -278,7 +278,7 @@ class PurchaseOrderController extends Controller
             'discount_amount' => 'nullable|numeric',
             'net_amount' => 'required|numeric',
         ]);
-
+        // dd($request->all());
         DB::beginTransaction();
         try {
             $po = SalesPo::create([

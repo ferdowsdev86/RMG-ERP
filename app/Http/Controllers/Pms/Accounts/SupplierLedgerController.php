@@ -315,8 +315,8 @@ class SupplierLedgerController extends Controller
         $data['coas'] = SupplierLedgers::with('coa')->whereNotNull('coa_id')->where('coa_id', '!=', '')->groupBy('coa_id')->get();
         // return $data['coas'];
 
-        // $fcl_customers = FCLCustomer::orderBy('name', 'asc')->get();
-        $suppliers = Suppliers::orderBy('name', 'asc')->get();
+        $suppliers = FCLCustomer::orderBy('name', 'asc')->get();
+        // $suppliers = Suppliers::orderBy('name', 'asc')->get();
         $fcl_cutomer_ids = $suppliers->pluck('id')->all();
         $openingBalance = $fdt ? SupplierLedgers::with(['entry.unit'])
             ->when($unit, function($q) use ($unit){
@@ -373,7 +373,7 @@ class SupplierLedgerController extends Controller
                 ];
             }
         }
-
+        
         return view('accounting.backend.pages.reports.supplier-summary-report', $data);
     }
 

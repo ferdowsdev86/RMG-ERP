@@ -244,7 +244,8 @@ class PiController extends Controller{
 
     public function edit($id)
     {
-        $booking = BookingMaster::with(['bookingChild.product', 'supplier'])->findOrFail($id);
+        $booking = CmPiMaster::with(['tt_portion', 'lc_portion', 'pi_details', 'pi_details_tt', 'supplier'])->findOrFail($id);
+        return $booking;
         $suppliers = Supplier::orderBy('name', 'asc')->where('code', 'like', 'MTL-%')->get();
         $products = Product::with(['category', 'productUnit'])
         ->where('sku', 'like', 'MTL-%')

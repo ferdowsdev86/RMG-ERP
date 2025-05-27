@@ -32,13 +32,13 @@
                                     <td class="text-center">{{ dt.btb_master?.lc_number }}</td>
                                     <td class="text-center">
                                         <a class="text-primary" @click="getInvoiceInfo(dt.id)">
-                                            {{ dt.inv_no }}
-                                        </a>                                        
+                                            {{ dt.inv_no ? dt.inv_no : dt.imp_code }}
+                                        </a>
                                     </td>
                                     <td class="text-center">{{ dt.package }}</td>
-                                    <td class="text-center">{{ dt.uom?.measurement_short_name }}</td>
+                                    <td class="text-center">{{ dt.product_unit?.unit_name }}</td>
                                     <td class="text-right">{{ dt.fab_value }}</td>
-                                    <td>{{ dt.mcon_supplier?.name }}</td>
+                                    <td>{{ dt.btb_master.mcon_supplier?.name }}</td>
                                     <td class="text-center">
                                         <a :href="`/commercial/import/local_chalan/dispatch/${dt.id}?terms=mcon`">Challan Generate</a>
                                     </td>

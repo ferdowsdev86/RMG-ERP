@@ -21,12 +21,12 @@
                             <input class="form-control" type="text" placeholder="SKU" v-model.lazy="options.filter.sku">
                         </div>
                     </div> -->
-                    <div class="col-md-2">
+                    <!-- <div class="col-md-2">
                         <div class="form-group has-float-label">
                             <v-select :options="warehouse" :reduce="(i) => i.id" label="name" v-model="filter.warehouse_id"></v-select>
                             <label>Warehouse</label>
                         </div>
-                    </div>
+                    </div> -->
                     <!-- <div class="col-lg-6 text-right">
                         <div class="btn-group" role="group" aria-label="Button group with nested dropdown">
                             <div class="btn-group" role="group">
@@ -63,14 +63,14 @@
                                     <th colspan="7"><i class="fa fa-spin fa-spinner"></i> Data Loading. Please wait...</th>
                                 </tr>
                                 <template v-for="(dt, k) in rspData">
-                                    <tr v-if="dt.stock?.qty > 0" :key="k">
+                                    <tr v-if="dt.stock > 0" :key="k">
                                         <td class="text-center">{{ k+1 }}</td>
-                                        <td class="text-center">{{ dt.stock?.warehouse?.name }}</td>
+                                        <td class="text-center">{{ dt.warehouse_name }}</td>
                                         <td class="text-center">{{ dt.sku }}</td>
-                                        <td>{{ dt.name }}</td>
-                                        <td>{{ dt.category?.name }}</td>
-                                        <td class="text-center">{{ dt.stock?.qty }}</td>
-                                        <td class="text-center">{{ dt.product_unit?.unit_name }}</td>
+                                        <td>{{ dt.product_name }}</td>
+                                        <td>{{ dt.category_name }}</td>
+                                        <td class="text-center">{{ dt.stock }}</td>
+                                        <td class="text-center">{{ dt.unit_name }}</td>
                                         <!-- <td class="text-right">{{ dt.stock?.qty * dt.stock?.unit_price }}</td> -->
                                         <!-- <td class="text-center">
                                             <a @click="stock_view(dt.id)" class="btn btn-sm btn-primary"><i class="fa fa-eye"></i></a>

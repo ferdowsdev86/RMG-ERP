@@ -75,7 +75,7 @@
                                     <th>Sl</th>
                                     <th>Item Name</th>
                                     <th>Qty</th>
-                                    <th>Barcode Copy</th>
+                                    <th>Copy</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -111,7 +111,6 @@
                     </template>
                 </div>
             </div>
-            <!-- panel body  -->
         </div>
     </div> 
 </template> 

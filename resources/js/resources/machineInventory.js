@@ -17,3 +17,6 @@ Vue.component('npt-process-library', require('../components/Machine-Inventory/Se
 Vue.component('npt-process-list', require('../components/Machine-Inventory/npt-process/Index.vue').default);
 Vue.component('npt-process-form', require('../components/Machine-Inventory/npt-process/Create.vue').default);
 Vue.component('new-operation-library', require('../components/Machine-Inventory/Setup/OperationLibrary.vue').default);
+Vue.component('pressure-foots', require('../components/Machine-Inventory/Setup/PressureFoots.vue').default);
+Vue.component('folder', require('../components/Machine-Inventory/Setup/Folder.vue').default);
+Vue.component('guide', require('../components/Machine-Inventory/Setup/Guide.vue').default);

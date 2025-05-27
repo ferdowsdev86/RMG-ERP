@@ -21,7 +21,7 @@ class OperationBreakdownController extends Controller
     {   $result['type'] = 'error';
         try {
                 $data['operationPartList'] = DB::table('mbm_ie.operation_part_list')->distinct()->orderBy('name','ASC')->get();
-                $data['hr_units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->whereIn('hr_unit_id', auth()->user()->unit_permissions())->get();
+                $data['hr_units'] = collect(DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->whereIn('hr_unit_id',[1,2,3])->get())->whereIn('hr_unit_id', auth()->user()->unit_permissions())->values();
 
                 $data['lines'] = DB::table('hr_line as l')
                                 ->join('hr_floor as f', 'l.hr_line_floor_id', 'f.hr_floor_id')
@@ -36,7 +36,10 @@ class OperationBreakdownController extends Controller
                 $data['buyers'] = collect(buyer_by_id())->map(function ($buyer) {
                     return collect($buyer)->only(['b_id', 'b_name']);
                 })->values();
-
+                $data['pressure_foots'] = DB::table('mbm_ie.pressure_foots')->select('id', 'name')->orderBy('id','ASC')->get();
+                $data['folders'] = DB::table('mbm_ie.folders')->select('id', 'name')->orderBy('id','ASC')->get();
+                $data['guides'] = DB::table('mbm_ie.guides')->select('id', 'name')->orderBy('id','ASC')->get();
+                // $data['machineList'] = DB::table('mbm_ie.machine_library')->distinct()->orderBy('machine_full_name','ASC')->get();
                 $result['values'] = $data;
                 $result['type'] = 'success';
             } catch (\Exception $e) {
@@ -127,7 +130,7 @@ class OperationBreakdownController extends Controller
                 $opr_brk_child = [];
                 foreach ($request->operationLists as $part) {
                     foreach ($part['operations'] as  $value) {
-                        $opr_brk_child[] = collect($value)->except(['sl','operation_name','machine_name'])->merge(['part_id' => $part['part_id'],'obm_id' => $opr_brk_master->id])->all();
+                        $opr_brk_child[] = collect($value)->except(['sl','operation_name','machine_name','folder_name','guide_name','pf_name','part_name'])->merge(['part_id' => $part['part_id'],'obm_id' => $opr_brk_master->id])->all();
                     }
                 }
                 $childInserted   = OperationBreakdownChild::insert($opr_brk_child);
@@ -158,9 +161,9 @@ class OperationBreakdownController extends Controller
                     foreach ($part['operations'] as  $value) {
                         if(isset($value['id']) && !empty($value['id']))
                         {
-                            OperationBreakdownChild::findOrFail($value['id'])->update(collect($value)->except(['sl','id','operation_name','machine_name','part_name','created_at','updated_at'])->all());
+                            OperationBreakdownChild::findOrFail($value['id'])->update(collect($value)->except(['sl','id','operation_name','machine_name','part_name','created_at','updated_at','folder_name','guide_name','pf_name','part_name'])->all());
                         }else{
-                            OperationBreakdownChild::create( collect($value)->except(['sl','id','operation_name','machine_name','part_name','created_at','updated_at'])->merge(['part_id' => $part['part_id'],'obm_id' => $id])->all());
+                            OperationBreakdownChild::create( collect($value)->except(['sl','id','operation_name','machine_name','part_name','created_at','updated_at','folder_name','guide_name','pf_name','part_name'])->merge(['part_id' => $part['part_id'],'obm_id' => $id])->all());
                         }
                     }
                 }
@@ -182,15 +185,17 @@ class OperationBreakdownController extends Controller
         ->join('mbm_ie.operation_part_list as opl','obc.part_id','opl.id')
         ->join('mbm_ie.operation_libraries as ol','obc.operation_id','ol.id')
         ->join('mbm_ie.machine_library as ml','obc.mc_id','ml.id')
-        ->selectRaw("obc.*,opl.name as part_name,ol.operation_name,ml.machine_short_name as machine_name")
+         ->leftJoin('mbm_ie.pressure_foots AS pf', 'pf.id', 'obc.pf_id')
+        ->leftJoin('mbm_ie.folders AS f', 'f.id', 'obc.folder_id')
+        ->leftJoin('mbm_ie.folders AS g', 'g.id', 'obc.guide_id')
+        ->selectRaw("obc.*,opl.name as part_name,ol.operation_name,ml.machine_short_name as machine_name, pf.name as pf_name,f.name as folder_name, g.name as guide_name")
         ->where('obc.obm_id',$id)
         ->orderBy('obc.id','asc')
         ->get();
 
-        $data['part_ids'] = $operations->pluck('part_id')->unique()->values()->all();
         $data['operations'] = $operations->groupBy('part_id')->map(function($q,$part_id) use (&$sl){
             $part = (Object)[];
-            $part->part_id = $part_id;
+            $part->part_id = (string) $part_id;
             $part->part_name = $q->first()->part_name;
             $part->operations = $q->sortBy('id')->map(function($o) use (&$sl){
                 $sl++;
@@ -224,7 +229,7 @@ class OperationBreakdownController extends Controller
         // Pad each chunk to the same size with a blank item (can be null or a default array)
         foreach ($chunks as &$chunk) {
             while (count($chunk) < $maxCount) {
-                $chunk[] = null; // or use ['field1' => '', 'field2' => '', ...] as needed
+                $chunk[] = null;
             }
         }
         
@@ -243,52 +248,82 @@ class OperationBreakdownController extends Controller
         $data['qty'] = DB::table('mr_order_entry')->where('mr_style_stl_id',$style_id)->sum('order_qty');
         return response()->json($data);
     }
+    public function shipmentInfo(int $style_id)
+    {
+        $style_sewing = DB::table('daily_productions')->where([['stl_id',$style_id],['mr_operation_type_id',2]])->orderBy('prod_date','asc')->first();
+        $style_shipment = DB::table('mr_purchase_order as po')
+        ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+        ->where('o.mr_style_stl_id',$style_id)
+        ->orderBy('po.po_ex_fty','asc')
+        ->select('po.po_ex_fty')
+        ->first();
+        $data['shipment_date'] = $style_shipment ? $style_shipment->po_ex_fty : '';
+        $data['sewing_date'] = $style_sewing ? $style_sewing->prod_date : '';
+        return response()->json($data);
+    }
+
+    // public function unitPartOperations(Request $request)
+    // {
+    //     $sl = 0;
+
+    //     $operations = DB::table('mbm_ie.operation_configuration as oc')
+    //     ->join('mbm_ie.operation_part_list as opl','oc.part','opl.id')
+    //     ->join('mbm_ie.operation_libraries as ol','oc.operation_id','ol.id')
+    //     ->join('mbm_ie.machine_library as ml','oc.mc','ml.id')
+    //     ->selectRaw("oc.part as part_id,opl.name as part_name,ol.operation_name,oc.operation_id,oc.mc as mc_id,ml.machine_short_name,oc.smv,oc.capacity")
+    //     ->where('unit_id',$request->unit_id)
+    //     ->whereIn('part',$request->part_ids)
+    //     ->orderByRaw('FIELD(part, ' . implode(',', array_map(fn($id) => "'$id'", $request->part_ids)) . ')')
+    //     ->get();
+    //     $data['total_smv'] = number_format($operations->sum('smv'),2,'.','');
+    //     $data['manual_smv'] = number_format($operations->whereIn('mc_id',[59,60])->sum('smv'),2,'.','');
+    //     $data['machine_smv'] = number_format($data['total_smv'] - $data['manual_smv'],2,'.','');
+    //     $data['pitch_time'] = $data['total_smv'] > 0 && $request->total_manpower > 0 ? number_format($data['total_smv']/$request->total_manpower,2,'.','') : 0;
+    //     $data['operations'] = $operations->groupBy('part_id')->map(function($q,$part_id) use (&$sl,$data){
+    //         $part = (Object)[];
+    //         $part->part_id = $part_id;
+    //         $part->part_name = $q->first()->part_name;
+    //         $part->operations = $q->sortBy('operation_id')->map(function($o) use (&$sl,$data){
+    //             $sl++;
+    //             $op = (Object)[];
+    //             $op->sl = $sl;
+    //             $op->operation_name = $o->operation_name;
+    //             $op->operation_id = $o->operation_id;
+    //             $op->machine_name = $o->machine_short_name;
+    //             $op->mc_id = $o->mc_id;
+    //             $op->smv = $o->smv;
+    //             $op->tgt_per_hr = $o->capacity;
+    //             $op->tml = $o->smv > 0 && $data['pitch_time'] > 0 ? number_format($o->smv/$data['pitch_time'],2,'.','') : '';
+    //             $op->aml = '';
+    //             $op->op = '';
+    //             $op->hp = '';
+    //             $op->pressure_foots = '';
+    //             $op->folder = '';
+    //             $op->attachemnt_gauge = '';
+    //             $op->remarks = '';
+    //             return $op;
+    //         })->values();
+    //         return $part;
+    //     })->values();
+
+    //     return response()->json($data);
+    // }
 
     public function unitPartOperations(Request $request)
     {
-        $sl = 0;
-
         $operations = DB::table('mbm_ie.operation_configuration as oc')
         ->join('mbm_ie.operation_part_list as opl','oc.part','opl.id')
         ->join('mbm_ie.operation_libraries as ol','oc.operation_id','ol.id')
         ->join('mbm_ie.machine_library as ml','oc.mc','ml.id')
-        ->selectRaw("oc.part as part_id,opl.name as part_name,ol.operation_name,oc.operation_id,oc.mc as mc_id,ml.machine_short_name,oc.smv,oc.capacity")
+        ->leftJoin('mbm_ie.pressure_foots AS pf', 'pf.id', 'oc.pf_id')
+        ->leftJoin('mbm_ie.folders AS f', 'f.id', 'oc.folder_id')
+        ->leftJoin('mbm_ie.folders AS g', 'g.id', 'oc.guide_id')
+        ->selectRaw("oc.id as oc_id,oc.part as part_id,opl.name as part_name,ol.operation_name,oc.operation_id,oc.mc as mc_id,
+        ml.machine_short_name as machine_name,oc.smv,oc.capacity as tgt_per_hr,oc.pf_id,oc.folder_id,oc.guide_id,
+        pf.name as pf_name,f.name as folder_name, g.name as guide_name")
         ->where('unit_id',$request->unit_id)
-        ->whereIn('part',$request->part_ids)
-        ->orderByRaw('FIELD(part, ' . implode(',', array_map(fn($id) => "'$id'", $request->part_ids)) . ')')
+        ->where('part',$request->part_id)
         ->get();
-        $data['total_smv'] = number_format($operations->sum('smv'),2,'.','');
-        $data['manual_smv'] = number_format($operations->whereIn('mc_id',[59,60])->sum('smv'),2,'.','');
-        $data['machine_smv'] = number_format($data['total_smv'] - $data['manual_smv'],2,'.','');
-        $data['pitch_time'] = $data['total_smv'] > 0 && $request->total_manpower > 0 ? number_format($data['total_smv']/$request->total_manpower,2,'.','') : 0;
-        $data['operations'] = $operations->groupBy('part_id')->map(function($q,$part_id) use (&$sl,$data){
-            $part = (Object)[];
-            $part->part_id = $part_id;
-            $part->part_name = $q->first()->part_name;
-            $part->operations = $q->sortBy('operation_id')->map(function($o) use (&$sl,$data){
-                $sl++;
-                $op = (Object)[];
-                $op->sl = $sl;
-                $op->operation_name = $o->operation_name;
-                $op->operation_id = $o->operation_id;
-                $op->machine_name = $o->machine_short_name;
-                $op->mc_id = $o->mc_id;
-                $op->smv = $o->smv;
-                $op->tgt_per_hr = $o->capacity;
-                $op->tml = $o->smv > 0 && $data['pitch_time'] > 0 ? number_format($o->smv/$data['pitch_time'],2,'.','') : '';
-                $op->aml = '';
-                $op->op = '';
-                $op->hp = '';
-                $op->pressure_foots = '';
-                $op->folder = '';
-                $op->attachemnt_gauge = '';
-                $op->remarks = '';
-                return $op;
-            })->values();
-            return $part;
-        })->values();
-
-        return response()->json($data);
+        return response()->json($operations);
     }
-
 }

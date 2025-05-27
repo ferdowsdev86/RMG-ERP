@@ -53,11 +53,14 @@ class OperationConfigController extends Controller
                 $data['linesList'] = collect($data['lines'])->flatten(1)->toArray();
                 $data['hr_units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->whereIn('hr_unit_id', auth()->user()->unit_permissions())->get();
                 // ->whereNotIn('hr_unit_id', [4,5,8,9,16])
-                $data['point'] = DB::table('mbm_ie.operation_libraries as op')
-                ->select('op.*', 'pep.*', 'op.id as op_id', 'pep.id as pep_id')
-                ->leftJoin('mbm_ie.process_efficiency_point as pep', 'op.operation_type', 'pep.operation_type')
-                ->get();
-                $data['processGradeList'] = DB::table('process_grades')->select('id', 'grade_name as name')->orderBy('id','ASC')->get();
+                // $data['point'] = DB::table('mbm_ie.operation_libraries as op')
+                // ->select('op.*', 'pep.*', 'op.id as op_id', 'pep.id as pep_id')
+                // ->leftJoin('mbm_ie.process_efficiency_point as pep', 'op.operation_type', 'pep.operation_type')
+                // ->get();
+                // $data['processGradeList'] = DB::table('process_grades')->select('id', 'grade_name as name')->orderBy('id','ASC')->get();
+                $data['pressure_foots'] = DB::table('mbm_ie.pressure_foots')->select('id', 'name')->orderBy('id','ASC')->get();
+                $data['folders'] = DB::table('mbm_ie.folders')->select('id', 'name')->orderBy('id','ASC')->get();
+                $data['guides'] = DB::table('mbm_ie.guides')->select('id', 'name')->orderBy('id','ASC')->get();
                 $result['values'] = $data;
                 $result['type'] = 'success';
             } catch (\Exception $e) {
@@ -203,6 +206,9 @@ class OperationConfigController extends Controller
                     'extension' => $extension,
                     'reason_for_updating' => $val['reason_for_updating'] ?? '',
                     'remarks' => $val['remarks'] ?? '',
+                    'pf_id' => $val['pf_id'] ?? null,
+                    'folder_id' => $val['folder_id'] ?? null,
+                    'guide_id' => $val['guide_id'] ?? null,
                     // 'per_rate' => $val['per_rate'] ?? '',
                     'capacity' => $val['capacity'] ?? '',
                     // 'smv_ws_time' => $val['smv_ws_time'] ?? '',
@@ -276,6 +282,9 @@ class OperationConfigController extends Controller
                             'extension' => $extension,
                             'reason_for_updating' => $val['reason_for_updating'] ?? '',
                             'remarks' => $val['remarks'] ?? '',
+                            'pf_id' => $val['pf_id'] ?? null,
+                            'folder_id' => $val['folder_id'] ?? null,
+                            'guide_id' => $val['guide_id'] ?? null,
                             'capacity' => $val['capacity'] ?? '',
                             'updated_by' => auth()->user()->id
                         ]);
@@ -298,7 +307,10 @@ class OperationConfigController extends Controller
                         'extension' => $extension,
                         'reason_for_updating' => $val['reason_for_updating'] ?? '',
                         'remarks' => $val['remarks'] ?? '',
-                        'capacity' => $val['capacity'] ?? '',
+                        'pf_id' => $val['pf_id'] ?? '',
+                        'pf_id' => $val['pf_id'] ?? null,
+                        'folder_id' => $val['folder_id'] ?? null,
+                        'guide_id' => $val['guide_id'] ?? null,
                         'created_by' => auth()->user()->id
                     ]);
                     if($op_config)
@@ -340,12 +352,18 @@ class OperationConfigController extends Controller
             'opl.name',
             'ol.operation_name',
             'ml.machine_short_name',
-            'hu.hr_unit_short_name As unit_name'
+            'hu.hr_unit_short_name As unit_name',
+            'pf.name as pf_name',
+            'f.name as folder_name',
+            'g.name as guide_name'
         ])
         ->leftJoin('mbm_ie.operation_part_list AS opl', 'opl.id', 'oc.part')
         ->leftJoin('hr_unit AS hu', 'hu.hr_unit_id', 'oc.unit_id')
         ->leftJoin('mbm_ie.machine_library AS ml', 'ml.id', 'oc.mc')
         ->leftJoin('mbm_ie.operation_libraries AS ol', 'ol.id', 'oc.operation_id')
+        ->leftJoin('mbm_ie.pressure_foots AS pf', 'pf.id', 'oc.pf_id')
+        ->leftJoin('mbm_ie.folders AS f', 'f.id', 'oc.folder_id')
+        ->leftJoin('mbm_ie.folders AS g', 'g.id', 'oc.guide_id')
         ->where('oc.part',$part)
         ->where('oc.unit_id',$unit_id)
         ->get()->GroupBy('opl.id');

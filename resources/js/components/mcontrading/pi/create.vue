@@ -139,7 +139,7 @@
                             <div class="col-lg-2">
                                 <div class="input-group">
                                     <div class="input-group-prepend">
-                                        <div class="input-group-text">Cash/TT Portion</div>
+                                        <div class="input-group-text">TT Portion</div>
                                     </div>
                                     <input type="number" class="form-control" v-model="form.pi_cash_portion" @input="calc_lc_cash_portion(2)">
                                     <!-- <div class="input-group-append">
@@ -190,7 +190,7 @@
                                 </table>
                             </div>
                             <div class="col-lg-6" v-if="form.pi_cash_portion > 0">
-                                <h4>Cash/TT Portion</h4>
+                                <h4>TT Portion</h4>
                                 <table class="table table-bordered">
                                     <thead>
                                         <tr class="text-center">

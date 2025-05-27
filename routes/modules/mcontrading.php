@@ -40,6 +40,7 @@ Route::prefix('/mcontrading')->as('mcontrading.')->group(function (){
     Route::get('sales-margin-setup', 'MconTrading\Import\InvoiceController@salesMarginSetup');
     Route::get('sales-margin-setup-data', 'MconTrading\Import\InvoiceController@salesMarginSetupData');
     Route::get('sales-margin-setup/get-item-info/{item_id}', 'MconTrading\Import\InvoiceController@salesMarginSetupItemData');
+    Route::post('save-landing-cost', 'MconTrading\Import\InvoiceController@saveLandingCost');
 });
 
 /*
@@ -63,7 +64,7 @@ Route::group(['prefix' => 'mcontrading', 'namespace' => 'MconTrading'], function
         Route::post('po-approved', 'PurchaseOrderController@poApproved');
 
         Route::resource('sales-po', 'PurchaseOrderController');
-        // Route::post('/po-store', 'PurchaseOrderController@store');
+        Route::get('/sales-product-filter', 'PurchaseOrderController@productFilter');
         Route::get('dispatch', 'PurchaseOrderController@dispatchIndex');
         Route::get('dispatch-list', 'PurchaseOrderController@dispatchDataList');
         Route::get('challan', 'PurchaseOrderController@challanIndex');

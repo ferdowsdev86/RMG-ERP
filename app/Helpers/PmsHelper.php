@@ -504,6 +504,7 @@ function uniqueCode($length,$prefix,$table,$field){
 	$new = (int)($max_id);
 	$new++;
 	$number_of_zero = $length-$prefix_length-strlen($new);
+	$number_of_zero = $number_of_zero < 0 ? 0 : $number_of_zero;
 	$zero = str_repeat("0", $number_of_zero);
 	$made_id = $prefix.$zero.$new;
 	return $made_id;

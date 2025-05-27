@@ -15,7 +15,7 @@
                         </div>
                         <div class="row mb-0">
                             <div class="col-lg-6 py-0 font-weight-bold">Invoice No</div>
-                            <div class="col-lg-6 py-0">{{inputField.inv_no }}</div>
+                            <div class="col-lg-6 py-0">{{ inputField.inv_no ? inputField.inv_no : inputField.imp_code }}</div>
                         </div>
                         <div class="row mb-0">
                             <div class="col-lg-6 py-0 font-weight-bold">PACKAGE QUANTITY</div>
@@ -320,6 +320,7 @@ export default {
         this.inputField.f_value = this.resultData.import_master.fab_value;
         this.inputField.f_currency = this.resultData.f_currency;
         this.inputField.inv_no = this.resultData.import_master.inv_no;
+        this.inputField.imp_code = this.resultData.import_master.imp_code;
         this.inputField.inv_date = this.resultData.import_master.inv_date;
 
         this.inputField.acc_qty = this.resultData.import_master.acc_qty;

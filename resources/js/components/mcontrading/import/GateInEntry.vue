@@ -51,7 +51,7 @@
                                     <td class="text-center">{{ dt.challan_qty }}</td>
                                     <td class="text-center">{{ dt.gate_in_qty }}</td>
                                     <td>
-                                        <input v-if="dt.receive_qty > 0" type="number" step="0.01" class="form-control text-center" v-model="dt.receive_qty">
+                                        <input v-if="dt.receive_qty > 0" type="number" step="0.01" class="form-control text-center" disabled v-model="dt.receive_qty">
                                     </td>
                                 </tr>
                                 <tr class="text-center text-danger" v-if="dataLoading == false && rspData.length == 0">

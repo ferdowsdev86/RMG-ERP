@@ -33,21 +33,19 @@
                             <br>
                             <table class="table table-bordered" width="100%">
                                 <tbody>
-                                    <tr><td colspan="9" class="text-center"><b>{{ item.length ? item[0].operation[0].unit_name : '' }}</b></td></tr>
+                                    <tr><td colspan="12" class="text-center"><b>{{ item.length ? item[0].operation[0].unit_name : '' }}</b></td></tr>
                                      <tr>
                                         <td style="text-align:center;font-weight:bold;" >Part</td>
-                                        <!-- <td style="text-align:center;font-weight:bold;" >CODE</td> -->
-                                        <td style="text-align:center;font-weight:bold;" >OPERATION</td>
-                                        <td style="text-align:center;font-weight:bold;" >MC</td>
+                                        <td style="text-align:center;font-weight:bold;" >Operation</td>
+                                        <td style="text-align:center;font-weight:bold;" >Machine</td>
                                         <td style="text-align:center;font-weight:bold;" >SMV</td>
-                                        <td style="text-align:center;font-weight:bold;" >CAPACITY</td>
+                                        <td style="text-align:center;font-weight:bold;" >Capacity</td>
+                                        <th style="text-align:center;font-weight:bold;" >Pressuse Foots</th>
+                                        <th style="text-align:center;font-weight:bold;" >Folder</th>
+                                        <th style="text-align:center;font-weight:bold;" >Attachment & Gauge</th>
                                         <td style="text-align:center;font-weight:bold;" >Reference Style Name</td>
                                         <td style="text-align:center;font-weight:bold;" >Process Video</td>
                                         <td style="text-align:center;font-weight:bold;" >Reason for Updating</td>
-                                        <!-- <td style="text-align:center;font-weight:bold;" >P/RATE</td>
-                                        <td style="text-align:center;font-weight:bold;" >SMV WS TIME</td>
-                                        <td style="text-align:center;font-weight:bold;" >Avg. Cycle<br> Time</td>
-                                        <td style="text-align:center;font-weight:bold;" >NIT SMV</td> -->
                                         <td style="text-align:center;font-weight:bold;" >Remarks</td>
                                     </tr>
 
@@ -61,18 +59,16 @@
                                                 <td style="text-align:center;">{{ op.machine_short_name }}</td>
                                                 <td style="text-align:center;">{{ op.smv }}</td>
                                                 <td style="text-align:center;">{{ op.capacity }}</td>
+                                                <td style="text-align:center;">{{ op.pf_name }}</td>
+                                                <td style="text-align:center;">{{ op.folder_name }}</td>
+                                                <td style="text-align:center;">{{ op.guide_name }}</td>
                                                 <td style="text-align:center;">{{ op.reference_style_name }}</td>
                                                 <td style="text-align:center;">
                                                     <template v-if="op.process_video">
                                                         <a :href="url+'/'+op.file_path" target="_blank" class="btn btn-sm btn-primary"><i class="fa fa-file-video-o" aria-hidden="true"></i></a>
                                                     </template>
-
                                                 </td>
                                                 <td style="text-align:center;">{{ op.reason_for_updating  }}</td>
-                                                <!-- <td style="text-align:center;">{{ op.per_rate }}</td>
-                                                <td style="text-align:center;">{{ op.smv_ws_time }}</td>
-                                                <td style="text-align:center;">{{ op.avg_cycle_time }}%</td>
-                                                <td style="text-align:center;">{{ op.nit_smv }}</td> -->
                                                 <td style="text-align:center;">{{ op.remarks }}</td>
                                             </tr>
                                         </template>

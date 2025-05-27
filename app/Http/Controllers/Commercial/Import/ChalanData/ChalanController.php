@@ -33,7 +33,7 @@ use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Http\Resources\Commercial\ConsignmentListDataTableCollectionEloquent;
 use Dotenv\Result\Success;
 use App\Models\MconTrading\ConsignmentDispatch;
-use App\Models\MconTrading\ChallanDetails;
+use App\Models\MconTrading\ChallanItems;
 use App\Models\PmsModels\Warehouses as Warehouse;
 class ChalanController extends Controller
 {
@@ -1426,7 +1426,7 @@ class ChalanController extends Controller
 
             // $cq = ConsignmentDispatch::where('consignment_id', $consignment_id)->where('warehouse_id', $challan->warehouse_id);
             // if($cq->exists()){
-            //     $cd = ChallanDetails::where('challan_id', $cq->first()->id);
+            //     $cd = ChallanItems::where('challan_id', $cq->first()->id);
             //     if($cd->exists()){
             //         if($cd->delete()){
             //             $cq->delete();
@@ -1453,7 +1453,7 @@ class ChalanController extends Controller
             $cdp->save();
 
             foreach ($challan_items as $challan_item) {
-                $cld = new ChallanDetails;
+                $cld = new ChallanItems;
                 $cld->challan_id = $cdp->id;
                 $cld->item_id = $challan_item['item_id'];
                 $cld->uom_id = $challan_item['uom'];

@@ -39,6 +39,7 @@ class OperationBreakdownController extends Controller
                 $data['pressure_foots'] = DB::table('mbm_ie.pressure_foots')->select('id', 'name')->orderBy('id','ASC')->get();
                 $data['folders'] = DB::table('mbm_ie.folders')->select('id', 'name')->orderBy('id','ASC')->get();
                 $data['guides'] = DB::table('mbm_ie.guides')->select('id', 'name')->orderBy('id','ASC')->get();
+                // $data['machineList'] = DB::table('mbm_ie.machine_library')->distinct()->orderBy('machine_full_name','ASC')->get();
                 $result['values'] = $data;
                 $result['type'] = 'success';
             } catch (\Exception $e) {

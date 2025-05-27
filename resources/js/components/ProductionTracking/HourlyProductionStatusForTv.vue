@@ -167,6 +167,9 @@
                                                                 <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'"  :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
                                                                 <span v-else> - </span>
                                                             </template>
+                                                                <template v-else-if="col.name == 'production_percent'">
+                                                                <span class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :style="col.name == 'production_percent' ? 'color:' + d['production_percent_color']: ''" :title="d[col.name]" v-html="d[col.name]"></span>
+                                                            </template>
                                                             <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
                                                         </td>
                                                     </template>
@@ -183,7 +186,10 @@
                                                             <span v-else> - </span>
                                                         </template>
 
-                                                        <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
+                                                        <template v-else-if="col.name == 'production_percent'">
+                                                            <span class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :style="col.name == 'production_percent' ? 'color:' + d['production_percent_color']: ''" :title="d[col.name]" v-html="d[col.name]"></span>
+                                                        </template>
+                                                        <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" :title="d[col.name]" v-html="d[col.name]"></span>
                                                     </td>
                                                 </tr>
                                             </template>
@@ -982,6 +988,7 @@ export default {
 
                 this.resultData[index].current_target = Math.abs(Math.round(parseInt(this.resultData[index].balance_prod) / (parseInt(e.nth_hour) - largestNthHour)))
 
+                // dd(this.isAllReport)
                 if (!this.isAllReport) {
                     // Floor total Row Manupulation
                     let lastRowKey = this.resultData.length - 1;
@@ -1269,6 +1276,7 @@ export default {
                                         // console.log(this.hourData)
                                         this.hourData = [];
                                         // console.log(this.hourData)
+                                        let total_target = 0;
                                         responseDataValues.map((floor, floorK) => {
                                             let floorKey = responseDataKeys[floorK];
                                             // console.log('empty hour data')
@@ -1282,6 +1290,7 @@ export default {
                                             let newNthClass = [];
                                             let daily_target = 0;
                                             let lags_behind_the_target = 0;
+                                            let target = 0;
                                             floorValues.map((line, lineK) => {
                                                 let lineKey = floorKeys[lineK];
                                                 // console.log(line)
@@ -1346,15 +1355,20 @@ export default {
                                                 // console.log("tableRow.lags_behind_the_target")
                                                 
                                                 let number_Of_hours = Object.keys(line.hours).length;
+                                                target += (line.average_target ?? 0) *(number_Of_hours);
                                                 // console.log([tableRow.average_target, number_Of_hours, line.total_production])
                                                 tableRow.lags_behind_the_target = (line.average_target ?? 0) *(number_Of_hours) - line.total_production;
                                                 lags_behind_the_target += tableRow.lags_behind_the_target;
                                                 let total_prod_target = (tableRow.average_target * number_Of_hours);
                                                 let due_target = line.total_production - (line.average_target ?? 0) *(number_Of_hours);
                                                 let production_percent = (due_target / total_prod_target) * 100;
-                                                console.log("production percent %f", production_percent);
-                                                tableRow.production_percent_cal = ((due_target / total_prod_target) * 100).toFixed(2);
-                                                tableRow.production_percent = ((due_target / total_prod_target) * 100).toFixed(2)+'%';
+                                                if (production_percent == Infinity) {
+                                                    production_percent = 0
+                                                }
+                                                // console.log("production percent %f", production_percent);
+                                                tableRow.production_percent_color = production_percent < 0 ? 'red' : 'green';
+                                                tableRow.production_percent_cal = production_percent.toFixed(2);
+                                                tableRow.production_percent = production_percent.toFixed(2)+'%';
                                                 // console.log(tableRow.production_percent)
                                                 // console.log(tableRow)
                                                 this.resultData.push(tableRow);
@@ -1391,6 +1405,17 @@ export default {
 
                                             tableRow.total_prod = this.totalProductionSummary[floorKey];
                                             tableRow.balance_prod = this.balanceProductionSummary[floorKey];
+
+                                            let total_production_percent = lags_behind_the_target / target * 100 * (-1);
+
+                                            if (total_production_percent == Infinity) {
+                                                total_production_percent = 0
+                                            }
+                                            tableRow.production_percent = total_production_percent.toFixed(2) + '%';
+                                            tableRow.production_percent_color = total_production_percent < 0 ? 'red' : 'green';
+
+                                            total_target += target
+
                                             tableRow.lags_behind_the_target = lags_behind_the_target;
                                             total_lags_behind_the_target += lags_behind_the_target;
                                             this.resultData.push(tableRow);
@@ -1407,6 +1432,14 @@ export default {
                                         for (let i = 1; i <= this.largestNthHour; i++) {
                                             tableRow[this.ordinal_suffix_of(parseInt(i))] = this.totalHourSummary[i]??-1;
                                         }
+
+                                        let total_production_percent = total_lags_behind_the_target / total_target * 100 * (-1);
+
+                                        if (total_production_percent == Infinity) {
+                                            total_production_percent = 0
+                                        }
+                                        tableRow.production_percent = total_production_percent.toFixed(2) + '%';
+                                        tableRow.production_percent_color = total_production_percent < 0 ? 'red' : 'green';
 
                                         // console.log('pushing total row')
                                         this.resultData.push(tableRow);
@@ -1430,6 +1463,7 @@ export default {
                                     } else {
                                         let daily_target = 0;
                                         let lags_behind_the_target = 0;
+                                        let target = 0;
                                         responseDataValues.map((line, lineK) => {
                                             let key = responseDataKeys[lineK];
 
@@ -1474,16 +1508,19 @@ export default {
                                                 // styling part end
                                             }
                                             let currentHour = this.getCurrentHour(tableRow.production_hours);
-                                            console.log(currentHour);
+                                            // console.log(currentHour);
                                             
                                             // this.nthClass.push(newNthClass);
-                                             let number_Of_hours = Object.keys(line.hours).length;
+                                            let number_Of_hours = Object.keys(line.hours).length;
+                                            target += (line.average_target ?? 0) *(number_Of_hours);
                                             tableRow.lags_behind_the_target = (line.average_target ?? 0) *(number_Of_hours) - line.total_production;
                                             lags_behind_the_target += tableRow.lags_behind_the_target;
                                             let total_prod_target = (tableRow.average_target * number_Of_hours);
                                             let due_target = line.total_production - (line.average_target ?? 0) *(number_Of_hours);
-                                            tableRow.production_percent_cal = ((due_target / total_prod_target) * 100).toFixed(2);
-                                            tableRow.production_percent = ((due_target / total_prod_target) * 100).toFixed(2)+'%';
+                                            let production_percent = (due_target / total_prod_target) * 100;
+                                            tableRow.production_percent_color = production_percent < 0 ? 'red' : 'green';
+                                            tableRow.production_percent_cal = production_percent.toFixed(2);
+                                            tableRow.production_percent = production_percent.toFixed(2)+'%';
 
                                             // tableRow.lags_behind_the_target = (tableRow.average_target * currentHour) - tableRow.total_prod;
                                             // lags_behind_the_target += tableRow.lags_behind_the_target;
@@ -1502,6 +1539,10 @@ export default {
 
                                         tableRow.total_prod = Object.keys(this.tableData).reduce((sum,key)=>sum+parseFloat(this.tableData[key]['total_production']||0),0);
                                         tableRow.balance_prod = Object.keys(this.tableData).reduce((sum,key)=>sum+parseFloat(this.tableData[key]['balance_production']||0),0);
+                                        let total_production_percent = lags_behind_the_target / target * 100 * (-1);
+                                        tableRow.production_percent = total_production_percent.toFixed(2) + '%';
+                                        tableRow.production_percent_color = total_production_percent < 0 ? 'red' : 'green';
+
                                         tableRow.lags_behind_the_target = lags_behind_the_target;
                                         this.resultData.push(tableRow);
 

@@ -85,7 +85,7 @@
                                                     <div v-if="dispatch_type == 1" class="col-md-3 pr-0">
                                                         <div class="form-group has-float-label mb-1">
                                                             <input type="text" v-model="product_no"
-                                                                class="form-control" id="products-no" required ref="barcodeInput" @keyup.enter="onBarcodeEnter">
+                                                                class="form-control barcode-box" id="products-no" required ref="barcodeInput" @keyup.enter="onBarcodeEnter">
                                                             <label for="products-no">Product Barcode</label>
                                                         </div>
                                                     </div>
@@ -582,6 +582,10 @@ export default {
                 this.product_ids = res.data.products.map(product => product.product_id);
                 this.barcodes = [];
                 this.openStyleModal();
+                this.product_no = '';
+                this.$nextTick(() => {
+                    this.$refs.barcodeInput.focus();
+                });
                 ['products'].forEach(key => {
                   this.$delete(this.fields, key);
                 });
@@ -746,6 +750,11 @@ export default {
 };
 </script>
 <style scoped>
+    .barcode-box:focus{
+        outline: none !important;
+        border: 2px solid #3ae702;
+        box-shadow: 0 0 30px #53c823;
+    }
     .customer-address{
         line-height: 20px !important;
     }

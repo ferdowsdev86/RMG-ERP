@@ -64,7 +64,7 @@ Route::group(['prefix' => 'mcontrading', 'namespace' => 'MconTrading'], function
         Route::post('po-approved', 'PurchaseOrderController@poApproved');
 
         Route::resource('sales-po', 'PurchaseOrderController');
-        // Route::post('/po-store', 'PurchaseOrderController@store');
+        Route::get('/sales-product-filter', 'PurchaseOrderController@productFilter');
         Route::get('dispatch', 'PurchaseOrderController@dispatchIndex');
         Route::get('dispatch-list', 'PurchaseOrderController@dispatchDataList');
         Route::get('challan', 'PurchaseOrderController@challanIndex');

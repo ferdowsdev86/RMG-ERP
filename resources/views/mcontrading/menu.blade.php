@@ -150,11 +150,11 @@ $segment4 = request()->segment(4);
             </a>
             <ul id="mcon-sales" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 <li class="@if($segment3 == 'sales-po' && $segment4=='create') active @endif">
-                    <a href="{{ url('/mcontrading/sales/sales-po/create') }}" class="iq-waves-effect"><i class="las la-users"></i><span>PO Create</span></a>
+                    <a href="{{ url('/mcontrading/sales/sales-po/create') }}" class="iq-waves-effect"><i class="las la-users"></i><span>PO/PI Create</span></a>
                 </li>
                 
                 <li class="@if($segment3 == 'sales-po' && $segment4=='list') active @endif">
-                    <a href="{{ url('/mcontrading/sales/sales-po') }}" class="iq-waves-effect"><i class="las la-users"></i><span>PO List</span></a>
+                    <a href="{{ url('/mcontrading/sales/sales-po') }}" class="iq-waves-effect"><i class="las la-users"></i><span>PO/PI List</span></a>
                 </li>
                 <li class="@if($segment3 == 'po-approval-pending-list') active @endif">
                     <a href="{{ url('/mcontrading/sales/po-approval-pending-list') }}" class="iq-waves-effect"><i class="las la-users"></i><span>Approval Pending</span></a>

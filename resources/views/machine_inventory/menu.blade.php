@@ -22,7 +22,7 @@ $segment4 = request()->segment(4);
         </li>
         @endif
         @if(auth()->user()->canany(['Skill Matrix Search Report']))
-        <li class="@if($segment3 == 'builder') active @endif"><a href="{{ url('ie/reports/builder') }}"><i class="las la-search"></i> &nbsp; Search</a></li>
+        <li class="@if($segment3 == 'builder') active @endif"><a href="{{ url('ie/reports/builder') }}"><i class="las la-search"></i> Search</a></li>
         @endif
 
         @if(auth()->user()->canany(['Skill Matrix List']) || $user->hasRole('Super Admin'))
@@ -92,41 +92,56 @@ $segment4 = request()->segment(4);
             <a href="https://erpreport.fcltdbd.com/industrial_engineering/finishing-top-sheet/?referrer=ERP&associateID={{ auth()->user()->associate_id }}&name={{ auth()->user()->name }}&photo={{ url('/') }}{{ auth()->user()->employee->as_pic??'' }}" class="iq-waves-effect"><i class="fa fa-pie-chart" aria-hidden="true"></i><span>Finishing Top Sheet</span></a>
         </li>
         @if (auth()->user()->canany(['Man Power Requirements','Thread Tex Consumption IE','New Operation Library','Operation Config','Operation Breakdown','Process Grades','NPT Process Library']))
-        <li class="menu-level @if ($segment2 == 'setup') active @endif">
+        <li class="menu-level @if ($segment1 == 'ind_eng' || $segment1 == 'industrial_engineering') active @endif">
             <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-tools"></i><span>Setup</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="setup" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 @if (auth()->user()->canany(['Man Power Requirements']))
-                <li class="@if ($segment2 == 'setup' && $segment3 == 'defect_point') active @endif">
+                <li class="@if ($segment1 == 'ind_eng' && $segment2 == 'man_power_requirements') active @endif">
                     <a href="{{ url('ind_eng/man_power_requirements') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Man Power Requirements</a>
                 </li>
                 @endif
                 @if (auth()->user()->canany(['New Operation Library']))
-                <li class="@if ($segment2 == 'setup' && $segment3 == 'defect_point') active @endif">
+                <li class="@if ($segment1 == 'industrial_engineering' && $segment2 == 'new-operation-library') active @endif">
                     <a href="{{ url('industrial_engineering/new-operation-library') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Operation Library</a>
                 </li>
                 @endif
+                @if (auth()->user()->canany(['Pressure Foots']))
+                <li class="@if ($segment1 == 'industrial_engineering' && $segment2 == 'pressure-foots') active @endif">
+                    <a href="{{ url('industrial_engineering/pressure-foots') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Pressure Foots</a>
+                </li>
+                @endif
+                @if (auth()->user()->canany(['Folder']))
+                <li class="@if ($segment1 == 'industrial_engineering' && $segment2 == 'folder') active @endif">
+                    <a href="{{ url('industrial_engineering/folder') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Folder</a>
+                </li>
+                @endif
+                @if (auth()->user()->canany(['Guide']))
+                <li class="@if ($segment1 == 'industrial_engineering' && $segment2 == 'guide') active @endif">
+                    <a href="{{ url('industrial_engineering/guide') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Guide</a>
+                </li>
+                @endif
                 @if (auth()->user()->canany(['Operation Config']))
-                    <li class="@if ($segment2 == 'operation_config' && $segment3 == 'defect_point') active @endif">
+                    <li class="@if ($segment1 == 'industrial_engineering' && $segment2 == 'operation-config') active @endif">
                         <a href="{{ url('industrial_engineering/operation-config') }}"><i class="las la-folder-plus" aria-hidden="true"></i>Operations Configuration</a>
                     </li>
                 @endif
                 @if (auth()->user()->canany(['Operation Breakdown']))
-                    <li class="@if ($segment2 == 'operation_breakdown' && $segment3 == 'defect_point') active @endif">
+                    <li class="@if ($segment1 == 'industrial_engineering' && $segment2 == 'operation-breakdown') active @endif">
                         <a href="{{ url('industrial_engineering/operation-breakdown') }}"><i class="las la-folder-plus" aria-hidden="true"></i>Operation Breakdown</a>
                     </li>
                 @endif
                 @if (auth()->user()->canany(['Process Grades']))
-                    <li class="@if ($segment2 == 'process_grades' && $segment3 == 'defect_point') active @endif">
+                    <li class="@if ($segment1 == 'industrial_engineering' && $segment2 == 'process-grades') active @endif">
                         <a href="{{ url('industrial_engineering/process-grades') }}"><i class="las la-folder-plus" aria-hidden="true"></i>Process Grades</a>
                     </li>
                 @endif
                 @if (auth()->user()->canany(['NPT Process Library']))
-                    <li class="@if ($segment2 == 'npt-process' ) active @endif">
+                    <li class="@if ($segment1 == 'industrial_engineering' && $segment2 == 'npt-process-library') active @endif">
                         <a href="{{ url('industrial_engineering/npt-process-library') }}"><i class="las la-folder-plus" aria-hidden="true"></i>NPT Process Library</a>
                     </li>
                 @endif
                 @if (auth()->user()->canany(['Thread Tex Consumption IE']))
-                <li class="@if ($segment2 == 'setup' && $segment3 == 'thread-tex-consumption') active @endif">
+                <li class="@if ($segment1 == 'ind_eng' && $segment2 == 'thread-tex-consumption') active @endif">
                     <a href="{{ url('ind_eng/thread-tex-consumption') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Thread Tex Consumption</a>
                 </li>
                 @endif

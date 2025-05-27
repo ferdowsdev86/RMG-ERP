@@ -39,232 +39,172 @@
                             
      
                         </div>
-                        <div class="modal-body" style="padding-top: 0; padding: 5px 5px 5px;">
+                        <div class="modal-body" style="padding-top: 0; padding: 0;">
                             <form id="sampleModal">
-                                <div class="modal-body" style="padding: 10px 0 0 0;">
-                                    <div class="container-fluid pt-3 pl-10 pr-10">
-                                        <div class="row" v-if="loader2">
-                                            <div class="col">
-                                                <div class="panel">
-                                                    <div class="panel-body pt-5">
-                                                        <div class="pageload report-section-fixed">
-                                                            <div class="animationLoading">
-                                                                <div id="container-loader">
-                                                                    <div id="one"></div>
-                                                                    <div id="two"></div>
-                                                                    <div id="three"></div>
-                                                                </div>
-                                                                <div id="four"></div>
-                                                                <div id="five"></div>
-                                                                <div id="six"></div>
+                                <div class="container-fluid pt-3 pl-10 pr-10">
+                                    <div class="row" v-if="loader2">
+                                        <div class="col">
+                                            <div class="panel">
+                                                <div class="panel-body pt-5">
+                                                    <div class="pageload report-section-fixed">
+                                                        <div class="animationLoading">
+                                                            <div id="container-loader">
+                                                                <div id="one"></div>
+                                                                <div id="two"></div>
+                                                                <div id="three"></div>
                                                             </div>
+                                                            <div id="four"></div>
+                                                            <div id="five"></div>
+                                                            <div id="six"></div>
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
-                                        <div v-else class="row" >
-                                            <!-- <div class="row"> -->
-                                                <div class="col-2">
-                                                    <div class="form-group has-required has-float-label mb-2">
-                                                        <v-select class="select-data" id="unit" :disabled="fields.id ? true : false" v-model="fields.hr_unit_id"
-                                                            :options="hr_units" label="hr_unit_short_name"
-                                                            :reduce="(unit) => unit.hr_unit_id" placeholder="Select Unit Name">
-                                                        </v-select>
-                                                        <label for="unit">Unit Name</label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-2">
-                                                    <div class="form-group has-required has-float-label mb-2">
-                                                        <v-select class="select-data" id="buyer" :disabled="fields.id ? true : false" v-model="fields.buyer_id"
-                                                            :options="buyers" label="b_name"
-                                                            :reduce="(buyer) => buyer.b_id" placeholder="Select Buyer Name">
-                                                        </v-select>
-                                                        <label for="buyer">Buyer</label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-2">
-                                                    <div class="form-group has-required has-float-label mb-2">
-                                                        <v-select class="select-data" id="style_id" :disabled="fields.id ? true : false" v-model="fields.style_id"
-                                                            :options="styles" label="stl_no" @search="onStyleSearch" @input="fetchStyleTotalQty()" :filterable="true"
-                                                            :reduce="(style) => style.stl_id"  placeholder="Select Style Name">
-                                                        </v-select>
-                                                        <label for="style_id">Style</label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-1">
-                                                    <div class="form-group has-required has-float-label mb-4">
-                                                        <input type="text" v-model="fields.style_qty" class="form-control"
-                                                            id="order_qty" placeholder="Order QTY" />
-                                                        <label for="order_qty">Order QTY</label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-2">
-                                                    <div class="form-group has-required has-float-label mb-2">
-                                                        <v-select class="select-data" id="line_id" :disabled="fields.id ? true : false" v-model="fields.line_id"
-                                                            :options="fields.hr_unit_id ? Object.values(lines[fields.hr_unit_id]) : []" label="line_name"
-                                                            :reduce="(line) => line.line_id" placeholder="Select Line Name">
-                                                        </v-select>
-                                                        <label for="line_id">Line No</label>
-                                                    </div>
-                                                </div>
-                                               
-                                                <div class="col-1">
-                                                    <div class="form-group has-required has-float-label mb-2">
-                                                        <input type="number" v-model="fields.efficiency" class="form-control text-center"
-                                                            id="efficiency" placeholder="Efficiency %" />
-                                                        <label for="efficiency">Efficiency %</label>
-                                                    </div>
-                                                </div>
-                                                <!-- <div class="col-1">
-                                                    <div class="form-group has-required has-float-label mb-2">
-                                                        <input type="number" v-model="fields.manpower" class="form-control text-center"
-                                                        id="total_manpower" placeholder="Total Manpower" />
-                                                        <label for="total_manpower">Manpower</label>
-                                                    </div>
-                                                </div> -->
-                                                <div class="col-1">
-                                                    <div class="form-group has-required has-float-label mb-2">
-                                                        <input type="number" v-model="fields.planed_working_hour" class="form-control text-center"
-                                                        id="planed_working_hour" placeholder="Planed Working Hour" />
-                                                        <label for="planed_working_hour">P.Working Hr</label>
-                                                    </div>
-                                                </div>
+                                    </div>
+                                    <div v-else class="row" >
+                                            
 
-
-                                                <!-- First Line End and 2nd start  -->
-
-                                                <div class="col-1">
-                                                    <div class="form-group has-required has-float-label mb-2">
-                                                        <input type="number" v-model="fields.target_hndrd_eff_ten_hrs" class="form-control text-center"
-                                                        id="target_100_ef_10_hrs" readonly placeholder="T.100% Ef" title="TARGET 100% EFFICIENFY (10 HRS)"/>
-                                                        <label for="target_100_ef_10_hrs" title="TARGET 100% EFFICIENFY (10 HRS)">T.100% Eff. (10 Hrs)</label>
-                                                    </div>
-                                                </div>
-
-                                                <div class="col-1">
-                                                    <div class="form-group has-required has-float-label mb-2">
-                                                        <input type="number" v-model="fields.target_given_eff_ten_hrs" class="form-control text-center"
-                                                        id="target_75_ef_10_hrs" readonly placeholder="T.75% Ef" title="TARGET 75% EFFICIENFY (10 HRS)"/>
-                                                        <label for="target_75_ef_10_hrs" title="TARGET 75% EFFICIENFY (10 HRS)">T.{{fields.efficiency}}% Eff. (10 Hrs)</label>
-                                                    </div>
-                                                </div>
-
-                                                <div class="col-1">
-                                                    <div class="form-group has-required has-float-label mb-2">
-                                                        <input type="number" v-model="fields.target_given_eff_one_hrs" class="form-control text-center"
-                                                        id="target_75_ef_1_hrs" readonly placeholder="T.75% Ef.1H" title="TARGET 75% EFFICIENFY (01 HRS)"/>
-                                                        <label for="target_75_ef_1_hrs" title="TARGET 75% EFFICIENFY (01 HRS)">T.{{fields.efficiency}}% Ef. 1H</label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-1">
-                                                    <div class="form-group has-required has-float-label mb-2">
-                                                        <input type="number" v-model="fields.no_of_operator" @input="totalManpowerSum()" class="form-control text-center"
-                                                        id="no_of_operator" placeholder="Operator(Planed)" title="NO OF OPERATOR (PLANED)"/>
-                                                        <label for="no_of_operator" title="NO OF OPERATOR (PLANED)">Operator</label>
-                                                    </div>
-                                                </div>
-
-                                                <div class="col-1">
-                                                    <div class="form-group has-required has-float-label mb-2">
-                                                        <input type="number" v-model="fields.no_of_helper" @input="totalManpowerSum()" class="form-control text-center"
-                                                        id="no_of_helper" placeholder="Helper(Planed)" title="NO OF HELPER (PLANED)"/>
-                                                        <label for="no_of_helper" title="NO OF HELPER (PLANED)">Helper</label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-1">
-                                                    <div class="form-group has-required has-float-label mb-2">
-                                                        <input type="number" v-model="fields.total_manpower" class="form-control text-center"
-                                                        id="total_manpower" placeholder="Total Manpower" title="TOTAL MANPOWER"/>
-                                                        <label for="total_manpower" title="TOTAL MANPOWER">Total Manpower</label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-1">
-                                                    <div class="form-group has-required has-float-label mb-2">
-                                                        <input type="number" v-model="fields.machine_smv" class="form-control text-center"
-                                                        id="machine_smv" placeholder="Machine SMV" title="MACHINE SMV"/>
-                                                        <label for="machine_smv" title="MACHINE SMV">Machine SMV</label>
-                                                    </div>
-                                                </div>
-
-                                                <div class="col-1">
-                                                    <div class="form-group has-required has-float-label mb-2">
-                                                        <input type="number" v-model="fields.manual_smv" class="form-control text-center"
-                                                        id="manual_smv" placeholder="Manual SMV" title="MANUAL SMV"/>
-                                                        <label for="manual_smv" title="MACHINE SMV">MANUAL SMV</label>
-                                                    </div>
-                                                </div>
-
-                                                <div class="col-1">
-                                                    <div class="form-group has-required has-float-label mb-2">
-                                                        <input type="number" v-model="fields.total_smv" @input="pitchTimeCalculation()" class="form-control text-center"
-                                                        id="total_smv" placeholder="Manual SMV" title="TOTAL SMV"/>
-                                                        <label for="total_smv" title="TOTAL SMV">Total SMV</label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-1">
-                                                    <div class="form-group has-required has-float-label mb-2">
-                                                        <input type="number" v-model="fields.planed_target" class="form-control text-center"
-                                                        id="planed_Target" placeholder="P Target" title="PLANED TARGET"/>
-                                                        <label for="planed_Target" title="PLANED TARGET">P Target </label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-1">
-                                                    <div class="form-group has-required has-float-label mb-2">
-                                                        <input type="number" v-model="fields.pitch_time" class="form-control text-center"
-                                                        id="pitch_time" placeholder="Pitch Time" title="PITCH TIME"/>
-                                                        <label for="pitch_time" title="PITCH TIME">Pitch Time </label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-4">
-                                                    <div class="form-group has-required has-float-label d-flex align-items-center mb-0" style="padding: 0px;">
-                                                        <v-select
-                                                            class="select-data flex-grow-1"
-                                                            id="part"  :disabled="fields.id ? true : false"
-                                                            v-model="part_ids" multiple
-                                                            :options="operationPartList"
-                                                            label="name"
-                                                            :reduce="(operationPart) => operationPart.id"
-                                                            placeholder="Select Part Name"
-                                                        ></v-select>
-                                                        <!-- Add Button -->
-                                                        <!-- <button type="button" class="btn btn-primary btn-sm text-white"   @click="openModal">
-                                                            <i data-v-918f0c9c="" class="las la-plus-circle"></i> Add
-                                                        </button> -->
-                                                        <label for="part" class="ml-2">Part Name</label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-2">
-                                                    <div class="form-group mb-0">
-                                                        <button type="button"  :disabled="fields.id ? true : false" class="btn btn-sm btn-success text-white"  @click="fetchSelectedPartOperations()"> <i class="fa" :class="tableLoader ? 'fa-spinner fa-spin' : 'fa-check-circle'"></i>Confirm</button>
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-12 table-responsive py-0" style="height:600px;z-index: 99;">
-                                                    <table class="table table-bordered table-sm" style="width: 100%;">
-                                                        <thead>
-                                                            <tr class="bg-primary text-center sticky-head">
-                                                                <th>SL.NO</th>
-                                                                <th>Part</th>
-                                                                <th>Operation</th>
-                                                                <th>MC</th>
-                                                                <th>S.M.V</th>
-                                                                <th>TGT./HR.</th>
-                                                                <th>TML</th>
-                                                                <th>AML</th>
-                                                                <th>OP</th>
-                                                                <th>HP</th>
-                                                                <th>Pressure Foots</th>
-                                                                <th>Folder</th>
-                                                                <th>Attachment & Gauge</th>
-                                                                <th>Remarks</th>
+                                            <div class="col-md-12 pb-0">
+                                                <table class="table table-bordered table-sm" style="width:100%;">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td><b>Unit</b></td>
+                                                            <td> 
+                                                                <v-select class="select-data" id="unit" :disabled="fields.id ? true : false" v-model="fields.hr_unit_id"
+                                                                    :options="hr_units" label="hr_unit_short_name"
+                                                                    :reduce="(unit) => unit.hr_unit_id" placeholder="Select Unit Name">
+                                                                </v-select>
+                                                            </td>
+                                                            <td><b>Buyer</b></td>
+                                                            <td> 
+                                                                <v-select class="select-data" id="buyer" :disabled="fields.id ? true : false" v-model="fields.buyer_id"
+                                                                    :options="buyers" label="b_name"
+                                                                    :reduce="(buyer) => buyer.b_id" placeholder="Select Buyer Name">
+                                                                </v-select>
+                                                            </td>
+                                                            <td><b>Style</b></td>
+                                                            <td> 
+                                                                <v-select class="select-data" id="style_id" :disabled="fields.id ? true : false" v-model="fields.style_id"
+                                                                    :options="styles" label="stl_no" @search="onStyleSearch" @input="fetchStyleTotalQty()" :filterable="true"
+                                                                    :reduce="(style) => style.stl_id"  placeholder="Select Style Name">
+                                                                </v-select>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><b>Order Qty</b></td>
+                                                            <td> 
+                                                                <input type="text" v-model="fields.style_qty" class="form-control" id="order_qty" readonly />
+                                                            </td>
+                                                            <td><b>Line No</b></td>
+                                                            <td> 
+                                                                <v-select class="select-data" id="line_id" :disabled="fields.id ? true : false" v-model="fields.line_id"
+                                                                    :options="fields.hr_unit_id ? Object.values(lines[fields.hr_unit_id]) : []" label="line_name"
+                                                                    :reduce="(line) => line.line_id" placeholder="Select Line Name">
+                                                                </v-select>
+                                                            </td>
+                                                            <td><b>Planed Working Hr</b></td>
+                                                            <td> 
+                                                                <input type="text" v-model="fields.planed_working_hour" class="form-control text-center" id="planed_working_hour" />
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><b>Efficiency %</b></td>
+                                                            <td><input type="text" v-model="fields.efficiency" class="form-control text-center" id="efficiency" /></td>
+                                                            <td><b>No Of Operator (Planed)</b></td>
+                                                            <td><input type="text" v-model="fields.no_of_operator" @input="totalManpowerSum()" class="form-control text-center" id="no_of_operator" readonly /></td>
+                                                            <td><b>Machine SMV</b></td>
+                                                            <td><input type="text" v-model="fields.machine_smv" class="form-control text-center" id="machine_smv" readonly /></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><b>Target 100% Efficiency (10 Hrs)</b></td>
+                                                            <td><input type="text" v-model="fields.target_hndrd_eff_ten_hrs" class="form-control text-center" id="target_100_ef_10_hrs" readonly /></td>
+                                                            <td><b>No Of Helper (Planed)</b></td>
+                                                            <td><input type="text" v-model="fields.no_of_helper" @input="totalManpowerSum()" class="form-control text-center" id="no_of_helper" readonly /></td>
+                                                            <td><b>Manual SMV</b></td>
+                                                            <td><input type="text" v-model="fields.manual_smv" class="form-control text-center" id="manual_smv" readonly /></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><b>Target {{fields.efficiency}}% Efficiency (10 Hrs)</b></td>
+                                                            <td><input type="text" v-model="fields.target_given_eff_ten_hrs" class="form-control text-center" id="target_75_ef_10_hrs" readonly /></td>
+                                                            <td><b>Total Manpower</b></td>
+                                                            <td><input type="text" v-model="fields.total_manpower" class="form-control text-center" id="total_manpower" /></td>
+                                                            <td><b>Total SMV</b></td>
+                                                            <td><input type="text" v-model="fields.total_smv" @input="pitchTimeCalculation()" class="form-control text-center" id="total_smv" readonly /></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><b>Target {{fields.efficiency}}% Efficiency (01 Hrs)</b></td>
+                                                            <td><input type="text" v-model="fields.target_given_eff_one_hrs" class="form-control text-center" id="target_75_ef_1_hrs" readonly /></td>
+                                                            <td><b>Plan Target</b></td>
+                                                            <td><input type="text" v-model="fields.planed_target" class="form-control text-center" id="planed_Target" /></td>
+                                                            <td><b>Pitch Time</b></td>
+                                                            <td><input type="text" v-model="fields.pitch_time" readonly class="form-control text-center"  id="pitch_time" /></td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            
+                                           
+                                            <div class="col-md-12 d-flex justify-content-between mb-2 pt-0">
+                                                <button type="button" class="btn btn-sm btn-success text-white" title="Add More Part" @click="addMorePart()"><i class="fa fa-plus-circle"></i></button>
+                                                <button type="button" class="btn btn-sm btn-primary text-white" @click="confirmSMV()"><i class="fa fa-check-circle"></i> Confirm SMV</button>
+                                            </div>
+                                            <div class="col-md-12 table-responsive py-0" style="height:500px;z-index: 99;">
+                                                <table class="table table-bordered table-sm" style="width: 100%;">
+                                                    <thead>
+                                                        <tr class="text-center sticky-head">
+                                                            <th>Action</th>
+                                                            <th>Sl.</th>
+                                                            <!-- <th>Part</th> -->
+                                                            <th>Operation</th>
+                                                            <th>MC</th>
+                                                            <th>S.M.V</th>
+                                                            <th>TGT./HR.</th>
+                                                            <th>TML</th>
+                                                            <th>AML</th>
+                                                            <th>OP</th>
+                                                            <th>HP</th>
+                                                            <th>Pressure Foots</th>
+                                                            <th>Folder</th>
+                                                            <th>Attachment & Gauge</th>
+                                                            <th>Remarks</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <template v-if="tableLoader">
+                                                            <tr>
+                                                                <td colspan="14" class="text-center">
+                                                                    <i class="fa fa-spinner fa-spin fa-2x text-primary"></i>
+                                                                </td>
                                                             </tr>
-                                                        </thead>
-                                                        <tbody>
+                                                        </template>
+                                                        <template v-else>
                                                             <template v-if="Object.keys(fields.operationLists).length">
                                                                 <template v-for="(part,i) in operation_list">
+                                                                    <tr :key="`${i}`" class="table-success">
+                                                                        <td class="text-center">
+                                                                            <button type="button" class="btn btn-sm btn-danger text-white" @click="removePart(i)"><i class="fa fa-trash"></i></button>
+                                                                        </td>
+                                                                        <td colspan="4">
+                                                                            <v-select
+                                                                                class="select-data flex-grow-1"
+                                                                                :id="`part_id_${i}`" 
+                                                                                v-model="part.part_id"
+                                                                                :options="operationPartList"
+                                                                                label="name" @input="fetchPartOperations(part,i)"
+                                                                                :reduce="(operationPart) => operationPart.id"
+                                                                                placeholder="Select Part Name"
+                                                                            ></v-select>
+                                                                        </td>
+                                                                        <td colspan="9" class="text-left">
+                                                                            <button v-if="part.part_id" type="button" class="btn btn-sm btn-warning text-white" @click="fetchPartOperations(part,i)"><i class="fa fa-th-list"></i></button>
+                                                                        </td>
+                                                                    </tr>
                                                                     <tr v-for="(op,j) in part.operations" :key="`${i}_${j}`">
+                                                                        <td class="text-center">
+                                                                            <button type="button" class="btn btn-xs btn-danger text-white" @click="removeOperation(part,j)"><i class="fa fa-trash"></i></button>
+                                                                        </td>
                                                                         <td class="text-center">{{ op.sl }}</td>
-                                                                        <td style="vertical-align: top;" :rowspan="part.operations.length" v-if="j===0">{{ part.part_name }}</td>
                                                                         <td style="white-space:nowrap;" >{{ op.operation_name }}</td>
                                                                         <td style="white-space:nowrap;">{{ op.machine_name }}</td>
                                                                         <td><input type="text" readonly @input="total_smv()" style="width:80px;text-align: center;" :name="`smv_${op.sl}`" v-model="op.smv" @keydown.enter="focusNext($event,1)" @keydown.down="focusNext($event,1)"  @keydown.up="focusPrevious($event,1)" @keydown.right="focusRight($event,1)"  @keydown.left="focusLeft($event)" /></td>
@@ -273,9 +213,27 @@
                                                                         <td><input type="text" @input="total_aml()"  style="width:80px;text-align: center;" v-model="op.aml" :name="`aml_${op.sl}`"  @keydown.enter="focusNext($event,4)" @keydown.down="focusNext($event,4)"  @keydown.up="focusPrevious($event,4)" @keydown.right="focusRight($event,4)"  @keydown.left="focusLeft($event,4)" /></td>
                                                                         <td><input type="text" @input="total_op()"  style="width:80px;text-align: center;" v-model="op.op" :name="`op_${op.sl}`"  @keydown.enter="focusNext($event,5)" @keydown.down="focusNext($event,5)"  @keydown.up="focusPrevious($event,5)" @keydown.right="focusRight($event,5)"  @keydown.left="focusLeft($event,5)" /></td>
                                                                         <td><input type="text" @input="total_hp()"  style="width:80px;text-align: center;" v-model="op.hp" :name="`hp_${op.sl}`"  @keydown.enter="focusNext($event,6)" @keydown.down="focusNext($event,6)"  @keydown.up="focusPrevious($event,6)" @keydown.right="focusRight($event,6)"  @keydown.left="focusLeft($event,6)" /></td>
-                                                                        <td><input type="text" style="width:100px;" v-model="op.pressure_foots" :name="`pressure_foots_${op.sl}`"  @keydown.enter="focusNext($event,7)" @keydown.down="focusNext($event,7)"  @keydown.up="focusPrevious($event,7)" @keydown.right="focusRight($event,7)"  @keydown.left="focusLeft($event,7)" /></td>
-                                                                        <td><input type="text" style="width:100px;" v-model="op.folder" :name="`folder_${op.sl}`"  @keydown.enter="focusNext($event,8)" @keydown.down="focusNext($event,8)"  @keydown.up="focusPrevious($event,8)" @keydown.right="focusRight($event,8)"  @keydown.left="focusLeft($event,8)" /></td>
-                                                                        <td><input type="text" style="width:100px;" v-model="op.attachemnt_gauge" :name="`attachemnt_gauge_${op.sl}`"  @keydown.enter="focusNext($event,9)" @keydown.down="focusNext($event,9)"  @keydown.up="focusPrevious($event,9)" @keydown.right="focusRight($event,9)"  @keydown.left="focusLeft($event,9)" /></td>
+                                                                        <td class="text-center">
+                                                                            <v-select id="pf_id" class="select-data" v-model="op.pf_id"
+                                                                                :options="pressureFoots"
+                                                                                label="name" :reduce="(pressureFoot) => pressureFoot.id"
+                                                                                placeholder="Choose Pressure Foot ..." style="min-width: 100px;"
+                                                                            ></v-select>
+                                                                        </td>
+                                                                        <td class="text-center">
+                                                                            <v-select id="folder_id" class="select-data" v-model="op.folder_id"
+                                                                                :options="folders"
+                                                                                label="name" :reduce="(folder) => folder.id"
+                                                                                placeholder="Choose Folder ..." style="min-width: 100px;"
+                                                                            ></v-select>
+                                                                        </td>
+                                                                        <td class="text-center">
+                                                                            <v-select id="guide_id" class="select-data" v-model="op.guide_id"
+                                                                                :options="guides"
+                                                                                label="name" :reduce="(guide) => guide.id"
+                                                                                placeholder="Choose Guide ..." style="min-width: 100px;"
+                                                                            ></v-select>
+                                                                        </td>
                                                                         <td><input type="text" style="width:100px;" v-model="op.remarks" :name="`remarks_${op.sl}`"  @keydown.enter="focusNext($event,10)" @keydown.down="focusNext($event,10)"  @keydown.up="focusPrevious($event,10)" @keydown.right="focusRight($event,10)"  @keydown.left="focusLeft($event,10)" /></td>
                                                                     </tr>
                                                                 </template>
@@ -289,11 +247,34 @@
                                                                     <td colspan="4"></td>
                                                                 </tr>
                                                             </template>
-                                                            
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                        </div>
+                                                        </template>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <div class="col-md-12">
+                                                <table v-if="machine_summary.summary?.length" class="table table-sm table-bordered" style="width: 300px;">
+                                                    <thead>
+                                                        <tr><th colspan="6" class="text-center"><b>MACHINE REQUIREMENT</b></th></tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr v-for="(row, rowIndex) in maxRowCount" :key="'row_' + rowIndex">
+                                                            <template v-for="(chunk, colIndex) in machine_summary.summary">
+                                                                <td  :key="'name_' + colIndex">{{ chunk[rowIndex]?.name || '' }}</td>
+                                                                <td class="text-cetner"  :key="'total_' + colIndex">{{ chunk[rowIndex]?.total ?? '' }}</td>
+                                                            </template>
+                                                        </tr>
+                                                    </tbody>
+                                                    <tfoot>
+                                                        <tr>
+                                                            <td colspan="2" class="text-center"><b>Total Op/Hp</b></td>
+                                                            <td class="text-center"><b>{{ machine_summary.op_machine_total }}</b></td>
+                                                            <td class="text-center"><b>{{ machine_summary.hp_machine_total }}</b></td>
+                                                            <td colspan="2"  class="text-center"><b>{{ parseFloat(machine_summary.op_machine_total||0) + parseFloat(machine_summary.hp_machine_total||0) }}</b></td>
+                                                        </tr>
+                                                    </tfoot>
+                                                </table>
+
+                                            </div>
                                     </div>
                                 </div>
                             </form>
@@ -303,6 +284,93 @@
             </div>
 
 
+            <div id="right_modal_item" v-if="operationModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+                <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:98% !important;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <div class="row">
+                                <div class="col-md-7 d-flex">
+                                    <a class="view prev_btn-job" @click="operationModal=false" >
+                                        <i class="las la-chevron-left"></i>
+                                    </a>
+                                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ operationModalTitle }} Operation List</h5>
+                                </div>
+                                <div class="col-md-5 text-right">
+                                    <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="confirmOperation()">
+                                        <i class="fa fa-check-circle"></i> Confirm
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-body" style="padding-top: 0; padding: 0;">
+                            <div class="col-md-12">
+                                <table class="table table-bordered table-sm" style="width: 100%;">
+                                    <thead>
+                                        <tr class="bg-primary text-center sticky-head">
+                                             <th >
+                                                <input type="checkbox" :checked="checkAll"
+                                                    @change="checkAllOperation()" />
+                                            </th>
+                                            <th>Sl.</th>
+                                            <th>Operation</th>
+                                            <th>MC</th>
+                                            <th>S.M.V</th>
+                                            <th>TGT./HR.</th>
+                                            <th>Pressure Foots</th>
+                                            <th>Folder</th>
+                                            <th>Attachment & Gauge</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template v-if="operationModalLoader">
+                                            <tr>
+                                                <td colspan="9" class="text-center">
+                                                    <i class="fa fa-spinner fa-spin fa-2x text-primary"></i>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                        <template v-else>
+                                            <tr class="sticky-head2">
+                                                    <td colspan="2"></td>
+                                                    <td class="sticky-head2">
+                                                        <input type="text" class="form-control bg-white" style="width:100%;" 
+                                                            v-model="searchOperation.operation_name" autocomplete="off" />
+                                                    </td>
+                                                    <td class="sticky-head2">
+                                                        <input type="text" class="form-control bg-white" style="width:100%;" 
+                                                            v-model="searchOperation.machine_name" autocomplete="off" />
+                                                    </td>
+                                                    <td colspan="5"></td>
+                                                </tr>
+                                            <template v-if="partOperations.length">
+                                                
+                                                <tr v-for="(opr,i) in partOperations" :key="`${i}`">
+                                                    <td class="text-center">
+                                                        <input type="checkbox" :id="`opr_id_${opr.oc_id}`"
+                                                        :name="`opr_id_${opr.oc_id}`" v-model="checked_operations"
+                                                        @change="selectOperation()" :value="opr.oc_id" />
+                                                    </td>
+                                                    <td class="text-center">{{ i+1 }}</td>
+                                                    <td style="white-space:nowrap;" >{{ opr.operation_name }}</td>
+                                                    <td style="white-space:nowrap;text-align: center;">{{ opr.machine_name }}</td>
+                                                    <td style="white-space:nowrap;text-align: center;">{{ opr.smv }}</td>
+                                                    <td style="white-space:nowrap;text-align: center;">{{ opr.tgt_per_hr }}</td>
+                                                    <td style="white-space:nowrap;text-align: center;">{{ opr.pf_name }}</td>
+                                                    <td style="white-space:nowrap;text-align: center;">{{ opr.folder_name }}</td>
+                                                    <td style="white-space:nowrap;text-align: center;">{{ opr.guide_name }}</td>
+                                                </tr>
+                                            </template>
+                                            <template v-else>
+                                                <tr><td colspan="9" class="text-center text-danger"><b>No Records Found</b></td></tr>
+                                            </template>
+                                         </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
 
             <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false" />
@@ -315,6 +383,7 @@ import Pagination from '../../Pagination.vue';
 import DataTable from '@/components/DataTable.vue';
 import ViewModal from './ViewModal.vue';
 import { forEach } from 'lodash';
+import { parse } from 'dotenv';
 export default {
 name: "OperationsBreakdown",
 components: { ViewModal,Pagination,DataTable },
@@ -513,7 +582,25 @@ data() {
 
         errors:{},
         tableLoader:false,
-        delayTimeout:null
+        delayTimeout:null,
+        pressureFoots:[],
+        folders:[],
+        guides:[],
+        operationIndex: null,
+        operationModal: false,
+        operationModalTitle: '',
+        operationModalLoader: false,
+        part_operations: [],
+        part_selected_operations: [],
+        checked_operations: [],
+        searchOperation:{
+            operation_name: '',
+            machine_name: '',
+        },
+        checkAll:false,
+        op_machine_total:null,
+        hp_machine_total:null,
+        summary:[]
     };
 },
 
@@ -528,7 +615,7 @@ created() {
 computed: {
     operation_list()
     {
-        return Object.keys(this.fields.operationLists).length ? this.fields.operationLists : [];
+       return  Object.keys(this.fields.operationLists).length ? this.fields.operationLists : [];
     },
     total_smv() {
         if (!this.operation_list || !this.operation_list.length) return 0;
@@ -553,48 +640,186 @@ computed: {
 
     total_hp() {
         if (!this.operation_list || !this.operation_list.length) return 0;
-        return (this.operation_list
+        const total_hp =  (this.operation_list
         .flatMap(part => part.operations || [])
         .reduce((total, { hp }) => total + parseFloat(hp || 0), 0)).toFixed(2);
+        this.fields.no_of_helper = parseInt(total_hp);
+        return total_hp;
     },
-    total_operator()
+    // total_operator()
+    // {
+    //     this.fields.no_of_operator = parseFloat(this.fields.total_manpower||0) - parseFloat(this.fields.total_hp||0);
+    // },
+    partOperations()
     {
-        this.fields.no_of_operator = parseFloat(this.fields.total_manpower||0) - parseFloat(this.total_hp);
+        if (!this.part_operations.length) return [];
+        const hasSearch = this.searchOperation.operation_name || this.searchOperation.machine_name;
+        if (!hasSearch) return this.part_operations;
+        return this.part_operations.filter(op => {
+            const opName = String(op.operation_name || '').toLowerCase();
+            const mcName = String(op.machine_name || '').toLowerCase();
+            const searchOp = String(this.searchOperation.operation_name || '').toLowerCase();
+            const searchMc = String(this.searchOperation.machine_name || '').toLowerCase();
+
+            return (
+                (!searchOp || opName.includes(searchOp)) &&
+                (!searchMc || mcName.includes(searchMc))
+            );
+        });
+    },
+    maxRowCount() {
+        return Math.max(...this.machine_summary.summary.map(chunk => chunk.length));
+    },
+    machine_summary()
+    {
+        const opMachines = this.fields.operationLists.flatMap(part => part.operations || [])
+        .filter(op => parseInt(op.mc_id) !== 59 && parseInt(op.mc_id) !== 60)
+        .reduce((acc, curr) => {
+            if (!acc[curr.mc_id]) acc[curr.mc_id] = [];
+            acc[curr.mc_id].push(curr);
+            return acc;
+        }, {});
+
+        const hpMachines = this.fields.operationLists.flatMap(part => part.operations || [])
+            .filter(op => parseInt(op.mc_id) === 59 || parseInt(op.mc_id) === 60)
+            .reduce((acc, curr) => {
+                if (!acc[curr.mc_id]) acc[curr.mc_id] = [];
+                acc[curr.mc_id].push(curr);
+                return acc;
+            }, {});
+
+        const opMachineData = Object.keys(opMachines).map(mc_id => {
+            const group = opMachines[mc_id];
+            return {
+                name: group[0].machine_name,
+                total: Math.round(group.reduce((sum, item) => parseFloat(sum) + parseFloat(item.op || 0), 0)),
+                mc_id: Number(mc_id)
+            };
+        }).sort((a, b) => a.mc_id - b.mc_id);
+
+        const hpMachineData = Object.keys(hpMachines).map(mc_id => {
+            const group = hpMachines[mc_id];
+            return {
+                name: group[0].machine_name,
+                total: Math.round(group.reduce((sum, item) => parseFloat(sum) + parseFloat(item.hp || 0), 0)),
+                mc_id: Number(mc_id)
+            };
+        }).sort((a, b) => a.mc_id - b.mc_id);
+
+        // Merge op and hp machine data
+        const merged = [...opMachineData, ...hpMachineData];
+
+        // Split into 3 columns
+        const chunks = [[], [], []];
+        merged.forEach((item, index) => {
+            chunks[index % 3].push(item);
+        });
+
+        // Pad each column to match the longest one
+        const maxCount = Math.max(...chunks.map(c => c.length));
+        chunks.forEach(col => {
+            while (col.length < maxCount) {
+                col.push(null);  // or { name: '', total: 0 }
+            }
+        });
+
+       
+        this.op_machine_total =  opMachineData.reduce((sum, item) => parseFloat(sum) + parseFloat(item.total||0), 0);
+        this.hp_machine_total =  hpMachineData.reduce((sum, item) => parseFloat(sum) + parseFloat(item.total||0), 0);
+        this.summary = chunks;
+        return {
+            op_machine_total: this.op_machine_total,
+            hp_machine_total: this.hp_machine_total,
+            summary: this.summary
+        }
+        
     }
+    
 },
 watch: {
     'fields.total_smv': 'effeciency_calculation',
     'fields.total_manpower': 'effeciency_calculation',
     'fields.planed_working_hour': 'effeciency_calculation',
-    'fields.efficiency': 'effeciency_calculation'
+    'fields.efficiency': 'effeciency_calculation',
+    'fields.total_manpower': 'total_operator',
+    'fields.total_hp': 'total_operator',
   },
 methods: {
-    effeciency_calculation() {
-      const smv = parseFloat(this.fields.total_smv || 0);
-      const manpower = parseFloat(this.fields.total_manpower || 0);
-      const hours = parseFloat(this.fields.planed_working_hour || 0);
-      const efficiency = parseFloat(this.fields.efficiency) > 0 ? (parseFloat(this.fields.efficiency)/100) : 0;
+    total_operator()
+    {
+        this.fields.no_of_operator = parseFloat(this.fields.total_manpower||0) - parseFloat(this.fields.no_of_helper||0);
+    },
+    checkAllOperation()
+    {
+        this.checkAll = !this.checkAll;
+        this.checked_operations = this.checkAll ? this.partOperations.map(op => op.oc_id) : [];
+    },
+    selectOperation()
+    {
+        this.checkAll = this.partOperations.length === this.checked_operations.length ? true : false;
+    },
+    confirmOperation()
+    {
+        if(this.operationIndex === null) return;
+        const selectedOperations = this.partOperations.filter(op => this.checked_operations.includes(op.oc_id));
+        if(selectedOperations.length > 0) {
+            const existingOps = this.fields.operationLists[this.operationIndex].operations || [];
 
-      if (smv > 0 && manpower > 0 && hours > 0) {
-        this.fields.target_hndrd_eff_ten_hrs = Math.round(manpower * 60 * hours / smv);
-        this.fields.target_given_eff_ten_hrs = efficiency > 0 ? Math.round(this.fields.target_hndrd_eff_ten_hrs / efficiency) : 0;
-        this.fields.target_given_eff_one_hrs = this.fields.target_given_eff_ten_hrs > 0 ? Math.round(this.fields.target_given_eff_ten_hrs / 10) : 0;
+            // Create a Set of existing operation IDs
+            const existingOpIds = new Set(existingOps.map(op => op.oc_id));
 
-        const extra_pct = 0.1;
-        const total_per_hour_pcs = this.fields.target_given_eff_one_hrs + (this.fields.target_given_eff_one_hrs * extra_pct);
-        if( this.fields.operationLists.length > 0) {
-            this.fields.operationLists.forEach((part, i) => {
-                part.operations.forEach((op, j) => {
-                    op.aml = parseFloat(op.smv) > 0 && parseFloat(total_per_hour_pcs) > 0 ? (parseFloat(op.smv) * parseFloat(total_per_hour_pcs)/60).toFixed(2) : '';
+            // Filter only new operations
+            const newOps = selectedOperations.filter(op => !existingOpIds.has(op.oc_id));
+
+            // Add new operations to the existing list
+            this.fields.operationLists[this.operationIndex].operations = existingOps.concat(
+                newOps.map(op => ({ ...op }))
+            );
+            this.operationSerialSet();
+            this.operationModal = false;
+            this.operationIndex = null;
+        } else {
+            $.notify('Please select at least one operation!', 'error');
+        }
+    },
+    operationSerialSet()
+    {
+        let sl = 0;
+            this.fields.operationLists.forEach((part) => {
+                part.operations.forEach((op) => {
+                    sl++;
+                    op.sl = sl;
                 });
             });
-        } 
-      } else {
-        this.fields.target_hndrd_eff_ten_hrs = 0;
-        this.fields.target_given_eff_ten_hrs = 0;
-        this.fields.target_given_eff_one_hrs = 0;
-      }
     },
+    effeciency_calculation() {
+        const smv = parseFloat(this.fields.total_smv || 0);
+        const manpower = parseFloat(this.fields.total_manpower || 0);
+        const hours = parseFloat(this.fields.planed_working_hour || 0);
+        const efficiency = parseFloat(this.fields.efficiency) > 0 ? (parseFloat(this.fields.efficiency)/100) : 0;
+
+        if (smv > 0 && manpower > 0 && hours > 0) {
+            this.fields.target_hndrd_eff_ten_hrs = Math.round(manpower * 60 * hours / smv);
+            this.fields.target_given_eff_ten_hrs = efficiency > 0 ? Math.round(this.fields.target_hndrd_eff_ten_hrs / efficiency) : 0;
+            this.fields.target_given_eff_one_hrs = this.fields.target_given_eff_ten_hrs > 0 ? Math.round(this.fields.target_given_eff_ten_hrs / 10) : 0;
+
+            const extra_pct = 0.1;
+            const total_per_hour_pcs = this.fields.target_given_eff_one_hrs + (this.fields.target_given_eff_one_hrs * extra_pct);
+            if( this.fields.operationLists.length > 0) {
+                this.fields.operationLists.forEach((part, i) => {
+                    part.operations.forEach((op, j) => {
+                        op.tml = parseFloat(op.smv) > 0 && parseFloat(this.fields.pitch_time) > 0 ? (parseFloat(op.smv)/parseFloat(this.fields.pitch_time)).toFixed(2) : '';
+                        op.aml = parseFloat(op.smv) > 0 && parseFloat(total_per_hour_pcs) > 0 ? (parseFloat(op.smv) * parseFloat(total_per_hour_pcs)/60).toFixed(2) : '';
+                    });
+                });
+            } 
+        } else {
+            this.fields.target_hndrd_eff_ten_hrs = 0;
+            this.fields.target_given_eff_ten_hrs = 0;
+            this.fields.target_given_eff_one_hrs = 0;
+        }
+    },
+
  
     pitchTimeCalculation()
     {
@@ -696,6 +921,34 @@ methods: {
             }
         }
     },
+    removePart(index) {
+        if(confirm("Are you sure you want to remove this part?")) {
+            this.fields.operationLists.splice(index, 1);
+            this.operationSerialSet();
+        }
+    },
+    removeOperation(part,index) {
+        if(confirm("Are you sure you want to remove this operation?")) {
+            part.operations.splice(index, 1);
+            this.operationSerialSet();
+        }
+    },
+    addMorePart()
+    {
+        this.fields.operationLists.push({
+            part_id: '',
+            operations: []
+        });
+    },
+    confirmSMV()
+    {
+        this.fields.total_smv = this.total_smv;
+        this.fields.manual_smv = this.operation_list.flatMap(part => part.operations || []).filter(op => [59,60].includes(parseInt(op.mc_id)))
+            .reduce((total, { smv }) => total + parseFloat(smv || 0), 0).toFixed(2);
+        this.fields.machine_smv = parseFloat(this.fields.total_smv || 0) - parseFloat(this.fields.manual_smv || 0);
+        this.pitchTimeCalculation();
+
+    },
     loadAttributes() {
         this.pageLoader = true;
         axios.get(`/industrial_engineering/operation-breakdown-attributes`)
@@ -706,6 +959,9 @@ methods: {
                 this.hr_units = attributes.hr_units;
                 this.buyers = attributes.buyers;
                 this.lines = attributes.lines;
+                this.pressureFoots = attributes.pressure_foots;
+                this.folders = attributes.folders;
+                this.guides = attributes.guides;
                 this.pageLoader = false;
             }else{
                 $.notify(response.data.message, response.data.type);
@@ -716,125 +972,80 @@ methods: {
         })
     },
 
-        onStyleSearch(search, loading) {
-            if (search.length) {
-                clearTimeout(this.delayTimeout);
-                this.delayTimeout = setTimeout(() => {
-                    loading(true);
-                    this.styles = [];
-                    axios.get(`/production/ind-style-list?search_text=${search}`)
-                        .then((response) => {
-                            this.styles = response.data;
-                        })
-                        .catch((error) => {
-                            console.log(error);
-                            this.errors = true;
-                        })
-                        .finally(() => {
-                            loading(false);
-                        });
-                }, 1000);
-            }
-        },
+    onStyleSearch(search, loading) {
+        if (search.length) {
+            clearTimeout(this.delayTimeout);
+            this.delayTimeout = setTimeout(() => {
+                loading(true);
+                this.styles = [];
+                axios.get(`/production/ind-style-list?search_text=${search}`)
+                    .then((response) => {
+                        this.styles = response.data;
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    })
+                    .finally(() => {
+                        loading(false);
+                    });
+            }, 1000);
+        }
+    },
 
-        fetchStyleTotalQty()
-        {
-            this.fields.style_qty = 0;
-            axios.get(`/industrial_engineering/operation-breakdown-style-qty/${this.fields.style_id}`)
-                        .then((response) => {
-                            this.fields.style_qty = response.data.qty;
-                        })
-                        .catch((error) => {
-                            console.log(error);
-                        });
-        },
+    fetchStyleTotalQty()
+    {
+        this.fields.style_qty = 0;
+        axios.get(`/industrial_engineering/operation-breakdown-style-qty/${this.fields.style_id}`)
+                    .then((response) => {
+                        this.fields.style_qty = response.data.qty;
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                    });
+    },
 
-        fetchSelectedPartOperations() {
-            this.tableLoader = true;
-            axios
-                .post(`/industrial_engineering/operation-breakdown-part-operations`,{
-                    unit_id: this.fields.hr_unit_id,
-                    total_manpower:this.fields.total_manpower,
-                    part_ids: this.part_ids
-                })
-                .then((response) => {
-                    this.tableLoader = false;
-                    
-                    this.fields.total_smv = response.data.total_smv;
-                    this.fields.manual_smv = response.data.manual_smv;
-                    this.fields.machine_smv = response.data.machine_smv;
-                    this.fields.pitch_time = response.data.pitch_time;
-                    this.fields.operationLists = response.data.operations;
-                    
-                });
-        },
-
-
-
-       
-       async exportData() {
-        $(".app-loader").show();
-        const query = $.param(this.query);
-        const limit = this.limit ? this.limit : "All"
-        const dataUrl = "/operation-breakdown-list-data?limit="+limit+"&"+ query+'&excel=download';
-        await axios
-            .get(dataUrl)
-            .then((res) => {
-                // console.log("res.data.download", res.data.download);
-                window.open(res.data.download, '_blank');
-                $(".app-loader").hide();
+    fetchPartOperations(part,index) {
+        if(!part.part_id) {
+            this.operationIndex = null;
+            this.operationModal = false;
+            return;
+        }
+        this.checkAll = false;
+        this.operationIndex = index;
+        this.operationModal = true;
+        this.operationModalTitle = this.operationPartList.find(p => parseInt(p.id) === parseInt(part.part_id)).name;
+        this.operationModalLoader = true;
+        this.part_operations = [];
+        this.checked_operations = this.fields.operationLists[index].operations.length ? this.fields.operationLists[index].operations.map(op => op.oc_id) : [];
+        axios
+            .post(`/industrial_engineering/operation-breakdown-part-operations`,{
+                unit_id: this.fields.hr_unit_id,
+                part_id: part.part_id
             })
-            .catch((err) => {
-                console.log(err);
-                $(".app-loader").hide();
-            });
-        },
-
-        getData() {
-            this.$refs.inside.filter('', this.query);
-        },
-
-
-
-        reload() {
-            this.query = {
-                unit_id:"",
-                from_date: "",
-                to_date: "",
-                line_no:"",
-                grade_id: ""
-
-            };
-            this.pagination = {
-                current_page: 1
-            },
-            this.limit = 25;
-            this.getData();
-        },
-        setFromDate() {
-            if (this.query.from_date) {
-                this.query.to_date = this.query.from_date;
-            }
-        },
-        setToDate() {
-            if (this.query.from_date === "") {
-                $.notify("From date is required", "error");
-            } else if (this.query.from_date && this.query.to_date) {
-                if (
-                    Date.parse(this.query.to_date) <
-                    Date.parse(this.query.from_date)
-                ) {
-                    $.notify(
-                        "To date must be greater than or equal from date",
-                        "error"
-                    );
+            .then((response) => {
+                this.operationModalLoader = false;
+                let operations = response.data;
+                if(operations.length > 0) {
+                    operations.forEach((op, i) => {
+                        op.sl = null;
+                        op.smv = parseFloat(op.smv).toFixed(2);
+                        op.tgt_per_hr = parseFloat(op.tgt_per_hr).toFixed(2);
+                        op.tml = null;
+                        op.aml = null;
+                        op.op = null;
+                        op.hp = null;
+                        op.remarks = null;
+                    });
                 }
-            }
-        },
-
-
-
-
+                // this.fields.total_smv = response.data.total_smv;
+                // this.fields.manual_smv = response.data.manual_smv;
+                // this.fields.machine_smv = response.data.machine_smv;
+                // this.fields.pitch_time = response.data.pitch_time;
+                this.part_operations = operations;
+                
+            });
+    },
 
     addItem()
     {
@@ -910,7 +1121,7 @@ methods: {
                         pitch_time:null,
                         operationLists:[],
                     };
-                    this.getData();
+                    this.$refs.inside.getListData();
                 }
 
             })
@@ -987,8 +1198,10 @@ methods: {
             .get(`/industrial_engineering/operation-breakdown/${row.id}`)
             .then((response) => {
                 this.tableLoader = false;
-                this.part_ids = response.data.part_ids;
                 this.fields.operationLists = response.data.operations;
+                this.op_machine_total = response.data.machine_data.op_machine_total;
+                this.hp_machine_total = response.data.machine_data.hp_machine_total;
+                this.summary = response.data.machine_data.summary;
             });
       
     },
@@ -1125,12 +1338,18 @@ input:checked + .slider:before {
     color: white;
     z-index: 9999;
 }
+.sticky-head2{
+    position: sticky;
+    top: 25px;
+    background: #fff;
+    z-index: 9999;
+}
 .sticky-footer{
     position: sticky;
     bottom: 0;
     background: #0796a5;
     color: white;
-    z-index: 9999;
+    z-index: 99;
 }
 
 </style>

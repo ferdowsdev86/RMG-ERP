@@ -124,10 +124,12 @@
                                 <td>{{ item.product_name }}</td>
                                 <td class="text-center">{{ item.unit_name }}</td>
                                 <td class="text-center">
-                                    <input type="text" v-model="item.unit_price" @change="amountCalculation(item)" class="form-control text-right" />
+                                    <input v-if="is_approval" type="text" v-model="item.unit_price" @change="amountCalculation(item)" class="form-control text-right" />
+                                    <p v-else>{{ item.unit_price }}</p>
                                 </td>
                                 <td class="text-right">
-                                    <input type="text" v-model="item.po_qty" @change="amountCalculation(item)" class="form-control text-center" />
+                                    <input v-if="is_approval" type="text" v-model="item.po_qty" @change="amountCalculation(item)" class="form-control text-center" />
+                                    <p v-else>{{ item.po_qty }}</p>
                                 </td>
                                 <td class="text-right">{{ item.total_price }}</td>
                             </tr>

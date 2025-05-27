@@ -15,6 +15,6 @@ class ChallanItemsChild extends Model
     ];
 
     public function challan_info(){
-        return $this->belongsTo(ChallanDetails::class, 'challan_items_id', 'id');
+        return $this->belongsTo(ChallanItems::class, 'challan_items_id', 'id');
     }
 }

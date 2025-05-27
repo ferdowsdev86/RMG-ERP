@@ -25,7 +25,7 @@
                                         </template>
                                         <template v-slot:item.actions="{ item }">
                                             <a class="btn btn-xs btn-info text-white" @click="editWarehouse(item, tableData.indexOf(item))"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                            <a class="btn btn-xs btn-danger text-white" @click="deleteWarehouse(item, tableData.indexOf(item))"><i class="fa fa-trash"></i></a>
+                                            <a class="btn btn-xs btn-danger text-white" v-if="is_approval" @click="deleteWarehouse(item, tableData.indexOf(item))"><i class="fa fa-trash"></i></a>
                                         </template>
                                     </v-data-table>
                                 </div>
@@ -181,10 +181,11 @@
                 errors: {},
             };
         },
-        props: ["attributes"],
+        props: ["attributes", "candelete"],
         created() {
             this.tableData = this.attributes.warehouse;
             this.locationList = this.attributes.locationList;
+            this.is_approval = this.candelete;
         },
         watch: {
             options: {

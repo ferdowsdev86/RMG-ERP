@@ -35,34 +35,7 @@
                                          <div class="panel mb-2">
                                             <div class="panel-body pb-0">
                                                 <div class="filter-option row">
-                                                    <!-- <div class="col-sm-3 pb-0">
-                                                        <div class="form-group has-float-label has-required select-search-group">
-                                                                <v-select  class="select-data sales-pos" id="Warehouse" v-model="fields.warehouse_id"
-                                                                    :options="fields.warehouse_list"
-                                                                    label="name" :reduce="(warehouse) => warehouse.id"
-                                                                    placeholder="Select Warehouse Name"
-                                                                ></v-select>
-                                                                <label for="Warehouse">Warehouse</label>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-sm-2 pb-0">
-                                                        <div class="form-group has-float-label has-required select-search-group">
-                                                            <v-select  class="select-data sales-pos" id="categorie" v-model="fields.category_id"
-                                                                    :options="fields.categoriesList"
-                                                                    label="name" :reduce="(categorie) => categorie.id"
-                                                                    placeholder="Select Warehouse Name"
-                                                            ></v-select>
-                                                            <label for="categorie">Categories</label>
-                                                        </div>
-                                                    </div> -->
-                                                    <div v-if="dispatch_type == 1" class="col-md-3">
-                                                        <div class="form-group has-float-label">
-                                                            <input type="text" v-model="product_no"
-                                                                class="form-control" id="products-no" required ref="barcodeInput" @keyup.enter="onBarcodeEnter">
-                                                            <label for="products-no">Product Barcode</label>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-sm-2">
+                                                    <div class="col-sm-2 pr-0">
                                                         <div class="form-group has-float-label has-required select-search-group capitalize">
                                                             <v-select
                                                                 v-model="dispatch_type"
@@ -74,11 +47,69 @@
                                                             <label for="report_type">Type </label>
                                                         </div>
                                                     </div>
-                                                    <div class="col-sm-2 pb-0">
+                                                    <div class="col-sm-2 pr-0 pb-0">
                                                         <div class="form-group has-float-label has-required">
                                                             <input type="date" v-model="fields.po_date"
-                                                                class="form-control" id="po-date" required>
-                                                            <label for="po-date">Dispatch Date</label>
+                                                                class="form-control" id="dispatch-date" required>
+                                                            <label for="dispatch-date">Dispatch Date</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-2 pr-0 pb-0">
+                                                        <div class="form-group has-float-label">
+                                                            <input type="text" v-model="fields.po_code"
+                                                                class="form-control" id="po-date" readonly>
+                                                            <label for="po-date">PO No</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-2 pr-0 pb-0">
+                                                        <div class="form-group has-float-label">
+                                                            <input type="date" v-model="fields.po_create_date"
+                                                                class="form-control" id="po-date" readonly>
+                                                            <label for="po-date">PO date</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-2 pr-0 pb-0">
+                                                        <div class="form-group has-float-label">
+                                                            <input type="text" v-model="fields.total_po_qty"
+                                                                class="form-control" id="po-qty" readonly>
+                                                            <label for="po-qty">PO Qty</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-2 pr-0 pb-0">
+                                                        <div class="form-group has-float-label">
+                                                            <input type="text" v-model="fields.total_dispatch_qty"
+                                                                class="form-control" id="dispatch-qty" readonly>
+                                                            <label for="dispatch-qty">Dispatch Qty</label>
+                                                        </div>
+                                                    </div>
+                                                    <div v-if="dispatch_type == 1" class="col-md-3 pr-0">
+                                                        <div class="form-group has-float-label mb-1">
+                                                            <input type="text" v-model="product_no"
+                                                                class="form-control barcode-box" id="products-no" required ref="barcodeInput" @keyup.enter="onBarcodeEnter">
+                                                            <label for="products-no">Product Barcode</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-2 pr-0 pb-0">
+                                                        <div class="form-group has-float-label mb-1">
+                                                            <input type="text" v-model="fields.customer_name"
+                                                                class="form-control" id="cus_name" readonly>
+                                                            <label for="cus_name">Customer Name</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-4 pr-0 pb-0">
+                                                        <div class="form-group has-float-label mb-1">
+                                                            <input type="text" v-model="fields.delivery_address"
+                                                                class="form-control" id="delivery_address">
+                                                            <!-- <textarea id="delivery_address" v-model="fields.delivery_address" class="form-control" rows="1"></textarea> -->
+                                                            <label for="delivery_address">Delivery Address</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3 pr-0 pb-0">
+                                                        <div class="form-group has-float-label mb-1">
+                                                            <input type="text" v-model="fields.remarks"
+                                                                class="form-control" id="remarks">
+                                                            <!-- <textarea id="remarks" v-model="fields.remarks" class="form-control" rows="1"></textarea> -->
+                                                            <label for="remarks">Remarks</label>
                                                         </div>
                                                     </div>
                                                     <!-- <div class="col-sm-2 pb-0">
@@ -158,6 +189,7 @@
                                                         <th style="width: 10%;">Product Name</th>
                                                         <th style="width: 1%;">UOM</th>
                                                         <th style="width: 5%;">Require Qty</th>
+                                                        <th style="width: 5%;">Remaining Qty</th>
                                                         <th style="width: 5%;">Dispatch Qty</th>
                                                         <th style="width: 5%;">Barcode</th>
                                                         <th style="width: 10%;">Product Qty</th>
@@ -171,6 +203,7 @@
                                                       <td :rowspan="product.data.length + 1" class="text-left">{{ product.name }}</td>
                                                       <td :rowspan="product.data.length + 1" class="text-left">{{ product.unit_name }}</td>
                                                       <td :rowspan="product.data.length + 1" class="text-left">{{ product.po_qty }}</td>
+                                                      <td :rowspan="product.data.length + 1" class="text-left" :class="{ 'bg-danger': sumRemQty(product) > product.remaining_qty }">{{ product.remaining_qty }}</td>
                                                       <td :rowspan="product.data.length + 1" class="text-left">{{ sumRemQty(product) }}</td>
                                                     </tr>
 
@@ -199,6 +232,69 @@
                 
             </div>
         </transition>
+        <!-- slip area -->
+        <div v-if="slip_data != null" class="slip_area" style="display:none;">
+            <div class="container bg-white pt-0" id="printSlipArea">
+                <div class="container-fluid py-3" style="margin-bottom:10px;">
+                    
+                    <div class="row align-items-start">
+                        <!-- Left: Logo and Purchase Order -->
+                        <div class="col-sm-6 " style="width:49%; float: left;">
+                            <div>
+                                <img :src="base_url+'/images/mconlogo.png'" alt="MCon Logo" style="height: 38px;" class="mb-1" />
+                                
+                            </div>
+                        </div>
+                        <div class="col-sm-6" style="width:49%; float: left;marging-top:30px;">
+                            <h4 style=" text-align:center; font-weight:600">Purchase Order Slip</h4>
+                        </div>
+                    </div>
+                    
+                </div>
+                
+                <div class="mx-auto">
+                    <table class="table table-bordered align-middle mb-0 w-100" style="width:100%;">
+                        <tbody>
+                            <tr>
+                                <td colspan="2" class="w-50">
+                                    <p class="nowrap"><strong> &nbsp; Customer Name:</strong> {{ slip_data.customer_name }}</p>
+                                    <p><strong> &nbsp; PO Date:</strong> {{ slip_data.po_date }}</p>
+                                </td>
+                                <td colspan="2" class="text-right" style="text-align:right">
+                                    <div>
+                                        <barcode :value="slip_data.po_code" tag="svg"
+                                            :options="{ height: 25, displayValue: false, }">
+                                        </barcode>
+                                        <p><strong> &nbsp; PO Ref. No:</strong> PO-{{ slip_data.po_code }}</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <!-- <br> -->
+                <table class="table table-bordered align-middle w-100" style="width:100%;">
+                    <thead>
+                        <tr>
+                            <th class="text-center" style="width: 5%; background: #e4e4e4; border: 1px solid #000;">SL</th>
+                            <!-- <th class="text-center" style="width: 10%; background: #e4e4e4; border: 1px solid #ccc;">Category</th> -->
+                            <th style="width: 35%; background: #e4e4e4; border: 1px solid #000;">Item Description</th>
+                            <th class="text-center" style="width: 10%; background: #e4e4e4; border: 1px solid #000;">Unit</th>
+                            <th class="text-center" style="width: 10%; background: #e4e4e4; border: 1px solid #000;">Qty</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="(item, k) in slip_data.products">
+                            <td class="text-center" style="border: 1px solid #000;"> &nbsp; {{ ++k }}</td>
+                            <!-- <td class="text-center">{{ item.category_name }}</td> -->
+                            <td style="border: 1px solid #000;"> &nbsp; {{ item.name }}</td>
+                            <td style="border: 1px solid #000;" class="text-center"> &nbsp; {{ item.unit_name }}</td>
+                            <td style="border: 1px solid #000;" class="text-center"> &nbsp; {{ item.remaining_qty }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 </template>
 <script>
@@ -211,6 +307,7 @@ export default {
     },
     data() {
         return {
+            base_url: window.location.origin,
             dialog: false,
             loading: false,
             displayPOForm: false,
@@ -344,6 +441,18 @@ export default {
                     textAlign: 'left',
                 },
                 {
+                    title: "View",
+                    type: "custom-link",
+                    key: "actions",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: false,
+                    textAlign: 'center',
+                    render: row => '<button type="button" class="btn btn-success btn-sm"><i class="ace-icon fa fa-print text-white"></i></button>',
+                    icon: row => 'ace-icon fa fa-pencil',
+                    action: row => this.viewSlipData(row),
+                },
+                {
                     title: "Action",
                     type: "custom-link",
                     key: "actions",
@@ -351,11 +460,12 @@ export default {
                     isFilter: false,
                     orderable: false,
                     textAlign: 'center',
-                    render: row => '<button type="button" class="btn btn-primary btn-sm"><i class="ace-icon fa fa-pencil bigger-120 text-white"></i></button>',
-                    icon: row => 'ace-icon fa fa-pencil bigger-120',
+                    render: row => '<button type="button" class="btn btn-primary btn-sm"><i class="ace-icon fa fa-pencil text-white"></i></button>',
+                    icon: row => 'ace-icon fa fa-pencil',
                     action: row => this.viewData(row),
                 },
             ],
+            delayTimeout:null,
             exports: {
                 csv: "",
                 excel: false,
@@ -395,12 +505,13 @@ export default {
                 { key: "Manual", value: 2 },
             ],
             tapeColors: [],
+            slip_data: {},
             articles: [],
         };
     },
     created() {
-        var now = moment(new Date());
-        this.fields.po_date = moment(now).format('YYYY-MM-DD');
+        // var now = moment(new Date());
+        // this.fields.po_date = moment(now).format('YYYY-MM-DD');
         // this.dataListGet();
     },
     watch: {
@@ -424,12 +535,41 @@ export default {
         closeStyleModal() {
             this.displayPOForm = false;
         },
+        printReport(){
+            var base_url = window.location.origin;
+            var print = new SimplePrint({
+              styles: [
+                  base_url + "/assets/css/print/production/bundle_slip2.css",
+              ],
+            });
+            print.render(document.getElementById("printSlipArea"));
+        },
+        async viewSlipData(row, type=null) {
+            $('.app-loader').show();
+            let url = '/mcontrading/sales/po-info/'+row.id;
+            await axios.post(url)
+            .then(res => {
+                this.slip_data = res.data;
+                this.delayTimeout = setTimeout(() => {
+                    $('.app-loader').hide();
+                    if(typeof this.slip_data.products != 'undefined' && this.slip_data.products.length > 0) {
+                        this.printReport();
+                    }
+                }, 500);
+            })
+            .catch(err=>{
+                console.log(err);
+            });
+           
+        },
         viewData(row, type=null) {
             let url = '/mcontrading/sales/po-info/'+row.id;
             axios.post(url)
             .then(res => {
-                // console.log(res);
+                // console.log(row);
                 this.fields = res.data;
+                var now = moment(new Date());
+                this.fields.po_date = moment(now).format('YYYY-MM-DD');
                 // if(type == null){
                 //     this.dispatch_type = 2;
                 // }else{
@@ -440,8 +580,13 @@ export default {
                 this.barcode_products = res.data.products
                 this.manual_products = res.data.products
                 this.product_ids = res.data.products.map(product => product.product_id);
+                this.barcodes = [];
                 this.openStyleModal();
-                ['products', 'customers', 'warehouse_list'].forEach(key => {
+                this.product_no = '';
+                this.$nextTick(() => {
+                    this.$refs.barcodeInput.focus();
+                });
+                ['products'].forEach(key => {
                   this.$delete(this.fields, key);
                 });
             })
@@ -561,6 +706,7 @@ export default {
         },
         saveProd(){
             // if(this.btnDisable) return;
+            $(".app-loader").show();
             let flag = false;
             if(!flag){
                 this.btnDisable = this.btnLoader = true;
@@ -579,6 +725,7 @@ export default {
                 .then(res => {
                     this.btnDisable = this.btnLoader = false;
                     $.notify(res.data.message, res.data.status);
+                    $(".app-loader").hide();
                     this.dialog = false;
                     this.displayPOForm = false;
                     this.clearForm();
@@ -603,6 +750,11 @@ export default {
 };
 </script>
 <style scoped>
+    .barcode-box:focus{
+        outline: none !important;
+        border: 2px solid #3ae702;
+        box-shadow: 0 0 30px #53c823;
+    }
     .customer-address{
         line-height: 20px !important;
     }

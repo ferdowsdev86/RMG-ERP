@@ -211,7 +211,7 @@ class Product extends Model
     }
 
     public function stock(){
-        return $this->belongsTo(InventorySummary::class, 'id', 'product_id');
+        return $this->belongsTo(InventorySummary::class, 'id', 'product_id');//InventoryDetails
     }
 
     public static function boot(){

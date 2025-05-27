@@ -3,6 +3,7 @@
 namespace App\Models\Commercial;
 
 use App\Models\UOM;
+use App\Models\PmsModels\ProductUnit;
 use App\Models\Commercial\BTBMaster;
 use App\Models\Commercial\Setup\Epz;
 use App\Models\Commercial\BillOfEntry;
@@ -58,6 +59,11 @@ class ImportMaster extends Model
     public function uom()
     {
         return $this->belongsTo(UOM::class, 'pkg_uom_id', 'id');
+    }
+
+    public function product_unit()
+    {
+        return $this->belongsTo(ProductUnit::class, 'acc_uom_id', 'id');
     }
 
     public function epz()

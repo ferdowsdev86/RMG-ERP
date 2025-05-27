@@ -26,4 +26,8 @@ class ChallanDetails extends Model
     public function uom(){
         return $this->belongsTo(UOM::class, 'uom_id', 'id');
     }
+
+    public function challan_info(){
+        return $this->belongsTo(ConsignmentDispatch::class, 'challan_id', 'id');
+    }
 }

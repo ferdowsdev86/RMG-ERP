@@ -88,37 +88,48 @@
                                                             placeholder="Select Part Name"
                                                         ></v-select>
                                                         <!-- Add Button -->
-                                                        <button type="button" class="btn btn-primary btn-sm text-white"   @click="openModal">
+                                                        <button type="button" class="btn btn-primary btn-sm text-white ml-3"   @click="openModal">
                                                             <i data-v-918f0c9c="" class="las la-plus-circle"></i> New Part
                                                         </button>
                                                         <label for="part" class="ml-2">Part Name</label>
                                                     </div>
                                                 </div>
-                                                <div class="col-12 p-0 " style="margin-top: -6px;border-top: 1px solid #eee;">
-                                                    <!-- <hr> -->
-                                                </div>
-                                                <div class="col-12 table-responsive py-0" style="height: calc(100vh - 50px);z-index:99;">
+                        
+                                                <div class="col-12 table-responsive py-0" style="height: 500px;z-index:99;">
 
-                                                    <table  class="table table-bordered">
+                                                    <table  class="table table-bordered operation-table table-sm">
                                                         <thead>
                                                             <tr  class="sticky-head bg-primary text-center">
+                                                                <th><i class="fa fa-trash text-white"></i></th>
                                                                 <th>Operation</th>
                                                                 <th>M/C</th>
                                                                 <th>SMV</th>
-                                                                <!-- <th>P/RATE</th> -->
                                                                 <th>Capacity</th>
-                                                                <!-- <th>SMV WS Time</th>
-                                                                <th>Avg. Cycle Time</th>
-                                                                <th>NIT SMV</th> -->
+                                                                <th>Pressuse Foots</th>
+                                                                <th>Folder</th>
+                                                                <th>Attachment & Gauge</th>
                                                                 <th>Reference Style Name</th>
                                                                 <th>Process Video</th>
                                                                 <th>Reason for Updating</th>
+                                                                
                                                                 <th>Remarks</th>
-                                                                <th>Action</th>
                                                             </tr>
                                                         </thead>
                                                         <tbody>
                                                             <tr v-show="fields.operationLists.length" v-for="(opList,i) in fields.operationLists" :key="i">
+                                                                 <td class="text-center">
+                                                                    <button v-if="parseInt(i) !== 0" type="button" data-toggle="tooltip"
+                                                                        data-placement="top" title="Remove"
+                                                                        data-original-title="Remove"
+                                                                        class="btn btn-xs btn-danger text-white" @click="
+                                                                            removeRow(
+                                                                                i
+                                                                            )
+                                                                        ">
+                                                                        <i class="ace-icon fa fa-trash">
+                                                                        </i>
+                                                                    </button>
+                                                                </td>
                                                                 <td class="text-center">
                                                                     <v-select id="operation_id"  style="width:450px;"  class="select-data" v-model="opList.operation_id"
                                                                         :options="operationList"
@@ -137,28 +148,34 @@
                                                                 <td class="text-center">
                                                                     <input type="text" :id="`smv_${i}`" class="form-control text-center" style="width:100px;" v-model="opList.smv"  @input="capacityCalculation(opList)" />
                                                                 </td>
-                                                                <!-- <td class="text-center">
-                                                                    <input type="text" :id="`per_rate_${i}`" class="form-control text-center" style="width:100px;" v-model="opList.per_rate" />
-                                                                </td> -->
                                                                 <td class="text-center">
                                                                     <input type="text" :id="`capacity_${i}`" class="form-control text-center" style="width:100px;" v-model="opList.capacity"  />
                                                                 </td>
-                                                                <!-- <td class="text-center">
-
-                                                                    <input type="text" :id="`smv_ws_time_${i}`" class="form-control text-center" style="width:100px;" v-model="opList.smv_ws_time" readonly  @input="smvWstime(opList)" />
+                                                                <td class="text-center">
+                                                                    <v-select id="pf_id" class="select-data" v-model="opList.pf_id"
+                                                                        :options="pressureFoots"
+                                                                        label="name" :reduce="(pressureFoot) => pressureFoot.id"
+                                                                        placeholder="Choose Pressure Foot ..." style="min-width: 100px;"
+                                                                    ></v-select>
                                                                 </td>
                                                                 <td class="text-center">
-                                                                    <input type="text" :id="`avg_cycle_time_${i}`" class="form-control text-center" style="width:100px;" v-model="opList.avg_cycle_time" @input="calculateAvgCycleTime(opList)" />
+                                                                    <v-select id="folder_id" class="select-data" v-model="opList.folder_id"
+                                                                        :options="folders"
+                                                                        label="name" :reduce="(folder) => folder.id"
+                                                                        placeholder="Choose Folder ..." style="min-width: 100px;"
+                                                                    ></v-select>
                                                                 </td>
-
                                                                 <td class="text-center">
-                                                                    <input type="text" :id="`nit_smv_${i}`" class="form-control text-center" read style="width:100px;" v-model="opList.nit_smv" readonly @input="calculateAvgCycleTime(opList)" />
-                                                                </td> -->
+                                                                    <v-select id="guide_id" class="select-data" v-model="opList.guide_id"
+                                                                        :options="guides"
+                                                                        label="name" :reduce="(guide) => guide.id"
+                                                                        placeholder="Choose Guide ..." style="min-width: 100px;"
+                                                                    ></v-select>
+                                                                </td>
                                                                 <td class="text-center">
                                                                     <input type="text" :id="`reference_style_name_${i}`" class="form-control" style="width:100%;" v-model="opList.reference_style_name" />
                                                                 </td>
                                                                 <td class="text-center">
-                                                                    <!-- <input type="file" :id="`process_video_${i}`" class="form-control1" style="width:100px;" @change="handleFileChange" accept="video/*" /> -->
                                                                     <input type="file" :id="`process_video_${i}}`"  :ref="`fileInput_${i}`" class="file-btn"  @change="onFileChange($event, i)" />
                                                                     <button type="button" @click="removeFile(i)" class="btn btn-sm btn-outline-danger ml-2"><i class="fa fa-window-close"></i></button>
                                                                     <template v-if="opList.process_video">
@@ -169,46 +186,17 @@
                                                                 <td class="text-center">
                                                                     <input type="text" :id="`reason_for_updating_${i}`" class="form-control" style="width:100%;" v-model="opList.reason_for_updating"/>
                                                                 </td>
+                                                                
                                                                 <td class="text-center">
-                                                                    <input type="text" :id="`remarks_${i}`" class="form-control" style="width:100%;" v-model="opList.remarks"/>
+                                                                    <input type="text" :id="`remarks_${i}`" class="form-control" style="min-width:100px;" v-model="opList.remarks"/>
                                                                 </td>
 
 
-                                                                <td class="text-center">
-                                                                    <button v-if="parseInt(i) !== 0" type="button" data-toggle="tooltip"
-                                                                        data-placement="top" title="Remove"
-                                                                        data-original-title="Remove"
-                                                                        class="btn btn-xs btn-danger text-white" @click="
-                                                                            removeRow(
-                                                                                i
-                                                                            )
-                                                                        ">
-                                                                        <i class="ace-icon fa fa-trash">
-                                                                        </i>
-                                                                    </button>
-                                                                </td>
+                                                               
                                                             </tr>
-                                                            <!-- v-show="fields.operationLists.length" -->
-                                                            <!-- <tr v-show="fields.operationLists.length">
-                                                                <td colspan="2">
-                                                                    <button type="button" data-toggle="tooltip"
-                                                                        data-placement="top" title="Add More"
-                                                                        data-original-title="Add More"
-                                                                        class="btn btn-xs btn-success text-white" @click="
-                                                                            addOperationLists()
-                                                                        ">
-                                                                        <i class="ace-icon fa fa-plus-circle">
-                                                                        </i>
-                                                                    </button>
-                                                                </td>
-                                                                <td colspan="7" class="text-right">Average</td>
-                                                                <td class="text-center">{{ fields.average_efficiency }}%</td>
-                                                                <td class="text-center">{{ fields.total_earn_point }}</td>
-                                                                <td colspan="3"></td>
-                                                            </tr> -->
                                                             <tr v-show="!fields.operationLists.length">
                                                                 <td
-                                                                    colspan="14"
+                                                                    colspan="17"
                                                                     class="text-center"
                                                                 >
                                                                     No Records
@@ -217,8 +205,11 @@
                                                         </tbody>
 
                                                     </table>
-                                                    <button type="button" class="btn btn-primary btn-sm text-white mb-5"   @click="addOperationLists">
-                                                            <i class="las la-plus-circle"></i> Add
+                                                   
+                                                </div>
+                                                <div class="col-12 mb-5">
+                                                     <button type="button" class="btn btn-success btn-sm text-white"   @click="addOperationLists()">
+                                                            <i class="fa fa-plus-circle"></i> Add
                                                     </button>
                                                 </div>
                                         </div>
@@ -561,7 +552,10 @@ data() {
                 print: false,
             },
 
-        errors:{}
+        errors:{},
+        pressureFoots:[],
+        folders:[],
+        guides:[],
     };
 },
 
@@ -605,6 +599,9 @@ methods: {
                 this.operationList = this.attributes.operationList;
                 this.operationPartList = this.attributes.operationPartList;
                 this.hr_units = this.attributes.hr_units;
+                this.pressureFoots = this.attributes.pressure_foots;
+                this.folders = this.attributes.folders;
+                this.guides = this.attributes.guides;
                 this.pageLoader = false;
             }else{
                 $.notify(response.data.message, response.data.type);
@@ -629,19 +626,19 @@ methods: {
     },
 
     addOperationLists(){
-            this.fields.operationLists.push({
+        this.fields.operationLists.push({
                 operation_id:'',
                 mc: '',
                 smv: '',
-                per_rate: '',
                 capacity: '',
-                smv_ws_time: '',
-                avg_cycle_time: '',
                 reference_style_name: '',
-                nit_smv: '',
                 reference_style_name: '',
                 reason_for_updating: '',
+                pf_id:'',
+                folder_id:'',
+                guide_id:'',
                 remarks:'',
+                file:'',
             });
     },
     removeRow(index) {
@@ -787,6 +784,9 @@ methods: {
                 // nit_smv: '',
                 reference_style_name: '',
                 reason_for_updating: '',
+                pf_id:'',
+                folder_id:'',
+                guide_id:'',
                 remarks:'',
                 file:'',
             }],
@@ -956,20 +956,7 @@ methods: {
             $.notify('Please add at least one row into table!','error');
         }
     },
-    // view(item)
-    // {
-    //     this.viewData = {};
-    //     try {
-    //         axios
-    //             .get(`/skill-matrix/${item.id}`)
-    //             .then((response) => {
-    //                 this.viewData = response.data;
-    //                 this.viewModal = true;
-    //             });
-    //     } catch (e) {
-    //         console.log(e);
-    //     }
-    // },
+
 
     closeModal(){
         this.entryModal = false;
@@ -1001,67 +988,6 @@ methods: {
 
             return result;
         }
-//     designationWiseGradeNew()
-//     {
-//                if(this.fields.new_emp_designation_id == '374')
-//                 {
-//                  this.fields.grade = 3;
-//                 }
-//                 else if (this.fields.new_emp_designation_id == '298')
-//                 {
-//                  this.fields.grade = 4;
-//                 }
-//                 else if (this.fields.new_emp_designation_id == '398')
-//                 {
-//                  this.fields.grade = 5;
-//                 }
-//                 else if (this.fields.new_emp_designation_id == '414')
-//                 {
-//                  this.fields.grade = 6;
-//                 }
-//                else
-//                {}
-
-//     },
-//     designationWiseGradeOld()
-//     {
-
-//             if(this.fields.proposed_grade_id == '374')
-//             {
-//             this.fields.grade = 3;
-//             }
-//             else if (this.fields.proposed_grade_id == '298')
-//             {
-//             this.fields.grade = 4;
-//             }
-//             else if (this.fields.proposed_grade_id == '398')
-//             {
-//             this.fields.grade = 5;
-//             }
-//             else if (this.fields.proposed_grade_id == '414')
-//             {
-//             this.fields.grade = 6;
-//             }
-//             else
-//             {}
-
-// },
-    //   itemOnChange(item,event){
-
-    //     if(event.target.checked==true)
-    //     {
-    //         this.fields.employee_id =  item.associate_id;
-    //     }
-    //     else
-    //     {
-    //         this.fields.employee_id = "";
-    //     }
-
-    //     },
-    //     recruitmentList(){
-    //         $("#poModal").modal('show');
-    //      },
-
 
 
 }
@@ -1184,5 +1110,5 @@ input:checked + .slider:before {
   border-radius: 50%;
 }
 
-
+.operation-table th{white-space: nowrap;}
 </style>

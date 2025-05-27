@@ -1135,6 +1135,7 @@ class BTBController extends Controller
             $q->where('pim.tt_foc_type',0)->where('pim.pi_type',4)->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]]);//Others PI
         })
         ->when($lc_type == 7, function($q) use ($file_id){
+            // dd(3);
             $q->where('pim.tt_foc_type',0)->where('pim.pi_type',5)->where([['pim.btb_status','<>',1]]);//MCon Trading PI
         })
         ->select(
@@ -1164,6 +1165,7 @@ class BTBController extends Controller
             ->orderBy('pid.id','asc')
             ->get()
             ->groupBy('pi_id');
+            // dd($pi_details);
         } else {
             $pi_details = DB::table('cm_pi_details as pid')
             ->join('mr_material_category as i','pid.mr_cat_item_mcat_id','=','i.mcat_id')
@@ -1193,6 +1195,8 @@ class BTBController extends Controller
                 $q->id_status = 4;//Others
             }
 
+            // dd($q);
+
             $pi_child = isset($pi_details[$q->pi_id]) ? $pi_details[$q->pi_id] : [];
 
             if(count($pi_child) > 0){
@@ -1201,6 +1205,7 @@ class BTBController extends Controller
             }
             return $q;
         });
+        // dd($pi_data);
 
         $file_data = new stdClass;
         if(!$pi_data->isEmpty())

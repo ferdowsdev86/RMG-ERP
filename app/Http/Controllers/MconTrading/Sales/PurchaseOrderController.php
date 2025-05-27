@@ -142,11 +142,13 @@ class PurchaseOrderController extends Controller
     public function challanDataList(Request $request)
     {
         $query = DB::table("mcontrading.sales_challan as ch")
+            ->leftJoin('mcontrading.sales_po as sp', 'ch.po_id', '=', 'sp.id')
             ->leftJoin('mcontrading.customers as c', 'ch.customer_id', '=', 'c.id')
             ->leftJoin('pms.warehouses as w', 'ch.warehouse_id', '=', 'w.id')
             ->leftJoin('users as u', 'ch.created_by', '=', 'u.id')
             ->select(
                 "ch.*",
+                'sp.po_code','sp.total_po_qty',
                 'c.name as customer_name',
                 'w.name as warehouse_name',
                 'u.name as created_by',
@@ -158,6 +160,7 @@ class PurchaseOrderController extends Controller
                 $searchValue = "%{$request->search}%";
                 $q->where(function ($q) use ($searchValue) {
                     $q->where('ch.challan_code', 'like', $searchValue)
+                    ->orWhere('sp.po_code', 'like', $searchValue)
                     ->orWhere('c.name', 'like', $searchValue)
                     ->orWhere('w.name', 'like', $searchValue)
                     ->orWhere('u.name', 'like', $searchValue);
@@ -203,55 +206,58 @@ class PurchaseOrderController extends Controller
             ->where('unit_id', 20)
             // ->where('type', 'type')
             ->get();
-        
-        // $data['productsList'] = DB::table('pms.inventory_details as pid')
-        //     ->leftJoin('pms.products as p', 'p.id', '=', 'pid.product_id')
-        //     ->leftJoin('pms.product_units as pu', 'p.product_unit_id', '=', 'pu.id')
-        //     ->where('sku', 'like', 'MTL%')
-        //     ->where('pid.rem_qty', '>', 0)
-        //     ->select('p.id','p.category_id','p.product_unit_id','pu.unit_name','p.sku','p.name',
-        //         DB::raw('AVG(pid.unit_price) as min_avg_price'),
-        //         DB::raw('AVG(pid.sales_margin) as unit_price'),
-        //         DB::raw('AVG(pid.sales_margin) as sales_margin'),
-        //         DB::raw('SUM(pid.rem_qty) as rem_qty')
-        //     )
-        //     ->groupBy('pid.product_id')
-        //     ->get();
 
-
-
-        $rawProducts = DB::table('pms.inventory_details as pid')
-        ->leftJoin('pms.products as p', 'p.id', '=', 'pid.product_id')
-        ->leftJoin('pms.product_units as pu', 'p.product_unit_id', '=', 'pu.id')
-        ->where('p.sku', 'like', 'MTL%')
-        ->where('pid.rem_qty', '>', 0)
-        ->select('p.id','p.category_id','p.product_unit_id','pu.unit_name','p.sku','p.name','pid.unit_price','pid.sales_margin','pid.rem_qty','pid.product_id')
-        ->orderBy('pid.product_id')
-        ->get();
-
-        $data['productsList'] = $rawProducts->groupBy('product_id')->map(function ($items, $product_id) {
-            return [
-                'id' => $product_id,
-                'sku' => $items->first()->sku,
-                'name' => $items->first()->name,
-                'category_id' => $items->first()->category_id,
-                'product_unit_id' => $items->first()->product_unit_id,
-                'unit_name' => $items->first()->unit_name,
-                'min_avg_price' => number_format($items->avg('unit_price'), 2),
-                'unit_price' => number_format($items->avg('sales_margin'), 2),
-                'sales_margin' => number_format($items->avg('sales_margin'), 2),
-                'rem_qty' => $items->sum('rem_qty'),
-                'details' => $items->groupBy('unit_price','sales_margin')->map(function ($d) {
-                    return [
-                        'qty' => $d->sum('rem_qty'), 
-                        'sales_margin' => $d->first()->sales_margin,
-                        'unit_price' => $d->first()->unit_price
-                    ];
-                })->values()
-            ];
-        })->values();
-        // dd($data);
         return view('mcontrading.sales.po_create', compact('data'));
+    }
+
+    public function productFilter(Request $request)
+    {
+        $data['type'] = 'error';
+        if(empty($request->warehouse_id)) {
+            $data['message'] = 'No products found in this warehouse.';
+        }
+        try {
+            $rawProducts = DB::table('pms.inventory_details as pid')
+                ->leftJoin('pms.products as p', 'p.id', '=', 'pid.product_id')
+                ->leftJoin('pms.product_units as pu', 'p.product_unit_id', '=', 'pu.id')
+                ->where('p.sku', 'like', 'MTL%')
+                ->where('pid.rem_qty', '>', 0)
+                ->where('pid.warehouse_id', $request->warehouse_id)
+                ->select('p.id','p.category_id','p.product_unit_id','pu.unit_name','p.sku','p.name','pid.unit_price','pid.sales_margin','pid.rem_qty','pid.product_id')
+                ->orderBy('pid.product_id')
+                ->get();
+            if(count($rawProducts) == 0){
+                $data['message'] = 'No products found in this warehouse.';
+            }else {
+                $data['productsList'] = $rawProducts->groupBy('product_id')->map(function ($items, $product_id) {
+                    return [
+                        'id' => $product_id,
+                        'sku' => $items->first()->sku,
+                        'name' => $items->first()->name,
+                        'category_id' => $items->first()->category_id,
+                        'product_unit_id' => $items->first()->product_unit_id,
+                        'unit_name' => $items->first()->unit_name,
+                        'min_avg_price' => number_format($items->avg('unit_price'), 2),
+                        'cost_price' => number_format($items->avg('cost_price'), 2),
+                        'unit_price' => number_format($items->avg('unit_price'), 2),
+                        'sales_margin' => number_format($items->avg('sales_margin'), 2),
+                        'rem_qty' => $items->sum('rem_qty'),
+                        'details' => $items->groupBy('unit_price','sales_margin')->map(function ($d) {
+                            return [
+                                'qty' => $d->sum('rem_qty'), 
+                                'sales_margin' => $d->first()->sales_margin,
+                                'unit_price' => $d->first()->unit_price
+                            ];
+                        })->values()
+                    ];
+                })->values();
+                $data['type'] = 'success';
+            }
+            
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
     }
 
     /**
@@ -301,9 +307,9 @@ class PurchaseOrderController extends Controller
                     'uom_id' => $value['uom_id'],
                     'unit_price' => $value['unit_price'],  
                     'po_qty' => $value['po_qty'],
-                    'price_segment' => $value['price_segment'] ?? null,
+                    'price_segment' => $value['sales_margin'] ?? null,
                     'total_price' => ($value['unit_price']*$value['po_qty']) ?? 0,
-                    'unit_cost_price' => $value['unit_cost_price'] ?? 0,
+                    'unit_cost_price' => $value['cost_price'] ?? 0,
                     'avg_unit_price' => $value['avg_unit_price'] ?? 0,
                     'avg_unit_cost_price' => $value['avg_unit_cost_price'] ?? 0,
                     'vat_amount' => $value['vat_amount'] ?? 0,
@@ -336,6 +342,7 @@ class PurchaseOrderController extends Controller
        //      'discount_amount' => 'nullable|numeric',
        //      'net_amount'      => 'required|numeric',
        //  ]);
+        // dd($request->all());
         DB::beginTransaction();
         $products = collect($request->data);
         $validated = $request->fields;
@@ -369,6 +376,8 @@ class PurchaseOrderController extends Controller
                 'vat_amount'       => $validated['vat_amount'] ?? 0,
                 'discount_amount'  => $validated['discount_amount'] ?? 0,
                 'net_amount'       => $validated['net_amount'],
+                'delivery_address' => $validated['delivery_address'],
+                'remarks'          => $validated['remarks'],
                 'created_by'       => auth()->id(),
             ]);
 
@@ -402,7 +411,7 @@ class PurchaseOrderController extends Controller
                         'po_id'               => $po->id,
                         'po_detail_id'        => $product['id'],
                         'date'                => $validated['po_date'],
-                        'product_id'          => $product['id'],
+                        'product_id'          => $product['product_id'],
                         'category_id'         => $product['category_id'],
                         'uom_id'              => $product['uom_id'],
                         'unit_price'          => $product['unit_price'],
@@ -424,7 +433,7 @@ class PurchaseOrderController extends Controller
                     ]);
                 }
             }
-            
+
             SalesChallanDetails::insert($poDetails);
             // update inv details
             if(count($updateInvDetails) > 0) {
@@ -460,36 +469,37 @@ class PurchaseOrderController extends Controller
 
     public function poInfo($id) 
     {
-        
         $data = SalesPo::leftJoin('mcontrading.customers as c', 'c.id', '=', 'mcontrading.sales_po.customer_id')
-                ->select('mcontrading.sales_po.*', 'mcontrading.sales_po.id', 
-                DB::raw("CONCAT_WS('<br>',
-                        IF(NULLIF(c.phone, '') IS NOT NULL, CONCAT('<strong>Phone:</strong> ', c.phone), NULL),
-                        IF(NULLIF(c.mobile_no, '') IS NOT NULL, CONCAT('<strong>Mobile:</strong> ', c.mobile_no), NULL),
-                        IF(NULLIF(c.email, '') IS NOT NULL, CONCAT('<strong>Email:</strong> ', c.email), NULL),
-                        IF(NULLIF(c.address, '') IS NOT NULL, CONCAT('<strong>Address:</strong> ', c.address), NULL)
-                    ) as address")
+                ->select('mcontrading.sales_po.*', 'mcontrading.sales_po.po_date as po_create_date', 'mcontrading.sales_po.id', 'c.name as customer_name', 'c.address as delivery_address',
+                    DB::raw("'' as remarks"),
+                    DB::raw("CONCAT_WS('<br>',
+                            IF(NULLIF(c.phone, '') IS NOT NULL, CONCAT('<strong>Phone:</strong> ', c.phone), NULL),
+                            IF(NULLIF(c.mobile_no, '') IS NOT NULL, CONCAT('<strong>Mobile:</strong> ', c.mobile_no), NULL),
+                            IF(NULLIF(c.email, '') IS NOT NULL, CONCAT('<strong>Email:</strong> ', c.email), NULL),
+                            IF(NULLIF(c.address, '') IS NOT NULL, CONCAT('<strong>Address:</strong> ', c.address), NULL)
+                        ) as address")
                  )
                 ->whereNotIn('mcontrading.sales_po.status', [3])->where('mcontrading.sales_po.id', $id)->first();
-        $data['products'] = DB::table('mcontrading.sales_po_details as pd')->whereIn('pd.status', [0,1])->where('pd.po_id', $id)
-                            ->select('pd.*','p.category_id','p.product_unit_id','pu.unit_name','p.sku','p.name', 'p.unit_price','p.tax',
-                            DB::raw("(pd.po_qty - pd.dispatch_qty) as remaining_qty"))
+        $data['products'] = DB::table('mcontrading.sales_po_details as pd')->whereNotIn('pd.status', [3])->where('pd.po_id', $id)
+                            ->select('pd.*','p.category_id','p.product_unit_id','pu.unit_name','p.sku','p.name',
+                                DB::raw("(pd.po_qty - pd.dispatch_qty) as remaining_qty")
+                            )
                             ->leftJoin('pms.products as p', 'p.id', '=', 'pd.product_id')
                             ->leftJoin('pms.product_units as pu', 'p.product_unit_id', '=', 'pu.id')
                             ->get();
 
-        $data['warehouse_list'] = DB::table('pms.warehouses')
-            ->select('id', 'code', 'name')
-            ->where('unit_id', 20)
-            ->get();
+        // $data['warehouse_list'] = DB::table('pms.warehouses')
+        //     ->select('id', 'code', 'name')
+        //     ->where('unit_id', 20)
+        //     ->get();
 
-        $data['customers'] = DB::table('mcontrading.customers')
-            ->select('id','name','mobile_no')
-            ->get();
+        // $data['customers'] = DB::table('mcontrading.customers')
+        //     ->select('id','name','mobile_no')
+        //     ->get();
 
-        $data['categoriesList'] = DB::table('pms.categories')
-            ->select('id','name')
-            ->get();
+        // $data['categoriesList'] = DB::table('pms.categories')
+        //     ->select('id','name')
+        //     ->get();
         
         // $data['productsList'] = DB::table('pms.products as p')->leftJoin('pms.product_units as pu', 'p.product_unit_id', '=', 'pu.id')
         //                         ->select('p.id','p.category_id','p.product_unit_id','pu.unit_name','p.sku','p.name', 'p.unit_price','p.tax')

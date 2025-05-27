@@ -51,7 +51,7 @@
 
     </style>
 </head>
-<body class="@if(request()->segment(3) =='sales-po') sidebar-main-menu @endif">
+<body class="@if(request()->segment(3) =='sales-po' || request()->segment(2) =='sales') sidebar-main-menu @endif">
     <!-- loader Start -->
     <div id="loading">
         <div id="loading-center">

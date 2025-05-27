@@ -208,7 +208,7 @@ if(isset($selected_supplier->name)){
 													{{ $ledger->entry_id ? (JOURNAL_SOURCE[$ledger->subject_type] ?? null) : $ledger->entry_id }}
 												</td>
 												<td></td>
-												<td>{{ $ledger->notes }}</td>
+												<td style="text-align: left; overflow-wrap: break-word; word-break: break-word; vertical-align: top !important;">{{ $ledger->notes }}</td>
 												<td class="text-right">{{ $ledger->debit }}</td>
 												<td class="text-right">{{ $ledger->credit }}</td>
 												<td class="text-right">{{ $ledger->cb > 0 ? $ledger->cb : '('. -$ledger->cb .')' }}</td>

@@ -6,6 +6,7 @@ use App\Models\Commercial\ImportMaster;
 use Illuminate\Database\Eloquent\Model;
 use App\User;
 use App\Models\PmsModels\Warehouses as Warehouse;
+use App\Models\Commercial\Import\ImportChild;
 class ConsignmentDispatch extends Model
 {
 	protected $table = 'mcontrading.consignment_dispatch';
@@ -26,7 +27,12 @@ class ConsignmentDispatch extends Model
     }
 
     public function challan_items(){
-        return $this->hasMany(ChallanDetails::class, 'challan_id', 'id');
+        return $this->hasMany(ChallanItems::class, 'challan_id', 'id');
+    }
+
+    public function import_child()
+    {
+        return $this->hasMany(ImportChild::class, 'import_id', 'consignment_id');
     }
 
     public function warehouse(){

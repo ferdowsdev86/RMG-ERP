@@ -315,8 +315,8 @@ class SupplierLedgerController extends Controller
         $data['coas'] = SupplierLedgers::with('coa')->whereNotNull('coa_id')->where('coa_id', '!=', '')->groupBy('coa_id')->get();
         // return $data['coas'];
 
-        // $fcl_customers = FCLCustomer::orderBy('name', 'asc')->get();
-        $suppliers = Suppliers::orderBy('name', 'asc')->get();
+        $suppliers = FCLCustomer::orderBy('name', 'asc')->get();
+        // $suppliers = Suppliers::orderBy('name', 'asc')->get();
         $fcl_cutomer_ids = $suppliers->pluck('id')->all();
         $openingBalance = $fdt ? SupplierLedgers::with(['entry.unit'])
             ->when($unit, function($q) use ($unit){
@@ -373,7 +373,7 @@ class SupplierLedgerController extends Controller
                 ];
             }
         }
-
+        
         return view('accounting.backend.pages.reports.supplier-summary-report', $data);
     }
 
@@ -419,6 +419,7 @@ class SupplierLedgerController extends Controller
         ->where('e.subject_type', 'Bill Payable')
         ->where('e.date', '>', '2024-10-30')
         ->where('br.suptype', '<>', 7)
+        ->where('br.suptype', '>', 0)
         ->select(
             DB::raw("CONCAT_WS('_',supplier_id,suptype) as id"),
             DB::raw('sum(br.amount) as bill_amount'),
@@ -476,46 +477,88 @@ class SupplierLedgerController extends Controller
             ->groupBy('bm.supplier_id')
             ->orderBy('s.name', 'asc')
             ->get();
-        // dd($brcv, $rslt);
-        $rsltIds = collect($rslt)->pluck('id', 'id')->unique();
-        // dd($rsltIds);
+
+        // if($supplier_id){
+        //     dd($rslt); 
+        // }
+        
+        // $rsltIds = collect($rslt)->pluck('id', 'id')->unique();
+        // dd($brcv);
+
+        $data = array_merge($brcv->toArray(), $rslt->toArray());
+        // return $data;
+        $data = collect($data)->groupBy('id', true)->map(function($q, $k){
+            $reFirst = $q->first();
+            $rs = (object)[];
+            $rs->id = $k;
+            $rs->bill_amount = collect($q)->sum('bill_amount') ?? 0;
+            $rs->paid_amount = collect($q)->sum('paid_amount') ?? 0;
+            $rs->due_30 = collect($q)->sum('due_30') ?? 0;
+            $rs->due_60 = collect($q)->sum('due_60') ?? 0;
+            $rs->due_90 = collect($q)->sum('due_90') ?? 0;
+            $rs->due_120 = collect($q)->sum('due_120') ?? 0;
+            $rs->total = collect($q)->sum('total') ?? 0;
+            return $rs;
+        });//->sortBy('name');
         $arr = [];
-        foreach($brcv as $ftc1){
-            $sup_name = "";
-            if(isset($get_suppliers[$ftc1->id])){
-                $sup_name = $get_suppliers[$ftc1->id]['name'];
-            }
-            if(!isset($rsltIds[$ftc1->id]) && $sup_name) {
+        foreach($data as $ftc){
+            if(isset($get_suppliers[$ftc->id]) && $get_suppliers[$ftc->id]['name']){
                 $arr[] = [
-                    'name' => $sup_name,
-                    'id' => $ftc1->id,
-                    'bill_amount' => $ftc1->bill_amount,
-                    'paid_amount' => $ftc1->paid_amount,
-                    'due_30' => $ftc1->due_30,
-                    'due_60' => $ftc1->due_60,
-                    'due_90' => $ftc1->due_90,
-                    'due_120' => $ftc1->due_120,
-                    'total' => $ftc1->total,
+                    'name' => $get_suppliers[$ftc->id]['name'],
+                    'id' => $ftc->id,
+                    'bill_amount' => $ftc->bill_amount,
+                    'paid_amount' => $ftc->paid_amount,
+                    'due_30' => $ftc->due_30,
+                    'due_60' => $ftc->due_60,
+                    'due_90' => $ftc->due_90,
+                    'due_120' => $ftc->due_120,
+                    'total' => $ftc->total,
                 ];
-            }
-            
-            foreach($rslt as $ftc2){
-                if($ftc2->id == $ftc1->id){
-                    $arr[] = [
-                        'name' => $ftc2->name,
-                        'id' => $ftc2->id,
-                        'bill_amount' => $ftc2->bill_amount + $ftc1->bill_amount,
-                        'paid_amount' => $ftc2->paid_amount + $ftc1->paid_amount,
-                        'due_30' => $ftc2->due_30 + $ftc1->due_30,
-                        'due_60' => $ftc2->due_60 + $ftc1->due_60,
-                        'due_90' => $ftc2->due_90 + $ftc1->due_90,
-                        'due_120' => $ftc2->due_120 + $ftc1->due_120,
-                        'total' => $ftc2->total + $ftc1->total,
-                    ];    
-                }
-            } 
+            }            
         }
 
+        usort($arr, function ($a, $b) {
+            return strcmp($a['name'], $b['name']);
+        });
+
+        // return $arr;
+        // $arr = [];
+        // foreach($brcv as $ftc1){
+        //     $sup_name = "";
+        //     if(isset($get_suppliers[$ftc1->id])){
+        //         $sup_name = $get_suppliers[$ftc1->id]['name'];
+        //     }
+        //     if(!isset($rsltIds[$ftc1->id]) && $sup_name) {
+        //         $arr[] = [
+        //             'name' => $sup_name,
+        //             'id' => $ftc1->id,
+        //             'bill_amount' => $ftc1->bill_amount,
+        //             'paid_amount' => $ftc1->paid_amount,
+        //             'due_30' => $ftc1->due_30,
+        //             'due_60' => $ftc1->due_60,
+        //             'due_90' => $ftc1->due_90,
+        //             'due_120' => $ftc1->due_120,
+        //             'total' => $ftc1->total,
+        //         ];
+        //     }
+            
+        //     foreach($rslt as $ftc2){
+        //         if($ftc2->id == $ftc1->id){
+        //             $arr[] = [
+        //                 'name' => $ftc2->name,
+        //                 'id' => $ftc2->id,
+        //                 'bill_amount' => $ftc2->bill_amount + $ftc1->bill_amount,
+        //                 'paid_amount' => $ftc2->paid_amount + $ftc1->paid_amount,
+        //                 'due_30' => $ftc2->due_30 + $ftc1->due_30,
+        //                 'due_60' => $ftc2->due_60 + $ftc1->due_60,
+        //                 'due_90' => $ftc2->due_90 + $ftc1->due_90,
+        //                 'due_120' => $ftc2->due_120 + $ftc1->due_120,
+        //                 'total' => $ftc2->total + $ftc1->total,
+        //             ];    
+        //         }
+        //     } 
+        // }
+        // dd($arr);
         $clc = collect($arr);
         $total_due_30 = $clc->sum('due_30');
         $total_due_60 = $clc->sum('due_60');

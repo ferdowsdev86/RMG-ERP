@@ -198,7 +198,7 @@
                                                             </tr>
                                                         </template>
                                                         <template v-else>
-                                                            <tr>
+                                                            <tr class="sticky-head-search">
                                                                 <td colspan="2"></td>
                                                                 <td>
                                                                     <input type="text" class="form-control" v-model="filter.operation_name" placeholder="Search Operation" />
@@ -1108,15 +1108,26 @@ methods: {
     },
     addMorePart()
     {
-        this.fields.operationLists.push({
-            part_id: this.part_id,
-            part_name: this.operationPartList.find(p => parseInt(p.id) === parseInt(this.part_id)).name,
-            operations: []
-        });
-        this.part_id = null;
-        const index = this.fields.operationLists.length - 1;
-        const part = this.fields.operationLists[index];
-        this.fetchPartOperations(part, index);
+        const exists = this.fields.operationLists.some(part => part.part_id === this.part_id);
+
+        if (!exists) {
+            const selectedPart = this.operationPartList.find(p => parseInt(p.id) === parseInt(this.part_id));
+            
+            if (selectedPart) {
+                this.fields.operationLists.push({
+                    part_id: this.part_id,
+                    part_name: selectedPart.name,
+                    operations: []
+                });
+                this.part_id = null;
+                const index = this.fields.operationLists.length - 1;
+                const part = this.fields.operationLists[index];
+                this.fetchPartOperations(part, index);
+            }
+        }else {
+            $.notify('This part already exists!', 'error');
+        }
+        
     },
     confirmSMV()
     {
@@ -1519,7 +1530,7 @@ input:checked + .slider:before {
 }
 .sticky-head2{
     position: sticky;
-    top: 25px;
+    top: 50px;
     background: #fff;
     z-index: 9999;
 }
@@ -1530,5 +1541,10 @@ input:checked + .slider:before {
     color: white;
     z-index: 99;
 }
-
+.sticky-head-search{
+    position: sticky;
+    top: 30px;
+    background: #fff;
+    z-index: 9999;
+}
 </style>

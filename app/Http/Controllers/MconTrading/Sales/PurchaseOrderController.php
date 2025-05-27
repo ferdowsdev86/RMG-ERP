@@ -206,56 +206,58 @@ class PurchaseOrderController extends Controller
             ->where('unit_id', 20)
             // ->where('type', 'type')
             ->get();
-        
-        // $data['productsList'] = DB::table('pms.inventory_details as pid')
-        //     ->leftJoin('pms.products as p', 'p.id', '=', 'pid.product_id')
-        //     ->leftJoin('pms.product_units as pu', 'p.product_unit_id', '=', 'pu.id')
-        //     ->where('sku', 'like', 'MTL%')
-        //     ->where('pid.rem_qty', '>', 0)
-        //     ->select('p.id','p.category_id','p.product_unit_id','pu.unit_name','p.sku','p.name',
-        //         DB::raw('AVG(pid.unit_price) as min_avg_price'),
-        //         DB::raw('AVG(pid.sales_margin) as unit_price'),
-        //         DB::raw('AVG(pid.sales_margin) as sales_margin'),
-        //         DB::raw('SUM(pid.rem_qty) as rem_qty')
-        //     )
-        //     ->groupBy('pid.product_id')
-        //     ->get();
 
-
-
-        $rawProducts = DB::table('pms.inventory_details as pid')
-        ->leftJoin('pms.products as p', 'p.id', '=', 'pid.product_id')
-        ->leftJoin('pms.product_units as pu', 'p.product_unit_id', '=', 'pu.id')
-        ->where('p.sku', 'like', 'MTL%')
-        ->where('pid.rem_qty', '>', 0)
-        ->select('p.id','p.category_id','p.product_unit_id','pu.unit_name','p.sku','p.name','pid.unit_price','pid.sales_margin','pid.rem_qty','pid.product_id')
-        ->orderBy('pid.product_id')
-        ->get();
-
-        $data['productsList'] = $rawProducts->groupBy('product_id')->map(function ($items, $product_id) {
-            return [
-                'id' => $product_id,
-                'sku' => $items->first()->sku,
-                'name' => $items->first()->name,
-                'category_id' => $items->first()->category_id,
-                'product_unit_id' => $items->first()->product_unit_id,
-                'unit_name' => $items->first()->unit_name,
-                'min_avg_price' => number_format($items->avg('unit_price'), 2),
-                'cost_price' => number_format($items->avg('unit_price'), 2),
-                'unit_price' => number_format($items->avg('sales_margin'), 2),
-                'sales_margin' => number_format($items->avg('sales_margin'), 2),
-                'rem_qty' => $items->sum('rem_qty'),
-                'details' => $items->groupBy('unit_price','sales_margin')->map(function ($d) {
-                    return [
-                        'qty' => $d->sum('rem_qty'), 
-                        'sales_margin' => $d->first()->sales_margin,
-                        'unit_price' => $d->first()->unit_price
-                    ];
-                })->values()
-            ];
-        })->values();
-        // dd($data);
         return view('mcontrading.sales.po_create', compact('data'));
+    }
+
+    public function productFilter(Request $request)
+    {
+        $data['type'] = 'error';
+        if(empty($request->warehouse_id)) {
+            $data['message'] = 'No products found in this warehouse.';
+        }
+        try {
+            $rawProducts = DB::table('pms.inventory_details as pid')
+                ->leftJoin('pms.products as p', 'p.id', '=', 'pid.product_id')
+                ->leftJoin('pms.product_units as pu', 'p.product_unit_id', '=', 'pu.id')
+                ->where('p.sku', 'like', 'MTL%')
+                ->where('pid.rem_qty', '>', 0)
+                ->where('pid.warehouse_id', $request->warehouse_id)
+                ->select('p.id','p.category_id','p.product_unit_id','pu.unit_name','p.sku','p.name','pid.unit_price','pid.sales_margin','pid.rem_qty','pid.product_id')
+                ->orderBy('pid.product_id')
+                ->get();
+            if(count($rawProducts) == 0){
+                $data['message'] = 'No products found in this warehouse.';
+            }else {
+                $data['productsList'] = $rawProducts->groupBy('product_id')->map(function ($items, $product_id) {
+                    return [
+                        'id' => $product_id,
+                        'sku' => $items->first()->sku,
+                        'name' => $items->first()->name,
+                        'category_id' => $items->first()->category_id,
+                        'product_unit_id' => $items->first()->product_unit_id,
+                        'unit_name' => $items->first()->unit_name,
+                        'min_avg_price' => number_format($items->avg('unit_price'), 2),
+                        'cost_price' => number_format($items->avg('unit_price'), 2),
+                        'unit_price' => number_format($items->avg('sales_margin'), 2),
+                        'sales_margin' => number_format($items->avg('sales_margin'), 2),
+                        'rem_qty' => $items->sum('rem_qty'),
+                        'details' => $items->groupBy('unit_price','sales_margin')->map(function ($d) {
+                            return [
+                                'qty' => $d->sum('rem_qty'), 
+                                'sales_margin' => $d->first()->sales_margin,
+                                'unit_price' => $d->first()->unit_price
+                            ];
+                        })->values()
+                    ];
+                })->values();
+                $data['type'] = 'success';
+            }
+            
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
     }
 
     /**

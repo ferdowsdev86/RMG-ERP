@@ -225,21 +225,58 @@
                                 <div class="w-100 d-flex justify-content-between">
                                     <!-- Left Side -->
                                     <div>
-                                        <p><strong>PI NO:</strong> {{ selectedRow.pi_no }}</p>
+                                        <p><strong>PI NO:</strong> {{ selectedRow.lc_portion?.ref_no }}</p>
                                         <p><strong>Notes:</strong> {{ selectedRow.remarks }}</p>
                                     </div>
 
                                     <!-- Right Side -->
                                     <div class="text-end">
                                         <p><strong>Supplier:</strong> {{ selectedRow.supplier?.name }}</p>
-                                        <p><strong>Total Quantity:</strong> {{ selectedRow.total_qty }}</p>
+                                        <p><strong>Total Quantity:</strong> {{ selectedRow.total_pi_qty }}</p>
                                     </div>
                                 </div>
                             </template>
-                            
+
                             <template v-if="selectedRow && selectedRow.pi_details && selectedRow.pi_details.length">
                                 <div class="p-4 my-3 border-1" style="background: azure">
-                                    <h3>LC Portion #{{ selectedRow.lc_portion?.ref_no }}</h3>
+                                    <h3>Master PI #{{ selectedRow.pi_no }}</h3>
+                                    <table class="table table-sm table-bordered bg-white mb-0">
+                                        <thead>
+                                            <tr class="text-center">
+                                                <th>Sl</th>
+                                                <th>Name</th>
+                                                <th>Qty</th>
+                                                <th>UOM</th>
+                                                <th>UnitPrice</th>
+                                                <th>Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-for="(child, index) in selectedRow.pi_details">
+                                                <tr v-if="parseInt(child.lc_tt_portion) === 1" :key="index">
+                                                    <td class="text-center">{{  index+1 }}</td>
+                                                    <td>{{ child?.pms_item?.name }}</td>
+                                                    <td class="text-center">{{ child.pi_qty }}</td>
+                                                    <td class="text-center">{{ child.pms_uom?.unit_name }}</td>
+                                                    <td class="text-right">{{ parseFloat(child.master_unit_price).toFixed(2) }}</td>
+                                                    <td class="text-right">{{ parseFloat(child.master_unit_price * child.pi_qty).toFixed(2) }}</td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <th></th>
+                                                <th></th>
+                                                <th></th>
+                                                <th></th>
+                                                <th class="text-center">Total</th>
+                                                <th class="text-right">{{ parseFloat(selectedRow.total_pi_value).toFixed(2) }}</th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div> 
+                                <div class="p-4 my-3 border-1" style="background: azure">
+                                    <h3>LC Part #{{ selectedRow.pi_no }}</h3>
                                     <table class="table table-sm table-bordered bg-white mb-0">
                                         <thead>
                                             <tr class="text-center">
@@ -277,7 +314,7 @@
                                 </div>                                
 
                                  <div class="p-4 my-3 border-1" style="background: azure">
-                                    <h3>TT Portion #{{ selectedRow.tt_portion?.ref_no }}</h3>
+                                    <h3>TT Part #{{ selectedRow.tt_portion?.ref_no }}</h3>
                                     <table class="table table-sm table-bordered bg-white mb-0">
                                         <thead>
                                             <tr class="text-center">

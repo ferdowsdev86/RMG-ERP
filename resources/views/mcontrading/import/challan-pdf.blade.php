@@ -155,15 +155,15 @@
         <tr>
             <td class="text-center font-weight-bold" width="15">Sl</td>
             <td class="text-center font-weight-bold">Item Name</td>
-            <td class="text-center font-weight-bold" width="100">Qty</td>
-            <td class="text-center font-weight-bold" width="150">UOM</td>
+            <td class="text-center font-weight-bold" width="100">Challan Qty/UOM</td>
+            <td class="text-center font-weight-bold" width="100">Weight Qty/UOM</td>
         </tr>
         @foreach($qry->challan_items as $k => $challan_item)
         <tr>
             <td class="text-center">{{ $k+1 }}</td>
             <td>{{ $challan_item->mcon_items->name }}</td>
-            <td class="text-center">{{ $challan_item->challan_qty }}</td>
-            <td class="text-center">{{ $challan_item->uom->measurement_name }}</td>
+            <td class="text-center">{{ $challan_item->challan_qty }} {{ $challan_item->product_unit->unit_name }}</td>
+            <td class="text-center">{{ $challan_item->challan_qty }} {{ $challan_item->weight_unit->unit_name }}</td>
         </tr>
         @endforeach
     </table>

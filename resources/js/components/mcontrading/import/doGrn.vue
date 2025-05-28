@@ -26,7 +26,7 @@
                                     <th>Item Name</th>
                                     <th>Packing Qty</th>
                                     <th>UOM</th>
-                                    <th>Barcode Copy</th>
+                                    <th>Piece</th>
                                     <!-- <th>Unit Price</th>
                                     <th>Total Price</th> -->
                                 </tr>
@@ -39,7 +39,7 @@
                                     <td class="text-center">{{  k+1 }}</td>
                                     <td>{{ dt.item_name }}</td>
                                     <td class="text-center">{{ dt.packing_qty }}</td>
-                                    <td class="text-center">{{ dt.packing_uom }}</td>
+                                    <td class="text-center">{{ uoms[dt.packing_uom]?.unit_name }}</td>
                                     <td class="text-center">{{ dt.barcode_copy }}</td>
                                     <!-- <td class="text-right">{{ dt.unit_price }}</td>
                                     <td class="text-right">{{ dt.total_price }}</td> -->
@@ -81,6 +81,7 @@ export default {
         this.dataLoading = false;
         this.rspData = this.attrs.qry;
         console.log(this.rspData);
+        this.uoms = this.attrs.uoms;
     },
     computed: {
         

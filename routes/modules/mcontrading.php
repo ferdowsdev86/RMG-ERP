@@ -33,6 +33,7 @@ Route::prefix('/mcontrading')->as('mcontrading.')->group(function (){
     Route::get('do-grn/{id}', 'MconTrading\Import\InvoiceController@DoGRN');
     Route::get('packing/{id}', 'MconTrading\Import\InvoiceController@packing');
     Route::post('packing-save', 'MconTrading\Import\InvoiceController@packingStore');
+    Route::get('package-data/{id}', 'MconTrading\Import\InvoiceController@packageData');
     Route::get('labeling', 'MconTrading\Import\InvoiceController@labeling');
     Route::get('labeling/{id}', 'MconTrading\Import\InvoiceController@labelingInfo');
     Route::post('grn-confirm', 'MconTrading\Import\InvoiceController@GrnConfirm');

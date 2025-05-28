@@ -2116,6 +2116,10 @@
                                                     > {{ numberFormat(Math.round(getData.total_export_po),0) }}
                                                 </td>
                                                 <td style="text-align: left">
+                                                    <b>Total Hub Qty:</b
+                                                    > {{ numberFormat(Math.round(getData.total_hub_export_po),0) }}
+                                                </td>
+                                                <td style="text-align: left">
                                                     <b>Total Export Value:</b
                                                     > {{ numberFormat(Math.round(getData.total_export_po_value),0) }}
                                                 </td>
@@ -2232,6 +2236,7 @@
                                                 <th style="white-space:nowrap;font-size:11px;">Contract Unit</th>
                                                 <th style="white-space:nowrap;font-size:11px;">Production Unit</th>
                                             <th style="white-space:nowrap;font-size:11px;">Order No</th>
+                                            <th style="white-space:nowrap;font-size:11px;">Order Type</th>
                                             <th style="white-space:nowrap;font-size:11px;">File No</th>
                                             <th style="white-space:nowrap;font-size:11px;">Sales Contract No</th>
                                             <th style="white-space:nowrap;font-size:11px;">Month</th>
@@ -2285,6 +2290,9 @@
                                                                 </td>
                                                                 <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
                                                                     {{ item.order_no }}
+                                                                </td>
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                    {{ item.order_type }}
                                                                 </td>
                                                                 <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
                                                                     {{ item.file_no }}
@@ -2387,6 +2395,9 @@
                                                                 </td>
                                                                 <td  style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0" :rowspan="item.poList.length > 0 ? item.poList.length : 1">
                                                                     {{ item.order_no }}
+                                                                </td>
+                                                                <td  style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0" :rowspan="item.poList.length > 0 ? item.poList.length : 1">
+                                                                    {{ item.order_type }}
                                                                 </td>
                                                                 <td  style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0" :rowspan="item.poList.length > 0 ? item.poList.length : 1">
                                                                     {{ item.file_no }}
@@ -2660,7 +2671,7 @@
                                                         </template>
                                                     </template>
                                                     <tr :key="bkey+'_buyer_total'" style="font-size:11px;">
-                                                        <td colspan="11"><b>{{bkey}} Total</b></td>
+                                                        <td colspan="12"><b>{{bkey}} Total</b></td>
                                                         <td class="text-center"><b>{{numberFormat(buyer.reduce((total,{order_qty}) => parseFloat(total) + parseFloat(order_qty||0),0),0)}}</b></td>
                                                         <td colspan="3"></td>
                                                         <td class="text-center"><b>{{numberFormat(buyer.reduce((total,{cm}) => parseFloat(total) + parseFloat(cm||0),0),4)}}</b></td>

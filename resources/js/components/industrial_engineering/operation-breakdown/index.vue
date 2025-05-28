@@ -117,7 +117,7 @@
                                                             <td><input type="text" v-model="fields.machine_smv" class="form-control text-center" id="machine_smv" readonly /></td>
                                                         </tr>
                                                         <tr>
-                                                            <td><b>Target 100% Efficiency (10 Hrs)</b></td>
+                                                            <td><b>Target 100% Efficiency ({{ fields.planed_working_hour }} Hrs)</b></td>
                                                             <td><input type="text" v-model="fields.target_hndrd_eff_ten_hrs" class="form-control text-center" id="target_100_ef_10_hrs" readonly /></td>
                                                             <td><b>No Of Helper (Planed)</b></td>
                                                             <td><input type="text" v-model="fields.no_of_helper" @input="totalManpowerSum()" class="form-control text-center" id="no_of_helper" readonly /></td>
@@ -125,7 +125,7 @@
                                                             <td><input type="text" v-model="fields.manual_smv" class="form-control text-center" id="manual_smv" readonly /></td>
                                                         </tr>
                                                         <tr>
-                                                            <td><b>Target {{fields.efficiency}}% Efficiency (10 Hrs)</b></td>
+                                                            <td><b>Target {{fields.efficiency}}% Efficiency ({{ fields.planed_working_hour }} Hrs)</b></td>
                                                             <td><input type="text" v-model="fields.target_given_eff_ten_hrs" class="form-control text-center" id="target_75_ef_10_hrs" readonly /></td>
                                                             <td><b>Total Manpower</b></td>
                                                             <td><input type="text" v-model="fields.total_manpower" class="form-control text-center" id="total_manpower" /></td>
@@ -155,12 +155,13 @@
                                                             label="name"
                                                             :reduce="(operationPart) => operationPart.id"
                                                             placeholder="Select Part Name" style="width: 100%;"
+                                                            @input="addMorePart()"
                                                         ></v-select>
                                                     </div>
-                                                     <div class="col-md-1 text-left">
+                                                     <!-- <div class="col-md-1 text-left">
                                                         <button type="button" class="btn btn-sm btn-success text-white" title="Add More Part" @click="addMorePart()"><i class="fa fa-plus-circle"></i></button>
-                                                    </div>
-                                                    <div class="col-md-8 text-right">
+                                                    </div> -->
+                                                    <div class="col-md-9 text-right">
                                                         <button type="button" class="btn btn-sm btn-primary text-white" @click="confirmSMV()"><i class="fa fa-check-circle"></i> Confirm SMV</button>
                                                     </div>
                                                 </div>
@@ -198,7 +199,7 @@
                                                             </tr>
                                                         </template>
                                                         <template v-else>
-                                                            <tr>
+                                                            <tr class="sticky-head-search">
                                                                 <td colspan="2"></td>
                                                                 <td>
                                                                     <input type="text" class="form-control" v-model="filter.operation_name" placeholder="Search Operation" />
@@ -301,7 +302,8 @@
                                                                 <tr class="sticky-footer">
                                                                     <td colspan="4"><b>Total</b></td>
                                                                     <td class="text-center"><b>{{ total_smv }}</b></td>
-                                                                    <td colspan="2"></td>
+                                                                    <td></td>
+                                                                    <td class="text-center"><b>{{ total_tml }}</b></td>
                                                                     <td class="text-center"><b>{{ total_aml }}</b></td>
                                                                     <td class="text-center"><b>{{ total_op }}</b></td>
                                                                     <td class="text-center"><b>{{ total_hp }}</b></td>
@@ -777,6 +779,12 @@ computed: {
         .reduce((total, { smv }) => total + parseFloat(smv || 0), 0)).toFixed(2);
     },
 
+    total_tml() {
+        if (!this.operation_list || !this.operation_list.length) return 0;
+        return (this.operation_list
+        .flatMap(part => part.operations || [])
+        .reduce((total, { tml }) => total + parseFloat(tml || 0), 0)).toFixed(2);
+    },
     total_aml() {
         if (!this.operation_list || !this.operation_list.length) return 0;
         return (this.operation_list
@@ -973,15 +981,16 @@ methods: {
 
         if (smv > 0 && manpower > 0 && hours > 0) {
             this.fields.target_hndrd_eff_ten_hrs = Math.round(manpower * 60 * hours / smv);
-            this.fields.target_given_eff_ten_hrs = efficiency > 0 ? Math.round(this.fields.target_hndrd_eff_ten_hrs / efficiency) : 0;
-            this.fields.target_given_eff_one_hrs = this.fields.target_given_eff_ten_hrs > 0 ? Math.round(this.fields.target_given_eff_ten_hrs / 10) : 0;
+            this.fields.target_given_eff_ten_hrs = efficiency > 0 ? Math.round(this.fields.target_hndrd_eff_ten_hrs * efficiency) : 0;
+            this.fields.target_given_eff_one_hrs = this.fields.target_given_eff_ten_hrs > 0 ? Math.round(this.fields.target_given_eff_ten_hrs / hours) : 0;
 
             const extra_pct = 0.1;
-            const total_per_hour_pcs = this.fields.target_given_eff_one_hrs + (this.fields.target_given_eff_one_hrs * extra_pct);
+            // const total_per_hour_pcs = this.fields.target_given_eff_one_hrs + (this.fields.target_given_eff_one_hrs * extra_pct);
+            const total_per_hour_pcs = this.fields.target_given_eff_one_hrs;
             if( this.fields.operationLists.length > 0) {
                 this.fields.operationLists.forEach((part, i) => {
                     part.operations.forEach((op, j) => {
-                        op.tml = parseFloat(op.smv) > 0 && parseFloat(this.fields.pitch_time) > 0 ? (parseFloat(op.smv)/parseFloat(this.fields.pitch_time)).toFixed(2) : '';
+                        op.tml = parseFloat(op.smv) > 0 && parseFloat(this.fields.pitch_time) > 0 ? (parseFloat(op.smv)/parseFloat(this.fields.pitch_time)).toFixed(3) : '';
                         op.aml = parseFloat(op.smv) > 0 && parseFloat(total_per_hour_pcs) > 0 ? (parseFloat(op.smv) * parseFloat(total_per_hour_pcs)/60).toFixed(2) : '';
                     });
                 });
@@ -996,7 +1005,7 @@ methods: {
  
     pitchTimeCalculation()
     {
-        this.fields.pitch_time = parseFloat(this.fields.total_smv) > 0 && parseFloat(this.fields.total_manpower) > 0 ? ( parseFloat(this.fields.total_smv)/parseFloat(this.fields.total_manpower)).toFixed(2) : 0;
+        this.fields.pitch_time = parseFloat(this.fields.total_smv) > 0 && parseFloat(this.fields.total_manpower) > 0 ? ( parseFloat(this.fields.total_smv)/parseFloat(this.fields.total_manpower)).toFixed(3) : 0;
     },
     totalManpowerSum()
     {
@@ -1108,15 +1117,26 @@ methods: {
     },
     addMorePart()
     {
-        this.fields.operationLists.push({
-            part_id: this.part_id,
-            part_name: this.operationPartList.find(p => parseInt(p.id) === parseInt(this.part_id)).name,
-            operations: []
-        });
-        this.part_id = null;
-        const index = this.fields.operationLists.length - 1;
-        const part = this.fields.operationLists[index];
-        this.fetchPartOperations(part, index);
+        const exists = this.fields.operationLists.some(part => part.part_id === this.part_id);
+
+        if (!exists) {
+            const selectedPart = this.operationPartList.find(p => parseInt(p.id) === parseInt(this.part_id));
+            
+            if (selectedPart) {
+                this.fields.operationLists.push({
+                    part_id: this.part_id,
+                    part_name: selectedPart.name,
+                    operations: []
+                });
+                this.part_id = null;
+                const index = this.fields.operationLists.length - 1;
+                const part = this.fields.operationLists[index];
+                this.fetchPartOperations(part, index);
+            }
+        }else {
+            $.notify('This part already exists!', 'error');
+        }
+        
     },
     confirmSMV()
     {
@@ -1125,6 +1145,7 @@ methods: {
             .reduce((total, { smv }) => total + parseFloat(smv || 0), 0).toFixed(2);
         this.fields.machine_smv = parseFloat(this.fields.total_smv || 0) - parseFloat(this.fields.manual_smv || 0);
         this.pitchTimeCalculation();
+        this.effeciency_calculation();
 
     },
     loadAttributes() {
@@ -1152,12 +1173,12 @@ methods: {
     },
 
     onStyleSearch(search, loading) {
-        if (search.length) {
+        if (search.length && this.fields.buyer_id) {
             clearTimeout(this.delayTimeout);
             this.delayTimeout = setTimeout(() => {
                 loading(true);
                 this.styles = [];
-                axios.get(`/production/ind-style-list?search_text=${search}`)
+                axios.get(`/production/ind-style-list?search_text=${search}&buyer_id=${this.fields.buyer_id}`)
                     .then((response) => {
                         this.styles = response.data;
                     })
@@ -1373,6 +1394,7 @@ methods: {
         this.entryModal = true;
         this.modalTitle = 'Operation Breakdown Edit';
         this.tableLoader = true;
+        this.machineList = [];
         axios
             .get(`/industrial_engineering/operation-breakdown/${row.id}`)
             .then((response) => {
@@ -1381,6 +1403,16 @@ methods: {
                 this.op_machine_total = response.data.machine_data.op_machine_total;
                 this.hp_machine_total = response.data.machine_data.hp_machine_total;
                 this.summary = response.data.machine_data.summary;
+                this.machineList = Object.values(
+                    this.fields.operationLists
+                        .flatMap(part => Object.values(part.operations || {}))
+                        .reduce((acc, op) => {
+                        if (!acc[op.mc_id]) {
+                            acc[op.mc_id] = { id: op.mc_id, name: op.machine_name };
+                        }
+                        return acc;
+                        }, {})
+                    );
             });
       
     },
@@ -1519,7 +1551,7 @@ input:checked + .slider:before {
 }
 .sticky-head2{
     position: sticky;
-    top: 25px;
+    top: 50px;
     background: #fff;
     z-index: 9999;
 }
@@ -1530,5 +1562,10 @@ input:checked + .slider:before {
     color: white;
     z-index: 99;
 }
-
+.sticky-head-search{
+    position: sticky;
+    top: 30px;
+    background: #fff;
+    z-index: 9999;
+}
 </style>

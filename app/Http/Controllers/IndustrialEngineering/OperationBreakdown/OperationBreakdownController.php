@@ -54,7 +54,7 @@ class OperationBreakdownController extends Controller
             ->join('hr_unit as u','obm.hr_unit_id','u.hr_unit_id')
             ->join('mr_style as s','obm.style_id','s.stl_id')
             ->leftJoin('mr_season as se','s.mr_season_Se_id','se.se_id')
-            ->join('mr_buyer as b','s.mr_buyer_b_id','b.b_id')
+            ->join('mr_buyer as b','obm.buyer_id','b.b_id')
             ->join('hr_line as l','obm.line_id','l.hr_line_id')
             ->join('hr_floor as f','l.hr_line_floor_id','f.hr_floor_id')
             ->selectRaw("obm.*,u.hr_unit_short_name as unit_name,s.stl_no,se.se_name,b.b_name,l.hr_line_name,CONCAT(l.hr_line_name,' (',f.hr_floor_name,')') as line_name")

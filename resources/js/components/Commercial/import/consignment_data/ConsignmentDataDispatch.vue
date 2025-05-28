@@ -4,7 +4,7 @@
             <div class="panel-body">
                 <u><h2 class="text-center font-weight-bold">Challan Generate</h2></u>
                 <div class="row mt-2">
-                    <div class="col-lg-5">
+                    <div class="col-lg-4">
                         <div class="row mb-0">
                             <div class="col-lg-6 py-0 font-weight-bold">Supplier</div>
                             <div class="col-lg-6 py-0">{{inputField.supplier}}</div>
@@ -26,7 +26,7 @@
                             <div class="col-lg-6 py-0">{{inputField.weight}}</div>
                         </div>
                     </div>
-                    <div class="col-lg-7 pt-0">
+                    <div class="col-lg-8 pt-0">
                         <div style="background-color: azure; padding: 15px; border: 1px solid #CCC; border-radius: 5px;">
                             <!-- 
                             <div v-for="(challan, ind) in whouseInput" :key="ind"> -->
@@ -89,10 +89,12 @@
                                                     <th>Item Name</th>
                                                     <th width="150">Qty</th>
                                                     <th width="200">UOM</th>
+                                                    <th width="150">Weight Qty</th>
+                                                    <th width="200">Weight UOM</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <tr v-for="(item, i) in childItems" :key="i">
+                                                <tr v-for="(item, i) in childItems" :key="item.id">
                                                     <td class="text-center">{{ i+1 }}</td>
                                                     <td class="text-center">
                                                         <div class="custom-control custom-checkbox">
@@ -107,9 +109,19 @@
                                                     <td>
                                                         <v-select
                                                             v-model="item.uom"
-                                                            :options="resultData.item_units"
-                                                            label="name"
-                                                            :reduce="wh => wh.id"
+                                                            :options="item_units"
+                                                            label="name" 
+                                                            :reduce="unit => unit.id"
+                                                        ></v-select>
+                                                    </td>
+                                                    <td>
+                                                        <input type="number" :id="`weight_${i}`" v-model="item.weight_qty" placeholder="Weight Qty" class="form-control bg-white">
+                                                    </td>
+                                                    <td>
+                                                        <v-select v-model="item.weight_uom"
+                                                            :options="item_units"
+                                                            label="name" 
+                                                            :reduce="unit => unit.id"
                                                         ></v-select>
                                                     </td>
                                                 </tr>
@@ -176,6 +188,7 @@ export default {
             },
             challan_link: "",
             challan_items: [],
+            item_units: [],
             challan: {
                 warehouse_id: "",
                 challan_date: "",
@@ -247,11 +260,20 @@ export default {
     props: ["data"],
 
     mounted() {
-        this.childItems = this.data.import_child_details.map(item => {
-            item.transfer_qty = null;
-            item.uom = null;
-            return item;
-        });
+        this.childItems = this.data.import_child_details.map(item => ({
+            ...item,
+            transfer_qty: null,
+            uom: null,
+            weight_qty: null,
+            weight_uom: null
+        }));
+        // this.childItems = this.data.import_child_details.map(item => {            
+        //     item.transfer_qty = null;
+        //     item.uom = null;
+        //     item.weight_qty = null;
+        //     item.weight_uom = null;
+        //     return item;
+        // });
     },
 
     created() {
@@ -269,6 +291,8 @@ export default {
         } else {
             this.addRow();
         }
+
+        this.item_units = this.resultData.item_units;
         this.inputField.import_code = this.resultData.importCode;
         this.inputField.import_master_id = this.resultData.import_master.id;
 
@@ -374,10 +398,6 @@ export default {
         },
     },
     methods: {
-        getUomName(id) {
-            const uom = this.resultData.item_units.find(u => u.id === id);
-            return uom ? uom.name : '';
-        },
         printChallan() {
             const printContents = document.getElementById('print-area').innerHTML;
             const printWindow = window.open('', '', 'height=600,width=800');
@@ -441,7 +461,9 @@ export default {
                         item_id: item.mcon_items?.id,
                         name: item.mcon_items?.name,
                         challan_qty: item.transfer_qty,
-                        uom: item.uom
+                        uom: item.uom,
+                        weight_uom: item.weight_uom,
+                        weight_qty: item.weight_qty
                     });
                 }
             });
@@ -459,6 +481,13 @@ export default {
                 this.challan_link = rsp.data.link;
                 $.notify(rsp.data.msg, rsp.data.err);
                 this.challan_items = [];
+                this.childItems = this.data.import_child_details.map(item => ({
+                    ...item,
+                    transfer_qty: null,
+                    uom: null,
+                    weight_qty: null,
+                    weight_uom: null
+                }));
                 this.challan = {
                     warehouse_id: "",
                     challan_date: "",

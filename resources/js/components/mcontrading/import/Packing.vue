@@ -15,8 +15,8 @@
                                 <tr class="bg-primary text-center">
                                     <th>Sl</th>
                                     <th>Item Name</th>                                    
-                                    <th>Approved Qty</th>
-                                    <th>UOM</th>
+                                    <th>Approved Qty/UOM</th>
+                                    <th>Weight Qty/UOM</th>
                                     <th>Packing Qty</th>
                                     <!-- <th>Paking Unit</th> -->
                                     <th>Barcode Copy</th>

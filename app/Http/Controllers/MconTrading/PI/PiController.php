@@ -145,8 +145,8 @@ class PiController extends Controller{
                 'pi_tt_portion_no' => $tt_ref_no
             ]);
             // file upload
-            if ($request->hasFile("files")) {
-                $filePath = $this->bookingPiService->fileProcess($request->file('files'));
+            if ($request->hasFile("attachments")) {
+                $filePath = $this->bookingPiService->fileProcess($request->file('attachments'));
                 $this->bookingPiRepository->piFileSore($pi_master_id, $filePath, 'PI');
             }
 
@@ -188,6 +188,7 @@ class PiController extends Controller{
                             'pi_qty'=> $item['qty'],
                             'pi_unit_price'=> $item['unit_price'],
                             'bk_unit_price'=> $item['unit_price'],
+                            'master_unit_price'=> $item['master_unit_price'],
                             'bk_value'=> $item['total'],
                             'pi_value'=> $item['total'],
                             'lc_tt_portion' => 1
@@ -244,8 +245,8 @@ class PiController extends Controller{
 
     public function edit($id)
     {
-        $booking = CmPiMaster::with(['tt_portion', 'lc_portion', 'pi_details', 'pi_details_tt', 'supplier'])->findOrFail($id);
-        return $booking;
+        $info = CmPiMaster::with(['tt_portion', 'lc_portion', 'pi_details', 'pi_details_tt', 'supplier'])->findOrFail($id);
+        // return $info;
         $suppliers = Supplier::orderBy('name', 'asc')->where('code', 'like', 'MTL-%')->get();
         $products = Product::with(['category', 'productUnit'])
         ->where('sku', 'like', 'MTL-%')
@@ -261,7 +262,7 @@ class PiController extends Controller{
         });
 
         $data = [
-            'booking' => $booking,
+            'info' => $info,
             'products' => $products,
             'suppliers' => $suppliers,
         ];

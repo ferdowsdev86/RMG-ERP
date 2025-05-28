@@ -23,7 +23,7 @@
                 </div>
                 <div class="row mb-3" v-if="parseFloat(this.rspData.gate_in_status) === 1">
                     <div class="col-lg-12">
-                        <span class="text-green">This Challan already Gate In</span>
+                        <h4 class="bg-success text-center font-weight-bold">This Challan already Gate In</h4>
                     </div>
                 </div>                
 
@@ -33,10 +33,9 @@
                             <thead>
                                 <tr class="bg-primary text-center">
                                     <th>Sl</th>
-                                    <th>Item Name</th>
-                                    <th>UOM</th>
-                                    <th>Challan Qty</th>
-                                    <th width="150">Received Qty</th>
+                                    <th>Item Name</th>                                    
+                                    <th>Challan Qty/UOM</th>
+                                    <th>Weight Qty/UOM</th>
                                     <th width="150">Receive Qty</th>
                                 </tr>
                             </thead>
@@ -47,9 +46,8 @@
                                 <tr v-for="(dt, k) in rspData.challan_items" :key="k">
                                     <td class="text-center">{{  k+1 }}</td>
                                     <td>{{ dt.mcon_items?.name }}</td>
-                                    <td class="text-center">{{ dt.uom?.measurement_short_name }}</td>
-                                    <td class="text-center">{{ dt.challan_qty }}</td>
-                                    <td class="text-center">{{ dt.gate_in_qty }}</td>
+                                    <td class="text-center">{{ dt.challan_qty }} {{ dt.product_unit?.unit_name }}</td>
+                                    <td class="text-center">{{ dt.weight_qty }} {{ dt.weight_unit?.unit_name }}</td>
                                     <td>
                                         <input v-if="dt.receive_qty > 0" type="number" step="0.01" class="form-control text-center" disabled v-model="dt.receive_qty">
                                     </td>
@@ -105,7 +103,7 @@ export default {
                 challan_id: this.rspData.id,
             })
             .then(rsp => {
-                this.btnDisable = this.btnLoader = false;
+                this.btnDisable = this.btnLoader = this.submit_btn = false;
                 // $.notify(rsp.data.msg, rsp.data.err);
                 this.challan_items = [];
                 this.rspData.challan_items = [];

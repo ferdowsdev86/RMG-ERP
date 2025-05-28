@@ -18,7 +18,6 @@
                                     <th>Challan Date</th>                                    
                                     <template v-if="attrs.req_type == 'gate-in'">
                                         <th>Gate In Number</th>
-                                        <th>Gate In</th>
                                         <th>Gate in Date</th>
                                         <th>Gate in By</th>
                                         <th></th>
@@ -47,7 +46,6 @@
                                         <td class="text-center">
                                             <a :href="`/mcontrading/challan/${dt.id}?type=gate-in`" target="_blank">{{ dt.gate_in_no }}</a>
                                         </td>
-                                        <td class="text-center">{{ dt.gate_in_status == 1 ? 'Yes' : 'No' }}</td>
                                         <td class="text-center">{{ dt.gate_in_date }}</td>
                                         <td>{{ dt.gate_in_by?.name }}</td>
                                         <td class="text-center">

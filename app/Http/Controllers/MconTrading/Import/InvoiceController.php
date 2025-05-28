@@ -16,6 +16,7 @@ use App\Models\MconTrading\ChallanItemsChild;
 use App\Models\PmsModels\Product;
 use App\Models\PmsModels\InventoryModels\InventoryActionControl;
 use App\Models\PmsModels\InventoryModels\InventoryDetails;
+use App\Models\PmsModels\ProductUnit;
 
 class InvoiceController extends Controller
 {
@@ -44,14 +45,15 @@ class InvoiceController extends Controller
     }
 
     public function qualityEnsure($id){
-        $data['qry'] = ConsignmentDispatch::with(['challan_items.mcon_items.productUnit', 'challan_items.uom', 'warehouse', 'gate_in_by'])->find($id);
+        $data['qry'] = ConsignmentDispatch::with(['challan_items.mcon_items.productUnit', 'challan_items.product_unit', 'challan_items.weight_unit', 'warehouse', 'gate_in_by', 'import_master.btb_master.mcon_supplier'])->find($id);
         // return $data['qry'];
         return view('mcontrading.import.quality-ensure', compact('data'));
     }
 
     public function challanDownload($terms){
         $type = request()->has('type') ? request()->type : '';
-        $qry = ConsignmentDispatch::with(['challan_items.mcon_items.productUnit', 'challan_items.uom', 'warehouse']);
+        // $data['uoms'] = ProductUnit::get()->keyBy('id');
+        $qry = ConsignmentDispatch::with(['challan_items.mcon_items.productUnit', 'challan_items.product_unit', 'challan_items.weight_unit', 'warehouse']);
         if($type == 'pdf'){
             $data['qry'] = $qry->find($terms);
             $data['title'] = 'DELIVERY CHALLAN';
@@ -62,32 +64,27 @@ class InvoiceController extends Controller
     }
 
     public function labeling(){
-        $data['uoms'] = DB::table('uom')->orderBy('measurement_short_name', 'asc')->get();
-        $qry = ConsignmentDispatch::with([
-            'challan_items.mcon_items.productUnit', 
-            'challan_items.uom', 
-            'challan_items.challan_item_childs',
-            'warehouse', 'gate_in_by',
-            'quality_ensure_by', 'grn_by'
-        ])->where('packing_status', 1)->get();
-        $arr = [];
-        foreach($qry as $ftc){
-            $challan_items = $ftc->challan_items;
-            foreach($challan_items as $challan_item){
-                $challan_item_childs = collect($challan_item->challan_item_childs);
-                if($challan_item_childs->count() > 0){
-                    $arr[] = [
-                        'name' => $challan_item->mcon_items->name,
-                        'packing_qty' => (int) $challan_item_childs[0]['packing_qty'],
-                        'barcodes' => $challan_item_childs->pluck('barcode'),
-                        'barcode_copy' => $challan_item_childs->count(),
-                        'packing_uom' => (int) $challan_item_childs[0]['packing_uom']
-                    ];
-                }
-            }
-        }
-        
-        $data['qry'] = $arr;
+        $data['uoms'] = ProductUnit::orderBy('unit_name', 'asc')->get();
+        $qry = ChallanItemsChild::with(['packing_unit', 'challan_info.mcon_items'])->get();
+
+        // Group the collection
+        $grouped = $qry->groupBy(function ($item) {
+            return $item->challan_items_id . '-' . $item->packing_qty;
+        });
+
+        // Format result with barcodes as array
+        $results = $grouped->map(function ($items) {
+            $first = $items->first();
+
+            return [
+                'packing_qty' => $first->packing_qty.' '.$first->packing_unit->unit_name,
+                'packing_uom' => $first->packing_unit->unit_name,
+                'name' => $first->challan_info->mcon_items->name,
+                'barcodes' => $items->pluck('barcode')->all(),
+                'barcode_copy' => $items->count()
+            ];
+        })->values();
+        $data['qry'] = $results;
         return view('mcontrading.import.labeling', compact('data'));
     }
 
@@ -144,8 +141,8 @@ class InvoiceController extends Controller
     }
 
     public function packing($id){
-        $data['uoms'] = DB::table('uom')->orderBy('measurement_short_name', 'asc')->get();
-        $data['qry'] = ConsignmentDispatch::with(['challan_items.mcon_items.productUnit', 'challan_items.uom'])->find($id);
+        $data['uoms'] = ProductUnit::orderBy('unit_name', 'asc')->get();
+        $data['qry'] = ConsignmentDispatch::with(['challan_items.mcon_items.productUnit', 'challan_items.product_unit', 'challan_items.weight_unit'])->find($id);
         return view('mcontrading.import.packing', compact('data'));
     }
 
@@ -197,7 +194,7 @@ class InvoiceController extends Controller
     }
 
     public function DoGRN($id){
-        $data['uoms'] = DB::table('uom')->orderBy('measurement_short_name', 'asc')->get();
+        $data['uoms'] = ProductUnit::get()->keyBy('id');
         $qry = ConsignmentDispatch::with([
             'import_master.import_child_item_details',
             'challan_items.mcon_items.productUnit', 
@@ -410,6 +407,10 @@ class InvoiceController extends Controller
             $dt->cost_price = $qry->landed_cost;
             $dt->save();
         }
+    }
+
+    public function landingCostCalculation(){
+
     }
 
     public function salesMarginSetupItemData($id){

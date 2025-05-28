@@ -14,6 +14,7 @@ Vue.component('mcontrading-pi-edit', require('./../components/mcontrading/pi/edi
 Vue.component('mcontrading-sales', require('./../components/mcontrading/sales/index.vue').default);
 Vue.component('mcontrading-invoice-list', require('../components/mcontrading/import/InvoiceList.vue').default); 
 Vue.component('mcontrading-challan-list', require('../components/mcontrading/import/ChallanList.vue').default); 
+Vue.component('mcontrading-gate-in-challan', require('../components/mcontrading/gate_in/Index.vue').default); 
 Vue.component('mcontrading-gate-in-entry', require('../components/mcontrading/import/GateInEntry.vue').default); 
 Vue.component('mcontrading-quality-ensure', require('../components/mcontrading/import/QualityEnsure.vue').default);
 Vue.component('mcontrading-quality-ensure-approval-list', require('../components/mcontrading/import/QualityEnsureApprovalList.vue').default);

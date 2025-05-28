@@ -59,6 +59,10 @@ Route::group(['prefix' => 'mcontrading', 'namespace' => 'MconTrading'], function
     //     Route::resource('po', 'PurchaseOrderController');
     //     Route::post('/po-store', 'PurchaseOrderController@store');
     // });
+    Route::get('customer-receivable-list', 'Sales\DispatchController@customerReceivableList');
+    Route::get('customer-receivable', 'Sales\DispatchController@customerReceivable');
+    Route::get('customers-receive-invoice-list/{id}', 'Sales\DispatchController@receiveInvoiceList');
+
     Route::group(['prefix' => 'sales', 'namespace' => 'Sales'], function () {
         Route::get('po-data-list', 'PurchaseOrderController@dataList');
         
@@ -76,6 +80,7 @@ Route::group(['prefix' => 'mcontrading', 'namespace' => 'MconTrading'], function
         Route::post('po-info/{id}', 'PurchaseOrderController@poInfo');
         Route::post('/challan-store', 'PurchaseOrderController@challanStore');
         Route::post('/barcode-dispatch-data', 'DispatchController@barcodeDispatch');
+       
     });
 });
 

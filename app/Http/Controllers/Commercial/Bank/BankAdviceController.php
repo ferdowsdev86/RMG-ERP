@@ -771,13 +771,14 @@ class BankAdviceController extends Controller
                 $journalInfo['item_details'][] = ['key'=> 'FC AMOUNT','value'=> $fc_value];
             }
             $export_master = ExportMaster::findOrFail($value['invoice_id']);
-
+            $invoice_discount_amount = 0;
             if($export_master->type == 2)
             {
                 $invoice_discount = EntryItem::with('entry.exchangeRate')->where([['source',$value['invoice_id']],['type','export_dicount_loan'],['chart_of_account_id',$discount_loan_coa_id]])->orderByDesc('id')->first();
 
                 if($invoice_discount)
                 {
+                    $invoice_discount_amount = $invoice_discount->amount;
                     $discount_exchange_rate = collect(json_decode($invoice_discount->entry->exchangeRate->rates))->all()[2]->selling_rate;//2=USD
                     if($discount_loan_coa_id && $discount_int_coa_id)
                     {
@@ -859,7 +860,7 @@ class BankAdviceController extends Controller
 
             if($discount_value > 0)
             {
-                $discount_gain_loss = $discount_value - $invoice_discount->amount;
+                $discount_gain_loss = $discount_value - $invoice_discount_amount;
                 $total_amount = $discount_gain_loss > 0 ? ($total_amount - $discount_gain_loss) : ($total_amount + abs($discount_gain_loss));
             }
 

@@ -593,6 +593,17 @@ export default {
             $('#itemsModal').modal('show');
             this.challan_data.loader = true;
             this.challan_data.title = item.challan_no;
+            this.challan_data.challan = item;
+            axios.get(this.url + "/mcontrading/gate-in-challan/create",{
+                    params: {challan_id: item.id}
+                })
+                .then(function (response) {
+                    $.notify(response.data.message, response.data.type);
+                    
+                })
+                .catch(err => {
+                    // 
+                });
         },
         storeReceive() {
             let self = this;

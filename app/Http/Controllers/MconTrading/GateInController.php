@@ -67,9 +67,20 @@ class GateInController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(Request $request)
     {
-        //
+        $data['type'] = 'error';
+        try {
+            
+            $getItems = DB::table('mcontrading.challan_items as ci')
+                ->select('ci.id', 'p.name as product_name')
+                ->leftJoin('pms.products as p', 'ci.item_id', 'p.id')
+                ->where('challan_id', $request->challan_id)
+                ->get();
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
     }
 
     /**

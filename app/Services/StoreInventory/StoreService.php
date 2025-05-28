@@ -46,8 +46,10 @@ class StoreService extends BaseService
     public function receivedReport($input)
     {
 
-        $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
-        $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
+        // $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
+        // $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
+        $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] . ' 00:00:00' : '';
+        $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] .' 23:59:59' : '';
 
             // $from_date = $from_date1 . ' 00:00:00';
             // $to_date = $to_date1 . ' 23:59:59';

@@ -35,10 +35,30 @@ class GateInController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('cd.challan_no', 'like', $search)
                   ->orWhere('cd.challan_date', 'like', $search)
-                  ->orWhere('cd.transport_name', 'like', $search)
+                  // ->orWhere('cd.transport_name', 'like', $search)
                   ->orWhere('im.inv_no', 'like', $search)
                   ->orWhere('s.name', 'like', $search)
                   ->orWhere('bm.lc_number', 'like', $search);
+            });
+        }else if ($request->filled('challan_no')) {
+            $search = '%' . $request->challan_no . '%';
+            $query->where(function ($q) use ($search) {
+                $q->where('cd.challan_no', 'like', $search);
+            });
+        } else if ($request->filled('inv_no')) {
+            $search = '%' . $request->inv_no . '%';
+            $query->where(function ($q) use ($search) {
+                $q->where('im.inv_no', 'like', $search);
+            });
+        } else if ($request->filled('lc_number')) {
+            $search = '%' . $request->lc_number . '%';
+            $query->where(function ($q) use ($search) {
+                $q->where('bm.lc_number', 'like', $search);
+            });
+        } else if ($request->filled('sup_name')) {
+            $search = '%' . $request->sup_name . '%';
+            $query->where(function ($q) use ($search) {
+                $q->where('s.name', 'like', $search);
             });
         } else {
             $query->where('cd.gate_in_status', 0);
@@ -71,12 +91,22 @@ class GateInController extends Controller
     {
         $data['type'] = 'error';
         try {
-            
             $getItems = DB::table('mcontrading.challan_items as ci')
-                ->select('ci.id', 'p.name as product_name')
-                ->leftJoin('pms.products as p', 'ci.item_id', 'p.id')
-                ->where('challan_id', $request->challan_id)
+                ->select('ci.id', 'p.name as product_name', 'ci.challan_qty', 'ci.weight_qty', 'ci.uom_id', 'ci.weight_uom', 'ci.challan_qty as receive_qty')
+                ->leftJoin('pms.products as p', 'ci.item_id', '=', 'p.id')
+                ->where('ci.challan_id', $request->challan_id)
                 ->get();
+            $uom_list = [];
+            if ($getItems->isNotEmpty()) {
+                $uomIds = $getItems->pluck('uom_id')
+                    ->merge($getItems->pluck('weight_uom'))
+                    ->unique()
+                    ->values();
+                $uom_list = DB::table('pms.product_units')->whereIn('id', $uomIds)->pluck('unit_name', 'id');
+            }
+            $data['type'] = 'success';
+            $data['values'] = $getItems;
+            $data['uom_list'] = $uom_list;
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
         }

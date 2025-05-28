@@ -165,7 +165,8 @@ class InvoiceController extends Controller
 
     public function packing($id){
         $data['uoms'] = ProductUnit::orderBy('unit_name', 'asc')->get();
-        $data['qry'] = ConsignmentDispatch::with(['challan_items.mcon_items.productUnit', 'challan_items.product_unit', 'challan_items.weight_unit'])->find($id);
+        $data['qry'] = ConsignmentDispatch::with(['challan_items.mcon_items.productUnit', 'challan_items.product_unit', 'challan_items.challan_item_childs',
+        'challan_items.weight_unit'])->find($id);
         return view('mcontrading.import.packing', compact('data'));
     }
 

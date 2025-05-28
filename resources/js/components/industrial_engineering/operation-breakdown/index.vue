@@ -1173,12 +1173,12 @@ methods: {
     },
 
     onStyleSearch(search, loading) {
-        if (search.length) {
+        if (search.length && this.fields.buyer_id) {
             clearTimeout(this.delayTimeout);
             this.delayTimeout = setTimeout(() => {
                 loading(true);
                 this.styles = [];
-                axios.get(`/production/ind-style-list?search_text=${search}`)
+                axios.get(`/production/ind-style-list?search_text=${search}&buyer_id=${this.fields.buyer_id}`)
                     .then((response) => {
                         this.styles = response.data;
                     })

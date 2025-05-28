@@ -15,14 +15,21 @@ class ApparelInvoiceController extends Controller
     public function __construct()
     {
         ini_set('zlib.output_compression', 1);
-        ini_set('max_execution_time', 1500);
+        ini_set('max_execution_time', 5000);
     }
 
     public function index()
     {
-        // $invoices = ExportMaster::whereIn('id',[
-        //     9012,9252,9491,9494,9495,9509,9510,9511,9517,9518,9525,9539,9541,9561,9605,9630,9633,9637,9647,9648,9649,9650,9653,9654,9655
-        // ])->get();
+        // $offset = 901;
+        // $limit = 300;
+        // $invoices =  DB::table('mbmcomm.export_master as e')
+        // ->join('cm_sales_contract as s', 'e.cm_sales_contract_id', 's.id')
+        //  ->where([['s.lsa_status',1],['e.total_invoice_qty','>',0],['e.buyer_id',68]])
+        // ->whereNull('total_actual_invoice_value')
+        // // ->offset($offset)
+        // // ->limit($limit)
+        // ->get();
+        // // dd($invoices);
         // DB::beginTransaction();
         // try {
         //     foreach ($invoices as $key => $invoice) {
@@ -232,7 +239,7 @@ class ApparelInvoiceController extends Controller
         ->selectRaw("a.id,a.code,a.total_value,a.payment_due_date,u.hr_unit_short_name as unit,bn.short_code as bank,e.invoice_no,e.elc_no,
         e.elc_date,e.invoice_date,des.cnt_name,e.total_actual_invoice_value,e.total_invoice_value,e.buyer_adjustment_value,
         e.buyer_approved_value,e.ifc_received_value,e.ifc_charge_value,
-        e.apparel_adjustment_value,e.apparel_paid_value,e.ait_serial")
+        e.apparel_adjustment_value,e.apparel_paid_value,e.ait_serial,buyer_adjustment_type,apparel_adjustment_type")
         ->where('e.ait_id',$id)
         ->get()->groupBy('unit')->map(function($u,$ukey){
             $unit = (Object)[];
@@ -261,6 +268,25 @@ class ApparelInvoiceController extends Controller
             $unit->apparel_paid_value = number_format(collect($unit->banks)->sum('apparel_paid_value'),2,'.','');
             return $unit;
         })->values();
+        return response()->json($data);
+    }
+
+    public function apparel_payment_received_details(int $id)
+    {
+         $data = DB::table('mbmcomm.export_master as e')
+        ->join('mbmcomm.apparel_invoice_tracking as a', 'e.ait_id','a.id')
+        ->join('cm_sales_contract as s', 'e.cm_sales_contract_id','s.id')
+        ->join('bank as bn', 's.lc_open_bank_id', 'bn.id')
+         ->leftJoin('bank as rbn', 's.ref_lien_bank_id', 'rbn.id')
+        ->join('cm_file as f', 'e.file_id','f.id')
+        ->join('hr_unit as u', 'f.hr_unit','u.hr_unit_id')
+        ->leftJoin('mr_country as des', 'e.country_id', '=', 'des.cnt_id')
+        ->selectRaw("a.id,a.code,a.total_value,a.payment_due_date,u.hr_unit_short_name as unit,bn.short_code as bank,e.invoice_no,e.elc_no,
+        e.elc_date,e.invoice_date,des.cnt_name,e.total_actual_invoice_value,e.total_invoice_value,e.buyer_adjustment_value,
+        e.buyer_approved_value,e.ifc_received_value,e.ifc_charge_value,rbn.bank_name as apparel_bank_name,
+        e.apparel_adjustment_value,e.apparel_paid_value,e.ait_serial,buyer_adjustment_type,apparel_adjustment_type")
+        ->where('e.ait_id',$id)
+        ->get();
         return response()->json($data);
     }
 

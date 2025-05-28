@@ -10,7 +10,7 @@
                             <i class="las la-chevron-left"></i>
                         </a>
                         <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
-                            Apparel Invoice View
+                            Apparel Payment Release Plan
                         </h5>
                     </div>
                     <div class="col-md-6 py-0 text-right">

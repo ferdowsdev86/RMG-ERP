@@ -486,7 +486,9 @@ class OsOrdersController extends Controller
 
     public function getOrderCode($osUnit)
     {
-        $lastOrdNo = DB::table('mbm_os.os_orders')->where('os_unit_id', $osUnit['id'])->orderByRaw('CAST(order_sl AS UNSIGNED) desc')
+        $lastOrdNo = DB::table('mbm_os.os_orders')
+            // ->where('os_unit_id', $osUnit['id'])
+            ->orderByRaw('CAST(order_sl AS UNSIGNED) desc')
             ->pluck('order_sl')
             ->first()??(date('y') . '0000');
         $baseOrderSl = $lastOrdNo + 1;
@@ -494,13 +496,14 @@ class OsOrdersController extends Controller
             // $orderSl = str_pad($baseOrderSl, 4, "0", STR_PAD_LEFT);
             $orderSl = $baseOrderSl;
             $exists = DB::table('mbm_os.os_orders')
-                ->where('os_unit_id', $osUnit['id'])
+                // ->where('os_unit_id', $osUnit['id'])
                 ->where('order_sl', $orderSl)
                 ->exists();
 
             if (!$exists) {
                 return [
-                    'order_no' => $osUnit['fty_code'] . '-' . $orderSl,
+                    // 'order_no' => $osUnit['fty_code'] . '-' . $orderSl,
+                    'order_no' => 'GSL-' . $orderSl,
                     'order_sl' => $orderSl
                 ];
             }

@@ -465,6 +465,7 @@ export default {
                     if(this.itemData.bill_entry.custom_duty){
                         this.itemData.bill_entry.custom_duty.forEach(el => {
                             if(parseInt(el.item_id) == parseInt(this.selected_item_id)){
+                                console.log(el.item_id, this.selected_item_id);
                                 console.log(parseInt(el.item_id), parseInt(this.selected_item_id));
                                 this.fields.landed_cost += 
                                     (el.additional_price ? parseFloat(el.additional_price) : 0) + 
@@ -488,6 +489,8 @@ export default {
                 }
                 
                 let iteminfo = rsp.data.info;
+                console.log(2);
+                console.log(iteminfo);
                 if(iteminfo){
                     if(iteminfo.challan_info){
                         if(iteminfo.challan_info.import_child){
@@ -511,8 +514,9 @@ export default {
                                 let import_child_item_details = iteminfo.challan_info.import_master.import_child_item_details;
                                 import_child_item_details.forEach(el3 => {
                                     if(parseInt(el3.mr_cat_item_id) == id){
+                                        console.log(el3.mr_cat_item_id, id);
                                         this.fields.tt_payment = this.fields.tt_payment  * el3.qty;
-                                        this.fields.landed_cost = this.fields.tt_payment ? parseFloat(this.fields.tt_payment) + this.fields.landed_cost : 0;
+                                        this.fields.landed_cost = this.fields.tt_payment ? parseFloat(this.fields.tt_payment) + this.fields.landed_cost : this.fields.landed_cost;
                                         this.fields.unit_price = this.fields.landed_cost / el3.qty;
                                         this.fields.qty = el3.qty;
                                     }

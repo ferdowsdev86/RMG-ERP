@@ -75,7 +75,7 @@
                                         <th>Product</th>
                                         <th>UOM</th>
                                         <th>Unit Price</th>
-                                        <th>Qty</th>                                        
+                                        <th>Qty</th>
                                         <th>Total</th>
                                     </tr>
                                 </thead>
@@ -127,13 +127,6 @@
                                         <div class="input-group-text">LC Portion</div>
                                     </div>
                                     <input type="number" class="form-control" v-model="form.pi_lc_portion" @input="calc_lc_cash_portion(1)">
-                                    <!-- <div class="input-group-append">
-                                        <div class="input-group-text">
-                                            <label class="mb-0">
-                                                <input type="checkbox" v-model="form.pi_lc_portion_type"> %
-                                            </label>
-                                        </div>
-                                    </div> -->
                                 </div>
                             </div>
                             <div class="col-lg-2">
@@ -142,13 +135,6 @@
                                         <div class="input-group-text">TT Portion</div>
                                     </div>
                                     <input type="number" class="form-control" v-model="form.pi_cash_portion" @input="calc_lc_cash_portion(2)">
-                                    <!-- <div class="input-group-append">
-                                        <div class="input-group-text">
-                                            <label class="mb-0">
-                                                <input type="checkbox" v-model="form.pi_cash_portion_type"> %
-                                            </label>
-                                        </div>
-                                    </div> -->
                                 </div>
                             </div>
                         </div>
@@ -247,7 +233,7 @@
 
 <script>
 export default {
-    name: "BookingCreate",
+    name: "PICreate",
     props: ["attrs"],
     data() {
         return {
@@ -328,6 +314,7 @@ export default {
                 // console.log(newItemTotal);
                 return {
                     ...item,
+                    master_unit_price: item.unit_price,
                     unit_price: newUnitPrice.toFixed(2),
                     total: newItemTotal.toFixed(2)
                 };

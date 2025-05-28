@@ -19,7 +19,7 @@
                                     <th>UOM</th>
                                     <th>Packing Qty</th>
                                     <th>Paking Unit</th>
-                                    <th>Barcode Copy</th>
+                                    <th>Copy</th>
                                     <th>Total Qty</th>
                                     <th></th>
                                 </tr>

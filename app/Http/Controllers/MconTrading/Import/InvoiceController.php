@@ -16,6 +16,7 @@ use App\Models\MconTrading\ChallanItemsChild;
 use App\Models\PmsModels\Product;
 use App\Models\PmsModels\InventoryModels\InventoryActionControl;
 use App\Models\PmsModels\InventoryModels\InventoryDetails;
+use App\Models\PmsModels\ProductUnit;
 
 class InvoiceController extends Controller
 {
@@ -44,14 +45,15 @@ class InvoiceController extends Controller
     }
 
     public function qualityEnsure($id){
-        $data['qry'] = ConsignmentDispatch::with(['challan_items.mcon_items.productUnit', 'challan_items.uom', 'warehouse', 'gate_in_by'])->find($id);
+        $data['qry'] = ConsignmentDispatch::with(['challan_items.mcon_items.productUnit', 'challan_items.product_unit', 'challan_items.weight_unit', 'warehouse', 'gate_in_by', 'import_master.btb_master.mcon_supplier'])->find($id);
         // return $data['qry'];
         return view('mcontrading.import.quality-ensure', compact('data'));
     }
 
     public function challanDownload($terms){
         $type = request()->has('type') ? request()->type : '';
-        $qry = ConsignmentDispatch::with(['challan_items.mcon_items.productUnit', 'challan_items.uom', 'warehouse']);
+        // $data['uoms'] = ProductUnit::get()->keyBy('id');
+        $qry = ConsignmentDispatch::with(['challan_items.mcon_items.productUnit', 'challan_items.product_unit', 'challan_items.weight_unit', 'warehouse']);
         if($type == 'pdf'){
             $data['qry'] = $qry->find($terms);
             $data['title'] = 'DELIVERY CHALLAN';
@@ -197,7 +199,7 @@ class InvoiceController extends Controller
     }
 
     public function DoGRN($id){
-        $data['uoms'] = DB::table('uom')->orderBy('measurement_short_name', 'asc')->get();
+        $data['uoms'] = ProductUnit::get()->keyBy('id');
         $qry = ConsignmentDispatch::with([
             'import_master.import_child_item_details',
             'challan_items.mcon_items.productUnit', 
@@ -410,6 +412,10 @@ class InvoiceController extends Controller
             $dt->cost_price = $qry->landed_cost;
             $dt->save();
         }
+    }
+
+    public function landingCostCalculation(){
+
     }
 
     public function salesMarginSetupItemData($id){

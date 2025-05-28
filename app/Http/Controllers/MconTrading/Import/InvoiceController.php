@@ -227,7 +227,9 @@ class InvoiceController extends Controller
             'gate_in_by',
             'quality_ensure_by',
             'grn_by'
-        ])->where('packing_status', 1)->whereNull('grn_status')->find($id);
+        ])
+        // ->where('packing_status', 1)->whereNull('grn_status')
+        ->find($id);
         // return $qry;
 
         $uoms = DB::table('uom')->orderBy('measurement_short_name', 'asc')->get()->keyBy('id');

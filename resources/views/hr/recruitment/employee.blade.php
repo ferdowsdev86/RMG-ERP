@@ -944,7 +944,7 @@ table th {
 															<div class="profile-info-name">Current Salary</div>
 															<div class="profile-info-value">
 
-																@if(in_array(auth()->user()->id, [183, 41, 84, 85]) && in_array($info->associate_id, ['96F010023B', '15G999901Q']))
+																@if(in_array(auth()->user()->id, [183, 41, 84, 85, 18]) && in_array($info->associate_id, ['96F010023B', '15G999901Q']))
 																	@if($info->associate_id == '96F010023B')
 																	850000
 																	@endif
@@ -965,7 +965,7 @@ table th {
 														<div class="profile-info-row">
 															<div class="profile-info-name">Basic Salary</div>
 															<div class="profile-info-value">
-																@if(in_array(auth()->user()->id, [183, 41, 84, 85]) && in_array($info->associate_id, ['96F010023B', '15G999901Q']))
+																@if(in_array(auth()->user()->id, [183, 41, 84, 85,18]) && in_array($info->associate_id, ['96F010023B', '15G999901Q']))
 																	@if($info->associate_id == '96F010023B')
 																	565043
 																	@endif
@@ -987,7 +987,7 @@ table th {
 														<div class="profile-info-row">
 															<div class="profile-info-name">House Rent</div>
 															<div class="profile-info-value">
-																@if(in_array(auth()->user()->id, [183, 41, 84, 85]) && in_array($info->associate_id, ['96F010023B', '15G999901Q']))
+																@if(in_array(auth()->user()->id, [183, 41, 84, 85,18]) && in_array($info->associate_id, ['96F010023B', '15G999901Q']))
 																	@if($info->associate_id == '96F010023B')
 																	282516
 																	@endif

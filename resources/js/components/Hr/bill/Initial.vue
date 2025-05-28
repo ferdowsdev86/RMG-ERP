@@ -148,6 +148,12 @@
                             {'flag':false, 'name': 'Generate Bill - 08:00:00', 'status':'warning', 'value':3, 'time':'08:00:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 09:00:00', 'status':'warning', 'value':3, 'time':'09:00:00', 'message':'Processing'},
                         ];
+                    }else if(this.setBill.id == 2){
+                        this.process = [
+                            {'flag':true, 'name': 'Initial', 'status':'info', 'value':1, 'message':'Processing'},
+                            {'flag':false, 'name': 'Remove if already generate Bill', 'status':'warning', 'value':2, 'message':'Processing'},
+                            {'flag':false, 'name': 'Generate Bill', 'status':'warning', 'value':3, 'message':'Processing'},
+                        ];
                     }else{
                         this.process = [
                             {'flag':true, 'name': 'Not Yet', 'status':'danger', 'message':'Not Develop'},

@@ -35,7 +35,7 @@
                         </div>
                     </div>
                 </div>
-                <div v-else class="container bg-white pt-0" id="printArea">
+                <div v-else class="container1 bg-white pt-0 pr-5 pl-5" id="printArea">
                     <div class="container-fluid py-3" style="margin-bottom:10px;">
 
                         <div class="row align-items-start">

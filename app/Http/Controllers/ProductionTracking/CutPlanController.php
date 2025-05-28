@@ -601,9 +601,13 @@ class CutPlanController extends Controller
     }
     public function indStyleList(Request $request)
     {
+        $buyer_id = isset($request->buyer_id) ? $request->buyer_id : null;
         $styles = DB::table('mr_style as s')
             ->leftJoin('mr_season as ms','s.mr_season_se_id','ms.se_id')
             ->where('s.stl_no','LIKE',"%{$request->search_text}%")
+            ->when(!empty($buyer_id),function($q) use ($buyer_id){
+                $q->where('s.mr_buyer_b_id',$buyer_id);
+            })
             ->selectRaw("s.stl_id, CONCAT_WS(' ',s.stl_no,ms.se_name) as stl_no,s.mr_buyer_b_id as buyer_id")
             ->orderBy('s.stl_id', 'asc')
             ->get();

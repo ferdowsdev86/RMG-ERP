@@ -35,6 +35,7 @@ class TrialBalanceController extends Controller
         $unit_id   = $request->unit_id;
         $startDate = $request->from_date;
         $endDate   = $request->to_date;
+        $openingDate = '2024-11-01';
 
         $upd = [156, 157, 164, 167, 190, 191, 192, 193, 194, 195, 201, 202, 203, 204, 205, 206, 207, 211, 213, 214, 215, 217, 218, 219, 221];
         $leadger_heads = DB::table('pms.chart_of_accounts as coa')
@@ -91,6 +92,7 @@ class TrialBalanceController extends Controller
             ->leftJoin('pms.entries as e','ei.entry_id', 'e.id')
             ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
             ->where('e.date', '<', $startDate)
+            ->where('e.date', '>=', $openingDate)
             ->whereNotNull('coa.code')
             ->when(!empty($unit_id) && !in_array(-1, $unit_id), function ($q) use ($unit_id) {
                 $q->whereIn('e.unit_id', $unit_id);

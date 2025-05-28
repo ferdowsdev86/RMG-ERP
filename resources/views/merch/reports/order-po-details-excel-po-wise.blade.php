@@ -16,6 +16,7 @@
     <tr>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Unit </th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Order No </th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Order type </th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">File No </th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Sales Contract No </th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Month</th>
@@ -58,6 +59,7 @@
                 <tr>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->unit ?? ''}}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->order_no ?? ''}}</td>
+                    <td style="font-size:11px;border:1px solid black;"> {{ $item->order_type ?? ''}}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->file_no ?? '' }}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->sales_contract_no ?? '' }}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->month ?? '' }}</td>
@@ -98,6 +100,7 @@
             <tr>
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->unit ?? ''}}</td>
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->order_no ?? ''}}</td>
+                <td style="font-size:11px;border:1px solid black;"> {{ $item->order_type ?? ''}}</td>
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->file_no ?? '' }}</td>
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->sales_contract_no ?? '' }}</td>
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->month ?? '' }}</td>

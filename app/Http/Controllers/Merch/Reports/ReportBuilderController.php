@@ -3008,6 +3008,20 @@ class ReportBuilderController extends Controller
                     WHEN a.order_month = "12" THEN "Dec"
                     ELSE 0
                     END) AS month'),
+                    DB::raw('(CASE
+                    WHEN a.order_type = "1" THEN "Bulk"
+                    WHEN a.order_type = "2" THEN "Sample"
+                    WHEN a.order_type = "3" THEN "Combine"
+                    WHEN a.order_type = "4" THEN "Chemical"
+                    WHEN a.order_type = "5" THEN "SMS"
+                    WHEN a.order_type = "6" THEN "Sample Courier"
+                    WHEN a.order_type = "7" THEN "2nd Quality"
+                    WHEN a.order_type = "8" THEN "Liability"
+                    WHEN a.order_type = "9" THEN "Excess Quantity"
+                    WHEN a.order_type = "10" THEN "Replenishment"
+                    WHEN a.order_type = "99" THEN "Dummy"
+                    ELSE 0
+                    END) AS order_type'),
                     'd.b_name as buyer',
                     'a.order_id',
                     'c.stl_id', 'd.b_id',
@@ -3046,7 +3060,7 @@ class ReportBuilderController extends Controller
                 ->when($order_month, function ($q) use ($order_month) {
                     $q->where('a.order_month', $order_month);
                 })
-                ->whereIn('a.order_type', [1,3,5])
+                // ->whereIn('a.order_type', [1,3,5])
                 // ->unique('a.order_id')
                 ->orderBy('a.order_year', 'desc')
                 ->orderBy('a.order_month', 'desc')
@@ -3083,6 +3097,20 @@ class ReportBuilderController extends Controller
                     WHEN a.order_month = "12" THEN "Dec"
                     ELSE 0
                     END) AS month'),
+                    DB::raw('(CASE
+                    WHEN a.order_type = "1" THEN "Bulk"
+                    WHEN a.order_type = "2" THEN "Sample"
+                    WHEN a.order_type = "3" THEN "Combine"
+                    WHEN a.order_type = "4" THEN "Chemical"
+                    WHEN a.order_type = "5" THEN "SMS"
+                    WHEN a.order_type = "6" THEN "Sample Courier"
+                    WHEN a.order_type = "7" THEN "2nd Quality"
+                    WHEN a.order_type = "8" THEN "Liability"
+                    WHEN a.order_type = "9" THEN "Excess Quantity"
+                    WHEN a.order_type = "10" THEN "Replenishment"
+                    WHEN a.order_type = "99" THEN "Dummy"
+                    ELSE 0
+                    END) AS order_type'),
                     'd.b_name as buyer',
                     'a.order_id',
                     'c.stl_id', 'd.b_id',
@@ -3121,7 +3149,7 @@ class ReportBuilderController extends Controller
                 ->when($order_month, function ($q) use ($order_month) {
                     $q->where('a.order_month', $order_month);
                 })
-                ->whereIn('a.order_type', [1,3,5])
+                // ->whereIn('a.order_type', [1,3,5])
                 // ->unique('a.order_id')
                 ->groupBy('a.order_id')
                 ->orderBy('a.order_year', 'desc')

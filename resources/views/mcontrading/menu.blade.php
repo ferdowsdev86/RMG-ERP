@@ -84,8 +84,8 @@ $segment4 = request()->segment(4);
             </a>
             <ul id="mcon-gate-in" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 <li>
-                    <a href="{{ url('/mcontrading/gate-in-entry') }}" class="iq-waves-effect">
-                        <i class="las la-plus-circle"></i><span>New Entry</span>
+                    <a href="{{ url('/mcontrading/gate-in-challan') }}" class="iq-waves-effect">
+                        <i class="las la-plus-circle"></i><span>Challan Receive</span>
                     </a>
                 </li>
                 <li>

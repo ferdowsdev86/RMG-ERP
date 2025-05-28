@@ -1277,11 +1277,13 @@ methods: {
         };
         this.styles = [];
         this.part_ids = [];
+        this.errors={};
+        this.editIndex = '';
+        this.machineList = [];
+        this.resetFilter();
         this.modalType = 'Add';
         this.entryModal = true;
         this.modalTitle = 'Operation Breakdown';
-        this.errors={};
-        this.editIndex = '';
     },
 
     save() {
@@ -1395,6 +1397,7 @@ methods: {
         this.modalTitle = 'Operation Breakdown Edit';
         this.tableLoader = true;
         this.machineList = [];
+        this.resetFilter();
         axios
             .get(`/industrial_engineering/operation-breakdown/${row.id}`)
             .then((response) => {

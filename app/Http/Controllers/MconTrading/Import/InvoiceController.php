@@ -95,7 +95,7 @@ class InvoiceController extends Controller
         if($items->count() == 0){
             $items[] = (Object) [
                 'packing_qty' => null,
-                'packing_uom' => $challan_item->packing_unit_id,
+                'packing_uom' => (int) $challan_item->packing_unit_id,
                 'barcode_copy' => null,
                 'serial_no' => null,
                 'challan_items_id' => $id,
@@ -165,8 +165,7 @@ class InvoiceController extends Controller
 
     public function packing($id){
         $data['uoms'] = ProductUnit::orderBy('unit_name', 'asc')->get();
-        $data['qry'] = ConsignmentDispatch::with(['challan_items.mcon_items.productUnit', 'challan_items.product_unit', 'challan_items.challan_item_childs',
-        'challan_items.weight_unit'])->find($id);
+        $data['qry'] = ConsignmentDispatch::with(['challan_items.mcon_items.productUnit', 'challan_items.product_unit', 'challan_items.challan_item_childs', 'challan_items.weight_unit', 'challan_items.packing_unit'])->find($id);
         return view('mcontrading.import.packing', compact('data'));
     }
 
@@ -228,7 +227,9 @@ class InvoiceController extends Controller
             'gate_in_by',
             'quality_ensure_by',
             'grn_by'
-        ])->where('packing_status', 1)->whereNull('grn_status')->find($id);
+        ])
+        // ->where('packing_status', 1)->whereNull('grn_status')
+        ->find($id);
         // return $qry;
 
         $uoms = DB::table('uom')->orderBy('measurement_short_name', 'asc')->get()->keyBy('id');

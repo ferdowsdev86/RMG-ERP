@@ -14,46 +14,27 @@
                             <thead>
                                 <tr class="bg-primary text-center">
                                     <th>Sl</th>
-                                    <th>Item Name</th>                                    
-                                    <th>Approved Qty/UOM</th>
-                                    <th>Weight Qty/UOM</th>
+                                    <th>Item Name</th>
                                     <th>Packing Qty</th>
-                                    <!-- <th>Paking Unit</th> -->
                                     <th>Barcode Copy</th>
                                     <th>Total Qty</th>
-                                    <!-- <th></th> -->
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr class="text-center" v-if="dataLoading">
-                                    <th colspan="6"><i class="fa fa-spin fa-spinner"></i> Data Loading. Please wait...</th>
+                                    <th colspan="5"><i class="fa fa-spin fa-spinner"></i> Data Loading. Please wait...</th>
                                 </tr>
                                 <tr v-for="(dt, k) in challan_items" :key="k">
-                                    <td class="text-center">{{  k+1 }}</td>
-                                    <td @click="itemDetails(dt,k)" class="text-primary" style="cursor: pointer;">{{ dt.mcon_items?.name }}</td>                                    
-                                    <td class="text-center">{{ dt.quality_ensure_qty }}</td>
-                                    <td class="text-center">{{ dt.uom?.measurement_short_name }}</td>
+                                    <td class="text-center">{{ k+1 }}</td>
+                                    <td @click="itemDetails(dt,k)" class="text-primary" style="cursor: pointer;">{{ dt.mcon_items?.name }}</td>
+                                    <td class="text-center">{{ dt.packing_qty }} {{ dt.packing_unit?.unit_name }}</td>
+                                    <td class="text-center">{{ dt.barcode_copy }}</td>
                                     <td class="text-center">
-                                        {{ dt.packing_qty }}
-                                        <!-- <input type="number" step="0.01" class="form-control text-center" placeholder="Packing Qty" v-model="dt.packing_qty" @input="total_qty(dt)"> -->
+                                        {{ parseFloat(dt.total_qty) > 0 ? dt.total_qty :  dt?.challan_item_childs.reduce((total, item) => parseFloat(total) + parseFloat(item.packing_qty || 0), 0) }} {{ dt.packing_unit?.unit_name }}
                                     </td>
-                                    <!-- <td>
-                                        <v-select :options="uoms" v-model="dt.packing_unit_id" :reduce="(i) => i.id" label="measurement_short_name" @input="total_qty(dt)"></v-select>
-                                    </td> -->
-                                    <td class="text-center">
-                                        {{ dt.barcode_copy }}
-                                        <!-- <input type="text" class="form-control text-center" placeholder="Barcode Qty" v-model="dt.barcode_copy" @input="total_qty(dt)"> -->
-                                    </td>
-                                    <td class="text-center">
-                                        {{ parseFloat(dt.total_qty) > 0 ? dt.total_qty :  dt?.challan_item_childs.reduce((total, item) => parseFloat(total) + parseFloat(item.packing_qty || 0), 0) }}
-                                        <!-- <input type="text" class="form-control text-center" placeholder="Total Qty" v-model="dt.total_qty" disabled> -->
-                                    </td>
-                                    <!-- <td class="text-center">
-                                        <button class="btn btn-sm btn-success" @click="save(dt)">Save</button>
-                                    </td> -->
                                 </tr>
                                 <tr class="text-center text-danger" v-if="dataLoading == false && gateInData.challan_items.length == 0">
-                                    <th colspan="6"><i class="fa fa-times"></i> No Record Found! <i class="fa fa-times"></i></th>
+                                    <th colspan="5"><i class="fa fa-times"></i> No Record Found! <i class="fa fa-times"></i></th>
                                 </tr>
                             </tbody>
                         </table>
@@ -153,7 +134,7 @@
                                                 <input type="text" :disabled="!item.serial_no ? false : true"  class="form-control text-center" :id="`packing_qty_${index}`" placeholder="Packing Qty" v-model="item.packing_qty" @input="total_row_qty(item)">
                                             </td>
                                             <td class="text-center">
-                                                <v-select :options="uoms"  :disabled="!item.serial_no ? false : true" v-model="item.packing_uom" :reduce="(i) => i.id" label="measurement_short_name"></v-select>
+                                                <v-select :options="uoms" :disabled="!item.serial_no ? false : true" v-model="item.packing_uom" :reduce="(i) => i.id" label="unit_name"></v-select>
                                             </td>
                                             <td class="text-center">
                                                 <input type="text"  :disabled="!item.serial_no ? false : true" :id="`barcode_copy_${index}`" class="form-control text-center" placeholder="Barcode Copy" v-model="item.barcode_copy" @input="total_row_qty(item)">
@@ -241,7 +222,7 @@ export default {
         addMore() {
             this.itemModalData.items.push({
                 packing_qty: null,
-                packing_uom: this.challan_items[this.itemIndex].packing_unit_id,
+                packing_uom: parseInt(this.challan_items[this.itemIndex].packing_unit_id),
                 barcode_copy: null,
                 serial_no: null,
                 total_qty: null,
@@ -295,7 +276,7 @@ export default {
                 $.notify("Packing Qty and Barcode Copy must be greater than zero", 'error');
                 return;
             }
-            if(this.itemModalData.items.some(item => !item.packing_uom)) {
+            if(this.itemModalData.items.some(item => !parseInt(item.packing_uom))) {
                 $.notify("Packing Unit is required for all items", 'error');
                 return;
             }

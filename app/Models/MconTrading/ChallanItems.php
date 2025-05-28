@@ -36,6 +36,10 @@ class ChallanItems extends Model
         return $this->belongsTo(ProductUnit::class, 'weight_uom', 'id');
     }
 
+    public function packing_unit(){
+        return $this->belongsTo(ProductUnit::class, 'packing_unit_id', 'id');
+    }
+
     public function challan_info(){
         return $this->belongsTo(ConsignmentDispatch::class, 'challan_id', 'id');
     }

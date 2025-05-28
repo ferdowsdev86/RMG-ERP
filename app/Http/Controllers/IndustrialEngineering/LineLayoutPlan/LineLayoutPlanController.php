@@ -3,6 +3,8 @@ namespace App\Http\Controllers\IndustrialEngineering\LineLayoutPlan;
 
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Models\MachineInventory\OperationBreakdownMaster;
+use PhpParser\Node\Expr\Cast\Object_;
 
 class LineLayoutPlanController extends Controller
 {
@@ -45,7 +47,7 @@ class LineLayoutPlanController extends Controller
         $data = DB::table('mbm_ie.operation_breakdown_master as m')
             ->join('mr_style as s', 'm.style_id', 's.stl_id')
             ->join('mr_season as se', 's.mr_season_se_id', 'se.se_id')
-            ->selectRaw("m.id,s.stl_id, CONCAT(s.stl_no, ' ', se.se_name) as stl_no, s.mr_buyer_b_id")
+            ->selectRaw("m.id,s.stl_id, CONCAT(s.stl_no, ' ', se.se_name) as stl_no, m.buyer_id")
             ->where('m.hr_unit_id', $unit_id)
             ->where('m.line_id', $line_id)
             ->get();
@@ -55,6 +57,7 @@ class LineLayoutPlanController extends Controller
 
     public function machine_data($id)
     {
+        $obm = OperationBreakdownMaster::findOrFail($id);
          $operations = DB::table('mbm_ie.operation_breakdown_child as obc')
         ->join('mbm_ie.operation_part_list as opl','obc.part_id','opl.id')
         ->join('mbm_ie.operation_libraries as ol','obc.operation_id','ol.id')
@@ -64,9 +67,26 @@ class LineLayoutPlanController extends Controller
         ->orderBy('obc.id','asc')
         ->get();
         $result = [];
+        $opIds =  $operations->pluck('operation_id')->unique()->values()->all();
+        $mcIds =  $operations->pluck('mc_id')->unique()->values()->all();
+
+        $skill_matrix_employees = DB::table('mbm_ie.skill_matrix_details as smd')
+        ->join('mbm_ie.skill_matrix_master as smm','smd.master_id','smm.id')
+        ->join('hr_as_basic_info as h','smm.employee_id','h.associate_id')
+        ->selectRaw("smm.employee_id as associate_id,smm.name,smd.machine_id,smd.operation_id,
+        smd.efficiency_level,smd.assemble as smv,CONCAT_WS('_',smd.operation_id,smd.machine_id) as mo_key,h.as_pic")
+        ->whereIn('smd.operation_id',$opIds)
+        ->whereIn('smd.machine_id',$mcIds)
+        ->where('smm.unit_id',$obm->hr_unit_id)
+        ->where('h.as_status',1)
+        ->orderByDesc('smd.efficiency_level')
+        ->get()
+        ->groupBy('mo_key')->map(function($q){
+            return $q->sortByDesc('efficiency_level');
+        })->all();
+
         $machines = $operations->groupBy('mc_id');
         foreach ($machines as $mc_id => $group) {
-
             $mc = (Object)[];
             $mc_id = $mc_id;
             $machine_name = $group->first()->machine_name;
@@ -82,23 +102,34 @@ class LineLayoutPlanController extends Controller
 
                 while ($remainingAml > 0) {
                     $spaceLeft = $amlPerMachine - $currentAml;
+                    $key = $op->operation_id.'_'.$mc_id;
+                    // Pick the top suggested employee (if exists)
+                    $suggested = isset($skill_matrix_employees[$key]) ? $skill_matrix_employees[$key]->shift() : null;
 
+                    // If that was the last one in the collection, unset the key
+                    if (isset($skill_matrix_employees[$key]) && $skill_matrix_employees[$key]->isEmpty()) {
+                        unset($skill_matrix_employees[$key]);
+                    }
                     if ($remainingAml >= $spaceLeft - 0.0001) {
                         // Add portion to fill current machine
+                        
                         $part = [
                             "id" =>  $op->id,
                             "obm_id" => $op->obm_id,
                             "part_id" => $op->part_id,
                             "operation_id" => $op->operation_id,
+                            "mc_id" => $mc_id,
                             "operation_name" => $op->operation_name,
                             "smv" => $op->smv,
                             "part_name" => $op->part_name,
-                            "aml" => round($spaceLeft, 2)
+                            "aml" => round($spaceLeft, 2),
+                            // 'suggested_employee' => $skill_matrix_employees[$key] ?? (Object)[]
                         ];
                         $currentBatch[] = $part;
                         $result["{$mc_id}_{$machineIndex}"]['mc_id'] = $mc_id;
                         $result["{$mc_id}_{$machineIndex}"]['mc_name'] = $machine_name;
                         $result["{$mc_id}_{$machineIndex}"]['operations'] = $currentBatch;
+                        $result["{$mc_id}_{$machineIndex}"]['suggested_employee'] =  $suggested ?? (object)[];
 
                         // Move to next machine
                         $machineIndex++;
@@ -117,9 +148,11 @@ class LineLayoutPlanController extends Controller
                             "part_id" => $op->part_id,
                             "operation_id" => $op->operation_id,
                             "operation_name" => $op->operation_name,
+                            "mc_id" => $op->mc_id,
                             "smv" => $op->smv,
                             "part_name" => $op->part_name,
-                            'aml' => round($remainingAml, 2)
+                            'aml' => round($remainingAml, 2),
+                            'suggested_employee' => $skill_matrix_employees[$key] ?? (Object)[]
                         ];
                         $currentBatch[] = $part;
                         $currentAml += $remainingAml;
@@ -135,7 +168,6 @@ class LineLayoutPlanController extends Controller
                 $result["{$mc_id}_{$machineIndex}"]['operations'] = $currentBatch;
                 // $result["OL3_{$machineIndex}"] = $currentBatch;
             }
-
         }
         $result = array_values($result);
         if(count($result)%2 == 1){

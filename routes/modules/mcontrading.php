@@ -17,12 +17,14 @@ Route::prefix('/mcontrading')->as('mcontrading.')->group(function (){
     Route::get('categoryData', 'MconTrading\Category\CategoryController@data');
     Route::resource('bookings', 'MconTrading\Booking\BookingController');
     Route::get('bookingData', 'MconTrading\Booking\BookingController@data');
-    Route::resource('pi', 'MconTrading\PI\PIController');
-    Route::get('piData', 'MconTrading\PI\PIController@data');
+    Route::resource('pi', 'MconTrading\PI\PiController');
+    Route::get('piData', 'MconTrading\PI\PiController@data');
     Route::get('invoice-list', 'MconTrading\Import\InvoiceController@index');
     Route::get('challan-list', 'MconTrading\Import\InvoiceController@challanList');
     Route::get('challan/{id}', 'MconTrading\Import\InvoiceController@challanDownload');
     Route::get('get-invoice-info/{id}', 'MconTrading\Import\InvoiceController@show');
+    Route::resource('gate-in-challan', 'MconTrading\GateInController');
+    Route::get('gate-in-challan-list-data', 'MconTrading\GateInController@list');
     Route::get('gate-in-entry', 'MconTrading\Import\InvoiceController@gateInEntry');
     Route::post('gate-in-store', 'MconTrading\Import\InvoiceController@gateInStore');
     Route::get('get-challan-info', 'MconTrading\Import\InvoiceController@getChallanInfo');

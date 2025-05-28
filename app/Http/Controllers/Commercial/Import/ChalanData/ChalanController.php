@@ -1451,6 +1451,8 @@ class ChalanController extends Controller
             $cdp->lock_number = $challan->lock_number;
             $cdp->remarks = $challan->remarks;
             $cdp->created_by = auth()->user()->id;
+            $cdp->qty = collect($challan_items)->sum('challan_qty');
+            $cdp->total_wt_qty = collect($challan_items)->sum('weight_qty');
             $cdp->save();
 
             foreach ($challan_items as $challan_item) {

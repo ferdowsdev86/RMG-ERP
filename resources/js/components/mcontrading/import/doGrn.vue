@@ -24,8 +24,7 @@
                                 <tr class="bg-primary text-center">
                                     <th>Sl</th>
                                     <th>Item Name</th>
-                                    <th>Packing Qty</th>
-                                    <th>UOM</th>
+                                    <th>Packing Qty/UOM</th>
                                     <th>Piece</th>
                                     <!-- <th>Unit Price</th>
                                     <th>Total Price</th> -->
@@ -38,8 +37,7 @@
                                 <tr v-for="(dt, k) in rspData" :key="k">
                                     <td class="text-center">{{  k+1 }}</td>
                                     <td>{{ dt.item_name }}</td>
-                                    <td class="text-center">{{ dt.packing_qty }}</td>
-                                    <td class="text-center">{{ uoms[dt.packing_uom]?.unit_name }}</td>
+                                    <td class="text-center">{{ dt.packing_qty }} {{ uoms[dt.packing_uom]?.unit_name }}</td>
                                     <td class="text-center">{{ dt.barcode_copy }}</td>
                                     <!-- <td class="text-right">{{ dt.unit_price }}</td>
                                     <td class="text-right">{{ dt.total_price }}</td> -->

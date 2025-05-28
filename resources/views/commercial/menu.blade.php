@@ -264,7 +264,7 @@ $segment5 = request()->segment(5);
 
                 @if (auth()->user()->can('Apparel Invoice'))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'bank' && $segment3 == 'apparel-invoice') active @endif">
-                    <a href="{{ url('commercial/bank/apparel-invoice') }}"> <i class="las la-folder-plus"></i>Apparel Invoice </a>
+                    <a href="{{ url('commercial/bank/apparel-invoice') }}"> <i class="las la-folder-plus"></i>Apparel Payment Receive </a>
                 </li>
                 @endif
                 @if (auth()->user()->can('Apparel Payment Release'))

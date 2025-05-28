@@ -94,9 +94,6 @@ export default {
     props: ['attrs'],
     created() { 
         this.rspData = this.attrs.qry;
-        console.log(this.rspData);
-        // console.log(this.challan_items);
-        this.uoms = this.attrs.uoms;
     },
     computed: {
         
@@ -105,8 +102,7 @@ export default {
         generate(item) {
             console.log(item);
             this.barcodeModal = true;
-            this.getUomName(item.packing_uom);
-            this.itemCode = [{name: item.name, code: item.barcodes, qty: item.packing_qty+this.uom_name}];
+            this.itemCode = [{name: item.name, code: item.barcodes, qty: item.packing_qty}];
             this.noOfCopy = item.barcode_copy ?? this.barcodeGenerate;
         },
         printReport() {
@@ -117,15 +113,7 @@ export default {
                 ],
             });
             print.render(document.getElementById("printArea"));
-        },
-        getUomName(id) {
-            this.uoms.forEach(u => {
-                if(u.id == id){
-                    this.uom_name = u.measurement_short_name;
-                    return this.uom_name;
-                }
-            });
-        },
+        }
     }
 }
 </script>

@@ -16,6 +16,7 @@ use App\Models\MconTrading\ChallanItemsChild;
 use App\Models\PmsModels\Product;
 use App\Models\PmsModels\InventoryModels\InventoryActionControl;
 use App\Models\PmsModels\InventoryModels\InventoryDetails;
+use App\Models\PmsModels\ProductUnit;
 
 class InvoiceController extends Controller
 {
@@ -44,14 +45,15 @@ class InvoiceController extends Controller
     }
 
     public function qualityEnsure($id){
-        $data['qry'] = ConsignmentDispatch::with(['challan_items.mcon_items.productUnit', 'challan_items.uom', 'warehouse', 'gate_in_by'])->find($id);
+        $data['qry'] = ConsignmentDispatch::with(['challan_items.mcon_items.productUnit', 'challan_items.product_unit', 'challan_items.weight_unit', 'warehouse', 'gate_in_by', 'import_master.btb_master.mcon_supplier'])->find($id);
         // return $data['qry'];
         return view('mcontrading.import.quality-ensure', compact('data'));
     }
 
     public function challanDownload($terms){
         $type = request()->has('type') ? request()->type : '';
-        $qry = ConsignmentDispatch::with(['challan_items.mcon_items.productUnit', 'challan_items.uom', 'warehouse']);
+        // $data['uoms'] = ProductUnit::get()->keyBy('id');
+        $qry = ConsignmentDispatch::with(['challan_items.mcon_items.productUnit', 'challan_items.product_unit', 'challan_items.weight_unit', 'warehouse']);
         if($type == 'pdf'){
             $data['qry'] = $qry->find($terms);
             $data['title'] = 'DELIVERY CHALLAN';
@@ -62,90 +64,109 @@ class InvoiceController extends Controller
     }
 
     public function labeling(){
-        $data['uoms'] = DB::table('uom')->orderBy('measurement_short_name', 'asc')->get();
-        $qry = ConsignmentDispatch::with([
-            'challan_items.mcon_items.productUnit', 
-            'challan_items.uom', 
-            'challan_items.challan_item_childs',
-            'warehouse', 'gate_in_by',
-            'quality_ensure_by', 'grn_by'
-        ])->where('packing_status', 1)->get();
-        $arr = [];
-        foreach($qry as $ftc){
-            $challan_items = $ftc->challan_items;
-            foreach($challan_items as $challan_item){
-                $challan_item_childs = collect($challan_item->challan_item_childs);
-                if($challan_item_childs->count() > 0){
-                    $arr[] = [
-                        'name' => $challan_item->mcon_items->name,
-                        'packing_qty' => (int) $challan_item_childs[0]['packing_qty'],
-                        'barcodes' => $challan_item_childs->pluck('barcode'),
-                        'barcode_copy' => $challan_item_childs->count(),
-                        'packing_uom' => (int) $challan_item_childs[0]['packing_uom']
-                    ];
-                }
-            }
-        }
-        
-        $data['qry'] = $arr;
+        $data['uoms'] = ProductUnit::orderBy('unit_name', 'asc')->get();
+        $qry = ChallanItemsChild::with(['packing_unit', 'challan_info.mcon_items'])->get();
+
+        // Group the collection
+        $grouped = $qry->groupBy(function ($item) {
+            return $item->challan_items_id . '-' . $item->packing_qty;
+        });
+
+        // Format result with barcodes as array
+        $results = $grouped->map(function ($items) {
+            $first = $items->first();
+
+            return [
+                'packing_qty' => $first->packing_qty.' '.$first->packing_unit->unit_name,
+                'packing_uom' => $first->packing_unit->unit_name,
+                'name' => $first->challan_info->mcon_items->name,
+                'barcodes' => $items->pluck('barcode')->all(),
+                'barcode_copy' => $items->count()
+            ];
+        })->values();
+        $data['qry'] = $results;
         return view('mcontrading.import.labeling', compact('data'));
     }
 
+    public function packageData(int $id)
+    {
+        $challan_item = ChallanItems::findOrFail($id);
+        $items = ChallanItemsChild::where('challan_items_id', $id)->selectRaw('challan_items_id,packing_qty,SUM(packing_qty) as total_qty,packing_uom,SUM(barcode_copy) as barcode_copy,serial_no')->groupBy('serial_no')->orderBy('serial_no','asc')->get() ?? collect([]);
+        if($items->count() == 0){
+            $items[] = (Object) [
+                'packing_qty' => null,
+                'packing_uom' => $challan_item->packing_unit_id,
+                'barcode_copy' => null,
+                'serial_no' => null,
+                'challan_items_id' => $id,
+            ];
+        } 
+        return response()->json($items);
+    }
+
     public function packingStore(Request $req){
-        $items = $req->input('items');
+        
+        $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            $cd = ChallanItems::find($items['id']);
-            $cd->packing_qty = $cd->packing_qty + $items['packing_qty'];
-            $cd->barcode_copy = $cd->barcode_copy + $items['barcode_copy'];
+            $items = $req->input('items');
+            $packing_qty = collect($items)->sum('packing_qty');
+            $cd = ChallanItems::find($req->id);
+            $cd->packing_qty = $packing_qty;
+            $cd->barcode_copy = collect($items)->sum('barcode_copy');
             if(!$cd->packing_unit_id){
-                $cd->packing_unit_id = $items['packing_unit_id'];
+                $cd->packing_unit_id = collect($items)->first()['packing_uom'];
             }            
-            $cd->save();
+            $result = $cd->save();
 
-            $cdp = ConsignmentDispatch::find($cd->challan_id);
-            $cdp->packing_status = 1;
-            $cdp->save();
-
-            $cq = ChallanItemsChild::whereDate('created_at', date('Y-m-d'))->count() + 1;
-            $barcode = date('ymd').$cq;        
-            if($cq < 10){
-                $barcode = date('ymd').'00'.$cq;
-            } else if($cq < 100){
-                $barcode = date('ymd').'0'.$cq;
+            foreach ($items as $key => $item) {
+                if(empty($item['serial_no'])){
+                     for($i = 1; $i <= $item['barcode_copy']; $i++){
+                        $cq = ChallanItemsChild::whereDate('created_at', date('Y-m-d'))->count() + 1;
+                        $barcode = date('ymd').$cq;        
+                        if($cq < 10){
+                            $barcode = date('ymd').'00'.$cq;
+                        } else if($cq < 100){
+                            $barcode = date('ymd').'0'.$cq;
+                        }
+                        $cic = new ChallanItemsChild;
+                        $cic->challan_items_id = $cd->id;
+                        $cic->serial_no = $key + 1;
+                        $cic->packing_qty = $item['packing_qty'];
+                        $cic->packing_uom = $item['packing_uom'];
+                        $cic->barcode_copy = 1;//$items['barcode_copy'];
+                        $cic->barcode = $barcode.$i;
+                        $cic->created_by = auth()->user()->id;
+                        $cic->save();    
+                    }
+                }
             }
-            
-            for($i = 1; $i <= $items['barcode_copy']; $i++){
-                $cic = new ChallanItemsChild;
-                $cic->challan_items_id = $items['id'];
-                $cic->packing_qty = $items['packing_qty'];
-                $cic->packing_uom = $items['packing_unit_id'];
-                $cic->barcode_copy = 1;//$items['barcode_copy'];
-                $cic->barcode = $barcode.$i;
-                $cic->created_by = auth()->user()->id;
-                $cic->save();    
+            if($result){
+                $consignmentChallanItems = ChallanItems::where('challan_id', $cd->challan_id)->get();
+                $consignmentChallanItemIds = $consignmentChallanItems->pluck('id')->toArray();
+                $total_approved_qty = $consignmentChallanItems->sum('quality_ensure_qty');
+                $total_packing_qty = ChallanItemsChild::whereIn('challan_items_id', $consignmentChallanItemIds)->sum('packing_qty');
+
+                $cdp = ConsignmentDispatch::find($cd->challan_id);
+                $cdp->packing_status = $total_packing_qty > 0 ? ($total_packing_qty == $total_approved_qty ? 1 : 2) : 0;
+                $cdp->save();
+                DB::commit();
+                $data['status'] = 'success';
+                $data['message'] = 'Data is Successfully Saved';
+            }else{
+                $data['message'] = 'Unable to save data, please try later.';
             }
-
-            $info = ChallanItemsChild::with(['challan_info.mcon_items', 'challan_info.uom'])->where('challan_items_id', $items['id'])->latest()->first();
-
-            DB::commit();
-            return response()->json([
-                'err' => 'success',
-                'msg' => 'Action is Successful',
-                'data' => $info
-            ]);
         } catch (\Exception $e) {
             DB::rollBack();
-            return response()->json([
-                'err' => 'error',
-                'msg' => 'Something went wrong: ' . $e->getMessage()
-            ]);
+            $data['message'] = 'Something went wrong: ' . $e->getMessage();
         }
+        return response()->json($data);
     }
 
     public function packing($id){
-        $data['uoms'] = DB::table('uom')->orderBy('measurement_short_name', 'asc')->get();
-        $data['qry'] = ConsignmentDispatch::with(['challan_items.mcon_items.productUnit', 'challan_items.uom'])->find($id);
+        $data['uoms'] = ProductUnit::orderBy('unit_name', 'asc')->get();
+        $data['qry'] = ConsignmentDispatch::with(['challan_items.mcon_items.productUnit', 'challan_items.product_unit', 'challan_items.challan_item_childs',
+        'challan_items.weight_unit'])->find($id);
         return view('mcontrading.import.packing', compact('data'));
     }
 
@@ -197,7 +218,7 @@ class InvoiceController extends Controller
     }
 
     public function DoGRN($id){
-        $data['uoms'] = DB::table('uom')->orderBy('measurement_short_name', 'asc')->get();
+        $data['uoms'] = ProductUnit::get()->keyBy('id');
         $qry = ConsignmentDispatch::with([
             'import_master.import_child_item_details',
             'challan_items.mcon_items.productUnit', 
@@ -410,6 +431,10 @@ class InvoiceController extends Controller
             $dt->cost_price = $qry->landed_cost;
             $dt->save();
         }
+    }
+
+    public function landingCostCalculation(){
+
     }
 
     public function salesMarginSetupItemData($id){

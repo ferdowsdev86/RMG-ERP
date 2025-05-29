@@ -15,6 +15,8 @@
                                 <tr class="bg-primary text-center">
                                     <th>Sl</th>
                                     <th>Item Name</th>
+                                    <th>Gate in Qty/Unit</th>
+                                    <th>Weight Qty/Unit</th>
                                     <th>Packing Qty</th>
                                     <th>Barcode Copy</th>
                                     <th>Total Qty</th>
@@ -27,6 +29,8 @@
                                 <tr v-for="(dt, k) in challan_items" :key="k">
                                     <td class="text-center">{{ k+1 }}</td>
                                     <td @click="itemDetails(dt,k)" class="text-primary" style="cursor: pointer;">{{ dt.mcon_items?.name }}</td>
+                                    <td class="text-center">{{ dt.gate_in_qty }} {{ dt.product_unit?.unit_name }}</td>
+                                    <td class="text-center">{{ dt.weight_qty }} {{ dt.weight_unit?.unit_name }}</td>
                                     <td class="text-center">{{ dt.packing_qty }} {{ dt.packing_unit?.unit_name }}</td>
                                     <td class="text-center">{{ dt.barcode_copy }}</td>
                                     <td class="text-center">

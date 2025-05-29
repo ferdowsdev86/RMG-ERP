@@ -299,16 +299,17 @@ class PurchaseOrderController extends Controller
             $poDetails = [];
 
             foreach ($request->products as $value) {
+                $uPrice = str_replace(',', '', $value['unit_price']);
                 $poDetails[] = [
                     'po_id' => $po->id,
                     'date' => $request->po_date,
                     'product_id' => $value['id'],
                     'category_id' => $value['category_id'],
                     'uom_id' => $value['uom_id'],
-                    'unit_price' => $value['unit_price'],  
+                    'unit_price' => $uPrice,  
                     'po_qty' => $value['po_qty'],
                     'price_segment' => $value['sales_margin'] ?? null,
-                    'total_price' => ($value['unit_price']*$value['po_qty']) ?? 0,
+                    'total_price' => ($uPrice*$value['po_qty']) ?? 0,
                     'unit_cost_price' => $value['cost_price'] ?? 0,
                     'avg_unit_price' => $value['avg_unit_price'] ?? 0,
                     'avg_unit_cost_price' => $value['avg_unit_cost_price'] ?? 0,

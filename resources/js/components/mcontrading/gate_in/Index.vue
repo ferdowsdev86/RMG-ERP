@@ -239,10 +239,8 @@
                                                                 </template>
 
                                                                 <template v-else-if="column.type === 'button'">
-                                                                    <a v-if="row.gate_in_status == 0" style="color: #3490dc" @click="onClickReceive(row)">{{
+                                                                    <a style="color: #3490dc" @click="onClickReceive(row)">{{
                                                                         row[column.key] }}</a>
-                                                                    <span v-else>{{
-                                                                        row[column.key] }}</span>
                                                                 </template>
                                                             </td>
                                                         </tr>
@@ -310,19 +308,19 @@
         <!-- Show Modal -->
         <div class="modal fade apps-modal apps-data-modal" id="itemsModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
             <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content" style="height:auto;left:5%;width: 65%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+                <div class="modal-content" style="height:auto;left:5%;width: 65%; border-radius: 10px;min-height: 200px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                     <div class="content-area p-4">
                         <h4 class="font-weight-bold text-center"> Challan Details - {{ challan_data.title }} </h4>
                         <hr>
                         <div class="item_section row">
-                            <div class='col quick-bom-table table-custom-scrollbar' id="po-list-section">
+                            <div class='col app-bom-table table-custom-scrollbar' id="po-list-section">
                                 <div v-if="challan_data.loader" class="animationLoading">
                                     <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div>
                                 </div>
                                 <table v-else class="table table-bordered table-hover table-fixed modal-table" id="itemList">
                                     <thead>
-                                        <tr>
+                                        <tr class="text-white">
                                             <th>SL</th>
                                             <th>Item Name</th>
                                             <th>Challan Qty</th>
@@ -335,24 +333,29 @@
                                         <tr v-for="(item, k) in challan_data.items">
 
                                             <td>{{ ++k }}</td>
-                                            <td>{{ item.item_name }}</td>
-                                            <td>{{ roll.shade_name }}</td>
-                                            <td>{{ roll.shade_name }}</td>
-                                            <td>{{ roll.shade_name }}</td>
-                                            <td>{{ roll.shade_name }}</td>
+                                            <td>{{ item.product_name }}</td>
+                                            <td class="text-right">{{ item.challan_qty }}</td>
+                                            <td>{{ challan_data.uom_list[item.uom_id] || null }}</td>
+                                            <td class="text-right">{{ item.weight_qty }}</td>
+                                            <td>{{ challan_data.uom_list[item.weight_uom] || null }}</td>
+                                        </tr>
+                                        <tr v-if="challan_data.items.length > 1">
+                                            <td colspan="2" class="text-center"><h4 class="text-center">Total</h4></td>
+                                            <td class="text-right"><h4 class="fwb">{{ challan_data.challan.challan_qty }}</h4></td>
+                                            <td colspan="3"></td>
                                         </tr>
                                         <tr v-if="challan_data.items.length === 0">
-                                            <td colspan="6" class="text-center">No roll found!</td>
+                                            <td colspan="6" class="text-center">No items found!</td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </div>
                         </div>
                         <hr>
-                        <div class="row">
+                        <div v-if="typeof challan_data.challan !== 'undefined' && challan_data.challan.gate_in_status == 0" class="row">
                             <div class="col pl-0">
                                 <div class="submit-invoice invoice-save-btn pull-right">
-                                    <button type="button" class="btn btn-outline-success" @click="storeReceive"> <i class="fa fa-check"></i> OK &nbsp; </button>
+                                    <button type="button" class="btn btn-outline-success" @click="storeReceive"> <i class="fa fa-check"></i> Submit &nbsp; </button>
                                 </div>
                             </div>
                         </div>
@@ -380,7 +383,8 @@ export default {
                 title: null,
                 loader: false,
                 challan: {},
-                items: []
+                items: [],
+                uom_list: []
             },
             errors: {},
             slip_data: {},
@@ -591,39 +595,49 @@ export default {
         },
         onClickReceive(item) {
             $('#itemsModal').modal('show');
-            this.challan_data.loader = true;
-            this.challan_data.title = item.challan_no;
-            this.challan_data.challan = item;
-            axios.get(this.url + "/mcontrading/gate-in-challan/create",{
-                    params: {challan_id: item.id}
-                })
-                .then(function (response) {
+            this.challan_data = {
+                loader: true,
+                title: item.challan_no,
+                challan: item
+            };
+
+            axios.get(this.url + "/mcontrading/gate-in-challan/create", {
+                params: { challan_id: item.id }
+            })
+            .then((response) => { // Use arrow function here
+                if (response.data.type === 'success') {
+                    this.challan_data.items = response.data.values;
+                    this.challan_data.uom_list = response.data.uom_list;
+                    this.challan_data.loader = false;
+                } else {
                     $.notify(response.data.message, response.data.type);
-                    
-                })
-                .catch(err => {
-                    // 
-                });
+                }
+            })
+            .catch(err => {
+                console.log(err);
+            });
         },
         storeReceive() {
-            let self = this;
-            try {
-                if (this.challan_data.challan_no.trim().length == 0) {
-                    $.notify("Challan No is required!", "error");
-                } else {
-                    this.btnLoader = true;
-                    this.challan_data.images = this.imageData;
-                    axios.put(this.url + "/store_inventory/gate_in/" + this.selectedItem.id, this.challan_data)
-                        .then(function (response) {
-                            $.notify(response.data.message, response.data.type);
-                            
-                        })
-                        .catch(err => {
-                            // 
-                        });
-                }
-            } catch (e) {
-                console.log(e);
+            if(confirm("Are you sure to receive this challan?"))
+            {
+                $('.app-loader').show();
+                axios.post(this.url + '/mcontrading/gate-in-store', {
+                    challan_items: this.challan_data.items,
+                    challan_id: this.challan_data.challan.id,
+                })
+                .then(rsp => {
+                    $('.app-loader').hide();
+                    if(rsp.data.err == 'success'){
+                        $('#itemsModal').modal('hide');
+                        this.getListData();
+                    }
+                    $.notify(rsp.data.msg, rsp.data.err);
+                })
+                .catch(error => {
+                    $('.app-loader').hide();
+                    $.notify(error, 'error');
+                    console.error(error);
+                });
             }
         },
     },
@@ -697,6 +711,10 @@ export default {
     .search-input {
         border-radius: 20px !important;
         padding-left: 30px !important;
+    }
+    .app-bom-table{
+        min-height: 200px;
+        overflow: auto;
     }
 
     #per-page-dropdown:hover {

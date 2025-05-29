@@ -321,6 +321,7 @@ class LineLayoutPlanController extends Controller
                         $line_layout_machine = LineLayoutMachine::create([
                             'llm_id' => $line_layout_master->id,
                             'mc_id' => $machine['mc_id'],
+                            'serial' => $key+1,
                             'associate_id' => isset($machine['suggested_employee']['associate_id']) ? $machine['suggested_employee']['associate_id'] : null
                         ]);
                         foreach ($machine['operations'] as $op) {
@@ -341,6 +342,54 @@ class LineLayoutPlanController extends Controller
                     LineLayoutMachineOperation::insert($machine_operations);
                 }
                 OperationBreakdownMaster::findOrFail($request->obm_id)->update(['llp_status'=>1]);
+                $data['status'] = 'success';
+                $data['message'] = 'Layout data saved successfully';
+            }else{
+                $data['message'] = 'Failed to save layout data';
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function update(int $id,Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $total_machine = collect($request->machines)->whereNotNull('mc_id')->count();
+            $line_layout_master = LineLayoutMaster::findOrFail($id);
+            
+
+            if($line_layout_master)
+            {
+                // $machine_operations = [];
+                foreach ($request->machines as $key => $machine) {
+                    if(!empty($machine['mc_id']) && !empty($machine['id']))
+                    {
+                        $line_layout_machine = LineLayoutMachine::findOrFail($machine['id'])->update([
+                            'llm_id' => $line_layout_master->id,
+                            'mc_id' => $machine['mc_id'],
+                            'serial' => $key+1,
+                            'associate_id' => isset($machine['suggested_employee']['associate_id']) ? $machine['suggested_employee']['associate_id'] : null
+                        ]);
+                        // foreach ($machine['operations'] as $op) {
+                        //     $machine_operations[] = [
+                        //         'llm_id' => $line_layout_master->id,
+                        //         'llmc_id' => $line_layout_machine->id,
+                        //         'obc_id' => $op['id'],
+                        //         'created_at' => date('Y-m-d H:i:s')
+                        //     ];
+                        // }
+                    }
+                }
+                $toatl_employee = LineLayoutMachine::where('llm_id',$line_layout_master->id)->whereNotNull('associate_id')->count();
+                $line_layout_master->total_machine = $total_machine;
+                $line_layout_master->total_employee = $toatl_employee;
+                $line_layout_master->save();
                 $data['status'] = 'success';
                 $data['message'] = 'Layout data saved successfully';
             }else{

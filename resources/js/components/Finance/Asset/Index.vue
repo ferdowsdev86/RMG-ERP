@@ -410,7 +410,7 @@ export default {
                     isFilter: false,
                     orderable: true,
                     textAlign: 'right',
-                    render: row => this.numberFormat(row.item_depreciations_last_month_amount)
+                    render: row => this.numberFormat(row.item_depreciations_current_month_amount)
                 },
                 {
                     title: "Total Dep. Value",

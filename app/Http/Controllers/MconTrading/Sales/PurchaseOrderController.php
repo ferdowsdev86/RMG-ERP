@@ -306,7 +306,7 @@ class PurchaseOrderController extends Controller
                     'product_id' => $value['id'],
                     'category_id' => $value['category_id'],
                     'uom_id' => $value['uom_id'],
-                    'unit_price' => $value['unit_price'],  
+                    'unit_price' => $uPrice,  
                     'po_qty' => $value['po_qty'],
                     'price_segment' => $value['sales_margin'] ?? null,
                     'total_price' => ($uPrice*$value['po_qty']) ?? 0,

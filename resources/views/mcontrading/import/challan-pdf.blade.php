@@ -163,7 +163,7 @@
             <td class="text-center">{{ $k+1 }}</td>
             <td>{{ $challan_item->mcon_items->name }}</td>
             <td class="text-center">{{ $challan_item->challan_qty }} {{ $challan_item->product_unit->unit_name }}</td>
-            <td class="text-center">{{ $challan_item->challan_qty }} {{ $challan_item->weight_unit->unit_name }}</td>
+            <td class="text-center">{{ $challan_item->weight_qty }} {{ $challan_item->weight_unit->unit_name }}</td>
         </tr>
         @endforeach
     </table>

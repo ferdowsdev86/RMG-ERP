@@ -330,8 +330,6 @@ class StockController extends Controller
                 throw new UserDisplayableException("Please provide a Date.");
             }
 
-
-
             $unit = $request->unit;
             $type = $request->type;
             $category = $request->category;
@@ -626,10 +624,11 @@ class StockController extends Controller
                 $orKeys = $info['orKeys'];
 
             }else{
-                $openingFCR = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+
+            $openingFCR = DB::table('mbm_store_inventory.fabric_color_rolls as f')
                             ->leftJoin('mbm_store_inventory.gate_in as gi','f.gi_id','gi.id')
                             // ->whereNull('si.roll')
-                            ->where('gi.receive_date', '<=', $startDate)
+                            ->where('gi.receive_date', '<', $startDate)
                             ->when($unit, function ($query, $unit) {
                                 return $query->where('f.unit_id', $unit);
                             })
@@ -686,7 +685,7 @@ class StockController extends Controller
 
                 $opeingRetun  = DB::table('mbm_store_inventory.st_return_details as srd')
                                 ->leftJoin('mbm_store_inventory.st_return as sr','sr.id','srd.issue_id')
-                                ->where('srd.created_at', '<=', $startDate)
+                                ->where('srd.created_at', '<', $startDate)
                                 ->when($unit, function ($query, $unit) {
                                     return $query->where('sr.unit_id', $unit);
                                 })
@@ -719,7 +718,7 @@ class StockController extends Controller
                                 ->leftJoin("mr_style AS s", 's.stl_id', 'o.mr_style_stl_id')
                                 ->leftJoin("mr_material_color as c", "c.clr_id", "stid.clr_id")
                                 ->leftJoin("mr_cat_item as i", "i.id", "stid.item_id")
-                                ->where('si.issue_date', '<=', $startDate)
+                                ->where('si.issue_date', '<', $startDate)
                                 ->when($category, function ($query, $category) {
                                     return $query->where('i.mcat_id', $category);
                                 })
@@ -763,7 +762,10 @@ class StockController extends Controller
             // $orKeys = collect(array_merge($openingFCRs, $opeingStIs,$receivedFCRs, $receivedStIs))->unique()->values()->toArray();
 
             $orderId = collect($rollInfos)->pluck('order_id')->toArray();
-            $orderList = DB::table('mr_order_entry')->wherein('order_id',$orderId)->get();
+            $RetunOrderId = collect($retunData)->pluck('order_id')->toArray();
+            $allOrderNInds = array_unique(array_merge($orderId, $RetunOrderId));
+
+            $orderList = DB::table('mr_order_entry')->wherein('order_id',$allOrderNInds)->get();
 
             $data = [];
             $i = 0;
@@ -772,8 +774,32 @@ class StockController extends Controller
             $totalIssue = 0;
             $totalClosing = 0;
             $totalRetunQty = 0;
+
+            $uoms = uom_by_id();
+            $buyer = buyer_by_id();
+            $units = unit_by_id();
+            $color = material_color_by_id();
+            $items = item_by_id();
+            $catagory = item_category_by_id();
+            $uoms = uom_by_id();
+            // dd($orKeys);
+            // $getArray = collect($retunData)
+            // // ->whereIn('ocu_key', $orKeys)
+            // ->pluck('ocu_key')
+            // ->toArray();
+            // dd(collect($issue)->whereIn('ocu_key', $getArray)->toArray());
+                    // dd($getArray);
+            //          dd(
+            //     collect($retunData)->sum('stockQty') +
+            //     collect($retunData)->sum('leftoverQty')+
+            //     collect($retunData)->sum('inventoryQty')
+            // );
+            // dd(collect($rollInfos)->whereIn('ocu_key', ['19739-19154-1', '19742-19156-1'])->toArray());
+            // dd(array_diff($getArray, $orKeys ));
             foreach ($orKeys as $oKey) {
                 $rollInfo = collect($rollInfos)->where('ocu_key', $oKey)->first();
+                $rollInfoIssue = collect($issue)->where('ocu_key', $oKey)->first();
+                $rollInfoRetun = collect($retunData)->where('ocu_key', $oKey)->first();
                 if($request->report_type == 2){
                     $openingYds = collect($openingFCR)->where('ocu_key', $oKey)->sum('openingYds');
                     $openingIssYds = collect($opeinIssue)->where('ocu_key', $oKey)->sum('issueYds');
@@ -786,6 +812,7 @@ class StockController extends Controller
                                 +collect($retunData)->where('ocu_key', $oKey)->sum('leftoverQty')
                                 +collect($retunData)->where('ocu_key', $oKey)->sum('inventoryQty');
                     $issueYds = collect($issue)->where('ocu_key', $oKey)->sum('issueYds');
+                    
                 }else{
                     $receivedYds = collect($openingFCR)->where('ocu_key', $oKey)->sum('openingYds');
                     $retunQty = collect($opeingRetun)->where('ocu_key', $oKey)->sum('stockQty')
@@ -820,7 +847,8 @@ class StockController extends Controller
                     }
 
                     if($opening > 0 || $receivedYds > 0){
-                        $data []= [
+                        
+                        $data [] = [
                             'serial' => ++$i,
                             'keys' => $oKey,
                             'unit_id' => $rollInfo->unit_id,
@@ -837,7 +865,7 @@ class StockController extends Controller
                             'subcat' => $rollInfo->subcat ?? "NA",
                             'roll_no' => $rollInfo->roll_no ?? 'yd.',
                             'git_in' => $rollInfo->gi_id ?? 'yd.',
-                            'uom' => $rollInfo->uom ?? 'yd.',
+                            'uom' => isset($uoms[$rollInfo->uom_id]) ? $uoms[$rollInfo->uom_id]->measurement_name : 'yd.',
                             'opening1' => $openingYds  ?? 0,
                             'retun_qty' => number_format($retunQty,2),
                             // 'opening' => number_format(($openingYds-$openingIssYds),2),
@@ -864,8 +892,137 @@ class StockController extends Controller
                         //
                         // ((($openingYds- $openingIssYds) + $receivedYds + $retunQty) - $issueYds);
                     // }
-                }
+                }else if(!empty($rollInfoIssue)){
+                        $rollInfo = $rollInfoIssue;
+                        $orderQtys = collect($orderList)->where('order_id', $rollInfo->order_id)->sum('order_qty');
+                        $openingYds = collect($openingFCR)->where('ocu_key', $oKey)->sum('openingYds');
+                        $openingIssYds = collect($opeinIssue)->where('ocu_key', $oKey)->sum('issueYds');
+                        $opeingRetunQty = collect($opeingRetun)->where('ocu_key', $oKey)->sum('stockQty')
+                                        +collect($opeingRetun)->where('ocu_key', $oKey)->sum('leftoverQty')
+                                        +collect($opeingRetun)->where('ocu_key', $oKey)->sum('inventoryQty');
 
+                        $receivedYds = collect($receivedFCR)->where('ocu_key', $oKey)->sum('receivedYds');
+                        $retunQty = collect($retunData)->where('ocu_key', $oKey)->sum('stockQty')
+                                    +collect($retunData)->where('ocu_key', $oKey)->sum('leftoverQty')
+                                    +collect($retunData)->where('ocu_key', $oKey)->sum('inventoryQty');
+                        $issueYds = collect($issue)->where('ocu_key', $oKey)->sum('issueYds');
+
+                        if($request->report_type == 2){
+                            $opening = ((($openingYds+$opeingRetunQty)-$openingIssYds));
+                            if(((($opening) + $receivedYds + $retunQty) - $issueYds) < 0){
+                                $opening +=  abs(((($opening) + $receivedYds + $retunQty) - $issueYds));
+                            }
+                            if($opening > 0){
+                                $opening = $opening;
+                            }else{
+                                $opening = 0;
+                            }
+                        }
+
+                       
+
+                       $data [] = [
+                            'serial' => ++$i,
+                            'keys' => $oKey,
+                            'unit_id' => $rollInfo->unit_id,
+                            'unit' => isset($units[$rollInfo->unit_id]) ? $units[$rollInfo->unit_id]['hr_unit_short_name'] : 'NA',
+                            'category' => isset($catagory[$rollInfo->category ?? 1]) ? $catagory[$rollInfo->category ?? 1]->mcat_name :'NA',
+                            'buyer' => isset($buyer[$rollInfo->buyer]) ? $buyer[$rollInfo->buyer]->b_shortname : 'NA',
+                            'order_id' => $rollInfo->order_id ?? 'NA',
+                            'order_code' => collect($orderList)->where('order_id', $rollInfo->order_id)->first()->order_code ?? 'NA',
+                            'style_no' => $rollInfo->style_no ?? 'NA',
+                            'clr_id' => $rollInfo->clr_id ?? 'NA',
+                            'color' => isset($color[$rollInfo->clr_id]) ? $color[$rollInfo->clr_id]->clr_name : 'NA',
+                            'item_name' => isset($items[$rollInfo->item_name]) ? $items[$rollInfo->item_name]->item_name :'Shell',
+                            'subcat' => "Main Fabric",
+                            'roll_no' => $rollInfo->roll_no ?? 'yd.',
+                            'git_in' => $rollInfo->gi_id ?? 'yd.',
+                            'uom' => isset($uoms[$rollInfo->uom_id]) ? $uoms[$rollInfo->uom_id]->measurement_name : 'yd.',
+                            'opening1' => $openingYds  ?? 0,
+                            'retun_qty' => number_format($retunQty,2),
+                            'opening' => number_format(($opening),2),
+                            'openingIs' =>  $openingIssYds ?? 0,
+                            'rcv_qty' => number_format($receivedYds,2),
+                            'order_qty' => number_format($orderQtys,2),
+                            'iss_qty' => number_format($issueYds,2),
+                            'closing' => number_format(((($opening) + $receivedYds + $retunQty) - $issueYds),2),
+                        ];
+
+                        $totalRetunQty += $retunQty;
+                        $totalOpeing += ($opening);
+                        $totalReceived += $receivedYds;
+                        $totalIssue += $issueYds;
+                        $totalClosing +=  ((($opening) + $receivedYds + $retunQty) - $issueYds);
+
+                        // $totalRetunQty += $retunQty;
+                        // $totalOpeing += 0;
+                        // $totalReceived += 0;
+                        // $totalIssue += $rollInfo->issueYds;
+                        // $totalClosing += 0;
+                }else if($rollInfoRetun){
+                     $rollInfo = $rollInfoRetun;
+                        $orderQtys = collect($orderList)->where('order_id', $rollInfo->order_id)->sum('order_qty');
+                        $openingYds = collect($openingFCR)->where('ocu_key', $oKey)->sum('openingYds');
+                        $openingIssYds = collect($opeinIssue)->where('ocu_key', $oKey)->sum('issueYds');
+                        $opeingRetunQty = collect($opeingRetun)->where('ocu_key', $oKey)->sum('stockQty')
+                                        +collect($opeingRetun)->where('ocu_key', $oKey)->sum('leftoverQty')
+                                        +collect($opeingRetun)->where('ocu_key', $oKey)->sum('inventoryQty');
+
+                        $receivedYds = collect($receivedFCR)->where('ocu_key', $oKey)->sum('receivedYds');
+                        $retunQty = collect($retunData)->where('ocu_key', $oKey)->sum('stockQty')
+                                    +collect($retunData)->where('ocu_key', $oKey)->sum('leftoverQty')
+                                    +collect($retunData)->where('ocu_key', $oKey)->sum('inventoryQty');
+                        $issueYds = collect($issue)->where('ocu_key', $oKey)->sum('issueYds');
+
+                        if($request->report_type == 2){
+                            $opening = ((($openingYds+$opeingRetunQty)-$openingIssYds));
+                            if(((($opening) + $receivedYds + $retunQty) - $issueYds) < 0){
+                                $opening +=  abs(((($opening) + $receivedYds + $retunQty) - $issueYds));
+                            }
+                            if($opening > 0){
+                                $opening = $opening;
+                            }else{
+                                $opening = 0;
+                            }
+                        }
+
+                       
+
+                       $data [] = [
+                            'serial' => ++$i,
+                            'keys' => $oKey,
+                            'unit_id' => $rollInfo->unit_id,
+                            'unit' => isset($units[$rollInfo->unit_id]) ? $units[$rollInfo->unit_id]['hr_unit_short_name'] : 'NA',
+                            'category' => isset($catagory[$rollInfo->category ?? 1]) ? $catagory[$rollInfo->category ?? 1]->mcat_name :'NA',
+                            'buyer' => isset($buyer[$rollInfo->buyer]) ? $buyer[$rollInfo->buyer]->b_shortname : 'NA',
+                            'order_id' => $rollInfo->order_id ?? 'NA',
+                            'order_code' => collect($orderList)->where('order_id', $rollInfo->order_id)->first()->order_code ?? 'NA',
+                            'style_no' => $rollInfo->style_no ?? 'NA',
+                            'clr_id' => $rollInfo->clr_id ?? 'NA',
+                            'color' => isset($color[$rollInfo->clr_id]) ? $color[$rollInfo->clr_id]->clr_name : 'NA',
+                            'item_name' => isset($items[$rollInfo->item_name]) ? $items[$rollInfo->item_name]->item_name :'Shell',
+                            'subcat' => "Main Fabric",
+                            'roll_no' => $rollInfo->roll_no ?? 'yd.',
+                            'git_in' => $rollInfo->gi_id ?? 'yd.',
+                            'uom' => isset($uoms[$rollInfo->uom_id]) ? $uoms[$rollInfo->uom_id]->measurement_name : 'yd.',
+                            'opening1' => $openingYds  ?? 0,
+                            'retun_qty' => number_format($retunQty,2),
+                            'opening' => number_format(($opening),2),
+                            'openingIs' =>  $openingIssYds ?? 0,
+                            'rcv_qty' => number_format($receivedYds,2),
+                            'order_qty' => number_format($orderQtys,2),
+                            'iss_qty' => number_format($issueYds,2),
+                            'closing' => number_format(((($opening) + $receivedYds + $retunQty) - $issueYds),2),
+                        ];
+
+                        $totalRetunQty += $retunQty;
+                        $totalOpeing += ($opening);
+                        $totalReceived += $receivedYds;
+                        $totalIssue += $issueYds;
+                        $totalClosing +=  ((($opening) + $receivedYds + $retunQty) - $issueYds);
+                    
+                }
+                   
             }
             // dd(collect($data)->sum('iss_qty'));
             // $data = collect($data1)->filter(function ($item) {
@@ -949,11 +1106,13 @@ class StockController extends Controller
 
 
         $startDate1 = '2024-07-01'. ' 00:00:00';
+        $startDate = date('Y-m-d', strtotime($data['startDate'])); 
+        $endDate = date('Y-m-d', strtotime($data['endDate'])); 
         $dataGet['openingFCR'] = DB::table('mbm_store_inventory.fabric_color_rolls as f')
                     ->leftJoin('mbm_store_inventory.gate_in as gi','f.gi_id','gi.id')
                     // ->whereNull('si.roll')
                     // ->whereBetween('gi.receive_date', [$startDate1, $startDate])
-                    ->where('gi.receive_date', '<', $data['startDate'])
+                    ->where('gi.receive_date', '<', $startDate)
                     ->when($data['unit'], function ($query, $unit) {
                         return $query->where('f.unit_id', $unit);
                     })
@@ -1011,18 +1170,20 @@ class StockController extends Controller
 
         $dataGet['opeingRetun']  = DB::table('mbm_store_inventory.st_return_details as srd')
                         ->leftJoin('mbm_store_inventory.st_return as sr','sr.id','srd.issue_id')
-                        ->where('srd.created_at', '<', $data['startDate'])
+                        ->whereBetween('sr.issue_date', [$startDate, $endDate])
                         ->when($data['unit'], function ($query, $unit) {
                             return $query->where('sr.unit_id', $unit);
                         })
                         ->when($data['category'], function ($query, $category) {
-                            return $query->where('sr.type', $category);
+                            return $query->where('sr.type', 1);
+                            // return $query->where('sr.type', $category);
                         })
                         ->when($data['items'], function ($query, $items) {
                             return $query->whereIn('srd.item_id', $items);
                         })
                         // ->where('srd.order_id',14883) ->where('srd.clr_id',7429)
-                        ->select("srd.id","sr.unit_id","srd.order_id","srd.clr_id",DB::raw("SUM(srd.stock_qty) as stockQty"),
+                        ->select("srd.id","sr.unit_id","srd.order_id","srd.clr_id",
+                        DB::raw("SUM(srd.stock_qty) as stockQty"),
                         DB::raw("SUM(srd.leftover_qty) as leftoverQty"),
                         DB::raw("SUM(srd.inventory_qty) as inventoryQty"),
                         DB::raw("CONCAT_WS('-', srd.order_id, srd.clr_id, sr.unit_id) as ocu_key"),
@@ -1044,7 +1205,7 @@ class StockController extends Controller
                     ->leftJoin("mr_style AS s", 's.stl_id', 'o.mr_style_stl_id')
                     ->leftJoin("mr_material_color as c", "c.clr_id", "stid.clr_id")
                     ->leftJoin("mr_cat_item as i", "i.id", "stid.item_id")
-                    ->where('si.issue_date', '<', $data['startDate'])
+                    ->where('si.issue_date', '<', $startDate)
                     ->when($data['category'], function ($query, $category) {
                         return $query->where('i.mcat_id', $category);
                     })
@@ -1060,7 +1221,7 @@ class StockController extends Controller
         $dataGet['receivedFCR'] = DB::table('mbm_store_inventory.fabric_color_rolls as f')
                     ->leftJoin('mbm_store_inventory.gate_in as gi','f.gi_id','gi.id')
                     // ->whereNull('si.roll')
-                    ->whereBetween('gi.receive_date', [$data['startDate'], $data['endDate']])
+                    ->whereBetween('gi.receive_date', [$startDate, $endDate])
                     ->when($data['unit'], function ($query, $unit) {
                         return $query->where('f.unit_id', $unit);
                     })
@@ -1121,17 +1282,20 @@ class StockController extends Controller
                 ->leftJoin('mbm_store_inventory.st_stocks as sts', 'stid.stock_id', '=', 'sts.id')
                 ->leftJoin('mbm_store_inventory.st_issue as si', 'si.id', '=', 'stid.issue_id')
                 ->when($data['unit'], function ($query, $unit) {
-                    return $query->where('sts.unit_id', $unit);
+                    return $query->where('si.unit_id', $unit);
                 })
-                ->select("stid.id","sts.unit_id","sts.art_id","stid.order_id","stid.clr_id",DB::raw("SUM(stid.qty) as issueYds"),
-                DB::raw("CONCAT_WS('-', stid.order_id, CASE WHEN stid.clr_id > 0 THEN stid.clr_id ELSE 'n/a' END, sts.unit_id) as ocu_key"),
+                // "sts.art_id",
+                ->select("stid.id","si.unit_id","stid.order_id","stid.clr_id",'si.style_no','si.type as category','si.buyer_id as buyer','stid.item_id as item_name','stid.clr_id','stid.uom_id',
+                DB::raw("SUM(stid.qty) as issueYds"),
+                DB::raw("CONCAT_WS('-', stid.order_id, CASE WHEN stid.clr_id > 0 THEN stid.clr_id ELSE 'n/a' END, si.unit_id) as ocu_key"),
                 DB::raw("sum(o.order_qty) as order_qty")
                 )
                 ->leftJoin("mr_order_entry as o", "o.order_id", "stid.order_id")
                 ->leftJoin("mr_style AS s", 's.stl_id', 'o.mr_style_stl_id')
                 ->leftJoin("mr_material_color as c", "c.clr_id", "stid.clr_id")
                 ->leftJoin("mr_cat_item as i", "i.id", "stid.item_id")
-                ->whereBetween('si.issue_date', [$data['startDate'], $data['endDate']])
+                // ->where('si.order_no','25H2LEV1074')
+                ->whereBetween('si.issue_date', [$startDate, $endDate])
                 ->when($data['category'], function ($query, $category) {
                     return $query->where('i.mcat_id', $category);
                 })
@@ -1140,21 +1304,24 @@ class StockController extends Controller
                 })
                 ->groupBy('ocu_key')
                 ->get();
-
+        // dd(collect($dataGet['issue']));  
         $dataGet['retunData']  = DB::table('mbm_store_inventory.st_return_details as srd')
                 ->leftJoin('mbm_store_inventory.st_return as sr','sr.id','srd.issue_id')
-                ->whereBetween('srd.created_at', [$data['startDate'], $data['endDate']])
+                ->whereBetween('sr.issue_date', [$startDate, $endDate])
+                // ->whereBetween('srd.created_at', ['2025-05-01 00:00:00.000000','2025-05-28 09:52:31.000000'])
+                // ->where('sr.unit_id', 1)
                 ->when($data['unit'], function ($query, $unit) {
                     return $query->where('sr.unit_id', $unit);
                 })
                 ->when($data['category'], function ($query, $category) {
-                    return $query->where('sr.type', $category);
+                    // return $query->where('sr.type', 1);
+                     return $query->where('sr.type', $category);
                 })
                 ->when($data['items'], function ($query, $items) {
                     return $query->whereIn('srd.item_id', $items);
                 })
-                // ->where('srd.order_id',14883) ->where('srd.clr_id',7429)
-                ->select("srd.id","sr.unit_id","srd.order_id","srd.clr_id",DB::raw("SUM(srd.stock_qty) as stockQty"),
+                ->select("srd.id","sr.unit_id","srd.order_id","srd.clr_id","sr.type as category","sr.buyer_id as buyer","srd.item_id as item_name","srd.clr_id","srd.uom_id",
+                DB::raw("SUM(srd.stock_qty) as stockQty"),
                 DB::raw("SUM(srd.leftover_qty) as leftoverQty"),
                 DB::raw("SUM(srd.inventory_qty) as inventoryQty"),
                 DB::raw("CONCAT_WS('-', srd.order_id, srd.clr_id, sr.unit_id) as ocu_key"),
@@ -1162,11 +1329,34 @@ class StockController extends Controller
                 ->groupBy('ocu_key')
                 ->get();
 
+    //     dd(
+    //     collect($dataGet['retunData'])->sum('stockQty') +
+    //     collect($dataGet['retunData'])->sum('leftoverQty')+
+    //     collect($dataGet['retunData'])->sum('inventoryQty')
+    // );
         $dataGet['openingFCRKeyBy'] =  collect($dataGet['openingFCR'])->keyBy('ocu_key')->toArray();
         $dataGet['receivedFCRKeyBy'] =  collect($dataGet['receivedFCR'])->keyBy('ocu_key')->toArray();
+        $dataGet['issueFCRKeyBy'] =  collect($dataGet['issue'])->keyBy('ocu_key')->toArray();
+        $dataGet['retunDataKeyBy'] =  collect($dataGet['retunData'])->keyBy('ocu_key')->toArray();
         $dataGet['openingFCRs'] = array_keys($dataGet['openingFCRKeyBy']);
         $dataGet['receivedFCRs'] = array_keys($dataGet['receivedFCRKeyBy']);
-        $dataGet['orKeys'] = collect(array_merge($dataGet['openingFCRs'], $dataGet['receivedFCRs']))->unique()->values()->toArray();
+        $dataGet['issueFCRs'] = array_keys($dataGet['issueFCRKeyBy']);
+        $dataGet['retunDataFCRs'] = array_keys( $dataGet['retunDataKeyBy']);
+        $dataGet['orKeys'] = collect(array_merge(
+                                    $dataGet['openingFCRs'],
+                                    $dataGet['receivedFCRs'],
+                                    $dataGet['issueFCRs'],
+                                    $dataGet['retunDataFCRs']
+                                ))->unique()->values()->toArray();
+                                
+        // $dataGet['rollInfos'] = collect(array_merge(
+        //                         $dataGet['openingFCR'],
+        //                         $dataGet['receivedFCR'],
+        //                         $dataGet['issueFCRs'],
+        //                         $dataGet['retunDataFCRs']
+        //                     ))->unique('ocu_key')->values()->toArray();
+
+        // $dataGet['orKeys'] = collect(array_merge($dataGet['openingFCRs'], $dataGet['receivedFCRs'], $dataGet['issue'], $dataGet['retunData']))->unique()->values()->toArray();
         $dataGet['rollInfos'] = collect(array_merge($dataGet['openingFCR'], $dataGet['receivedFCR']))->unique('ocu_key')->values()->toArray();
 
         return $dataGet;

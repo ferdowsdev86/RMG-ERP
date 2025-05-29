@@ -574,8 +574,10 @@ class ReportBuilderController extends Controller
 
     public function erp_issue_report($input)
     {
-        $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
-        $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
+        $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date']: '';
+        $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date']: '';
+        // $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
+        // $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
 
         $query = DB::table('mbm_store_inventory.st_issue_details as sid')
             ->leftJoin('mbm_store_inventory.st_issue as si', 'sid.issue_id', 'si.id')
@@ -672,6 +674,7 @@ class ReportBuilderController extends Controller
         $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : date('Y-m-d');*/
         $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
         $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
+
         $unit = $input['unit'] ?? '';
         $orders = $input['orders'] ?? '';
         $getColor = material_color_by_id();
@@ -679,12 +682,13 @@ class ReportBuilderController extends Controller
         $getUom = uom_by_id();
         $getItem = item_by_id();
         $getBuyer = buyer_by_id();
+        // dd([$from_date, $to_date]);
 
         $query = DB::table('mbm_store_inventory.st_return_details as srd')
             ->leftJoin('mbm_store_inventory.st_return as sr', 'sr.id', 'srd.issue_id')
             // ->whereBetween('srd.created_at', [$from_date, $to_date])
             ->when(isset($from_date) && $from_date != '', function ($q) use ($from_date, $to_date) {
-                return $q->whereBetween('srd.created_at', [$from_date, $to_date]);
+                return $q->whereBetween('sr.issue_date', [$from_date, $to_date]);
             })
             ->when(isset($input['category']), function ($q) use ($input) {
                 if ($input['category'] == 1) {
@@ -704,7 +708,7 @@ class ReportBuilderController extends Controller
             )
             ->groupBy('ocu_key')
             ->get();
-
+         
         // 🔹 Fetch Related Data in Bulk (Better Performance)
         $getUserId = $query->pluck('created_by')->unique()->toArray();
         $users = DB::table('users')

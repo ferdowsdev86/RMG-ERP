@@ -218,7 +218,8 @@ export default {
             this.po_details.forEach(p => {
                 this.po.total_amount += parseFloat(p.total_price) || 0;
             });
-
+            this.po.vat = 0;
+            this.po.discount = 0;
             this.po.discount_amount = (this.po.total_amount * (this.po.discount || 0)) / 100;
             this.fields.vat_amount = (this.po.total_amount * (this.po.vat || 0)) / 100;
 
@@ -238,7 +239,7 @@ export default {
                 $('.app-loader').show();
                 //  axios.post('/mcontrading/sales/sales-po', this.fields)
                 let data = {po_id: this.po, po_details: this.po_details,};
-                axios.post(this.base_url+'/mcontrading/sales/po-approved/', data)
+                axios.post(this.base_url+'/mcontrading/sales/po-approved', data)
                     .then(res => {
                         $.notify(res.data.message, res.data.type);
                         if(res.data.type == 'success'){

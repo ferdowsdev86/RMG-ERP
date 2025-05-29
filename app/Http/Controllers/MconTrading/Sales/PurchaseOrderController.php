@@ -542,7 +542,8 @@ class PurchaseOrderController extends Controller
     {
         $data['type'] = 'error';
         try {
-            $poDetails = DB::table('mcontrading.sales_po_details as pd')
+            $data['poInfo'] = DB::table('mcontrading.sales_po as po')->where('po.id', $id)->first();
+            $data['poDetails'] = DB::table('mcontrading.sales_po_details as pd')
                 ->select('pd.id','pd.unit_price', 'pd.po_qty', 'pd.total_price', 'p.name as product_name', 'c.name as category_name', 'pu.unit_name')
                 ->leftJoin('pms.products as p', 'pd.product_id', 'p.id')
                 ->leftJoin('pms.product_units as pu', 'p.product_unit_id', '=', 'pu.id')
@@ -551,7 +552,7 @@ class PurchaseOrderController extends Controller
                 ->get();
             // dd($poDetails);
             $data['type'] = 'success';
-            $data['values'] = $poDetails;
+            $data['values'] = $data;
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
         }

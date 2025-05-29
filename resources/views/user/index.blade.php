@@ -455,7 +455,7 @@
                                   <a href="{{ url('mcontrading') }}">
                                     <div class="bg-white feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                         <div class="feature-i iq-bg-warning custom-menu-item-mobile">
-                                          <i class="las la-recycle"></i>
+                                          <i class="lab la-mastodon"></i>
                                         </div>
                                         <div class="feature-icon">
                                             <h6><b>MCON Trading</b></h6>

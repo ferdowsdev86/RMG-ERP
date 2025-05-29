@@ -6295,7 +6295,7 @@ class GateIn2InventoryController extends Controller
                 ->select([
                     'sw.name as warehouse_name',
                     'sb.name as bin_name',
-                    'mb.b_shortname',
+                    // 'mb.b_shortname',
                     'ms.stl_no',
                     'moe.order_code',
                     'mmc.clr_name',
@@ -6306,6 +6306,7 @@ class GateIn2InventoryController extends Controller
                     'gi.package',
                     'fcr.bin_id',
                     DB::raw('CONCAT_WS("-", moe.order_code, mmc.clr_name) as ord_clr'),
+                    DB::raw("CASE WHEN mb.b_shortname = null THEN 'LEVIS' ELSE mb.b_shortname END as b_shortname")
                 ])
                 ->get();
             $ordClr = collect($getData)->groupBy('ord_clr', true)
@@ -6320,10 +6321,17 @@ class GateIn2InventoryController extends Controller
                     $bin_summary->totalYds = collect($q)->sum('inv_yds')??0;
                     return $bin_summary;
                 })->values();
+            $buyerSummary = collect($getData)->groupBy('b_shortname', true)
+                ->map(function($q){
+                    $bin_summary = $q->first();
+                    $bin_summary->totalYds = collect($q)->sum('inv_yds')??0;
+                    return $bin_summary;
+                })->values();
             $data['type'] = 'success';
             $data['values'] = [
                 'order_data' => $ordClr,
                 'bin_data' => $binSummary,
+                'buyer_data' => $buyerSummary,
                 'total_summary' => collect($getData)->sum('inv_yds')??0
             ];
         } catch (\Exception $e) {

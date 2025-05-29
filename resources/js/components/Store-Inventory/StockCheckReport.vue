@@ -95,49 +95,97 @@
 
                                         </div>
                                         <div class="row mb-1" style="margin-top: 1px;">
-                                            <button v-if="isCollapsed"  @click="isCollapsed = !isCollapsed" class="btn btn-primary1" style="width: 100%;text-align: left;">
-                                                <!-- Buyer wise Summary -->
-                                                <i data-v-2edc8225="" class="fa fa-minus-square text-danger" style="font-size: 18px; margin-right: 20px; background: rgb(236, 236, 236);"></i> Summary by WareHouse
-                                            </button>
+                                            <div class="col-sm-6">
+                                                <button v-if="isCollapsed"  @click="isCollapsed = !isCollapsed" class="btn btn-primary1" style="width: 100%;text-align: left;">
+                                                    <!-- Buyer wise Summary -->
+                                                    <i data-v-2edc8225="" class="fa fa-minus-square text-danger" style="font-size: 18px; margin-right: 20px; background: rgb(236, 236, 236);"></i> Summary by WareHouse
+                                                </button>
 
-                                            <button v-else @click="isCollapsed = !isCollapsed" class="btn btn-primary1" style="width: 100%;text-align: left;">
-                                                <!-- Buyer wise Summary -->
-                                                <i data-v-2edc8225="" class="fa fa-plus-square text-success" style="font-size: 18px; margin-right: 20px; background: rgb(236, 236, 236);"></i> Summary by WareHouse
-                                            </button>
+                                                <button v-else @click="isCollapsed = !isCollapsed" class="btn btn-primary1" style="width: 100%;text-align: left;">
+                                                    <!-- Buyer wise Summary -->
+                                                    <i data-v-2edc8225="" class="fa fa-plus-square text-success" style="font-size: 18px; margin-right: 20px; background: rgb(236, 236, 236);"></i> Summary by WareHouse
+                                                </button>
 
 
-                                            <transition name="fade">
-                                                <div v-if="isCollapsed" style="width:100%">
-                                                    <div class="card card-body pt-0">
-                                                        <table class="table table-striped table-bordered  table-hover table-fixed item-table-head">
-                                                            <thead>
-                                                                <tr>
-                                                                    <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">SL</th>
-                                                                    <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">WareHouse </th>
-                                                                    <!-- <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Bin</th> -->
-                                                                    <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Yds</th>
-                                                                    
-                                                                </tr>
-                                                            </thead>
-                                                            
-                                                            <tbody style="position: relative;">
-                                                                <tr  v-for="(row, key) in bin_summary" :key="key">
-                                                                    <td class="text-left">{{ key+1 }}</td>
-                                                                    <td class="text-left">{{  row.warehouse_name == null?'WH-N':row.warehouse_name }}</td>
-                                                                    <!-- <td class="text-left">{{  row.bin_name }}</td> -->
-                                                                    <td class="text-left">{{ Math.round(row.totalYds) }}</td>
-                                                                    
-                                                                </tr>
-                                                                <tr>
-                                                                    <td colspan="2"><h4 class="text-center">Total</h4></td>
-                                                                    <td ><h4 class="">{{ Math.round(total_summary) }}</h4></td>
-                                                                </tr>
-                                                            </tbody>
-                                                        </table>
-                                                    <!-- This is some collapsible content. -->
+                                                <transition name="fade">
+                                                    <div v-if="isCollapsed" style="width:100%">
+                                                        <div class="card card-body pt-0">
+                                                            <table class="table table-striped table-bordered  table-hover table-fixed item-table-head">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">SL</th>
+                                                                        <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">WareHouse </th>
+                                                                        <!-- <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Bin</th> -->
+                                                                        <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Yds</th>
+                                                                        
+                                                                    </tr>
+                                                                </thead>
+                                                                
+                                                                <tbody style="position: relative;">
+                                                                    <tr  v-for="(row, key) in bin_summary" :key="key">
+                                                                        <td class="text-left">{{ key+1 }}</td>
+                                                                        <td class="text-left">{{  row.warehouse_name == null?'WH-N':row.warehouse_name }}</td>
+                                                                        <!-- <td class="text-left">{{  row.bin_name }}</td> -->
+                                                                        <td class="text-left">{{ Math.round(row.totalYds) }}</td>
+                                                                        
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td colspan="2"><h4 class="text-center">Total</h4></td>
+                                                                        <td ><h4 class="">{{ Math.round(total_summary) }}</h4></td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        <!-- This is some collapsible content. -->
+                                                        </div>
                                                     </div>
-                                                </div>
-                                            </transition>
+                                                </transition>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <button v-if="isCollapsed"  @click="isCollapsed = !isCollapsed" class="btn btn-primary1" style="width: 100%;text-align: left;">
+                                                    <!-- Buyer wise Summary -->
+                                                    <i data-v-2edc8225="" class="fa fa-minus-square text-danger" style="font-size: 18px; margin-right: 20px; background: rgb(236, 236, 236);"></i> Summary by WareHouse
+                                                </button>
+
+                                                <button v-else @click="isCollapsed = !isCollapsed" class="btn btn-primary1" style="width: 100%;text-align: left;">
+                                                    <!-- Buyer wise Summary -->
+                                                    <i data-v-2edc8225="" class="fa fa-plus-square text-success" style="font-size: 18px; margin-right: 20px; background: rgb(236, 236, 236);"></i> Summary by Buyer
+                                                </button>
+
+
+                                                <transition name="fade">
+                                                    <div v-if="isCollapsed" style="width:100%">
+                                                        <div class="card card-body pt-0">
+                                                            <table class="table table-striped table-bordered  table-hover table-fixed item-table-head">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">SL</th>
+                                                                        <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Buyer </th>
+                                                                        <!-- <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Bin</th> -->
+                                                                        <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Yds</th>
+                                                                        
+                                                                    </tr>
+                                                                </thead>
+                                                                
+                                                                <tbody style="position: relative;">
+                                                                    <tr  v-for="(row, key) in buyer_summary" :key="key">
+                                                                        <td class="text-left">{{ key+1 }}</td>
+                                                                        <td class="text-left">{{  row.b_shortname == null?'LEVIS':row.b_shortname }}</td>
+                                                                        <!-- <td class="text-left">{{  row.bin_name }}</td> -->
+                                                                        <td class="text-left">{{ Math.round(row.totalYds) }}</td>
+                                                                        
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td colspan="2"><h4 class="text-center">Total</h4></td>
+                                                                        <td ><h4 class="">{{ Math.round(total_summary) }}</h4></td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        <!-- This is some collapsible content. -->
+                                                        </div>
+                                                    </div>
+                                                </transition>
+                                            </div>
+                                                
                                         </div>
 
                                     </div>
@@ -475,6 +523,7 @@
                     packages: null,
                 },
                 bin_summary:[],
+                buyer_summary:[],
                 ord_data:[],
                 total_summary:0,
                 tableData: [],
@@ -962,6 +1011,7 @@
                 .then(res => {
                     if (res.data.type == 'success') {
                         this.bin_summary = res.data.values.bin_data;
+                        this.buyer_summary = res.data.values.buyer_data;
                         this.ord_data = res.data.values.order_data;
                         this.total_summary = res.data.values.total_summary;
                     }

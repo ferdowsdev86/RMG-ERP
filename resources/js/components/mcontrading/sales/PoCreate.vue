@@ -463,7 +463,8 @@ export default {
             this.totalAmountCalculation();
         },
         amountCalculation(p) {
-            p.total_price = p.unit_price * p.po_qty;
+            let price = p.unit_price.replace(/,/g, "");
+            p.total_price = parseFloat(price * p.po_qty).toFixed(2);
             this.totalAmountCalculation();
         },
         totalAmountCalculation() {

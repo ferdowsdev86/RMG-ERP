@@ -1143,7 +1143,7 @@ methods: {
         this.fields.total_smv = this.total_smv;
         this.fields.manual_smv = this.operation_list.flatMap(part => part.operations || []).filter(op => [59,60].includes(parseInt(op.mc_id)))
             .reduce((total, { smv }) => total + parseFloat(smv || 0), 0).toFixed(2);
-        this.fields.machine_smv = parseFloat(this.fields.total_smv || 0) - parseFloat(this.fields.manual_smv || 0);
+        this.fields.machine_smv = (parseFloat(this.fields.total_smv || 0) - parseFloat(this.fields.manual_smv || 0)).toFixed(2);
         this.pitchTimeCalculation();
         this.effeciency_calculation();
 

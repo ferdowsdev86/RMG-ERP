@@ -451,7 +451,7 @@
                                 </div>
                               @endif
                               @if(auth()->user()->module_permission('PMS'))
-                                <div class="col-md-3 col-xs-4 col-mobile-6">
+                                <div class="col-md-3 col-xs-4 col-mobile-6 pr-0">
                                   <a href="{{ url('mcontrading') }}">
                                     <div class="bg-white feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                         <div class="feature-i iq-bg-warning custom-menu-item-mobile">

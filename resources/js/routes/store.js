@@ -7,6 +7,7 @@ import Search from '../components/Store-Inventory/reports/Index.vue';
 import GateInForeign from '../components/Store-Inventory/GateIn/Index.vue';
 import GateInLocal from '../components/Store-Inventory/DirectGateIn/Index.vue';
 import PendingOrderList from '../components/Store-Inventory/Issue/PendingOrderList.vue';
+import StockCheck from '../components/Store-Inventory/StockCheckReport.vue';
 
 const router = new VueRouter({
     mode: 'history',
@@ -170,6 +171,15 @@ const router = new VueRouter({
             component: () => import('../components/Store-Inventory/GateInToInventory'),
             meta: {
                 title: 'Gate In To Inventory',
+            },
+            props: true
+        },
+        {
+            path: '/store_inventory/stock-check-report',
+            name: 'stockCheckReport',
+            component: StockCheck,
+            meta: {
+                title: 'Stock Check',
             },
             props: true
         },

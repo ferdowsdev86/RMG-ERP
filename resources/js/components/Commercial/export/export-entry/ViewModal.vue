@@ -3256,8 +3256,16 @@
                                             <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%" v-else>
                                                 <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{ parseInt(item.lc_type) === 2 ? 'L/C' : 'Contract' }} Issuing Bank:</b></p>
                                                 <p style="margin:0;">
-                                                    <b>{{ item.lc_issue_bank }}</b><br>
-                                                    <b v-html="item.buyer_bank_branch_address"></b>
+                                                    <template v-if="apparel_invoice === false">
+                                                        <b>{{ item.lsa_bank_name }}</b><br>
+                                                        <b v-html="item.lsa_bank_branch_address"></b>
+                                                    </template>
+                                                    <template v-else>
+                                                        <b>{{ item.lc_issue_bank }}</b><br>
+                                                        <b v-html="item.buyer_bank_branch_address"></b>
+                                                    </template>
+                                                    <!-- <b>{{ item.lc_issue_bank }}</b><br>
+                                                    <b v-html="item.buyer_bank_branch_address"></b> -->
                                                 </p>
                                             </td>
                                         </tr>

@@ -31,6 +31,8 @@ class ERPUsageTrackingController extends Controller
         $finance = $this->finance_data($dateRange);
         $ie = $this->ie_data($dateRange);
 
+        // dd($hr,$merchandising,$commercial,$store,$finance);
+
         $hr['usage_pct'] = number_format(($hr['total_records']/$this->total_erp_records)*100,2,'.','');
         $merchandising['usage_pct'] = number_format(($merchandising['total_records']/$this->total_erp_records)*100,2,'.','');
         $commercial['usage_pct'] = number_format(($commercial['total_records']/$this->total_erp_records)*100,2,'.','');
@@ -76,7 +78,7 @@ class ERPUsageTrackingController extends Controller
             'recruitment' => DB::table('hr_worker_recruitment')->whereBetween('created_at',$dateRange)->whereNotNull('worker_created_by')->select('worker_id as id','worker_created_by as created_by')->get(),
             'benefits' => DB::table('hr_benefits')->whereBetween('created_at',$dateRange)->whereNotNull('created_by')->select('ben_id as id','created_by')->get(),
             'increments' => DB::table('hr_increment as i')
-            ->join('users as u','i.created_by','u.associate_id')
+            ->join('users as u','i.created_by','u.id')
             ->whereBetween('i.created_at',$dateRange)->whereNotNull('i.created_by')->select('i.id','u.id as created_by')->get(),
             'end_of_jobs' => DB::table('hr_all_given_benefits')->whereBetween('created_at',$dateRange)->whereNotNull('created_by')->select('id','created_by')->get(),
             'hr_shift' => DB::table('hr_shift')->whereBetween('created_at',$dateRange)->whereNotNull('created_by')->select('hr_shift_id as id','created_by')->get(),
@@ -87,6 +89,11 @@ class ERPUsageTrackingController extends Controller
         ];
 
         $TotalRecords = $TotalOperation = $TotalCoreOperation = $TotalAdvanceOperation = $TotalUnusedOperation =  0;
+        $operations = [
+            'core_operation' => [],
+            'advance_operation' => [],
+            'unused_operation' => [],
+        ];
         // $UserWiseRecords = [];
         $operationUserWiseRecords = [];
 
@@ -94,7 +101,14 @@ class ERPUsageTrackingController extends Controller
             $TotalOperation++;
             $TotalCoreOperation++;
             $TotalRecords += $query->count();
-            $TotalUnusedOperation = $TotalUnusedOperation + ($query->count() > 0 ? 0 : 1);
+            if($query->count() == 0)
+            {
+                $TotalUnusedOperation++;
+                $operations['unused_operation'][] = strtoupper(str_replace('_',' ',$key));
+            }
+            $operations['core_operation'][] = strtoupper(str_replace('_',' ',$key));
+            
+            // $TotalUnusedOperation = $TotalUnusedOperation + ($query->count() > 0 ? 0 : 1);
             // foreach ($query as $record) {
             //     $createdBy = $record->created_by;
             //     if (!isset($UserWiseRecords[$createdBy])) {
@@ -121,6 +135,7 @@ class ERPUsageTrackingController extends Controller
             'total_core_operation' => $TotalCoreOperation,
             'total_advance_operation' => $TotalAdvanceOperation,
             'total_records' => $TotalRecords,
+            'operations' => $operations,
             // 'user_records' => $UserWiseRecords,
             'user_records' => $operationUserWiseRecords,
             'usage_pct'    => 0,
@@ -152,19 +167,33 @@ class ERPUsageTrackingController extends Controller
         ];
 
         $TotalRecords = $TotalOperation = $TotalCoreOperation = $TotalAdvanceOperation =  $TotalUnusedOperation = 0;
+        $operations = [
+            'core_operation' => [],
+            'advance_operation' => [],
+            'unused_operation' => [],
+        ];
         // $UserWiseRecords = [];
         $operationUserWiseRecords = [];
         foreach ($data as $key => $query) {
             $TotalOperation++;
             $TotalRecords += $query->count();
-            $TotalUnusedOperation = $TotalUnusedOperation + ($query->count() > 0 ? 0 : 1);
+            // $TotalUnusedOperation = $TotalUnusedOperation + ($query->count() > 0 ? 0 : 1);
 
             if(in_array($key,['style_costing','order_costing']))
             {
                 $TotalAdvanceOperation++;
+                $operations['advance_operation'][] = strtoupper(str_replace('_',' ',$key));
             }else{
                 $TotalCoreOperation++;
+                
+                $operations['core_operation'][] = strtoupper(str_replace('_',' ',$key));
+                
             }
+            if($query->count() == 0)
+                {
+                    $TotalUnusedOperation++;
+                    $operations['unused_operation'][] = strtoupper(str_replace('_',' ',$key));
+                }
             // foreach ($query as $record) {
             //     $createdBy = $record->created_by;
             //     if (!isset($UserWiseRecords[$createdBy])) {
@@ -190,6 +219,7 @@ class ERPUsageTrackingController extends Controller
             'total_core_operation' => $TotalCoreOperation,
             'total_advance_operation' => $TotalAdvanceOperation,
             'total_records' => $TotalRecords,
+            'operations' => $operations,
             // 'user_records' => $UserWiseRecords,
             'user_records' => $operationUserWiseRecords,
             'usage_pct'    => 0,
@@ -217,16 +247,22 @@ class ERPUsageTrackingController extends Controller
             'shipping_documents' => DB::table('mbmcomm.export_shipping_documents')->whereBetween('created_at',$dateRange)->whereNotNull('created_by')->select('id','created_by')->get(),
             'bank_doc_submission' => DB::table('mbmcomm.bank_doc_submission')->whereBetween('created_at',$dateRange)->whereNotNull('created_by')->select('id','created_by')->get(),
             'vessel_booking' => DB::table('mbmcomm.cm_vessel_bookings')->whereBetween('created_at',$dateRange)->whereNotNull('created_by')->select('id','created_by')->get(),
-            'apparel_invoice_tracking' => DB::table('mbmcomm.apparel_invoice_tracking')->whereBetween('created_at',$dateRange)->whereNotNull('created_by')->select('id','created_by')->get(),
             'payment_planning' => DB::table('mbmcomm.cm_export_payment_planning_master')->whereBetween('created_at',$dateRange)->whereNotNull('created_by')->select('id','created_by')->get(),
             'rtgs' => DB::table('mbmcomm.rtgs_master')->whereBetween('created_at',$dateRange)->whereNotNull('created_by')->select('id','created_by')->get(),
             'discounting' => DB::table('mbmcomm.cm_export_discounting_master')->whereBetween('created_at',$dateRange)->whereNotNull('created_by')->select('id','created_by')->get(),
+            'apparel_payment_receive' => DB::table('mbmcomm.apparel_invoice_tracking')->whereNotNull('created_by')->whereBetween('created_at',$dateRange)->select('id','created_by')->get(),
+            'apparel_payment_release' => DB::table('mbmcomm.apparel_payment_release')->whereNotNull('created_by')->whereBetween('created_at',$dateRange)->select('id','created_by')->get(),
             'bank_advice' => DB::table('mbmcomm.cm_bank_advice_master')->whereNotNull('created_by')->whereBetween('created_at',$dateRange)->select('id','created_by')->get(),
             'cash_incentive' => DB::table('mbmcomm.cm_cash_incentive_master')->whereNotNull('created_by')->whereBetween('created_at',$dateRange)->select('id','created_by')->get(),
             'bill' => DB::table('mbm_bt.bill_receive')->where('department_id',56)->whereBetween('created_at',$dateRange)->whereNotNull('created_by')->select('id','created_by')->get(),
         ];
 
         $TotalRecords = $TotalOperation = $TotalCoreOperation = $TotalAdvanceOperation = $TotalUnusedOperation = 0;
+        $operations = [
+            'core_operation' => [],
+            'advance_operation' => [],
+            'unused_operation' => [],
+        ];
         // $UserWiseRecords = [];
         $operationUserWiseRecords = [];
 
@@ -235,14 +271,16 @@ class ERPUsageTrackingController extends Controller
             $TotalOperation++;
             $TotalCoreOperation++;
             $TotalRecords += $query->count();
-            $TotalUnusedOperation = $TotalUnusedOperation + ($query->count() > 0 ? 0 : 1);
-            // foreach ($query as $record) {
-            //     $createdBy = $record->created_by;
-            //     if (!isset($UserWiseRecords[$createdBy])) {
-            //         $UserWiseRecords[$createdBy] = 0;
-            //     }
-            //     $UserWiseRecords[$createdBy]++;
-            // }
+            if($query->count() == 0)
+            {
+                $TotalUnusedOperation++;
+                $operations['unused_operation'][] = strtoupper(str_replace('_',' ',$key));
+            }
+                
+            $operations['core_operation'][] = strtoupper(str_replace('_',' ',$key));
+            
+            // $TotalUnusedOperation = $TotalUnusedOperation + ($query->count() > 0 ? 0 : 1);
+
             if(!isset($operationUserWiseRecords[$key]))
             {
                 $opr_total_records = count($query);
@@ -261,6 +299,7 @@ class ERPUsageTrackingController extends Controller
             'total_core_operation' => $TotalCoreOperation,
             'total_advance_operation' => $TotalAdvanceOperation,
             'total_records' => $TotalRecords,
+            'operations' => $operations,
             // 'user_records' => $UserWiseRecords,
             'user_records' => $operationUserWiseRecords,
             'usage_pct'    => 0,
@@ -282,19 +321,33 @@ class ERPUsageTrackingController extends Controller
         ];
 
         $TotalRecords = $TotalOperation = $TotalCoreOperation = $TotalAdvanceOperation = $TotalUnusedOperation =  0;
+        $operations = [
+            'core_operation' => [],
+            'advance_operation' => [],
+            'unused_operation' => [],
+        ];
         // $UserWiseRecords = [];
         $operationUserWiseRecords = [];
 
         foreach ($data as $key => $query) {
             $TotalOperation++;
             $TotalRecords += $query->count();
-            $TotalUnusedOperation = $TotalUnusedOperation + ($query->count() > 0 ? 0 : 1);
+            // $TotalUnusedOperation = $TotalUnusedOperation + ($query->count() > 0 ? 0 : 1);
             if(in_array($key,['bundle_slips','laysheet']))
             {
                 $TotalAdvanceOperation++;
+                $operations['advance_operation'][] = strtoupper(str_replace('_',' ',$key));
             }else{
+
                 $TotalCoreOperation++;
+                $operations['core_operation'][] = strtoupper(str_replace('_',' ',$key));
+                
             }
+             if($query->count() == 0)
+                {
+                    $TotalUnusedOperation++;
+                    $operations['unused_operation'][] = strtoupper(str_replace('_',' ',$key));
+                }
             // foreach ($query as $record) {
             //     $createdBy = $record->created_by;
             //     if (!isset($UserWiseRecords[$createdBy])) {
@@ -320,6 +373,7 @@ class ERPUsageTrackingController extends Controller
             'total_core_operation' => $TotalCoreOperation,
             'total_advance_operation' => $TotalAdvanceOperation,
             'total_records' => $TotalRecords,
+            'operations' => $operations,
             // 'user_records' => $UserWiseRecords,
             'user_records' => $operationUserWiseRecords,
             'usage_pct'    => 0,
@@ -345,18 +399,30 @@ class ERPUsageTrackingController extends Controller
         ];
 
         $TotalRecords = $TotalOperation = $TotalCoreOperation = $TotalAdvanceOperation = $TotalUnusedOperation = 0;
+        $operations = [
+            'core_operation' => [],
+            'advance_operation' => [],
+            'unused_operation' => [],
+        ];
         // $UserWiseRecords = [];
         $operationUserWiseRecords = [];
 
         foreach ($data as $key => $query) {
             $TotalOperation++;
             $TotalRecords += $query->count();
-            $TotalUnusedOperation = $TotalUnusedOperation + ($query->count() > 0 ? 0 : 1);
+            // $TotalUnusedOperation = $TotalUnusedOperation + ($query->count() > 0 ? 0 : 1);
             if(in_array($key,['fabric_inspection','accessories_inspection']))
             {
                 $TotalAdvanceOperation++;
+                $operations['advance_operation'][] = strtoupper(str_replace('_',' ',$key));
             }else{
                 $TotalCoreOperation++;
+                $operations['core_operation'][] = strtoupper(str_replace('_',' ',$key));
+            }
+            if($query->count() == 0)
+            {
+                $TotalUnusedOperation++;
+                $operations['unused_operation'][] = strtoupper(str_replace('_',' ',$key));
             }
             // foreach ($query as $record) {
             //     $createdBy = $record->created_by;
@@ -383,6 +449,7 @@ class ERPUsageTrackingController extends Controller
             'total_core_operation' => $TotalCoreOperation,
             'total_advance_operation' => $TotalAdvanceOperation,
             'total_records' => $TotalRecords,
+            'operations' => $operations,
             // 'user_records' => $UserWiseRecords,
             'user_records' => $operationUserWiseRecords,
             'usage_pct'    => 0,
@@ -407,6 +474,11 @@ class ERPUsageTrackingController extends Controller
         ];
 
         $TotalRecords = $TotalOperation = $TotalCoreOperation = $TotalAdvanceOperation = $TotalUnusedOperation = 0;
+        $operations = [
+            'core_operation' => [],
+            'advance_operation' => [],
+            'unused_operation' => [],
+        ];
         // $UserWiseRecords = [];
         $operationUserWiseRecords = [];
 
@@ -414,7 +486,14 @@ class ERPUsageTrackingController extends Controller
             $TotalOperation++;
             $TotalCoreOperation++;
             $TotalRecords += $query->count();
-            $TotalUnusedOperation = $TotalUnusedOperation + ($query->count() > 0 ? 0 : 1);
+            // $TotalUnusedOperation = $TotalUnusedOperation + ($query->count() > 0 ? 0 : 1);
+            if($query->count() == 0)
+            {
+                $TotalUnusedOperation++;
+                $operations['unused_operation'][] = strtoupper(str_replace('_',' ',$key));
+            }
+            $operations['core_operation'][] = strtoupper(str_replace('_',' ',$key));
+            
             // foreach ($query as $record) {
             //     $createdBy = $record->created_by;
             //     if (!isset($UserWiseRecords[$createdBy])) {
@@ -440,6 +519,7 @@ class ERPUsageTrackingController extends Controller
             'total_core_operation' => $TotalCoreOperation,
             'total_advance_operation' => $TotalAdvanceOperation,
             'total_records' => $TotalRecords,
+            'operations' => $operations,
             // 'user_records' => $UserWiseRecords,
             'user_records' => $operationUserWiseRecords,
             'usage_pct'    => 0,
@@ -467,6 +547,11 @@ class ERPUsageTrackingController extends Controller
         ];
 
         $TotalRecords = $TotalOperation = $TotalCoreOperation = $TotalAdvanceOperation = $TotalUnusedOperation = 0;
+        $operations = [
+            'core_operation' => [],
+            'advance_operation' => [],
+            'unused_operation' => [],
+        ];
         // $UserWiseRecords = [];
         $operationUserWiseRecords = [];
 
@@ -475,7 +560,15 @@ class ERPUsageTrackingController extends Controller
             {
                 $TotalOperation++;
                 $TotalCoreOperation++;
-                $TotalUnusedOperation = $TotalUnusedOperation + ($query->count() > 0 ? 0 : 1);
+                // $TotalUnusedOperation = $TotalUnusedOperation + ($query->count() > 0 ? 0 : 1);
+                 if($query->count() == 0)
+                {
+                    $TotalUnusedOperation++;
+                    $operations['unused_operation'][] = strtoupper(str_replace('_',' ',$key));
+                }
+                $operations['core_operation'][] = strtoupper(str_replace('_',' ',$key));
+                
+                
             }
             $TotalRecords += $query->count();
             // foreach ($query as $record) {
@@ -503,6 +596,7 @@ class ERPUsageTrackingController extends Controller
             'total_core_operation' => $TotalCoreOperation,
             'total_advance_operation' => $TotalAdvanceOperation,
             'total_records' => $TotalRecords,
+            'operations' => $operations,
             // 'user_records' => $UserWiseRecords,
             'user_records' => $operationUserWiseRecords,
             'usage_pct'    => 0,
@@ -521,6 +615,11 @@ class ERPUsageTrackingController extends Controller
         ];
 
         $TotalRecords = $TotalOperation = $TotalCoreOperation = $TotalAdvanceOperation = $TotalUnusedOperation =  0;
+        $operations = [
+            'core_operation' => [],
+            'advance_operation' => [],
+            'unused_operation' => [],
+        ];
         // $UserWiseRecords = [];
         $operationUserWiseRecords = [];
 
@@ -528,7 +627,14 @@ class ERPUsageTrackingController extends Controller
             $TotalOperation++;
             $TotalCoreOperation++;
             $TotalRecords += $query->count();
-            $TotalUnusedOperation = $TotalUnusedOperation + ($query->count() > 0 ? 0 : 1);
+            // $TotalUnusedOperation = $TotalUnusedOperation + ($query->count() > 0 ? 0 : 1);
+             if($query->count() == 0)
+            {
+                $TotalUnusedOperation++;
+                $operations['unused_operation'][] = strtoupper(str_replace('_',' ',$key));
+            }
+            $operations['core_operation'][] = strtoupper(str_replace('_',' ',$key));
+            
             // foreach ($query as $record) {
             //     $createdBy = $record->created_by;
             //     if (!isset($UserWiseRecords[$createdBy])) {
@@ -554,6 +660,7 @@ class ERPUsageTrackingController extends Controller
             'total_core_operation' => $TotalCoreOperation,
             'total_advance_operation' => $TotalAdvanceOperation,
             'total_records' => $TotalRecords,
+            'operations' => $operations,
             // 'user_records' => $UserWiseRecords,
             'user_records' => $operationUserWiseRecords,
             'usage_pct'    => 0,

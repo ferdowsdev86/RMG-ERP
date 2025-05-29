@@ -299,16 +299,17 @@ class PurchaseOrderController extends Controller
             $poDetails = [];
 
             foreach ($request->products as $value) {
+                $uPrice = str_replace(',', '', $value['unit_price']);
                 $poDetails[] = [
                     'po_id' => $po->id,
                     'date' => $request->po_date,
                     'product_id' => $value['id'],
                     'category_id' => $value['category_id'],
                     'uom_id' => $value['uom_id'],
-                    'unit_price' => $value['unit_price'],  
+                    'unit_price' => $uPrice,  
                     'po_qty' => $value['po_qty'],
                     'price_segment' => $value['sales_margin'] ?? null,
-                    'total_price' => ($value['unit_price']*$value['po_qty']) ?? 0,
+                    'total_price' => ($uPrice*$value['po_qty']) ?? 0,
                     'unit_cost_price' => $value['cost_price'] ?? 0,
                     'avg_unit_price' => $value['avg_unit_price'] ?? 0,
                     'avg_unit_cost_price' => $value['avg_unit_cost_price'] ?? 0,
@@ -541,7 +542,8 @@ class PurchaseOrderController extends Controller
     {
         $data['type'] = 'error';
         try {
-            $poDetails = DB::table('mcontrading.sales_po_details as pd')
+            $data['poInfo'] = DB::table('mcontrading.sales_po as po')->where('po.id', $id)->first();
+            $data['poDetails'] = DB::table('mcontrading.sales_po_details as pd')
                 ->select('pd.id','pd.unit_price', 'pd.po_qty', 'pd.total_price', 'p.name as product_name', 'c.name as category_name', 'pu.unit_name')
                 ->leftJoin('pms.products as p', 'pd.product_id', 'p.id')
                 ->leftJoin('pms.product_units as pu', 'p.product_unit_id', '=', 'pu.id')
@@ -550,7 +552,7 @@ class PurchaseOrderController extends Controller
                 ->get();
             // dd($poDetails);
             $data['type'] = 'success';
-            $data['values'] = $poDetails;
+            $data['values'] = $data;
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
         }

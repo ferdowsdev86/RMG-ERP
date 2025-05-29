@@ -670,6 +670,8 @@ export default {
                             this.skillDetails = response.data.details;
                             this.fields.line = response.data.skill.line_id ?? null;
                             this.fields.max_eff_level = response.data.max_eff_level ?? 0;
+                            this.employees = [];
+                            this.employees.push({associate_id:response.data.skill.associate_id,employee_name:response.data.skill.employee_name});
                             this.resetAll();
                             this.qrCodeScanner = false;
                         }else{

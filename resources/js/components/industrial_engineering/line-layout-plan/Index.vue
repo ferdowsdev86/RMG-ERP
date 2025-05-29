@@ -107,7 +107,7 @@
                                                         <label for="buyer">Buyer</label>
                                                     </div>
                                                 </div>
-                                                  <div class="col-md-12 " v-if="machines.length > 0">
+                                                  <div class="col-md-12 ">
                                                     <div class="row">
                                                         <div class="col-md-12 text-center border bg-primary py-1"><h5 class="font-weight-bold m-0 text-white">Line Layout</h5></div>
                                                         <div class="col-md-12 text-center border py-1 machine-container">
@@ -146,7 +146,10 @@
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-12 machine-container border">
+                                                        <div class="col-md-12 text-center" v-if="tableLoader">
+                                                            <i class="fa fa-spinner fa-spin fa-2x text-primary"></i>
+                                                        </div>
+                                                        <div class="col-md-12 machine-container border" v-if="machines.length > 0 && tableLoader === false">
                                                             <!-- Column 1 -->
                                                             <draggable
                                                             v-model="column1"
@@ -271,8 +274,8 @@ data() {
         machines: [],
         column1: [],
         column2: [],
-        // url: window.location.origin,
-        url: 'http://erp.mbm.group',
+        url: window.location.origin,
+        // url: 'http://erp.mbm.group',
         loading: true,
         pageLoader: false,
         viewModal: false,
@@ -396,6 +399,15 @@ data() {
                 orderable: true,
                 textAlign: 'center',
             },
+            {
+                title: "Total Employee",
+                type: "text",
+                key: "total_employee",
+                isVisible: true,
+                isFilter: true,
+                orderable: true,
+                textAlign: 'center',
+            },
 
             {
                 title: "Action",
@@ -415,12 +427,12 @@ data() {
                             action: this.editData,
                             disabled: row => false
                         },
-                        {
-                            label: "View",
-                            icon: "fa-eye",
-                            action: this.viewDetails,
-                            disabled: row => false
-                        }
+                        // {
+                        //     label: "View",
+                        //     icon: "fa-eye",
+                        //     action: this.viewDetails,
+                        //     disabled: row => false
+                        // }
                     ],
             },
         ],
@@ -489,7 +501,6 @@ methods: {
     },
     fetchLineStyle() {
         const line = this.lines[this.fields.hr_unit_id] ? this.lines[this.fields.hr_unit_id].find(l => parseInt(l.line_id) === parseInt(this.fields.line_id)) : null;
-        console.log(line);
         this.fields.line_machine_capacity = line ? line.machine_capacity : '';
         this.styles = [];
         axios.get(`/industrial_engineering/line-layout-plan-styles/${this.fields.hr_unit_id}/${this.fields.line_id}`)
@@ -587,22 +598,23 @@ methods: {
     },
     update() {
         if(this.btnDisable) return;
-        if (this.fields.operationLists.length > 0)
+        if (this.machines.length > 0)
         {
             this.btnDisable = this.btnLoader = true;
-            this.fields.total_aml = this.total_aml;
-            this.fields.total_op = this.total_op;
-            this.fields.total_hp = this.total_hp;
+            this.fields = {...this.fields,machines:this.machines};
             axios
-            .put("/industrial_engineering/operation-breakdown/"+this.fields.id, this.fields)
+            .put("/industrial_engineering/line-layout-plan/"+this.fields.id, this.fields)
             .then(res => {
-                this.btnDisable = this.btnLoader = false;
+                 this.btnDisable = this.btnLoader = false;
                 $.notify(res.data.message,res.data.status);
                 if(res.data.status === 'success')
                 {
                     this.entryModal=false;
+                    this.$refs.inside.getListData();
                     this.fields = {};
-                    this.getData();
+                    this.machines = [];
+                    this.column1 = [];
+                    this.column2 = [];
                 }
 
             })
@@ -625,6 +637,8 @@ methods: {
             buyer_id:row.buyer_id,
         };
         this.styles = [{id:row.obm_id,buyer_id:row.buyer_id,stl_id:row.style_id,stl_no:row.stl_no+(row.se_name ? ' '+row.se_name : '')}];
+        const line = this.lines[this.fields.hr_unit_id] ? this.lines[this.fields.hr_unit_id].find(l => parseInt(l.line_id) === parseInt(this.fields.line_id)) : null;
+        this.fields.line_machine_capacity = line ? line.machine_capacity : '';
         this.machines = [];
         this.column1 = [];
         this.column2 = [];

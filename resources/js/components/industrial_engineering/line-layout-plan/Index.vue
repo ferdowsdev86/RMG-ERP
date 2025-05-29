@@ -271,8 +271,8 @@ data() {
         machines: [],
         column1: [],
         column2: [],
-        url: window.location.origin,
-        // url: 'http://erp.mbm.group',
+        // url: window.location.origin,
+        url: 'http://erp.mbm.group',
         loading: true,
         pageLoader: false,
         viewModal: false,
@@ -294,7 +294,7 @@ data() {
         buyers:[],
         viewData:{},
         fields:{},
-        dataUrl: "/industrial_engineering/operation-breakdown-list",
+        dataUrl: "/industrial_engineering/line-layout-plan-list",
         columns: [
             {
                 title: "SL",
@@ -382,6 +382,15 @@ data() {
                 title: "Plan. Working Hr.",
                 type: "text",
                 key: "planed_working_hour",
+                isVisible: true,
+                isFilter: true,
+                orderable: true,
+                textAlign: 'center',
+            },
+            {
+                title: "Total Machine",
+                type: "text",
+                key: "total_machine",
                 isVisible: true,
                 isFilter: true,
                 orderable: true,
@@ -494,13 +503,13 @@ methods: {
     fetchOperationBreakdownData() {
         this.tableLoader = true;
         const style = this.styles.find(s => parseInt(s.stl_id) === parseInt(this.fields.style_id));
-        this.fields.opb_id = style ? style.id : '';
+        this.fields.obm_id = style ? style.id : '';
         this.fields.buyer_id = style ? style.buyer_id : '';
         this.machines = [];
         this.column1 = [];
         this.column2 = [];
         axios
-            .get(`/industrial_engineering/line-layout-plan-operation-breakdown-data/${this.fields.opb_id}`)
+            .get(`/industrial_engineering/line-layout-plan-operation-breakdown-data/${this.fields.obm_id}`)
             .then((response) => {
                 this.tableLoader = false;
                 this.machines = response.data;
@@ -516,7 +525,7 @@ methods: {
         this.errors={};
         this.editIndex= '';
         this.fields = {
-            opb_id:'',
+            obm_id:'',
             style_id:'',
             hr_unit_id:'',
             line_id:'',
@@ -535,11 +544,27 @@ methods: {
 
     save() {
         if(this.btnDisable) return;
-        if (this.fields.operationLists.length > 0)
+        if(!this.fields.hr_unit_id)
+        {
+            $.notify("Please select unit","error");
+            return;
+        }
+        if(!this.fields.line_id)
+        {
+            $.notify("Please select line","error");
+            return;
+        }
+        if(!this.fields.style_id)
+        {
+            $.notify("Please select style","error");
+            return;
+        }
+        if (this.machines.length > 0)
         {
             this.btnDisable = this.btnLoader = true;
+            this.fields = {...this.fields,machines:this.machines};
             axios
-            .post("/industrial_engineering/operation-breakdown", this.fields)
+            .post("/industrial_engineering/line-layout-plan", this.fields)
             .then(res => {
                 this.btnDisable = this.btnLoader = false;
                 $.notify(res.data.message,res.data.status);
@@ -548,14 +573,16 @@ methods: {
                     this.entryModal=false;
                     this.$refs.inside.getListData();
                     this.fields = {};
+                    this.machines = [];
+                    this.column1 = [];
+                    this.column2 = [];
                 }
-
             })
             .catch(err=>{
                 console.log(err);
             });
         }else{
-            $.notify('Please add at least one row into table!','error');
+            $.notify('No machine data selected','error');
         }
     },
     update() {
@@ -591,41 +618,29 @@ methods: {
     {
         this.fields = {
             id:row.id,
-            hr_unit_id:row.hr_unit_id,
-            buyer_id:row.buyer_id,
+            obm_id:row.obm_id,
             style_id:row.style_id,
+            hr_unit_id:row.hr_unit_id,
             line_id:row.line_id,
-            style_qty: null,
-            efficiency: row.efficiency,
-            planed_working_hour: row.planed_working_hour,
-            target_hndrd_eff_ten_hrs:row.target_hndrd_eff_ten_hrs,
-            target_given_eff_ten_hrs:row.target_given_eff_ten_hrs,
-            target_given_eff_one_hrs:row.target_given_eff_one_hrs,
-            no_of_operator:row.no_of_operator,
-            no_of_helper:row.no_of_helper,
-            total_manpower:row.total_manpower,
-            machine_smv:row.machine_smv,
-            manual_smv:row.manual_smv,
-            total_smv:row.total_smv,
-            planed_target:row.planed_target,
-            pitch_time:row.pitch_time,
-            total_aml: row.total_aml,
-            total_op: row.total_op,
-            total_hp:row.total_hp,
-            operationLists:[],
+            buyer_id:row.buyer_id,
         };
-        this.fetchStyleTotalQty();
-        this.styles = [{buyer_id:row.buyer_id,stl_id:row.style_id,stl_no:row.stl_no+(row.se_name ? ' '+row.se_name : '')}];
+        this.styles = [{id:row.obm_id,buyer_id:row.buyer_id,stl_id:row.style_id,stl_no:row.stl_no+(row.se_name ? ' '+row.se_name : '')}];
+        this.machines = [];
+        this.column1 = [];
+        this.column2 = [];
         this.modalType = 'Edit';
         this.entryModal = true;
-        this.modalTitle = 'Operation Breakdown Edit';
+        this.modalTitle = 'Line Layout Edit';
         this.tableLoader = true;
         axios
-            .get(`/industrial_engineering/operation-breakdown/${row.id}`)
+            .get(`/industrial_engineering/line-layout-plan/${row.id}`)
             .then((response) => {
                 this.tableLoader = false;
-                this.part_ids = response.data.part_ids;
-                this.fields.operationLists = response.data.operations;
+                this.machines = response.data;
+                // const mid = Math.ceil(this.machines.length / 2);
+                const total = this.machines.length;
+                this.column1 = this.machines.filter((_, index) => index % 2 === 1).map((mc,index) => ({ ...mc,sl: total - 1 - (index * 2) }));
+                this.column2 = this.machines.filter((_, index) => index % 2 === 0).map((mc,index) => ({ ...mc,sl: total - (index * 2) }));
             });
       
     },

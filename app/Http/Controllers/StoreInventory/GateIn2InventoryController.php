@@ -6273,4 +6273,70 @@ class GateIn2InventoryController extends Controller
             return response()->json(['status' => 'error', 'message' => $exception->getMessage()], 400);
         }
     }
+
+    public function stockCheckData(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            
+            $getData = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
+                ->distinct()
+                ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
+                ->leftJoin('cuttingedgedb.mr_order_entry as moe', 'fcr.gi_order_id', '=', 'moe.order_id')
+                ->leftJoin('cuttingedgedb.mr_buyer as mb', 'moe.mr_buyer_b_id', '=', 'mb.b_id')
+                ->leftJoin('cuttingedgedb.mr_style as ms', 'moe.mr_style_stl_id', '=', 'ms.stl_id')
+                ->leftJoin('cuttingedgedb.mr_material_color as mmc', 'fcr.gi_clr_id', '=', 'mmc.clr_id')
+                ->leftJoin('mbm_store_inventory.st_bin as sb', 'fcr.bin_id', '=', 'sb.id')
+                ->leftJoin('mbm_store_inventory.st_warehouse as sw', 'sb.warehouse_id', '=', 'sw.id')
+                ->leftJoin('cuttingedgedb.mr_article as ma', 'fcr.art_id', '=', 'ma.id')
+                ->where('fcr.unit_id', $request->unit)
+                ->where('fcr.checked', 1)
+                ->where('fcr.bin_id', '!=', '')
+                ->select([
+                    'sw.name as warehouse_name',
+                    'sb.name as bin_name',
+                    // 'mb.b_shortname',
+                    'ms.stl_no',
+                    'moe.order_code',
+                    'mmc.clr_name',
+                    'mmc.clr_addt_name',
+                    'fcr.roll_no',
+                    'fcr.sup_roll_no as supplier_roll_no',
+                    'fcr.inv_yds',
+                    'gi.package',
+                    'fcr.bin_id',
+                    DB::raw('CONCAT_WS("-", moe.order_code, mmc.clr_name) as ord_clr'),
+                    DB::raw("CASE WHEN mb.b_shortname = null THEN 'LEVIS' ELSE mb.b_shortname END as b_shortname")
+                ])
+                ->get();
+            $ordClr = collect($getData)->groupBy('ord_clr', true)
+                ->map(function($q){
+                    $ordClr = $q->first();
+                    $ordClr->totalYds = collect($q)->sum('inv_yds')??0;
+                    return $ordClr;
+                })->values();
+            $binSummary = collect($getData)->groupBy('warehouse_name', true)
+                ->map(function($q){
+                    $bin_summary = $q->first();
+                    $bin_summary->totalYds = collect($q)->sum('inv_yds')??0;
+                    return $bin_summary;
+                })->values();
+            $buyerSummary = collect($getData)->groupBy('b_shortname', true)
+                ->map(function($q){
+                    $bin_summary = $q->first();
+                    $bin_summary->totalYds = collect($q)->sum('inv_yds')??0;
+                    return $bin_summary;
+                })->values();
+            $data['type'] = 'success';
+            $data['values'] = [
+                'order_data' => $ordClr,
+                'bin_data' => $binSummary,
+                'buyer_data' => $buyerSummary,
+                'total_summary' => collect($getData)->sum('inv_yds')??0
+            ];
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return $data;
+    }
 }

@@ -213,6 +213,9 @@
             <li v-if="canAny(['Store Inventory Dashboard'])" :class="{ active: isActive('gate-in-to-inventory') }">
                 <router-link :to="{ name: 'gateInToInventory' }" class="iq-waves-effect"><i class="las la-list-ol"></i><span>Gate In to Inventory</span></router-link>
             </li>
+            <li v-if="canAny(['Store Inventory Dashboard'])" :class="{ active: isActive('gate-in-to-inventory') }">
+                <router-link :to="{ name: 'stockCheckReport' }" class="iq-waves-effect"><i class="las la-list-ol"></i><span>Stock Check Report</span></router-link>
+            </li>
             <li v-if="canAny(['Store Wash Challan', 'Order Wise Req. Iss Rolls', 'Claim Roll View', 'Delete Roll View'])" class="menu-level" :class="{ active: isActive(['wash-challan', 'owrni-rolls', 'inventory-transaction', 'claimed-rolls']) }">
                 <a href="#store_reports"
                     @click.prevent="toggleCollapse('store_reports')" 

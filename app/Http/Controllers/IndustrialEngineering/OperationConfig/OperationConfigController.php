@@ -244,6 +244,9 @@ class OperationConfigController extends Controller
             $counter = 0;
             foreach($request->operationLists as $x => $val)
             {
+                $old_file_path = $val['file_path'];
+                $old_process_video = $val['process_video'];
+                $old_extension = $val['extension'];
                 $file_path = $process_video = $extension = null;
                 if (isset($val['file']) && !empty($val['file']) && $val['file'] != "null") {
                     $file = $val['file'];
@@ -264,8 +267,11 @@ class OperationConfigController extends Controller
                         if(file_exists(public_path($val['file_path']))){
                             unlink(public_path($val['file_path']));
                         }
+                    }else{
+                         $file_path = $old_file_path;
+                         $process_video = $old_process_video;
+                         $extension = $old_extension;
                     }
-
                     $op_config = OperationConfig::findOrFail($val['id']);
                     if($op_config)
                     {

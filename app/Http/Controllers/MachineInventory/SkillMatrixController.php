@@ -1535,8 +1535,11 @@ class SkillMatrixController extends Controller
         // dd($request->all());
 
         $data['skill'] = DB::table('mbm_ie.skill_matrix_master as s')
+        ->leftJoin('hr_as_basic_info as h','s.employee_id','h.associate_id')
+        ->leftJoin('hr_designation as d','h.as_designation_id','d.hr_designation_id')
         ->whereRaw("COALESCE(s.employee_id, s.temp_id) = ?", [$request->search])
-                ->first();
+        ->selectRaw("s.id,s.line_id,COALESCE(s.employee_id, s.temp_id) as associate_id,CONCAT(COALESCE(s.employee_id, s.temp_id),' - ',s.name,' (',d.hr_designation_name,')') as employee_name")
+        ->first();
 
                 // dd([$request->search,$data['skill']]);
         if(!empty($data['skill'])){

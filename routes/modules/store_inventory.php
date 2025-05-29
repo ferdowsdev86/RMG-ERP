@@ -388,6 +388,10 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('gate-in-to-inventory', function () {
         return view('store_inventory.index');
     });
+    Route::get('stock-check-report', function () {
+        return view('store_inventory.index');
+    });
+    Route::get('stock-check-report-data', 'GateIn2InventoryController@stockCheckData');
     Route::get('get-warehouse-n-bins', 'GateIn2InventoryController@getWarehouseNBins');
     Route::get('gate-in-to-inventory-attributes', 'GateIn2InventoryController@attributes');
     Route::get('gate-in-to-inventory-report', 'GateIn2InventoryController@getReport');

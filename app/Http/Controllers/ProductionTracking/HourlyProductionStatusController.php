@@ -960,7 +960,7 @@ class HourlyProductionStatusController extends Controller
                             }
                         }
                     });
-        
+                  
                     $data['lines'] = collect(line_by_id())->pluck('hr_line_name', 'hr_line_id');
         
                     $data['value'] = $main;
@@ -974,6 +974,7 @@ class HourlyProductionStatusController extends Controller
                     $data['message'] = "Something went worng while generating report. Please try later. Thank you.";
                 }
             } else {
+                // dd($request->all());
                 try {
                     $queryDailyLine = DailyLineTarget::select('id', 'hr_line_id', 'hour', 'target_qty', 'temp_target_qty', 'hr_floor_id')
                             ->where('production_date', $request->production_date)->where('hr_unit_id', $request->unit_id);

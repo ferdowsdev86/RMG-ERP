@@ -31,8 +31,8 @@ class ShippingController extends Controller
     {
 
         $data['permission'] = auth()->user()->hasRole('C&F Admin');
-        $data['ex_fty_unlock'] = auth()->user()->hasRole('Super Admin') || auth()->user()->canany(['Unlock Ex Factory Date']) ? true : false;
-        $data['vessel_sail_unlock'] = auth()->user()->hasRole('Super Admin') || auth()->user()->canany(['Unlock Vessel Sail Date']) ? true : false;
+        $data['ex_fty_unlock'] = auth()->user()->hasRole('Super Admin') ? true : false;
+        $data['vessel_sail_unlock'] = auth()->user()->hasRole('Super Admin') ? true : false;
         $data['files']= DB::table('cm_file')->where('status',1)->get();
         $data['buyers']= DB::table('mr_buyer')->get();
         $data['country']= DB::table('mr_country')->get();

@@ -3231,7 +3231,7 @@ class ReportBuilderController extends Controller
                 'a.po_id as id', 'a.mr_order_entry_order_id', 'b.order_code as mbm_order', 'a.po_no', 'a.po_qty', 'a.po_ex_fty', 'c.clr_name', 'cnt.cnt_name as country', 'a.item_description', 'a.selling_fob',
                 DB::raw('a.po_qty * a.selling_fob as po_value'),
                 DB::raw("SUM(CASE WHEN em.ex_factory_date IS NULL THEN 0 ELSE epo.inv_qty END) as export_qty"),
-                DB::raw("SUM(CASE WHEN em.hub_ex_factory_date IS NOT NULL THEN (epo.inv_qty-epo.transfer_qty) ELSE 0 END) as hub_export_qty"),
+                DB::raw("SUM(CASE WHEN em.hub_ex_factory_date IS NOT NULL THEN (epo.inv_qty-IFNULL(epo.transfer_qty,0)) ELSE 0 END) as hub_export_qty"),
                 DB::raw("MAX(CASE WHEN em.ex_factory_date IS NULL THEN 0 ELSE epo.unit_price END) as export_price"),
                 DB::raw("SUM(CASE WHEN em.ex_factory_date IS NULL THEN 0 ELSE epo.unit_price * epo.inv_qty END) as export_value"),
             ])

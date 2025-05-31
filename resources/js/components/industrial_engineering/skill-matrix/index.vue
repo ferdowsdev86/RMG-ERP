@@ -135,7 +135,7 @@
                                 <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2">
                                     <div class="form-group mb-0 has-float-label has-required">
                                         <input type="number"  v-model="fields.avgTime"  class="form-control" />
-                                        <label>Averg Time (Sec)</label>
+                                        <label>Average Time (Sec)</label>
                                     </div>
                                 </div>
                                 <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2">

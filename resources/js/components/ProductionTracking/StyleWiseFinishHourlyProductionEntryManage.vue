@@ -157,9 +157,9 @@
                                                 <button v-for="(lineData, lk) in result_data" type="button" class="btn btn-outline-primary mb-3" :key="lk">{{ lineData.name }}</button>
                                             </div> -->
 
-                                            <div>
+                                            <div v-if="result_data_all.length > 0">
                                                 <ul class="nav nav-tabs justify-content-center" id="myTab-2" role="tablist">
-                                                    <li v-if="result_data_all.length > 0" class="nav-item" role="presentation">
+                                                    <li class="nav-item" role="presentation">
                                                         <a class="nav-link" :class="isAllFloorActive ? 'active' : ''" :id="`tab-all`" data-bs-toggle="tab" :href="`#data-all`" role="tab" aria-controls="all" aria-selected="true" @click="activateAllFloorTab()">All Line</a>
                                                     </li>
                                                     <li v-for="(lineData, lk) in result_data" class="nav-item" role="presentation" :key="lk">
@@ -168,7 +168,7 @@
                                                     </li>
                                                 </ul>
                                                 <div class="tab-content" id="myTabContent-3">
-                                                    <div v-if="result_data_all.length > 0" class="tab-pane fade" :class="isAllFloorActive ? 'active show' : ''" id="#data-all" role="tabpanel" aria-labelledby="tab-all">
+                                                    <div class="tab-pane fade" :class="isAllFloorActive ? 'active show' : ''" id="#data-all" role="tabpanel" aria-labelledby="tab-all">
                                                         <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
                                                             <thead>
                                                                 <tr>
@@ -231,6 +231,13 @@
                                                                     </template>
                                                                 </tbody>
                                                             </template>
+                                                            <template v-if="displayNoDataFound">
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td colspan="7" class="text-center">{{ noDataFoundMessage }}</td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </template>
                                                         </table>
                                                     </div>
 
@@ -280,10 +287,39 @@
                                                                     </tr>
                                                                 </template>
                                                             </tbody>
+
+                                                            <template v-if="displayNoDataFound">
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td colspan="7" class="text-center">{{ noDataFoundMessage }}</td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </template>
                                                         </table>
                                                     </div>
                                                 </div>
                                             </div>
+
+                                            <template v-if="displayNoDataFound">
+                                                <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
+                                                    <thead>
+                                                        <tr>
+                                                            <th v-if="(availableColumn.find(({ name }) => name === 'LINE')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">LINE</th>
+                                                            <th v-if="(availableColumn.find(({ name }) => name === 'STYLE')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">STYLE</th>
+                                                            <th v-if="(availableColumn.find(({ name }) => name === 'COLOR')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">COLOR</th>
+                                                            <th v-if="(availableColumn.find(({ name }) => name === 'TOTAL IN')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">TOTAL IN</th>
+                                                            <th v-if="(availableColumn.find(({ name }) => name === 'PROD.')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">PROD.</th>
+                                                            <th v-if="(availableColumn.find(({ name }) => name === 'TOTAL PROD.')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">TOTAL PROD.</th>
+                                                            <th v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible" style="vertical-align: middle; z-index: 2;" width="8%">WIP</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td colspan="7" class="text-center">{{ noDataFoundMessage }}</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </template>
                                             
                                         </template>
                                         
@@ -350,6 +386,14 @@
                                                     </template>
                                                 </tbody>
                                             </template>
+
+                                            <template v-if="displayNoDataFound">
+                                                <tbody>
+                                                    <tr>
+                                                        <td colspan="7" class="text-center">{{ noDataFoundMessage }}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </template>
                                         </table>
 
                                     </div>
@@ -380,6 +424,8 @@ export default {
     components: { StyleWiseFinishHrsModal, PoClosingModal },
     data() {
         return {
+            displayNoDataFound: false,
+            noDataFoundMessage: null,
             search: null,
             original_result_data: null,
             original_result_data_all: null,
@@ -920,6 +966,7 @@ export default {
             }
         },
         loadProductions() {
+            this.displayNoDataFound = false;
             let flag = 0;
             let self = this;
             if (this.fields.unit_id === null) {
@@ -948,6 +995,7 @@ export default {
                     })
                     .then(response => {
                         // if (response.data.type === 'success') {
+                        if (response.data.length > 0) {
                             let result_data = Object.values(response.data);    
 
                             let lines = Array.from(result_data.map(item => item.line_id));
@@ -1020,6 +1068,12 @@ export default {
                                 this.loading = false;
                                 this.loadDisable();
                             }
+                        } else {
+                            this.loading = false;
+                            this.displayNoDataFound = true;
+                            this.noDataFoundMessage = "No target and/or production found.";
+                        }
+                            
                             // console.log(response.data.value);
                             // this.loading = false;
                             // this.loadDisable();

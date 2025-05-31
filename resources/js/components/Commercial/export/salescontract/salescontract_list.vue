@@ -217,6 +217,7 @@
                                                 <tr v-else v-for="(row, row_index) in options.responseData"
                                                     :key="row_index"
                                                     :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
+                                                   
                                                     <td :style="`text-align:${column.textAlign}`"
                                                         v-if="column.isVisible"
                                                         v-for="(column, column_index) in options.columns"

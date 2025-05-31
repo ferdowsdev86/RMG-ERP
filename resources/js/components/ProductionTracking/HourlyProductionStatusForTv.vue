@@ -133,7 +133,7 @@
                                     <table border="1">
                                         <thead>
                                             <tr class="hader-row" style="">
-                                                 <th v-for="col in columnSequence" :style="nthColumns.includes(col.name) == false ? 'width: 100px;' : ''" class="capitalize cursor-pointer text-center">
+                                                 <th v-for="col in columnSequence" :style="col.name == 'L' ? 'width: 10px;' : nthColumns.includes(col.name) === false ? 'width: 100px;': ''" class="capitalize cursor-pointer text-center" :class="col.name">
                                                     <span :class="nthColumns.includes(col.name) == false ? 'display-on-board2' : 'display-on-board1'" v-html="columnName(col).replace(' ', '<br />')"></span>
                                                 </th>
                                             </tr>
@@ -1227,12 +1227,12 @@ export default {
                                    
                                     // push the dynamic ordinal column till largest nth hour entry
                                     for (let i = 1; i <= this.largestNthHour; i++) {
-                                        if(i > 4){
+                                        if(i < 5){
                                             columns.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
-                                        }else if(i == 4){
+                                        }else if(i == 5){
                                             columns.push({'sl':pushAt,'name':'L','label':'Lunch'})
-                                            // columns.push({'sl':pushAt+1,'name':this.ordinal_suffix_of(parseInt(i+1)), 'label':this.ordinal_suffix_of(parseInt(i+1))})
-                                        }else{
+                                            columns.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
+                                        }else if(i > 5){
                                             columns.push({'sl':pushAt+1,'name':this.ordinal_suffix_of(parseInt(i+1)), 'label':this.ordinal_suffix_of(parseInt(i+1))})
                                         }
                                         this.nthColumns.push(this.ordinal_suffix_of(parseInt(i)));
@@ -1243,12 +1243,12 @@ export default {
                                     // only first ten hour will be active
                                     for (let i = StartHours; i <= this.largestNthHour; i++) {
                                         if (i > 11) break;
-                                        if(i > 4){
+                                        if(i < 5){
                                            columnsForFields.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
-                                        }else if(i == 4){
+                                        }else if(i == 5){
                                             columnsForFields.push({'sl':pushAt,'name':'L','label':'Lunch'})
-                                            // columnsForFields.push({'sl':pushAt+1,'name':this.ordinal_suffix_of(parseInt(i+1)), 'label':this.ordinal_suffix_of(parseInt(i+1))})
-                                        }else{
+                                            columnsForFields.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
+                                         }else if(i > 5){
                                             columnsForFields.push({'sl':pushAt+1,'name':this.ordinal_suffix_of(parseInt(i+1)), 'label':this.ordinal_suffix_of(parseInt(i+1))})
                                         }
                                         pushAt++;
@@ -1844,6 +1844,9 @@ export default {
     }
     th{
         padding: 3px 0px;
+    }
+    .L{
+        background: #7587e5;
     }
     @media (max-width: 768px) {
         .min-vh-100 {

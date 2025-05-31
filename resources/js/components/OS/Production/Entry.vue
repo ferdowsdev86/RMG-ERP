@@ -95,7 +95,7 @@
                                         
                                         <td nowrap class="bg-custom">
                                             <a class="nowrap" data-toggle="tooltip" data-placement="top" :title="item.style" :data-original-title="item.style">{{ item.style.length >= 15 ? item.style.substring(0,15) + ".." : item.style }}</a> <br>
-                                            {{ item.os_order_code }} - {{ item.type }}
+                                            {{ item.os_order_code }}({{ item.type }})
                                         </td>
                                         <td class="bg-custom">
                                             <span class="nowrap">
@@ -190,7 +190,7 @@
                                     <tr v-for="(item, index) in result_data" :key="index" @click="onClickModalProd(item)">
                                         <td class="bg-custom">
                                             <a class="nowrap" data-toggle="tooltip" data-placement="top" :title="item.style" :data-original-title="item.style">{{ item.style.length >= 15 ? item.style.substring(0,15) + ".." : item.style }}</a>
-                                            {{ item.os_order_code }} - {{ item.type }}
+                                            {{ item.os_order_code }}({{ item.type }})
                                         </td>
                                         <td class="bg-custom">
                                             <span class="nowrap">

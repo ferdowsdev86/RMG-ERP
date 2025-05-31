@@ -189,7 +189,7 @@ class OsOrdersController extends Controller
 
     private function exportToExcel($query, $category = 'order')
     {
-        $unit_list = collect(DB::table('mbm_os.os_units')->select('unit_name', 'shortcode', 'fty_code', 'id'))->pluck('shortcode', 'id');
+        $unit_list = collect(DB::table('mbm_os.os_units')->select('unit_name', 'shortcode', 'fty_code', 'id')->pluck('shortcode', 'id'));
         $buyer_list = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
         $color_list = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
         $filename = $category.'-list.xlsx';

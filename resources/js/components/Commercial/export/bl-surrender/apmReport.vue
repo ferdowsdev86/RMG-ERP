@@ -3,28 +3,27 @@
         <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Anti Mold Bags Statement">
-                        <i class="las la-chevron-left"></i>
-                    </a>
-                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"></h5>
-                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <div class="row">
+                        <div class="col-md-6 d-flex">
+                            <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Anti Mold Bags Statement">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Bank & Collection Doc Submission</h5>
+                        </div>
+                        <div class="col-md-6 text-right">
+                            <a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal" @click="$emit('hideModal')"><i class="las la-times"></i> Close </a>
+                            <button type="button" class="btn btn-primary btn-sm" @click="printFunction()" tabindex="0"><i class="fa fa-print"></i> Print</button>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-body">
                     <div class="modal-content-result content-result" id="body_result_section">
                         <div class="panel">
                             <div class="panel-body">
                                 <div class="row" id="apmReport">
-                                    <div class="col">
-                                        <div class="row">
+                                   <div class="col-md-12 letter-container border" :style="`background-image: url(${url}/assets/images/letterheads/${item[0].hr_unit_short_name}.png);background-repeat: no-repeat;background-position: top center;background-size: cover;height: 100vh;padding-top: 150px;margin-top: 0px;`">
+                                        <div class="fixed-a4-height" style="width:90%;margin: 0 auto;">
                                             <div class="col">
-
-                                            </div>
-                                        </div>
-
-                                        <div class="row fixed-a4-height">
-                                            <div class="col mt-3">
                                                 <p>Date: <span style="text-transform: uppercase;">{{item[0].submission_date}}</span></p>
                                                 <br />
                                                 <p style="text-transform: uppercase;">To,</p>
@@ -100,10 +99,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal" @click="$emit('hideModal')"><i class="las la-times"></i> Close </a>
-                    <button type="button" class="btn btn-primary btn-sm" @click="printFunction()" tabindex="0"><i class="fa fa-print"></i> Print</button>
-                </div>
+
             </div>
         </div>
     </div>
@@ -117,6 +113,7 @@
         },
         data() {
             return {
+                url: window.location.origin,
                 image_src: "",
             };
         },
@@ -139,7 +136,7 @@
             printFunction() {
                 var base_url = window.location.origin;
                 var print = new SimplePrint({
-                    styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/apm-report.css"],
+                    styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/letterpad.css"],
                 });
 
                 print.render(document.getElementById("apmReport"));
@@ -149,6 +146,17 @@
 </script>
 
 <style scoped>
+.modal-header {
+  position: sticky;
+  top: 0;
+  background-color: inherit;
+  z-index: 1055;
+}
+.fixed-a4-height {
+    margin-top: 150px !important;
+}
+
+.letter-container{min-height: 1500px !important;}
     .p {
         text-align: justify !important;
     }

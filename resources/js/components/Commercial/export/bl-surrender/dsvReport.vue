@@ -3,30 +3,27 @@
         <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Anti Mold Bags Statement">
-                        <i class="las la-chevron-left"></i>
-                    </a>
-                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"></h5>
-                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                   <div class="row">
+                        <div class="col-md-6 d-flex">
+                            <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Anti Mold Bags Statement">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Bank & Collection Doc Submission</h5>
+                        </div>
+                        <div class="col-md-6 text-right">
+                            <a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal" @click="$emit('hideModal')"><i class="las la-times"></i> Close </a>
+                            <button type="button" class="btn btn-primary btn-sm" @click="printFunction()" tabindex="0"><i class="fa fa-print"></i> Print</button>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-body">
                     <div class="modal-content-result content-result" id="body_result_section">
                         <div class="panel">
                             <div class="panel-body">
                                 <div class="row" id="dsvReport">
-                                    <div class="col">
-                                        <div class="row">
+                                    <div class="col-md-12 letter-container border" :style="`background-image: url(${url}/assets/images/letterheads/${item[0].hr_unit_short_name}.png);background-repeat: no-repeat;background-position: top center;background-size: cover;height: 100vh;padding-top: 150px;margin-top: 0px;`">
+                                        <div class="fixed-a4-height" style="width:90%;margin: 0 auto;">
                                             <div class="col">
-                                                <div style="text-align: right !important;">
-                                                    <img class="" :src="item[0]?image_src+item[0].hr_unit_logo:''" alt="Image Not Found" style="max-height: 90px;" />
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="row fixed-a4-height">
-                                            <div class="col mt-3">
                                                 <p><b>DT:</b><span style="text-transform: uppercase;"> {{item[0].submission_date}}</span></p>
                                                 <br />
                                                 <p><b style="text-transform: uppercase;">To,</b></p>
@@ -93,46 +90,12 @@
                                             </div>
                                         </div>
 
-                                        <div class="content-footer-part">
-                                            <div class="row bb-2" style="font-style: italic;">
-                                                <p>
-                                                    {{ item[0]?item[0].hr_unit_name:'' }}
-                                                </p>
-                                            </div>
-                                            <div class="row footer-address-section">
-                                                <div class="col br-2">
-                                                    <p>
-                                                        Factory: {{ item[0]?item[0].hr_unit_address:'' }}
-                                                    </p>
-                                                    <p>
-                                                        {{ item[0]?item[0].hr_unit_telephone:'' }}
-                                                    </p>
-                                                    <p>
-                                                        Email:mbmcomm@mbmdhaka.com
-                                                    </p>
-                                                </div>
-                                                <div class="col">
-                                                    <p>
-                                                        Corporate Office: Plot: # 1358, Road # 50 (old),9 (new)
-                                                    </p>
-                                                    <p>
-                                                        Avenue # 11, Mirpur DOHS,Dhaka, PABX: +8809611 411 411
-                                                    </p>
-                                                    <p>
-                                                        Email:info@mbmdhaka.com
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
+
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal" @click="$emit('hideModal')"><i class="las la-times"></i> Close </a>
-                    <button type="button" class="btn btn-primary btn-sm" @click="printFunction()" tabindex="0"><i class="fa fa-print"></i> Print</button>
                 </div>
             </div>
         </div>
@@ -143,10 +106,12 @@
     export default {
         name: "dsvReport",
         mounted() {
+
             this.image_src = window.location.origin;
         },
         data() {
             return {
+                url: window.location.origin,
                 image_src: "",
             };
         },
@@ -169,7 +134,7 @@
             printFunction() {
                 var base_url = window.location.origin;
                 var print = new SimplePrint({
-                    styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/dsv-report.css"],
+                    styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/letterpad.css"],
                 });
 
                 print.render(document.getElementById("dsvReport"));
@@ -179,6 +144,17 @@
 </script>
 
 <style scoped>
+.modal-header {
+  position: sticky;
+  top: 0;
+  background-color: inherit;
+  z-index: 1055;
+}
+.fixed-a4-height {
+    margin-top: 150px !important;
+}
+
+.letter-container{min-height: 1500px !important;}
     .p {
         text-align: justify !important;
     }

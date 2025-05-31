@@ -224,14 +224,14 @@
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="view(row.id)">
                                                                         <i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
                                                                     </a>
-                                                                    <a type="button" v-if="parseInt(row.ex_fty_dt_status) === 1 && attributes.ex_fty_unlock" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="unlockExFty(row)">
+                                                                    <!-- <a type="button" v-if="parseInt(row.ex_fty_dt_status) === 1 && attributes.ex_fty_unlock" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="unlockExFty(row)">
                                                                         <i class="text-danger fa fa-lock bigger-120"></i> <span class="text-black">Unlock Ex Factory Date</span>
                                                                     </a>
                                                                     <template v-if="row.vessel_sail_approve_status !== 'approved'">
                                                                     <a type="button" v-if="parseInt(row.vessel_sail_lock_status) === 1 && attributes.vessel_sail_unlock" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="unlockVslSail(row)">
                                                                         <i class="text-danger fa fa-lock bigger-120"></i> <span class="text-black">Unlock Vessel Sail Date</span>
                                                                     </a>
-                                                                    </template>
+                                                                    </template> -->
                                                                     <!-- <a type="button" v-if="[1,11].includes(parseInt(row.ship_mode_id))" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="airFreightAuthorization(row)">
                                                                         <i class="text-success fa fa-file-o bigger-120"></i> <span class="text-black">Air Freight Authorization</span>
                                                                     </a> -->

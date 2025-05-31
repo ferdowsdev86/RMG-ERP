@@ -236,6 +236,7 @@ class BankDocSubmissionController extends Controller
             ->leftJoin('mr_buyer_notify_parties as np', 'a.notify_party_id', '=', 'np.id')
             ->leftJoin('hr_unit as c', 'a.hr_unit_id', '=', 'c.hr_unit_id')
             ->select('a.*','np.name as np_name','b.bank_name','bb.address as bank_address',DB::raw('DATE_FORMAT(a.date,"%d-%b-%y") as date'), 'c.hr_unit_name',
+            'c.hr_unit_short_name',
             'c.hr_unit_address',
             'c.hr_unit_logo',
             'c.hr_unit_telephone')

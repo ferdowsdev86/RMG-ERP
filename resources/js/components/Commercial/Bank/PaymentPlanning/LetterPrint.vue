@@ -10,7 +10,9 @@
         <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <a
+                    <div class="row">
+                        <div class="col-md-6 d-flex">
+                        <a
                         class="view prev_btn-job"
                         @click="$emit('hideModal')"
                         data-toggle="tooltip"
@@ -25,51 +27,37 @@
                         class="modal-title right-modal-title text-center capitalize"
                         id="modal-title-right"
                     ></h5>
+                    </div>
+                    <div class="col-md-6 text-right">
+                        <a
+                        class="prev_btn btn btn-danger btn-sm"
+                        data-toggle="tooltip"
+                        data-dismiss="modal"
+                        style="color: white"
+                        @click="$emit('hideModal')"
+                        ><i class="las la-times"></i> Cancel
+                    </a>
                     <button
                         type="button"
-                        class="close"
-                        @click="$emit('hideModal')"
-                        data-dismiss="modal"
-                        aria-label="Close"
+                        class="btn btn-primary btn-sm"
+                        @click="printFunction()"
+                        tabindex="0"
                     >
-                        <span aria-hidden="true">&times;</span>
+                        <i class="fa fa-print"></i> Print
                     </button>
+                    </div>
+                    </div>
+
                 </div>
                 <div class="modal-body">
-                    <div
-                        class="modal-content-result content-result"
-                        id="body_result_section"
-                    >
+                    <div class="modal-content-result content-result" id="body_result_section">
                         <div class="panel">
                             <div class="panel-body">
                                 <div class="row" id="printAreaOdc">
-                                    <div class="col">
-                                        <div class="row">
+                                   <div class="col-md-12 letter-container border" :style="`background-image: url(${url}/assets/images/letterheads/${item.unit.hr_unit_short_name}.png);background-repeat: no-repeat;background-position: top center;background-size: cover;height: 100vh;padding-top: 150px;margin-top: 0px;`">
+                                        <div class="fixed-a4-height" style="width:90%;margin: 0 auto;">
                                             <div class="col py-0">
-                                                <div style="text-align:right;">
-                                                    <img
-                                                        class=""
-                                                        :src="image_src"
-                                                        alt="Image Not Found"
-                                                        style="max-height: 100px;margin-right: 20px;"
-                                                    />
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row fixed-a4-height">
-                                            <div class="col py-0">
-                                                <!-- <p class="mb-0">
-                                                    {{
-                                                        item.master_data.file_no
-                                                    }}
-                                                    /{{
-                                                        item.master_data.ref_no
-                                                    }}/{{
-                                                        item.buyer.b_shortname
-                                                    }}/{{
-                                                        item.bank.short_code
-                                                    }}
-                                                </p> -->
+
                                                 <p class="mb-0">
                                                     {{ month[date.getMonth()] }}
                                                     {{ date.getDate() }} ,
@@ -459,77 +447,11 @@
                                                 </p>
                                             </div>
                                         </div>
-                                        <br />
-                                        <div class="content-footer-part">
-                                            <div
-                                                class="row bb-2"
-                                                style="font-style: italic"
-                                            >
-                                                <p>
-                                                    {{ item.unit.hr_unit_name }}
-                                                </p>
-                                            </div>
-                                            <div
-                                                class="row footer-address-section"
-                                            >
-                                                <div class="col br-2">
-                                                    <p>
-                                                        Factory:
-                                                        {{
-                                                            item.unit
-                                                                .hr_unit_address
-                                                        }}
-                                                    </p>
-                                                    <p>
-                                                        {{
-                                                            item.unit
-                                                                .hr_unit_telephone
-                                                        }}
-                                                    </p>
-                                                    <p>
-                                                        Email:mbmcomm@mbmdhaka.com
-                                                    </p>
-                                                </div>
-                                                <div class="col">
-                                                    <p>
-                                                        Corporate Office: Plot:
-                                                        # 1358, Road # 50
-                                                        (old),9 (new)
-                                                    </p>
-                                                    <p>
-                                                        Avenue # 11, Mirpur
-                                                        DOHS,Dhaka, PABX:
-                                                        +8809611 411 411
-                                                    </p>
-                                                    <p>
-                                                        Email:info@mbmdhaka.com
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <a
-                        class="prev_btn btn btn-danger btn-sm"
-                        data-toggle="tooltip"
-                        data-dismiss="modal"
-                        style="color: white"
-                        @click="$emit('hideModal')"
-                        ><i class="las la-times"></i> Cancel
-                    </a>
-                    <button
-                        type="button"
-                        class="btn btn-primary btn-sm"
-                        @click="printFunction()"
-                        tabindex="0"
-                    >
-                        <i class="fa fa-print"></i> Print
-                    </button>
                 </div>
             </div>
         </div>
@@ -541,6 +463,7 @@ export default {
     name: "Shipping_Guarantee",
     data() {
         return {
+            url: window.location.origin,
             realize_table: {
                 data: [],
                 total_fcc: null,
@@ -596,11 +519,11 @@ export default {
         });
         this.total_invoice_amount = totalValue;
         this.dad_amount =
-            totalValue -
+            (totalValue -
             (totalValue * parseFloat(this.item.master_data.fc_percantage)) /
                 100 +
             (totalValue * parseFloat(this.item.master_data.cd_percantage)) /
-                100;
+                100).toFixed(2);
 
         let fcc_total = 0;
         Object.values(this.item.child_data).forEach((val) => {
@@ -626,7 +549,7 @@ export default {
             var print = new SimplePrint({
                 styles: [
                     base_url + "/assets/css/bootstrap-5-2-0.css",
-                    base_url + "/assets/css/print/commercial/payment-planning.css",
+                    base_url + "/assets/css/print/commercial/letterpad.css",
                 ],
             });
 
@@ -637,6 +560,12 @@ export default {
 </script>
 
 <style scoped>
+.modal-header {
+  position: sticky;
+  top: 0;
+  background-color: inherit;
+  z-index: 1055;
+}
 p {
     margin: 0;
 }
@@ -668,10 +597,14 @@ p {
     margin-top: 5px;
 }
 
-.fixed-a4-height {
-    /* height: 800px !important;
-    min-height: 800px !important; */
+.fixed-a4-height table.table-bordered > tbody > tr > td {
+    border: 1px solid #000;
 }
+.fixed-a4-height {
+    margin-top: 150px !important;
+}
+
+.letter-container{min-height: 1200px !important;}
 
 .modal-footer {
     position: sticky;

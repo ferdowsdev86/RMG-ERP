@@ -1233,7 +1233,7 @@ export default {
                                             columns.push({'sl':pushAt,'name':'L','label':'Lunch'})
                                             columns.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
                                         }else if(i > 5){
-                                            columns.push({'sl':pushAt+1,'name':this.ordinal_suffix_of(parseInt(i+1)), 'label':this.ordinal_suffix_of(parseInt(i+1))})
+                                            columns.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
                                         }
                                         this.nthColumns.push(this.ordinal_suffix_of(parseInt(i)));
                                         pushAt++;
@@ -1249,7 +1249,7 @@ export default {
                                             columnsForFields.push({'sl':pushAt,'name':'L','label':'Lunch'})
                                             columnsForFields.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
                                          }else if(i > 5){
-                                            columnsForFields.push({'sl':pushAt+1,'name':this.ordinal_suffix_of(parseInt(i+1)), 'label':this.ordinal_suffix_of(parseInt(i+1))})
+                                            columnsForFields.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
                                         }
                                         pushAt++;
                                     }

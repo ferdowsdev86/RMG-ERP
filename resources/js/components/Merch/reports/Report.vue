@@ -2100,29 +2100,42 @@
                                         <table class="table table-borderless">
                                             <tr>
                                                 <td style="text-align: left">
-                                                    <b>Total Order Qty:</b
+                                                    <b>T. Order Qty:</b
                                                     > {{ numberFormat(Math.round(getData.total_order),0) }}
                                                 </td>
                                                 <td style="text-align: left">
-                                                    <b>Total PO Qty:</b
+                                                    <b>T. PO Qty:</b
                                                     > {{ numberFormat(Math.round(getData.total_po),0) }}
                                                 </td>
                                                 <td style="text-align: left">
-                                                    <b>Total PO Value:</b
+                                                    <b>T. PO Value:</b
                                                     > {{ numberFormat(Math.round(getData.total_po_value),0) }}
                                                 </td>
                                                 <td style="text-align: left">
-                                                    <b>Total Export Qty:</b
+                                                    <b>T. Export Qty:</b
                                                     > {{ numberFormat(Math.round(getData.total_export_po),0) }}
                                                 </td>
                                                 <td style="text-align: left">
-                                                    <b>Total Hub Qty:</b
+                                                    <b>T. Export Value:</b
+                                                    > {{ numberFormat(Math.round(getData.total_export_po_value),0) }}
+                                                </td>
+                                                <td style="text-align: left">
+                                                    <b>T. Hub Qty:</b
                                                     > {{ numberFormat(Math.round(getData.total_hub_export_po),0) }}
                                                 </td>
                                                 <td style="text-align: left">
-                                                    <b>Total Export Value:</b
-                                                    > {{ numberFormat(Math.round(getData.total_export_po_value),0) }}
+                                                    <b>T. Hub Value:</b
+                                                    > {{ numberFormat(Math.round(getData.total_hub_export_po_value),0) }}
                                                 </td>
+                                                <td style="text-align: left">
+                                                    <b>T. Current Export Qty:</b
+                                                    > {{ numberFormat(Math.round(getData.total_this_export_po),0) }}
+                                                </td>
+                                                <td style="text-align: left">
+                                                    <b>T. Current Export Value:</b
+                                                    > {{ numberFormat(Math.round(getData.total_this_export_po_value),0) }}
+                                                </td>
+                                                
                                                 <td style="text-align: left">
                                                     <b>Yet not Export Qty:</b
                                                     > {{ numberFormat(Math.round(getData.total_po - getData.total_export_po),0) }}

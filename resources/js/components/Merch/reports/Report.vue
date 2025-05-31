@@ -2090,88 +2090,72 @@
                                             {{ reportName }} Report
                                         </h4>
                                     </div>
-                                    <div
-                                        class="col-md-12"
-                                        v-if="
-                                            fields.report_type ===
-                                            'order_po_details'
-                                        "
-                                    >
-                                        <table class="table table-borderless">
-                                            <tr>
-                                                <td style="text-align: left">
-                                                    <b>T. Order Qty:</b
-                                                    > {{ numberFormat(Math.round(getData.total_order),0) }}
-                                                </td>
-                                                <td style="text-align: left">
-                                                    <b>T. PO Qty:</b
-                                                    > {{ numberFormat(Math.round(getData.total_po),0) }}
-                                                </td>
-                                                <td style="text-align: left">
-                                                    <b>T. PO Value:</b
-                                                    > {{ numberFormat(Math.round(getData.total_po_value),0) }}
-                                                </td>
-                                                <td style="text-align: left">
-                                                    <b>T. Export Qty:</b
-                                                    > {{ numberFormat(Math.round(getData.total_export_po),0) }}
-                                                </td>
-                                                <td style="text-align: left">
-                                                    <b>T. Export Value:</b
-                                                    > {{ numberFormat(Math.round(getData.total_export_po_value),0) }}
-                                                </td>
-                                                <td style="text-align: left">
-                                                    <b>T. Hub Qty:</b
-                                                    > {{ numberFormat(Math.round(getData.total_hub_export_po),0) }}
-                                                </td>
-                                                <td style="text-align: left">
-                                                    <b>T. Hub Value:</b
-                                                    > {{ numberFormat(Math.round(getData.total_hub_export_po_value),0) }}
-                                                </td>
-                                                <td style="text-align: left">
-                                                    <b>T. Current Export Qty:</b
-                                                    > {{ numberFormat(Math.round(getData.total_this_export_po),0) }}
-                                                </td>
-                                                <td style="text-align: left">
-                                                    <b>T. Current Export Value:</b
-                                                    > {{ numberFormat(Math.round(getData.total_this_export_po_value),0) }}
-                                                </td>
-                                                
-                                                <td style="text-align: left">
-                                                    <b>Yet not Export Qty:</b
-                                                    > {{ numberFormat(Math.round(getData.total_po - getData.total_export_po),0) }}
-                                                </td>
-                                                <td style="text-align: left">
-                                                    <b>Yet not Export Value:</b
-                                                    > {{ numberFormat(Math.round(getData.total_po_value - getData.total_export_po_value),0) }}
-                                                </td>
-                                                <td>
-                                                    <b>Total CM:</b
-                                                    > {{
+
+                                    <div class="col-sm-12 mb-3">
+                                        <table border="1" width="100%" class="p-3">
+                                            <tbody>
+                                                <tr>
+                                                    <td style="width: 17%"><b class="td-title-head">Total Order Qty</b></td>
+                                                    <td style="width:8%; text-align:right; padding-right:5px;"> <span class="amount">{{ numberFormat(Math.round(getData.total_order),0) }}</span></td>
+                                                    <td style="width: 17%"><b class="td-title-head">Total Export Qty</b></td>
+                                                    <td style="width:8%; text-align:right; padding-right:5px;"> <span class="amount">{{ numberFormat(Math.round(getData.total_export_po),0) }}</span></td>
+                                                    <td style="width: 17%"><b class="td-title-head">Total Current Export Qty</b></td>
+                                                    <td style="width:8%; text-align:right; padding-right:5px;"> <span class="amount">{{ numberFormat(Math.round(getData.total_this_export_po),0) }}</span></td>
+                                                    <td style="width: 17%"><b class="td-title-head">Total CM</b></td>
+                                                    <td style="width:8%; text-align:right; padding-right:5px;"> <span class="amount">{{
                                                         getData.total_cm > 0
                                                             ? numberFormat(
                                                                   getData.total_cm,0)
                                                             : "0"
-                                                    }}
-                                                </td>
-                                                <td style="text-align: center">
-                                                    <b>Total Wash:</b
-                                                    > {{
+                                                    }}</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width: 17%"><b class="td-title-head">Total Fob</b></td>
+                                                    <td style="width:8%; text-align:right; padding-right:5px;">
+                                                        <span class="amount">
+                                                            {{
+                                                            getData.total_fob > 0
+                                                                ? numberFormat(Math.round(
+                                                                      getData.total_fob),0)
+                                                                : "0"
+                                                            }}
+                                                        </span>
+                                                    </td>
+                                                    
+                                                    <td style="width: 17%"><b class="td-title-head">Total Export Value</b></td>
+                                                    <td style="width:8%; text-align:right; padding-right:5px;"> <span class="amount">{{ numberFormat(Math.round(getData.total_export_po_value),0) }}</span></td>
+                                                    <td style="width: 17%"><b class="td-title-head">Total Current Export Value</b></td>
+                                                    <td style="width:8%; text-align:right; padding-right:5px;"> <span class="amount">{{ numberFormat(Math.round(getData.total_this_export_po_value),0) }}</span></td>
+                                                    <td style="width: 17%"><b class="td-title-head">Total Wash</b></td>
+                                                    <td style="width:8%; text-align:right; padding-right:5px;"> <span class="amount">{{
                                                         getData.total_wash > 0
                                                             ? numberFormat(
                                                                   getData.total_wash,0)
                                                             : "0"
-                                                    }}
-                                                </td>
-                                                <td style="text-align: right">
-                                                    <b>Total Fob:</b
-                                                    > {{
-                                                        getData.total_fob > 0
-                                                            ? numberFormat(Math.round(
-                                                                  getData.total_fob),0)
-                                                            : "0"
-                                                    }}
-                                                </td>
-                                            </tr>
+                                                    }}</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width: 17%"><b class="td-title-head">Total PO Qty</b></td>
+                                                    <td style="width:8%; text-align:right; padding-right:5px;"> <span class="amount">{{ numberFormat(Math.round(getData.total_po),0) }}</span></td>
+                                                    
+                                                    <td style="width: 17%"><b class="td-title-head">Total Hub Qty</b></td>
+                                                    <td style="width:8%; text-align:right; padding-right:5px;"> <span class="amount">{{ numberFormat(Math.round(getData.total_hub_export_po),0) }}</span></td>
+                                                    <td style="width: 17%"><b class="td-title-head">Yet not Export Qty</b></td>
+                                                    <td style="width:8%; text-align:right; padding-right:5px;"> <span class="amount">{{ numberFormat(Math.round(getData.total_po - getData.total_export_po),0) }}</span></td>
+                                                    <td style="width: 17%">&nbsp;</td>
+                                                    <td style="width:8%; text-align:right; padding-right:5px;">&nbsp; <span class="amount">&nbsp;</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width: 17%"><b class="td-title-head">Total PO Value</b></td>
+                                                    <td style="width:8%; text-align:right; padding-right:5px;"> <span class="amount">{{ numberFormat(Math.round(getData.total_po_value),0) }}</span></td>
+                                                    <td style="width: 17%"><b class="td-title-head">Total Hub Value</b></td>
+                                                    <td style="width:8%; text-align:right; padding-right:5px;"> <span class="amount">{{ numberFormat(Math.round(getData.total_hub_export_po_value),0) }}</span></td>
+                                                    <td style="width: 17%"><b class="td-title-head">Yet not Export Value</b></td>
+                                                    <td style="width:8%; text-align:right; padding-right:5px;"> <span class="amount">{{ numberFormat(Math.round(getData.total_po_value - getData.total_export_po_value),0) }}</span></td>
+                                                    <td style="width: 17%">&nbsp;</td>
+                                                    <td style="width:8%; text-align:right; padding-right:5px;">&nbsp; <span class="amount">&nbsp;</span></td>
+                                                </tr>
+                                            </tbody>
                                         </table>
                                     </div>
                                 </div>
@@ -6778,4 +6762,7 @@ export default {
 }
 #example td,#example td p,#example td b,#example th span,#example th div,
 #example th{font-size: 10px !important;}
+.td-title-head {
+    margin-left: 5px;
+}
 </style>

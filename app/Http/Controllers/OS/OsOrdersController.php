@@ -369,7 +369,7 @@ class OsOrdersController extends Controller
                     return $data;
                 }
                 $style = $this->getStyleCode($ord);
-
+                // dd($style);
                 $insOrd = collect($ord)->only(['season', 'product_type', 'month_year', 'pcd', 'cm', 'order_fob', 'odd', 'mr_style'])
                     ->merge([
                         'style' => $style,
@@ -472,14 +472,16 @@ class OsOrdersController extends Controller
         // Try to find existing style code
         $existingCode = DB::table('mbm_os.os_style_code')
             ->where('stl_name', $ord['style'])
+            ->where('buyer_id', $ord['mr_buyer_b_id'])
             ->value('code');
-
+        // dd($existingCode, $ord);
         if (!$existingCode) {
             DB::beginTransaction();
             try {
                 // Lock table to prevent race condition
                 $maxCode = DB::table('mbm_os.os_style_code')
                     ->lockForUpdate()
+                    ->where('buyer_id', $ord['mr_buyer_b_id'])
                     ->selectRaw('MAX(CAST(code as UNSIGNED)) as max_code')
                     ->value('max_code');
 
@@ -488,6 +490,7 @@ class OsOrdersController extends Controller
                 // Increment until we find a free code (avoid duplicates)
                 while (
                     DB::table('mbm_os.os_style_code')
+                        ->where('buyer_id', $ord['mr_buyer_b_id'])
                         ->where('code', $nextCode)
                         ->exists()
                 ) {
@@ -496,6 +499,7 @@ class OsOrdersController extends Controller
 
                 DB::table('mbm_os.os_style_code')->insert([
                     'stl_name' => $ord['style'],
+                    'buyer_id' => $ord['mr_buyer_b_id'],
                     'code' => $nextCode,
                 ]);
 

@@ -108,9 +108,9 @@ class CuttingProductionReportController extends Controller
                                         ->when($request->po_no, function($q) use ($request){
                                             $q->where('po.po_no','LIKE',"%{$request->po_no}%");
                                         })
-                                        // ->when($request->production_date, function($q) use ($request){
-                                        //     $q->where('pt.production_date',$request->production_date);
-                                        // })
+                                        ->when($request->production_date, function($q) use ($request){
+                                            $q->where('p.prod_date', '<=', $request->production_date);
+                                        })
                                         ->when($request->floor_id, function($q) use ($request){
                                             $q->where('pt.hr_floor_id',$request->floor_id);
                                         })
@@ -162,9 +162,9 @@ class CuttingProductionReportController extends Controller
                                                 ->when($request->from_delivery_date && $request->to_delivery_date, function($q) use ($request){
                                                     $q->where('po.po_ex_fty',[$request->from_delivery_date,$request->to_delivery_date]);
                                                 })
-                                                // ->when($request->production_date, function($q) use ($request){
-                                                //     $q->where('pt.production_date',$request->production_date);
-                                                // })
+                                                ->when($request->production_date, function($q) use ($request){
+                                                    $q->where('p.prod_date', '<=', $request->production_date);
+                                                })
                                                 // ->when($request->floor_id, function($q) use ($request){
                                                 //     $q->where('pt.hr_floor_id',$request->floor_id);
                                                 // })
@@ -252,6 +252,7 @@ class CuttingProductionReportController extends Controller
                 // }
 
             });
+            // dd(count($data));
             $dailyProductionReportData = collect($data)->filter()->values()
                 ->groupBy('b_shortname')
                 ->map(function ($style) {

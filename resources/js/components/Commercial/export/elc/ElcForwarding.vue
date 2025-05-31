@@ -10,7 +10,9 @@
         <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <a
+                    <div class="row">
+                        <div class="col-md-6 d-flex">
+                        <a
                         class="view prev_btn-job"
                         @click="$emit('hideModal')"
                         data-toggle="tooltip"
@@ -25,15 +27,26 @@
                         class="modal-title right-modal-title text-center capitalize"
                         id="modal-title-right"
                     ></h5>
+                    </div>
+                    <div class="col-md-6 text-right">
+                        <a
+                        class="prev_btn btn btn-danger btn-sm"
+                        data-toggle="tooltip"
+                        data-dismiss="modal"
+                        @click="$emit('hideModal')"
+                        ><i class="las la-times"></i> Cancel
+                    </a>
                     <button
                         type="button"
-                        class="close"
-                        @click="$emit('hideModal')"
-                        data-dismiss="modal"
-                        aria-label="Close"
+                        class="btn btn-primary btn-sm"
+                        @click="printFunction()"
+                        tabindex="0"
                     >
-                        <span aria-hidden="true">&times;</span>
+                        <i class="fa fa-print"></i> Print
                     </button>
+                    </div>
+                    </div>
+
                 </div>
                 <div class="modal-body">
                     <div
@@ -115,7 +128,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="row" id="printAreaOdc" v-if="showReport">
+                                    <div class="row" id="printAreaOdc">
                                         <div class="row" v-if="report_loader">
                                             <div class="col">
                                                 <div class="panel">
@@ -136,24 +149,8 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div  class="col" v-else>
-                                            <div class="row">
-                                                <div class="col">
-                                                    <div
-                                                        style="
-                                                            text-align: right !important;
-                                                        "
-                                                    >
-                                                        <img
-                                                            class=""
-                                                            :src="image_src"
-                                                            alt="Image Not Found"
-                                                            style="max-height: 70px"
-                                                        />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="row fixed-a4-height">
+                                        <div class="col-md-12 letter-container border" v-if="showReport" :style="`background-image: url(${url}/assets/images/letterheads/${report_data.hr_unit_short_name}.png);background-repeat: no-repeat;background-position: top center;background-size: cover;height: 100vh;padding-top: 150px;margin-top: 0px;`">
+                                                <div class="fixed-a4-height" style="width:90%;margin: 0 auto;">
                                                 <div class="col">
                                                 <p>{{ report_data.code }}</p><br>
                                                 <p>
@@ -287,50 +284,6 @@
                                                 <p>Encls: <span style="text-decoration:underline;">As Stated</span></p>
                                             </div>
                                             </div>
-                                            <div class="content-footer-part">
-                                                <div
-                                                    class="row bb-2"
-                                                    style="font-style: italic"
-                                                >
-                                                    <p>
-                                                        {{ report_data.hr_unit_name }}
-                                                    </p>
-                                                </div>
-                                                <div
-                                                    class="row footer-address-section"
-                                                >
-                                                    <div class="col br-2">
-                                                        <p>
-                                                            Factory:{{
-                                                                report_data.hr_unit_address
-                                                            }}
-                                                        </p>
-                                                        <p>
-                                                            {{
-                                                                report_data.hr_unit_telephone
-                                                            }}
-                                                        </p>
-                                                        <p>
-                                                            Email:mbmcomm@mbmdhaka.com
-                                                        </p>
-                                                    </div>
-                                                    <div class="col">
-                                                        <p>
-                                                            Corporate Office: Plot:
-                                                            # 1358, Road # 50
-                                                            (old),9 (new)
-                                                        </p>
-                                                        <p>
-                                                            Avenue # 11, Mirpur
-                                                            DOHS,Dhaka, PABX:
-                                                            +8809611 411 411
-                                                        </p>
-                                                        <p>
-                                                            Email:info@mbmdhaka.com
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                            </div>
                                         </div>
 
                                     </div>
@@ -338,23 +291,6 @@
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <a
-                        class="prev_btn btn btn-danger btn-sm"
-                        data-toggle="tooltip"
-                        data-dismiss="modal"
-                        @click="$emit('hideModal')"
-                        ><i class="las la-times"></i> Cancel
-                    </a>
-                    <button
-                        type="button"
-                        class="btn btn-primary btn-sm"
-                        @click="printFunction()"
-                        tabindex="0"
-                    >
-                        <i class="fa fa-print"></i> Print
-                    </button>
                 </div>
             </div>
         </div>
@@ -366,6 +302,7 @@ export default {
     name: "ElcForwarding",
     data() {
         return {
+            url: window.location.origin,
             image_src: "",
             amend_id:'',
             amendList:[],
@@ -430,7 +367,7 @@ export default {
             var print = new SimplePrint({
                 styles: [
                     base_url + "/assets/css/bootstrap-5-2-0.css",
-                    base_url + "/assets/css/print/commercial/odc-from-bank.css",
+                    base_url + "/assets/css/print/commercial/letterpad.css",
                 ],
             });
 
@@ -441,6 +378,12 @@ export default {
 </script>
 
 <style scoped>
+.modal-header {
+  position: sticky;
+  top: 0;
+  background-color: inherit;
+  z-index: 1055;
+}
 .bt-1 {
     border-top: 1px solid #000;
     width: 137px !important;
@@ -468,11 +411,11 @@ export default {
     border-right: 3px solid #000;
     margin-top: 5px;
 }
-
 .fixed-a4-height {
-    height: 800px !important;
-    min-height: 800px !important;
+    margin-top: 150px !important;
 }
+
+.letter-container{min-height: 1200px !important;}
 
 .modal-footer {
     position: sticky;

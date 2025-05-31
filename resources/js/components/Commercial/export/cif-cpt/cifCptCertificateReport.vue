@@ -3,29 +3,27 @@
         <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Anti Mold Bags Statement">
-                        <i class="las la-chevron-left"></i>
-                    </a>
-                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"></h5>
-                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+
+                   <div class="row">
+                        <div class="col-md-6 d-flex">
+                            <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Anti Mold Bags Statement">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">CIF/CPT Certificate</h5>
+                        </div>
+                        <div class="col-md-6 text-right">
+                            <a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal" @click="$emit('hideModal')"><i class="las la-times"></i> Close </a>
+                            <button type="button" class="btn btn-primary btn-sm" @click="printFunction()" tabindex="0"><i class="fa fa-print"></i> Print</button>
+                        </div>
+                   </div>
                 </div>
                 <div class="modal-body">
                     <div class="modal-content-result content-result" id="body_result_section">
                         <div class="panel">
                             <div class="panel-body">
                                 <div class="row" id="cifCptCertificateReport">
-                                    <div class="col">
-                                        <div class="row">
-                                            <div class="col">
-                                                <div style="text-align: right !important;">
-                                                    <img class="" :src="item[0]?image_src+item[0].hr_unit_logo:''" alt="Image Not Found" style="max-height: 90px;" />
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="row fixed-a4-height">
+                                   <div class="col-md-12 letter-container border" :style="`background-image: url(${url}/assets/images/letterheads/${item[0].hr_unit_short_name}.png);background-repeat: no-repeat;background-position: top center;background-size: cover;height: 100vh;padding-top: 150px;margin-top: 0px;`">
+                                        <div class="fixed-a4-height" style="width:95%;margin: 0 auto;">
                                             <div class="col mt-3">
                                                 <p>
                                                     <b>{{item[0]?item[0].hr_unit_short_name:''}}/{{item[0]?item[0].file_no:''}}</b>
@@ -37,7 +35,7 @@
                                                 </p>
                                                 <br />
                                                 <p><b style="text-transform: uppercase;">{{item[0]?item[0].negotiating_bank:''}}</b></p>
-                                                <p><b style="text-transform: uppercase;">{{item[0]?item[0].lc_bank_branch_address:''}}</b></p>
+                                                <p><b style="text-transform: uppercase;" v-html="item[0]?item[0].lc_bank_branch_address:''"></b></p>
 
                                                 <br />
                                                 <br />
@@ -89,8 +87,6 @@
                                                 </table>
                                                 <br />
                                                 <br />
-                                                <br />
-                                                <br />
 
                                                 <p>Kindly acknowledge receipt</p>
                                                 <p>Thanking you,</p>
@@ -109,46 +105,11 @@
                                             </div>
                                         </div>
 
-                                        <div class="content-footer-part">
-                                            <div class="row bb-2" style="font-style: italic;">
-                                                <p>
-                                                    {{ item[0]?item[0].hr_unit_name:'' }}
-                                                </p>
-                                            </div>
-                                            <div class="row footer-address-section">
-                                                <div class="col br-2">
-                                                    <p>
-                                                        Factory: {{ item[0]?item[0].hr_unit_address:'' }}
-                                                    </p>
-                                                    <p>
-                                                        {{ item[0]?item[0].hr_unit_telephone:'' }}
-                                                    </p>
-                                                    <p>
-                                                        Email:mbmcomm@mbmdhaka.com
-                                                    </p>
-                                                </div>
-                                                <div class="col">
-                                                    <p>
-                                                        Corporate Office: Plot: # 1358, Road # 50 (old),9 (new)
-                                                    </p>
-                                                    <p>
-                                                        Avenue # 11, Mirpur DOHS,Dhaka, PABX: +8809611 411 411
-                                                    </p>
-                                                    <p>
-                                                        Email:info@mbmdhaka.com
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal" @click="$emit('hideModal')"><i class="las la-times"></i> Close </a>
-                    <button type="button" class="btn btn-primary btn-sm" @click="printFunction()" tabindex="0"><i class="fa fa-print"></i> Print</button>
                 </div>
             </div>
         </div>
@@ -163,6 +124,7 @@
         },
         data() {
             return {
+                url: window.location.origin,
                 image_src: "",
             };
         },
@@ -183,7 +145,7 @@
             printFunction() {
                 var base_url = window.location.origin;
                 var print = new SimplePrint({
-                    styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/cif-cpt-certificate-report.css"],
+                    styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/letterpad.css"],
                 });
 
                 print.render(document.getElementById("cifCptCertificateReport"));
@@ -193,6 +155,12 @@
 </script>
 
 <style scoped>
+.modal-header {
+  position: sticky;
+  top: 0;
+  background-color: inherit;
+  z-index: 1055;
+}
     .p {
         text-align: justify !important;
     }
@@ -204,7 +172,11 @@
     .fixed-a4-height table.table-bordered > tbody > tr > td {
         border: 1px solid #000;
     }
+.fixed-a4-height {
+    margin-top: 150px !important;
+}
 
+.letter-container{min-height: 1200px !important;}
     .bb-2 {
         border-bottom: 2px solid #000;
     }
@@ -224,10 +196,7 @@
         margin-top: 5px;
     }
 
-    .fixed-a4-height {
-        height: 800px !important;
-        min-height: 800px !important;
-    }
+
 
     .modal-footer {
         position: sticky;

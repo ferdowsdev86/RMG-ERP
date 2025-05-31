@@ -6306,7 +6306,7 @@ class GateIn2InventoryController extends Controller
                     'gi.package',
                     'fcr.bin_id',
                     DB::raw('CONCAT_WS("-", moe.order_code, mmc.clr_name) as ord_clr'),
-                    DB::raw("CASE WHEN mb.b_shortname = null THEN 'LEVIS' ELSE mb.b_shortname END as b_shortname")
+                    DB::raw("CASE WHEN mb.b_shortname = null OR mb.b_shortname = '' THEN 'LEVIS' ELSE mb.b_shortname END as b_shortname")
                 ])
                 ->get();
             $ordClr = collect($getData)->groupBy('ord_clr', true)
@@ -6322,11 +6322,14 @@ class GateIn2InventoryController extends Controller
                     return $bin_summary;
                 })->values();
             $buyerSummary = collect($getData)->groupBy('b_shortname', true)
-                ->map(function($q){
+                ->map(function($q, $bk){
+                    $bin_summary = (object)[];
                     $bin_summary = $q->first();
+                    $bin_summary->b_shortname = $bk;
                     $bin_summary->totalYds = collect($q)->sum('inv_yds')??0;
                     return $bin_summary;
                 })->values();
+            // dd($buyerSummary);
             $data['type'] = 'success';
             $data['values'] = [
                 'order_data' => $ordClr,

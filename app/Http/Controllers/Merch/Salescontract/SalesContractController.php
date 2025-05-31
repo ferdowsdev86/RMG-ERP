@@ -3045,7 +3045,7 @@ class SalesContractController extends Controller
         
         // dd($hs_code_query);
 
-        $amend = SalesContractAmend::where("cm_sales_contract_id", $id)
+        $amend = SalesContractAmend::where("cm_sales_contract_id", $id)->where('lock_status',1)
             ->get()
             ->keyBy("id");
         $last_amend = collect($amend)->last();

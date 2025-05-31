@@ -3,35 +3,31 @@
         <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Anti Mold Bags Statement">
-                        <i class="las la-chevron-left"></i>
-                    </a>
-                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"></h5>
-                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <div class="row">
+                        <div class="col-md-6 d-flex">
+                            <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Anti Mold Bags Statement">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Shipping Document Forward</h5>
+                        </div>
+                        <div class="col-md-6 text-right">
+                            <a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal" @click="$emit('hideModal')"><i class="las la-times"></i> Close </a>
+                            <button type="button" class="btn btn-primary btn-sm" @click="printFunction()" tabindex="0"><i class="fa fa-print"></i> Print</button>
+                        </div>
+                   </div>
                 </div>
                 <div class="modal-body">
                     <div class="modal-content-result content-result" id="body_result_section">
                         <div class="panel">
                             <div class="panel-body">
                                 <div class="row" id="cfCertificateReport">
-                                    <div class="col">
-                                        <div class="row">
-                                            <div class="col">
-                                                <div style="text-align: right !important;">
-                                                    <img class="" :src="item[0]?image_src+item[0].hr_unit_logo:''" alt="Image Not Found" style="max-height: 90px;" />
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="row fixed-a4-height">
+                                    <div class="col-md-12 letter-container border" :style="`background-image: url(${url}/assets/images/letterheads/${totalUnit > 1 ? 'MBM' : item[0].hr_unit_short_name}.png);background-repeat: no-repeat;background-position: top center;background-size: cover;height: 100vh;padding-top: 150px;margin-top: 0px;`">
+                                        <div class="fixed-a4-height" style="width:90%;margin: 0 auto;">
                                             <div class="col">
                                                 <p>
                                                     <b style="text-transform: uppercase;">DT: {{currentDate()}}</b>
                                                 </p>
-                                                <br />
-                                                <p><b>To</b></p>
+                                                <p style="margin-top: 5px;"><b>To</b></p>
                                                 <p><b>{{item[0]?item[0].forwarder_name:''}}</b></p>
                                                 <p><b v-html="item[0].forwarder_address"></b></p>
                                                 <div style="width:100%;text-align: center;"><p v-if="item[0].attention">Attention: <b>{{item[0]?item[0].attention:''}}</b></p></div>
@@ -49,35 +45,31 @@
                                                     We would like to inform you that we are pleased to submit here with the following shipping documents, of which goods already sailed Sea/Air thought
                                                     carrier.
                                                 </p>
-                                                <br />
-
                                                 <table class="table table-bordered subject">
                                                     <tbody>
                                                         <tr>
-                                                            <td style="font-size: 11px !important; text-align: center !important;padding: 0px !important;"><b>S/L No</b></td>
-                                                            <td style="font-size: 11px !important; text-align: center !important;padding: 0px !important;"><b>Invoiec No</b></td>
-                                                            <td style="font-size: 11px !important; text-align: center !important;padding: 0px !important;"><b>Destination:</b></td>
-                                                            <td style="font-size: 11px !important; text-align: center !important;padding: 0px !important;"><b>BL No.</b></td>
-                                                            <td style="font-size: 11px !important; text-align: center !important;padding: 0px !important;"><b>BL Date</b></td>
-                                                            <td style="font-size: 11px !important; text-align: center !important;padding: 0px !important;"><b>Export Qty(Ctns)</b></td>
+                                                            <td :style="item.length > 17 ? 'font-size: 10px !important;' : 'font-size: 11px !important;'" style="text-align: center !important;padding: 0px !important;"><b>S/L No</b></td>
+                                                            <td :style="item.length > 17 ? 'font-size: 10px !important;' : 'font-size: 11px !important;'" style="text-align: center !important;padding: 0px !important;"><b>Invoiec No</b></td>
+                                                            <td :style="item.length > 17 ? 'font-size: 10px !important;' : 'font-size: 11px !important;'" style="text-align: center !important;padding: 0px !important;"><b>Destination:</b></td>
+                                                            <td :style="item.length > 17 ? 'font-size: 10px !important;' : 'font-size: 11px !important;'" style="text-align: center !important;padding: 0px !important;"><b>BL No.</b></td>
+                                                            <td :style="item.length > 17 ? 'font-size: 10px !important;' : 'font-size: 11px !important;'" style="text-align: center !important;padding: 0px !important;"><b>BL Date</b></td>
+                                                            <td :style="item.length > 17 ? 'font-size: 10px !important;' : 'font-size: 11px !important;'" style="text-align: center !important;padding: 0px !important;"><b>Export Qty(Ctns)</b></td>
                                                         </tr>
                                                         <tr v-for="(inv,i) in item" :key="i">
-                                                            <td style="font-size: 11px !important; text-align: center !important;padding: 0px !important;">{{ i+1 }}</td>
-                                                            <td style="font-size: 11px !important; text-align: center !important;padding: 0px !important;">{{inv.invoice_no}}</td>
-                                                            <td style="font-size: 11px !important; text-align: center !important;padding: 0px !important;">{{inv.destination }}</td>
-                                                            <td style="font-size: 11px !important; text-align: center !important;padding: 0px !important;">{{inv.bl_no }}</td>
-                                                            <td style="font-size: 11px !important; text-align: center !important;padding: 0px !important;">{{inv.bl_date }}</td>
-                                                            <td style="font-size: 11px !important; text-align: center !important;padding: 0px !important;">{{inv.export_qty}}</td>
+                                                            <td :style="item.length > 17 ? 'font-size: 10px !important;' : 'font-size: 11px !important;'" style="text-align: center !important;padding: 0px !important;">{{ i+1 }}</td>
+                                                            <td :style="item.length > 17 ? 'font-size: 10px !important;' : 'font-size: 11px !important;'" style="text-align: center !important;padding: 0px !important;">{{inv.invoice_no}}</td>
+                                                            <td :style="item.length > 17 ? 'font-size: 10px !important;' : 'font-size: 11px !important;'" style="text-align: center !important;padding: 0px !important;">{{inv.destination }}</td>
+                                                            <td :style="item.length > 17 ? 'font-size: 10px !important;' : 'font-size: 11px !important;'" style="text-align: center !important;padding: 0px !important;">{{inv.bl_no }}</td>
+                                                            <td :style="item.length > 17 ? 'font-size: 10px !important;' : 'font-size: 11px !important;'" style="text-align: center !important;padding: 0px !important;">{{inv.bl_date }}</td>
+                                                            <td :style="item.length > 17 ? 'font-size: 10px !important;' : 'font-size: 11px !important;'" style="text-align: center !important;padding: 0px !important;">{{inv.export_qty}}</td>
                                                         </tr>
 
                                                     </tbody>
                                                 </table>
-                                                <br />
                                                 <p>Related export documents are furnished as below:</p>
                                                 <p v-for="(heading,k) in item[0].documents_heading" :key="k">
                                                     {{ k+1 }}.&nbsp;&nbsp;{{heading.name}} {{ heading.copies ? (parseInt(heading.copies) === 1 ? `(${heading.copies} copy)` : `(${heading.copies} copies)`) : '' }}
                                                 </p>
-                                                <br />
                                                 <br />
                                                 <p>Kindly acknowledge receipt.</p>
                                                 <p>Thanking you,</p>
@@ -95,47 +87,11 @@
                                                 </p>
                                             </div>
                                         </div>
-
-                                        <div class="content-footer-part">
-                                            <div class="row bb-2" style="font-style: italic;">
-                                                <p>
-                                                    {{ item[0]?item[0].hr_unit_name:'' }}
-                                                </p>
-                                            </div>
-                                            <div class="row footer-address-section">
-                                                <div class="col br-2">
-                                                    <p>
-                                                        Factory: {{ item[0]?item[0].hr_unit_address:'' }}
-                                                    </p>
-                                                    <p>
-                                                        {{ item[0]?item[0].hr_unit_telephone:'' }}
-                                                    </p>
-                                                    <p>
-                                                        Email:mbmcomm@mbmdhaka.com
-                                                    </p>
-                                                </div>
-                                                <div class="col">
-                                                    <p>
-                                                        Corporate Office: Plot: # 1358, Road # 50 (old),9 (new)
-                                                    </p>
-                                                    <p>
-                                                        Avenue # 11, Mirpur DOHS,Dhaka, PABX: +8809611 411 411
-                                                    </p>
-                                                    <p>
-                                                        Email:info@mbmdhaka.com
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal" @click="$emit('hideModal')"><i class="las la-times"></i> Close </a>
-                    <button type="button" class="btn btn-primary btn-sm" @click="printFunction()" tabindex="0"><i class="fa fa-print"></i> Print</button>
                 </div>
             </div>
         </div>
@@ -150,6 +106,7 @@
         },
         data() {
             return {
+                url: window.location.origin,
                 image_src: "",
             };
         },
@@ -157,7 +114,11 @@
         created() {
             this.image_src = window.location.origin;
         },
-        computed: {},
+        computed: {
+            totalUnit(){
+                return new Set(this.item.filter(inv => inv.hr_unit_id).map(inv => inv.hr_unit_id)).size;
+            }
+        },
         methods: {
             currentDate() {
                 const current = new Date();
@@ -171,7 +132,7 @@
             printFunction() {
                 var base_url = window.location.origin;
                 var print = new SimplePrint({
-                    styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/cf-certificate-report.css"],
+                    styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/letterpad.css"],
                 });
 
                 print.render(document.getElementById("cfCertificateReport"));
@@ -181,6 +142,17 @@
 </script>
 
 <style scoped>
+.modal-header {
+  position: sticky;
+  top: 0;
+  background-color: inherit;
+  z-index: 1055;
+}
+.fixed-a4-height {
+    margin-top: 150px !important;
+}
+
+.letter-container{min-height: 1500px !important;}
     .p {
         text-align: justify !important;
     }

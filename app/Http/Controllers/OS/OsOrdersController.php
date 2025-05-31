@@ -52,7 +52,7 @@ class OsOrdersController extends Controller
         $query = DB::table('mbm_os.os_orders as ord')
             // ->leftJoin('mr_order_entry as moe', 'ord.mr_order_id', '=', 'moe.order_id')
             ->select(
-                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.mr_style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ord.order_status', 'ord.type'
+                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.mr_style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ord.order_status', 'ord.type', 'ord.modify_style'
             )
             ->orderBy('ord.id', 'DESC')
             ->when($request->filled('search'), function ($q) use ($request) {
@@ -60,6 +60,7 @@ class OsOrdersController extends Controller
                 ->orWhere('ord.os_order_code', 'like', "%{$request->search}%")
                 ->orWhere('ord.style', 'like', "%{$request->search}%")
                 ->orWhere('ord.mr_style', 'like', "%{$request->search}%")
+                ->orWhere('ord.modify_style', 'like', "%{$request->search}%")
                 ->orWhere('ord.order_qty', 'like', "%{$request->search}%");
             })
             ->when($request->filled('filter'), function ($q) use ($request) {
@@ -77,6 +78,15 @@ class OsOrdersController extends Controller
                                     break;
                                 case 'os_order_code':
                                     $q->where('ord.os_order_code', 'like', "%{$value}%");
+                                    break;
+                                case 'mr_style':
+                                    $q->where('ord.mr_style', 'like', "%{$value}%");
+                                    break; 
+                                case 'modify_style':
+                                    $q->where('ord.modify_style', 'like', "%{$value}%");
+                                    break; 
+                                case 'style':
+                                    $q->where('ord.style', 'like', "%{$value}%");
                                     break;    
                                 case 'buyer_id':
                                     $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
@@ -313,12 +323,13 @@ class OsOrdersController extends Controller
                     return $data;
                 }
                 $style = $this->getStyleCode($ord);
-                $insOrd = collect($ord)->only(['season', 'product_type', 'month_year', 'pcd', 'cm', 'order_fob', 'odd'])
+
+                $insOrd = collect($ord)->only(['season', 'product_type', 'month_year', 'pcd', 'cm', 'order_fob', 'odd', 'mr_style'])
                     ->merge([
                         'style' => $style,
                         'order_qty' => $ord['os_order_qty'],
                         'type' => $request->search_data['type'],
-                        'mr_style' => $ord['style'],
+                        'modify_style' => $ord['style'],
                         'os_unit_id' => $osUnit['id'],
                         'mr_order_id' => $ord['order_id'],
                         'mr_order_code' => $ord['order_code'],
@@ -409,34 +420,53 @@ class OsOrdersController extends Controller
 
     public function getStyleCode(array $ord): string
     {
-        // Start building the style code prefix
+        // Prefix format: GSL{unit_code}-{buyer_id}-
         $stlCode = 'GSL' . $ord['unit_code'] . '-' . $ord['mr_buyer_b_id'] . '-';
 
-        // Try to get the existing style code from the DB
+        // Try to find existing style code
         $existingCode = DB::table('mbm_os.os_style_code')
             ->where('stl_name', $ord['style'])
             ->value('code');
 
-        // If code doesn't exist, generate a new one
         if (!$existingCode) {
-            $maxCode = DB::table('mbm_os.os_style_code')->max('code');
+            DB::beginTransaction();
+            try {
+                // Lock table to prevent race condition
+                $maxCode = DB::table('mbm_os.os_style_code')
+                    ->lockForUpdate()
+                    ->selectRaw('MAX(CAST(code as UNSIGNED)) as max_code')
+                    ->value('max_code');
 
-            // Make sure it's numeric and increment, or start from 1
-            $nextCode = is_numeric($maxCode) ? (int) $maxCode + 1 : 1;
+                $nextCode = is_numeric($maxCode) ? (int)$maxCode + 1 : 1;
 
-            DB::table('mbm_os.os_style_code')->insert([
-                'stl_name' => $ord['style'],
-                'code' => $nextCode,
-            ]);
+                // Increment until we find a free code (avoid duplicates)
+                while (
+                    DB::table('mbm_os.os_style_code')
+                        ->where('code', $nextCode)
+                        ->exists()
+                ) {
+                    $nextCode++;
+                }
 
-            $existingCode = $nextCode;
+                DB::table('mbm_os.os_style_code')->insert([
+                    'stl_name' => $ord['style'],
+                    'code' => $nextCode,
+                ]);
+
+                DB::commit();
+                $existingCode = $nextCode;
+            } catch (\Exception $e) {
+                DB::rollBack();
+                throw $e;
+            }
         }
 
-        // Ensure the code is always padded to 3 digits
-        $formattedCode = str_pad((string) $existingCode, 3, '0', STR_PAD_LEFT);
+        // Format code as 3-digit string
+        $formattedCode = str_pad((string)$existingCode, 3, '0', STR_PAD_LEFT);
 
         return $stlCode . $formattedCode;
     }
+
 
     public function orderProcessForApproval($ordId, $ordCode)
     {

@@ -80,14 +80,22 @@
                                                                     <i class="las la-cog icon-action action-icon-group"></i>
                                                                 </a>
                                                                 <div class="dropdown-menu dropdown-button-menu">
-
-                                                                    <a v-if="parseInt(row.status) === 0 && attributes.invoice_edit" type="button"
-                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="
-                                                                            editItem(row, options.responseData.indexOf(row))
-                                                                        "><i class="ace-icon fa fa-pencil bigger-120"></i>
-                                                                        <span class="text-black">Edit</span>
-                                                                    </a>
+                                                                    <template v-if="parseInt(row.status) === 0 && attributes.invoice_edit">
+                                                                        <template v-if="parseInt(row.edit_lock) === 0">
+                                                                            <a  type="button"
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                @click="editItem(row, options.responseData.indexOf(row))">
+                                                                                <i class="ace-icon fa fa-edit text-primary bigger-120"></i>
+                                                                                <span class="text-black">Edit</span>
+                                                                            </a>
+                                                                        </template>
+                                                                        <tempalte v-else>
+                                                                            <a  type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print disabled-link" >
+                                                                                <i class="ace-icon fa fa-lock text-danger bigger-120"></i>
+                                                                                <span class="text-black">Edit Locked</span>
+                                                                            </a>
+                                                                        </tempalte>
+                                                                    </template>
                                                                     <!-- <a v-if="
                                                                             parseInt(
                                                                                 item.status
@@ -5412,5 +5420,10 @@ table.c-table thead th span{
 #transfer_invoice.vs__dropdown-menu {
   bottom: 100% !important;
   top: auto !important;
+}
+.disabled-link {
+  pointer-events: none;
+  color: gray;
+  text-decoration: none;
 }
 </style>

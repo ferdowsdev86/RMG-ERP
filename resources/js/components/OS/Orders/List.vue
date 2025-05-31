@@ -229,16 +229,16 @@ export default {
                     textAlign: 'center',
                     render: this.renderStatus
                 },
-                {
-                    title: "FOB",
-                    type: "text",
-                    key: "order_fob",
-                    isVisible: true,
-                    isFilter: false,
-                    orderable: true,
-                    textAlign: 'center',
-                    width: '42px',
-                },
+                // {
+                //     title: "FOB",
+                //     type: "text",
+                //     key: "order_fob",
+                //     isVisible: true,
+                //     isFilter: false,
+                //     orderable: true,
+                //     textAlign: 'center',
+                //     width: '42px',
+                // },
                 {
                     title: "Month Year",
                     type: "text",

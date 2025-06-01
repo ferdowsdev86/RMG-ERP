@@ -67,6 +67,15 @@
                                 <label for="piDate">PI Date</label>
                             </div>
                         </div>
+
+                        <div class="col-xs-12 col-sm-2">
+                            <div  class="form-group has-float-label has-required">
+                                <v-select id="sales_contract" class="select-data" v-model="fields.tt_foc_type" :options="tt_types"
+                                    label="name" :reduce="(type) => type.value" placeholder="Choose PI Type..."></v-select>
+
+                                <label for="sales_contract">PI Type</label>
+                            </div>
+                        </div>
                     </div>
                     <table class="table table-bordered table-hover table-fixed table-head item-table-head">
                         <thead>
@@ -255,9 +264,11 @@ export default {
                 pi_category: 'Local',
                 ship_mode: '2',
                 total_value: '0',
-                total_qty: '0'
+                total_qty: '0',
+                tt_foc_type:null
             },
             pi_categories: ['Foreign', 'Local'],
+            tt_types:[{name:'Regular',value:0},{name:'TT',value:1},{name:'RTGS',value:3}],
             items:[],
             getItems:[],
             otherItems:[],
@@ -318,7 +329,8 @@ export default {
             pi_category: pi.pi_category,
             ship_mode: pi.ship_mode,
             total_value: pi.total_pi_value,
-            total_qty: pi.total_pi_qty
+            total_qty: pi.total_pi_qty,
+            tt_foc_type: parseInt(pi.tt_foc_type)
         };
         let emptyItem = JSON.parse(JSON.stringify(this.emptyItem));
         if(pi.pi_details.length > 0){
@@ -461,6 +473,11 @@ export default {
 
             if(this.fields.supplier_id === null || this.fields.supplier_id === ''){
                 $.notify("Supplier field required!", 'error');
+                flag = 1;
+            }
+
+            if(this.fields.tt_foc_type === null || this.fields.tt_foc_type === ''){
+                $.notify("PI type is required!", 'error');
                 flag = 1;
             }
 

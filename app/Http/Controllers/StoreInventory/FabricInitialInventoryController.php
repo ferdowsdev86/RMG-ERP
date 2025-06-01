@@ -657,7 +657,7 @@ class FabricInitialInventoryController extends Controller
             $createdBy = auth()->user()->id;
 
             $fallBackItemId = null;
-            if (auth()->user()->can('can operate')) {
+            if (auth()->user()->can('Save as Fabric on Initial Inventory [if not fabric]')) {
                 $fallBackItemId = 23;
             }
             // dd($fallBackItemId);

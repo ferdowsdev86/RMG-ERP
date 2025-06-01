@@ -38,6 +38,11 @@ class RollTransferController extends Controller
                         // INITIAL ROLL INFOS
                         $initialRollInfos = DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn('id', collect($rolls)->pluck('id')->all())->get()->keyBy('roll_no');
 
+                        collect($rolls)->map(function ($roll) {
+                            $fcr = FabricColorRoll::find($roll['id']);
+                            $fcr->remarks = $roll['remarks'];
+                            $fcr->save();
+                        });
                         $updated = FabricColorRoll::whereIn('id', collect($rolls)->pluck('id')->all())->update(['unit_id' => $request->to_unit_id]);
 
                         // MUTATE ROLL INFOS
@@ -263,6 +268,12 @@ class RollTransferController extends Controller
                             ->whereIn('id', $binnedRolls->pluck('id')->all())
                             ->update(['unit_id' => $request->to_unit_id]);
 
+                        collect($binnedRolls)->map(function ($roll) {
+                            $fcr = FabricColorRoll::find($roll['id']);
+                            $fcr->remarks = $roll['remarks'];
+                            $fcr->save();
+                        });
+
                         $mutateRolls = DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn('id', $binnedRolls->pluck('id')->all())->get()->keyBy('roll_no');
 
                         TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateRolls, $initialRolls, 'roll_no', ['description' => 'Unit change by Internal Roll Transfer']);
@@ -334,7 +345,7 @@ class RollTransferController extends Controller
             ->leftJoin('mbm_store_inventory.st_inventory as inv', 'f.roll_no', 'inv.roll')
             ->where('f.gi_id', $id)
             ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE])
-            ->selectRaw("f.id,f.roll_no,f.sup_roll_no,o.order_code, o.order_id, s.stl_no, s.stl_id, po.po_no,f.wash_shrinkage_status,f.fp_status,f.inv_yds,f.unit_id,
+            ->selectRaw("f.remarks, f.id,f.roll_no,f.sup_roll_no,o.order_code, o.order_id, s.stl_no, s.stl_id, po.po_no,f.wash_shrinkage_status,f.fp_status,f.inv_yds,f.unit_id,
                     u.hr_unit_short_name as unit,
                     CASE WHEN c.pm_clr_addt_name IS NOT NULL THEN CONCAT(c.pm_clr_name, ' (', c.pm_clr_addt_name, ')') ELSE c.pm_clr_name END as clr_name,
                     CASE WHEN f.aw_clr_addt_name IS NOT NULL THEN CONCAT(f.aw_clr_name, ' (', f.aw_clr_addt_name, ')') ELSE f.aw_clr_name END as after_clr_group_name,

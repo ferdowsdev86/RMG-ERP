@@ -47,12 +47,12 @@
                         <table class="table table-borderless table-sm" style="width: 100%;">
                             <tbody>
                                 <tr>
-                                    <td :colspan="item.category == 1 ? 27 : 22">
+                                    <td :colspan="item.category == 1 ? 27 : 22" style="text-align: center;">
                                         <h4 class="text-center font-weight-bold" style="margin: 0;">{{  item.report_name || ''}}</h4>
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td :colspan="item.category == 1 ? 27 : 22">
+                                    <td :colspan="item.category == 1 ? 27 : 22"  style="text-align: center;">
                                         <h6 style=" font-weight: bold; text-align: center;margin: 0;" v-if="fields.from_date">
                             From {{ fields.from_date }} to {{ fields.to_date }}
                         </h6>

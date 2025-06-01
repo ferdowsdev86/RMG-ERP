@@ -34,7 +34,7 @@
 
                         <div
                             class="row pt-4"
-                            v-if="['erp_issue','erp_received','erp_issue_received','erp_return','direct_issue','direct_received'].includes(fields.report_type)" >
+                            v-if="['erp_issue','erp_received','warehouse_fabric_summary','erp_issue_received','erp_return','direct_issue','direct_received'].includes(fields.report_type)" >
                             <div class="col-sm-3">
                                 <button
                                     class="btn btn-sm w-100p btn-outline-primary"
@@ -114,7 +114,7 @@
                             </div>
                             <!-- <template v-if="fields.searchBy == 'challan'"> -->
 
-                                <div  v-if="!['erp_issue_received','erp_issue','erp_return','erp_received','order_status','direct_issue','direct_received','updated_roll_details','erp_stock'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize " :class="(fields.report_type != 'initial_inventory' && fields.report_type != 'challan_received')?'has-required':''">
+                                <div  v-if="!['erp_issue_received','warehouse_fabric_summary','erp_issue','erp_return','erp_received','order_status','direct_issue','direct_received','updated_roll_details','erp_stock'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize " :class="(fields.report_type != 'initial_inventory' && fields.report_type != 'challan_received')?'has-required':''">
                                     <v-select v-model="fields.challans"
                                         :options="challans"
                                         :filterable="false"
@@ -215,7 +215,7 @@
                                 <label for="order">Category</label>
                             </div>
                             <div class="form-group has-float-label select-search-group"
-                                v-if="['erp_issue_received'].includes(fields.report_type)"
+                                v-if="['erp_issue_received','warehouse_fabric_summary'].includes(fields.report_type)"
                             >
                                 <v-select
                                     v-model="fields.warehouse_id"
@@ -574,6 +574,7 @@ export default {
                 { key: "ERP Issue", value: "erp_issue" },
                 { key: "ERP Received", value: "erp_received" },
                 { key: "ERP Issue & Received", value: "erp_issue_received" },
+                { key: "Warehouse Fabric Summary", value: "warehouse_fabric_summary" },
                 { key: "Direct Issue", value: "direct_issue" },
                 { key: "Direct Received", value: "direct_received" },
                 { key: "Initial Inventory", value: "initial_inventory" },
@@ -750,7 +751,7 @@ export default {
                 message = 'Please select at least one Unit.';
                 // console.log(message);
             }
-            if(!['erp_issue_received','erp_issue','erp_received','erp_return','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details','erp_stock', 'challan_monitoring'].includes(this.fields.report_type) && !this.fields.challans){
+            if(!['erp_issue_received','erp_issue','warehouse_fabric_summary','erp_received','erp_return','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details','erp_stock', 'challan_monitoring'].includes(this.fields.report_type) && !this.fields.challans){
                 flag = false;
                 message = "Challan No required!";
             }
@@ -769,7 +770,7 @@ export default {
                 flag = false;
                 message = "Date fields required!";
             }
-            if (this.fields.report_type === "four_point_inspection") {
+            if (["four_point_inspection","warehouse_fabric_summary"].includes(this.fields.report_type)) {
                 if(this.fields.unit.length === 0)
                 {
                     flag = false;
@@ -780,6 +781,20 @@ export default {
                     message = "You can\'t select multiple unit";
                 }
 
+            }
+
+            if(["warehouse_fabric_summary"].includes(this.fields.report_type))
+            {
+                if(!this.fields.from_date)
+                {
+                    $.notify("Please select from date", "error");
+                    return;
+                }
+                if(!this.fields.to_date)
+                {
+                    $.notify("Please select to date", "error");
+                    return;
+                }
             }
 
             this.reportShow = false;

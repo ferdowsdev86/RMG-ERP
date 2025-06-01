@@ -500,6 +500,14 @@
                 ></ERPReceiveReport>
             </div>
             <!-- End :: ERP Received -->
+             <!-- Start :: ERP Issue & Receive Received -->
+             <div v-else-if="fields.report_type === 'erp_issue_received'">
+                <ERPIssueReceiveReport
+                    :item="getData.data"
+                    :fields="fields"
+                ></ERPIssueReceiveReport>
+            </div>
+            <!-- End :: ERP Issue & Receive Received -->
             <!-- Start :: Direct Issue -->
             <div v-else-if="fields.report_type === 'direct_issue'">
                 <DirectIssueReport
@@ -895,6 +903,7 @@ import ChallanMonitoringReport from "./ChallanMonitoringReport";
 import Accessories_status_Report from "./Accessories_status_Report";
 import ERPIssueReport from "./ERPIssueReport";
 import ERPReceiveReport from "./ERPReceiveReport";
+import ERPIssueReceiveReport from "./ERPIssueReceiveReport";
 import DirectIssueReport from "./DirectIssueReport";
 import DirectReceiveReport from "./DirectReceiveReport";
 import InitialInventoryReport from "./InitialInventoryReport";
@@ -919,6 +928,7 @@ export default {
         UpdatedRollDetailsReport,
         ERPStock,
         ERPReturnReport,
+        ERPIssueReceiveReport
     },
     data() {
         return {
@@ -936,7 +946,7 @@ export default {
             },
             searchValue: "",
             urldata: "",
-            staticReports: ['four_point_inspection','fabric_inspection','accessories_status','erp_issue','erp_received',
+            staticReports: ['four_point_inspection','fabric_inspection','erp_issue_received','accessories_status','erp_issue','erp_received',
             'direct_issue','direct_received', 'initial_inventory','challan_received','updated_roll_details'],
             passChallanLoading:false,
             resultData: {

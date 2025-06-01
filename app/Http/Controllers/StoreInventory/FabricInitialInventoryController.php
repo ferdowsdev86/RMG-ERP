@@ -655,6 +655,12 @@ class FabricInitialInventoryController extends Controller
             $color_keys = [];
             $supplier_rolls = [];
             $createdBy = auth()->user()->id;
+
+            $fallBackItemId = null;
+            if (auth()->user()->can('can operate')) {
+                $fallBackItemId = 23;
+            }
+            // dd($fallBackItemId);
             // if($gateIn->pi_type == 1){
             //     $this->FOCGatInDataStore($request,  $gateIn);
             // }else{
@@ -668,6 +674,7 @@ class FabricInitialInventoryController extends Controller
                 })->groupBy('gkey')->map(function ($q) {
                     return $q->first();
                 });
+
 
                 $inspection_result = [];
                 foreach ($inspection_result_data as $value) {
@@ -707,7 +714,6 @@ class FabricInitialInventoryController extends Controller
                         'updated_by' => $user_id,
                         'order_color' => json_encode($value['pi_colors'])
                     ]);
-
 
                     if ($color) {
 
@@ -941,21 +947,21 @@ class FabricInitialInventoryController extends Controller
                                                     $gi_pi_id =  $orderData[$currentIndex]['pi_id'];
                                                     $gi_order_id =  $orderData[$currentIndex]['order_id'];
                                                     $gi_clr_id =  $orderData[$currentIndex]['clr_id'];
-                                                    $item_name = $orderData[$currentIndex]['item_id']??23;
+                                                    $item_name = $orderData[$currentIndex]['item_id']??$fallBackItemId;
                                                 }
                                             }
                                             if ($gi_order_id === null && isset($orderData[$lastIndex])) {
                                                 $gi_pi_id = $orderData[$lastIndex]['pi_id'];
                                                 $gi_order_id = $orderData[$lastIndex]['order_id'];
                                                 $gi_clr_id = $orderData[$lastIndex]['clr_id'];
-                                                $item_name = $orderData[$lastIndex]['item_id'];
+                                                $item_name = $orderData[$lastIndex]['item_id']??$fallBackItemId;
                                             }
                                         } else {
                                             if ($gi_order_id === null && isset($orderData[$lastIndex])) {
                                                 $gi_pi_id = $orderData[$lastIndex]['pi_id'];
                                                 $gi_order_id = $orderData[$lastIndex]['order_id'];
                                                 $gi_clr_id = $orderData[$lastIndex]['clr_id'];
-                                                $item_name = $orderData[$lastIndex]['item_id'];
+                                                $item_name = $orderData[$lastIndex]['item_id']??$fallBackItemId;
                                             }
                                         }
                                     }
@@ -988,7 +994,7 @@ class FabricInitialInventoryController extends Controller
                                                 'gi_pi_id' => $gi_pi_id,
                                                 'gi_order_id' => $gi_order_id,
                                                 'gi_clr_id' => $gi_clr_id,
-                                                'item_id' => $item_name
+                                                'item_id' => $item_name??$fallBackItemId
                                             ];
 
                                             if ($request->has('bin_id') && (int)$request->bin_id > 0) {
@@ -1025,7 +1031,7 @@ class FabricInitialInventoryController extends Controller
                                             'gi_pi_id' => $gi_pi_id,
                                             'gi_order_id' => $gi_order_id,
                                             'gi_clr_id' => $gi_clr_id,
-                                            'item_id' => $item_name
+                                            'item_id' => $item_name??$fallBackItemId
                                         ];
 
                                         if ($request->has('bin_id') && (int)$request->bin_id > 0) {
@@ -1077,7 +1083,6 @@ class FabricInitialInventoryController extends Controller
                     $gateIn->update(['package' => $request->package, 'pkg_uom_id' => $request->pkg_uom_id, 'packing_status' => ($request->type == 2 ? 1 : 2), 'color_source' => $request->color_source]);
 
                     DB::commit();
-
                     $data['status']  = 'success';
                     $data['message'] = $request->type == 2 ? 'Color rolls data drafted' : 'Color rolls data saved';
                 } else {

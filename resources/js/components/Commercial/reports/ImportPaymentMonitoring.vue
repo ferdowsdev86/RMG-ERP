@@ -128,7 +128,7 @@
                                                         <td style="text-align: center;white-space: nowrap;">{{ $parent.attributes.units.find(unit => parseInt(unit.hr_unit_id) === parseInt(data.btb_master.file.hr_unit)).hr_unit_short_name }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ $parent.attributes.erp_banks.find(bank => parseInt(bank.id) === parseInt(data.btb_master.bank_id)).short_code }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ $parent.attributes.erp_files.find(file => parseInt(file.id) === parseInt(data.btb_master.file_id)).file_no }}</td>
-                                                        <td style="text-align: center;white-space: nowrap;">{{ $parent.attributes.suppliers[parseInt(data.btb_master.mr_supplier_id)].sup_name }}</td>
+                                                        <td style="text-align: center;white-space: nowrap;">{{ $parent.attributes.suppliers[parseInt(data.btb_master.mr_supplier_id)]?.sup_name }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ data.btb_master?.lc_number }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ data.btb_master?.lc_status }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ data.btb_master?.lc_type?.lc_type_name }}</td>

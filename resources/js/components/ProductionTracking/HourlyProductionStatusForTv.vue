@@ -133,7 +133,7 @@
                                     <table border="1">
                                         <thead>
                                             <tr class="hader-row" style="">
-                                                 <th v-for="col in columnSequence" :style="nthColumns.includes(col.name) == false ? 'width: 100px;' : ''" class="capitalize cursor-pointer text-center">
+                                                 <th v-for="col in columnSequence" :style="col.name == 'L' ? 'width: 10px;' : nthColumns.includes(col.name) === false ? 'width: 100px;': ''" class="capitalize cursor-pointer text-center" :class="col.name">
                                                     <span :class="nthColumns.includes(col.name) == false ? 'display-on-board2' : 'display-on-board1'" v-html="columnName(col).replace(' ', '<br />')"></span>
                                                 </th>
                                             </tr>
@@ -155,6 +155,7 @@
                                                         <template v-if="d.floor_balance_prod">
                                                             <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_balance_prod }}</td>
                                                         </template>
+
                                                         <template v-if="d.floor_lags_prod">
                                                             <td v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="height: 61.16px;">{{ d.floor_lags_prod }}</td>
                                                             <td v-else> - </td>
@@ -163,11 +164,15 @@
 
                                                     <template v-else>
                                                         <td v-for="(col, k) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : `table-light ${col.name}`" :key="k">
+
+                                                            <!-- <template v-if="col.name == 'L'" >
+                                                                <td class="display-on-board1"  style="height: 61.16px;">0</td>
+                                                            </template> -->
                                                             <template v-if="col.name == 'lags_behind_the_target'">
                                                                 <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'"  :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
                                                                 <span v-else> - </span>
                                                             </template>
-                                                                <template v-else-if="col.name == 'production_percent'">
+                                                            <template v-else-if="col.name == 'production_percent'">
                                                                 <span class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :style="col.name == 'production_percent' ? 'color:' + d['production_percent_color']: ''" :title="d[col.name]" v-html="d[col.name]"></span>
                                                             </template>
                                                             <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
@@ -181,6 +186,8 @@
                                             <template v-else>
                                                 <tr v-for="(d, i) in sortedData" :key="i">
                                                     <td v-for="(col, c) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : `table-light ${col.name}`" :key="c">
+                                                        
+                                                        
                                                         <template v-if="col.name == 'lags_behind_the_target'">
                                                             <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'" :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
                                                             <span v-else> - </span>
@@ -1220,7 +1227,14 @@ export default {
                                    
                                     // push the dynamic ordinal column till largest nth hour entry
                                     for (let i = 1; i <= this.largestNthHour; i++) {
-                                        columns.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
+                                        if(i < 5){
+                                            columns.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
+                                        }else if(i == 5){
+                                            columns.push({'sl':pushAt,'name':'L','label':'Lunch'})
+                                            columns.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
+                                        }else if(i > 5){
+                                            columns.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
+                                        }
                                         this.nthColumns.push(this.ordinal_suffix_of(parseInt(i)));
                                         pushAt++;
                                     }
@@ -1228,8 +1242,15 @@ export default {
                                     pushAt = 7;
                                     // only first ten hour will be active
                                     for (let i = StartHours; i <= this.largestNthHour; i++) {
-                                        if (i > 10) break;
-                                        columnsForFields.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
+                                        if (i > 11) break;
+                                        if(i < 5){
+                                           columnsForFields.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
+                                        }else if(i == 5){
+                                            columnsForFields.push({'sl':pushAt,'name':'L','label':'Lunch'})
+                                            columnsForFields.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
+                                         }else if(i > 5){
+                                            columnsForFields.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
+                                        }
                                         pushAt++;
                                     }
 
@@ -1823,6 +1844,9 @@ export default {
     }
     th{
         padding: 3px 0px;
+    }
+    .L{
+        background: #7587e5;
     }
     @media (max-width: 768px) {
         .min-vh-100 {

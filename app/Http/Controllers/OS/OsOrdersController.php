@@ -8,6 +8,7 @@ use App\Models\Merch\MrCommonApproval;
 use App\Models\OS\OsOrder;
 use App\Notifications\Merch\OrderCostingApprovalNotification;
 use App\Packages\QueryExtra\QueryExtra;
+use Rap2hpoutre\FastExcel\FastExcel;
 use App\User;
 use Carbon\Carbon;
 use DB, Cache;
@@ -52,7 +53,7 @@ class OsOrdersController extends Controller
         $query = DB::table('mbm_os.os_orders as ord')
             // ->leftJoin('mr_order_entry as moe', 'ord.mr_order_id', '=', 'moe.order_id')
             ->select(
-                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.mr_style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ord.order_status', 'ord.type'
+                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.mr_style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ord.order_status', 'ord.type', 'ord.modify_style'
             )
             ->orderBy('ord.id', 'DESC')
             ->when($request->filled('search'), function ($q) use ($request) {
@@ -60,6 +61,7 @@ class OsOrdersController extends Controller
                 ->orWhere('ord.os_order_code', 'like', "%{$request->search}%")
                 ->orWhere('ord.style', 'like', "%{$request->search}%")
                 ->orWhere('ord.mr_style', 'like', "%{$request->search}%")
+                ->orWhere('ord.modify_style', 'like', "%{$request->search}%")
                 ->orWhere('ord.order_qty', 'like', "%{$request->search}%");
             })
             ->when($request->filled('filter'), function ($q) use ($request) {
@@ -77,6 +79,15 @@ class OsOrdersController extends Controller
                                     break;
                                 case 'os_order_code':
                                     $q->where('ord.os_order_code', 'like', "%{$value}%");
+                                    break;
+                                case 'mr_style':
+                                    $q->where('ord.mr_style', 'like', "%{$value}%");
+                                    break; 
+                                case 'modify_style':
+                                    $q->where('ord.modify_style', 'like', "%{$value}%");
+                                    break; 
+                                case 'style':
+                                    $q->where('ord.style', 'like', "%{$value}%");
                                     break;    
                                 case 'buyer_id':
                                     $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
@@ -101,7 +112,7 @@ class OsOrdersController extends Controller
             });
 
         if ($request->export == 'excel') {
-            return $this->exportToExcel($query);
+            return $this->exportToExcel($query, 'order');
         }
 
         $perPage = $request->input('per_page', 20);
@@ -167,13 +178,58 @@ class OsOrdersController extends Controller
             });
 
         if ($request->export == 'excel') {
-            return $this->exportToExcel($query);
+            return $this->exportToExcel($query, 'ord_clr');
         }
 
         $perPage = $request->input('per_page', 20);
         $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
         $ordIds = collect($results->items())->pluck('order_id')->toArray();
         return new QueryBuilderBaseDataTableCollection($results);
+    }
+
+    private function exportToExcel($query, $category = 'order')
+    {
+        $unit_list = collect(DB::table('mbm_os.os_units')->select('unit_name', 'shortcode', 'fty_code', 'id')->pluck('shortcode', 'id'));
+        $buyer_list = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
+        $color_list = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+        $filename = $category.'-list.xlsx';
+        $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($unit_list, $buyer_list, $color_list, $category) 
+        {
+            $dataEx = [
+                'MR Order No' => $row->ref_order_no,
+                'OS Order No' => $row->os_order_code,
+                'Unit' => $unit_list[$row->os_unit_id]??null,
+                'Buyer' => $buyer_list[$row->buyer_id]??null,
+                'Original Style' => $row->mr_style,
+                'Plan Style' => $row->modify_style,
+                'GSL Style' => $row->style,
+                'Season' => $row->season,
+                'Product' => $row->product_type,
+                'Qty' => $row->order_qty,
+                'CM' => $row->cm,
+                'Month Year' => $row->month_year,
+                'ODD' => $row->odd,
+                'PCD' => $row->pcd,
+                'Order Category' => $row->type,
+                // 'FOB' => $row->cm,
+            ];
+            if($category == 'ord_clr') {
+                $dataEx['Color Name'] = $color_list[$row['clr_id']]??null;
+                $dataEx['Color Qty'] = $row['clr_qty']??0;
+                $dataEx['Cutting Qty'] = $row['cutting_qty']??0;
+                $dataEx['Sewing Qty'] = $row['sewing_qty']??0;
+                $dataEx['Wash Send Qty'] = $row['wash_send']??0;
+                $dataEx['Wash Receive Qty'] = $row['wash_qty']??0;
+                $dataEx['Finish Qty'] = $row['finish_qty']??0;
+                $dataEx['Packing Qty'] = $row['packing_qty']??0;
+                $dataEx['Ship Qty'] = $row['ship_qty']??0;
+            }
+            return $dataEx;
+        });
+
+        $explodedPath = explode('/', $exportedFilePath);
+        $fileName = end($explodedPath);
+        return response()->json(['download' => config('app.url') . '/' . $fileName]);
     }
 
     public function poList(Request $request)
@@ -234,7 +290,7 @@ class OsOrdersController extends Controller
             });
 
         if ($request->export == 'excel') {
-            return $this->exportToExcel($query);
+            return $this->exportToExcel($query, 'po');
         }
         
         $perPage = $request->input('per_page', 20);
@@ -313,12 +369,13 @@ class OsOrdersController extends Controller
                     return $data;
                 }
                 $style = $this->getStyleCode($ord);
-                $insOrd = collect($ord)->only(['season', 'product_type', 'month_year', 'pcd', 'cm', 'order_fob', 'odd'])
+                // dd($style);
+                $insOrd = collect($ord)->only(['season', 'product_type', 'month_year', 'pcd', 'cm', 'order_fob', 'odd', 'mr_style'])
                     ->merge([
                         'style' => $style,
                         'order_qty' => $ord['os_order_qty'],
                         'type' => $request->search_data['type'],
-                        'mr_style' => $ord['style'],
+                        'modify_style' => $ord['style'],
                         'os_unit_id' => $osUnit['id'],
                         'mr_order_id' => $ord['order_id'],
                         'mr_order_code' => $ord['order_code'],
@@ -409,34 +466,57 @@ class OsOrdersController extends Controller
 
     public function getStyleCode(array $ord): string
     {
-        // Start building the style code prefix
+        // Prefix format: GSL{unit_code}-{buyer_id}-
         $stlCode = 'GSL' . $ord['unit_code'] . '-' . $ord['mr_buyer_b_id'] . '-';
 
-        // Try to get the existing style code from the DB
+        // Try to find existing style code
         $existingCode = DB::table('mbm_os.os_style_code')
             ->where('stl_name', $ord['style'])
+            // ->where('buyer_id', $ord['mr_buyer_b_id'])
             ->value('code');
-
-        // If code doesn't exist, generate a new one
+        // dd($existingCode, $ord);
         if (!$existingCode) {
-            $maxCode = DB::table('mbm_os.os_style_code')->max('code');
+            DB::beginTransaction();
+            try {
+                // Lock table to prevent race condition
+                $maxCode = DB::table('mbm_os.os_style_code')
+                    ->lockForUpdate()
+                    // ->where('buyer_id', $ord['mr_buyer_b_id'])
+                    ->selectRaw('MAX(CAST(code as UNSIGNED)) as max_code')
+                    ->value('max_code');
 
-            // Make sure it's numeric and increment, or start from 1
-            $nextCode = is_numeric($maxCode) ? (int) $maxCode + 1 : 1;
+                $nextCode = is_numeric($maxCode) ? (int)$maxCode + 1 : 1;
 
-            DB::table('mbm_os.os_style_code')->insert([
-                'stl_name' => $ord['style'],
-                'code' => $nextCode,
-            ]);
+                // Increment until we find a free code (avoid duplicates)
+                while (
+                    DB::table('mbm_os.os_style_code')
+                        // ->where('buyer_id', $ord['mr_buyer_b_id'])
+                        ->where('code', $nextCode)
+                        ->exists()
+                ) {
+                    $nextCode++;
+                }
 
-            $existingCode = $nextCode;
+                DB::table('mbm_os.os_style_code')->insert([
+                    'stl_name' => $ord['style'],
+                    'buyer_id' => $ord['mr_buyer_b_id'],
+                    'code' => $nextCode,
+                ]);
+
+                DB::commit();
+                $existingCode = $nextCode;
+            } catch (\Exception $e) {
+                DB::rollBack();
+                throw $e;
+            }
         }
 
-        // Ensure the code is always padded to 3 digits
-        $formattedCode = str_pad((string) $existingCode, 3, '0', STR_PAD_LEFT);
+        // Format code as 3-digit string
+        $formattedCode = str_pad((string)$existingCode, 3, '0', STR_PAD_LEFT);
 
         return $stlCode . $formattedCode;
     }
+
 
     public function orderProcessForApproval($ordId, $ordCode)
     {

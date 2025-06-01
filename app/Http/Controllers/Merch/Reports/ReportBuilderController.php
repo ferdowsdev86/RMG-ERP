@@ -418,7 +418,10 @@ class ReportBuilderController extends Controller
                 $result['total_po_value'] = collect($getData['buyer_wise_data'])->flatten(1)->sum('total_po_value');
                 $result['total_export_po'] = collect($getData['buyer_wise_data'])->flatten(1)->sum('total_export_po');
                 $result['total_hub_export_po'] = collect($getData['buyer_wise_data'])->flatten(1)->sum('total_hub_export_po');
+                $result['total_hub_export_po_value'] = collect($getData['buyer_wise_data'])->flatten(1)->sum('total_hub_export_po_value');
                 $result['total_export_po_value'] = collect($getData['buyer_wise_data'])->flatten(1)->sum('total_export_po_value');
+                $result['total_this_export_po'] = collect($getData['buyer_wise_data'])->flatten(1)->sum('total_this_export_po');
+                $result['total_this_export_po_value'] = collect($getData['buyer_wise_data'])->flatten(1)->sum('total_this_export_po_value');
 
             }
             // dd($result);
@@ -3226,12 +3229,13 @@ class ReportBuilderController extends Controller
             ->where('mr_operation_opr_id', 9)
             ->get()->keyBy('mr_style_stl_id');
 
-        $poQuery = DB::table('mr_purchase_order as a')
+        /*$poQuery = DB::table('mr_purchase_order as a')
             ->select([
                 'a.po_id as id', 'a.mr_order_entry_order_id', 'b.order_code as mbm_order', 'a.po_no', 'a.po_qty', 'a.po_ex_fty', 'c.clr_name', 'cnt.cnt_name as country', 'a.item_description', 'a.selling_fob',
                 DB::raw('a.po_qty * a.selling_fob as po_value'),
+                DB::raw("SUM(CASE WHEN em.ex_factory_date IS NOT NULL && em.ex_factory_date >= ".$input['ex_factory_from']." && em.ex_factory_date <= ".$input['ex_factory_to']." THEN epo.inv_qty ELSE 0 END) as this_export_qty")
                 DB::raw("SUM(CASE WHEN em.ex_factory_date IS NULL THEN 0 ELSE epo.inv_qty END) as export_qty"),
-                DB::raw("SUM(CASE WHEN em.hub_ex_factory_date IS NOT NULL THEN (epo.inv_qty-epo.transfer_qty) ELSE 0 END) as hub_export_qty"),
+                DB::raw("SUM(CASE WHEN em.hub_ex_factory_date IS NOT NULL THEN (epo.inv_qty-IFNULL(epo.transfer_qty,0)) ELSE 0 END) as hub_export_qty"),
                 DB::raw("MAX(CASE WHEN em.ex_factory_date IS NULL THEN 0 ELSE epo.unit_price END) as export_price"),
                 DB::raw("SUM(CASE WHEN em.ex_factory_date IS NULL THEN 0 ELSE epo.unit_price * epo.inv_qty END) as export_value"),
             ])
@@ -3248,10 +3252,71 @@ class ReportBuilderController extends Controller
          
         $poList = $poQuery->groupBy('a.po_id')
             ->get()
+            ->groupBy('mbm_order');*/
+        // Safely quote the dates to prevent SQL injection
+        $from = DB::getPdo()->quote($input['ex_factory_from'] ?? '0000-00-00');
+        $to   = DB::getPdo()->quote($input['ex_factory_to'] ?? '9999-12-31');
+
+        $poQuery = DB::table('mr_purchase_order as a')
+            ->select([ 'a.po_id as id', 'a.mr_order_entry_order_id', 'b.order_code as mbm_order', 'a.po_no', 'a.po_qty', 'a.po_ex_fty', 'c.clr_name', 'cnt.cnt_name as country', 'a.item_description', 'a.selling_fob',
+                DB::raw('a.po_qty * a.selling_fob as po_value'),
+                DB::raw("SUM(CASE 
+                            WHEN em.ex_factory_date IS NOT NULL 
+                                 AND em.ex_factory_date >= $from 
+                                 AND em.ex_factory_date <= $to
+                            THEN epo.inv_qty 
+                            ELSE 0 
+                         END) as this_export_qty"),
+                DB::raw("SUM(CASE 
+                            WHEN em.ex_factory_date IS NOT NULL 
+                                 AND em.ex_factory_date >= $from 
+                                 AND em.ex_factory_date <= $to
+                            THEN epo.value 
+                            ELSE 0 
+                         END) as this_export_value"),
+                DB::raw("SUM(CASE 
+                            WHEN em.ex_factory_date IS NULL 
+                            THEN 0 
+                            ELSE epo.inv_qty 
+                         END) as export_qty"),
+                DB::raw("SUM(CASE 
+                            WHEN em.hub_ex_factory_date IS NOT NULL 
+                            THEN (epo.inv_qty - IFNULL(epo.transfer_qty, 0)) 
+                            ELSE 0 
+                         END) as hub_export_qty"),
+                DB::raw("SUM(CASE 
+                            WHEN em.hub_ex_factory_date IS NOT NULL 
+                            THEN ((epo.inv_qty - IFNULL(epo.transfer_qty, 0)) * epo.unit_price) 
+                            ELSE 0 
+                         END) as hub_export_value"),
+                DB::raw("MAX(CASE 
+                            WHEN em.ex_factory_date IS NULL 
+                            THEN 0 
+                            ELSE epo.unit_price 
+                         END) as export_price"),
+                DB::raw("SUM(CASE 
+                            WHEN em.ex_factory_date IS NULL 
+                            THEN 0 
+                            ELSE epo.unit_price * epo.inv_qty 
+                         END) as export_value"),
+            ])
+            ->leftJoin('mbmcomm.export_child_po_info as epo', 'a.po_id', '=', 'epo.mr_purchase_order_id')
+            ->leftJoin('mbmcomm.export_master as em', 'epo.export_master_id', '=', 'em.id')
+            ->leftJoin('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
+            ->leftJoin('mr_material_color as c', 'c.clr_id', '=', 'a.clr_id')
+            ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id');
+
+        if (!empty($input['ex_factory_from']) && !empty($input['ex_factory_to'])) {
+            $poQuery->whereBetween('a.po_ex_fty', [$input['ex_factory_from'], $input['ex_factory_to']]);
+        } else {
+            $poQuery->whereIn('a.mr_order_entry_order_id', $orderId);
+        }
+
+        $poList = $poQuery->groupBy('a.po_id')
+            ->get()
             ->groupBy('mbm_order');
 
 
-        // dd($poList);
         // $mbmPoList = $this->getOraPoList($mbmorderId);
 
         // $poList = array_merge($mbmPoList->toArray(), $erppoList->toArray());
@@ -3324,14 +3389,20 @@ class ReportBuilderController extends Controller
                 $q->total_po = collect($q->poList)->sum('po_qty');
                 $q->total_po_value = collect($q->poList)->sum('po_value');
                 $q->total_export_po = collect($q->poList)->sum('export_qty');
+                $q->total_this_export_po = collect($q->poList)->sum('this_export_qty');
+                $q->total_this_export_po_value = collect($q->poList)->sum('this_export_value');
                 $q->total_hub_export_po = collect($q->poList)->sum('hub_export_qty');
+                $q->total_hub_export_po_value = collect($q->poList)->sum('hub_export_value');
                 $q->total_export_po_value = collect($q->poList)->sum('export_value');
                 $q->count_po = collect($q->poList)->count();
             } else {
                 $q->total_po = 0;
                 $q->total_po_value = 0;
                 $q->total_export_po = 0;
+                $q->total_this_export_po = 0;
                 $q->total_hub_export_po = 0;
+                $q->total_this_export_po_value = 0;
+                $q->total_hub_export_po_value = 0;
                 $q->total_export_po_value = 0;
                 $q->count_po = 0;
             }
@@ -3369,7 +3440,10 @@ class ReportBuilderController extends Controller
                     $buyer->po_qty        = $b->sum('total_po');
                     $buyer->total_po_value = $b->sum('total_po_value');
                     $buyer->export_po_qty = $b->sum('total_export_po');
+                    $buyer->this_export_po_qty = $b->sum('total_this_export_po');
+                    $buyer->this_export_po_value = $b->sum('total_this_export_po_value');
                     $buyer->hub_export_po_qty = $b->sum('total_hub_export_po');
+                    $buyer->hub_export_po_value = $b->sum('total_hub_export_po_value');
                     $buyer->total_export_po_value = $b->sum('total_export_po_value');
                     $buyer->cm            = $b->avg('cm');
                     $buyer->total_cm      = $b->sum('total_order_cm');
@@ -3386,7 +3460,10 @@ class ReportBuilderController extends Controller
                 $unit->po_qty         = $u->sum('total_po');
                 $unit->total_po_value = $u->sum('total_po_value');
                 $unit->export_po_qty = $u->sum('total_export_po');
-                $unit->hub_export_po_qty = $u->sum('total_hub_export_po');
+                $unit->this_export_po_qty = $u->sum('total_this_export_po');
+                $unit->this_export_po_value = $u->sum('total_this_export_po');
+                $unit->hub_export_po_qty = $u->sum('total_this_export_po_value');
+                $unit->hub_export_po_value = $u->sum('total_hub_export_po_value');
                 $unit->total_export_po_value = $u->sum('total_export_po_value');
                 $unit->cm             = $u->avg('cm');
                 $unit->total_cm       = $u->sum('total_order_cm');

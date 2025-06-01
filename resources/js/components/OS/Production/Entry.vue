@@ -74,7 +74,7 @@
                                         
                                         <th width="12%" class="text-center bg-custom">
                                             Style
-                                            <!-- <br>Order no -->
+                                            <br>Order no
                                         </th>
                                         <th nowrap class="text-center bg-custom">
                                             Color Name <br>
@@ -93,9 +93,9 @@
                                     
                                     <tr v-for="(item, index) in result_data" :key="index">
                                         
-                                        <td class="bg-custom">
+                                        <td nowrap class="bg-custom">
                                             <a class="nowrap" data-toggle="tooltip" data-placement="top" :title="item.style" :data-original-title="item.style">{{ item.style.length >= 15 ? item.style.substring(0,15) + ".." : item.style }}</a> <br>
-                                            {{ item.type }}
+                                            {{ item.os_order_code }}({{ item.type }})
                                         </td>
                                         <td class="bg-custom">
                                             <span class="nowrap">
@@ -173,7 +173,8 @@
                                     <tr class="bg-primary sticky-top">
                                         
                                         <th width="12%" class="text-center bg-custom">
-                                            Style
+                                            Style <br>
+                                            Order
                                         </th>
                                         <th nowrap class="text-center bg-custom">
                                             Color Name <br>
@@ -189,6 +190,7 @@
                                     <tr v-for="(item, index) in result_data" :key="index" @click="onClickModalProd(item)">
                                         <td class="bg-custom">
                                             <a class="nowrap" data-toggle="tooltip" data-placement="top" :title="item.style" :data-original-title="item.style">{{ item.style.length >= 15 ? item.style.substring(0,15) + ".." : item.style }}</a>
+                                            {{ item.os_order_code }}({{ item.type }})
                                         </td>
                                         <td class="bg-custom">
                                             <span class="nowrap">

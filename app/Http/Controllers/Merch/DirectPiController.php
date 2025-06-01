@@ -2,14 +2,19 @@
 
 namespace App\Http\Controllers\Merch;
 
-use App\Http\Controllers\Controller;
-use App\Repository\Merch\BookingPiRepository;
-use App\Services\Merch\BookingPiService;
+use App\User;
 use DB, Validator;
 use Illuminate\Http\Request;
 use App\Models\PmsModels\Suppliers;
-use App\Models\MconTrading\BookingMaster;
+use App\Http\Controllers\Controller;
+use App\Models\Commercial\CmPiMaster;
+use App\Models\Merch\MrCommonApproval;
 use App\Models\MconTrading\BookingChild;
+use App\Services\Merch\BookingPiService;
+use App\Models\MconTrading\BookingMaster;
+use App\Repository\Merch\BookingPiRepository;
+use App\Notifications\Merch\PITTPaymentApprovalNotification;
+use Illuminate\Support\Facades\Cache;
 
 class DirectPiController extends Controller
 {
@@ -42,7 +47,7 @@ class DirectPiController extends Controller
         $unit = unit_by_id();
         unset($unit[4], $unit[5]);
         $data['unit'] = $unit->values();
-        
+
         $data['buyer'] = collect(buyer_by_id())->values();
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
         $data['uom'] = collect(uom_by_id())->values();
@@ -78,8 +83,8 @@ class DirectPiController extends Controller
 
     public function bookingSearch(Request $req){
         $query =  BookingMaster::with(['bookingChild.product'])->where('booking_id', $req->terms)->first();
-        if($query){  
-            
+        if($query){
+
             if($query->bookingChild){
                 $arr = [];
                 foreach($query->bookingChild as $item){
@@ -92,19 +97,19 @@ class DirectPiController extends Controller
                         'uom_id' => $item->product ? (int) $item->product->product_unit_id : null,
                     ];
                 }
-                
+
                 return [
                     'type' => 'success',
                     'data' => $arr
                 ];
             }
-            
+
             return [
                 'type' => 'error',
                 'msg' => 'No record found'
             ];
         }
-        
+
         return [
             'type' => 'error',
             'msg' => 'No record found'
@@ -164,6 +169,7 @@ class DirectPiController extends Controller
                 "mr_supplier_sup_id" => $input->supplier_id,
                 "booking_master_id" => 0,
                 "pi_type" => $input->pi_type,
+                "tt_foc_type" => isset($input->tt_foc_type) ? $input->tt_foc_type : 0,
                 "pi_status" => "Active",
                 "hs_code" => collect($input->items)->whereNotNull('hs_code')->pluck('hs_code')->first()??'',
                 'created_by'=>auth()->user()->id
@@ -207,6 +213,10 @@ class DirectPiController extends Controller
                     ]);
                 }
             }
+            if (!empty($input->tt_foc_type) && $input->tt_foc_type > 0) {
+                $this->ttApprovalProcess($pi_master_id, $input);
+            }
+
             DB::commit();
             $result['type'] = 'success';
             $result['url'] = url()->previous();
@@ -216,6 +226,63 @@ class DirectPiController extends Controller
             DB::rollback();
             $result['message'][] = $e->getMessage();
             return response($result);
+        }
+    }
+
+    public function ttApprovalProcess($pi_master_id, $input)
+    {
+        $getProcess = CmPiMaster::getTTProcess();
+        $flag = 1;
+        if($getProcess != null && count($getProcess->active_process) > 0){
+            $firstStage = $getProcess->active_process[0];
+            $users = User::permission($firstStage->permission)->get();
+            $userIds = array_column($users->toArray(), 'id');
+            // dd($userIds);
+            if(count($users) == 0 || in_array(auth()->user()->id, $userIds)){
+                if(isset($getProcess->active_process[1])){
+                    $firstStage = $getProcess->active_process[1];
+                }else{
+                    $flag = 0;
+                }
+            }
+            // dd($firstStage);
+            if($flag == 0){
+                return 'no data found!';
+            }
+            $approval = [
+                'process_id' => $firstStage->id,
+                'approval_name' => 'pi_tt_payment',
+                'description' => 'PI TT Payment Approval',
+                'subject_type' => 'App\Models\Commercial\CmPiMaster',
+                'subject_id' => $pi_master_id,
+                'causer_type' => 'App\User',
+                'position' => 1,
+                'stage_status' => $firstStage->serial,
+                'permission' => $firstStage->permission,
+                'created_by' => auth()->user()->id,
+                'created_at' => date('Y-m-d H:i:s')
+            ];
+
+            $mail_notification_data = $approval;
+            $mail_notification_data['notifiable_type'] = 'pi_tt_payment';
+            $mail_notification_data['mail_subject'] = $input->pi_no.' TT Payment Approval Notification';
+            $mail_notification_data['mail_body'] = 'This is to inform you that PI No.: <b>"'.$input->pi_no.'"</b> is
+            pending for TT payment approval process. Please kindly click the below button to complete the approval process.';
+
+            $notified_users = [];
+
+            $users = User::permission($firstStage->permission)->get();
+            if(!$users->isEmpty())
+            {
+                foreach ($users as $user) {
+                    array_push($notified_users,$user->id);
+                    $mail_notification_data['btn_link'] = url('verify-pi-tt-payment-approval-url?email='.$user->email.'&&_token='.base64_encode('pi_tt_payment'));
+                    $user->notify((new PITTPaymentApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                }
+            }
+            $approval['notified_id'] = implode(",",$notified_users);
+            MrCommonApproval::insertOrIgnore($approval);
+            Cache::forget('typewise_approval_count');
         }
     }
 
@@ -287,7 +354,7 @@ class DirectPiController extends Controller
                 ->get();
 
             $ordId = array_unique(array_column($getOrder->toArray(), 'order_id'));
-            
+
             $bomItems = DB::table('mr_order_bom_costing_booking')
                 ->select('id', 'order_id', 'mr_cat_item_id', 'uom', 'garments_qty', 'depends_on', 'precost_unit_price', 'mr_supplier_sup_id as supplier_id', 'mr_article_id as art_id', DB::raw('((consumption/100)*extra_percent)+consumption AS total_consumption'), 'clr_id', 'size', 'mr_material_category_mcat_id as item_cat_id')
                 // ->leftJoin('mr_cat_item as i', 'i.id', 'mr_cat_item_id')
@@ -306,7 +373,7 @@ class DirectPiController extends Controller
                 $q->bom = collect($bomItems[$q->order_id]??[])->values();
                 return $q;
             });
-            
+
             $data['value'] = $getOrder;
             return $data;
         } catch (\Exception $e) {
@@ -343,7 +410,7 @@ class DirectPiController extends Controller
                    $q->where("o.order_delivery_date", $exFactory);
                 })
                 ->get();
-            
+
             $data['value'] = $getOrder;
             return $data;
         } catch (\Exception $e) {

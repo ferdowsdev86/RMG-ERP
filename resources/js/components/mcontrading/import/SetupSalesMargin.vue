@@ -490,9 +490,20 @@ export default {
                 
                 let iteminfo = rsp.data.info;
                 // console.log(2);
-                console.log(iteminfo);
+                // console.log(iteminfo);
                 if(iteminfo){
                     if(iteminfo.challan_info){
+
+                        this.fields.sales_margin = parseFloat(iteminfo.sales_margin);
+                        this.fields.sales_margin_p = parseFloat(iteminfo.sales_margin_p);
+                        this.fields.selling_price = parseFloat(iteminfo.selling_price);
+                        this.fields.selling_price_p = parseFloat(iteminfo.selling_price_p);
+                        
+                        console.log(this.fields.sales_margin);
+                        console.log(this.fields.sales_margin_p);
+                        console.log(this.fields.selling_price);
+                        console.log(this.fields.selling_price_p);
+
                         if(iteminfo.challan_info.import_child){
                             let import_childs = iteminfo.challan_info.import_child;
                             let tt_payments = 0;

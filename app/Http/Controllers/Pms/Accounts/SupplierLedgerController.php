@@ -146,7 +146,7 @@ class SupplierLedgerController extends Controller
                     'date' => $q->date,
                     'debit' => $q->debit,
                     'credit' => $q->credit,
-                    'unit' => $q->entry->unit->hr_unit_short_name,
+                    'unit' => $q->entry && $q->entry->unit ? $q->entry->unit->hr_unit_short_name : '',
                     'entry_id' => $q->entry_id,
                     'notes' => $q->notes,
                     'code' => $q->entry ? $q->entry->code : '',

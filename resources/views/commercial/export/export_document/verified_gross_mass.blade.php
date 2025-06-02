@@ -63,8 +63,8 @@
         }
     </style>
 </head>
-<body style="background-image: url(https://erp.mbm.group/assets/images/letterheads/'.{{$data->hr_unit_short_name}}.'.png')}});background-repeat: no-repeat;background-position: top center;background-size: cover;height: 100vh;padding-top: 150px;margin-top: 0px;">
-    <div id="content">
+<body >
+    <div id="content" style="background-image: url(https://erp.mbm.group/assets/images/letterheads/'.{{$data->hr_unit_short_name}}.'.png')}});background-repeat: no-repeat;background-position: top center;background-size: cover;height: 100vh;padding-top: 150px;margin-top: 0px;">
         <div class="row">
             <div class="col">
                 <div class="row">

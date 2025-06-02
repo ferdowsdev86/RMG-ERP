@@ -297,11 +297,11 @@ class ChallanController extends Controller
                     $data['message'] = 'Please enter ship qty';
                     return $data;
                 }
-                $exportIds = collect($request->order)->pluck('export_master_id')->unique()->all();
-                $totalHubInvoice = ExportMaster::whereIn('id',$exportIds)->where('is_hub',1)->whereNull('hub_ex_factory_date')->count();
+                $exportInvoices = collect($request->order)->pluck('invoice')->unique()->all();
+                $totalHubInvoice = ExportMaster::whereIn('invoice_no',$exportInvoices)->where('is_hub',1)->whereNull('hub_ex_factory_date')->count();
                 if($totalHubInvoice > 0)
                 {
-                    ExportMaster::whereIn('id',$exportIds)->where('is_hub',1)->whereNull('hub_ex_factory_date')->update([
+                    ExportMaster::whereIn('invoice_no',$exportInvoices)->where('is_hub',1)->whereNull('hub_ex_factory_date')->update([
                         'hub_ex_factory_date' => $request->challan_date
                     ]);
                     DB::table('mbm_production.pr_challan_master')->where('id',$pr_challan_master_id)->update(['is_hub' => 1]);
@@ -1053,11 +1053,11 @@ class ChallanController extends Controller
     {
         DB::beginTransaction();
         try {
-            $exportIds = collect($request->order)->pluck('export_master_id')->unique()->all();
-            $totalHubInvoice = ExportMaster::whereIn('id',$exportIds)->where('is_hub',1)->whereNull('hub_ex_factory_date')->count();
+            $exportInvoices = collect($request->order)->pluck('invoice')->unique()->all();
+            $totalHubInvoice = ExportMaster::whereIn('invoice_no',$exportInvoices)->where('is_hub',1)->whereNull('hub_ex_factory_date')->count();
             if($totalHubInvoice > 0)
             {
-                ExportMaster::whereIn('id',$exportIds)->where('is_hub',1)->whereNull('hub_ex_factory_date')->update([
+                ExportMaster::whereIn('invoice_no',$exportInvoices)->where('is_hub',1)->whereNull('hub_ex_factory_date')->update([
                     'hub_ex_factory_date' => $request->challan_date
                 ]);
             }

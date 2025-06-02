@@ -15,6 +15,7 @@ use App\Models\Production\DailyProduction;
 use App\Exceptions\UserDisplayableException;
 use App\Models\BillTracking\TrackingBooking;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Commercial\ExportMaster;
 
 class ChallanController extends Controller
 {
@@ -295,6 +296,15 @@ class ChallanController extends Controller
                     $data['type'] = 'error';
                     $data['message'] = 'Please enter ship qty';
                     return $data;
+                }
+                $exportInvoices = collect($request->order)->pluck('invoice')->unique()->all();
+                $totalHubInvoice = ExportMaster::whereIn('invoice_no',$exportInvoices)->where('is_hub',1)->whereNull('hub_ex_factory_date')->count();
+                if($totalHubInvoice > 0)
+                {
+                    ExportMaster::whereIn('invoice_no',$exportInvoices)->where('is_hub',1)->whereNull('hub_ex_factory_date')->update([
+                        'hub_ex_factory_date' => $request->challan_date
+                    ]);
+                    DB::table('mbm_production.pr_challan_master')->where('id',$pr_challan_master_id)->update(['is_hub' => 1]);
                 }
                 foreach ($request->order as $order) {
                     if(isset($order['mr_order_entry_order_id'])){
@@ -1043,6 +1053,14 @@ class ChallanController extends Controller
     {
         DB::beginTransaction();
         try {
+            $exportInvoices = collect($request->order)->pluck('invoice')->unique()->all();
+            $totalHubInvoice = ExportMaster::whereIn('invoice_no',$exportInvoices)->where('is_hub',1)->whereNull('hub_ex_factory_date')->count();
+            if($totalHubInvoice > 0)
+            {
+                ExportMaster::whereIn('invoice_no',$exportInvoices)->where('is_hub',1)->whereNull('hub_ex_factory_date')->update([
+                    'hub_ex_factory_date' => $request->challan_date
+                ]);
+            }
 
             DB::table('mbm_production.pr_challan_master')->where('id', $id)->update([
                 'ship_mode_id' => $request->ship_mode,
@@ -1057,7 +1075,7 @@ class ChallanController extends Controller
                 'to_address' => $request->to_address,
                 'created_by' => auth()->user()->id,
                 'transport_in_date' => $request->transport_in_date ?? null,
-                'is_hub' => isset($request->is_hub) ? ($request->is_hub == true  ? 1 : 0 ): 0,
+                'is_hub' => $totalHubInvoice > 0 ? 1 : 0,
             ]);
             if (isset($request->tracking_booking_id)) {
                 DB::table('tracking_booking')->where('id', $request->tracking_booking_id)->update(['vehicle_no' => $request->vehicle_no, 'truck_load_date' => $request->challan_date]);
@@ -1075,6 +1093,7 @@ class ChallanController extends Controller
                     $data['message'] = 'Please enter ship qty';
                     return $data;
                 }
+
                 foreach ($request->order as $challan_info) {
                     $exist_id = $challan_info['id'] ?? null;
                     if ($exist_id) {

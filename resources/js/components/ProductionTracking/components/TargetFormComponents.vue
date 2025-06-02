@@ -722,7 +722,7 @@ export default {
         position: fixed;
         top: 0;
         right: 0;
-        width: 400px;
+        width: 476px;
         height: 100vh;
         background-color: white;
         box-shadow: -4px 0 10px rgba(0, 0, 0, 0.1);

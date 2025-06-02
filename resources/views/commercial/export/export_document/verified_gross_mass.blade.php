@@ -16,7 +16,8 @@
             font-family: "Times New Roman";
         }
         body{
-            margin-top: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
         }
         p{
             font-weight: bold !important;
@@ -62,7 +63,7 @@
         }
     </style>
 </head>
-<body style="background-image: url({{asset('assets/images/letterheads/'.$data->hr_unit_short_name.'.png')}});background-repeat: no-repeat;background-position: top center;background-size: cover;height: 100vh;padding-top: 150px;margin-top: 0px;">
+<body style="background-image: url(https://erp.mbm.group/assets/images/letterheads/'.{{$data->hr_unit_short_name}}.'.png')}});background-repeat: no-repeat;background-position: top center;background-size: cover;height: 100vh;padding-top: 150px;margin-top: 0px;">
     <div id="content">
         <div class="row">
             <div class="col">

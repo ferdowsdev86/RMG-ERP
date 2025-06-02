@@ -1496,11 +1496,12 @@ class StyleWiseFinishHourlyProductionController extends Controller
         }
 
         $styles = DB::table("daily_productions as dp")
-            ->select("s.stl_id", "s.stl_no as e_stl_no","dp.po_id")
+            ->select("s.stl_id", "dp.po_id",  DB::raw("CONCAT_WS('-', s.stl_no, se.se_name, s.stl_year) as e_stl_no"))
             ->where('dp.mr_operation_type_id', 1)
             ->whereIn('dp.po_id', $poIds)
             // ->leftJoin("mr_order_entry as oe", "oe.order_id", "po.mr_order_entry_order_id")
             ->leftJoin("mr_style as s", "s.stl_id", "dp.stl_id")
+            ->leftJoin("mr_season as se", "s.mr_season_se_id", "se.se_id")
             ->groupBy("s.stl_id")
             ->get();
 
@@ -1534,17 +1535,29 @@ class StyleWiseFinishHourlyProductionController extends Controller
 
     public function styleSearch(Request $request)
     {
-         $search_text = $request->search ?? null;
-         $data = [];
-         $data = DB::table("mr_style as s")
+        $search_text = $request->search ?? null;
+        $data = [];
+        $data = DB::table("mr_order_entry as oe")
+            ->leftJoin("mr_purchase_order as po", "oe.order_id", "po.mr_order_entry_order_id")
+            ->leftJoin("mr_style as s", "oe.mr_style_stl_id", "s.stl_id")
+            ->select("s.stl_id", "s.stl_no as e_stl_no", DB::raw("CONCAT_WS('-', s.stl_no, se.se_name, s.stl_year) as stl_no_name"))
             ->leftJoin("mr_season as se", "s.mr_season_se_id", "se.se_id")
-            ->select("s.stl_id", "s.stl_no as e_stl_no",
-                DB::raw("CONCAT_WS('-', s.stl_no, se.se_name, s.stl_year) as stl_no_name"))
             ->where(function ($q) use ($search_text) {
                     $q->where('s.stl_no', 'LIKE', "%{$search_text}%")
                         ->orWhere('s.stl_id', 'LIKE', "%{$search_text}%");
             })
+            ->groupBy("s.stl_id")
             ->get();
+
+        // $data = DB::table("mr_style as s")
+        //     ->leftJoin("mr_season as se", "s.mr_season_se_id", "se.se_id")
+        //     ->select("s.stl_id", "s.stl_no as e_stl_no",
+        //         DB::raw("CONCAT_WS('-', s.stl_no, se.se_name, s.stl_year) as stl_no_name"))
+        //     ->where(function ($q) use ($search_text) {
+        //             $q->where('s.stl_no', 'LIKE', "%{$search_text}%")
+        //                 ->orWhere('s.stl_id', 'LIKE', "%{$search_text}%");
+        //     })
+        //     ->get();
 
         return response()->json($data, 200);
     }

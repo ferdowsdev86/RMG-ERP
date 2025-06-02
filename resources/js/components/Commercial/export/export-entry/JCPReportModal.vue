@@ -592,7 +592,7 @@
                                                     <p style="margin: 0; color: black; font-weight: bold; font-size: 6pt; text-align: center !important; font-style: italic !important;">
                                                         "Subject merchandise can only be sent to the United States"
                                                     </p>
-                                                    <table class="table table-bordered text-center custom-table" width="100%">
+                                                    <table class="table table-bordered text-center custom-table" style="width: 100%;">
                                                         <thead>
                                                             <tr v-if="display_pci_details_form" class="bg-primary">
                                                                 <td width="10%"></td>
@@ -601,8 +601,12 @@
                                                                 <td width="10%"></td>
                                                                 <td width="10%">
                                                                     <input type="text" class="form-control" style="background-color: white;" v-model="details_garment_description" >
+                                                                    <input type="text" class="form-control" style="background-color: white;" v-model="details_other_description" >
                                                                 </td>
-                                                                <td width="10%"><input type="text" class="form-control" style="background-color: white;" v-model="details_hs_code"></td>
+                                                                <td width="10%">
+                                                                    <input type="text" class="form-control" style="background-color: white;" v-model="details_hs_code">
+                                                                    <input type="text" class="form-control" style="background-color: white;" v-model="details_other_description_hs_code">
+                                                                </td>
                                                                 <td width="10%"></td>
                                                                 <td width="10%"></td>
                                                                 <td width="10%">
@@ -649,7 +653,7 @@
                                                         <tbody>
                                                             <template v-for="(po,i) in $parent.viewJCPReportData.pci_details.details" >
                                                                 <tr :key="i" :style="display_pci_details_form ? 'height: 90.40px;' : ''">
-                                                                    <td width="10%" :style="(details_garment_description || $parent.viewJCPReportData.pci_details.details[i].details.garment_description) ? 'border-bottom: 1px solid white;' : ''">
+                                                                    <td width="10%" :style="(details_garment_description || $parent.viewJCPReportData.pci_details.details[i].details.garment_description) ? 'border-bottom: none;' : ''">
                                                                         <template v-if="display_pci_details_form">
                                                                             <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].buyer_contract">
                                                                         </template>
@@ -661,7 +665,7 @@
                                                                             <i class="las la-times" style="font-size: 30px;"></i>
                                                                         </button>
                                                                     </td>
-                                                                    <td width="10%" :style="(details_garment_description || $parent.viewJCPReportData.pci_details.details[i].details.garment_description) ? 'border-bottom: 1px solid white;' : ''">
+                                                                    <td width="10%" :style="(details_garment_description || $parent.viewJCPReportData.pci_details.details[i].details.garment_description) ? 'border-bottom: none;' : ''">
                                                                         <template v-if="display_pci_details_form">
                                                                             <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].sl_no">
                                                                         </template>
@@ -669,7 +673,7 @@
                                                                             {{po.sl_no }}
                                                                         </template>
                                                                     </td>
-                                                                    <td width="10%" :style="(details_garment_description || $parent.viewJCPReportData.pci_details.details[i].details.garment_description) ? 'border-bottom: 1px solid white;' : ''">
+                                                                    <td width="10%" :style="(details_garment_description || $parent.viewJCPReportData.pci_details.details[i].details.garment_description) ? 'border-bottom: none;' : ''">
                                                                         <template v-if="display_pci_details_form">
                                                                             <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].lot_no">
                                                                         </template>
@@ -681,7 +685,7 @@
                                                                         &nbsp; <br />
                                                                         &nbsp; -->
                                                                     </td>
-                                                                    <td width="10%" :style="(details_garment_description || $parent.viewJCPReportData.pci_details.details[i].details.garment_description) ? 'border-bottom: 1px solid white;' : ''">
+                                                                    <td width="10%" :style="(details_garment_description || $parent.viewJCPReportData.pci_details.details[i].details.garment_description) ? 'border-bottom: none;' : ''">
                                                                         <template v-if="display_pci_details_form">
                                                                             <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].po_no">
                                                                         </template>
@@ -705,7 +709,7 @@
                                                                             {{po.hs_code }}
                                                                         </template>
                                                                     </td>
-                                                                    <td width="10%" :style="(details_garment_description || $parent.viewJCPReportData.pci_details.details[i].details.garment_description) ? 'border-bottom: 1px solid white;' : ''">
+                                                                    <td width="10%" :style="(details_garment_description || $parent.viewJCPReportData.pci_details.details[i].details.garment_description) ? 'border-bottom: none;' : ''">
                                                                         <template v-if="display_pci_details_form">
                                                                             <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].co">
                                                                         </template>
@@ -713,7 +717,7 @@
                                                                             {{po.co }}
                                                                         </template>
                                                                     </td>
-                                                                    <td width="10%" :style="(details_garment_description || $parent.viewJCPReportData.pci_details.details[i].details.garment_description) ? 'border-bottom: 1px solid white;' : ''">
+                                                                    <td width="10%" :style="(details_garment_description || $parent.viewJCPReportData.pci_details.details[i].details.garment_description) ? 'border-bottom: none;' : ''">
                                                                         <template v-if="display_pci_details_form">
                                                                             <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].inv_qty" @input="calculateTotalForDetailsRow(i)">
                                                                         </template>
@@ -721,7 +725,7 @@
                                                                             {{po.inv_qty }}
                                                                         </template>
                                                                     </td>
-                                                                    <td width="10%" style="text-align: right !important;">
+                                                                    <td width="10%" style="text-align: right !important;" :style="details_garment_description || $parent.viewJCPReportData.pci_details.details[i].details.garment_description ? 'border-bottom: none;' : ''">
                                                                         <template v-if="display_pci_details_form">
                                                                             <input type="text" class="form-control" v-model="item.pci_details.details[i].unit_price"  @input="calculateTotalForDetailsRow(i)">
                                                                         </template>
@@ -729,7 +733,7 @@
                                                                             {{ currencyFormat(po.unit_price, $parent.viewJCPReportData.pci_details.currency.name) }}
                                                                         </template>
                                                                     </td>
-                                                                    <td width="10%" style="text-align: right !important;">
+                                                                    <td width="10%" style="text-align: right !important;" :style="details_garment_description || $parent.viewJCPReportData.pci_details.details[i].details.garment_description ? 'border-bottom: none;' : ''">
                                                                         <template v-if="display_pci_details_form">
                                                                             <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].value">
                                                                         </template>
@@ -738,16 +742,16 @@
                                                                         </template>
                                                                     </td>
                                                                 </tr>
-                                                                <tr v-if="details_garment_description || $parent.viewJCPReportData.pci_details.details[i].details.garment_description"> 
-                                                                    <td>
+                                                                <tr v-if="details_garment_description || $parent.viewJCPReportData.pci_details.details[i].details.garment_description">
+                                                                    <td :style="details_other_description || $parent.viewJCPReportData.pci_details.details[i].details.other_description ? 'border-bottom: none;' : ''">
                                                                         <!-- <button class="btn btn-sm btn-danger" style="padding: 0;" v-if="display_pci_details_form" @click="removePciRow(i)">
                                                                             <i class="las la-times" style="font-size: 30px;"></i>
                                                                         </button> -->
                                                                     </td>
-                                                                    <td style="border-top: 1px solid white;"></td>
-                                                                    <td style="border-top: 1px solid white;"></td>
-                                                                    <td style="border-top: 1px solid white;"></td>
-                                                                    <td style="border-top: 1px solid white;">
+                                                                    <td style="border-top: none;" :style="details_other_description || $parent.viewJCPReportData.pci_details.details[i].details.other_description ? 'border-bottom: none;' : ''"></td>
+                                                                    <td style="border-top: none;" :style="details_other_description || $parent.viewJCPReportData.pci_details.details[i].details.other_description ? 'border-bottom: none;' : ''"></td>
+                                                                    <td style="border-top: none;" :style="details_other_description || $parent.viewJCPReportData.pci_details.details[i].details.other_description ? 'border-bottom: none;' : ''"></td>
+                                                                    <td style="border-top: none;">
                                                                         <template v-if="display_pci_details_form">
                                                                             <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].details.garment_description">
                                                                         </template>
@@ -755,7 +759,7 @@
                                                                             {{po.details.garment_description }}
                                                                         </template>
                                                                     </td>
-                                                                    <td style="border-top: 1px solid white;">
+                                                                    <td style="border-top: none;">
                                                                         <template v-if="display_pci_details_form">
                                                                             <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].details.hs_code">
                                                                         </template>
@@ -763,9 +767,9 @@
                                                                             {{po.details.hs_code }}
                                                                         </template>
                                                                     </td>
-                                                                    <td style="border-top: 1px solid white;"></td>
-                                                                    <td style="border-top: 1px solid white;"></td>
-                                                                    <td class="text-right" style="border-top: 1px solid white; text-align: right !important;">
+                                                                    <td style="border-top: none;" :style="details_other_description || $parent.viewJCPReportData.pci_details.details[i].details.other_description ? 'border-bottom: none;' : ''"></td>
+                                                                    <td style="border-top: none;" :style="details_other_description || $parent.viewJCPReportData.pci_details.details[i].details.other_description ? 'border-bottom: none;' : ''"></td>
+                                                                    <td class="text-right" style="border-top: none; text-align: right !important;" :style="details_other_description || $parent.viewJCPReportData.pci_details.details[i].details.other_description ? 'border-bottom: none;' : ''">
                                                                         <template v-if="display_pci_details_form">
                                                                             <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].details.unit_price" @input="calculateExtended(i)">
                                                                         </template>
@@ -773,7 +777,7 @@
                                                                             {{ currencyFormat(po.details.unit_price, $parent.viewJCPReportData.pci_details.currency.name) }}
                                                                         </template>
                                                                     </td>
-                                                                    <td class="text-right" style="border-top: 1px solid white; text-align: right !important;">
+                                                                    <td class="text-right" style="border-top: none; text-align: right !important;" :style="details_other_description || $parent.viewJCPReportData.pci_details.details[i].details.other_description ? 'border-bottom: none;' : ''">
                                                                         <template v-if="display_pci_details_form">
                                                                             <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].details.value" readonly>
                                                                         </template>
@@ -781,9 +785,42 @@
                                                                             {{ currencyFormat(po.details.value, $parent.viewJCPReportData.pci_details.currency.name) }}
                                                                         </template>
                                                                     </td>
-                                                                </tr> 
+                                                                </tr>
+                                                                <tr v-if="details_other_description || $parent.viewJCPReportData.pci_details.details[i].details.other_description">
+                                                                    <td style="border-top: none;">
+                                                                        <!-- <button class="btn btn-sm btn-danger" style="padding: 0;" v-if="display_pci_details_form" @click="removePciRow(i)">
+                                                                            <i class="las la-times" style="font-size: 30px;"></i>
+                                                                        </button> -->
+                                                                    </td>
+                                                                    <td style="border-top: none;"></td>
+                                                                    <td style="border-top: none;"></td>
+                                                                    <td style="border-top: none;"></td>
+                                                                    <td>
+                                                                        <template v-if="display_pci_details_form">
+                                                                            <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].details.other_description">
+                                                                        </template>
+                                                                        <template v-else>
+                                                                            {{po.details.other_description }}
+                                                                        </template>
+                                                                    </td>
+                                                                    <td>
+                                                                        <template v-if="display_pci_details_form">
+                                                                            <input type="text" class="form-control" v-model="$parent.viewJCPReportData.pci_details.details[i].details.other_description_hs_code">
+                                                                        </template>
+                                                                        <template v-else>
+                                                                            {{po.details.other_description_hs_code }}
+                                                                        </template>
+                                                                    </td>
+                                                                    <td style="border-top: none;"></td>
+                                                                    <td style="border-top: none;"></td>
+                                                                    <td class="text-right" style="border-top: none; text-align: right !important;"></td>
+
+                                                                    <td class="text-right" style="border-top: none; text-align: right !important;">
+                                                                        $0.00
+                                                                    </td>
+                                                                </tr>
                                                             </template>
-                                                            
+
                                                             <tr>
                                                                 <td>
                                                                     <button class="btn btn-sm btn-success" style="padding: 0;" v-if="display_pci_details_form" @click="addBlankPciRow()">
@@ -813,7 +850,7 @@
                                                                     TOTAL FOR U.S. CUSTOMS ENTRY PURPOSES ($USD)
                                                                 </td>
 
-                                                                <td style="text-align: right !important; border: none !important; font-weight: bold; font-style: italic !important;">{{ 
+                                                                <td style="text-align: right !important; border: none !important; font-weight: bold; font-style: italic !important;">{{
                                                                     currencyFormat(
                                                                         $parent.viewJCPReportData.pci_details.details.reduce((accumulator, currentValue) => {
                                                                             return accumulator + parseFloat(currentValue.value);
@@ -832,7 +869,7 @@
                                                         <tbody>
                                                             <tr>
                                                                 <td colspan="2">
-                                                                    
+
                                                                     <p style="font-weight: bold;">
                                                                         <span>TOTAL # OF CARTONS: </span>
                                                                         <template v-if="display_pci_details_form">
@@ -1042,7 +1079,9 @@
                 pci_details: [],
                 display_pci_details_form: false,
                 details_garment_description: '',
+                details_other_description: '',
                 details_hs_code: '',
+                details_other_description_hs_code: '',
                 details_unit_price: '',
                 details_value: ''
             };
@@ -1066,6 +1105,16 @@
             details_hs_code(newVal) {
                 this.$parent.viewJCPReportData.pci_details.details.map((detail) => {
                     detail.details.hs_code = newVal
+                });
+            },
+            details_other_description(newVal) {
+                this.$parent.viewJCPReportData.pci_details.details.map((detail) => {
+                    detail.details.other_description = newVal
+                });
+            },
+            details_other_description_hs_code(newVal) {
+                this.$parent.viewJCPReportData.pci_details.details.map((detail) => {
+                    detail.details.other_description_hs_code = newVal
                 });
             },
             details_unit_price(newVal) {
@@ -1115,14 +1164,14 @@
                         if (response.status == 200) {
                             console.log(response)
                             $.notify(response.data.message, 'success');
-                            
+
                             this.display_pci_details_form = false;
                         }
                     })
                     .catch(err => {
                         $.notify("Something went wrong", 'error');
                     })
-                
+
             },
 
             addBlankPciRow() {
@@ -1142,7 +1191,9 @@
                         'garment_description': '',
                         'hs_code': '',
                         'unit_price': '',
-                        'value': ''
+                        'value': '',
+                        'other_description': '',
+                        'other_description_hs_code': '',
                     }
                 });
             },
@@ -1152,7 +1203,7 @@
                 if (concent) {
                     this.$parent.viewJCPReportData.pci_details.details.splice(index, 1)
                 }
-                
+
             },
 
             addTransactionValue() {

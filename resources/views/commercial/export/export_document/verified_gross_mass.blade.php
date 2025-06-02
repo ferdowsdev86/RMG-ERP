@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/bootstrap-5-2-0.css') }}" />
     <title>Verified Gross Mass</title>
     <style>
-        @page { margin: 120px 40px; }
+        @page { margin: 0px 40px; }
         #header { position: fixed; left: 0px; top: -100px; right: 0px; height: 120px;  text-align: center; }
         #footer { position: fixed; left: 0px; bottom: -150px; right: 0px; height: 120px;  }
         #footer .page:after { content: counter(page, upper-roman); }
@@ -64,7 +64,7 @@
     </style>
 </head>
 <body>
-    <div id="content" style="background-image: url({{asset("assets/images/letterheads/$data->hr_unit_short_name.png")}});background-repeat: no-repeat;background-position: top center;background-size: cover;height: 100vh;margin-top: 0px;">
+    <div id="content" style="background-image: url({{asset("assets/images/letterheads/$data->hr_unit_short_name.png")}});background-repeat: no-repeat;background-position: top center;background-size: cover;height: 100vh;margin-top: 0px;padding-top:150px;">
         <div class="row">
             <div class="col">
                 <div class="row">

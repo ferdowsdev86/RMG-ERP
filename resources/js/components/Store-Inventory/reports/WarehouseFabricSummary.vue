@@ -89,31 +89,31 @@
                                             <tr v-for="(byr,j) in Object.values(warehouse.buyers)" :key="`${i}_${j}`">
                                                 <td style="text-align: center;" :rowspan="Object.values(warehouse.buyers).length" v-if="j===0">{{ warehouse.name }}</td>
                                                 <td style="text-align: center;">{{ byr.b_name }}</td>
-                                                <td style="text-align: center;">{{ byr.received }}</td>
-                                                <td style="text-align: center;">{{ byr.issued }}</td>
-                                                <td style="text-align: center;">{{ byr.gsl_issued }}</td>
-                                                <td style="text-align: center;">{{ byr.total_day_issued }}</td>
-                                                <td style="text-align: center;">{{ byr.inv_roll }}</td>
-                                                <td style="text-align: center;">{{ byr.inv_yds }}</td>
+                                                <td style="text-align: center;">{{ numberFormat(byr.received) }}</td>
+                                                <td style="text-align: center;">{{ numberFormat(byr.issued) }}</td>
+                                                <td style="text-align: center;">{{ numberFormat(byr.gsl_issued) }}</td>
+                                                <td style="text-align: center;">{{ numberFormat(byr.total_day_issued) }}</td>
+                                                <td style="text-align: center;">{{ numberFormat(byr.inv_roll) }}</td>
+                                                <td style="text-align: center;">{{ numberFormat(byr.inv_yds) }}</td>
                                             </tr>
                                             <tr :key="i" style="background: #ffebcc;">
                                                 <td colspan="2" style="text-align: center;"><b>{{ warehouse.name }} Total</b></td>
-                                                <td style="text-align: center;"><b>{{ warehouse.total_received }}</b></td>
-                                                <td style="text-align: center;"><b>{{ warehouse.total_issued }}</b></td>
-                                                <td style="text-align: center;"><b>{{ warehouse.total_gsl_issued }}</b></td>
-                                                <td style="text-align: center;"><b>{{ warehouse.total_day_issued }}</b></td>
-                                                <td style="text-align: center;"><b>{{ warehouse.total_inv_roll }}</b></td>
-                                                <td style="text-align: center;"><b>{{ warehouse.total_inv_yds }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_received) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_issued) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_gsl_issued) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_day_issued) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_inv_roll) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_inv_yds) }}</b></td>
                                             </tr>
                                         </template>
                                         <tr style="background: #d5ffd6;">
                                             <td colspan="2" style="text-align: center;"><b>Grand Total</b></td>
-                                            <td style="text-align: center;"><b>{{ item.reduce((total,{total_received}) => parseInt(total)+parseInt(total_received||0),0) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ item.reduce((total,{total_issued}) => parseInt(total)+parseInt(total_issued||0),0) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ item.reduce((total,{total_gsl_issued}) => parseInt(total)+parseInt(total_gsl_issued||0),0) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ item.reduce((total,{total_day_issued}) => parseInt(total)+parseInt(total_day_issued||0),0) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ item.reduce((total,{total_inv_roll}) => parseInt(total)+parseInt(total_inv_roll||0),0) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ item.reduce((total,{total_inv_yds}) => parseInt(total)+parseInt(total_inv_yds||0),0) }}</b></td>
+                                            <td style="text-align: center;"><b>{{ numberFormat(item.reduce((total,{total_received}) => parseInt(total)+parseInt(total_received||0),0)) }}</b></td>
+                                            <td style="text-align: center;"><b>{{ numberFormat(item.reduce((total,{total_issued}) => parseInt(total)+parseInt(total_issued||0),0)) }}</b></td>
+                                            <td style="text-align: center;"><b>{{ numberFormat(item.reduce((total,{total_gsl_issued}) => parseInt(total)+parseInt(total_gsl_issued||0),0)) }}</b></td>
+                                            <td style="text-align: center;"><b>{{ numberFormat(item.reduce((total,{total_day_issued}) => parseInt(total)+parseInt(total_day_issued||0),0)) }}</b></td>
+                                            <td style="text-align: center;"><b>{{ numberFormat(item.reduce((total,{total_inv_roll}) => parseInt(total)+parseInt(total_inv_roll||0),0)) }}</b></td>
+                                            <td style="text-align: center;"><b>{{ numberFormat(item.reduce((total,{total_inv_yds}) => parseInt(total)+parseInt(total_inv_yds||0),0)) }}</b></td>
                                         </tr>
 
                                     </template>
@@ -226,6 +226,14 @@ export default {
 
             print.render(document.getElementById("report-section"));
         },
+
+        numberFormat(value) {
+            return new Intl.NumberFormat('en-BD', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(value);
+        }
+
     },
 
     mounted() {

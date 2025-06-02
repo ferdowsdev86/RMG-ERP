@@ -3044,13 +3044,19 @@ class SalesContractController extends Controller
             ->toArray();
         
         // dd($hs_code_query);
-
-        $amend = SalesContractAmend::where("cm_sales_contract_id", $id)->where('lock_status',1)
+        if(!empty($request->amend_seclected_id)) {
+            $amend = SalesContractAmend::where("cm_sales_contract_id", $id)->where('id',$request->amend_seclected_id)
             ->get()
             ->keyBy("id");
+        }else {
+            $amend = SalesContractAmend::where("cm_sales_contract_id", $id)->where('lock_status',1)
+            ->get()
+            ->keyBy("id");
+            
+        }
         $last_amend = collect($amend)->last();
-        
         $last_amend_id = collect($amend)->last()->id;
+        
         if (!empty($request->amend_seclected_id)) {
             $last_amend = $amend->firstWhere('id', $request->amend_seclected_id);
             if ($amend->firstWhere('id', $request->amend_seclected_id)) {
@@ -3940,7 +3946,7 @@ class SalesContractController extends Controller
                 $hs_code_string = implode(', ', $hs_query);
                 $sales->hs_code_string = $hs_code_string;
             }
-            dd($hs_code_string);
+            
             $colorList = collect(material_color_by_id())->pluck('clr_name','clr_id');
             $pdf = PDF::loadView("merch.salescontract.report-pdf-quetico",compact("sales", "sales_order", "colorList"));
             // return view("merch.salescontract.report-pdf-quetico",compact("sales", "sales_order", "colorList"));

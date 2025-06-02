@@ -124,7 +124,7 @@
                                                                 <tbody style="position: relative;">
                                                                     <tr  v-for="(row, key) in bin_summary" :key="key">
                                                                         <td class="text-left">{{ key+1 }}</td>
-                                                                        <td class="text-left">{{  row.warehouse_name == null?'WH-1':row.warehouse_name }}</td>
+                                                                        <td class="text-left">{{  row.warehouse_name == null?'WH-N':row.warehouse_name }}</td>
                                                                         <!-- <td class="text-left">{{  row.bin_name }}</td> -->
                                                                         <td class="text-left">{{ Math.round(row.totalYds) }}</td>
                                                                         

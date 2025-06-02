@@ -101,16 +101,6 @@ class FixedAssetBatch extends Model
                     ->sum('amount');
     }
 
-    public function getItemDepreciationsCurrentMonthAmountAttribute()
-    {
-        $monthStartDate = date("Y-m-01");
-        $monthEndDate = date("Y-m-t");
-
-        return $this->item_depreciations()
-                    ->whereBetween('date', [$monthStartDate, $monthEndDate])
-                    ->sum('amount');
-    }
-
     public static function boot(){
         parent::boot();
         static::creating(function($query){

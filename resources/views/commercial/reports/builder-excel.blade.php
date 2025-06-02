@@ -24,18 +24,6 @@
                             <td colspan="{{ $totalCol }}" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;">Total Value: $ {{ $total_value }} </h4> </td>
                         </tr>
                         @endif
-                        @if($input['report_type'] == 'po_wise_ex_fty' || $input['report_type'] == 'po_wise_ex_bd')
-                        <tr>
-                            @php
-                                $colspan = $current_month_value > 0 ?  floor($totalCol/3) : $totalCol;
-                            @endphp
-                            <td colspan="{{ $colspan }}" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;">Total Ship Value: $ {{ $total_ship_value }} </h4> </td>
-                            @if($current_month_value  > 0)
-                            <td colspan="{{ $colspan }}" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;">Current Month Ship Value: $ {{ $current_month_value }} </h4> </td>
-                            <td colspan="{{ $colspan }}" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;">Others Month Ship Value: $ {{ $others_month_value }} </h4> </td>
-                            @endif
-                        </tr>
-                        @endif
                     </table>
                 </div>
             </div>

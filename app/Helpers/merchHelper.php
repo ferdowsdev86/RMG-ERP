@@ -217,23 +217,6 @@ if(!function_exists('material_color_by_id')){
        return  Cache::remember('material_color_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('mr_material_color')->get()->keyBy('clr_id')->toArray();
         });
-    }
-}
-if(!function_exists('warehouse_by_id')){
-    function warehouse_by_id()
-    {
-       return  Cache::remember('warehouse_by_id', Carbon::now()->addHour(12), function () {
-            return DB::table('mbm_store_inventory.st_warehouse')->get()->keyBy('id')->toArray();
-        });
-
-    }
-}
-if(!function_exists('bin_by_id')){
-    function bin_by_id()
-    {
-       return  Cache::remember('bin_by_id', Carbon::now()->addHour(12), function () {
-            return DB::table('mbm_store_inventory.st_bin')->get()->keyBy('id')->toArray();
-        });
 
     }
 }

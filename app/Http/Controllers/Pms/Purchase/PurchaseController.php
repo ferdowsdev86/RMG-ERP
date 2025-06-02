@@ -659,12 +659,11 @@ class PurchaseController extends BaseController
             $purchaseOrder->is_send = 'yes';
             $purchaseOrder->send_to_gate_in = 2;
             $purchaseOrder->save();
-            // dd($purchaseOrder->relQuotation->relSuppliers);
-            // $data["email"] = $purchaseOrder->relQuotation->relSuppliers->email;
+
+            $data["email"] = $purchaseOrder->relQuotation->relSuppliers->email;
             $data["title"] = "Purchase Order Email";
             $data["reference_no"] = $purchaseOrder->reference_no;
             $data["purchaseOrder"] = $purchaseOrder;
-            // dd($data);
             PurchaseOrderItem::where('po_id',$id)->update([
                 'send_to_gate_in' => 1,
                 'sent_by' => auth()->user()->id,

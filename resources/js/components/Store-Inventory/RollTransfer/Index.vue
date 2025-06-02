@@ -62,7 +62,6 @@
                             <th class="bg-primary sticky-head text-center">Fabric Inspection</th>
                             <th class="bg-primary sticky-head text-center">Roll Type</th>
                             <th class="bg-primary sticky-head text-center">Roll Stage</th>
-                            <th class="bg-primary sticky-head text-center">Remarks</th>
                         </tr>
                         <tr class="sticky-head2">
                             <td class="sticky-head2 text-center"><input type="checkbox" :checked="checkAll"
@@ -111,7 +110,7 @@
                                     id="after_clr_group_name" v-model="search_params.after_clr_group_name"
                                     autocomplete="off" />
                             </td>
-                            <td class="sticky-head2" colspan="6"></td>
+                            <td class="sticky-head2" colspan="4"></td>
                         </tr>
                     </thead>
                     <tbody>
@@ -155,9 +154,6 @@
                                             {{ roll.roll_type_name }}</td>
                                         <td class="text-center">
                                             {{ roll.roll_stage ?? 'N/a' }}</td>
-                                        <td>
-                                            <input class="form-control" type="text" v-model="roll.remarks">
-                                        </td>
                                     </tr>
                                 </template>
                             </template>
@@ -424,7 +420,7 @@
                 {
                     return;
                 }
-                let checkedRolls = this.roll_list.filter(roll => roll.checked).map(roll => ({id:roll.id,unit:roll.unit_id,disabled:roll.disabled,checked:roll.checked,is_bin: roll.is_bin,remarks:roll.remarks}));
+                let checkedRolls = this.roll_list.filter(roll => roll.checked).map(roll => ({id:roll.id,unit:roll.unit_id,disabled:roll.disabled,checked:roll.checked,is_bin: roll.is_bin}));
                 if (this.inputField.gi_id == null) {
                     $.notify("Transfer challan is required First!", "error");
                 } else if (checkedRolls.length == 0) {

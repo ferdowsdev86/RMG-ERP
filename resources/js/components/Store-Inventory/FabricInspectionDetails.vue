@@ -149,20 +149,18 @@
                     
                     <template v-if="filteredInspectionData && filteredInspectionData.length > 0">
                         <div class="row">
-                            <template v-if="canAny(['Fabric Transfer From Inprocess'])">
-                                <div class="col-md-2 pb-0 pl-5" style="display: inline-flex">
-                                    <div class="d-flex gap-2 flex-wrap" v-for="(unit, u) in units" :key="u">
-                                        <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
-                                            <input type="radio" :id="`customRadio-${unit.label}`" name="customRadio" class="custom-control-input bg-primary me-1" :value="unit.value" v-model="fields.unit">
-                                            <label class="custom-control-label" :for="`customRadio-${unit.label}`"> {{ unit.label }} </label>
-                                        </div>
+                            <div class="col-md-2 pb-0 pl-5" style="display: inline-flex">
+                                <div class="d-flex gap-2 flex-wrap" v-for="(unit, u) in units" :key="u">
+                                    <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
+                                        <input type="radio" :id="`customRadio-${unit.label}`" name="customRadio" class="custom-control-input bg-primary me-1" :value="unit.value" v-model="fields.unit">
+                                        <label class="custom-control-label" :for="`customRadio-${unit.label}`"> {{ unit.label }} </label>
                                     </div>
                                 </div>
-                                <div class="col-md-2 pb-0">
-                                    <button type="button" class="btn btn-sm btn-primary" @click="transfer">Transfer</button>
-                                </div>
-                            </template>
-                            
+                            </div>
+                            <div class="col-md-2 pb-0" v-if="canAny(['Fabric Transfer From Inprocess'])">
+                                <button type="button" class="btn btn-sm btn-primary" @click="transfer">Transfer</button>
+                            </div>
+
                             <div class="col-md-2 pb-0">
                                 <button type="button" class="btn btn-outline-danger btn-sm" :disabled="loader" @click="clearInprocess" tabindex="0">
                                     <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-times"></i> Clear Inprocess

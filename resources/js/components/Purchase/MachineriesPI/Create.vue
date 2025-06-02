@@ -74,14 +74,6 @@
                                 <label for="pi-file">PI Upload</label>
                             </div>
                         </div>
-                         <div class="col-xs-12 col-sm-2">
-                            <div  class="form-group has-float-label has-required">
-                                <v-select id="sales_contract" class="select-data" v-model="fields.tt_foc_type" :options="tt_types"
-                                    label="name" :reduce="(type) => type.value" placeholder="Choose PI Type..."></v-select>
-
-                                <label for="sales_contract">PI Type</label>
-                            </div>
-                        </div>
                     </div>
                     <table class="table table-bordered table-hover table-fixed table-head item-table-head">
                         <thead>
@@ -259,7 +251,6 @@ export default {
             style_no: '',
             ex_factory: '',
             attachments: '',
-            tt_types:[{name:'Regular',value:0},{name:'TT',value:1},{name:'RTGS',value:3}],
             fields: {
                 pi_type: 3,
                 unit_id: '',
@@ -271,8 +262,7 @@ export default {
                 pi_category: 'Local',
                 ship_mode: '2',
                 total_value: null,
-                total_qty: null,
-                tt_foc_type:null
+                total_qty: null
             },
             pi_categories: ['Foreign', 'Local'],
             items:[],
@@ -378,11 +368,11 @@ export default {
         fileChange(e) {
             this.attachments = e.target.files[0];
         },
-        itemChoose(item){
+        itemChoose(item){            
             let item_bom = item.item_bom;
             console.log(item_bom);
             if (this.items.length > 0) {
-                const bomIds = this.items.map(i => i.item_id).filter(Boolean); // Collect non-null IDs
+                const bomIds = this.items.map(i => i.item_id).filter(Boolean); // Collect non-null IDs                
 
                 if(item_bom.inv_acc == null && item_bom.exp_acc == null && item_bom.cwip_acc == null && item_bom.asset_acc == null && item_bom.asset_acc_acc == null && item_bom.asset_dep_exp_acc == null) {
                     $.notify('This item has no ledger account. Please contact with Finance Department at Ext: 1107!', 'error');
@@ -476,10 +466,6 @@ export default {
 
             if(this.fields.supplier_id === null || this.fields.supplier_id === ''){
                 $.notify("Supplier field required!", 'error');
-                flag = 1;
-            }
-            if(this.fields.tt_foc_type === null || this.fields.tt_foc_type === ''){
-                $.notify("PI type is required!", 'error');
                 flag = 1;
             }
 

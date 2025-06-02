@@ -477,19 +477,6 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             } elseif ($input['report_type'] == 'po_wise_ex_fty' || $input['report_type'] == 'po_wise_ex_bd') {
                 $data = $this->po_wise_export_report($input);
-                $monthWise = collect($data)->groupBy('po_delivery_month')->map(function($q){
-                    return number_format($q->sum('ship_value'),2,'.','');
-                })->toArray();
-                $result['current_month_value'] = 0;
-                $result['others_month_value'] = 0;
-                $currentMonth = date('M-Y');
-                if(isset($monthWise[$currentMonth]))
-                {
-                    $result['current_month_value'] = $monthWise[$currentMonth];
-                    unset($monthWise[$currentMonth]);
-                }
-                $result['others_month_value'] = number_format(array_sum(array_values($monthWise)),2,'.','');
-                $result['total_ship_value'] = number_format($result['others_month_value'] + $result['current_month_value'],2,'.','');
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
@@ -3397,7 +3384,6 @@ class ReportBuilderController extends Controller
             'f.file_no','funit.hr_unit_short_name as contract_unit','e.buyer_id','byr.b_shortname as buyer',DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank"),'e.invoice_no','e.elc_no',
             DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%y') as ex_fty"),
             DB::raw("DATE_FORMAT(d.po_ex_fty,'%d-%b-%y') as actual_ex_fty"),
-            DB::raw("DATE_FORMAT(d.po_ex_fty,'%b-%Y') as po_delivery_month"),
             DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as bl_date"),'e.item','st.stl_no as style','a.garment_description',
             'o.order_code as order_no', 'o.mr_season_se_id','d.po_no','a.inv_qty as ship_qty','a.value as ship_value','d.po_qty',
             DB::raw("REPLACE(FORMAT((d.po_qty * a.unit_price),2),',','') as po_value"),

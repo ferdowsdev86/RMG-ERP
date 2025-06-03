@@ -12,4 +12,15 @@
     table.border-none {
         border-color: transparent;
     }
+
+    table{width:100%;}
+    .table-bordered th, .table-bordered td {
+        border: 1px solid #000000;
+        }
+}
+
+
+@page{
+    size: portrait;
+    margin: 10mm 7mm;
 }

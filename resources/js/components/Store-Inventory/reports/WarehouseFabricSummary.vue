@@ -77,7 +77,6 @@
                                         <th class="bg-primary text-white">Total Day Issue Yds</th>
                                         <th class="bg-primary text-white">Total Inventory Roll</th>
                                         <th class="bg-primary text-white">Total Inventory Yds</th>
-
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -108,12 +107,12 @@
                                         </template>
                                         <tr style="background: #d5ffd6;">
                                             <td colspan="2" style="text-align: center;"><b>Grand Total</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.reduce((total,{total_received}) => parseInt(total)+parseInt(total_received||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.reduce((total,{total_issued}) => parseInt(total)+parseInt(total_issued||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.reduce((total,{total_gsl_issued}) => parseInt(total)+parseInt(total_gsl_issued||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.reduce((total,{total_day_issued}) => parseInt(total)+parseInt(total_day_issued||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.reduce((total,{total_inv_roll}) => parseInt(total)+parseInt(total_inv_roll||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.reduce((total,{total_inv_yds}) => parseInt(total)+parseInt(total_inv_yds||0),0)) }}</b></td>
+                                            <td style="text-align: center;"><b>{{ numberFormat(item.reduce((total,{total_received}) => parseFloat(total)+parseFloat(total_received||0),0)) }}</b></td>
+                                            <td style="text-align: center;"><b>{{ numberFormat(item.reduce((total,{total_issued}) => parseFloat(total)+parseFloat(total_issued||0),0)) }}</b></td>
+                                            <td style="text-align: center;"><b>{{ numberFormat(item.reduce((total,{total_gsl_issued}) => parseFloat(total)+parseFloat(total_gsl_issued||0),0)) }}</b></td>
+                                            <td style="text-align: center;"><b>{{ numberFormat(item.reduce((total,{total_day_issued}) => parseFloat(total)+parseFloat(total_day_issued||0),0)) }}</b></td>
+                                            <td style="text-align: center;"><b>{{ numberFormat(item.reduce((total,{total_inv_roll}) => parseFloat(total)+parseFloat(total_inv_roll||0),0)) }}</b></td>
+                                            <td style="text-align: center;"><b>{{ numberFormat(item.reduce((total,{total_inv_yds}) => parseFloat(total)+parseFloat(total_inv_yds||0),0)) }}</b></td>
                                         </tr>
 
                                     </template>

@@ -1431,7 +1431,7 @@
                           </div>
                         @endif
 
-                        @if($user->canany(['Store Management Report', 'Order Allocation Dashboard','Fabric Dashboard',]))
+                        @if($user->canany(['Store Management Report', 'Order Allocation Dashboard','Fabric Dashboard','GSL Challan']))
                           <div class="col-lg-12">
                            <div class="iq-card iq-accordion-block m-2">
                               <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -1467,6 +1467,20 @@
                                                     </div>
                                                       <div class="feature-icon-small">
                                                           <h5>Fabric Dashboard</h5>
+                                                      </div>
+                                                  </div>
+                                                </a>
+                                              </div>
+                                              @endif
+                                            @if($user->can('GSL Challan'))
+                                            <div class="col-sm-25  ml-4 mr-0">
+                                                <a href="{{ url('/store_inventory/gsl-challan') }}">
+                                                  <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                    <div class="feature-i-small iq-bg-info d-block mauto">
+                                                      <i class="las la-file-alt"></i>
+                                                    </div>
+                                                      <div class="feature-icon-small">
+                                                          <h5>GSL Challan</h5>
                                                       </div>
                                                   </div>
                                                 </a>
@@ -1783,7 +1797,7 @@
                                               </a>
                                             </div>
                                             @endif
-                                            
+
                                             @if($user->can('Production Scan Sewing'))
                                             <div class="col-sm-25 ml-4 mr-0">
                                               <a href="{{ url('/production/production-scan-input?opr_id=2') }}">

@@ -434,7 +434,7 @@ export default {
             });
         },
         async getItemInfo(id, challan_id){
-            console.log(id, challan_id);
+            // console.log(id, challan_id);
             this.modalDataLoading = true;
             this.itemData = {};
             this.selected_item_id = id;
@@ -465,7 +465,8 @@ export default {
                     if(this.itemData.bill_entry.custom_duty){
                         this.itemData.bill_entry.custom_duty.forEach(el => {
                             if(parseInt(el.item_id) == parseInt(this.selected_item_id)){
-                                console.log(parseInt(el.item_id), parseInt(this.selected_item_id));
+                                // console.log(el.item_id, this.selected_item_id);
+                                // console.log(parseInt(el.item_id), parseInt(this.selected_item_id));
                                 this.fields.landed_cost += 
                                     (el.additional_price ? parseFloat(el.additional_price) : 0) + 
                                     (el.additional_price ? parseFloat(el.adjustment) : 0) + 
@@ -488,8 +489,21 @@ export default {
                 }
                 
                 let iteminfo = rsp.data.info;
+                // console.log(2);
+                // console.log(iteminfo);
                 if(iteminfo){
                     if(iteminfo.challan_info){
+
+                        this.fields.sales_margin = parseFloat(iteminfo.sales_margin);
+                        this.fields.sales_margin_p = parseFloat(iteminfo.sales_margin_p);
+                        this.fields.selling_price = parseFloat(iteminfo.selling_price);
+                        this.fields.selling_price_p = parseFloat(iteminfo.selling_price_p);
+                        
+                        console.log(this.fields.sales_margin);
+                        console.log(this.fields.sales_margin_p);
+                        console.log(this.fields.selling_price);
+                        console.log(this.fields.selling_price_p);
+
                         if(iteminfo.challan_info.import_child){
                             let import_childs = iteminfo.challan_info.import_child;
                             let tt_payments = 0;
@@ -500,19 +514,23 @@ export default {
                                     }
                                 }
                             });
-
+                            
                             if(iteminfo.challan_info.import_master){
                                 let weight = iteminfo.challan_info.import_master.weight;
-                                this.fields.tt_payment = tt_payments / weight;
+                                let vpackage = iteminfo.challan_info.import_master.package;
+                                console.log(tt_payments, weight);
+                                this.fields.tt_payment = tt_payments / (vpackage ? vpackage : weight);
                             }
+                            // console.log(this.fields.tt_payment);
                         }
                         if(iteminfo.challan_info.import_master){
                             if(iteminfo.challan_info.import_master.import_child_item_details){
                                 let import_child_item_details = iteminfo.challan_info.import_master.import_child_item_details;
                                 import_child_item_details.forEach(el3 => {
                                     if(parseInt(el3.mr_cat_item_id) == id){
+                                        // console.log(el3.mr_cat_item_id, id);
                                         this.fields.tt_payment = this.fields.tt_payment  * el3.qty;
-                                        this.fields.landed_cost = this.fields.tt_payment ? parseFloat(this.fields.tt_payment) + this.fields.landed_cost : 0;
+                                        this.fields.landed_cost = this.fields.tt_payment ? parseFloat(this.fields.tt_payment) + this.fields.landed_cost : this.fields.landed_cost;
                                         this.fields.unit_price = this.fields.landed_cost / el3.qty;
                                         this.fields.qty = el3.qty;
                                     }

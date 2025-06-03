@@ -3,7 +3,7 @@
 namespace App\Models\MconTrading;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\UOM;
+use App\Models\PmsModels\ProductUnit;
 class ChallanItemsChild extends Model
 {
 	protected $table = 'mcontrading.challan_items_child';
@@ -16,5 +16,9 @@ class ChallanItemsChild extends Model
 
     public function challan_info(){
         return $this->belongsTo(ChallanItems::class, 'challan_items_id', 'id');
+    }
+
+    public function packing_unit(){
+        return $this->belongsTo(ProductUnit::class, 'packing_uom', 'id');
     }
 }

@@ -49,7 +49,7 @@ class OsProductionController extends Controller
                     $join->on('prod.clr_id', '=', 'ordClr.clr_id');
                 })
                 ->select(
-                    'ord.mr_order_code', 'ord.type', 'ord.style', 'ord.order_qty',
+                    'ord.mr_order_code', 'ord.os_order_code', 'ord.type', 'ord.style', 'ord.order_qty',
                     'prod.id', 'prod.clr_id', 'prod.clr_qty', 'prod.prod_qty', 
                     'ordClr.id as ord_clr_id', 'ordClr.cutting_qty', 'ordClr.sewing_qty', 'ordClr.wash_send', 'ordClr.wash_qty', 'ordClr.finish_qty', 'ordClr.packing_qty', 'ordClr.ship_qty', 'ordClr.os_unit_id', 'ordClr.os_order_id', 'ordClr.mr_order_id',
                     DB::raw("CONCAT_WS('-', prod.os_order_id, prod.clr_id) as ord_clr")
@@ -79,7 +79,7 @@ class OsProductionController extends Controller
                 ->where('ord.order_status', 'Active')
                 ->leftJoin('mbm_os.os_orders as ord', 'ordClr.os_order_id', '=', 'ord.id')
                 ->select(
-                    'ord.mr_order_code', 'ord.style', 'ord.order_qty',
+                    'ord.mr_order_code', 'ord.os_order_code', 'ord.style', 'ord.order_qty',
                     'ordClr.clr_id', 'ordClr.clr_qty', 
                     'ordClr.id as ord_clr_id', 'ordClr.cutting_qty', 'ordClr.sewing_qty', 'ordClr.wash_qty', 'ordClr.wash_send', 'ordClr.finish_qty', 'ordClr.packing_qty', 'ordClr.ship_qty', 'ordClr.os_unit_id', 'ordClr.os_order_id', 'ordClr.mr_order_id',
                     DB::raw("CONCAT_WS('-', ordClr.os_order_id, ordClr.clr_id) as ord_clr"),
@@ -118,7 +118,7 @@ class OsProductionController extends Controller
                 ])
                 ->where('oc.status', 1)
                 ->select(
-                    'o.mr_order_code', 'o.type', 'o.style', 'o.order_qty','o.os_unit_id', 'o.id as os_order_id', 'o.mr_order_id',
+                    'o.mr_order_code', 'o.os_order_code', 'o.type', 'o.style', 'o.order_qty','o.os_unit_id', 'o.id as os_order_id', 'o.mr_order_id',
                     'oc.clr_id', 'oc.clr_qty',
                     'oc.id as ord_clr_id',
                     'oc.cutting_qty as total_cutting',

@@ -131,6 +131,10 @@
                                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="view(row)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
                                                                 </a>
+                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="paymentReceivedDetails(row)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">Payment Release Plan</span>
+                                                                </a>
+                                                                
                                                                 <a type="button" v-if="!row.apparel_dad_date" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="dadEntry(row)"><i class="text-warning fa fa-dollar bigger-120"></i> <span class="text-black">Dad Entry</span>
                                                                 </a>
@@ -189,7 +193,8 @@
         </div>
         <ApparelDadEntry v-if="dadModal" :item="viewData" @hideModal="dadModal = false" />
         <ApparelView v-if="viewModal" :item="viewData" @hideModal="viewModal = false" />
-         <Create v-if="createModal" :item="viewData" @hideModal="createModal = false" />
+        <PaymentReceivedDetails v-if="paymentReceivedDetailsModal" :item="viewData" @hideModal="paymentReceivedDetailsModal = false" />
+        <Create v-if="createModal" :item="viewData" @hideModal="createModal = false" />
 
     </div>
 </template>
@@ -197,12 +202,13 @@
 <script>
 import Create from './Create.vue';
 import ApparelView from './ApparelView.vue';
+import PaymentReceivedDetails from './PaymentReceivedDetails.vue';
 import ApparelDadEntry from './ApparelDadEntry.vue';
 export default {
     name:"ApparelInvoice",
     props:['attributes'],
     components:{
-        Create,ApparelView,ApparelDadEntry
+        Create,ApparelView,ApparelDadEntry,PaymentReceivedDetails
     },
     data() {
         return {
@@ -212,6 +218,7 @@ export default {
             createModal:false,
             viewModal:false,
             dadModal:false,
+            paymentReceivedDetailsModal:false,
             viewData:{},
             search: "",
             top: "0px",
@@ -421,10 +428,15 @@ export default {
             this.createModal = true;
             this.viewData = row;
         },
-        view(row)
+        paymentReceivedDetails(row)
         {
             this.viewData = row;
             this.viewModal = true;
+        },
+        view(row)
+        {
+            this.viewData = row;
+            this.paymentReceivedDetailsModal = true;
         },
         dadEntry(row)
         {

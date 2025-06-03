@@ -61,7 +61,7 @@
                                                 <tbody>
                                                     <tr><td colspan="4" style="height: 2px;border-top: 2px solid #dee2e6 !important;"></td></tr>
                                                     <tr v-for="(item,i) in dashboardData.modules" :key="i">
-                                                        <td :style="{borderLeft:'4px solid '+item.bg,borderBottom:'5px solid white',borderTop:'5px solid white', }">{{ i.toUpperCase() }}</td>
+                                                        <td :style="{borderLeft:'4px solid '+item.bg,borderBottom:'5px solid white',borderTop:'5px solid white', }"><b style="cursor: pointer;" @click="moduleShow(item,i)">{{ i.toUpperCase() }}</b></td>
                                                         <td class="text-center" :style="{borderTop:'5px solid white',borderBottom:'5px solid white',width:'100px'}">
                                                             <div class="progress-bar-wrapper">
                                                                 <div class="progress-label text-white">{{ (parseFloat(item.total_core_operation) > 0 && parseFloat(item.total_operation) > 0 ? (((parseFloat(item.total_core_operation)-parseFloat(item.total_unused_operation)) / parseFloat(item.total_operation))*100).toFixed(2) : 0) }}%</div>
@@ -186,6 +186,7 @@
             </div>
         </div>
         <OperationUsageDetails v-if="operationModal" :operations="module_data" @hideModal="operationModal = false" />
+        <OperationDetails v-if="operationDetailsModal" :item="module_operation" @hideModal="operationDetailsModal = false" />
     </div>
 </template>
 
@@ -196,14 +197,16 @@ import { TooltipComponent, GridComponent, TitleComponent, LegendComponent, DataZ
 import { CanvasRenderer } from 'echarts/renderers';
 echarts.use([BarChart, PieChart, LineChart, TooltipComponent, GridComponent, CanvasRenderer, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent ]);
 import OperationUsageDetails from './OperationUsageDetails.vue';
+import OperationDetails from './OperationDetails.vue';
 export default {
     name:"ERPUsageTracking",
     components:{
-        OperationUsageDetails
+        OperationUsageDetails,OperationDetails
     },
     data() {
         return {
             operationModal:false,
+            operationDetailsModal:false,
             image_src:null,
             fields:{
                 from_date:null,
@@ -223,7 +226,8 @@ export default {
             progress: 40, // Change this to update the progress
             activeTab:null,
             module_name:null,
-            module_data:null
+            module_data:null,
+            module_operation:{}
         }
     },
     props:['departments','designations','units'],
@@ -452,6 +456,12 @@ export default {
             };
 
             chart.setOption(options);
+        },
+        moduleShow(item,i)
+        {
+            this.module_name = i;
+            this.module_operation = item;
+            this.operationDetailsModal = true;
         },
         numberFormat(value,digit)
         {

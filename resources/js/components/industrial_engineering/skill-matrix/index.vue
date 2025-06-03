@@ -28,7 +28,7 @@
                     </div>
                     <div class="panel-body pl-1">
                         <form @submit.prevent="save" class="form-horizontal">
-                            <div class="row">
+                            <div class="row pl-2">
                                 <div class="col-md-12 py-0">
                                     <div class="form-group has-float-label mb-0">
                                         <input type="text" id="Tim" :value="padNumber(fields.time)" readonly
@@ -43,8 +43,8 @@
                                             
                                             <!-- <button type="button" class="btn btn-sm btn-danger text-white" @click="startStop"><i class="fa fa-stop" aria-hidden="true"></i> Stop</button> -->
                                         </div>
-                                        <div style="width:30%;text-align: right;">
-                                            <button type="button" class="btn btn-sm mx-2" style="background: lightgray !important;" @click="pauseTime"><i class="fa fa-pause" aria-hidden="true"></i> {{paused ? 'Resume' : 'Pause'}}</button>
+                                        <div style="width:40%;text-align: right;">
+                                            <button type="button" class="btn btn-sm mx-2" style="background: lightgray !important;" @click="pauseTime"><i class="fa" :class="paused ? 'fa-play' : 'fa-pause'" aria-hidden="true"></i> {{paused ? 'Resume' : 'Pause'}}</button>
                                         </div>
 
                                     </div>
@@ -135,7 +135,7 @@
                                 <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2">
                                     <div class="form-group mb-0 has-float-label has-required">
                                         <input type="number"  v-model="fields.avgTime"  class="form-control" />
-                                        <label>Averg Time (Sec)</label>
+                                        <label>Average Time (Sec)</label>
                                     </div>
                                 </div>
                                 <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2">
@@ -151,8 +151,8 @@
                                     </div>
                                     <small class="text-danger" v-if="parseFloat(fields.earn_point) === 0">No Earned Point</small>
                                 </div>
-                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2">
-                                    <div class="form-group mb-0 has-float-label" v-if="parseFloat(fields.efficiency_level) > parseFloat(fields.max_eff_level)">
+                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2" v-if="parseFloat(fields.efficiency_level) > parseFloat(fields.max_eff_level)">
+                                    <div class="form-group mb-0 has-float-label" >
                                         <v-select  class="select-data" v-model="fields.pg_id"
                                             :options="processGradeList"
                                             label="name" :reduce="(gd) => gd.id"
@@ -161,24 +161,16 @@
                                         <label>Process Grade</label>
                                     </div>
                                 </div>
-                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2 ">
-                                    <div class="form-group mb-0 has-float-label text-right">
-                                        <button type="button" class="btn btn-sm btn-danger text-white mr-2" @click="reset"><i class="fa fa-undo"></i>Reset</button>
+                                <div class="col-md-12 col-sm-12 col-xs-12 col-12 py-2 d-flex justify-content-between">
+                                    <div class="col-md-6 pl-0">
+                                        <button type="button" class="btn btn-sm btn-danger text-white mr-2" @click="clearAll()"><i class="fa fa-times-circle"></i>Clear</button>
+                                    </div>
+                                    <div class="col-md-6 pr-0 text-right">
+                                        <button type="button" class="btn btn-sm btn-warning text-white mr-2" @click="reset()"><i class="fa fa-undo"></i>Reset</button>
                                         <button type="button" class="btn btn-sm btn-primary  text-white" @click="save()" :disabled="btnDisable"><i class="fa" :class="btnLoader ? 'fa-spinner fa-spin' : 'fa-save'"></i>Save</button>
                                     </div>
                                 </div>
                             </div>
-                            <!-- Time Display -->
-
-
-                            <!-- Lap Button -->
-                            <!-- <div class="form-group text-center">
-                                <button type="button" class="btn btn-outline-primary" style="width: -webkit-fill-available;"
-                                    @click="capac">Lap</button>
-                            </div> -->
-
-
-
 
                             <input type="hidden" v-model="fields.countId" />
                         </form>
@@ -678,6 +670,8 @@ export default {
                             this.skillDetails = response.data.details;
                             this.fields.line = response.data.skill.line_id ?? null;
                             this.fields.max_eff_level = response.data.max_eff_level ?? 0;
+                            this.employees = [];
+                            this.employees.push({associate_id:response.data.skill.associate_id,employee_name:response.data.skill.employee_name});
                             this.resetAll();
                             this.qrCodeScanner = false;
                         }else{
@@ -812,7 +806,36 @@ export default {
                 }
             }
         },
-
+        clearAll()
+        {
+            if(confirm('Are you sure you want to clear all fields?')) {
+                this.fields = {
+                    time: 0,
+                    capacity: '',
+                    workerId: '',
+                    line: '',
+                    machine: '',
+                    allowance: '',
+                    cycle: '',
+                    operation: '',
+                    avgTime: '',
+                    countId: '',
+                    master_id:'',
+                    smv:'',
+                    efficiency_level:'',
+                    earn_point:'',
+                    laps:[],
+                    employee_type:false,
+                    max_eff_level:0,
+                    pg_id:null
+                };
+                this.running = false;
+                this.paused = false;
+                this.cycleDisable = true;
+                this.lastLapTime = 0;
+                this.skillDetails = [];
+            }
+        },
         reset() {
             clearInterval(this.timer);
             this.running = false;
@@ -903,6 +926,7 @@ export default {
                 .then(res => {
                         this.btnDisable = this.btnLoader = false;
                         $.notify(res.data.message,res.data.status);
+                        this.handleScannedCode(this.fields.workerId);
                         if(res.data.status === 'success'){
                             this.running = false;
                             this.paused = false;
@@ -1146,5 +1170,9 @@ export default {
     pointer-events: none; /* Ensure it doesn't block camera input */
     box-sizing: border-box;
     opacity: 0.8;
+}
+.custom-btn{
+    width: 65px !important;
+    padding: 3px 5px !important;
 }
 </style>

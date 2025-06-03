@@ -70,10 +70,10 @@
                         <table class="table table-bordered align-middle mb-0 w-100" style="width:100%;">
                             <tbody>
                                 <tr>
-                                    <td colspan="2" class="w-50">
+                                    <td colspan="2" class="w-50" style="padding: 0px 10px;">
                                         <strong>Customer Name:</strong> {{ po.customer_name }}
                                     </td>
-                                    <td colspan="2" class="text-right" style="text-align:right">
+                                    <td colspan="2" class="text-right" style="text-align:right;padding: 0px 5px;">
                                         <div>
                                             <barcode :value="po.po_code" tag="svg"
                                                 :options="{ height: 25, displayValue: false, }">
@@ -82,19 +82,19 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td colspan="2">
+                                    <td colspan="2" style="padding: 0px 5px;">
                                         <strong>PO Info:</strong>
                                     </td>
-                                    <td colspan="2" class="text-right">
+                                    <td colspan="2" class="text-right" style="padding: 0px 5px;">
                                         <strong>PO Ref. No:</strong> PO-{{ po.po_code }}<br />
                                         <strong>PO Date:</strong> {{ po.po_date }}<br />
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td colspan="2">
+                                    <td colspan="2" style="padding: 0px 5px;">
                                         <strong>Attention:</strong>
                                     </td>
-                                    <td colspan="2" class="text-right">
+                                    <td colspan="2" class="text-right" style="padding: 0px 5px;">
                                         <strong>Delivery Location:</strong> MCON TRADING LTD House-1358,<br />
                                         Road-50 (old), 9 (New), Avenue-11, Mirpur-DOHS,<br />
                                         Dhaka-1216
@@ -108,54 +108,54 @@
                     <table class="table table-bordered align-middle mt-3 w-100" style="width:100%; margin-top: 10px;">
                         <thead>
                             <tr>
-                                <th class="text-center" style="width: 5%; background: #e4e4e4; border: 1px solid #ccc;">SL</th>
-                                <th class="text-center" style="width: 10%; background: #e4e4e4; border: 1px solid #ccc;">Category</th>
-                                <th style="width: 35%; background: #e4e4e4; border: 1px solid #ccc;">Item Description</th>
-                                <th class="text-center" style="width: 10%; background: #e4e4e4; border: 1px solid #ccc;">Unit</th>
-                                <th class="text-center" style="width: 20%; background: #e4e4e4; border: 1px solid #ccc;">Unit Price</th>
-                                <th class="text-center" style="width: 10%; background: #e4e4e4; border: 1px solid #ccc;">Qty</th>
-                                <th class="text-center" style="width: 20%; background: #e4e4e4; border: 1px solid #ccc; white-space: nowrap;">Total Amount</th>
+                                <th class="text-center" style="width: 5%; background: #e4e4e4; border: 1px solid #ccc;padding: 0px 5px;">SL</th>
+                                <th class="text-center" style="width: 10%; background: #e4e4e4; border: 1px solid #ccc; padding: 0px 5px;">Category</th>
+                                <th style="width: 35%; background: #e4e4e4; border: 1px solid #ccc; padding: 0px 5px;">Item Description</th>
+                                <th class="text-center" style="width: 10%; background: #e4e4e4; border: 1px solid #ccc; padding: 0px 5px;">Unit</th>
+                                <th class="text-center" style="width: 20%; background: #e4e4e4; border: 1px solid #ccc; padding: 0px 5px;">Unit Price</th>
+                                <th class="text-center" style="width: 10%; background: #e4e4e4; border: 1px solid #ccc; padding: 0px 5px;">Qty</th>
+                                <th class="text-center" style="width: 20%; background: #e4e4e4; border: 1px solid #ccc;padding: 0px 5px; white-space: nowrap;">Total Amount</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr v-for="(item, k) in po_details">
-                                <td class="text-center">{{ ++k }}</td>
-                                <td class="text-center">{{ item.category_name }}</td>
-                                <td>{{ item.product_name }}</td>
-                                <td class="text-center">{{ item.unit_name }}</td>
-                                <td class="text-center">
+                                <td class="text-center" style="padding: 0px 5px;">{{ ++k }}</td>
+                                <td class="text-center"  style="padding: 0px 5px;">{{ item.category_name }}</td>
+                                <td  style="padding: 0px 5px;">{{ item.product_name }}</td>
+                                <td class="text-center"  style="padding: 0px 5px;">{{ item.unit_name }}</td>
+                                <td class="text-center"  style="padding: 0px 5px;">
                                     <input v-if="is_approval" type="text" v-model="item.unit_price" @change="amountCalculation(item)" class="form-control text-right" />
                                     <p v-else>{{ item.unit_price }}</p>
                                 </td>
-                                <td class="text-right">
+                                <td class="text-right"  style="padding: 0px 5px;">
                                     <input v-if="is_approval" type="text" v-model="item.po_qty" @change="amountCalculation(item)" class="form-control text-center" />
                                     <p v-else>{{ item.po_qty }}</p>
                                 </td>
-                                <td class="text-right">{{ item.total_price }}</td>
+                                <td class="text-right"  style="padding: 0px 5px;">{{ item.total_price }}</td>
                             </tr>
                         </tbody>
                         <tfoot>
-                            <tr>
-                                <th colspan="5" class="text-right">Sub Total</th>
-                                <th class="text-right fw-bold">{{ po.total_po_qty }}</th>
-                                <th class="text-right fw-bold">{{ po.net_amount }}</th>
+                            <tr> 
+                                <th colspan="5" class="text-right"  style="padding: 0px 5px;">Sub Total</th>
+                                <th class="text-right fw-bold"  style="padding: 0px 5px;">{{ po.total_po_qty }}</th>
+                                <th class="text-right fw-bold"  style="padding: 0px 5px;">{{ po.total_amount }}</th>
                             </tr>
                             <tr>
-                                <th colspan="6" class="text-right">Discount (-)</th>
-                                <th class="text-right fw-bold">{{ po.discount_amount }}</th>
+                                <th colspan="6" class="text-right"  style="padding: 0px 5px;">Discount (-)</th>
+                                <th class="text-right fw-bold"  style="padding: 0px 5px;">{{ po.discount_amount }}</th>
                             </tr>
                             <tr>
-                                <th colspan="6" class="text-right">Vat (+)</th>
-                                <th class="text-right fw-bold">{{ po.vat_amount }}</th>
+                                <th colspan="6" class="text-right"  style="padding: 0px 5px;">Vat (+)</th>
+                                <th class="text-right fw-bold"  style="padding: 0px 5px;">{{ po.vat_amount }}</th>
                             </tr>
                             <tr>
-                                <th colspan="6" class="text-right">Total</th>
-                                <th class="text-right fw-bold">{{ po.total_amount }}</th>
+                                <th colspan="6" class="text-right"  style="padding: 0px 5px;">Total</th>
+                                <th class="text-right fw-bold"  style="padding: 0px 5px;">{{ po.net_amount }}</th>
                             </tr>
                         </tfoot>
                     </table>
 
-                    <div><strong>In word: {{ convertNumberToWords(po.total_amount,'BDT')}} Taka only </strong></div>
+                    <div><strong>In word: {{ convertNumberToWords(po.net_amount,'BDT')}} Taka only </strong></div>
                     <div class="mt-3"><strong>Remarks:</strong> </div>
                     <div class="mt-4">
                         <div><strong>Terms & Conditions</strong></div>
@@ -183,12 +183,30 @@ export default {
         return {
             base_url: window.location.origin,
             pageLoader: false,
-            po_details:[]
+            po_details:[],
+            poinfo:{},
+            fields: {
+                warehouse_id:null,
+                category_id:null,
+                customer_id:null,
+                product_id:null,
+                unit_id:null,
+                opr_id:null,
+                po_date:null,
+                total_amount:0,
+                discount_amount:0,
+                discount:0,
+                vat_amount:0,
+                vat:0,
+                net_amount:0,
+                products: []
+            }
         };
     },
     props:['po', 'is_approval'],
     created() {
         this.previewPoData();
+        this.poinfo = this.po;
     },
     computed: {},
     methods: {
@@ -197,7 +215,8 @@ export default {
             axios.get(this.base_url+'/mcontrading/sales/sales-po/'+this.po.id)
                 .then(res => {
                     if(res.data.type == 'success'){
-                        this.po_details = res.data.values;
+                        this.po_details = res.data.values.poDetails;
+                        this.poinfo = res.data.values.poInfo;
                         this.pageLoader = false;
                     }else{
                         $.notify(res.data.message, res.data.type);
@@ -218,11 +237,19 @@ export default {
             this.po_details.forEach(p => {
                 this.po.total_amount += parseFloat(p.total_price) || 0;
             });
-
-            this.po.discount_amount = (this.po.total_amount * (this.po.discount || 0)) / 100;
-            this.fields.vat_amount = (this.po.total_amount * (this.po.vat || 0)) / 100;
-
-            this.po.net_amount = this.po.total_amount - this.po.discount_amount + this.po.vat_amount;
+            this.po.total_po_qty = 0;
+            this.po_details.forEach(p => {
+                this.po.total_po_qty += parseFloat(p.po_qty) || 0;
+            })
+            this.po.discount = 0;
+            this.po.vat = 0;
+            this.po.discount = (this.poinfo.discount_amount / this.poinfo.total_amount)*100;
+            this.po.vat = (this.poinfo.vat_amount / this.poinfo.total_amount)*100;
+            this.po.discount_amount = 0;
+             this.po.vat_amount = 0;
+            this.po.discount_amount = ((this.po.total_amount * (this.po.discount || 0)) / 100).toFixed(2);
+            this.po.vat_amount = ((this.po.total_amount * (this.po.vat || 0)) / 100).toFixed(2);
+            this.po.net_amount = parseFloat(this.po.total_amount - this.po.discount_amount + this.po.vat_amount).toFixed(2);
         },
         printReport(){
             var base_url = window.location.origin;
@@ -238,7 +265,7 @@ export default {
                 $('.app-loader').show();
                 //  axios.post('/mcontrading/sales/sales-po', this.fields)
                 let data = {po_id: this.po, po_details: this.po_details,};
-                axios.post(this.base_url+'/mcontrading/sales/po-approved/', data)
+                axios.post(this.base_url+'/mcontrading/sales/po-approved', data)
                     .then(res => {
                         $.notify(res.data.message, res.data.type);
                         if(res.data.type == 'success'){
@@ -413,7 +440,26 @@ export default {
     }
 };
 </script>
-<style>
+<style scoped>
+    @media print {
+        table.purchase-order {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table.purchase-order th,
+        table.purchase-order td {
+            padding: 8px 12px;
+            border: 1px solid #000;    
+            vertical-align: top;     
+        }
+
+        table.purchase-order thead th {
+            padding-top: 12px;
+            padding-bottom: 12px;
+            background: #f2f2f2;     
+        }
+    }
     .color-list .col-sm-12.col-md-12 {
         padding-top: 0px;
     }

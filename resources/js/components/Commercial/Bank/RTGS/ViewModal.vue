@@ -32,20 +32,9 @@
                             <div class="panel">
                                 <div class="panel-body">
                                     <div class="row" id="printAreaOdc">
-                                        <div class="col">
-                                            <div class="row">
-                                                <div class="col p-0">
-                                                    <div style="text-align:left;">
-                                                        <img
-                                                            class=""
-                                                            :src="image_src"
-                                                            alt="Image Not Found"
-                                                            style="max-height: 90px;margin-right: 20px;"
-                                                        />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="row fixed-a4-height">
+                                        <div class="col-md-12 letter-container border" :style="`background-image: url(${url}/assets/images/letterheads/${item.unit.hr_unit_short_name}.png);background-repeat: no-repeat;background-position: top center;background-size: cover;height: 100vh;padding-top: 150px;margin-top: 0px;`">
+                                           
+                                            <div class="fixed-a4-height" style="width:90%;margin: 0 auto;">
                                                 <div class="col py-0" style="text-align:justify;">
                                                     <p class="mb-0">{{ item.ref_code }}</p>
                                                     <p class="mb-0">{{ item.date }}</p>
@@ -79,7 +68,7 @@
                                                     </p>
 
                                                     <div style="width:100%;">
-                                                        <table class="table table-bordered table-sm" id="invoice_table" style="width:90%;margin:5px auto;">
+                                                        <table class="table table-bordered table-sm" id="invoice_table" style="width:100%;margin:5px auto;">
                                                             <tbody>
                                                                 <tr>
                                                                     <td style="font-weight:bold;text-align:center;">Swift Ref</td>
@@ -123,54 +112,6 @@
 
                                                 </div>
                                             </div>
-                                            <br />
-                                            <div class="content-footer-part">
-                                                <div
-                                                    class="row bb-2"
-                                                    style="font-style: italic"
-                                                >
-                                                    <p>
-                                                        {{ item.unit.hr_unit_name }}
-                                                    </p>
-                                                </div>
-                                                <div
-                                                    class="row footer-address-section"
-                                                >
-                                                    <div class="col br-2">
-                                                        <p>
-                                                            Factory:
-                                                            {{
-                                                                item.unit
-                                                                    .hr_unit_address
-                                                            }}
-                                                        </p>
-                                                        <p>
-                                                            {{
-                                                                item.unit
-                                                                    .hr_unit_telephone
-                                                            }}
-                                                        </p>
-                                                        <p>
-                                                            Email:mbmcomm@mbmdhaka.com
-                                                        </p>
-                                                    </div>
-                                                    <div class="col">
-                                                        <p>
-                                                            Corporate Office: Plot:
-                                                            # 1358, Road # 50
-                                                            (old),9 (new)
-                                                        </p>
-                                                        <p>
-                                                            Avenue # 11, Mirpur
-                                                            DOHS,Dhaka, PABX:
-                                                            +8809611 411 411
-                                                        </p>
-                                                        <p>
-                                                            Email:info@mbmdhaka.com
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -188,6 +129,7 @@ export default {
     props:['item'],
     data() {
         return {
+            url: window.location.origin,
             image_src: "",
         };
     },
@@ -200,7 +142,7 @@ export default {
             var print = new SimplePrint({
                 styles: [
                     base_url + "/assets/css/bootstrap-5-2-0.css",
-                    base_url + "/assets/css/print/commercial/rtgs.css",
+                    base_url + "/assets/css/print/commercial/letterpad.css",
                 ],
             });
 
@@ -236,7 +178,11 @@ p {
 .fixed-a4-height table.table-bordered > tbody > tr > td {
     border: 1px solid #000;
 }
+.fixed-a4-height {
+    margin-top: 150px !important;
+}
 
+.letter-container{min-height: 1200px !important;}
 .bb-2 {
     border-bottom: 2px solid #000;
 }

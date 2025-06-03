@@ -32,14 +32,13 @@
                                 <th style="font-size: 22px;">{{ n }}{{ n == 1 ? 'st' : n == 2 ? 'nd' : n == 3 ? 'rd' : 'th' }}</th>
                                 <td style="font-size: 22px;">
                                     <input
-                                        v-if="n != 5"
                                         style="font-size: 22px;"
                                         type="number"
                                         class="form-control form-control-sm"
                                         v-model="data.data.hourly_prod_data[n-1].prod_qty"
                                         :placeholder="`${n} hour qty`"
                                         />
-                                        <span style="font-size: 24px; font-weight: 700; color: green;" v-else> -- BREAK -- </span>
+                                        <!-- <span style="font-size: 24px; font-weight: 700; color: green;"> -- BREAK -- </span> -->
                                     <!-- {{ (data.data.hourly_prod_data.find(h => parseInt(h.nth_hour) === n) || {}).prod_qty ?? '-' }} -->
                                 </td>
                             </tr>

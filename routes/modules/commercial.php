@@ -255,6 +255,7 @@ Route::group(['prefix' => 'commercial/bank', 'namespace' => 'Commercial\Bank'], 
     Route::get('apparel-invoice-datatable', 'ApparelInvoiceController@dataTable');
     Route::get('apparel-invoice-list', 'ApparelInvoiceController@invoice_list');
     Route::post('apparel-invoice-payment-received', 'ApparelInvoiceController@apparel_payment_received');
+    Route::get('apparel-invoice-payment-received-details/{id}', 'ApparelInvoiceController@apparel_payment_received_details');
 
     Route::resource('apparel-payment-release', 'ApparelPaymentReleaseController');
     Route::get('apparel-payment-release-datatable', 'ApparelPaymentReleaseController@dataTable');

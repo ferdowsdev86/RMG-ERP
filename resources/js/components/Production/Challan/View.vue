@@ -402,12 +402,25 @@
                             <table class="w-100" style="
                                     display: table;
                                     text-align: center;
-                                    margin-top: 50px;
+                                    margin-top: 20px;
                                 ">
                                 <tr>
-                                    <td>Receive By</td>
-                                    <td>Check By</td>
-                                    <td>Authorised By</td>
+                                    <td width="25%" style="text-align: center;">
+                                        <p style="margin: 0 auto;height: 45px;width: 80%;">{{ resultData.master_data.send_by }} <br/> ({{ resultData.master_data.associate_id }}) </p>
+                                        <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Send By</p>
+                                    </td>
+                                    <td width="25%" style="text-align: center;">
+                                        <p style="margin: 0 auto;height: 45px;"></p>
+                                        <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Receive By</p>
+                                    </td>
+                                    <td width="25%" style="text-align: center;">
+                                        <p style="margin: 0 auto;height: 45px;"></p>
+                                        <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Check By</p>
+                                    </td>
+                                    <td width="25%" style="text-align: center;">
+                                        <p style="margin: 0 auto;height: 45px;"></p>
+                                        <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Authorised By</p>
+                                    </td>
                                 </tr>
                             </table>
                         </div>
@@ -415,12 +428,25 @@
                             <table class="w-100" style="
                                     display: table;
                                     text-align: center;
-                                    margin-top: 50px;
+                                    margin-top: 20px;
                                 ">
                                 <tr>
-                                    <td>Receive By</td>
-                                    <td>Check By</td>
-                                    <td>Authorised By</td>
+                                    <td width="25%" style="text-align: center;">
+                                        <p style="margin: 0 auto;height: 45px;width: 80%;">{{ resultData.master_data.send_by }} <br/> ({{ resultData.master_data.associate_id }}) </p>
+                                        <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Send By</p>
+                                    </td>
+                                    <td width="25%" style="text-align: center;">
+                                        <p style="margin: 0 auto;height: 45px;"></p>
+                                        <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Receive By</p>
+                                    </td>
+                                    <td width="25%" style="text-align: center;">
+                                        <p style="margin: 0 auto;height: 45px;"></p>
+                                        <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Check By</p>
+                                    </td>
+                                    <td width="25%" style="text-align: center;">
+                                        <p style="margin: 0 auto;height: 45px;"></p>
+                                        <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Authorised By</p>
+                                    </td>
                                 </tr>
                             </table>
 

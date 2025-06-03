@@ -35,6 +35,7 @@ use Dotenv\Result\Success;
 use App\Models\MconTrading\ConsignmentDispatch;
 use App\Models\MconTrading\ChallanItems;
 use App\Models\PmsModels\Warehouses as Warehouse;
+use App\Models\PmsModels\ProductUnit;
 class ChalanController extends Controller
 {
 
@@ -1450,6 +1451,8 @@ class ChalanController extends Controller
             $cdp->lock_number = $challan->lock_number;
             $cdp->remarks = $challan->remarks;
             $cdp->created_by = auth()->user()->id;
+            $cdp->qty = collect($challan_items)->sum('challan_qty');
+            $cdp->total_wt_qty = collect($challan_items)->sum('weight_qty');
             $cdp->save();
 
             foreach ($challan_items as $challan_item) {
@@ -1457,7 +1460,9 @@ class ChalanController extends Controller
                 $cld->challan_id = $cdp->id;
                 $cld->item_id = $challan_item['item_id'];
                 $cld->uom_id = $challan_item['uom'];
+                $cld->weight_uom = $challan_item['weight_uom'];
                 $cld->challan_qty = $challan_item['challan_qty'];
+                $cld->weight_qty = $challan_item['weight_qty'];
                 $cld->save();
             }
 
@@ -1481,7 +1486,7 @@ class ChalanController extends Controller
             $data = [];
             $data['mcon_warehouses'] = Warehouse::orderBy('id', 'desc')->whereUnitId(20)->get();
             $data['cons_dispatches'] = ConsignmentDispatch::where('consignment_id', $id)->get();
-            $data['item_units'] = DB::table('uom')->select('measurement_name as name', 'id')->orderBy('measurement_name', 'asc')->get();
+            $data['item_units'] = ProductUnit::select('id', 'unit_name as name')->orderBy('unit_name', 'asc')->get();// DB::table('uom')->select('measurement_name as name', 'id')->orderBy('measurement_name', 'asc')->get();
             $data['import_master'] = DB::table('mbmcomm.import_master')->where('id', $id)->first();
             $data['import_child_container'] = DB::table('mbmcomm.import_child_container')->select('name AS container_name', 'size AS container_size')->where('import_id', $id)->get()->toArray();
             $data['import_child'] = DB::table('mbmcomm.import_child')->where('import_id', $id)->get();

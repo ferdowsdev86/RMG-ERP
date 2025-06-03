@@ -1,0 +1,1764 @@
+<template>
+    <div>
+        <div v-if="pageLoader" class="panel">
+            <div class="panel-body">
+                <div class="pageload report-section-fixed">
+                    <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                </div>
+            </div>
+        </div>
+        <div v-else class="row">
+            <div class="col-sm-12">
+                <div class="panel panel-info">
+                    <v-app>
+                        <v-main>
+                            <!-- <v-container> -->
+                            <v-row>
+                                <v-col>
+                                    <!-- <v-card> -->
+
+                                    <div class="panel-heading" style="position:relative;">
+                                        <v-card-title class="custom-header">
+                                            Stock Check
+                                        </v-card-title>
+                                        <div class="btn-group column-hide-show" role="group" style="position:absolute; right:10px; top:10px;">
+                                            <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                <i class="lar la-eye-slash"></i>
+                                            </button>
+                                            <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px" @click.stop>
+                                                <div class="dropdown-item">
+                                                    <h6 class="bold">
+                                                        You can show or hide your specific column
+                                                    </h6>
+                                                </div>
+                                                <hr>
+                                                <div class="dropdown-item scroll">
+                                                    <div class="row pt-2">
+                                                        <div class="col-12 d-flex justify-content-between" v-for="(column, column_index) in availableColumn" :key="column_index" style="padding-bottom: 0px; padding-top: 3px">
+                                                            <h6 :style="column.isDisabled ? 'text-decoration: line-through;' : ''">{{ column.name }}</h6>
+                                                            <div
+                                                                class="custom-control custom-switch custom-switch-color custom-control-inline m-0">
+                                                                <input type="checkbox" class="custom-control-input bg-primary float-right" @change="column.isVisible = !column.isVisible; reflectOnCheckbox(column_index)" :id="column_index" :checked="column.isVisible" :disabled="column.isDisabled">
+                                                                <label class="custom-control-label" style="min-width: 0px;" :for="column_index"></label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <hr>
+                                                <div class="dropdown-item">
+                                                    <button class="btn btn-sm btn-default float-right" type="button" @click="resetColumnHide">
+                                                        Clear
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="panel-body">
+                                        <div class="row mb-1">
+                                            <div class="col-md-4 pb-0" >
+                                                <div class="form-group has-float-label has-required select-search-group">
+                                                    <v-select
+                                                        v-model="fields.unit"
+                                                        label="label"
+                                                        :reduce="unit => unit.value"
+                                                        :filterable="false"
+                                                        :options="attributes.units"
+                                                        id="unit"
+                                                        @input="unitChange"
+                                                        placeholder="Unit"
+                                                    >
+                                                    </v-select>
+                                                    <label for="unit">Unit</label>
+                                                </div>
+                                            </div>
+                                            
+
+                                            <div class="col-md-2 pb-0" style="flex: 1 0 21.66666667%; max-width: 24.666667%; margin: 0px 0px; padding: 8px 0px;">
+                                                <div class="form-group text-center pull-right">
+                                                    <button type="button" class="btn btn-sm btn-success" @click="getReport('web', 1, true);" ref="generate"><i class="fa fa-cogs" aria-hidden="true"></i>Generate</button>
+                                                    &nbsp;&nbsp; &nbsp;&nbsp;
+                                                    <!-- <button type="button" class="btn btn-sm btn-success" @click="getStockReport('web', 1, true);" ref="generate"><i class="fa fa-cogs" aria-hidden="true"></i>Stock Summary</button>
+                                                    &nbsp;&nbsp; &nbsp;&nbsp; -->
+
+                                                    <!-- <button v-if="stockReportData"  @click="getStockReport('excel')" target="_blank" class="btn btn-sm btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                                                        <i class="fa fa-file-excel-o" style="font-size: larger;"></i>
+                                                    </button>
+                                                    <button  v-else  @click="getReport('excel')" target="_blank" class="btn btn-sm btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                                                        <i class="fa fa-file-excel-o" style="font-size: larger;"></i>
+                                                    </button> -->
+                                                    <!-- <button  class="btn btn-sm btn-success mt-5"  @click="syncTotalTest(tableData)"><i class="las la-sync"></i> Sync</button> -->
+                                                </div>
+                                                 <div class="row mb-1">
+                                                    
+                                                 </div>
+                                            </div>
+
+                                        </div>
+                                        <div class="row mb-1" style="margin-top: 1px;">
+                                            <div class="col-sm-6">
+                                                <button v-if="isCollapsed"  @click="isCollapsed = !isCollapsed" class="btn btn-primary1" style="width: 100%;text-align: left;">
+                                                    <!-- Buyer wise Summary -->
+                                                    <i data-v-2edc8225="" class="fa fa-minus-square text-danger" style="font-size: 18px; margin-right: 20px; background: rgb(236, 236, 236);"></i> Summary by WareHouse
+                                                </button>
+
+                                                <button v-else @click="isCollapsed = !isCollapsed" class="btn btn-primary1" style="width: 100%;text-align: left;">
+                                                    <!-- Buyer wise Summary -->
+                                                    <i data-v-2edc8225="" class="fa fa-plus-square text-success" style="font-size: 18px; margin-right: 20px; background: rgb(236, 236, 236);"></i> Summary by WareHouse
+                                                </button>
+
+
+                                                <transition name="fade">
+                                                    <div v-if="isCollapsed" style="width:100%">
+                                                        <div class="card card-body pt-0">
+                                                            <table class="table table-striped table-bordered  table-hover table-fixed item-table-head">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">SL</th>
+                                                                        <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">WareHouse </th>
+                                                                        <!-- <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Bin</th> -->
+                                                                        <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Yds</th>
+                                                                        
+                                                                    </tr>
+                                                                </thead>
+                                                                
+                                                                <tbody style="position: relative;">
+                                                                    <tr  v-for="(row, key) in bin_summary" :key="key">
+                                                                        <td class="text-left">{{ key+1 }}</td>
+                                                                        <td class="text-left">{{  row.warehouse_name == null?'WH-1':row.warehouse_name }}</td>
+                                                                        <!-- <td class="text-left">{{  row.bin_name }}</td> -->
+                                                                        <td class="text-left">{{ Math.round(row.totalYds) }}</td>
+                                                                        
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td colspan="2"><h4 class="text-center">Total</h4></td>
+                                                                        <td ><h4 class="">{{ Math.round(total_summary) }}</h4></td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        <!-- This is some collapsible content. -->
+                                                        </div>
+                                                    </div>
+                                                </transition>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <button v-if="isCollapsed"  @click="isCollapsed = !isCollapsed" class="btn btn-primary1" style="width: 100%;text-align: left;">
+                                                    <!-- Buyer wise Summary -->
+                                                    <i data-v-2edc8225="" class="fa fa-minus-square text-danger" style="font-size: 18px; margin-right: 20px; background: rgb(236, 236, 236);"></i> Summary by WareHouse
+                                                </button>
+
+                                                <button v-else @click="isCollapsed = !isCollapsed" class="btn btn-primary1" style="width: 100%;text-align: left;">
+                                                    <!-- Buyer wise Summary -->
+                                                    <i data-v-2edc8225="" class="fa fa-plus-square text-success" style="font-size: 18px; margin-right: 20px; background: rgb(236, 236, 236);"></i> Summary by Buyer
+                                                </button>
+
+
+                                                <transition name="fade">
+                                                    <div v-if="isCollapsed" style="width:100%">
+                                                        <div class="card card-body pt-0">
+                                                            <table class="table table-striped table-bordered  table-hover table-fixed item-table-head">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">SL</th>
+                                                                        <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Buyer </th>
+                                                                        <!-- <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Bin</th> -->
+                                                                        <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Yds</th>
+                                                                        
+                                                                    </tr>
+                                                                </thead>
+                                                                
+                                                                <tbody style="position: relative;">
+                                                                    <tr  v-for="(row, key) in buyer_summary" :key="key">
+                                                                        <td class="text-left">{{ key+1 }}</td>
+                                                                        <td class="text-left">{{  row.b_shortname == null?'LEVIS':row.b_shortname }}</td>
+                                                                        <!-- <td class="text-left">{{  row.bin_name }}</td> -->
+                                                                        <td class="text-left">{{ Math.round(row.totalYds) }}</td>
+                                                                        
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td colspan="2"><h4 class="text-center">Total</h4></td>
+                                                                        <td ><h4 class="">{{ Math.round(total_summary) }}</h4></td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        <!-- This is some collapsible content. -->
+                                                        </div>
+                                                    </div>
+                                                </transition>
+                                            </div>
+                                                
+                                        </div>
+
+                                    </div>
+
+                                    <!-- </v-card> -->
+                                </v-col>
+                            </v-row>
+                            <table class="table table-striped table-bordered  table-hover table-fixed item-table-head">
+                                <thead>
+                                    <tr>
+                                        <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">SL</th>
+                                        <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">WareHouse </th>
+                                        <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Bin</th>
+                                        <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Buyer</th>
+                                        <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Style</th>
+                                        <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Order</th>
+                                        <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Color</th>
+                                        <th class="vertical-align text-white" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">Yds</th>
+                                        
+                                    </tr>
+                                </thead>
+                                
+                                <tbody style="position: relative;">
+                                    <tr  v-for="(row, key) in ord_data" :key="key">
+                                        <td class="text-left">{{ key+1 }}</td>
+                                        <td class="text-left">{{ row.warehouse_name == null?'WH-N':row.warehouse_name }}</td>
+                                        <td class="text-left">{{ row.bin_name }}</td>
+                                        <td class="text-left">{{ row.b_shortname == null?'LEVIS':row.b_shortname }}</td>
+                                        <td class="text-left">{{ row.stl_no == null?'A7564':row.stl_no }}</td>
+                                        <td class="text-left">{{ row.order_code == null?'24H2Lev001':row.order_code }}</td>
+                                        <td nowrap class="text-left">{{ row.clr_name }} {{  row.clr_addt_name }}</td>
+                                        <td class="text-left">{{ Math.round(row.totalYds) }}</td>
+                                        
+                                    </tr>
+                                    <tr>
+                                        <td colspan="7"><h4 class="text-center">Total</h4></td>
+                                        <td ><h4 class="">{{ Math.round(total_summary) }}</h4></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <!-- </v-container> -->
+                        </v-main>
+
+                        
+                    </v-app>
+                </div>
+            </div>
+            
+            <!-- roll modal -->
+            <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common" data-backdrop="false"  aria-hidden="true">
+              <div class="modal-dialog modal-lg right-modal-width" role="document" >
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="row w-100">
+                            <div class="col-md-4 d-flex">
+                                <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report" >
+                                <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common">
+                                    Order Roll Info
+                                    <button v-if="attributes.inventory_modify" type="button" class="ml-5 btn btn-xs " :class="viewType == 'edit' ? 'btn-warning':'btn-primary'" @click="onChangeViewType()"><i class="fa" :class="viewType == 'edit' ? 'fa-eye' : 'fa-pencil-square-o'" aria-hidden="true"></i></button>
+                                    &nbsp; &nbsp; &nbsp;
+                                    <button type="button" class="btn btn-xs btn-success hidden-print"
+                                        @click="excelDownload()" data-toggle="tooltip" data-placement="top"
+                                        title="Download Details" data-original-title="Excel Download"
+                                        style="font-size: 14px">
+                                        <i class="fa fa-file-excel-o"></i>
+                                    </button>
+                                </h5>
+                            </div>
+                            <div class="col-4 p-0 text-center">
+
+                            </div>
+                            <div class="col-md-4 d-flex justify-content-end">
+                                <div>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" >
+                                    <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <div class="h-min-400">
+                          <div class="modal-content-result" id="content-result-common">
+                            <div v-if="roll_info.loading" class="animationLoading">
+                                <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div>
+                            </div>
+                            <div v-else class="item_section">
+                                <div class="panel">
+                                    <div class="panel-body pl-0 pr-0" style="position: relative;">
+                                        <div class="table-responsive">
+                                            <table class="table table-borderless" border="1">
+                                              <tr>
+                                                <td style="text-align: left; font-size: 14px; font-weight: 600;">
+                                                    <b>Style:</b> {{ roll_info.fields.stl_no }}
+                                                </td>
+                                                <td style="text-align: center; font-size: 14px; font-weight: 600;">
+                                                    <b>Order No:</b> {{ roll_info.fields.order_code }}
+                                                </td>
+                                                <td style="text-align: center; font-size: 14px; font-weight: 600;">
+                                                    <b>Order Qty:</b> {{ roll_info.fields.order_qty }}
+                                                </td>
+                                                <td style="text-align: center; font-size: 14px; font-weight: 600;">
+                                                    <b>Color:</b> {{ roll_info.fields.color }}
+                                                </td>
+                                                <td style="text-align: left; font-size: 14px; font-weight: 600;">
+                                                    <b>Package:</b> {{ roll_info.packages }}
+                                                </td>
+                                                <td style="text-align: center; font-size: 14px; font-weight: 600; text-transform:capitalize">
+                                                    <b>{{ tab_active }} Yds:</b>
+                                                    <b v-if="tab_active == 'inventory'">{{ numberFormat(roll_info.fields.inventory_qty, 2, '.', ',') }}</b>
+                                                    <b v-else-if="tab_active == 'stock'">{{ numberFormat(roll_info.fields.stock_qty, 2, '.', ',') }}</b>
+                                                    <b v-else-if="tab_active == 'leftover'">{{ numberFormat(roll_info.fields.leftover, 2, '.', ',') }}</b>
+                                                </td>
+                                              </tr>
+                                            </table>
+                                            <div v-if="displayWarehouseNBin" class="row m-1">
+                                                <div class="col-sm-2 p-1" style="position: absolute; top: 70px; right: 550px;">
+                                                    <div class="form-group has-float-label">
+                                                        <v-select
+                                                            v-if="warehouseNBins != undefined && warehouseNBins.warehouses != undefined"
+                                                            v-model="w_fields.warehouse_id"
+                                                            :options="warehouseNBins.warehouses"
+                                                            label="label"
+                                                            :reduce="(item) => item.value"
+                                                            placeholder="Choose a Warehouse"
+                                                        ></v-select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-2 p-1" style="position: absolute; top: 70px; right: 300px;">
+                                                    <div class="form-group has-float-label">
+                                                        <v-select
+                                                                v-if="w_fields.warehouse_id != null && warehouseNBins != undefined && warehouseNBins.bins[w_fields.warehouse_id] != undefined"
+                                                            v-model="w_fields.bin_id"
+                                                            :options="warehouseNBins.bins[w_fields.warehouse_id]"
+                                                            label="label"
+                                                            :reduce="(item) => item.value"
+                                                            placeholder="Choose a Bin"
+                                                        ></v-select>
+                                                    </div>
+                                                </div>
+                                                
+                                            </div>
+                                            <div class="inner_buttons" v-if="viewType == 'edit'" style="position: absolute; right: 0;">
+
+                                                    <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" @click="updateRollInfo">
+                                                    <i class="las la-check"></i> Done
+                                                    </button>
+                                                    <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal" ref="rightModalClose"><i class="las la-times"></i> Cancel </a>
+
+                                            </div>
+                                            <ul class="nav nav-tabs modal-nav" role="tablist" v-if="!enablePrintStyle">
+                                                <li role="presentation" :class="tab_active == 'inventory'?'active':''" @click="tab_active = 'inventory'"><a href="#inventory-tab" aria-controls="inventory-tab"     role="tab" data-toggle="tab">Inventory</a></li>
+                                                <li role="presentation" :class="tab_active == 'stock'?'active':''" @click="tab_active = 'stock'"><a href="#stock-tab" aria-controls="stock-tab" role="tab" data-toggle="tab">Stock</a></li>
+                                                <li role="presentation" :class="tab_active == 'leftover'?'active':''" @click="tab_active = 'leftover'"><a href="#leftover-tab" aria-controls="leftover-tab" role="tab" data-toggle="tab">Leftover</a></li>
+                                            </ul>
+                                            <div class="tab-content">
+                                                <div class="cost_making">
+                                                    <table class="table table-bordered table-hover table-fixed table-head item-table-head" border="1">
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="bg-primary text-white" style="vertical-align: middle;" width="2%">
+                                                                    <div v-if="viewType == 'edit'" class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-top: -22px;">
+                                                                        <input type="checkbox" class="custom-control-input" id="all_check" v-model="all_area_check" value="false" @change="check_all_pi_data(roll_info.data[tab_active])">
+                                                                        <label class="custom-control-label" for="all_check"></label>
+                                                                    </div>
+                                                                </th>
+                                                                <th colspan="1" class="bg-primary text-white" style="vertical-align: middle;" width="10%">Factory Roll</th>
+                                                                <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Sup Roll</th>
+                                                                <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Package</th>
+                                                                <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Lot</th>
+                                                                <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Width</th>
+                                                                <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Shrinkage</th>
+                                                                <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Shade</th>
+                                                                <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Roll Qty</th>
+                                                                <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Remaining Qty</th>
+                                                            </tr>
+                                                        </thead>
+
+                                                        <tbody>
+                                                            <tr class="type-active sub_cost_area" style="height: 37.49px;">
+                                                                <td colspan="2">
+                                                                    <h4 class="capitalize">{{ tab_active }}</h4>
+                                                                </td>
+                                                                <td colspan="6">
+                                                                    <div v-if="viewType == 'edit'">
+                                                                        <div class="add_item_new">
+                                                                            <button class="btn btn-xs btn-outline-success btn-action" @click="addNewRoll"><i class="ace-icon fa fa-plus f-16"></i> Add New</button>
+                                                                        </div>
+
+                                                                        <div  class="check_section_item" v-if="typeof area_check[tab_active] != 'undefined' && area_check[tab_active].data.length > 0">
+                                                                            <button v-if="canAny(['Claim Roll'])" class="btn btn-xs btn-warning btn-action" @click="(async ()=>{ await claim() })"><i class="las la-undo-alt f-16"></i> Claim Rolls</button>
+                                                                            <button class="btn btn-xs btn-info btn-action" @click="(async ()=>{ await moveToInProcess() })"><i class="las la-arrows-alt f-16"></i> Move to In Process</button>
+                                                                            <button v-if="tab_active !== 'inventory'" class="btn btn-xs btn-outline-success btn-action" @click="(async ()=>{ await onClickMoveRoll('inventory', '1') })"><i class="las la-arrows-alt f-16"></i> Move to Inventory</button>
+                                                                            <button v-if="tab_active !== 'stock'" class="btn btn-xs btn-outline-primary btn-action" @click="(async ()=>{ await onClickMoveRoll('stock', '2') })"><i class="las la-arrows-alt f-16"></i> Move to Stock</button>
+                                                                            <button v-if="tab_active !== 'leftover'" class="btn btn-xs btn-outline-danger btn-action" @click="(async ()=>{ await onClickMoveRoll('leftover', '3') })"><i class="las la-arrows-alt f-16"></i> Move to LeftOver</button>
+                                                                            <button v-if="tab_active == 'leftover'" class="btn btn-xs btn-outline-danger btn-action" @click="(async ()=>{ await markAsReject() })"><i class="las la-ban f-16"></i> Mark As Reject</button>
+                                                                        </div>
+                                                                    </div>
+                                                                </td>
+
+                                                                <td v-if="typeof roll_info.summary[tab_active] != 'undefined'" class="text-left fwb">
+                                                                    {{ numberFormat(roll_info.summary[tab_active].total_qty, 2, '.', ',') }}
+                                                                </td>
+                                                                <td v-if="typeof roll_info.summary[tab_active] != 'undefined'" class="text-left fwb">
+                                                                    {{ numberFormat(roll_info.summary[tab_active].total_remaining_qty, 2, '.', ',') }}
+                                                                    <button v-if="syncable" class="btn btn-sm btn-success" @click="syncTotal(tab_active)"><i class="las la-sync"></i> Sync</button>
+                                                                </td>
+                                                            </tr>
+                                                            <tr v-for="(roll, k) in roll_info.data[tab_active]" style="height: 41.62px;">
+                                                                <td class="text-center">
+                                                                    <div v-if="roll.id != null && viewType == 'edit'" class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-top: -22px;">
+                                                                      <input type="checkbox" class="custom-control-input" :id="tab_active+'-'+roll.id+'-'+k" v-model="area_check[tab_active].data" :value="roll" :disabled="parseInt(roll.is_rejected) == 1">
+                                                                      <label class="custom-control-label" :for="tab_active+'-'+roll.id+'-'+k"></label>
+                                                                   </div>
+                                                                   <a v-if="roll.id == null && viewType == 'edit'" class="btn btn-xs btn-outline-primary" @click="rollNoGenerate(roll)"><i class="fa fa-refresh"></i></a>
+                                                                </td>
+                                                                <td>
+                                                                    <input v-if="roll.id == null && viewType == 'edit'" type="text" class="form-control" v-model="roll.roll">
+                                                                    <p v-else>
+                                                                        {{ roll.roll }} <span v-if="parseInt(roll.is_rejected) == 1" class="mt-2 badge bg-danger">Rejected</span>
+                                                                    </p>
+                                                                </td>
+                                                                <td>
+                                                                    <input v-if="roll.id == null && viewType == 'edit'" type="text" class="form-control" v-model="roll.sup_roll_no">
+                                                                    <p v-else>
+                                                                        {{ roll.sup_roll_no }}
+                                                                    </p>
+                                                                </td>
+                                                                <td>
+                                                                    <p>
+                                                                    {{ roll.package }}
+                                                                    </p>
+                                                                </td>
+                                                                <td>
+                                                                    <input v-if="roll.id == null && viewType == 'edit'" type="text" class="form-control" v-model="roll.lot_no">
+                                                                    <p v-else>
+                                                                        {{ roll.lot_no }}
+                                                                    </p>
+                                                                </td>
+                                                                <td>
+                                                                    <input v-if="viewType == 'edit'" type="text" class="form-control" v-model="roll.width">
+                                                                    <p v-else>{{ roll.width }}</p>
+                                                                </td>
+                                                                <td>
+                                                                    <input v-if="viewType == 'edit'" type="number" class="form-control" v-model="roll.shrinkage_group">
+                                                                    <p v-else>{{ roll.shrinkage_group }}</p>
+                                                                </td>
+                                                                <td>
+                                                                    <input v-if="viewType == 'edit'" type="text" class="form-control" v-model="roll.shade" >
+                                                                    <p v-else>{{ roll.shade }}</p>
+                                                                </td>
+                                                                <td>
+                                                                    <input v-if="roll.id == null && viewType == 'edit'" type="number" class="form-control" v-model="roll.qty" @input="roll.remaining_qty = roll.qty, calculateRollTotal(tab_active)">
+                                                                    <p v-else>
+                                                                        {{ roll.qty }}
+                                                                    </p>
+                                                                </td>
+                                                                <td>
+                                                                    <input v-if="viewType == 'edit'" type="number" class="form-control" v-model="roll.remaining_qty" @input="calculateRollTotal(tab_active)">
+                                                                    <p v-else>{{ roll.remaining_qty }}</p>
+                                                                </td>
+                                                            </tr>
+                                                            <tr v-if="typeof roll_info.data[tab_active] != 'undefined' && roll_info.data[tab_active].length === 0">
+                                                                <td :colspan="9" class="text-center">
+                                                                    <h4>No roll found!</h4>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+
+                                                    </table>
+                                                </div>
+
+                                            </div>
+
+                                            
+                                            <!--  -->
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                          </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        
+                        <div style="display: flex; justify-content: center;">
+
+                        </div>
+                        <div style="display: flex; justify-content: center;">
+                            
+                        </div>
+                      
+                    </div>
+                </div>
+              </div>
+            </div>
+            
+        </div>
+    </div>
+    <!-- /.page-content -->
+</template>
+
+<script>
+    import moment from "moment";
+    // import FabricInspectionDetails from "./FabricInspectionDetails";
+    import { http } from "@/http";
+    import Pagination from 'vue-pagination-2';
+    import { Tooltip } from 'bootstrap';
+
+    export default {
+        name: "GateInToInventory",
+        components: { Pagination },
+        data() {
+            return {
+                warehouseNBins: null,
+                displayWarehouseNBin: false,
+                url: window.location.origin,
+                attributes:[],
+                isCollapsed: false,
+                pageLoader: true,
+                stockReportData:false,
+                stockReportCategory:false,
+                loading: false,
+                viewType:'view',
+                warehouses: [],
+                binLists: [],
+                roll_info:{
+                    loading: false,
+                    fields:{},
+                    data:[],
+                    summary:{},
+                    packages: null,
+                },
+                bin_summary:[],
+                buyer_summary:[],
+                ord_data:[],
+                total_summary:0,
+                tableData: [],
+                summary: null,
+                summary_by_buyer:[],
+                prev_request: null,
+                tab_active:'',
+                area_check:{
+                    inventory:{
+                        check: false,
+                        data:[]
+                    },
+                    stock:{
+                        check: false,
+                        data:[]
+                    },
+                    leftover:{
+                        check: false,
+                        data:[]
+                    },
+                },
+                fields: {
+                    category: null,
+                    unit: null,
+                    buyer: null,
+                    bin: null,
+                    warehouse_id: null,
+                    report_type:1,
+                    has_incomplete: true,
+                    has_inventory: true,
+                    has_stock: true,
+                    has_leftover: true,
+                    has_receive: true,
+                    has_issue: true,
+                    has_booking: true,
+                },
+                w_fields: {
+                    warehouse_id: null,
+                    bin_id: null
+                },
+                links: {},
+                meta: {
+                    per_page: 14,
+                    total: 0
+                },
+                page: 1,
+                search: {
+                    buyer: null,
+                    mill: null,
+                    report_type:1,
+                    order_code: null,
+                    color: null,
+                    style: null,
+                    article: null,
+                    pi: null,
+                    package: null,
+                    odr_qty: null,
+                    ex_fty_date: null,
+                    challan_no: null,
+                    item_name: null,
+                },
+                all_area_check:false,
+                dialog: false,
+                dialogData: null,
+                dialogLoading: false,
+                dialogOpenFor: {},
+                fabricInspectionData: null,
+                fabricInspectionModal: false,
+                emptyRoll:{
+                    id:null,
+                    fab_id:null,
+                    art_id: '',
+                    art_name: '',
+                    clr_id: '',
+                    clr_name: '',
+                    item_id: '',
+                    item_name: '',
+                    lot_no: '',
+                    order_id: '',
+                    qty: 0,
+                    remaining_qty: 0,
+                    roll: null,
+                    roll_stage: '',
+                    shade: '',
+                    shrinkage_group: '',
+                    stage_name: '',
+                    sup_roll_no: null,
+                    width: '',
+                    challan_no: '',
+                },
+                availableColumn: [
+                { sl: 1, name: "Serial", isVisible: true, isDisabled: true },
+                    { sl: 2, name: "Buyer", isVisible: true, isDisabled: false },
+                    { sl: 3, name: "Mill", isVisible: true, isDisabled: false },
+                    { sl: 4, name: "Order Unit", isVisible: true, isDisabled: false },
+                    { sl: 5, name: "Order Code", isVisible: true, isDisabled: false },
+                    { sl: 6, name: "Garment Ex-Factory", isVisible: true, isDisabled: false },
+                    { sl: 7, name: "PCD", isVisible: false, isDisabled: false },
+                    { sl: 8, name: "Order Qty.", isVisible: true, isDisabled: false },
+                    { sl: 9, name: "Color", isVisible: true, isDisabled: false },
+                    { sl: 10, name: "Style", isVisible: true, isDisabled: false },
+                    { sl: 11, name: "Article", isVisible: true, isDisabled: false },
+                    { sl: 12, name: "Composition", isVisible: false, isDisabled: false },
+                    { sl: 13, name: "PI", isVisible: false, isDisabled: false },
+                    { sl: 14, name: "Gate In", isVisible: false, isDisabled: false },
+                    { sl: 15, name: "Challan", isVisible: false, isDisabled: false },
+                    { sl: 16, name: "Package", isVisible: true, isDisabled: false },
+                    { sl: 17, name: "Item", isVisible: true, isDisabled: false },
+                    { sl: 18, name: "UOM", isVisible: true, isDisabled: false },
+                    { sl: 19, name: "Aging", isVisible: true, isDisabled: false },
+                    { sl: 20, name: "In Process", isVisible: true, isDisabled: false },
+                    { sl: 21, name: "Inventory", isVisible: true, isDisabled: false },
+                    { sl: 22, name: "Stock", isVisible: true, isDisabled: false },
+                    { sl: 23, name: "Leftover", isVisible: true, isDisabled: false },
+                    { sl: 24, name: "Receive", isVisible: true, isDisabled: false },
+                    { sl: 25, name: "Issue", isVisible: true, isDisabled: false },
+                    { sl: 26, name: "Receive Date", isVisible: true, isDisabled: false },
+                    { sl: 26, name: "Claimed Yds.", isVisible: true, isDisabled: false },
+                    { sl: 26, name: "Claimed Roll Count", isVisible: true, isDisabled: false },
+                    { sl: 28, name: "Booking", isVisible: true, isDisabled: false },
+                ],
+                inprocessingRolls: {},
+                displayFixNow: false,
+                fixableData: null,
+                displayFixModal: false,
+                assignable: {
+                    order_id: null,
+                    clr_id: null,
+                    art_id: null,
+                },
+                loadingFixNowModal: false,
+                loadingFixNowPost: false,
+                enablePrintStyle: false,
+            };
+        },
+        // props: ["attributes"],
+        computed: {
+            fallbackMessge() {
+                if (this.tableData.length == 0) {
+                    return "No Data Found!";
+                }
+
+                return 'Please fill up the form and click on generate button to view report!'
+            },
+            orderNArticleAssignable() {
+                let rolls = this.fixableData.inv_raw.filter(inv => inv.checked);
+                return rolls.length > 0;
+            },
+            syncable() {
+                if (this.tab_active == 'inventory') {
+                    // console.log(Object.values(this.roll_info.data['inventory']));
+                    return this.viewType == 'edit' && this.roll_info.fields.inventory_qty != Object.values(this.roll_info.data['inventory']).reduce(
+                    (a, b) => a + parseFloat(b.remaining_qty),
+                    0,
+                    )
+                }
+                if (this.tab_active == 'stock') {
+                    // console.log(Object.values(this.roll_info.data['stock']));
+                    return this.viewType == 'edit' && this.roll_info.fields.stock_qty != Object.values(this.roll_info.data['stock']).reduce(
+                    (a, b) => a + parseFloat(b.remaining_qty),
+                    0,
+                    )
+                }
+                if (this.tab_active == 'leftover') {
+                    // console.log(Object.values(this.roll_info.data['leftover']));
+                    return this.viewType == 'edit' && this.roll_info.fields.leftover != Object.values(this.roll_info.data['leftover']).reduce(
+                    (a, b) => a + parseFloat(b.remaining_qty),
+                    0,
+                    )
+                }
+                return false;
+            }
+        },
+        created() {
+            this.loadAttributes();
+            http.get('store_inventory/get-warehouse-n-bins')
+                .then(res => {
+                    this.warehouseNBins = res.data
+                })
+        },
+        mounted() {
+            new Tooltip(this.$refs.tooltipButton, {
+                placement: 'top',
+                trigger: 'hover focus',
+            });
+        },
+        methods: {
+
+            unitChange() {
+                if (!this.fields.unit) return [];
+                this.warehouses = this.attributes.warehouses.filter(
+                w => parseInt(w.unit_id) === parseInt(this.fields.unit)
+                );
+            },
+           warehouseChange() {
+                if (!this.fields.warehouse_id) return [];
+                this.binLists = this.attributes.binLists.filter(
+                b => parseInt(b.warehouse_id) === parseInt(this.fields.warehouse_id)
+                );
+            },
+            async claim () {
+
+                let checkedRolls = [];
+                if (this.area_check.inventory.data.length > 0) {
+                    _.merge(checkedRolls, Object.assign({}, this.area_check.inventory.data.map(d => d.roll)));
+                }
+                if (this.area_check.stock.data.length > 0) {
+                    _.merge(checkedRolls, Object.assign({}, this.area_check.stock.data.map(d => d.roll)));
+                }
+                if (this.area_check.leftover.data.length > 0) {
+                    _.merge(checkedRolls, Object.assign({}, this.area_check.leftover.data.map(d => d.roll)));
+                }
+
+                // console.log(checkedRolls, checkedRolls.length);
+
+
+                // let checkedRolls = this.inspection_data.filter(data => data.checked);
+
+                if (checkedRolls.length == 0) {
+                    $.notify("Please select at least one roll", 'error');
+                } else {
+                    // let concent = confirm("Are you sure you want to claimed the checked rolls?");
+
+                    if (confirm("Are you sure you want to claimed the checked rolls?")) {
+                        await http.post("/store_inventory/claim-rolls", {
+                            rolls: checkedRolls,
+                            unit: this.fields.unit
+                        })
+                        .then(res => {
+                            if (res.status == 200) {
+                                $.notify(res.data.message, res.data.status);
+
+                                // _.forEach(checkedRolls, function (val, key) {
+                                //     console.log(val)
+                                //     let index = this.roll_info.data.inventory.findIndex(x => {
+                                //          console.log(x.roll);
+                                //         return x.roll == val
+                                //     });
+
+                                //         console.log("index inv" + index);
+                                //     if (index !== -1) {
+                                //         // Remove from inventory
+                                //         this.roll_info.data.inventory.splice(index, 1);
+                                //         return; // Exit the loop for this value
+                                //     }
+
+                                //     index = this.roll_info.data.stock.findIndex(x => x.roll == val);
+
+                                //     if (index !== -1) {
+                                //         // Remove from stock
+                                //         this.roll_info.data.stock.splice(index, 1);
+                                //         return; // Exit the loop for this value
+                                //     }
+
+                                //     index = this.roll_info.data.leftover.findIndex(x => x.roll == val);
+
+                                //     if (index !== -1) {
+                                //         // Remove from leftover
+                                //         this.roll_info.data.leftover.splice(index, 1);
+                                //         return; // Exit the loop for this value
+                                //     }
+
+                                //     // If not found in any of the arrays, do nothing (implicit).
+                                // });
+
+                                // if (this.area_check.inventory.data.length > 0) {
+                                //     this.area_check.inventory.data = [];
+                                // }
+                                // if (this.area_check.stock.data.length > 0) {
+                                //     this.area_check.stock.data = [];
+                                // }
+                                // if (this.area_check.leftover.data.length > 0) {
+                                //     this.area_check.leftover.data = [];
+                                // }
+
+                                setTimeout(() => {
+                                    this.$refs.generate.click();
+                                    this.$refs.rightModalClose.click();
+                                    // this.$refs.generate.click();
+                                    this.$emit('hideModal');
+                                }, 500);
+                            }
+                        })
+                        .catch(err => {
+                            if (err && err.response && err.response.data && err.response.data.status == 400) {
+                                $.notify(err.response.data.message, err.response.data.status);
+                            }
+                        });
+                    }
+                }
+            },
+
+            check_all_pi_data(rolls) {
+                if (!this.area_check[this.tab_active]) {
+                    this.$set(this.area_check, this.tab_active, { data: [] });
+                }
+
+                if (this.all_area_check) {
+                    this.area_check[this.tab_active].data = rolls.filter(roll => parseInt(roll.is_rejected) !== 1);
+                } else {
+                    this.area_check[this.tab_active].data = [];
+                }
+            },
+
+
+            onCategoryChange(event, data) {
+                alert('s');
+                console.log("Selected Category:", selectedValue);
+            // Perform any action based on the selected category
+            },
+
+            loadAttributes() {
+                this.pageLoader = true;
+                axios.get(`/store_inventory/gate-in-to-inventory-attributes`)
+                .then((response) => {
+                    if(response.data.type == 'success'){
+                        this.attributes = response.data.values;
+                        this.pageLoader = false;
+                        if(typeof this.$route.query.unit != 'undefined' && typeof this.$route.query.category != 'undefined' && this.$route.query.unit != null && this.$route.query.category != null){
+                            this.fields.unit = parseInt(this.$route.query.unit);
+                            this.fields.category = parseInt(this.$route.query.category);
+                            this.fields.reportTypes = parseInt(this.$route.query.reportTypes);
+                            this.getReport('web', 1, true);
+                        }
+                    }else{
+                        $.notify(response.data.message, response.data.type);
+                    }
+                })
+                .catch((error) => {
+                    console.log(error);
+                })
+            },
+            async syncTotalTest(stockType) {
+                // if (this.roll_info.data[stockType].length == 0 && !this.canAny(['Sync As Zero'])) {
+                //     $.notify("You don't have permission to sync as zero!", 'error');
+                // } else {
+                    // let concent = confirm("Are you sure you want to update the " + stockType + " qty?");
+
+                    // if (concent) {
+                        this.loading = true;
+                        await http.patch('/store_inventory/sync-total-test', {'stock_type':stockType})
+                            .then(res => {
+                                if (res.status == 200) {
+                                    console.log(res);
+                                    $.notify(res.data.message, res.data.status);
+
+                                    if (stockType == 'inventory') {
+                                        this.roll_info.fields.inventory_qty = res.data.total
+                                    }
+                                    if (stockType == 'stock') {
+                                        this.roll_info.fields.stock_qty = res.data.total
+                                    }
+                                    if (stockType == 'leftover') {
+                                        this.roll_info.fields.leftover = res.data.total
+                                    }
+                                }
+                                this.loading = false;
+                            })
+                            .catch(err => {
+                                // if (err && err.response && err.response.data && err.response.data.message) {
+                                //     $.notify(err.response.data.message, err.response.data.status);
+                                // }
+                                this.loading = false;
+                                console.log(err)
+                            })
+                    // }
+                // }
+            },
+            async syncTotal(stockType) {
+                if (this.roll_info.data[stockType].length == 0 && !this.canAny(['Sync As Zero'])) {
+                    $.notify("You don't have permission to sync as zero!", 'error');
+                } else {
+                    let concent = confirm("Are you sure you want to update the " + stockType + " qty?");
+
+                    if (concent) {
+                        await http.patch('/store_inventory/sync-total', {'stock_type': stockType, 'stock_id': this.roll_info.fields.stock_id, 'rolls': this.roll_info.data[stockType]})
+                            .then(res => {
+                                if (res.status == 200) {
+                                    $.notify(res.data.message, res.data.status);
+
+                                    if (stockType == 'inventory') {
+                                        this.roll_info.fields.inventory_qty = res.data.total
+                                    }
+                                    if (stockType == 'stock') {
+                                        this.roll_info.fields.stock_qty = res.data.total
+                                    }
+                                    if (stockType == 'leftover') {
+                                        this.roll_info.fields.leftover = res.data.total
+                                    }
+                                }
+                            })
+                            .catch(err => {
+                                // if (err && err.response && err.response.data && err.response.data.message) {
+                                //     $.notify(err.response.data.message, err.response.data.status);
+                                // }
+                                console.log(err)
+                            })
+                    }
+                }
+            },
+            incompleteToggle() {
+                this.toggling(this.fields.has_incomplete, 19);
+            },
+            inventoryToggle() {
+                this.toggling(this.fields.has_inventory, 20);
+            },
+            stockToggle() {
+                this.toggling(this.fields.has_stock, 21);
+            },
+            leftoverToggle() {
+                this.toggling(this.fields.has_leftover, 22);
+            },
+            receiveToggle() {
+                this.toggling(this.fields.has_receive, 23);
+            },
+            issueToggle() {
+                this.toggling(this.fields.has_issue, 24);
+            },
+            bookingToggle() {
+                this.toggling(this.fields.has_booking, 28);
+            },
+
+            totalInventory: function (data) {
+                return data.reduce((i, val) => {
+                    return i + parseInt(val.inventory);
+                }, 0);
+            },
+
+            totalInProcess: function (data) {
+                return this.summary_by_buyer.reduce((i, val) => i + (parseInt(val.in_process) || 0), 0);
+            },
+            totalStock: function (data) {
+                return this.summary_by_buyer.reduce((i, val) => i + (parseInt(val.stock) || 0), 0);
+            },
+            totalLeftover: function (data) {
+                return this.summary_by_buyer.reduce((i, val) => i + (parseInt(val.leftover) || 0), 0);
+            },
+            totalReceive: function (data) {
+                return this.summary_by_buyer.reduce((i, val) => i + (parseInt(val.receive) || 0), 0);
+            },
+            totalIssue: function (data) {
+                return this.summary_by_buyer.reduce((i, val) => i + (parseInt(val.issue) || 0), 0);
+            },
+
+            toggling(val, key) {
+                // console.log(Object.values(Object.values(this.availableColumn)[key]), key);
+                this.availableColumn[key].isVisible = val;
+            },
+
+            reflectOnCheckbox(index) {
+                switch(index) {
+                    case 19:
+                        this.fields.has_incomplete = this.fields.has_incomplete ? false : true;
+                        break;
+                    case 20:
+                        this.fields.has_inventory = this.fields.has_inventory ? false : true;
+                        break;
+                    case 21:
+                        this.fields.has_stock = this.fields.has_stock ? false : true;
+                        break;
+                    case 22:
+                        this.fields.has_leftover = this.fields.has_leftover ? false : true;
+                        break;
+                    case 23:
+                        this.fields.has_receive = this.fields.has_receive ? false : true;
+                        break;
+                    case 24:
+                        this.fields.has_issue = this.fields.has_issue ? false : true;
+                        break;
+
+                }
+            },
+            resetColumnHide() {
+                this.availableColumn.map(item => {
+                    return item.isVisible = true
+                })
+            },
+            getPaginate(page) {
+                this.getReport('web');
+            },
+            async getReport(action, page = false, c) {
+                await http.get("/store_inventory/stock-check-report-data", {
+                    params: this.fields
+                })
+                .then(res => {
+                    if (res.data.type == 'success') {
+                        this.bin_summary = res.data.values.bin_data;
+                        this.buyer_summary = res.data.values.buyer_data;
+                        this.ord_data = res.data.values.order_data;
+                        this.total_summary = res.data.values.total_summary;
+                    }
+                    
+                })
+            },
+
+            async getStockReport(action, page = false, c) {
+
+                this.stockReportData = true;
+                this.fields.has_incomplete = '';
+                this.fields.has_inventory = '';
+                this.fields.has_leftover = '';
+                this.fields.has_receive = '';
+                this.fields.has_issue = '';
+
+                if(this.fields.category == 2){
+                    this.stockReportCategory = true;
+                }else{
+                    this.stockReportCategory = false;
+                }
+                if (this.fields.unit == null || this.fields.category == null) {
+                    $.notify("Please select both company and category.")
+                } else {
+                    if (page) {
+                        this.page = page;
+                    }
+                    // console.log(action);
+                    // alert('ss');
+                    let data = action != 'web' ?
+                                            {action: action, unit: this.fields.unit, category: this.fields.category,report_type: this.fields.report_type, buyer:this.fields.buyer} :
+                                            {unit: this.fields.unit, category: this.fields.category, report_type: this.fields.report_type, buyer:this.fields.buyer}
+
+                    data.page = this.page;
+                    data.search = this.search;
+                    data.has_incomplete = this.fields.has_incomplete;
+                    data.has_inventory = this.fields.has_inventory;
+                    data.has_stock = this.fields.has_stock;
+                    data.has_leftover = this.fields.has_leftover;
+                    data.has_receive = this.fields.has_receive;
+                    data.has_issue = this.fields.has_issue;
+                    data.has_summary =  true;
+
+                    if (action != 'web') {
+                        const query = decodeURI($.param(data));
+
+                        window.open(`/store_inventory/gate-in-to-inventory-stocks-report?${query}`);
+                    } else {
+                        this.loading = true;
+
+                        await http.get("/store_inventory/gate-in-to-inventory-stocks-report", {
+                                        params: data
+                                    })
+                                    .then(res => {
+                                        if (res.data.data) {
+                                            // console.log(res.data.data.data);
+                                            if (res.data.data.data.length == 0 && (this.search.order_code != null || this.search.order_code != '')) {
+                                                this.displayFixNow = true;
+                                            }
+                                            this.tableData = res.data.data.data;
+                                            this.summary = res.data.summary;
+                                            this.summary_by_buyer = res.data.summary_by_buyer;
+                                            this.prev_request = res.data.prev_request;
+                                        }
+
+
+                                        this.tableData = Object.values(this.tableData);
+                                        this.links = res.data.data.links;
+                                        this.meta = res.data.data.meta;
+                                        this.attributes.buyers = res.data.buyers;
+                                        this.attributes.suppliers = res.data.suppliers;
+                                        this.stockReportData = true;
+
+                                        this.loading = false;
+                                        // console.log(res.data);
+                                        // this.tableData = res.data
+                                    })
+                    }
+                }
+            },
+
+            async fixNow() {
+                this.loadingFixNowModal = true;
+
+                let data = {unit: this.fields.unit, category: this.fields.category}
+
+                data.page = this.page;
+                data.search = this.search;
+                data.has_incomplete = this.fields.has_incomplete;
+                data.has_inventory = this.fields.has_inventory;
+                data.has_stock = this.fields.has_stock;
+                data.has_leftover = this.fields.has_leftover;
+
+                // const query = decodeURI($.param(data));
+
+                await http.get("/store_inventory/fix-order-stock", { params: data })
+                    .then(res => {
+                        $.notify(res.data.message, res.data.status ?? 'success')
+                        this.fixableData = Object.assign({}, res.data.data)
+                        this.displayFixModal = true;
+                    })
+                    .catch(err => {
+                        if (err && err.response && err.response.data && err.response.data.message) {
+                            $.notify(err.response.data.message, err.response.data.status ?? 'error')
+                        }
+                    })
+                    .finally(() => {
+                        this.loadingFixNowModal = false;
+                    });
+            },
+
+            async fixNowPost() {
+                this.loadingFixNowPost = true;
+                let data = {unit: this.fields.unit, category: this.fields.category}
+
+                data.search = this.search;
+                data.assignable = this.assignable;
+                data.rolls = this.fixableData.inv_raw
+
+                await http.post("/store_inventory/fix-order-stock", { data })
+                    .then(res => {
+                        $.notify(res.data.message, res.data.status ?? 'success')
+                    })
+                    .catch(err => {
+                        if (err && err.response && err.response.data && err.response.data.message) {
+                            $.notify(err.response.data.message, err.response.data.status ?? 'error')
+                        }
+                    })
+                    .finally(() => {
+                        this.loadingFixNowPost = false;
+                    });
+            },
+
+            async openTimeLine(data) {
+
+                console.log(data);
+                if (data.incomplete_stock_qty) {
+                    this.dialogOpenFor = data;
+
+                    let _data = {
+                        "unit_id": data.roll_unit_id ?? data.receiver_unit_id,
+                        "order_id": data.order_id,
+                        "gi_id": data.gi_id ?? data.gate_in_id,
+                        "clr_id": data.aw_clr_id ?? data.clr_id,
+                        "art_id": data.art_id ?? data.art_id,
+                        'category':this.fields.category,
+                        // "inspection_id": data.inspection_id,
+                        // "gi_child_id": data.gi_child_id,
+                        // "after_clr_group_id": data.after_clr_group_id,
+                        // "art_id": data.art_id,
+                        "item_id": data.item_id,
+                        "stock": data.bin_qty ?? 0,
+                        "id":data.id,
+                        // 'data':data
+                    }
+
+                    this.dialog = true;
+                    this.dialogLoading = true;
+
+                    await http.get("/store_inventory/open-time-line", { params: _data })
+                        .then(res => {
+                            this.dialogLoading = false;
+                            this.dialogData = res.data;
+                        })
+                }
+                // if (data.incomplete_stock_qty > 0) {
+                    // if (data.inspection_id != undefined && data.gi_child_id != undefined) {
+
+                    // } else {
+                    //     $.notify("This record is directly inserted into stock", 'info');
+                    // }
+
+                // } else {
+                //     $.notify("This value is 0", 'error');
+                // }
+
+            },
+            modalClose() {
+                this.dialogData = null;
+                this.dialog = false;
+            },
+            async details(data) {
+                // console.log(data);
+                if (data.aw_clr_id == null || data.aw_clr_id.length == 0) {
+                    $.notify('Color not yet defined by Fabric Inspection Team.', 'warning');
+                } else {
+                    await http.get("/store_inventory/details-from-inspection", { params: data }).then(res => {
+                        this.fabricInspectionData = res.data.tableData[0];
+                        this.fabricInspectionModal = true;
+                        // console.log(this.fabricInspectionData);
+                    });
+                }
+
+            },
+            async getRollInfo(data, type, category){
+                // console.log(data)
+                this.resetRoll();
+                $("#right_modal_common").modal('show');
+                this.roll_info.loading = true;
+                this.roll_info.fields = data;
+                this.tab_active = category;
+                data.roll_stage = type;
+                data.unit_id = this.fields.unit;
+                this.setEmptyRoll(data);
+                await http.get("/store_inventory/order-wise-roll-info", { params: data }).then(res => {
+                    if(res.data.type === 'success'){
+                        // console.log(this.roll_info);
+                        this.roll_info.data = res.data.values;
+                        this.roll_info.summary = res.data.summary;
+                        this.roll_info.loading = false;
+                        this.roll_info.packages = res.data.packages;
+                    }else{
+                        $.notify(res.data.message, res.data.type)
+                    }
+                });
+            },
+            addNewRoll(){
+                let roll = JSON.parse(JSON.stringify(this.emptyRoll));
+                if(this.tab_active == 'inventory'){
+                    roll.roll_stage = '1';
+                }else if(this.tab_active == 'stock'){
+                    roll.roll_stage = '2';
+                }else{
+                    roll.roll_stage = '3';
+                }
+                roll.stage_name = this.tab_active;
+                this.roll_info.data[this.tab_active].unshift(roll);
+                this.displayWarehouseNBin = true;
+            },
+            setEmptyRoll(data){
+                this.emptyRoll.art_id = data.art_id;
+                this.emptyRoll.art_name = data.art_name;
+                this.emptyRoll.clr_id = data.clr_id;
+                this.emptyRoll.clr_name = data.color;
+                this.emptyRoll.item_id = data.item_id;
+                this.emptyRoll.item_name = data.item_name;
+                this.emptyRoll.order_id = data.order_id;
+            },
+            onChangeViewType(){
+                this.viewType = this.viewType == 'edit'?'view':'edit';
+            },
+            excelDownload() {
+                // this.enablePrintStyle = true;
+                var myBlob =  new Blob( [$("#content-result-common").html()] , {type:'application/vnd.ms-excel'});
+                var url = window.URL.createObjectURL(myBlob);
+                var a = document.createElement("a");
+                document.body.appendChild(a);
+                a.href = url;
+                a.download = "order-roll-details.xls";
+                a.click();
+                setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+
+                // setTimeout(function() { this.enablePrintStyle = false }, 500);
+            },
+            onChangeCheck(){
+                if(this.area_check[this.tab_active].data.length > 0){
+                    this.area_check[this.tab_active].check = true;
+                }else{
+                    this.area_check[this.tab_active].check = false;
+                }
+            },
+            moveToInProcess() {
+                let position = 0,
+                    stage = 'inprocess'
+
+                $('.app-loader').show();
+
+                let self = this;
+                self.area_check[self.tab_active].data
+                this.inprocessingRolls = self.area_check[self.tab_active].data.map(function(value) {
+                    value.roll_stage = position;
+                    value.stage_name = stage;
+
+                    return value;
+                });
+                if (this.inprocessingRolls.length > 0) {
+                    let concent = confirm("Are you sure you want to move this rolls to in process?");
+
+                    if (concent) {
+                        http.post(`${this.url}/store_inventory/move-to-inprocess`, {rolls: this.inprocessingRolls, stock_id: this.roll_info.fields.stock_id})
+                            .then(res => {
+                                // console.log(res.data)
+
+                                let index = this.tableData.findIndex(x => x.stock_id == this.roll_info.fields.stock_id);
+                                if (index > -1) {
+                                    this.tableData[index]['incomplete_stock_qty'] = String(parseFloat(this.tableData[index]['incomplete_stock_qty']) + parseFloat(res.data.data.redusable_stock));
+                                    this.summary['incomplete_stock_qty'] = parseFloat(this.summary['incomplete_stock_qty']) + parseFloat(res.data.data.redusable_stock);
+
+                                    this.tableData[index]['inventory_qty'] = String(parseFloat(this.tableData[index]['inventory_qty']) - parseFloat(res.data.data.redusable_stock));
+                                    this.summary['inventory_qty'] = parseFloat(this.summary['inventory_qty']) - parseFloat(res.data.data.redusable_stock);
+                                }
+
+                                $.notify(res.data.message, 'success');
+                            })
+                            .then(err => {
+                                console.log(err)
+                                if (err && err.response && err.response.data && err.response.data.message) {
+                                    $.notify(err.response.data.message, 'danger');
+                                }
+                            })
+
+                        self.area_check[self.tab_active].data.map(function(value) {
+                            value.roll_stage = position;
+                            value.stage_name = stage;
+
+                            // remove
+                            let idx = self.roll_info.data[self.tab_active].indexOf(value);
+                            if (idx > -1) {
+                                self.roll_info.data[self.tab_active].splice(idx, 1);
+                            }
+                        });
+
+                        this.calculateRollTotal(self.tab_active);
+                        // this.calculateRollTotal(stage);
+                    }
+                }
+                self.area_check[self.tab_active].data = [];
+                // console.log(rolls);
+                $('.app-loader').hide();
+            },
+            onClickMoveRoll(stage, position){
+
+                $('.app-loader').show();
+                let self = this;
+                self.area_check[self.tab_active].data.map(function(value) {
+                    value.roll_stage = position;
+                    value.stage_name = stage;
+                    // move
+                    self.roll_info.data[stage].push(value);
+                    // remove
+                    let idx = self.roll_info.data[self.tab_active].indexOf(value);
+                    if (idx > -1) {
+                        self.roll_info.data[self.tab_active].splice(idx, 1);
+                    }
+                });
+                self.area_check[self.tab_active].data = [];
+                this.calculateRollTotal(self.tab_active);
+                this.calculateRollTotal(stage);
+
+                // console.log(self.roll_info.data[stage])
+                $('.app-loader').hide();
+            },
+            markAsReject() {
+                if (confirm("Are you sure you want to reject the selected rolls?")) {
+                    let rollInfos = Object.assign({}, this.area_check[this.tab_active].data);
+
+                    http.post('/store_inventory/mark-as-reject', {
+                            params: rollInfos
+                        })
+                        .then(res => {
+                            // console.log(res)
+                            $.notify(res.data.message, res.data.status);
+                            $("#right_modal_common").modal('hide');
+                        })
+                        .catch(err => {
+                            if (err && err.response && err.response.data && err.response.data.message && err.response.data.status) {
+                                $.notify(err.response.data.message, err.response.data.status);
+                            }
+                        });
+                }
+            },
+            calculateRollTotal(stage){
+                let self = this;
+                let totalQty = 0;
+                let totalRemainingQty = 0;
+                self.roll_info.data[stage].map(function(roll) {
+                    totalQty += parseFloat(roll.qty) > 0?parseFloat(roll.qty):0;
+                    totalRemainingQty += parseFloat(roll.remaining_qty) > 0?parseFloat(roll.remaining_qty):0;
+                });
+                self.roll_info.summary[stage].total_qty = totalQty;
+                self.roll_info.summary[stage].total_remaining_qty = totalRemainingQty;
+            },
+            async updateRollInfo(){
+                $('.app-loader').show();
+                // console.log(this.roll_info);
+                await axios.post(this.url+'/store_inventory/order-wise-roll-update', {roll_info: this.roll_info, fields: this.w_fields})
+                .then(response => {
+                    this.w_fields = {
+                        warehouse_id: null,
+                        bin_id: null
+                    };
+                    this.viewType = 'view';
+                    $('.app-loader').hide();
+                    $('.close').click();
+                    this.getReport('web', 1, true)
+                    $.notify(response.data.message, response.data.type);
+                })
+                .catch(err => {
+                    $('.app-loader').hide();
+                    
+                    if (err && err.response && err.response.data && err.response.data.message) {
+                        $.notify(err.response.data.message, "error");
+                    }
+                });
+            },
+            resetRoll(){
+                this.area_check.inventory.check = true;
+                this.area_check.inventory.data = [];
+                this.area_check.stock.check = true;
+                this.area_check.stock.data = [];
+                this.area_check.leftover.check = true;
+                this.area_check.leftover.data = [];
+            },
+
+            rollNoGenerate(roll) {
+                let today = moment(new Date());
+                roll.roll = moment(today).format('YYmmss')+_.random(1000,9999);
+            }
+        },
+    };
+</script>
+
+<style>
+.custom-select {
+        width: 100%;
+        min-height: 38px;
+        background-color: white;
+        border-radius: 4px;
+        border: 1px solid #ced4da;
+        padding: 5px;
+    }
+    .custom-select > .vs__dropdown-toggle{
+        border: var(--vs-border-width) var(--vs-border-style) rgb(255 255 255 / 0%) !important;
+        margin-top: -5px !important;
+        height: 36px !important;
+    }
+    .custom-select > ul >li{
+        padding-left: 0px !important;
+    }
+</style>
+<style scoped>
+    @media (min-width: 768px) {
+        .col-md-1 {
+            flex: 0 0 8.33333333%;
+            max-width: 5.333333%;
+        }
+    }
+    .custom-select > .vs__dropdown-toggle {
+        border: var(--vs-border-width) var(--vs-border-style) rgb(255 255 255 / 0%) !important;
+        margin-top: -5px !important;
+        height: 35px !important;
+    }
+    .cost_making{
+        height: calc(100vh - 200px);
+        overflow: auto;
+    }
+    .type-active {
+        box-shadow: 0 2px 2px -1px rgba(0, 0, 0, .4);
+        color: #000;
+    }
+    .sub_cost_area td{
+        background: white;
+        position: sticky;
+        top: 30px;
+        box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
+        color: #000;
+        z-index: 1;
+    }
+    .stock_regular {
+        color: white !important;
+        background: #0692a2 !important;
+    }
+    .vertical-align{
+        padding: 5px 3px;
+        text-align:center;
+    }
+    .table thead th {
+        padding: 5px;
+    }
+    .text-white {
+        color: white !important;
+    }
+    .elevation-2 td:nth-child(5) {
+        padding: 0 !important;
+    }
+
+    .v-btn__content {
+        color: white !important;
+    }
+    .modal-nav>li>a {
+        position: relative;
+        display: block;
+        padding: 10px 15px;
+        margin-right: 2px;
+        line-height: 1.42857143;
+        border: 1px solid transparent;
+        border-radius: 4px 4px 0 0;
+    }
+    .modal-nav>li.active>a, .modal-nav>li.active>a:focus, .modal-nav>li.active>a:hover {
+        color: #555;
+        cursor: default;
+        background-color: #fff;
+        border: 1px solid #ddd;
+        border-bottom-color: transparent;
+    }
+
+    .timeline-area:before {
+        content: '';
+        position: absolute;
+        left: 46px;
+        transform: translateX(-50%);
+        width: 4px;
+        height: 320px;
+        background-color: #ccc;
+    }
+
+    .iq-timeline0 li .timeline-dots1 {
+        position: absolute;
+        top: 0;
+        left: 0;
+        border: 3px solid #05bbc9;
+        border-radius: 90px;
+        padding: 5px;
+        background: white;
+        height: 2.5rem;
+        width: 2.5rem;
+        line-height: 25px;
+        text-align: center;
+    }
+
+    .hover-text-primary:hover {
+        color: #0cb0c2;
+    }
+
+    .v-dialog.v-dialog--active.v-dialog--persistent {
+        width: 900px;
+    }
+
+    .flex-parent {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .input-flex-container {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      width: 20vw;
+      height: 100px;
+      max-width: 1000px;
+      position: relative;
+      z-index: 0;
+    }
+
+    .input {
+      width: 25px;
+      height: 25px;
+      background-color: #2C3E50;
+      position: relative;
+      border-radius: 50%;
+    }
+    .input:hover {
+      cursor: pointer;
+    }
+
+    .input::after {
+      content: "";
+      display: block;
+      position: absolute;
+      z-index: -1;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 4vw;
+      height: 5px;
+      max-width: 50px;
+    }
+
+    .input:last-child::after {
+      content: "";
+      display: block;
+      position: absolute;
+      z-index: -1;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      max-width: 0;
+    }
+
+    .input.has-value::before,
+    .input.has-value::after {
+      background-color: #2C3E50;
+    }
+    .input::before {
+      left: calc(-4vw + 12.5px);
+    }
+    .input::after {
+      right: calc(-4vw + 12.5px);
+    }
+    .input.active {
+      background-color: #2C3E50;
+    }
+    .input.active::before {
+      background-color: #2C3E50;
+    }
+    .input.active::after {
+      background-color: #AEB6BF;
+    }
+    .input.active span {
+      font-weight: 700;
+    }
+    .input.active span::before {
+      font-size: 13px;
+    }
+    .input.active span::after {
+      font-size: 15px;
+    }
+    .input.active ~ .input,
+    .input.active ~ .input::before,
+    .input.active ~ .input::after {
+      background-color: #AEB6BF;
+    }
+    .input span {
+      width: 1px;
+      height: 1px;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      visibility: hidden;
+    }
+    .input span::before,
+    .input span::after {
+      visibility: visible;
+      position: absolute;
+      left: 50%;
+    }
+    .input span::after {
+      content: attr(data-year);
+      top: 25px;
+      transform: translateX(-50%);
+      font-size: 14px;
+    }
+    .input span::before {
+      content: attr(data-info);
+      top: -70px;
+      width: 97px;
+      transform: translateX(-5px) rotateZ(-45deg);
+      font-size: 12px;
+      text-indent: -10px;
+    }
+
+    .input.has-zero::before,
+    .input.has-zero::after {
+      background-color: #e1e1e1;
+    }
+
+    .description-flex-container {
+      width: 80vw;
+      font-weight: 400;
+      font-size: 22px;
+      margin-top: 100px;
+      max-width: 1000px;
+    }
+    .description-flex-container p {
+      margin-top: 0;
+      display: none;
+    }
+    .description-flex-container p.active {
+      display: block;
+    }
+
+
+    #per-page-dropdown:hover {
+        background-color: #089bab !important;
+        color: #ffffff !important;
+    }
+
+    .scroll {
+        height: 140px;
+        width: 100%;
+        overflow-y: auto;
+    }
+
+    .scroll:active::-webkit-scrollbar-thumb,
+    .scroll:focus::-webkit-scrollbar-thumb,
+    .scroll:hover::-webkit-scrollbar-thumb {
+        visibility: visible;
+    }
+
+    .scroll::-webkit-scrollbar-thumb {
+        background-color: darkgrey;
+        visibility: hidden;
+    }
+
+    .scroll::-webkit-scrollbar {
+        width: 4px;
+        height: 4px;
+    }
+    .line-clamp-1 {
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .custom-checkbox {
+        display: flex; /* Flexbox for alignment */
+        align-items: center; /* Center checkbox and label vertically */
+        justify-content: center; /* Center them horizontally if needed */
+        text-align: center; /* Center the text within the div */
+    }
+
+    .custom-control-input {
+        width: 20px; /* Define a consistent width for the checkbox */
+        height: 20px; /* Define a consistent height for the checkbox */
+        margin: 0; /* Remove any default margins */
+        vertical-align: middle; /* Align checkbox with text */
+    }
+
+    .custom-control-label {
+        margin: 0; /* Remove any unnecessary margins */
+        font-size: 14px; /* Adjust the font size */
+        line-height: 1.2; /* Make sure text aligns well with the checkbox */
+        display: inline-block; /* Ensures label stays inline with the checkbox */
+        white-space: nowrap; /* Prevent the label text from wrapping */
+    }
+
+    .col-md-1 {
+        text-align: center; /* Center the entire content in the grid column */
+    }
+
+    button.btn-action {
+        display: inline-flex; /* Use flexbox for easy centering */
+        align-items: center; /* Center vertically */
+        justify-content: center; /* Center horizontally */
+        height: 30px; /* Adjust as needed */
+        width: 160px; /* Adjust as needed */
+        border-radius: 8px; /* Rounded corners */
+        font-size: 16px; /* Adjust font size */
+        font-weight: bold;
+        cursor: pointer;
+    }
+    .col-md-1 {
+        flex: 0 0 6.53333333%;
+        padding-right: 0px;
+        padding-left: 0px;
+    }
+    /* .fade-enter-active, .fade-leave-active {
+         transition: opacity 0.5s;
+    }
+    .fade-enter, .fade-leave-to {
+        opacity: 0;
+    } */
+
+</style>

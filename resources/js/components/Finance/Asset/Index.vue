@@ -403,15 +403,25 @@ export default {
                     textAlign: 'right',
                 },
                 {
-                    title: "Last Month Dep. Value",
+                    title: "Current Month Dep. Value",
                     type: "text",
                     key: "item_depreciations_last_month_amount",
                     isVisible: true,
                     isFilter: false,
                     orderable: true,
                     textAlign: 'right',
-                    render: row => this.numberFormat(row.item_depreciations_last_month_amount)
+                    render: row => this.numberFormat(row.item_depreciations_current_month_amount)
                 },
+                // {
+                //     title: "Last Month Dep. Value",
+                //     type: "text",
+                //     key: "item_depreciations_last_month_amount",
+                //     isVisible: true,
+                //     isFilter: false,
+                //     orderable: true,
+                //     textAlign: 'right',
+                //     render: row => this.numberFormat(row.item_depreciations_current_month_amount)
+                // },
                 {
                     title: "Total Dep. Value",
                     type: "text",

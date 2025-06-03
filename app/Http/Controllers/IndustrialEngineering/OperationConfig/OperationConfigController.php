@@ -53,11 +53,11 @@ class OperationConfigController extends Controller
                 $data['linesList'] = collect($data['lines'])->flatten(1)->toArray();
                 $data['hr_units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->whereIn('hr_unit_id', auth()->user()->unit_permissions())->get();
                 // ->whereNotIn('hr_unit_id', [4,5,8,9,16])
-                // $data['point'] = DB::table('mbm_ie.operation_libraries as op')
-                // ->select('op.*', 'pep.*', 'op.id as op_id', 'pep.id as pep_id')
-                // ->leftJoin('mbm_ie.process_efficiency_point as pep', 'op.operation_type', 'pep.operation_type')
-                // ->get();
-                // $data['processGradeList'] = DB::table('process_grades')->select('id', 'grade_name as name')->orderBy('id','ASC')->get();
+                $data['point'] = DB::table('mbm_ie.operation_libraries as op')
+                ->select('op.*', 'pep.*', 'op.id as op_id', 'pep.id as pep_id')
+                ->leftJoin('mbm_ie.process_efficiency_point as pep', 'op.operation_type', 'pep.operation_type')
+                ->get();
+                $data['processGradeList'] = DB::table('process_grades')->select('id', 'grade_name as name')->orderBy('id','ASC')->get();
                 $data['pressure_foots'] = DB::table('mbm_ie.pressure_foots')->select('id', 'name')->orderBy('id','ASC')->get();
                 $data['folders'] = DB::table('mbm_ie.folders')->select('id', 'name')->orderBy('id','ASC')->get();
                 $data['guides'] = DB::table('mbm_ie.guides')->select('id', 'name')->orderBy('id','ASC')->get();
@@ -244,6 +244,9 @@ class OperationConfigController extends Controller
             $counter = 0;
             foreach($request->operationLists as $x => $val)
             {
+                $old_file_path = $val['file_path'];
+                $old_process_video = $val['process_video'];
+                $old_extension = $val['extension'];
                 $file_path = $process_video = $extension = null;
                 if (isset($val['file']) && !empty($val['file']) && $val['file'] != "null") {
                     $file = $val['file'];
@@ -264,8 +267,11 @@ class OperationConfigController extends Controller
                         if(file_exists(public_path($val['file_path']))){
                             unlink(public_path($val['file_path']));
                         }
+                    }else{
+                         $file_path = $old_file_path;
+                         $process_video = $old_process_video;
+                         $extension = $old_extension;
                     }
-
                     $op_config = OperationConfig::findOrFail($val['id']);
                     if($op_config)
                     {

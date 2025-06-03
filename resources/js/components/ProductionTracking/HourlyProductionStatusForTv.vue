@@ -133,7 +133,7 @@
                                     <table border="1">
                                         <thead>
                                             <tr class="hader-row" style="">
-                                                 <th v-for="col in columnSequence" :style="nthColumns.includes(col.name) == false ? 'width: 100px;' : ''" class="capitalize cursor-pointer text-center">
+                                                 <th v-for="col in columnSequence" :style="col.name == 'L' ? 'width: 10px;' : nthColumns.includes(col.name) === false ? 'width: 100px;': ''" class="capitalize cursor-pointer text-center" :class="col.name">
                                                     <span :class="nthColumns.includes(col.name) == false ? 'display-on-board2' : 'display-on-board1'" v-html="columnName(col).replace(' ', '<br />')"></span>
                                                 </th>
                                             </tr>
@@ -155,6 +155,7 @@
                                                         <template v-if="d.floor_balance_prod">
                                                             <td class="display-on-board1" style="height: 61.16px;">{{ d.floor_balance_prod }}</td>
                                                         </template>
+
                                                         <template v-if="d.floor_lags_prod">
                                                             <td v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="height: 61.16px;">{{ d.floor_lags_prod }}</td>
                                                             <td v-else> - </td>
@@ -163,9 +164,16 @@
 
                                                     <template v-else>
                                                         <td v-for="(col, k) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : `table-light ${col.name}`" :key="k">
+
+                                                            <!-- <template v-if="col.name == 'L'" >
+                                                                <td class="display-on-board1"  style="height: 61.16px;">0</td>
+                                                            </template> -->
                                                             <template v-if="col.name == 'lags_behind_the_target'">
                                                                 <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'"  :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
                                                                 <span v-else> - </span>
+                                                            </template>
+                                                            <template v-else-if="col.name == 'production_percent'">
+                                                                <span class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :style="col.name == 'production_percent' ? 'color:' + d['production_percent_color']: ''" :title="d[col.name]" v-html="d[col.name]"></span>
                                                             </template>
                                                             <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
                                                         </td>
@@ -178,12 +186,17 @@
                                             <template v-else>
                                                 <tr v-for="(d, i) in sortedData" :key="i">
                                                     <td v-for="(col, c) in columnSequence" style="vertical-align: middle; text-align: center;" :class="nthClass[i] && nthClass[i][col.name] ? nthClass[i][col.name] : `table-light ${col.name}`" :key="c">
+                                                        
+                                                        
                                                         <template v-if="col.name == 'lags_behind_the_target'">
                                                             <span v-if="fields.production_date == attributes.current_date" class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :class="d[col.name] > 0?'text-red':d[col.name] > 0?'inherit':'text-green'" :title="d[col.name]" v-html="Math.abs(d[col.name])"></span>
                                                             <span v-else> - </span>
                                                         </template>
 
-                                                        <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;"  :title="d[col.name]" v-html="d[col.name]"></span>
+                                                        <template v-else-if="col.name == 'production_percent'">
+                                                            <span class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 700;" :style="col.name == 'production_percent' ? 'color:' + d['production_percent_color']: ''" :title="d[col.name]" v-html="d[col.name]"></span>
+                                                        </template>
+                                                        <span v-else class="display-on-board1" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" :title="d[col.name]" v-html="d[col.name]"></span>
                                                     </td>
                                                 </tr>
                                             </template>
@@ -982,6 +995,7 @@ export default {
 
                 this.resultData[index].current_target = Math.abs(Math.round(parseInt(this.resultData[index].balance_prod) / (parseInt(e.nth_hour) - largestNthHour)))
 
+                // dd(this.isAllReport)
                 if (!this.isAllReport) {
                     // Floor total Row Manupulation
                     let lastRowKey = this.resultData.length - 1;
@@ -1213,7 +1227,14 @@ export default {
                                    
                                     // push the dynamic ordinal column till largest nth hour entry
                                     for (let i = 1; i <= this.largestNthHour; i++) {
-                                        columns.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
+                                        if(i < 5){
+                                            columns.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
+                                        }else if(i == 5){
+                                            columns.push({'sl':pushAt,'name':'L','label':'Lunch'})
+                                            columns.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
+                                        }else if(i > 5){
+                                            columns.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
+                                        }
                                         this.nthColumns.push(this.ordinal_suffix_of(parseInt(i)));
                                         pushAt++;
                                     }
@@ -1221,8 +1242,15 @@ export default {
                                     pushAt = 7;
                                     // only first ten hour will be active
                                     for (let i = StartHours; i <= this.largestNthHour; i++) {
-                                        if (i > 10) break;
-                                        columnsForFields.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
+                                        if (i > 11) break;
+                                        if(i < 5){
+                                           columnsForFields.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
+                                        }else if(i == 5){
+                                            columnsForFields.push({'sl':pushAt,'name':'L','label':'Lunch'})
+                                            columnsForFields.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
+                                         }else if(i > 5){
+                                            columnsForFields.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i)), 'label':this.ordinal_suffix_of(parseInt(i))})
+                                        }
                                         pushAt++;
                                     }
 
@@ -1269,6 +1297,7 @@ export default {
                                         // console.log(this.hourData)
                                         this.hourData = [];
                                         // console.log(this.hourData)
+                                        let total_target = 0;
                                         responseDataValues.map((floor, floorK) => {
                                             let floorKey = responseDataKeys[floorK];
                                             // console.log('empty hour data')
@@ -1282,6 +1311,7 @@ export default {
                                             let newNthClass = [];
                                             let daily_target = 0;
                                             let lags_behind_the_target = 0;
+                                            let target = 0;
                                             floorValues.map((line, lineK) => {
                                                 let lineKey = floorKeys[lineK];
                                                 // console.log(line)
@@ -1346,15 +1376,20 @@ export default {
                                                 // console.log("tableRow.lags_behind_the_target")
                                                 
                                                 let number_Of_hours = Object.keys(line.hours).length;
+                                                target += (line.average_target ?? 0) *(number_Of_hours);
                                                 // console.log([tableRow.average_target, number_Of_hours, line.total_production])
                                                 tableRow.lags_behind_the_target = (line.average_target ?? 0) *(number_Of_hours) - line.total_production;
                                                 lags_behind_the_target += tableRow.lags_behind_the_target;
                                                 let total_prod_target = (tableRow.average_target * number_Of_hours);
                                                 let due_target = line.total_production - (line.average_target ?? 0) *(number_Of_hours);
                                                 let production_percent = (due_target / total_prod_target) * 100;
-                                                console.log("production percent %f", production_percent);
-                                                tableRow.production_percent_cal = ((due_target / total_prod_target) * 100).toFixed(2);
-                                                tableRow.production_percent = ((due_target / total_prod_target) * 100).toFixed(2)+'%';
+                                                if (production_percent == Infinity) {
+                                                    production_percent = 0
+                                                }
+                                                // console.log("production percent %f", production_percent);
+                                                tableRow.production_percent_color = production_percent < 0 ? 'red' : 'green';
+                                                tableRow.production_percent_cal = production_percent.toFixed(2);
+                                                tableRow.production_percent = production_percent.toFixed(2)+'%';
                                                 // console.log(tableRow.production_percent)
                                                 // console.log(tableRow)
                                                 this.resultData.push(tableRow);
@@ -1391,6 +1426,17 @@ export default {
 
                                             tableRow.total_prod = this.totalProductionSummary[floorKey];
                                             tableRow.balance_prod = this.balanceProductionSummary[floorKey];
+
+                                            let total_production_percent = lags_behind_the_target / target * 100 * (-1);
+
+                                            if (total_production_percent == Infinity) {
+                                                total_production_percent = 0
+                                            }
+                                            tableRow.production_percent = total_production_percent.toFixed(2) + '%';
+                                            tableRow.production_percent_color = total_production_percent < 0 ? 'red' : 'green';
+
+                                            total_target += target
+
                                             tableRow.lags_behind_the_target = lags_behind_the_target;
                                             total_lags_behind_the_target += lags_behind_the_target;
                                             this.resultData.push(tableRow);
@@ -1407,6 +1453,14 @@ export default {
                                         for (let i = 1; i <= this.largestNthHour; i++) {
                                             tableRow[this.ordinal_suffix_of(parseInt(i))] = this.totalHourSummary[i]??-1;
                                         }
+
+                                        let total_production_percent = total_lags_behind_the_target / total_target * 100 * (-1);
+
+                                        if (total_production_percent == Infinity) {
+                                            total_production_percent = 0
+                                        }
+                                        tableRow.production_percent = total_production_percent.toFixed(2) + '%';
+                                        tableRow.production_percent_color = total_production_percent < 0 ? 'red' : 'green';
 
                                         // console.log('pushing total row')
                                         this.resultData.push(tableRow);
@@ -1430,6 +1484,7 @@ export default {
                                     } else {
                                         let daily_target = 0;
                                         let lags_behind_the_target = 0;
+                                        let target = 0;
                                         responseDataValues.map((line, lineK) => {
                                             let key = responseDataKeys[lineK];
 
@@ -1474,16 +1529,19 @@ export default {
                                                 // styling part end
                                             }
                                             let currentHour = this.getCurrentHour(tableRow.production_hours);
-                                            console.log(currentHour);
+                                            // console.log(currentHour);
                                             
                                             // this.nthClass.push(newNthClass);
-                                             let number_Of_hours = Object.keys(line.hours).length;
+                                            let number_Of_hours = Object.keys(line.hours).length;
+                                            target += (line.average_target ?? 0) *(number_Of_hours);
                                             tableRow.lags_behind_the_target = (line.average_target ?? 0) *(number_Of_hours) - line.total_production;
                                             lags_behind_the_target += tableRow.lags_behind_the_target;
                                             let total_prod_target = (tableRow.average_target * number_Of_hours);
                                             let due_target = line.total_production - (line.average_target ?? 0) *(number_Of_hours);
-                                            tableRow.production_percent_cal = ((due_target / total_prod_target) * 100).toFixed(2);
-                                            tableRow.production_percent = ((due_target / total_prod_target) * 100).toFixed(2)+'%';
+                                            let production_percent = (due_target / total_prod_target) * 100;
+                                            tableRow.production_percent_color = production_percent < 0 ? 'red' : 'green';
+                                            tableRow.production_percent_cal = production_percent.toFixed(2);
+                                            tableRow.production_percent = production_percent.toFixed(2)+'%';
 
                                             // tableRow.lags_behind_the_target = (tableRow.average_target * currentHour) - tableRow.total_prod;
                                             // lags_behind_the_target += tableRow.lags_behind_the_target;
@@ -1502,6 +1560,10 @@ export default {
 
                                         tableRow.total_prod = Object.keys(this.tableData).reduce((sum,key)=>sum+parseFloat(this.tableData[key]['total_production']||0),0);
                                         tableRow.balance_prod = Object.keys(this.tableData).reduce((sum,key)=>sum+parseFloat(this.tableData[key]['balance_production']||0),0);
+                                        let total_production_percent = lags_behind_the_target / target * 100 * (-1);
+                                        tableRow.production_percent = total_production_percent.toFixed(2) + '%';
+                                        tableRow.production_percent_color = total_production_percent < 0 ? 'red' : 'green';
+
                                         tableRow.lags_behind_the_target = lags_behind_the_target;
                                         this.resultData.push(tableRow);
 
@@ -1782,6 +1844,9 @@ export default {
     }
     th{
         padding: 3px 0px;
+    }
+    .L{
+        background: #7587e5;
     }
     @media (max-width: 768px) {
         .min-vh-100 {

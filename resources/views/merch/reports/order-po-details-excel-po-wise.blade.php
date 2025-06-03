@@ -6,16 +6,24 @@
     </tr>
     <tr>
 
-        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="5">Total Order: {{ $total_order ?? '' }}</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="5">Total PO:{{ $total_po ?? '' }}</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="4">Total CM:{{ $total_cm ?? '' }}</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="4">Total Wash:{{ $total_wash ?? '' }}</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="4">Total FOB:{{ $total_fob ?? '' }}</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="2">Total Order: {{ $total_order ?? '' }}</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="2">Total PO:{{ $total_po ?? '' }}</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="2">Total PO Value:{{ round($total_po_value) ?? '' }}</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="2">Total Export Qty:{{ $total_export_po ?? '' }}</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="3">Total Export Value:{{ round($total_export_po_value) ?? '' }}</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="2">Total Hub Qty:{{ $total_hub_export_po ?? '' }}</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="2">Total Hub Value:{{ round($total_hub_export_po_value) ?? '' }}</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="3">Total Current Export Qty:{{ $total_this_export_po ?? '' }}</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="3">Total Current Export Value:{{ round($total_this_export_po_value) ?? '' }}</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="2">Total CM:{{ $total_cm ?? '' }}</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="2">Total Wash:{{ $total_wash ?? '' }}</th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="2">Total FOB:{{ $total_fob ?? '' }}</th>
 
     </tr>
     <tr>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Unit </th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Order No </th>
+        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Order type </th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">File No </th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Sales Contract No </th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;">Month</th>
@@ -58,6 +66,7 @@
                 <tr>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->unit ?? ''}}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->order_no ?? ''}}</td>
+                    <td style="font-size:11px;border:1px solid black;"> {{ $item->order_type ?? ''}}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->file_no ?? '' }}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->sales_contract_no ?? '' }}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->month ?? '' }}</td>
@@ -98,6 +107,7 @@
             <tr>
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->unit ?? ''}}</td>
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->order_no ?? ''}}</td>
+                <td style="font-size:11px;border:1px solid black;"> {{ $item->order_type ?? ''}}</td>
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->file_no ?? '' }}</td>
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->sales_contract_no ?? '' }}</td>
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->month ?? '' }}</td>

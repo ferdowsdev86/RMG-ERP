@@ -107,26 +107,49 @@
                                                         <label for="buyer">Buyer</label>
                                                     </div>
                                                 </div>
-                                                  <div class="col-md-12 " v-if="machines.length > 0">
+                                                  <div class="col-md-12 ">
                                                     <div class="row">
                                                         <div class="col-md-12 text-center border bg-primary py-1"><h5 class="font-weight-bold m-0 text-white">Line Layout</h5></div>
                                                         <div class="col-md-12 text-center border py-1 machine-container">
                                                             <div class="column border-0 py-0" style="min-height:30px !important;">
                                                                 <div class="box mb-0" style="height:30px !important;">
-                                                                    <div style="width: 15%;float: left;height:100%;text-align: center;"><b>Machine</b></div>
+                                                                    <!-- <div style="width: 15%;float: left;height:100%;text-align: center;"><b>Machine</b></div>
                                                                     <div style="width: 75%;float: left;height:100%;"><b>Operation</b></div>
-                                                                    <div style="width: 10%;float: left;height:100%;"><b>SMV</b></div>
+                                                                    <div style="width: 10%;float: left;height:100%;"><b>SMV</b></div> -->
+                                                                    <table class="table table-borderless table-sm" style="width:100%;">
+                                                                        <tbody>
+                                                                            <tr>
+                                                                                <td width="15%" class="text-center"><b>Machine</b></td>
+                                                                                <td width="65%" class="text-center"><b>Operation</b></td>
+                                                                                <td width="10%" class="text-center"><b>SMV</b></td>
+                                                                                <td width="20%" class="text-center"><div style="width:200px;"><b>Employee</b></div></td>
+                                                                            </tr>
+                                                                        </tbody>
+                                                                    </table>
                                                                 </div>
                                                             </div>
                                                             <div class="column border-0 py-0" style="min-height:30px !important;">
                                                                 <div class="box mb-0" style="height:30px !important;">
-                                                                    <div style="width: 15%;float: left;height:100%;text-align: center;"><b>Machine</b></div>
+                                                                    <!-- <div style="width: 15%;float: left;height:100%;text-align: center;"><b>Machine</b></div>
                                                                     <div style="width: 75%;float: left;height:100%;"><b>Operation</b></div>
-                                                                    <div style="width: 10%;float: left;height:100%;"><b>SMV</b></div>
+                                                                    <div style="width: 10%;float: left;height:100%;"><b>SMV</b></div> -->
+                                                                    <table class="table table-borderless table-sm" style="width:100%;">
+                                                                        <tbody>
+                                                                            <tr>
+                                                                                <td width="15%" class="text-center"><b>Machine</b></td>
+                                                                                <td width="65%" class="text-center"><b>Operation</b></td>
+                                                                                <td width="10%" class="text-center"><b>SMV</b></td>
+                                                                                <td width="20%" class="text-center"><div style="width:200px;"><b>Employee</b></div></td>
+                                                                            </tr>
+                                                                        </tbody>
+                                                                    </table>
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-12 machine-container border">
+                                                        <div class="col-md-12 text-center" v-if="tableLoader">
+                                                            <i class="fa fa-spinner fa-spin fa-2x text-primary"></i>
+                                                        </div>
+                                                        <div class="col-md-12 machine-container border" v-if="machines.length > 0 && tableLoader === false">
                                                             <!-- Column 1 -->
                                                             <draggable
                                                             v-model="column1"
@@ -137,24 +160,30 @@
                                                             >
                                                             <div v-for="mc in column1" :key="mc.mc_id" class="box" :class="mc.mc_id ? 'machine-exist' : ''">
                                                                 <template v-if="mc.mc_id">
-                                                                    
-                                                                    <div style="width: 5%;float: left;height:100%;text-align: center;">
-                                                                        <span class="badge badge-primary">{{ mc.sl }}</span>
-                                                                    </div>
-                                                                    <div style="width: 15%;float: left;height:100%;text-align: center;">
-                                                                        <img :src="`${url}/assets/images/${mc.mc_id === 59 ? 'user' : (mc.mc_id === 60 ? 'iron' : 'sewing-machine')}.png`" class="machine-icon" :alt="mc.mc_name"/>
-                                                                        <p>{{ mc.mc_name }}</p>
-                                                                    </div>
-                                                                    <div style="width: 70%;float: left;height:100%;">
-                                                                        <ul style="padding: 0; margin: 0; list-style: none;text-align: left;">
-                                                                            <li v-for="(opr,j) in mc.operations" :key="`${mc.id}_${j}`">{{ opr.operation_name }}</li>
-                                                                        </ul>
-                                                                    </div>
-                                                                    <div style="width: 10%;float: left;height:100%;">
-                                                                        <ul style="padding: 0; margin: 0; list-style: none;">
-                                                                            <li v-for="(opr,j) in mc.operations" :key="`${mc.id}_${j}`">{{ opr.smv }}</li>
-                                                                        </ul>
-                                                                    </div>
+                                                                    <table class="table table-borderless table-sm" style="width:100%;">
+                                                                        <tbody>
+                                                                            <tr v-for="(opr,j) in mc.operations" :key="j+'_1'">
+                                                                                <td width="15%" class="text-center" v-if="j===0" :rowspan="mc.operations.length">
+                                                                                    <span class="badge badge-primary">{{ mc.sl }}</span>
+                                                                                    <img :src="`${url}/assets/images/${mc.mc_id === 59 ? 'user' : (mc.mc_id === 60 ? 'iron' : 'sewing-machine')}.png`" class="machine-icon" :alt="mc.mc_name"/>
+                                                                                    <p>{{ mc.mc_name }}</p>
+                                                                                </td>
+                                                                                <td width="65%" class="text-left">{{ opr.operation_name }}</td>
+                                                                                <td width="10%" class="text-right">{{ opr.smv }}</td>
+                                                                               <td width="20%" class="text-left" v-if="j===0" :rowspan="mc.operations.length">
+                                                                                    <div style="width:200px;align-items: center;" class="d-flex justify-content-between" v-if="Object.keys(mc.suggested_employee).length">
+                                                                                        <img :src="`${url}${mc.suggested_employee?.as_pic}`" class="border" style="width: 65px;height: 65px;" />
+                                                                                        <div style="width:145px;">
+                                                                                            <p style="text-align: left;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;width: 145px;">{{mc.suggested_employee?.name }}</p>
+                                                                                            <span class="badge badge-success">{{ mc.suggested_employee?.efficiency_level }}%</span>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div style="width:200px;"></div>
+                                                                                </td>
+                                                                            </tr>
+                                                                        </tbody>
+                                                                    </table>
+
                                                                 </template>
                                                             </div>
                                                             </draggable>
@@ -169,7 +198,30 @@
                                                             >
                                                             <div v-for="mc in column2" :key="mc.mc_id" class="box" :class="mc.mc_id ? 'machine-exist' : ''">
                                                                <template v-if="mc.mc_id">
-                                                                <div style="width: 5%;float: left;height:100%;text-align: center;">
+                                                                    <table class="table table-borderless table-sm" style="width:100%;">
+                                                                        <tbody>
+                                                                            <tr v-for="(opr,j) in mc.operations" :key="j+'_1'">
+                                                                                <td width="15%" class="text-center" v-if="j===0" :rowspan="mc.operations.length">
+                                                                                    <span class="badge badge-primary">{{ mc.sl }}</span>
+                                                                                    <img :src="`${url}/assets/images/${mc.mc_id === 59 ? 'user' : (mc.mc_id === 60 ? 'iron' : 'sewing-machine')}.png`" class="machine-icon" :alt="mc.mc_name"/>
+                                                                                    <p>{{ mc.mc_name }}</p>
+                                                                                </td>
+                                                                                <td width="65%" class="text-left">{{ opr.operation_name }}</td>
+                                                                                <td width="10%" class="text-right">{{ opr.smv }}</td>
+                                                                                <td width="20%" class="text-left" v-if="j===0" :rowspan="mc.operations.length">
+                                                                                    <div style="width:200px;align-items: center;" class="d-flex justify-content-between" v-if="Object.keys(mc.suggested_employee).length">
+                                                                                        <img :src="`${url}${mc.suggested_employee?.as_pic}`" class="border" style="width: 65px;height: 65px;" />
+                                                                                        <div style="width:145px;">
+                                                                                            <p style="text-align: left;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;width: 145px;">{{mc.suggested_employee?.name }}</p>
+                                                                                            <span class="badge badge-success">{{ mc.suggested_employee?.efficiency_level }}%</span>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div style="width:200px;"></div>
+                                                                                </td>
+                                                                            </tr>
+                                                                        </tbody>
+                                                                    </table>
+                                                                    <!-- <div style="width: 5%;float: left;height:100%;text-align: center;">
                                                                         <span class="badge badge-primary">{{ mc.sl }}</span>
                                                                     </div>
                                                                     <div style="width: 15%;float: left;height:100%;text-align: center;">
@@ -185,7 +237,7 @@
                                                                         <ul style="padding: 0; margin: 0; list-style: none;">
                                                                             <li v-for="(opr,j) in mc.operations" :key="`${mc.id}_${j}`">{{ opr.smv }}</li>
                                                                         </ul>
-                                                                    </div>
+                                                                    </div> -->
                                                                 </template>
                                                             </div>
                                                             </draggable>
@@ -218,13 +270,12 @@ export default {
 name: "LineLayoutPlan",
 components: { draggable ,Pagination,DataTable },
 data() {
-
-    
     return {
         machines: [],
         column1: [],
         column2: [],
         url: window.location.origin,
+        // url: 'http://erp.mbm.group',
         loading: true,
         pageLoader: false,
         viewModal: false,
@@ -246,7 +297,7 @@ data() {
         buyers:[],
         viewData:{},
         fields:{},
-        dataUrl: "/industrial_engineering/operation-breakdown-list",
+        dataUrl: "/industrial_engineering/line-layout-plan-list",
         columns: [
             {
                 title: "SL",
@@ -339,6 +390,24 @@ data() {
                 orderable: true,
                 textAlign: 'center',
             },
+            {
+                title: "Total Machine",
+                type: "text",
+                key: "total_machine",
+                isVisible: true,
+                isFilter: true,
+                orderable: true,
+                textAlign: 'center',
+            },
+            {
+                title: "Total Employee",
+                type: "text",
+                key: "total_employee",
+                isVisible: true,
+                isFilter: true,
+                orderable: true,
+                textAlign: 'center',
+            },
 
             {
                 title: "Action",
@@ -358,12 +427,12 @@ data() {
                             action: this.editData,
                             disabled: row => false
                         },
-                        {
-                            label: "View",
-                            icon: "fa-eye",
-                            action: this.viewDetails,
-                            disabled: row => false
-                        }
+                        // {
+                        //     label: "View",
+                        //     icon: "fa-eye",
+                        //     action: this.viewDetails,
+                        //     disabled: row => false
+                        // }
                     ],
             },
         ],
@@ -432,7 +501,6 @@ methods: {
     },
     fetchLineStyle() {
         const line = this.lines[this.fields.hr_unit_id] ? this.lines[this.fields.hr_unit_id].find(l => parseInt(l.line_id) === parseInt(this.fields.line_id)) : null;
-        console.log(line);
         this.fields.line_machine_capacity = line ? line.machine_capacity : '';
         this.styles = [];
         axios.get(`/industrial_engineering/line-layout-plan-styles/${this.fields.hr_unit_id}/${this.fields.line_id}`)
@@ -446,13 +514,13 @@ methods: {
     fetchOperationBreakdownData() {
         this.tableLoader = true;
         const style = this.styles.find(s => parseInt(s.stl_id) === parseInt(this.fields.style_id));
-        this.fields.opb_id = style ? style.id : '';
-        this.fields.buyer_id = style ? style.mr_buyer_b_id : '';
+        this.fields.obm_id = style ? style.id : '';
+        this.fields.buyer_id = style ? style.buyer_id : '';
         this.machines = [];
         this.column1 = [];
         this.column2 = [];
         axios
-            .get(`/industrial_engineering/line-layout-plan-operation-breakdown-data/${this.fields.opb_id}`)
+            .get(`/industrial_engineering/line-layout-plan-operation-breakdown-data/${this.fields.obm_id}`)
             .then((response) => {
                 this.tableLoader = false;
                 this.machines = response.data;
@@ -468,13 +536,16 @@ methods: {
         this.errors={};
         this.editIndex= '';
         this.fields = {
-            opb_id:'',
+            obm_id:'',
             style_id:'',
             hr_unit_id:'',
             line_id:'',
             buyer_id:'',
 
         };
+        this.machines = [];
+        this.column1 = [];
+        this.column2 = [];
         this.modalType = 'Add';
         this.entryModal = true;
         this.modalTitle = 'Line Layout Plan';
@@ -484,11 +555,27 @@ methods: {
 
     save() {
         if(this.btnDisable) return;
-        if (this.fields.operationLists.length > 0)
+        if(!this.fields.hr_unit_id)
+        {
+            $.notify("Please select unit","error");
+            return;
+        }
+        if(!this.fields.line_id)
+        {
+            $.notify("Please select line","error");
+            return;
+        }
+        if(!this.fields.style_id)
+        {
+            $.notify("Please select style","error");
+            return;
+        }
+        if (this.machines.length > 0)
         {
             this.btnDisable = this.btnLoader = true;
+            this.fields = {...this.fields,machines:this.machines};
             axios
-            .post("/industrial_engineering/operation-breakdown", this.fields)
+            .post("/industrial_engineering/line-layout-plan", this.fields)
             .then(res => {
                 this.btnDisable = this.btnLoader = false;
                 $.notify(res.data.message,res.data.status);
@@ -497,34 +584,37 @@ methods: {
                     this.entryModal=false;
                     this.$refs.inside.getListData();
                     this.fields = {};
+                    this.machines = [];
+                    this.column1 = [];
+                    this.column2 = [];
                 }
-
             })
             .catch(err=>{
                 console.log(err);
             });
         }else{
-            $.notify('Please add at least one row into table!','error');
+            $.notify('No machine data selected','error');
         }
     },
     update() {
         if(this.btnDisable) return;
-        if (this.fields.operationLists.length > 0)
+        if (this.machines.length > 0)
         {
             this.btnDisable = this.btnLoader = true;
-            this.fields.total_aml = this.total_aml;
-            this.fields.total_op = this.total_op;
-            this.fields.total_hp = this.total_hp;
+            this.fields = {...this.fields,machines:this.machines};
             axios
-            .put("/industrial_engineering/operation-breakdown/"+this.fields.id, this.fields)
+            .put("/industrial_engineering/line-layout-plan/"+this.fields.id, this.fields)
             .then(res => {
-                this.btnDisable = this.btnLoader = false;
+                 this.btnDisable = this.btnLoader = false;
                 $.notify(res.data.message,res.data.status);
                 if(res.data.status === 'success')
                 {
                     this.entryModal=false;
+                    this.$refs.inside.getListData();
                     this.fields = {};
-                    this.getData();
+                    this.machines = [];
+                    this.column1 = [];
+                    this.column2 = [];
                 }
 
             })
@@ -540,41 +630,31 @@ methods: {
     {
         this.fields = {
             id:row.id,
-            hr_unit_id:row.hr_unit_id,
-            buyer_id:row.buyer_id,
+            obm_id:row.obm_id,
             style_id:row.style_id,
+            hr_unit_id:row.hr_unit_id,
             line_id:row.line_id,
-            style_qty: null,
-            efficiency: row.efficiency,
-            planed_working_hour: row.planed_working_hour,
-            target_hndrd_eff_ten_hrs:row.target_hndrd_eff_ten_hrs,
-            target_given_eff_ten_hrs:row.target_given_eff_ten_hrs,
-            target_given_eff_one_hrs:row.target_given_eff_one_hrs,
-            no_of_operator:row.no_of_operator,
-            no_of_helper:row.no_of_helper,
-            total_manpower:row.total_manpower,
-            machine_smv:row.machine_smv,
-            manual_smv:row.manual_smv,
-            total_smv:row.total_smv,
-            planed_target:row.planed_target,
-            pitch_time:row.pitch_time,
-            total_aml: row.total_aml,
-            total_op: row.total_op,
-            total_hp:row.total_hp,
-            operationLists:[],
+            buyer_id:row.buyer_id,
         };
-        this.fetchStyleTotalQty();
-        this.styles = [{buyer_id:row.buyer_id,stl_id:row.style_id,stl_no:row.stl_no+(row.se_name ? ' '+row.se_name : '')}];
+        this.styles = [{id:row.obm_id,buyer_id:row.buyer_id,stl_id:row.style_id,stl_no:row.stl_no+(row.se_name ? ' '+row.se_name : '')}];
+        const line = this.lines[this.fields.hr_unit_id] ? this.lines[this.fields.hr_unit_id].find(l => parseInt(l.line_id) === parseInt(this.fields.line_id)) : null;
+        this.fields.line_machine_capacity = line ? line.machine_capacity : '';
+        this.machines = [];
+        this.column1 = [];
+        this.column2 = [];
         this.modalType = 'Edit';
         this.entryModal = true;
-        this.modalTitle = 'Operation Breakdown Edit';
+        this.modalTitle = 'Line Layout Edit';
         this.tableLoader = true;
         axios
-            .get(`/industrial_engineering/operation-breakdown/${row.id}`)
+            .get(`/industrial_engineering/line-layout-plan/${row.id}`)
             .then((response) => {
                 this.tableLoader = false;
-                this.part_ids = response.data.part_ids;
-                this.fields.operationLists = response.data.operations;
+                this.machines = response.data;
+                // const mid = Math.ceil(this.machines.length / 2);
+                const total = this.machines.length;
+                this.column1 = this.machines.filter((_, index) => index % 2 === 1).map((mc,index) => ({ ...mc,sl: total - 1 - (index * 2) }));
+                this.column2 = this.machines.filter((_, index) => index % 2 === 0).map((mc,index) => ({ ...mc,sl: total - (index * 2) }));
             });
       
     },
@@ -741,7 +821,7 @@ input:checked + .slider:before {
     /* width: 80px; */
     text-align: center;
     
-    height: 75px;
+    height: 90px;
 }
 
 .machine-exist{
@@ -757,4 +837,5 @@ input:checked + .slider:before {
   -moz-user-select: none;
   -ms-user-select: none;
 }
+.machine-container table td{vertical-align:top !important;}
 </style>

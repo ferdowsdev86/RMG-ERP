@@ -17,12 +17,14 @@ Route::prefix('/mcontrading')->as('mcontrading.')->group(function (){
     Route::get('categoryData', 'MconTrading\Category\CategoryController@data');
     Route::resource('bookings', 'MconTrading\Booking\BookingController');
     Route::get('bookingData', 'MconTrading\Booking\BookingController@data');
-    Route::resource('pi', 'MconTrading\PI\PIController');
-    Route::get('piData', 'MconTrading\PI\PIController@data');
+    Route::resource('pi', 'MconTrading\PI\PiController');
+    Route::get('piData', 'MconTrading\PI\PiController@data');
     Route::get('invoice-list', 'MconTrading\Import\InvoiceController@index');
     Route::get('challan-list', 'MconTrading\Import\InvoiceController@challanList');
     Route::get('challan/{id}', 'MconTrading\Import\InvoiceController@challanDownload');
     Route::get('get-invoice-info/{id}', 'MconTrading\Import\InvoiceController@show');
+    Route::resource('gate-in-challan', 'MconTrading\GateInController');
+    Route::get('gate-in-challan-list-data', 'MconTrading\GateInController@list');
     Route::get('gate-in-entry', 'MconTrading\Import\InvoiceController@gateInEntry');
     Route::post('gate-in-store', 'MconTrading\Import\InvoiceController@gateInStore');
     Route::get('get-challan-info', 'MconTrading\Import\InvoiceController@getChallanInfo');
@@ -33,6 +35,7 @@ Route::prefix('/mcontrading')->as('mcontrading.')->group(function (){
     Route::get('do-grn/{id}', 'MconTrading\Import\InvoiceController@DoGRN');
     Route::get('packing/{id}', 'MconTrading\Import\InvoiceController@packing');
     Route::post('packing-save', 'MconTrading\Import\InvoiceController@packingStore');
+    Route::get('package-data/{id}', 'MconTrading\Import\InvoiceController@packageData');
     Route::get('labeling', 'MconTrading\Import\InvoiceController@labeling');
     Route::get('labeling/{id}', 'MconTrading\Import\InvoiceController@labelingInfo');
     Route::post('grn-confirm', 'MconTrading\Import\InvoiceController@GrnConfirm');
@@ -56,6 +59,10 @@ Route::group(['prefix' => 'mcontrading', 'namespace' => 'MconTrading'], function
     //     Route::resource('po', 'PurchaseOrderController');
     //     Route::post('/po-store', 'PurchaseOrderController@store');
     // });
+    Route::get('customer-receivable-list', 'Sales\DispatchController@customerReceivableList');
+    Route::get('customer-receivable', 'Sales\DispatchController@customerReceivable');
+    Route::get('customers-receive-invoice-list/{id}', 'Sales\DispatchController@receiveInvoiceList');
+
     Route::group(['prefix' => 'sales', 'namespace' => 'Sales'], function () {
         Route::get('po-data-list', 'PurchaseOrderController@dataList');
         
@@ -73,6 +80,7 @@ Route::group(['prefix' => 'mcontrading', 'namespace' => 'MconTrading'], function
         Route::post('po-info/{id}', 'PurchaseOrderController@poInfo');
         Route::post('/challan-store', 'PurchaseOrderController@challanStore');
         Route::post('/barcode-dispatch-data', 'DispatchController@barcodeDispatch');
+       
     });
 });
 

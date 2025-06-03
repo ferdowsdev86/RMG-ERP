@@ -283,8 +283,24 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 })->toArray();
 
                 DB::enableQueryLog();
+
+            $currentTargets = null;
+            $styleIds = [];
+            if ($request->opr_id == 2) {
+                $currentTargets = DB::table("pt_sewing_daily_line_targets as pt")
+                ->select("pt.id as pt_id", "pt.hr_line_id", "st.style_id", "s.stl_no")
+                ->leftJoin("daily_line_style_targets as st", "st.pt_sewing_id", "pt.id")
+                ->leftJoin("mr_style as s", "s.stl_id", "st.style_id")
+                ->where("st.production_date", $request->production_date)
+                ->where('pt.hr_unit_id', $request->unit_id)
+                ->where('pt.opr_id', $request->opr_id)->get();//->groupBy("hr_line_id");
+                
+                $styleIds = $currentTargets->pluck('style_id')->unique()->filter()->toArray();
+            }
+            
             $productions = DB::table("daily_productions as dp")
                 ->select(
+                    "pt.id as pt_id",
                     "h.hr_line_id",
                     "h.hr_line_name",
                     "h.hr_line_floor_id",
@@ -318,100 +334,40 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 ->when($request->has('floors') && is_array($request->floors) && count($request->floors) > 0, function ($q) use ($request) {
                     $q->whereIn("pt.hr_floor_id", $request->floors);
                 })
+                ->when($request->opr_id == 2 && count($styleIds) > 0, function ($query) use ($styleIds) {
+                    $query->whereIn('dp.stl_id', $styleIds);
+                })
                 ->when($request->opr_id == 2, function ($query) {
-                    // $query->whereNotExists(function ($q) {
-                    //     $q->select(DB::raw(1))
-                    //     ->from('po_operation_closes as p')
-                    //     ->whereColumn('p.po_id', 'dp.po_id')
-                    //     ->where('p.is_sewing_close', true);
-                    // });
                     $query->where(function ($sub) {
                         $sub->whereNull('pcls.is_sewing_close')
                             ->orWhere('pcls.is_sewing_close', '!=', true);
                     });
                 })
                 ->when($request->opr_id == 3, function ($query) {
-                    // $query->whereNotExists(function ($q) {
-                    //     $q->select(DB::raw(1))
-                    //     ->from('po_operation_closes as p')
-                    //     ->whereColumn('p.po_id', 'dp.po_id')
-                    //     ->where('p.is_finishing_close', true);
-                    // });
                     $query->where(function ($sub) {
                         $sub->whereNull('pcls.is_finishing_close')
                             ->orWhere('pcls.is_finishing_close', '!=', true);
                     });
                 })
-                // ->when($request->opr_id == 2, function ($query) {
-                //     $query->whereExists(function ($sub) {
-                //         $sub->select(DB::raw(1))
-                //             ->from('daily_productions as dp2')
-                //             ->leftJoin('po_operation_closes as pcls2', 'pcls2.po_id', '=', 'dp2.po_id')
-                //             ->whereColumn('dp2.stl_id', 'dp.stl_id')
-                //             ->where(function ($q) {
-                //                 $q->whereNull('pcls2.is_sewing_close')
-                //                 ->orWhere('pcls2.is_sewing_close', '!=', true);
-                //             });
-                //     });
-                // })
-                // ->when($request->opr_id == 3, function ($query) {
-                //     $query->whereExists(function ($sub) {
-                //         $sub->select(DB::raw(1))
-                //             ->from('daily_productions as dp2')
-                //             ->leftJoin('po_operation_closes as pcls2', 'pcls2.po_id', '=', 'dp2.po_id')
-                //             ->whereColumn('dp2.stl_id', 'dp.stl_id')
-                //             ->where(function ($q) {
-                //                 $q->whereNull('pcls2.is_finishing_close')
-                //                 ->orWhere('pcls2.is_finishing_close', '!=', true);
-                //             });
-                //     });
-                // })
-                // ->when($request->opr_id == 2, function ($query) {
-                //     $query->where(function ($q) {
-                //         $q->where(function ($sub) {
-                //             $sub->whereNull('pcls.is_sewing_close')
-                //                 ->orWhere('pcls.is_sewing_close', '!=', true);
-                //         })
-                //         ->orWhereExists(function ($sub) {
-                //             $sub->select(DB::raw(1))
-                //                 ->from('daily_productions as dp2')
-                //                 ->leftJoin('po_operation_closes as pcls2', 'pcls2.po_id', '=', 'dp2.po_id')
-                //                 ->whereColumn('dp2.stl_id', 'dp.stl_id')
-                //                 ->whereRaw('dp2.po_id != dp.po_id')
-                //                 ->whereColumn('dp2.mr_operation_type_id', 'dp.mr_operation_type_id')
-                //                 ->where(function ($q2) {
-                //                     $q2->whereNull('pcls2.is_sewing_close')
-                //                         ->orWhere('pcls2.is_sewing_close', '!=', true);
-                //                 });
-                //         });
-                //     });
-                // })
-                // ->when($request->opr_id == 3, function ($query) {
-                //     $query->where(function ($q) {
-                //         $q->where(function ($sub) {
-                //             $sub->whereNull('pcls.is_finishing_close')
-                //                 ->orWhere('pcls.is_finishing_close', '!=', true);
-                //         })
-                //         ->orWhereExists(function ($sub) {
-                //             $sub->select(DB::raw(1))
-                //                 ->from('daily_productions as dp2')
-                //                 ->leftJoin('po_operation_closes as pcls2', 'pcls2.po_id', '=', 'dp2.po_id')
-                //                 ->whereColumn('dp2.stl_id', 'dp.stl_id')
-                //                 ->whereRaw('dp2.po_id != dp.po_id')
-                //                 ->whereColumn('dp2.mr_operation_type_id', 'dp.mr_operation_type_id')
-                //                 ->where(function ($q2) {
-                //                     $q2->whereNull('pcls2.is_finishing_close')
-                //                         ->orWhere('pcls2.is_finishing_close', '!=', true);
-                //                 });
-                //         });
-                //     });
-                // })
-                // ->whereIn("dp.po_id", [28982, 28983, 28984])
-                // ->where("dp.po_id", 28306)
-                // ->where('dp.out_status', 0)
                 ->orderBy('h.serial', 'ASC')
                 ->orderBy('dp.updated_at', 'desc')
                 ->get();//->keyBy('po_id');
+
+            if (!is_null($currentTargets) && (int)$request->opr_id == 2) {
+                $currentTargets = $currentTargets->groupBy('hr_line_id');
+
+                // dd($productions);
+                $productions = $productions->map(function ($data) use ($currentTargets) {
+                    if (!isset($currentTargets[$data->hr_line_id])) {
+                        return null;
+                    }
+                    $allowedStyle = collect($currentTargets[$data->hr_line_id])->pluck('style_id')->toArray();
+
+                    return in_array($data->stl_id, $allowedStyle) ? $data : null;
+                    
+                })->filter()->values();
+            }
+            
 
             $poIds = $productions->pluck('po_id')->unique()->toArray();
 
@@ -426,6 +382,12 @@ class StyleWiseFinishHourlyProductionController extends Controller
                     return !in_array($item->po_id, $closedPoIds);
                 })->values();
             }
+
+            // $currentDatePts = $productions->where('prod_date', $request->production_date)->pluck('pt_id')->unique()->filter()->toArray();
+            
+
+            // Get targeted style
+            DB::table("daily_line_style_targets");
             
             $styleIds = $productions->pluck('stl_id')->unique()->filter()->toArray();
             $styles = DB::table('mr_style')->select('stl_id', 'stl_no')->whereIn('stl_id', $styleIds)->get()->keyBy('stl_id');
@@ -480,6 +442,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
             $orders = order_by_id();
             $pos = po_by_id();
             $clrs = material_color_by_id();
+
             $productions = $productions->groupBy($request->grp_by);
             
             if ($request->grp_by[0] == 'hr_line_id') { // line wise response
@@ -1533,11 +1496,12 @@ class StyleWiseFinishHourlyProductionController extends Controller
         }
 
         $styles = DB::table("daily_productions as dp")
-            ->select("s.stl_id", "s.stl_no as e_stl_no","dp.po_id")
+            ->select("s.stl_id", "dp.po_id",  DB::raw("CONCAT_WS('-', s.stl_no, se.se_name, s.stl_year) as e_stl_no"))
             ->where('dp.mr_operation_type_id', 1)
             ->whereIn('dp.po_id', $poIds)
             // ->leftJoin("mr_order_entry as oe", "oe.order_id", "po.mr_order_entry_order_id")
             ->leftJoin("mr_style as s", "s.stl_id", "dp.stl_id")
+            ->leftJoin("mr_season as se", "s.mr_season_se_id", "se.se_id")
             ->groupBy("s.stl_id")
             ->get();
 
@@ -1571,17 +1535,29 @@ class StyleWiseFinishHourlyProductionController extends Controller
 
     public function styleSearch(Request $request)
     {
-         $search_text = $request->search ?? null;
-         $data = [];
-         $data = DB::table("mr_style as s")
+        $search_text = $request->search ?? null;
+        $data = [];
+        $data = DB::table("mr_order_entry as oe")
+            ->leftJoin("mr_purchase_order as po", "oe.order_id", "po.mr_order_entry_order_id")
+            ->leftJoin("mr_style as s", "oe.mr_style_stl_id", "s.stl_id")
+            ->select("s.stl_id", "s.stl_no as e_stl_no", DB::raw("CONCAT_WS('-', s.stl_no, se.se_name, s.stl_year) as stl_no_name"))
             ->leftJoin("mr_season as se", "s.mr_season_se_id", "se.se_id")
-            ->select("s.stl_id", "s.stl_no as e_stl_no",
-                DB::raw("CONCAT_WS('-', s.stl_no, se.se_name, s.stl_year) as stl_no_name"))
             ->where(function ($q) use ($search_text) {
                     $q->where('s.stl_no', 'LIKE', "%{$search_text}%")
                         ->orWhere('s.stl_id', 'LIKE', "%{$search_text}%");
             })
+            ->groupBy("s.stl_id")
             ->get();
+
+        // $data = DB::table("mr_style as s")
+        //     ->leftJoin("mr_season as se", "s.mr_season_se_id", "se.se_id")
+        //     ->select("s.stl_id", "s.stl_no as e_stl_no",
+        //         DB::raw("CONCAT_WS('-', s.stl_no, se.se_name, s.stl_year) as stl_no_name"))
+        //     ->where(function ($q) use ($search_text) {
+        //             $q->where('s.stl_no', 'LIKE', "%{$search_text}%")
+        //                 ->orWhere('s.stl_id', 'LIKE', "%{$search_text}%");
+        //     })
+        //     ->get();
 
         return response()->json($data, 200);
     }

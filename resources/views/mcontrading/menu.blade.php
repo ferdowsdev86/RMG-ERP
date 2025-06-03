@@ -84,8 +84,8 @@ $segment4 = request()->segment(4);
             </a>
             <ul id="mcon-gate-in" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 <li>
-                    <a href="{{ url('/mcontrading/gate-in-entry') }}" class="iq-waves-effect">
-                        <i class="las la-plus-circle"></i><span>New Entry</span>
+                    <a href="{{ url('/mcontrading/gate-in-challan') }}" class="iq-waves-effect">
+                        <i class="las la-plus-circle"></i><span>Challan Receive</span>
                     </a>
                 </li>
                 <li>
@@ -165,6 +165,18 @@ $segment4 = request()->segment(4);
                 <li>
                     <a href="{{ url('/mcontrading/sales/challan') }}" class="iq-waves-effect">
                         <i class="las la-book"></i><span>Challan</span>
+                    </a>
+                </li>
+            </ul>
+        </li>
+         <li>
+            <a href="#mcon-customer-receivable" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
+               <i class="las la-file-invoice-dollar"></i> <span>Customer Receivable</span><i class="las la-angle-right iq-arrow-right"></i>
+            </a>
+            <ul id="mcon-customer-receivable" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                <li>
+                    <a href="{{ url('/mcontrading/customer-receivable') }}" class="iq-waves-effect">
+                        <i class="las la-receipt"></i> <span>Receivable List</span>
                     </a>
                 </li>
             </ul>

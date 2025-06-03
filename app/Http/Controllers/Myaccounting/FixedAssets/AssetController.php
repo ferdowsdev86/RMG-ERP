@@ -132,8 +132,7 @@ class AssetController extends Controller
 
     public function dataTable(Request $request)
     {
-        $query = FixedAssetBatch::with(['subject','uom','location','item_depreciations','goodsReceivedItemsStockIn.relGoodsReceivedItems.relProduct',
-        'goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote','unit'])
+        $query = FixedAssetBatch::with(['subject','uom','location','item_depreciations','goodsReceivedItemsStockIn.relGoodsReceivedItems.relProduct', 'goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote','unit'])
                 ->when($request->filled('search'), function ($q) use ($request) {
                     $q->where('batch', 'like', "%{$request->search}%")
                     ->orWhere(function($q) use ($request){
@@ -204,8 +203,6 @@ class AssetController extends Controller
                     $q->orderByDesc('id');
                 });
 
-
-
         if ($request->export == 'excel') {
             return $this->exportToExcel($query);
         }
@@ -214,10 +211,13 @@ class AssetController extends Controller
         $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
 
         $results->getCollection()->transform(function ($batch) {
+            // dd($batch);
             // Add custom accessor fields to the existing model attributes
             $batch->item_depreciations_total_amount = number_format($batch->item_depreciations_total_amount,2,'.','');
-            $batch->item_depreciations_last_month_amount = number_format($batch->item_depreciations_last_month_amount,2,'.','');
+            // $batch->item_depreciations_last_month_amount = number_format($batch->item_depreciations_last_month_amount,2,'.','');
             $batch->current_amount = number_format($batch->value - $batch->item_depreciations_total_amount,2,'.','');
+            $batch->item_depreciations_current_month_amount = number_format($batch->item_depreciations_current_month_amount,2,'.','');
+            $batch->item_depreciations_last_month_amount = number_format($batch->item_depreciations_current_month_amount,2,'.','');
             return $batch;
         });
         return new QueryBuilderBaseDataTableCollection($results);

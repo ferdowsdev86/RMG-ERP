@@ -219,11 +219,17 @@
                                                                             <i @click="toggleFilterModal('req_status', issueInfo.data.reqStatusList, $event)" class="las la-filter f-16"></i>
                                                                         </b>
                                                                     </th>
-                                                                    <th nowrap class="vertical-align text-left" width="150">
+                                                                    <th nowrap class="vertical-align text-left" width="80">
                                                                         <b :class="search.status != null && search.status.length > 0?'text-success':'text-default'">
                                                                             Status
                                                                             <i @click="toggleFilterModal('status', issueInfo.data.statusList, $event)" class="las la-filter f-16"></i>
                                                                         </b>
+                                                                    </th>
+                                                                    <th nowrap class="vertical-align text-center" width="80">
+                                                                      Warehouse
+                                                                    </th>
+                                                                    <th nowrap class="vertical-align text-center" width="80">
+                                                                      Bin
                                                                     </th>
                                                                 </tr>
                                                                 
@@ -248,6 +254,12 @@
                                                                         <td class="text-center">{{ roll.req_status }}</td>
                                                                         <td nowrap class="text-left">
                                                                             {{ roll.status }}
+                                                                        </td>
+                                                                        <td nowrap class="text-left">
+                                                                            {{ roll.warehouse_name }}
+                                                                        </td>
+                                                                        <td nowrap class="text-left">
+                                                                            {{ roll.bin_name }}
                                                                         </td>
                                                                     </tr>
                                                                 </template>

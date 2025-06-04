@@ -25,6 +25,7 @@ class GSLChallanController extends Controller
         $data['buyers'] = DB::table('mr_buyer')->pluck('b_name','b_id')->toArray();
         $data['user_unit_id'] = auth()->user()->employee->as_unit_id;
         $data['approve_permission'] = auth()->user()->can('GSL Challan Approve') || auth()->user()->hasRole('Super Admin') ? true : false;
+        $data['user_id'] = auth()->user()->id;
         return response()->json($data);
     }
 
@@ -38,7 +39,7 @@ class GSLChallanController extends Controller
         ->selectRaw("gc.id,gc.os_unit_id,gc.challan_no,DATE_FORMAT(gc.challan_date,'%Y-%m-%d') as challan_date,
         DATE_FORMAT(gc.challan_date,'%d-%b-%Y %h:%i %p') as challan_datetime,gc.licence_no,
         gc.transport_name,gc.driver_name,gc.contact,gc.vehicle_no,gc.order_code,gc.style_no,
-        gc.total_rolls,gc.total_roll_qty,gc.remarks,gc.created_by,ou.unit_name,gc.status,au.name as approved_by,gc.approved_date,
+        gc.total_rolls,gc.total_roll_qty,gc.remarks,gc.created_by as creator_id,ou.unit_name,gc.status,au.name as approved_by,gc.approved_date,
         ou.address,u.name as created_by,u.associate_id,unit.hr_unit_address,gc.clr_name")
         ->where('gc.user_unit_id',auth()->user()->unit_permissions())
         ->when($request->filled('search'), function ($q) use ($request) {

@@ -108,6 +108,11 @@ class BillTrackingService
 
     public function journal($billReceive, $approval, $cheque_type = null, $get_employee_id = null, $request)
     {
+        $journal_date = date('Y-m-d H:i:s');
+        if(in_array($request->payment_method, [5, 6]) && $request->payment_date){
+            $journal_date = date('Y-m-d H:i:s', strtotime($request->payment_date));
+        }
+        
         //dd($request->all());
         //dd($get_employee_id['id']);
         $data['status'] = false;
@@ -148,11 +153,11 @@ class BillTrackingService
             $total_aj_amount = 0;
 
             $cash_ledger = $this->getCashLedger($billReceive->unit_id);
-            if(!$cash_ledger){
-                $data['message'] = 'Cash ledger not found to settle this bill in cash. Please contact with Finance Department for the support. Ext: 1107';
+            if(in_array($request->payment_method, [1,4]) && !$cash_ledger){
+                $data['message'] = 'Cash ledger missing. Please contact with Finance Dept. for the support. Ext: 1107';
                 return $data;
             }
-
+            
             $bill_rcv_credit_account = $bank_name = $supplier_name = '';
             if($billReceive->supplier_id > 0){
                 $sup_info = $this->supplier_info($billReceive);
@@ -353,7 +358,7 @@ class BillTrackingService
                         $data['message'] = 'Journal debit and credit balance mismatch';
                         return $data;
                     }
-                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $bill_rcv_credit_account.$supplier_name, $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
+                    $journal = $this->financeService->saveLedgerEntries(5, $journal_date, 1, '', $bill_rcv_credit_account.$supplier_name, $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
 
                     if($journal['success'] == true)
                     {
@@ -450,7 +455,7 @@ class BillTrackingService
                                 $data['message'] = 'Journal debit and credit balance mismatch, l-757';
                                 return $data;
                             }
-                            $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax :: Bill No - '. $billReceive->invoice_no. $bank_name . $supplier_name, $vat_tax_item,  $exchangeRateId , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
+                            $vat_tax_journal = $this->financeService->saveLedgerEntries(5, $journal_date, 1, '', 'Bill Vat & Tax :: Bill No - '. $billReceive->invoice_no. $bank_name . $supplier_name, $vat_tax_item,  $exchangeRateId , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
                             $data['vat_tax_entry'] = $vat_tax_journal['entry'];
 
                             if($vat_tax_journal['success'] == true)
@@ -667,7 +672,7 @@ class BillTrackingService
                     $data['message'] = 'Journal debit and credit balance mismatch, l-462';
                     return $data;
                 }
-                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Courier ('.$courier->short_name.') Bill Payment :: Bill No - '. $billReceive->invoice_no . $bank_name . $supplier_name, $items,  $exchangeRateId , 0, 0, 0, 0, $json_data);
+                $journal = $this->financeService->saveLedgerEntries(5, $journal_date, 1, '', 'Courier ('.$courier->short_name.') Bill Payment :: Bill No - '. $billReceive->invoice_no . $bank_name . $supplier_name, $items,  $exchangeRateId , 0, 0, 0, 0, $json_data);
 
                 if($journal['success'] == true && $billReceive->supplier_id){
                     $supplier_ledger = (object)[
@@ -770,7 +775,7 @@ class BillTrackingService
                         $data['message'] = 'Journal debit and credit balance mismatch';
                         return $data;
                     }
-                    $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax :: Bill No - '. $billReceive->invoice_no . $bank_name . $supplier_name, $vat_tax_item,  $exchangeRateId , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
+                    $vat_tax_journal = $this->financeService->saveLedgerEntries(5, $journal_date, 1, '', 'Bill Vat & Tax :: Bill No - '. $billReceive->invoice_no . $bank_name . $supplier_name, $vat_tax_item,  $exchangeRateId , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
                     $data['vat_tax_entry'] = $vat_tax_journal['entry'];
                     $data['entry'] = $vat_tax_journal['entry'];
                     $data['random_code'] = $vat_tax_journal['random_code'];
@@ -955,7 +960,7 @@ class BillTrackingService
                         return $data;
                     }
 
-                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement :: Bill No - '. $billReceive->invoice_no . $bank_name . $supplier_name, $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
+                    $journal = $this->financeService->saveLedgerEntries(5, $journal_date, 1, '', 'Bill Settlement :: Bill No - '. $billReceive->invoice_no . $bank_name . $supplier_name, $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
                     $data['entry'] = $journal['entry'];
                     $data['random_code'] = $journal['random_code'];
                     //if($billReceive->supplier_id || $get_employee_id){
@@ -1236,7 +1241,7 @@ class BillTrackingService
                             $data['message'] = 'Journal debit and credit balance mismatch, l-757';
                             return $data;
                         }
-                        $vat_tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Vat & Tax :: Bill No - '. $billReceive->invoice_no . $bank_name . $supplier_name, $vat_tax_item,  $exchangeRateId , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
+                        $vat_tax_journal = $this->financeService->saveLedgerEntries(5, $journal_date, 1, '', 'Bill Vat & Tax :: Bill No - '. $billReceive->invoice_no . $bank_name . $supplier_name, $vat_tax_item,  $exchangeRateId , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
                         $data['vat_tax_entry'] = $vat_tax_journal['entry'];
                         $data['random_code'] = $vat_tax_journal['random_code'];
                         if($vat_tax_journal['success'] == true)
@@ -2784,6 +2789,11 @@ class BillTrackingService
                 $bank_name = ChartOfAccount::find($request->bank_ledger_id)->name;
             }
 
+            $journal_date = date('Y-m-d H:i:s');
+            if(in_array($request->payment_method, [5, 6]) && $request->payment_date){
+                $journal_date = date('Y-m-d H:i:s', strtotime($request->payment_date));
+            }
+            // dd($journal_date);
             foreach ($request->bills as $key => $bill) {
                 $item_data = [];
 
@@ -2822,39 +2832,17 @@ class BillTrackingService
                     }
                 }
 
-                if($request->bank_ledger_id)// && $cash_ledger)
-                {
-                    $cash_inv_total = 0;
-                    //first cash adjust with invoice amount, adjust the amount with bank/cash if select payment method both
-                    // if($total_cash_amount > 0)
-                    // {
-                    //     $item_data[] = [
-                    //         'cost_centre_id' => $cost_center,
-                    //         'sub_cost_center_id' => $sub_cost_center,
-                    //         'chart_of_account_id' => $cash_ledger,
-                    //         'debit' => 0,
-                    //         'credit' => $invoice_amount,
-                    //         'narration' => 'Supplier payment cash :: Invoice No. '.$invoice_no ,
-                    //         'type' => 'payment',
-                    //         'source' => $bill['id']
-                    //     ];
-
-                    //     $cash_inv_total += $invoice_amount;
-                    // }
-
-                    // if($total_bank_amount > 0)
-                    // {
-                        $item_data[] = [
-                            'cost_centre_id' => $cost_center,
-                            'sub_cost_center_id' => $sub_cost_center,
-                            'chart_of_account_id' => $request->bank_ledger_id,
-                            'debit' => 0,
-                            'credit' => $invoice_amount,
-                            'narration' => 'Supplier Payment :: Invoice No. '.$invoice_no.$cqn,
-                            'type' => 'payment',
-                            'source' => $bill['id']
-                        ];
-                    //}
+                if($request->bank_ledger_id){
+                    $item_data[] = [
+                        'cost_centre_id' => $cost_center,
+                        'sub_cost_center_id' => $sub_cost_center,
+                        'chart_of_account_id' => $request->bank_ledger_id,
+                        'debit' => 0,
+                        'credit' => $invoice_amount,
+                        'narration' => 'Supplier Payment :: Invoice No. '.$invoice_no.$cqn,
+                        'type' => 'payment',
+                        'source' => $bill['id']
+                    ];
                 }else{
                     $item_data[] = [
                         'cost_centre_id' => $cost_center,
@@ -2887,8 +2875,7 @@ class BillTrackingService
                     $json_data->details[] =  ['key'=> 'EXCHANGE RATE','value'=> $exchange_rate];
                 }
 
-                // dd($item_data);
-                $journal = $this->financeService->saveLedgerEntries(4, date('Y-m-d H:i:s'), 1, '', 'Bill Settlement :: Bill No - '.$invoice_no. ', Bank :: '. $bank_name . $cqn . ', Supplier :: '. $request->supplier, $item_data,  $exchange_rate_id , 0, 0, 0, 0, $json_data);
+                $journal = $this->financeService->saveLedgerEntries(4, $journal_date, 1, '', 'Bill Settlement :: Bill No - '.$invoice_no. ', Bank :: '. $bank_name . $cqn . ', Supplier :: '. $request->supplier, $item_data,  $exchange_rate_id , 0, 0, 0, 0, $json_data);
                 // dd($journal);
 
                 if($journal['success'] == true){
@@ -3169,33 +3156,11 @@ class BillTrackingService
                             }
 
                             $register = ChequeRegister::updateOrCreate($cr_data, $update_data);
-
-                            // $register = ChequeRegister::create([
-                            //     'bank_account_id' => $request->bank_id,
-                            //     'json_journal' => json_encode($journal_ids),
-                            //     'cheque_date' => date('Y-m-d'),
-                            //     'source' => 'bank-payment',
-                            //     'type' => $cheque_type ? $cheque_type : 'cheque',
-                            //     'debit_credit' => 'C',
-                            //     'amount' => $bill_amount30,
-                            //     'narration' => $request->remarks,
-                            //     'cheque_book_page_id' => $cheque_book_page->id,
-                            //     'subject_type' => self::SUPPLIER_TYPE[$supplier_explode[1]],
-                            //     'subject_id' => $request->supplier_id,
-                            //     'beneficiary' => $cheque_type == 'cash' ? 'CASH' : $beneficiary,
-                            //     'tax' => $tax_amount30,
-                            //     'vat' => $vat_amount30
-                            // ]);
-
                             if($register){
                                 ChequeBookPage::find($cheque_book_page->id)->update([
                                     'entry_id' => isset($journal_ids[0]) ? $journal_ids[0]['entry_id'] : NULL,
                                     'json_journal' => json_encode($journal_ids)
                                 ]);
-                                // ChequeBookPage::find($cheque_book_page->id)->update([
-                                //     'json_journal' => json_encode($journal_ids),
-                                //     'entry_id' => isset($journal_ids[0]) ? $journal_ids[0]['entry_id'] : NULL
-                                // ]);
                             }else{
                                 DB::rollback();
                                 $data['status'] = 'error';

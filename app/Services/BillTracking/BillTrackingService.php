@@ -2040,9 +2040,17 @@ class BillTrackingService
                 $data['message'] = 'Cash ledger not found to settle this bill in cash. Please contact with Finance Department for the support. Ext: 1107';
                 return $data;
             }
-
+            // dd($cash_ledger);
             if ($cash_ledger) {
-                $this->_billAmountSettlement($billReceive, $cnfData, $cash_ledger);
+                $stl_check = $this->_billAmountSettlement($billReceive, $cnfData, $cash_ledger);
+                // dd($stl_check);
+                if(isset($stl_check['success']) && $stl_check['success'] == true){
+                    $data['status'] = true;
+                    $data['message'] = 'C&F Settlement Successful!';
+                    $data['entry'] = $stl_check['entry'];
+                    $data['random_code'] = $stl_check['random_code'];
+                    return $data;
+                }
             }
         }
 
@@ -2276,7 +2284,7 @@ class BillTrackingService
             'show_json_data' => 1,
             'details' => $json_details,
             'subject_id' => $billReceive->id,
-            'subject_type' => 'Bill Payable',
+            'subject_type' => 'Bill Settlement',
             'unit_id' => $billReceive->unit_id
         ];
 
@@ -2307,6 +2315,7 @@ class BillTrackingService
         // dump($item_data);
 
         $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
+        // dd($journal);
         return $journal;
     }
 

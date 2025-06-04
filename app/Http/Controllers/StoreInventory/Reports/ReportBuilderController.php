@@ -16,6 +16,7 @@ use App\Models\BillTracking\Setup\BillType;
 use App\Exceptions\UserDisplayableException;
 use App\Models\Merch\OrderBomCostingBooking;
 use App\Notifications\Merch\NotifyWithEmail;
+use App\Packages\ActivityLog\RollActivityLog;
 use App\Services\StoreInventory\StoreService;
 use App\Models\StoreInventory\FabricColorRoll;
 use App\Models\StoreInventory\InspectionResult;
@@ -79,6 +80,8 @@ class ReportBuilderController extends Controller
                 ->select('id', 'item_name')
                 ->get();
             $data['colors'] = material_color_by_id();
+            $data['warehouses'] = warehouse_by_id();
+            $data['bins'] = bin_by_id();
             // $data['articles'] = article_by_id();
             // $data['uoms'] = uom_by_id();
             // $data['shades'] = thread_shade_by_id();
@@ -222,6 +225,30 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             } elseif ($input['report_type'] == 'erp_received') {
                 $data = $this->storeService->receivedReport($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $urldata = http_build_query($input) . "\n";
+                $result['url_data'] = url("/store_inventory/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'erp_issue_received') {
+                $data = $this->erp_issue_received_report($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $urldata = http_build_query($input) . "\n";
+                $result['url_data'] = url("/store_inventory/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'warehouse_fabric_summary') {
+                $data = $this->warehouse_fabric_summary($input);
                 $result['data']     = $data;
                 $result['input']    = $input;
                 $urldata = http_build_query($input) . "\n";
@@ -624,14 +651,14 @@ class ReportBuilderController extends Controller
 
             // Then apply the category filter conditionally based on the `category` input.
             if (isset($input['category']) && $input['category'] == 1) {
-                $query->where('i.mcat_id', 1); // FABRIC
+                $query->where('si.type', 1); // FABRIC
             } else {
                 $query->where('i.mcat_id', '!=', 1); // ACCESSORIES
             }
 
         // Order by `sid.id` and fetch the results.
         $query = $query->orderBy('sid.id', 'asc')
-            ->get(); 
+            ->get();
 
         $getUserId = collect($query)->pluck('created_by')->unique();
         $users = DB::table('users')->select('id', 'name', 'associate_id')->whereIn('id', $getUserId)->get()->keyBy('id');
@@ -708,7 +735,7 @@ class ReportBuilderController extends Controller
             )
             ->groupBy('ocu_key')
             ->get();
-         
+
         // 🔹 Fetch Related Data in Bulk (Better Performance)
         $getUserId = $query->pluck('created_by')->unique()->toArray();
         $users = DB::table('users')
@@ -2187,5 +2214,547 @@ class ReportBuilderController extends Controller
             ->distinct()
             ->get();
         return response()->json($colors);
+    }
+
+    public function erp_issue_received_report($input)
+    {
+        $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
+        $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
+
+        if($input['category'] == 1){
+            $query = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
+                ->select(
+                    'gi.receive_date',
+                    'gi.mr_supplier_id',
+                    'gi.mr_buyer_b_id as buyer_id',
+                    'gi.pkg_uom_id',
+                    'gi.challan_no',
+                    'gi.package',
+                    DB::raw("COALESCE(fcr.gi_order_id,fcr.order_id) as order_id"),
+                    'fcr.gi_clr_id as clr_id',
+                    'gi.id as gi_id',
+                    'gi.direct_status',
+                    'gi.gate_in_code',
+                    'gi.import_master_id',
+                    'fcr.unit_id','fcr.bin_id','b.name as bin','b.warehouse_id','w.name as warehouse',
+                    DB::raw("
+                    SUM(
+                        CASE
+                            WHEN fcr.ref_act_yds IS NOT NULL THEN fcr.ref_act_yds
+                            ELSE fcr.inv_yds
+                        END
+                    ) as receive_qty
+                "),
+                    DB::raw('count(fcr.roll_no) as roll'),
+                    DB::raw("CONCAT_WS('-', CASE WHEN fcr.gi_order_id IS NOT NULL THEN fcr.gi_order_id ELSE fcr.order_id END,
+                     CASE WHEN fcr.aw_clr_id > 0 THEN fcr.aw_clr_id ELSE 'n/a' END, fcr.unit_id,IFNULL(fcr.bin_id,0)) as ocu_key"),
+                    'fcr.art_id'
+                )
+                ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
+                ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+                ->leftJoin('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
+                ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
+                    $q->whereBetween('gi.receive_date', [$from_date, $to_date]);
+                })
+                ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+                    $q->whereIn('fcr.unit_id', $input['unit']);
+                })
+                ->when(isset($input['warehouse_id']) && !empty($input['warehouse_id']), function ($q) use ($input) {
+                    $q->where('b.warehouse_id', $input['warehouse_id']);
+                })
+                ->when(isset($input['bin_id']) && count($input['bin_id']), function ($q) use ($input) {
+                    $q->whereIn('fcr.bin_id', $input['bin_id']);
+                })
+                ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
+                    $q->whereIn('gi.mr_buyer_b_id', $input['buyers']);
+                })
+                ->when(isset($input['orders']) && count($input['orders']), function ($q) use ($input) {
+                    $q->where(function ($query) use ($input) {
+                        $query->whereIn('fcr.gi_order_id', $input['orders'])
+                            ->orWhere(function ($q2) use ($input) {
+                                $q2->whereNull('fcr.gi_order_id')
+                                    ->whereIn('fcr.order_id', $input['orders']);
+                            });
+                    });
+                })->whereIn('fcr.roll_type', [1, 3])
+                ->whereNotNull('fcr.created_at')
+                ->groupBy('ocu_key')
+                ->get();
+
+            $query2 = DB::table('mbm_store_inventory.st_issue_roll as sir')
+            ->leftJoin('mbm_store_inventory.st_issue_details as sid','sir.issue_details_id','sid.id')
+            ->leftJoin('mbm_store_inventory.st_issue as si', 'sid.issue_id', 'si.id')
+            ->leftJoin('mbm_store_inventory.st_requisition as sr', 'si.requisition_id', 'sr.id')
+            // ->leftJoin('mr_order_entry as o', 'sid.order_id', 'o.order_id')
+            // ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+            ->leftJoin("mr_cat_item as i", "i.id", "sid.item_id")
+            ->join('mbm_store_inventory.st_inventory as sinv','sir.roll_no','sinv.roll')
+            ->join('mbm_store_inventory.fabric_color_rolls as fcr','sir.roll_no','fcr.roll_no')
+            ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
+            ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+            ->leftJoin('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
+            ->selectRaw(
+                // "s.stl_no, o.order_code, o.order_qty,
+                "gi.receive_date,
+                    gi.mr_supplier_id,
+                    gi.pkg_uom_id,
+                    gi.challan_no,
+                    gi.package,
+                    gi.id as gi_id,
+                    gi.direct_status,
+                    gi.gate_in_code,
+                    gi.import_master_id,fcr.bin_id,b.name as bin,b.warehouse_id,w.name as warehouse,
+                 SUM(sid.qty) as qty, sid.stock,SUM(fcr.inv_yds - IFNULL(sinv.remaining_qty,0)) as issue_qty,
+                 sid.order_id,sid.clr_id,count(sir.roll_no) as issue_roll,count(fcr.roll_no) as roll,
+                CONCAT_WS('-',sid.order_id,sid.clr_id,si.unit_id,IFNULL(fcr.bin_id,0)) as ocu_key,
+                si.issue_date,
+                si.issue_no, sid.approved_consumption, sid.clr_id, si.created_by, sid.uom_id, sid.item_id,
+                si.buyer_id, si.unit_id, si.id, sr.requisition_no, si.requisition_id, SUM(
+                        CASE
+                            WHEN fcr.ref_act_yds IS NOT NULL THEN fcr.ref_act_yds
+                            ELSE fcr.inv_yds
+                        END
+                    ) as receive_qty"
+            )
+            ->where('si.type',1)
+             ->when(isset($from_date) && $from_date != '', function ($q) use ($from_date, $to_date) {
+                return $q->whereBetween('si.issue_date', [$from_date, $to_date]);
+            })
+            ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+                $q->whereIn('si.unit_id', $input['unit']);
+            })
+            ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
+                $q->whereIn('si.buyer_id', $input['buyers']);
+            })
+             ->when(isset($input['warehouse_id']) && !empty($input['warehouse_id']), function ($q) use ($input) {
+                $q->where('b.warehouse_id', $input['warehouse_id']);
+            })
+            ->when(isset($input['bin_id']) && count($input['bin_id']), function ($q) use ($input) {
+                $q->whereIn('fcr.bin_id', $input['bin_id']);
+            })
+            ->groupBy('ocu_key')
+            ->get();
+
+            $dirGateIn = array_unique(array_merge(collect($query)->where('direct_status', '1')->pluck('gi_id')->unique()->all(),collect($query2)->where('direct_status', '1')->pluck('gi_id')->unique()->all()));
+
+            $importMasterIds = array_unique(array_merge(collect($query)->where('direct_status', '0')->pluck('import_master_id')->unique()->all(),collect($query2)->where('direct_status', '0')->pluck('import_master_id')->unique()->all()));
+
+            $orderInfo = [];
+            if (!empty($dirGateIn)) {
+                $dirGateInOrderInfo = DB::table('mbm_store_inventory.direct_gate_in_child as dgic')
+                    ->leftJoin('cm_pi_details as cpd', 'dgic.pi_id', 'cpd.pi_id')
+                    ->leftJoin('cm_pi_master as pi', 'cpd.pi_id', 'pi.id')
+                    ->leftJoin('cm_pi_size_details as cpsd', 'cpd.id', '=', 'cpsd.cm_pi_details_id')
+                    ->leftJoin('mbmcomm.btb_child_pi as bcp', 'cpd.pi_id', 'bcp.cm_pi_master_id')
+                    ->leftJoin('mbmcomm.btb_master as bm', 'bcp.btb_master_id', 'bm.id')
+                    ->whereIn('dgic.gate_in_id', $dirGateIn)
+                    ->select('cpd.id as cm_pi_details_id', 'cpd.order_id', 'cpd.garments_qty as qty',
+                        DB::raw('COALESCE(cpsd.clr_id, cpd.clr_id) as clr_id'),
+                        'cpd.consumption', 'cpd.mr_cat_item_id as item_id', 'cpd.pi_id',
+                        DB::raw('COALESCE(cpsd.pi_qty, cpd.pi_qty) as pi_qty'),'pi.pi_no',
+                        DB::raw("CONCAT_WS('-',cpd.order_id, COALESCE(cpsd.clr_id, cpd.clr_id)) as group_key"),
+                         'bm.lc_number', 'bm.file_id')
+                    ->groupBy(DB::raw('COALESCE(cpsd.id, cpd.id)'))
+                    ->get()
+                    ->toArray();
+                $orderInfo = array_merge($orderInfo, $dirGateInOrderInfo);
+            }
+
+            if (!empty($importMasterIds)) {
+                $consignmentOrderInfo = DB::table('mbmcomm.import_child as ic')
+                    ->leftJoin('mbmcomm.import_child_pi as pi', 'ic.id', 'pi.import_child_id')
+                    ->leftJoin('cm_pi_master as pim', 'pi.cm_pi_master_id', 'pim.id')
+                    ->leftJoin('mbmcomm.import_child_item_details as pid', 'ic.id', 'pid.import_child_id')
+                    ->leftJoin('mbmcomm.btb_child_pi as bcp', 'pi.cm_pi_master_id', 'bcp.cm_pi_master_id')
+                    ->leftJoin('mbmcomm.btb_master as bm', 'bcp.btb_master_id', 'bm.id')
+                    ->whereIn('ic.import_id', $importMasterIds)
+                    ->select(
+                        'pi.cm_pi_details_id','pim.pi_no',
+                        'pi.order_id',
+                        'pi.garment_qty as qty',
+                        DB::raw('COALESCE(pid.clr_id, pi.clr_id) as clr_id'),
+                        'pi.consumption',
+                        'pi.mr_cat_item_id as item_id',
+                        'pi.cm_pi_master_id as pi_id',
+                        DB::raw('COALESCE(pid.pi_qty, pi.pi_qty) as pi_qty'),
+                        DB::raw("CONCAT_WS('-', pi.order_id, COALESCE(pid.clr_id, pi.clr_id)) as group_key"),
+                        'bm.lc_number',
+                        'bm.file_id',
+                        DB::raw('COALESCE(pid.id, pi.id) as coalesced_id')
+                    )
+                    ->groupBy('pi.order_id', 'clr_id', 'pi.cm_pi_master_id', 'coalesced_id')
+                    ->get()->toArray();
+                $orderInfo = array_merge($orderInfo, $consignmentOrderInfo);
+            }
+            $details = collect($orderInfo)->groupBy('group_key');
+
+            // $ordIds = collect($orderInfo)->pluck('order_id')->unique()->all();
+            // $ordIds = collect($query)->pluck('gi_order_id')->merge($ordIds)->unique()->all();
+            // $issueOrderIds = collect($query2)->pluck('order_id')->unique()->all();
+            // $ordIds = collect($ordIds)->merge($issueOrderIds)->unique()->all();
+            $ordIds = collect([
+                ...collect($orderInfo)->pluck('order_id'),
+                ...collect($query)->pluck('order_id'),
+                ...collect($query2)->pluck('order_id')
+            ])->unique()->values()->all();
+            $orders = DB::table('mr_order_entry as o')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                ->whereIn('o.order_id', $ordIds)
+                ->select('o.order_code', 'o.order_id', 'o.pcd', 'o.mr_style_stl_id as stl_id', 's.stl_no', 'o.order_qty',
+                 'o.order_delivery_date', 's.mr_season_se_id as se_id','o.mr_buyer_b_id')
+                ->get()
+                ->keyBy('order_id');
+
+            // dd($query->keyBy('ocu_key'),$query2->keyBy('ocu_key'));
+            $collection1 = $query->keyBy('ocu_key');
+            $collection2 = $query2->keyBy('ocu_key');
+
+            $merged = collect($collection1->keys()->merge($collection2->keys())->unique())
+            ->mapWithKeys(function ($key) use ($collection1, $collection2) {
+                $item1 = $collection1->get($key, []);
+                $item2 = $collection2->get($key, []);
+                return [$key => array_merge((array) $item1, (array) $item2)];
+            });
+
+            $data = collect([]);
+            if (count($merged) > 0) {
+                $supplier = supplier_by_id();
+                $colors = material_color_by_id();
+                $buyers = DB::table('mr_buyer')->pluck('b_shortname', 'b_id');
+                $uoms = uom_by_id();
+                $seasons = DB::table('mr_season')->pluck('se_name', 'se_id');
+                $items = item_by_id();
+                $unit = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
+                // $pis = pi_by_id();
+                // $file = DB::table('cm_file')->pluck('file_no', 'id');
+                $articles = article_by_id();
+                // dd($merged['17554-18832-1-0']);
+                $data = $merged->map(function ($q) use ($supplier, $buyers, $uoms, $orders, $colors, $seasons, $details, $items, $articles, $unit) {
+
+                    $pi_details = $details[$q['order_id'].'-'.$q['clr_id']] ?? [];
+                    $order_details = $orders[$q['order_id']] ?? [];
+                    return (array) [
+                        "unit_name" => $unit[$q['unit_id']]??null,
+                        "receive_date" => $q['receive_date'] ?? null,
+                        "issue_date" => $q['issue_date'] ?? null,
+                        "supplier" => $supplier[$q['mr_supplier_id']]->sup_name ?? '',
+                        "buyer_id" => $q['buyer_id'],
+                        "buyer" => $buyers[$q['buyer_id']] ?? null,
+                        "challan_no" => $q['challan_no'],
+                        "stl_no" =>  $order_details->stl_no ?? null,
+                        "pi_no" => isset($pi_details[0]) && isset($pi_details[0]->pi_no) ? $pi_details[0]->pi_no : null,
+                        // "lc_number" => isset($pi_details[0])?$pi_details[0]->lc_number:null,
+                        "se_id" => isset($order_details->se_id) && $order_details->se_id != null?($seasons[$order_details->se_id]??null):null,
+                        "order_code" =>  $order_details->order_code ?? null,
+                        "order_qty" =>  $order_details->order_qty ?? null,
+                        "pcd" =>  $order_details->pcd ?? null,
+                        "order_delivery_date" =>  $order_details->order_delivery_date ?? null,
+                        "consumption" => isset($pi_details[0]) && $pi_details[0]->consumption?$pi_details[0]->consumption:null,
+                        "pi_qty" => isset($pi_details[0]) && $pi_details[0]->pi_qty?$pi_details[0]->pi_qty:$q['receive_qty'],
+                        // "file_no" => (isset($pi_details[0]) && isset($pi_details[0]->file_id) && $file[$pi_details[0]->file_id])?$file[$pi_details[0]->file_id]:null,
+                        "item_name" => isset($pi_details[0]) && $pi_details[0]->item_id?$items[$pi_details[0]->item_id]->item_name:'',
+                        "color" => isset($colors[$q['clr_id']])
+                                    ? trim($colors[$q['clr_id']]->clr_name .
+                                        (!empty($colors[$q['clr_id']]->clr_addt_name)
+                                            ? " ({$colors[$q['clr_id']]->clr_addt_name})"
+                                            : ''
+                                        )
+                                    )
+                                    : '',
+
+                        "art_name" => isset($q['art_id']) ? $articles[$q['art_id']]->art_name : '',
+                        "roll" => $q['roll'],
+                        "issue_roll" => isset($q['issue_roll']) ? $q['issue_roll'] : null,
+                        "package" => $q['package'],
+                        "uom" => $uoms[$q['pkg_uom_id']]->measurement_short_name??'',
+                        "receive_qty" => $q['receive_qty'] ?? 0,
+                        "issue_qty" => isset($q['issue_qty']) ? $q['issue_qty'] : 0,
+                        "issue_no" => isset($q['issue_no']) ? $q['issue_no'] : null,
+                        'warehouse_id' => $q['warehouse_id'],
+                        'warehouse' => $q['warehouse'],
+                        'bin' => $q['bin']
+                    ];
+                })->values()->sortBy(function($item) {
+                    return strtotime($item['issue_date'] ?? $item['receive_date']);
+                })->all();
+            }
+
+            return [
+                'values' => $data,
+                'category' => $input['category'],
+                'report_name' => 'ERP ISSUE & RECEIVE',
+                'total_received_qty' => collect($data)->whereBetween('receive_date',[$from_date,$to_date])->sum('receive_qty')??0,
+                'total_issued_qty' => collect($data)->whereBetween('issue_date',[$from_date,$to_date])->sum('issue_qty')??0,
+            ];
+        }
+    }
+
+    public function warehouse_fabric_summary($input)
+    {
+        $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
+        $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
+
+        $fabricRolls = DB::table("mbm_store_inventory.fabric_color_rolls as fcr")
+            ->join('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+            // ->join('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
+            ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
+            ->leftJoin('mr_order_entry as o','fcr.gi_order_id','o.order_id')
+             ->whereNotNull('b.warehouse_id')
+             ->whereNotExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('mbm_store_inventory.st_inventory as sinv')
+                    ->whereColumn('sinv.roll', 'fcr.roll_no');
+            })
+            ->selectRaw("COALESCE(o.mr_buyer_b_id,gi.mr_buyer_b_id) as buyer_id,
+            b.warehouse_id,SUM(fcr.inv_yds) as total_qty,COUNT(fcr.roll_no) as total_roll,
+            CONCAT_WS('_',b.warehouse_id,COALESCE(o.mr_buyer_b_id,gi.mr_buyer_b_id)) as wb_key")
+             ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+                $q->whereIn('fcr.unit_id', $input['unit']);
+            })
+            ->when(isset($input['warehouse_id']) && !empty($input['warehouse_id']), function ($q) use ($input) {
+                $q->where('b.warehouse_id', $input['warehouse_id']);
+            })
+            ->when(isset($input['bin_id']) && count($input['bin_id']), function ($q) use ($input) {
+                $q->whereIn('fcr.bin_id', $input['bin_id']);
+            })
+            ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
+                $q->whereIn(DB::raw("COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id)"), $input['buyers']);
+            })
+            ->groupBy('wb_key')
+            ->get();
+
+        $stInventoryRolls = DB::table("mbm_store_inventory.st_inventory as sinv")
+            ->join("mbm_store_inventory.fabric_color_rolls as fcr",'sinv.roll','fcr.roll_no')
+            ->join('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+            // ->join('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
+            ->leftJoin('mr_order_entry as o','sinv.order_id','o.order_id')
+            ->selectRaw("o.mr_buyer_b_id as buyer_id,b.warehouse_id,SUM(sinv.remaining_qty) as total_qty,COUNT(sinv.roll) as total_roll,
+            CONCAT_WS('_',b.warehouse_id,o.mr_buyer_b_id) as wb_key")
+            ->where('sinv.remaining_qty','>',0)
+             ->whereNotNull('b.warehouse_id')
+            ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+                $q->whereIn('sinv.unit_id', $input['unit']);
+            })
+            ->when(isset($input['warehouse_id']) && !empty($input['warehouse_id']), function ($q) use ($input) {
+                $q->where('b.warehouse_id', $input['warehouse_id']);
+            })
+            ->when(isset($input['bin_id']) && count($input['bin_id']), function ($q) use ($input) {
+                $q->whereIn('fcr.bin_id', $input['bin_id']);
+            })
+            ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
+                $q->whereIn("o.mr_buyer_b_id", $input['buyers']);
+            })
+            ->groupBy('wb_key')
+            ->get();
+
+        $currentInventory = collect($fabricRolls)->merge($stInventoryRolls)->groupBy('wb_key')->map(function($q){
+            return [
+                'total_roll' => $q->sum('total_roll'),
+                'total_qty' => number_format($q->sum('total_qty'),2,'.',''),
+            ];
+        });
+
+        $rollReceived = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
+                ->selectRaw(
+                    "gi.mr_buyer_b_id as buyer_id,
+                    b.warehouse_id,
+                    SUM(CASE WHEN fcr.ref_act_yds IS NOT NULL THEN fcr.ref_act_yds ELSE fcr.inv_yds END) as total_qty,
+                   CONCAT_WS('_',IFNULL(b.warehouse_id,0),gi.mr_buyer_b_id) as wb_key
+                ")
+                ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
+                ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+                // ->leftJoin('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
+                //  ->whereNotNull('b.warehouse_id')
+                ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
+                    $q->whereBetween('gi.receive_date', [$from_date, $to_date]);
+                })
+                ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+                    $q->whereIn('fcr.unit_id', $input['unit']);
+                })
+                ->when(isset($input['warehouse_id']) && !empty($input['warehouse_id']), function ($q) use ($input) {
+                    $q->where('b.warehouse_id', $input['warehouse_id']);
+                })
+                ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
+                    $q->whereIn('gi.mr_buyer_b_id', $input['buyers']);
+                })
+                ->whereIn('fcr.roll_type', [1, 3])
+                ->groupBy('wb_key')
+                ->get()->keyBy('wb_key');
+
+        $rollIssue = DB::table('mbm_store_inventory.st_issue_roll as sir')
+            ->join('mbm_store_inventory.st_issue_details as sid','sir.issue_details_id','sid.id')
+            ->join('mbm_store_inventory.st_issue as si', 'sid.issue_id', 'si.id')
+            ->join('mbm_store_inventory.st_inventory as sinv','sir.roll_no','sinv.roll')
+            ->join('mbm_store_inventory.fabric_color_rolls as fcr','sir.roll_no','fcr.roll_no')
+            ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
+            ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+            // ->leftJoin('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
+            ->selectRaw(
+                "b.warehouse_id,si.buyer_id,
+                 SUM(sid.qty) as qty, sid.stock,SUM(sinv.qty - IFNULL(sinv.remaining_qty,0)) as total_qty,
+                CONCAT_WS('_',IFNULL(b.warehouse_id,0),si.buyer_id) as wb_key"
+            )
+            ->where('si.type',1)
+            // ->whereNotNull('b.warehouse_id')
+            ->when(isset($from_date) && $from_date != '', function ($q) use ($from_date, $to_date) {
+                return $q->whereBetween('si.issue_date', [$from_date, $to_date]);
+            })
+            ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+                $q->whereIn('si.unit_id', $input['unit']);
+            })
+            ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
+                $q->whereIn('si.buyer_id', $input['buyers']);
+            })
+             ->when(isset($input['warehouse_id']) && !empty($input['warehouse_id']), function ($q) use ($input) {
+                $q->where('b.warehouse_id', $input['warehouse_id']);
+            })
+            ->groupBy('wb_key')
+            ->get()->keyBy('wb_key');
+
+        // $gslRollIssue = DB::table('mbm_store_inventory.roll_activity_logs as a')
+        // ->join('mbm_store_inventory.fabric_color_rolls as fcr','a.subject_id','fcr.roll_no')
+        // ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
+        //  ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+        // ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(a.records, '$.differences.unit_id.new')) = ?", ['16'])
+        // ->where('a.description','Unit change by Internal Roll Transfer')
+        // ->where('a.name','Roll (Updated)')
+        // ->whereBetween('a.acted_at',[$from_date.' 00:00:01',$to_date.' 23:59:59'])
+        //  ->selectRaw("
+        //     CONCAT_WS('_', IFNULL(b.warehouse_id, 0), gi.mr_buyer_b_id) as wb_key,b.warehouse_id,gi.mr_buyer_b_id as buyer_id,
+        //     SUM(CAST(JSON_UNQUOTE(JSON_EXTRACT(a.records, '$.record.inv_yds')) AS DECIMAL(10,2))) as total_inv_yds
+        // ")
+        // ->groupBy('wb_key')
+        // ->get();
+
+        // $gslRollInvIssue = DB::table('mbm_store_inventory.roll_activity_logs as a')
+        // ->join('mbm_store_inventory.fabric_color_rolls as fcr','a.subject_id','fcr.roll_no')
+        // ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
+        //  ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+        // ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(a.records, '$.differences.unit_id.new')) = ?", ['16'])
+        // ->where('a.description','Unit change by Internal Roll Transfer')
+        // ->where('a.name','Inventory (Updated)')
+        // ->whereBetween('a.acted_at',[$from_date.' 00:00:01',$to_date.' 23:59:59'])
+        //  ->selectRaw("
+        //     CONCAT_WS('_', IFNULL(b.warehouse_id, 0), gi.mr_buyer_b_id) as wb_key,b.warehouse_id,gi.mr_buyer_b_id as buyer_id,
+        //     SUM(CAST(JSON_UNQUOTE(JSON_EXTRACT(a.records, '$.record.remaining_qty')) AS DECIMAL(10,2))) as total_inv_yds
+        // ")
+        // ->groupBy('wb_key')
+        // ->get();
+
+        // $currentGSLIssue = collect($gslRollIssue)->merge($gslRollInvIssue)->groupBy('wb_key')->map(function($q){
+        //     return number_format($q->sum('total_inv_yds'),2,'.','');
+        // });
+
+        $currentGSLIssue = DB::table(DB::raw("
+            (
+                SELECT
+                    CONCAT_WS('_', IFNULL(b.warehouse_id, 0), gi.mr_buyer_b_id) as wb_key,
+                    b.warehouse_id,
+                    gi.mr_buyer_b_id as buyer_id,
+                    SUM(CAST(JSON_UNQUOTE(JSON_EXTRACT(a.records, '$.record.inv_yds')) AS DECIMAL(10,2))) as total_inv_yds
+                FROM mbm_store_inventory.roll_activity_logs as a
+                JOIN mbm_store_inventory.fabric_color_rolls as fcr ON a.subject_id = fcr.roll_no
+                LEFT JOIN mbm_store_inventory.gate_in as gi ON fcr.gi_id = gi.id
+                LEFT JOIN mbm_store_inventory.st_bin as b ON fcr.bin_id = b.id
+                WHERE JSON_UNQUOTE(JSON_EXTRACT(a.records, '$.differences.unit_id.new')) = '16'
+                AND a.description = 'Unit change by Internal Roll Transfer'
+                AND a.name = 'Roll (Updated)'
+                AND a.acted_at BETWEEN '{$from_date} 00:00:01' AND '{$to_date} 23:59:59'
+                GROUP BY wb_key
+
+                UNION ALL
+
+                SELECT
+                    CONCAT_WS('_', IFNULL(b.warehouse_id, 0), gi.mr_buyer_b_id) as wb_key,
+                    b.warehouse_id,
+                    gi.mr_buyer_b_id as buyer_id,
+                    SUM(CAST(JSON_UNQUOTE(JSON_EXTRACT(a.records, '$.record.remaining_qty')) AS DECIMAL(10,2))) as total_inv_yds
+                FROM mbm_store_inventory.roll_activity_logs as a
+                JOIN mbm_store_inventory.fabric_color_rolls as fcr ON a.subject_id = fcr.roll_no
+                LEFT JOIN mbm_store_inventory.gate_in as gi ON fcr.gi_id = gi.id
+                LEFT JOIN mbm_store_inventory.st_bin as b ON fcr.bin_id = b.id
+                WHERE JSON_UNQUOTE(JSON_EXTRACT(a.records, '$.differences.unit_id.new')) = '16'
+                AND a.description = 'Unit change by Internal Roll Transfer'
+                AND a.name = 'Inventory (Updated)'
+                AND a.acted_at BETWEEN '{$from_date} 00:00:01' AND '{$to_date} 23:59:59'
+                GROUP BY wb_key
+            ) as merged_data
+        "))
+        ->select('wb_key','warehouse_id','buyer_id', DB::raw('SUM(total_inv_yds) as total_inv_yds'))
+        ->groupBy('wb_key')
+        ->get();
+
+        $warehouseIds = collect([
+                ...collect($fabricRolls)->pluck('warehouse_id'),
+                ...collect($stInventoryRolls)->pluck('warehouse_id'),
+                ...collect($rollReceived)->pluck('warehouse_id'),
+                ...collect($rollIssue)->pluck('warehouse_id'),
+                ...collect($currentGSLIssue)->pluck('warehouse_id')
+                // ...collect($gslRollInvIssue)->pluck('warehouse_id')
+            ])->unique()->values()->all();
+        $buyerIds = collect([
+                ...collect($fabricRolls)->pluck('buyer_id'),
+                ...collect($stInventoryRolls)->pluck('buyer_id'),
+                ...collect($rollReceived)->pluck('buyer_id'),
+                ...collect($rollIssue)->pluck('buyer_id'),
+                ...collect($currentGSLIssue)->pluck('buyer_id')
+                // ...collect($gslRollInvIssue)->pluck('buyer_id')
+            ])->unique()->values()->all();
+
+        $warehosues = DB::table('mbm_store_inventory.st_warehouse')->whereIn('id',$warehouseIds)->pluck('name','id')->toArray() + ['0' => 'No Warehouse'];
+        $buyers = DB::table('mr_buyer')->whereIn('b_id',$buyerIds)->pluck('b_name','b_id')->toArray();
+
+        $currentGSLIssue = $currentGSLIssue->pluck('total_inv_yds', 'wb_key');
+        $summary_data = [];
+
+        foreach ($warehosues as $warehouse_id => $warehouse) {
+            $warehouse_summary = [
+                'id' => $warehouse_id,
+                'name' => $warehouse,
+                'buyers' => [],
+                'total_received' => 0,
+                'total_issued' => 0,
+                'total_gsl_issued' => 0,
+                'total_day_issued' => 0,
+                'total_inv_roll' => 0,
+                'total_inv_yds' => 0,
+            ];
+
+            foreach ($buyers as $b_id => $b_name) {
+                $wb_key = $warehouse_id . '_' . $b_id;
+
+                $received = $rollReceived[$wb_key]->total_qty ?? 0;
+                $issued = $rollIssue[$wb_key]->total_qty ?? 0;
+                $gsl_issued = $currentGSLIssue[$wb_key] ?? 0; // still zero as per your logic
+                $inv_roll = $currentInventory[$wb_key]['total_roll'] ?? 0;
+                $inv_yds = $currentInventory[$wb_key]['total_qty'] ?? 0;
+
+                if ($received > 0 || $issued > 0 || $inv_roll > 0 || $inv_yds > 0) {
+                    $warehouse_summary['buyers'][$b_id] = [
+                        'b_id' => $b_id,
+                        'b_name' => $b_name,
+                        'received' => $received,
+                        'issued' => $issued,
+                        'gsl_issued' => $gsl_issued,
+                        'total_day_issued' => $issued + $gsl_issued,
+                        'inv_roll' => $inv_roll,
+                        'inv_yds' => $inv_yds
+                    ];
+
+                    $warehouse_summary['total_received'] += $received;
+                    $warehouse_summary['total_issued'] += $issued;
+                    $warehouse_summary['total_gsl_issued'] += $gsl_issued;
+                    $warehouse_summary['total_day_issued'] += $issued + $gsl_issued;
+                    $warehouse_summary['total_inv_roll'] += $inv_roll;
+                    $warehouse_summary['total_inv_yds'] += $inv_yds;
+                }
+            }
+
+            if (!empty($warehouse_summary['buyers'])) {
+                $summary_data[$warehouse_id] = $warehouse_summary;
+            }
+        }
+
+        return array_values($summary_data);
     }
 }

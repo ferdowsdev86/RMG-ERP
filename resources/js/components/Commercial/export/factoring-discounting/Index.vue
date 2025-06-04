@@ -539,7 +539,7 @@ export default {
             this.invoice_ids = [];
             if(this.selectAll && this.options.responseData.length > 0)
             {
-                this.invoice_ids = this.options.responseData;
+                this.invoice_ids = this.options.responseData.map(inv => inv.id);
             }
         },
         select_single_item()

@@ -72,6 +72,11 @@
         background: #fff !important;
         font-weight: bold;
     }
+    @media only screen and (max-width: 767px) {
+      .modal.left .modal-dialog, .modal.right .modal-dialog {
+            width: 100% !important;
+        }
+    }
 </style>
 @endsection
 
@@ -441,61 +446,67 @@
                                  <label for="challan_no">Challan No</label>
                              </div>
                         </div>
-                        <div class="col-md-12">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="form-group has-float-label">
-                                        <input type="date" name="bill_from_date" id="bill_from_date" class="form-control">
-                                        <label for="bill_from_date">From Bill Date</label>
-                                     </div>
+                        <div class="col-6 col-md-12">
+                            <div class="form-group has-float-label">
+                                <input type="date" name="bill_from_date" id="bill_from_date" class="form-control">
+                                <label for="bill_from_date">From Bill Date</label>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group has-float-label">
-                                        <input type="date" name="bill_to_date" id="bill_to_date" class="form-control">
-                                        <label for="bill_to_date">To Bill Date</label>
-                                     </div>
-                                </div>
-                            </div>
                         </div>
-                        <div class="col-md-12">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="form-group has-float-label">
-                                        <input type="date" name="audit_from_date" id="audit_from_date" class="form-control">
-                                        <label for="audit_from_date">From Audit Date</label>
-                                     </div>
+                        <div class="col-6 col-md-12">
+                            <div class="form-group has-float-label">
+                                <input type="date" name="bill_to_date" id="bill_to_date" class="form-control">
+                                <label for="bill_to_date">To Bill Date</label>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group has-float-label">
-                                        <input type="date" name="audit_to_date" id="audit_to_date" class="form-control">
-                                        <label for="audit_to_date">To Audit Date</label>
-                                     </div>
-                                </div>
-                            </div>
                         </div>
-                        <div class="col-md-12">
+  
+                        <div class="col-6 col-md-12">
+                            <div class="form-group has-float-label">
+                                <input type="date" name="audit_from_date" id="audit_from_date" class="form-control">
+                                <label for="audit_from_date">From Audit Date</label>
+                                </div>
+                        </div>
+                        <div class="col-6 col-md-12">
+                            <div class="form-group has-float-label">
+                                <input type="date" name="audit_to_date" id="audit_to_date" class="form-control">
+                                <label for="audit_to_date">To Audit Date</label>
+                                </div>
+                        </div>
+         
+                        <div class="col-6 col-md-12">
                             <div class="form-group has-float-label">
                                 <input type="text" name="bill_amount" id="bill_amount" class="form-control">
                                  <label for="bill_amount">Bill Amount</label>
                              </div>
                         </div>
 
-                        <div class="col-md-12">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="form-group has-float-label">
-                                        <input type="text" name="bill_min_amount" id="bill_min_amount" class="form-control">
-                                        <label for="bill_min_amount">Bill Min Amount</label>
-                                     </div>
+
+                        <div class="col-6 col-md-12">
+                            <div class="form-group has-float-label">
+                                <input type="text" name="bill_min_amount" id="bill_min_amount" class="form-control">
+                                <label for="bill_min_amount">Bill Min Amount</label>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group has-float-label">
-                                        <input type="text" name="bill_max_amount" id="bill_max_amount" class="form-control">
-                                        <label for="bill_max_amount">Bill Max Amount</label>
-                                     </div>
+                        </div>
+                         <div class="col-6 col-md-12">
+                            <div class="form-group has-float-label">
+                                <div class="input-group input-group-md mb-3 d- attribute-active">
+                                    <select name="payment_status" class="form-control rounded select2" id="payment_status">
+                                        <option value="">Select Please</option>
+                                        <option value="0">Not Paid</option>
+                                        <option value="1">Partially paid</option>
+                                        <option value="2">Full paid</option>
+                                    </select>
                                 </div>
+                                <label for="payment_status">Payment Status</label>
                             </div>
                         </div>
+                        <div class="col-6 col-md-12">
+                            <div class="form-group has-float-label">
+                                <input type="text" name="bill_max_amount" id="bill_max_amount" class="form-control">
+                                <label for="bill_max_amount">Bill Max Amount</label>
+                                </div>
+                        </div>
+                        
+    
 
                         <div class="col-md-12">
                             <div class="form-group has-float-label">
@@ -562,19 +573,7 @@
                                 <label for="status">Status</label>
                             </div>
                         </div>
-                        <div class="col-md-12">
-                            <div class="form-group has-float-label">
-                                <div class="input-group input-group-md mb-3 d- attribute-active">
-                                    <select name="payment_status" class="form-control rounded select2" id="payment_status">
-                                        <option value="">Select Please</option>
-                                        <option value="0">Not Paid</option>
-                                        <option value="1">Partially paid</option>
-                                        <option value="2">Full paid</option>
-                                    </select>
-                                </div>
-                                <label for="payment_status">Payment Status</label>
-                            </div>
-                        </div>
+                       
 
                     </div>
 
@@ -865,6 +864,7 @@ $(document).ready(function(){
     });
     $('#btn-filter').click(function () {
         table.ajax.reload();
+        $('#right_modal_navbar').modal('hide');
     });
 
     $('#btn-reset').click(function () {

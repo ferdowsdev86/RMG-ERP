@@ -297,11 +297,11 @@ class ChallanController extends Controller
                     $data['message'] = 'Please enter ship qty';
                     return $data;
                 }
-                $exportIds = collect($request->order)->pluck('export_master_id')->unique()->all();
-                $totalHubInvoice = ExportMaster::whereIn('id',$exportIds)->where('is_hub',1)->whereNull('hub_ex_factory_date')->count();
+                $exportInvoices = collect($request->order)->pluck('invoice')->unique()->all();
+                $totalHubInvoice = ExportMaster::whereIn('invoice_no',$exportInvoices)->where('is_hub',1)->whereNull('hub_ex_factory_date')->count();
                 if($totalHubInvoice > 0)
                 {
-                    ExportMaster::whereIn('id',$exportIds)->where('is_hub',1)->whereNull('hub_ex_factory_date')->update([
+                    ExportMaster::whereIn('invoice_no',$exportInvoices)->where('is_hub',1)->whereNull('hub_ex_factory_date')->update([
                         'hub_ex_factory_date' => $request->challan_date
                     ]);
                     DB::table('mbm_production.pr_challan_master')->where('id',$pr_challan_master_id)->update(['is_hub' => 1]);
@@ -885,9 +885,13 @@ class ChallanController extends Controller
 
             $data['master_data'] = DB::table('mbm_production.pr_challan_master as p')
             ->leftJoin('hr_unit as h','p.to_unit_id','h.hr_unit_id')
+            ->leftJoin('users as u','p.created_by','u.id')
+            ->leftJoin('hr_as_basic_info as b','u.associate_id','b.associate_id')
             ->where('p.id', $id)
-            ->select('p.*','h.hr_unit_name as destination_unit','h.hr_unit_address as destination_address','h.hr_unit_telephone as destination_telephone')
+            ->select('p.*','h.hr_unit_name as destination_unit','h.hr_unit_address as destination_address',
+            'h.hr_unit_telephone as destination_telephone','b.as_name as send_by','u.associate_id')
             ->first();
+
             $data['master_data']->hr_unit_short_name = $units[$data['master_data']->unit_id]['label'] ?? null;
             $data['master_data']->factory_information =$units[$data['master_data']->unit_id] ?? null;
             $data['master_data']->b_name = $buyers[$data['master_data']->mr_buyer_b_id]->label ?? null;
@@ -1053,11 +1057,11 @@ class ChallanController extends Controller
     {
         DB::beginTransaction();
         try {
-            $exportIds = collect($request->order)->pluck('export_master_id')->unique()->all();
-            $totalHubInvoice = ExportMaster::whereIn('id',$exportIds)->where('is_hub',1)->whereNull('hub_ex_factory_date')->count();
+            $exportInvoices = collect($request->order)->pluck('invoice')->unique()->all();
+            $totalHubInvoice = ExportMaster::whereIn('invoice_no',$exportInvoices)->where('is_hub',1)->whereNull('hub_ex_factory_date')->count();
             if($totalHubInvoice > 0)
             {
-                ExportMaster::whereIn('id',$exportIds)->where('is_hub',1)->whereNull('hub_ex_factory_date')->update([
+                ExportMaster::whereIn('invoice_no',$exportInvoices)->where('is_hub',1)->whereNull('hub_ex_factory_date')->update([
                     'hub_ex_factory_date' => $request->challan_date
                 ]);
             }

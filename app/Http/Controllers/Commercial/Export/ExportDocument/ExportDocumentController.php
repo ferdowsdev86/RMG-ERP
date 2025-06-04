@@ -974,6 +974,7 @@ class ExportDocumentController extends Controller
                 'a.mother_vessel',
                 'c.hr_unit_id',
                 'c.hr_unit_name',
+                'c.hr_unit_short_name',
                 'c.hr_unit_address',
                 'c.hr_unit_telephone',
                 'c.hr_unit_logo',
@@ -1064,8 +1065,9 @@ class ExportDocumentController extends Controller
             $pdf = PDF::loadView('commercial.export.export_data.vgm-pdf', compact('data', 'export_po_info', 'currentDate', 'signatureImage', 'gross_weight'))->download('apl_vgm.pdf');
         }
         if ($request['type'] == 'vgm') {
+
             // return view('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'));
-            return PDF::loadView('commercial.export.export_document.verified_gross_mass', compact('data', 'total_cartons', 'gross_weight'))->download('vgm.pdf');
+            return PDF::loadView('commercial.export.export_document.verified_gross_mass', compact('data', 'total_cartons', 'gross_weight'))->stream('vgm.pdf');
         }
     }
 

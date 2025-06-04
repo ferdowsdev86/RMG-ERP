@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
+use Exception;
 use TableActivityLog;
 use App\Models\Hr\Unit;
 use Illuminate\Support\Str;
@@ -38,6 +39,11 @@ class RollTransferController extends Controller
                         // INITIAL ROLL INFOS
                         $initialRollInfos = DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn('id', collect($rolls)->pluck('id')->all())->get()->keyBy('roll_no');
 
+                        collect($rolls)->map(function ($roll) {
+                            $fcr = FabricColorRoll::find($roll['id']);
+                            $fcr->remarks = $roll['remarks'];
+                            $fcr->save();
+                        });
                         $updated = FabricColorRoll::whereIn('id', collect($rolls)->pluck('id')->all())->update(['unit_id' => $request->to_unit_id]);
 
                         // MUTATE ROLL INFOS
@@ -209,14 +215,21 @@ class RollTransferController extends Controller
                                             'clr_id' => $_data->clr_id,
                                             'art_id' => $_data->art_id,
                                             'item_id' => $_data->item_id,
-                                            'item_type' => $stock->item_type,
-                                            'uom_id' => $stock->uom_id
+                                            'item_type' => 1,
+                                            'uom_id' => 6
                                         ]
                                     )->get()->keyBy('id');
 
+                                // DB::enableQueryLog();
 
-                                DB::enableQueryLog();
-                                DB::table("mbm_store_inventory.st_stocks")
+                                $_order = DB::table("mr_order_entry as o")
+                                            ->leftJoin("mr_order_bom_costing_booking as bm", "bm.order_id", "o.order_id")
+                                            ->where("o.order_id", $_data->order_id)
+                                            ->where("bm.mr_cat_item_id", $_data->item_id)
+                                            ->select('o.order_qty', 'bm.consumption', 'bm.garments_qty', 'bm.id as bm_id')
+                                            ->first();
+                                // try {
+                                    DB::table("mbm_store_inventory.st_stocks")
                                     ->updateOrInsert(
                                         [
                                             'unit_id' => $request->to_unit_id,
@@ -224,12 +237,12 @@ class RollTransferController extends Controller
                                             'clr_id' => $_data->clr_id,
                                             'art_id' => $_data->art_id,
                                             'item_id' => $_data->item_id,
-                                            'item_type' => $stock->item_type,
-                                            'uom_id' => $stock->uom_id,
-                                            'garment_qty' => $stock->garment_qty,
-                                            'pi_consumption' => $stock->pi_consumption, 
-                                            'order_qty' => $stock->order_qty, 
-                                            'bom_id' => $stock->bom_id
+                                            'item_type' => 1,
+                                            'uom_id' => 6,
+                                            'garment_qty' => !is_null($stock) && isset($stock->garment_qty) ? $stock->garment_qty : $_order->garments_qty,
+                                            'pi_consumption' => !is_null($stock) && isset($stock->pi_consumption) ? $stock->pi_consumption : $_order->consumption, 
+                                            'order_qty' => !is_null($stock) && isset($stock->order_qty) ? $stock->order_qty : $_order->order_qty, 
+                                            'bom_id' => !is_null($stock) && isset($stock->bom_id) ? $stock->bom_id : $_order->bm_id
                                         ],
                                         [
                                             $column => DB::raw("COALESCE($column, 0) + {$_data->qty}"),
@@ -239,6 +252,10 @@ class RollTransferController extends Controller
                                         ]
                                     );
 
+                                // } catch (Exception $exception) {
+                                //     dd($exception->getMessage());
+                                // }
+                                
                                 $newMutateStock = DB::table("mbm_store_inventory.st_stocks")
                                     ->where(
                                         [
@@ -247,8 +264,8 @@ class RollTransferController extends Controller
                                             'clr_id' => $_data->clr_id,
                                             'art_id' => $_data->art_id,
                                             'item_id' => $_data->item_id,
-                                            'item_type' => $stock->item_type,
-                                            'uom_id' => $stock->uom_id
+                                            'item_type' => 1,
+                                            'uom_id' => 6
                                         ]
                                     )->get()->keyBy('id');
 
@@ -257,11 +274,19 @@ class RollTransferController extends Controller
                         }
 
                         $initialRolls = DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn('id', $binnedRolls->pluck('id')->all())->get()->keyBy('roll_no');
-
+                        // dump('jjj');
+                        // dd($initialRolls);
                         // Update fabric_color_rolls
                         DB::table("mbm_store_inventory.fabric_color_rolls")
                             ->whereIn('id', $binnedRolls->pluck('id')->all())
                             ->update(['unit_id' => $request->to_unit_id]);
+
+                        collect($binnedRolls)->map(function ($roll) {
+                            // dd($roll);
+                            $fcr = FabricColorRoll::find($roll['id']);
+                            $fcr->remarks = $roll['remarks'];
+                            $fcr->save();
+                        });
 
                         $mutateRolls = DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn('id', $binnedRolls->pluck('id')->all())->get()->keyBy('roll_no');
 
@@ -294,7 +319,7 @@ class RollTransferController extends Controller
                         // dd($initialInventoryRolls, $mutateInventoryRolls);
 
                         TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $mutateInventoryRolls, $initialInventoryRolls, 'roll', ['description' => 'Unit change by Internal Roll Transfer']);
-
+                    
                     } else {
                         DB::rollBack();
                         $data['message'] = 'Can\'t transfer to same unit';
@@ -309,6 +334,8 @@ class RollTransferController extends Controller
                     return response()->json($data);
                 }
             }
+
+            // DB::rollBack();
         } catch (\Throwable $th) {
             DB::rollBack();
             $data['message'] = $th->getMessage();
@@ -334,7 +361,7 @@ class RollTransferController extends Controller
             ->leftJoin('mbm_store_inventory.st_inventory as inv', 'f.roll_no', 'inv.roll')
             ->where('f.gi_id', $id)
             ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE])
-            ->selectRaw("f.id,f.roll_no,f.sup_roll_no,o.order_code, o.order_id, s.stl_no, s.stl_id, po.po_no,f.wash_shrinkage_status,f.fp_status,f.inv_yds,f.unit_id,
+            ->selectRaw("f.remarks, f.id,f.roll_no,f.sup_roll_no,o.order_code, o.order_id, s.stl_no, s.stl_id, po.po_no,f.wash_shrinkage_status,f.fp_status,f.inv_yds,f.unit_id,
                     u.hr_unit_short_name as unit,
                     CASE WHEN c.pm_clr_addt_name IS NOT NULL THEN CONCAT(c.pm_clr_name, ' (', c.pm_clr_addt_name, ')') ELSE c.pm_clr_name END as clr_name,
                     CASE WHEN f.aw_clr_addt_name IS NOT NULL THEN CONCAT(f.aw_clr_name, ' (', f.aw_clr_addt_name, ')') ELSE f.aw_clr_name END as after_clr_group_name,

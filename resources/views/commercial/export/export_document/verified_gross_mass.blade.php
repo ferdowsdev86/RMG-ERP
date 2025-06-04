@@ -6,27 +6,19 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <link rel="stylesheet" href="{{ asset('assets/css/bootstrap-5-2-0.css') }}" />
     <title>Verified Gross Mass</title>
-
     <style>
-
-@page { margin: 120px 40px; }
-    #header { position: fixed; left: 0px; top: -100px; right: 0px; height: 120px;  text-align: center; }
-    #footer { position: fixed; left: 0px; bottom: -150px; right: 0px; height: 120px;  }
-    #footer .page:after { content: counter(page, upper-roman); }
-
-    @font-face {
-
-        font-family: "Z003";
-        font-family: "Times New Roman";
-
-
-    }
-        body{
-            /* font-family: "Times New Roman", Times, serif !important; */
-            /* margin:0mm 15mm 15mm 15mm !important; */
-
+        @page { margin: 0px 40px; }
+        #header { position: fixed; left: 0px; top: -100px; right: 0px; height: 120px;  text-align: center; }
+        #footer { position: fixed; left: 0px; bottom: -150px; right: 0px; height: 120px;  }
+        #footer .page:after { content: counter(page, upper-roman); }
+        @font-face {
+            font-family: "Z003";
+            font-family: "Times New Roman";
         }
-
+        body{
+            margin: 0 !important;
+            padding: 0 !important;
+        }
         p{
             font-weight: bold !important;
             font-size: 11px !important;
@@ -56,47 +48,25 @@
         .img-right{
             text-align: right !important;
         }
-
-         .bb-2 {
-                border-bottom: 2px solid #000;
-                margin-bottom: 3px !important;
-            }
-
-    .bb-2 p{
-        margin-left: 5px !important;
-        font-family: "Z003" !important;
-        font-size: 13px !important;
+        .bb-2 {
+            border-bottom: 2px solid #000;
+            margin-bottom: 3px !important;
         }
-
-
-      .br-2 {
-        border-right: 2px solid #000;
-        margin-top: 15px !important;
-
-      }
-
-
-
-
-
+        .bb-2 p{
+            margin-left: 5px !important;
+            font-family: "Z003" !important;
+            font-size: 13px !important;
+        }
+        .br-2 {
+            border-right: 2px solid #000;
+            margin-top: 15px !important;
+        }
     </style>
 </head>
 <body>
-    <div id="header">
-
+    <div id="content" style="background-image: url({{asset("assets/images/letterheads/$data->hr_unit_short_name.png")}});background-repeat: no-repeat;background-position: top center;background-size: cover;height: 100vh;margin-top: 0px;padding-top:150px;">
         <div class="row">
             <div class="col">
-              <div class="img-right">
-              <img style="text-align:right !important; max-height: 60px;" src="{{public_path($data->hr_unit_logo??'')}}" alt="Image Not Found" />
-              </div>
-            </div>
-          </div>
-
-    </div>
-    <div id="content">
-        <div class="row">
-            <div class="col">
-
                 <div class="row">
                     <div class="col">
                         <h4 class="text-center text-uppercase">Solas - (verified gross mass) declaration form by shipper (exporter)</h4>
@@ -104,7 +74,6 @@
                 </div>
                 <br>
                 <br>
-
                 <div class="row">
                     <div class="col">
                         <p class="text-uppercase line-height-1 mb-0">shipper: {{$data->hr_unit_name??''}} </p>
@@ -112,8 +81,6 @@
                         <br>
                         <p class="text-uppercase line-height-1">exp no: {{$data->exp_no??''}} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; type of commodity:&nbsp;&nbsp;{{$data->garment_description??''}} </p>
                         <p class="text-uppercase line-height-1">invoice no:{{$data->invoice_no??''}}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;  date:{{ (!empty($data->invoice_date)?(date("d-M-y",strtotime($data->invoice_date))):null) }} </p>
-
-
                         <br>
                         <br>
                         <p class="text-uppercase line-height-1">number of packages/boxes/cartons: {{$total_cartons??''}} Cartons</p>
@@ -128,7 +95,6 @@
                         <p >I/We the undersigned, duly mandated and authorized to sign the verified Gross Mass Declaration For related to SOLAS, do confirm that the informantion mentioned in this form are correct. If the declared wieght is found incorrect or questionable, we authorize our forwarder, {{$data->forwarder_name??''}}, to correct/amend the weight. Moreover, I/We agree that we will be solely liable for any kind of wrong declaration of VGM and carrier/forwarder can impose penalty on us for such faulty declaration. I/We agree that Carrier is entitled to rely on the accuracy of such weights and to counter-sign or endorse it as Carrier's own certified weight, to the {{$data->mother_vessel??''}} carrying the cargo. If there is any wrong declaration of VGM from our end, we know & agree that there will be penalty, claims or other costs resulting from any incorrect or questionable certification of the weight provided by us. We are also confirming that we have mentioned the same weight in the custom document, invoice and packing list.</p>
                     </div>
                 </div>
-
                 <div class="row">
                     <table class="table table-borderless">
                         <tbody style="width: 100%">
@@ -140,17 +106,16 @@
                             <tr>
                                 <td style="text-align: left;">
                                     @if($data->hr_unit_id == 1)
-                                    <img src="{{ public_path('assets/commercial/images/signature/mbm_zahead.png') }}" class="img-fluid mb-4 radius-10" width="150" height="100" alt="logo">
+                                    <img src="{{ public_path('assets/commercial/images/signature/mbm_zahead.png') }}" class="img-fluid mb-4 radius-10" width="150" alt="Signature">
                                     @elseif($data->hr_unit_id == 2)
-                                    <img src="{{ public_path('assets/commercial/images/signature/ceil_zahead.png') }}" class="img-fluid mb-4 radius-10" width="150" height="100" alt="logo">
+                                    <img src="{{ public_path('assets/commercial/images/signature/ceil_zahead.png') }}" class="img-fluid mb-4 radius-10" width="150" alt="Signature">
                                     @elseif ($data->hr_unit_id == 3)
-                                    <img src="{{ public_path('assets/commercial/images/signature/aql_zahead.png') }}" class="img-fluid mb-4 radius-10" width="150" height="100" alt="logo">
+                                    <img src="{{ public_path('assets/commercial/images/signature/aql_zahead.png') }}" class="img-fluid mb-4 radius-10" width="150" alt="Signature">
                                     @endif
                                 </td>
                             </tr>
                         </tbody>
                     </table>
-
                 </div>
                 <div class="row">
                     <div class="col">
@@ -164,41 +129,6 @@
 
             </div>
         </div>
-
-
-    </div>
-
-    <div id="footer">
-        <div class="row bb-2">
-
-            <p>{{$data->hr_unit_name??''}}</p>
-
-        </div>
-
-        <div class="row footer-address-section">
-            <table class="table table-borderless" style="width: 100%">
-                <tbody >
-                    <tr >
-                        <td width="49%" class="br-2">
-                            <div >
-                                <p >Factory:{{$data->hr_unit_name??''}}</p>
-                                <p >{{$data->hr_unit_telephone??''}}</p>
-                                <p >Email:mbmcomm@mbmdhaka.com</p>
-                            </div>
-
-                        </td>
-                        <td width="2%" >{{' '}}</td>
-
-                        <td class="padding-10" width="49%" style="text-align: left;">
-                            <p>Corporate Office: Plot: # 1358, Road # 50 (old),9 (new)</p>
-                            <p>Avenue # 11, Mirpur DOHS,Dhaka, PABX: +8809611 411 411</p>
-                            <p>Email:info@mbmdhaka.com</p></td>
-                    </tr>
-
-                </tbody>
-            </table>
-
-          </div>
     </div>
 </body>
 </html>

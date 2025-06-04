@@ -124,6 +124,7 @@ class CuttingProductionReportController extends Controller
                                         ->where('po.cutting_close_status', false)
                                         ->where('p.mr_operation_type_id',1)
                                         ->where('p.status','Out')
+                                        // ->whereIn('p.po_id', [44486, 44487, 44820, 44822, 44823, 44824, 44825, 44826])
                                         // ->where('po.po_ex_fty','>=',date('Y-m-d',strtotime($request->production_date.' -7 days')))
                                         ->groupBy('group_key');
             // End of Cutting Production Report
@@ -177,12 +178,14 @@ class CuttingProductionReportController extends Controller
                                                 ->where('po.cutting_close_status', false)
                                                 ->where('p.mr_operation_type_id',2)
                                                 ->where('p.status','In')
+                                                // ->whereIn('p.po_id', [44486, 44487, 44820, 44822, 44823, 44824, 44825, 44826])
                                                 ->groupBy('group_key');
 
             $dailyProductionAllData = DB::table('daily_productions as d')
                                             ->select("d.*", DB::raw("CONCAT_WS('-', hr_unit_id, stl_id, order_id, po_id, clr_id, mr_operation_type_id, status) as grp_key"))
                                             ->where('prod_unit_id', $request->unit_id)
                                             ->whereIn('mr_operation_type_id', [1 , 2])
+                                            // ->whereIn('d.po_id', [44486, 44487, 44820, 44822, 44823, 44824, 44825, 44826])
                                             // ->when(count($po_ids) > 0, function($q) use ($po_ids){
                                             //     $q->whereIn('d.po_id',$po_ids);
                                             // })
@@ -193,6 +196,54 @@ class CuttingProductionReportController extends Controller
             unset($dailyProductionAllData);
 
             $dataList = collect($dailyProductionReport->get())->merge($dailyProductionSewingReport->get());
+            // dd($dataList->where('prod_date', $request->production_date));
+
+            $allPOs = $dataList->pluck('po_id')->unique()->toArray();
+
+            // $missingPos = [44486, 44487, 44820, 44822, 44823, 44824, 44825, 44826];
+
+            $todaysProduction = DB::table("daily_productions as dp")
+                ->select(DB::raw("SUM(dp.prod_qty) as total"), "po.po_id")
+                ->leftJoin("mr_purchase_order as po", "po.po_id", "dp.po_id")
+                ->where('dp.prod_date', $request->production_date)
+                ->where("po.cutting_close_status", false)
+                ->where("dp.prod_unit_id", $request->unit_id)
+                ->where("dp.mr_operation_type_id", 2)
+                ->where("dp.status", "In")
+                ->whereIn("dp.po_id", $allPOs)
+                ->groupBy("po_id")
+                ->get()->keyBy("po_id");
+
+
+            $totalCutting = DB::table("daily_productions as dp")
+                ->select(DB::raw("SUM(dp.prod_qty) as total"), "po.po_id")
+                ->leftJoin("mr_purchase_order as po", "po.po_id", "dp.po_id")
+                ->where('dp.prod_date', '<=', $request->production_date)
+                ->where("po.cutting_close_status", false)
+                ->where("dp.prod_unit_id", $request->unit_id)
+                ->where("dp.mr_operation_type_id", 1)
+                ->where("dp.status", "Out")
+                ->whereIn("dp.po_id", $allPOs)
+                ->groupBy("po_id")
+                ->get()->keyBy("po_id");
+
+            $totalSewing = DB::table("daily_productions as dp")
+                ->select(DB::raw("SUM(dp.prod_qty) as total"), "po.po_id")
+                ->leftJoin("mr_purchase_order as po", "po.po_id", "dp.po_id")
+                ->where('dp.prod_date', '<=', $request->production_date)
+                ->where("po.cutting_close_status", false)
+                ->where("dp.prod_unit_id", $request->unit_id)
+                ->where("dp.mr_operation_type_id", 2)
+                ->where("dp.status", "In")
+                ->whereIn("dp.po_id", $allPOs)
+                ->groupBy("po_id")
+                ->get()->keyBy("po_id");
+
+
+            
+
+            // dd($totalCutting, $totalSewing);
+
 
             $getPacking = DB::table('mbm_production.pr_challan_child as pc')
                 ->join('mbm_production.pr_challan_master as pm','pc.pr_challan_master_id','pm.id')
@@ -221,7 +272,7 @@ class CuttingProductionReportController extends Controller
             // end get and stuffing ref po
 
             $data = [];
-            collect($dataList)->map(function ($dailyProduction) use (&$data, $dailyProductionGrp, $request,$operations,$getPacking) {
+            collect($dataList)->map(function ($dailyProduction) use (&$data, $dailyProductionGrp, $request,$operations,$getPacking, $totalCutting, $totalSewing, $todaysProduction) {
 
                 $key1 = $dailyProduction->hr_unit_id . '-' . $dailyProduction->stl_id . '-' . $dailyProduction->order_id . '-'. $dailyProduction->po_id . '-' . $dailyProduction->clr_id . '-1-Out';
                 $dailyProductionQty = isset($dailyProductionGrp[$key1]) ? collect($dailyProductionGrp[$key1]) : collect([]);
@@ -232,10 +283,17 @@ class CuttingProductionReportController extends Controller
                 $created_at = Carbon::parse($dailyProduction->created_at)->format('Y-m-d');
                 $dailyProduction->dayOutCutting = $dailyProductionQty->where('prod_date',$request->production_date)->sum('prod_qty') ?? 0;
 
-                $dailyProduction->totalProdQty = $dailyProductionQty->sum('prod_qty') ?? 0;  // Total Cutting Quantity
+                $dailyProduction->totalProdQty = isset($totalCutting[$dailyProduction->po_id]) && isset($totalCutting[$dailyProduction->po_id]->total) ? $totalCutting[$dailyProduction->po_id]->total : 0;
+                // dd($dailyProduction->po_id);
 
-                $dailyProduction->dayInputSewing = $dailyProductionQtySewing->where('prod_date',$request->production_date)->sum('prod_qty') ?? 0;
-                $dailyProduction->dayInputTotalSewing = $dailyProductionQtySewing->sum('prod_qty') ?? 0;
+                // $dailyProduction->totalProdQty = $dailyProductionQty->sum('prod_qty') ?? 0;  // Total Cutting Quantity
+
+                // $dailyProduction->dayInputSewing = $dailyProductionQtySewing->where('prod_date',$request->production_date)->sum('prod_qty') ?? 0;
+                $dailyProduction->dayInputSewing = isset($todaysProduction[$dailyProduction->po_id]) && isset($todaysProduction[$dailyProduction->po_id]->total) ? $todaysProduction[$dailyProduction->po_id]->total : 0;
+                // dd($dailyProductionQtySewing);
+                $dailyProduction->dayInputTotalSewing = isset($totalSewing[$dailyProduction->po_id]) && isset($totalSewing[$dailyProduction->po_id]->total) ? $totalSewing[$dailyProduction->po_id]->total : 0;
+
+                // $dailyProduction->dayInputTotalSewing = $dailyProductionQtySewing->sum('prod_qty') ?? 0;
                 $dailyProduction->opr_name = isset($operations[$dailyProduction->mr_operation_type_id]) ? $operations[$dailyProduction->mr_operation_type_id] : null;
                 // $dailyProduction->po_no = isset($purchase_orders[$dailyProduction->po_id]) ? $purchase_orders[$dailyProduction->po_id]->po_no : null;
                 // $dailyProduction->po_ex_fty = isset($purchase_orders[$dailyProduction->po_id]) ? $purchase_orders[$dailyProduction->po_id]->po_ex_fty : null;

@@ -2331,7 +2331,7 @@ class SupportController extends Controller
                 ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'b.associate_id', 'b.as_emp_type_id')
                 ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
                 ->whereBetween('m.in_date', [$startDate, $endDate])
-                ->where('m.out_time', '>', DB::raw("CONCAT(m.in_date, ' 21:59:59')"))
+                ->where('m.out_time', '>', DB::raw("CONCAT(m.in_date, ' 20:59:59')"))
                 ->where('m.in_time', '<', DB::raw("CONCAT(m.in_date, ' 11:00:00')"))
                 ->whereNotNull('m.shift_end')
                 ->whereDate('m.shift_end', DB::raw('m.in_date'))

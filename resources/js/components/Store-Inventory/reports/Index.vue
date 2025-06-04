@@ -34,7 +34,7 @@
 
                         <div
                             class="row pt-4"
-                            v-if="['erp_issue','erp_received','erp_return','direct_issue','direct_received'].includes(fields.report_type)" >
+                            v-if="['erp_issue','erp_received','warehouse_fabric_summary','erp_issue_received','erp_return','direct_issue','direct_received'].includes(fields.report_type)" >
                             <div class="col-sm-3">
                                 <button
                                     class="btn btn-sm w-100p btn-outline-primary"
@@ -114,7 +114,7 @@
                             </div>
                             <!-- <template v-if="fields.searchBy == 'challan'"> -->
 
-                                <div  v-if="!['erp_issue','erp_return','erp_received','order_status','direct_issue','direct_received','updated_roll_details','erp_stock'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize " :class="(fields.report_type != 'initial_inventory' && fields.report_type != 'challan_received')?'has-required':''">
+                                <div  v-if="!['erp_issue_received','warehouse_fabric_summary','erp_issue','erp_return','erp_received','order_status','direct_issue','direct_received','updated_roll_details','erp_stock'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize " :class="(fields.report_type != 'initial_inventory' && fields.report_type != 'challan_received')?'has-required':''">
                                     <v-select v-model="fields.challans"
                                         :options="challans"
                                         :filterable="false"
@@ -167,7 +167,7 @@
 
                             <div
                                 class="form-group has-float-label select-search-group"
-                                v-if="['erp_issue','erp_received','erp_return','direct_issue','direct_received','updated_roll_details'].includes(fields.report_type)"
+                                v-if="['erp_issue_received','erp_issue','erp_received','erp_return','direct_issue','direct_received','updated_roll_details'].includes(fields.report_type)"
                             >
 
                                 <v-select
@@ -185,7 +185,7 @@
                             <!-- Start :: Multiple Order Select Box -->
                             <div
                                 class="form-group has-float-label select-search-group"
-                                v-if="['erp_issue','erp_received','erp_return','direct_issue','direct_received','updated_roll_details','erp_stock'].includes(fields.report_type)"
+                                v-if="['erp_issue_received','erp_issue','erp_received','erp_return','direct_issue','direct_received','updated_roll_details','erp_stock'].includes(fields.report_type)"
                             >
 
                                 <v-select
@@ -198,12 +198,12 @@
                                 <label for="order">Order</label>
                             </div>
                             <div
-                                class="form-group has-float-label select-search-group"
-                                v-if="this.fields.report_type == 'erp_stock' || this.fields.report_type == 'erp_received' || this.fields.report_type == 'erp_return'|| this.fields.report_type == 'erp_issue'"
+                                class="form-group has-float-label select-search-group" :class="fields.report_type === 'erp_issue_received' ? 'has-required' : ''"
+                                v-if="['erp_issue_received','erp_stock','erp_received','erp_return','erp_issue'].includes(fields.report_type)"
                             >
                                 <v-select
                                     v-model="fields.category"
-                                    :options="stock_categories"
+                                    :options="fields.report_type === 'erp_issue_received' ? stock_categories.filter(c => parseInt(c.category_id) === 1) : stock_categories"
                                     label="category_name"
                                     :reduce="(category) => category.category_id"
                                     placeholder="Choose category..."
@@ -213,6 +213,38 @@
                                     </template>
                                 </v-select>
                                 <label for="order">Category</label>
+                            </div>
+                            <div class="form-group has-float-label select-search-group"
+                                v-if="['erp_issue_received','warehouse_fabric_summary'].includes(fields.report_type)"
+                            >
+                                <v-select
+                                    v-model="fields.warehouse_id"
+                                    :options="Object.values(warehouses)"
+                                    label="name"
+                                    :reduce="(w) => w.id"
+                                    placeholder="Choose warehouse..."
+                                >
+                                    <template slot="no-options">
+                                        Type to search warehouse ...
+                                    </template>
+                                </v-select>
+                                <label for="order">Warehouse</label>
+                            </div>
+                            <div class="form-group has-float-label select-search-group"
+                                v-if="['erp_issue_received'].includes(fields.report_type)"
+                            >
+                                <v-select
+                                    v-model="fields.bin_id" multiple
+                                    :options="fields.warehouse_id ? Object.values(bins).filter(b => parseInt(b.warehouse_id) === parseInt(fields.warehouse_id)) : []"
+                                    label="name"
+                                    :reduce="(b) => b.id"
+                                    placeholder="Choose bin..."
+                                >
+                                    <template slot="no-options">
+                                        Type to search bin ...
+                                    </template>
+                                </v-select>
+                                <label for="order">Bin</label>
                             </div>
                             <div v-if="['four_point_inspection'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize">
                                 <v-select v-model="fields.clr_id"
@@ -521,6 +553,8 @@ export default {
                 orders:[],
                 items:[],
                 type: null,
+                warehouse_id:null,
+                bin_id:[]
             },
             color_list:[],
             article_list:[],
@@ -539,6 +573,8 @@ export default {
                 { key: "Accessories Status", value: "accessories_status" },
                 { key: "ERP Issue", value: "erp_issue" },
                 { key: "ERP Received", value: "erp_received" },
+                { key: "ERP Issue & Received", value: "erp_issue_received" },
+                { key: "Warehouse Fabric Summary", value: "warehouse_fabric_summary" },
                 { key: "Direct Issue", value: "direct_issue" },
                 { key: "Direct Received", value: "direct_received" },
                 { key: "Initial Inventory", value: "initial_inventory" },
@@ -552,7 +588,9 @@ export default {
             category:[
                 {key:'Fabric',value:1},
                 {key:'Accessories',value:2},
-            ]
+            ],
+            warehouses:[],
+            bins:[]
         };
     },
     // props: ["attributes"],
@@ -587,6 +625,8 @@ export default {
                     this.attributes = response.data.values;
                     this.orders = this.attributes.orders;
                     this.items = this.attributes.items;
+                    this.warehouses = this.attributes.warehouses;
+                    this.bins = this.attributes.bins;
                     this.pageLoader = false;
 
                     if (this.$route.query.report_type != undefined) {
@@ -702,7 +742,7 @@ export default {
             // console.log(this.fields.report_type == 'challan_monitoring' && this.fields.unit.length == 0)
             // console.log(this.fields.report_type == 'challan_monitoring' && this.fields.unit.length == 0);
             // alert(this.fields.category);
-            if((this.fields.report_type == 'erp_received' || this.fields.report_type == 'erp_issue' || this.fields.report_type == 'erp_return') && this.fields.category == undefined){
+            if((this.fields.report_type == 'erp_issue_received' ||  this.fields.report_type == 'erp_received' || this.fields.report_type == 'erp_issue' || this.fields.report_type == 'erp_return') && this.fields.category == undefined){
                 flag = false;
                 message = 'Please select at least one Category.';
             }
@@ -711,7 +751,7 @@ export default {
                 message = 'Please select at least one Unit.';
                 // console.log(message);
             }
-            if(!['erp_issue','erp_received','erp_return','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details','erp_stock', 'challan_monitoring'].includes(this.fields.report_type) && !this.fields.challans){
+            if(!['erp_issue_received','erp_issue','warehouse_fabric_summary','erp_received','erp_return','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details','erp_stock', 'challan_monitoring'].includes(this.fields.report_type) && !this.fields.challans){
                 flag = false;
                 message = "Challan No required!";
             }
@@ -730,7 +770,7 @@ export default {
                 flag = false;
                 message = "Date fields required!";
             }
-            if (this.fields.report_type === "four_point_inspection") {
+            if (["four_point_inspection","warehouse_fabric_summary"].includes(this.fields.report_type)) {
                 if(this.fields.unit.length === 0)
                 {
                     flag = false;
@@ -741,6 +781,20 @@ export default {
                     message = "You can\'t select multiple unit";
                 }
 
+            }
+
+            if(["warehouse_fabric_summary"].includes(this.fields.report_type))
+            {
+                if(!this.fields.from_date)
+                {
+                    $.notify("Please select from date", "error");
+                    return;
+                }
+                if(!this.fields.to_date)
+                {
+                    $.notify("Please select to date", "error");
+                    return;
+                }
             }
 
             this.reportShow = false;

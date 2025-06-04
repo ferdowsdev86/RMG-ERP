@@ -81,20 +81,12 @@
                                                                 </a>
                                                                 <div class="dropdown-menu dropdown-button-menu">
                                                                     <template v-if="parseInt(row.status) === 0 && attributes.invoice_edit">
-                                                                        <template v-if="parseInt(row.edit_lock) === 0">
-                                                                            <a  type="button"
-                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                                @click="editItem(row, options.responseData.indexOf(row))">
-                                                                                <i class="ace-icon fa fa-edit text-primary bigger-120"></i>
-                                                                                <span class="text-black">Edit</span>
-                                                                            </a>
-                                                                        </template>
-                                                                        <tempalte v-else>
-                                                                            <a  type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print disabled-link" >
-                                                                                <i class="ace-icon fa fa-lock text-danger bigger-120"></i>
-                                                                                <span class="text-black">Edit Locked</span>
-                                                                            </a>
-                                                                        </tempalte>
+                                                                        <a  type="button"
+                                                                            class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                            @click="editItem(row, options.responseData.indexOf(row))">
+                                                                            <i class="ace-icon fa fa-edit text-primary bigger-120"></i>
+                                                                            <span class="text-black">Edit</span>
+                                                                        </a>
                                                                     </template>
                                                                     <!-- <a v-if="
                                                                             parseInt(
@@ -1011,10 +1003,10 @@
                                                                             }}
                                                                         </td>
                                                                         <td v-if="parseInt(fields.buyer_id) === 72">
-                                                                            <input type="text" class="form-control text-right" style="width: 60px;" v-model="po_list.custom_price"  />
+                                                                            <input type="text" :disabled="ex_fty_dt_status" class="form-control text-right" style="width: 60px;" v-model="po_list.custom_price"  />
                                                                         </td>
                                                                         <td class="text-center" v-if="fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0">
-                                                                            <input type="number" class="form-control text-right" @keyup="
+                                                                            <input type="number"  :disabled="ex_fty_dt_status" class="form-control text-right" @keyup="
                                                                                     calculateActualValue(po_list)" style="width: 60px;" v-model="po_list.actual_upx" />
                                                                         </td>
                                                                         <td class="text-right"  :class="
@@ -1038,7 +1030,7 @@
                                                                                     )
                                                                                 " class="form-control text-right" style="
                                                                                     width: 60px;
-                                                                                " v-model="
+                                                                                "  :disabled="ex_fty_dt_status" v-model="
                                                                                     po_list.upx
                                                                                 " :style="
                                                                                     po_list.price_status ===
@@ -1129,7 +1121,7 @@
                                                                                     true
                                                                                         ? 'background:#ff6f00;color:white;'
                                                                                         : ''
-                                                                                " v-model="
+                                                                                " :disabled="ex_fty_dt_status" v-model="
                                                                                     po_list.invoice_qty
                                                                                 " />
                                                                             <small v-if="
@@ -1224,7 +1216,7 @@
                                                                                 ">
                                                                                 <i class="ace-icon fa fa-pencil bigger-120"></i>
                                                                             </button>
-                                                                            <template v-if="fields.id">
+                                                                            <template v-if="fields.id &&  !ex_fty_dt_status">
                                                                                 <button v-if="parseFloat(po_list.prev_transfer_qty||0) <= 0" type="button" data-toggle="tooltip"
                                                                                     data-placement="top" title="Remove"
                                                                                     data-original-title="Remove"
@@ -1275,7 +1267,7 @@
                                                                         <tr>
                                                                             <td :colspan="(fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12)+(fields.id && fields.is_hub ? 4 : 0)"></td>
                                                                             <td>
-                                                                                <input type="text"
+                                                                                <input type="text"  :disabled="ex_fty_dt_status"
                                                                                     class="form-control wd100 text-right"
                                                                                     v-model="
                                                                                         fields.invoice_value
@@ -1286,7 +1278,7 @@
                                                                         <tr>
                                                                             <td :colspan="(fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12)+(fields.id && fields.is_hub ? 4 : 0)">DEDUCT {{ fields.pli_discount }} PERCENT FOR P.L.I. ( - )</td>
                                                                             <td>
-                                                                                <input type="text"
+                                                                                <input type="text"  :disabled="ex_fty_dt_status"
                                                                                     class="form-control wd100 text-right"
                                                                                     v-model="
                                                                                         fields.pli_discount_amount
@@ -1298,7 +1290,7 @@
                                                                             <td  :colspan="(fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12)+(fields.id && fields.is_hub ? 4 : 0)">DEDUCT {{ fields.spl_discount }} PERCENT FOR SPECIAL PROGRAM ( - )</td>
                                                                             <td>
                                                                                 <input type="text"
-                                                                                    class="form-control wd100 text-right"
+                                                                                    class="form-control wd100 text-right"  :disabled="ex_fty_dt_status"
                                                                                     v-model="
                                                                                         fields.spl_discount_amount
                                                                                     " readonly />
@@ -1316,14 +1308,14 @@
                                                                                     <p style="display: flex;align-items: center;">
                                                                                         Inland Transport Charge:
                                                                                         <input type="text" class="form-control wd100 text-right ml-2"
-                                                                                            v-model="fields.transport_charge"
+                                                                                            v-model="fields.transport_charge"  :disabled="ex_fty_dt_status"
                                                                                             @keyup="calculateTransportCost()" />
                                                                                         <span class="ml-1">/pc</span>
                                                                                     </p>
                                                                                 </td>
                                                                                 <td>
                                                                                     <input type="text"
-                                                                                        class="form-control wd100 text-right"
+                                                                                        class="form-control wd100 text-right"  :disabled="ex_fty_dt_status"
                                                                                         v-model="
                                                                                             fields.transport_value
                                                                                         " readonly />
@@ -1338,7 +1330,7 @@
                                                                             <td  :colspan="(fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12)+(fields.id && fields.is_hub ? 4 : 0)"></td>
                                                                             <td>
                                                                                 <input type="text"
-                                                                                    class="form-control wd100 text-right"
+                                                                                    class="form-control wd100 text-right"  :disabled="ex_fty_dt_status"
                                                                                     v-model="
                                                                                         fields.invoice_value
                                                                                     " readonly />
@@ -1348,7 +1340,7 @@
                                                                         <tr>
                                                                             <td  :colspan="(fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : 12)+(fields.id && fields.is_hub ? 4 : 0)"><b>Less {{fields.inspection_charge}} % Inspection Charge</b></td>
                                                                             <td>
-                                                                                <input type="text"
+                                                                                <input type="text"  :disabled="ex_fty_dt_status"
                                                                                     class="form-control wd100 text-right"
                                                                                     v-model="
                                                                                         fields.total_discount_amount
@@ -1361,14 +1353,14 @@
                                                                         <tr>
                                                                             <td  :colspan="(fields.po_list.filter(po=>po.lsa_status === 'LSA').length > 0 ? 13 : (parseInt(fields.buyer_id) === 72 ? 13 : 12))+(fields.id && fields.is_hub ? 4 : 0)"></td>
                                                                             <td>
-                                                                                <input type="text"
+                                                                                <input type="text"  :disabled="ex_fty_dt_status"
                                                                                     class="form-control wd100 text-right"
                                                                                     v-model="
                                                                                         fields.invoice_value
                                                                                     " readonly />
                                                                             </td>
                                                                             <td>
-                                                                                <input type="text"
+                                                                                <input type="text"  :disabled="ex_fty_dt_status"
                                                                                     class="form-control wd100 text-right"
                                                                                     v-model="
                                                                                         fields.actual_invoice_value
@@ -1384,7 +1376,7 @@
                                                                             </td>
                                                                             <td>
                                                                                 <input type="text"
-                                                                                    class="form-control wd100 text-right"
+                                                                                    class="form-control wd100 text-right"  :disabled="ex_fty_dt_status"
                                                                                     v-model="fields.total_discount_amount" @input="discountValue()" />
                                                                             </td>
                                                                             <td></td>
@@ -1396,7 +1388,7 @@
                                                                                 </div>
                                                                             </td>
                                                                             <td>
-                                                                                <input type="text" class="form-control wd100 text-right" v-model="fields.total_prc_amount" readonly />
+                                                                                <input type="text"  :disabled="ex_fty_dt_status" class="form-control wd100 text-right" v-model="fields.total_prc_amount" readonly />
                                                                             </td>
                                                                             <td></td>
                                                                         </tr>
@@ -1727,7 +1719,7 @@
                                                         editRowData.index,
                                                         1
                                                     )
-                                                " class="form-control text-right" v-model="
+                                                " class="form-control text-right"  :disabled="ex_fty_dt_status" v-model="
                                                     editRowData.invoice_qty
                                                 " autocomplete="off" :readonly="parseInt(editRowData.lock_status) === 0 && parseInt(fields.buyer_id) !== 51 ? false : true" />
                                             <label for="invoice_qty">Invoice Qty</label>
@@ -1826,7 +1818,7 @@
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-required has-float-label">
-                                            <v-select v-model="editRowData.unit_id" id="unit_id" :options="units"
+                                            <v-select v-model="editRowData.unit_id" :disabled="ex_fty_dt_status" id="unit_id" :options="units"
                                                 label="hr_unit_short_name" :reduce="
                                                     (unit) => unit.hr_unit_id
                                                 " placeholder="Select Unit">
@@ -2943,7 +2935,8 @@ export default {
                 {value:1,key:'Move'},
                 {value:2,key:'Transfer'}
             ],
-            move_type:1
+            move_type:1,
+            ex_fty_dt_status:false
         };
     },
     props: ["attributes"],
@@ -3769,6 +3762,7 @@ export default {
             this.checkedPO = [];
             this.parties = [];
             this.contacts = [];
+            this.ex_fty_dt_status = parseInt(data.ex_fty_dt_status) === 1 ? true  : false;
             this.checkedLC = parseInt(data.lc_type) === 2 ? data.elc_id :  data.cm_sales_contract_id;
             this.fields = {
                 id: data.id,

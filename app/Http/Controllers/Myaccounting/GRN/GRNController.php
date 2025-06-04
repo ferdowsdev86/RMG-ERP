@@ -58,6 +58,7 @@ class GRNController extends Controller{
         $cost_centre = $e->cost_centre;
         $sub_cost_center_id = $e->sub_cost_center_id;
         $amount = $e->amount;
+        $notes = $e->notes;
         $data['status'] = 'error';
         try {
             $grn        = GoodsReceivedNote::with('relPurchaseOrder.relQuotation')->find($e->grn_id);
@@ -112,7 +113,7 @@ class GRNController extends Controller{
             $cont .= 'PO/IJO: '.$grn->relPurchaseOrder->reference_no;
             $exc_rate   = $grn->relPurchaseOrder->relQuotation->exchange_rate_id;
             $company_id = getCostCentreCompany($grn->relPurchaseOrder->cost_centre_id); 
-            $entry      = saveLedgerEntries(5, date('Y-m-d H:i:s', strtotime($grn->grn_date)), 1, '', 'GRN Expense :: '.$cont, $items, $exc_rate, 0, 0, 0, $company_id, $json_data);
+            $entry      = saveLedgerEntries(5, date('Y-m-d H:i:s', strtotime($grn->grn_date)), 1, '', 'GRN Expense :: '.$cont. ($notes ? ', '. $notes : ''), $items, $exc_rate, 0, 0, 0, $company_id, $json_data);
             
             // if($supplierLedgerHit){
             //     $supplier_ledger = (object)[
@@ -243,119 +244,6 @@ class GRNController extends Controller{
     }
 
     public function grn_expense_process(){
-
-        if(request()->has('nk')){
-            return 3;
-            // $bill = DB::table('mbm_bt.bill_receive as br')
-            // ->join('pms.entry_items as ei', 'ei.source', 'br.id')
-            // ->select(
-            //     'br.id',
-            //     'br.cost_center as br_cc',
-            //     'ei.cost_centre_id as ei_cc',
-            //     ''
-            // )
-            // ->whereIn('type', ['Bill Provision','Bill Payable','Bill Settlement'])
-            // ->where('br.cost_center', '>', 0)
-            // ->get();
-
-            // //BillReceive:: with(['getItems'])->where('cost_center', '>', 0)->count();
-            // return $bill;
-            $data = [];
-            $sssl = $no = 0;
-            foreach ($data as $key => $value) {
-                $stockIns = GoodsReceivedItemStockIn::where('id', $value)->where('is_grn_complete', 'yes')->get();
-                $griIds = collect($stockIns)->pluck('goods_received_item_id')->unique();
-                $goodReceiveData = DB::table('pms.goods_received_items as gri')
-                    ->whereIn('gri.id', $griIds)
-                    ->select('gri.goods_received_note_id', 'gri.id')
-                    ->first();
-                $grn = GoodsReceivedNote::findOrFail($goodReceiveData->goods_received_note_id);
-                // dd($stockIns, $goodReceiveData, $grn);
-                $items = [];
-                $amount_n = 0;
-                if(isset($stockIns[0])){
-                    foreach($stockIns as $key => $item){
-                        $cost_centre_id = $item->relGoodsReceivedItems->relGoodsReceivedNote->relPurchaseOrder->cost_centre_id;
-
-                        $debit_account = accountDefaultSettings()['inventory_account'];
-                        if(isset($item->relGoodsReceivedItems->relProduct->id)){
-                            if($item->relGoodsReceivedItems->relProduct->is_service == 1){
-                                $debit_account = accountDefaultSettings()['cogs_account'];
-                                if($item->relGoodsReceivedItems->relProduct->cogs_account_id > 0){
-                                    $debit_account = $item->relGoodsReceivedItems->relProduct->cogs_account_id;
-                                }
-                            }else{
-                                // dd($item,$item->relGoodsReceivedItems);
-                                $po_item = PurchaseOrderItem::where(['po_id' => $item->purchase_order_id,
-                                'product_id' => $item->relGoodsReceivedItems->product_id])->first();
-                                if($po_item->coa_type == 1)
-                                {
-                                    $debit_account = $po_item->inventory_account_id;
-                                }else {
-                                    $debit_account = $po_item->cwip_asset_account_id;
-                                }
-                                if(!$debit_account)
-                                {
-                                    if($item->relGoodsReceivedItems->relProduct->inventory_account_id > 0){
-                                        $debit_account = $item->relGoodsReceivedItems->relProduct->inventory_account_id;
-                                    }
-                                }
-                            }
-                        }
-                        $checkEntryItem = DB::table('pms.entry_items')->where('type', 'grn')->where('source', $item->id)->exists();
-                        if(!$checkEntryItem){
-                            array_push($items, [
-                                'cost_centre_id' => $cost_centre_id,
-                                'chart_of_account_id' => $debit_account,
-                                'debit' => $item->total_amount,
-                                'credit' => 0,
-                                'narration' => 'GRN :: Inventory Debit',
-                                'type' => 'grn',
-                                'source' => $item->id
-                            ]);
-
-                            array_push($items, [
-                                'cost_centre_id' => $cost_centre_id,
-                                'chart_of_account_id' => accountDefaultSettings()['grir_account'],
-                                'debit' => 0,
-                                'credit' => $item->total_amount,
-                                'narration' => 'GRN :: GR/IR Credit',
-                                'type' => 'grn',
-                                'source' => $item->id
-                            ]);
-
-                            $amount_n += $item->total_amount;
-                        }
-
-
-                    }
-                    if(count($items) > 0){
-                        $json_data = (object)[
-                            'subject_id' => $grn->id,
-                            'subject_type' => 'pms_grn',
-                            'source_point' => 'pms_grn',
-                        ];
-                        //dd($items, $json_data);
-                        $qry = Entry::where('subject_type', 'pms_grn')->where('subject_id', $grn->id);
-                        if(!$qry->exists()){
-                            saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GRN', $items, $grn->relPurchaseOrder->relQuotation->exchange_rate_id, 0, 0, 0, getCostCentreCompany($grn->relPurchaseOrder->cost_centre_id),$json_data);
-                            $debit_amount = $qry->first()->debit;
-                            $credit_amount = $qry->first()->credit;
-                            $qry->update([
-                                'debit' => $debit_amount + $amount_n,
-                                'credit' => $credit_amount + $amount_n
-                            ]);
-                            ++$sssl;
-                        } else {
-                             ++$no;
-                        }
-                    }
-                }
-                //return 'v:'.$value.',y: '.$sssl.', no: '.$no;
-            }
-            return $sssl.', no: '.$no;
-        }
-
         $date = date('Y-m-d', (strtotime('-1 day', strtotime(date('Y-m-d')))));
         $fdt = isset($_GET['fdt']) ? $_GET['fdt'] : $date;
         $tdt = isset($_GET['tdt']) ? $_GET['tdt'] : $date;
@@ -408,6 +296,7 @@ class GRNController extends Controller{
             'relGoodsReceivedItems',
             'relGoodsReceivedItems.relProduct',
             'relGoodsReceivedItems.itemStockIn',
+            'relGoodsReceivedItems.itemStockIn.relWarehouse',
             'relGoodsReceivedItems.itemStockIn.entry_item',
             'relGoodsReceivedItems.itemStockIn.entry_item.chartOfAccount'
         ])
@@ -461,7 +350,8 @@ class GRNController extends Controller{
                         'coa_id'            => $item->itemStockIn->entry_item->chartOfAccount->id,
                         'stock_in_id'       => $item->itemStockIn->id,
                         'inventory_account_id'   => $item->relProduct->inventory_account_id,
-                        'expense_head_id'   => $item->relProduct->expense_account_id
+                        'expense_head_id'   => $item->relProduct->expense_account_id,
+                        'warehouse'         => $item->itemStockIn->relWarehouse->name
                     ];
                 }
             }

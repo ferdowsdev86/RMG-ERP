@@ -160,13 +160,13 @@
                     <div class="modal-body p-4" style="overflow-x: scroll; height: 500px;">
                         <div class="row">
                             <label class="col-lg-6 font-weight-bold">Duty Amount TK</label>
-                            <div class="col-lg-6 text-right">{{ itemData.duty_amount_tk }}</div>
+                            <div class="col-lg-6 text-right">{{ itemData?.duty_amount_tk }}</div>
                         </div>
                         <div class="row">
                             <label class="col-lg-6 font-weight-bold">Freigt Charge</label>
-                            <div class="col-lg-6 text-right">{{ itemData.freight_charge }}</div>
+                            <div class="col-lg-6 text-right">{{ itemData?.freight_charge }}</div>
                         </div>
-                        <template v-if="itemData.bill_entry">
+                        <template v-if="itemData?.bill_entry">
                             <div class="row">
                                 <label class="col-lg-6 font-weight-bold">Duty Amount</label>
                                 <div class="col-lg-6 text-right">{{ itemData.bill_entry.duty_amount }}</div>
@@ -444,10 +444,10 @@ export default {
             .then((rsp) => {
                 console.log(rsp);
                 this.itemData = rsp.data.duties;
-                this.fields.landed_cost = (this.itemData.duty_amount_tk ? parseFloat(this.itemData.duty_amount_tk) : 0) + (this.itemData.freight_charge ? parseFloat(this.itemData.freight_charge) : 0);
+                this.fields.landed_cost = (this.itemData?.duty_amount_tk ? parseFloat(this.itemData?.duty_amount_tk) : 0) + (this.itemData?.freight_charge ? parseFloat(this.itemData?.freight_charge) : 0);
                 // console.log('1 - '+this.fields.landed_cost);
-                if(this.itemData.bill_entry){
-                    const bill_entry_var = this.itemData.bill_entry;
+                if(this.itemData?.bill_entry){
+                    const bill_entry_var = this.itemData?.bill_entry;
 
                     const duty_amount = bill_entry_var.duty_amount;
                     const assesment_value = bill_entry_var.assesment_value;
@@ -539,9 +539,9 @@ export default {
                         }
                     }
                 }
-
+                
                 this.fields.landed_cost = parseFloat(this.fields.landed_cost).toFixed(2);
-                this.fields.unit_price = parseFloat(this.fields.unit_price).toFixed(2);
+                this.fields.unit_price = this.fields.unit_price && parseFloat(this.fields.unit_price) > 0 ? parseFloat(this.fields.unit_price).toFixed(2) : parseFloat(iteminfo.landed_cost);
                 this.fields.tt_payment = parseFloat(this.fields.tt_payment).toFixed(2);
                 // console.log('5 - '+this.fields.landed_cost);
             })

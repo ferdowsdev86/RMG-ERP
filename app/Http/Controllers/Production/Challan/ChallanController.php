@@ -885,9 +885,13 @@ class ChallanController extends Controller
 
             $data['master_data'] = DB::table('mbm_production.pr_challan_master as p')
             ->leftJoin('hr_unit as h','p.to_unit_id','h.hr_unit_id')
+            ->leftJoin('users as u','p.created_by','u.id')
+            ->leftJoin('hr_as_basic_info as b','u.associate_id','b.associate_id')
             ->where('p.id', $id)
-            ->select('p.*','h.hr_unit_name as destination_unit','h.hr_unit_address as destination_address','h.hr_unit_telephone as destination_telephone')
+            ->select('p.*','h.hr_unit_name as destination_unit','h.hr_unit_address as destination_address',
+            'h.hr_unit_telephone as destination_telephone','b.as_name as send_by','u.associate_id')
             ->first();
+
             $data['master_data']->hr_unit_short_name = $units[$data['master_data']->unit_id]['label'] ?? null;
             $data['master_data']->factory_information =$units[$data['master_data']->unit_id] ?? null;
             $data['master_data']->b_name = $buyers[$data['master_data']->mr_buyer_b_id]->label ?? null;

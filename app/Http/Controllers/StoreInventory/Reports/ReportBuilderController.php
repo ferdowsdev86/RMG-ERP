@@ -651,7 +651,7 @@ class ReportBuilderController extends Controller
 
             // Then apply the category filter conditionally based on the `category` input.
             if (isset($input['category']) && $input['category'] == 1) {
-                $query->where('i.mcat_id', 1); // FABRIC
+                $query->where('si.type', 1); // FABRIC
             } else {
                 $query->where('i.mcat_id', '!=', 1); // ACCESSORIES
             }
@@ -2493,7 +2493,7 @@ class ReportBuilderController extends Controller
     {
         $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
         $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
-// DB::enableQueryLog();
+
         $fabricRolls = DB::table("mbm_store_inventory.fabric_color_rolls as fcr")
             ->join('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
             // ->join('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
@@ -2684,9 +2684,6 @@ class ReportBuilderController extends Controller
         ->groupBy('wb_key')
         ->get();
 
-
-    //  dd(DB::getQueryLog());
-
         $warehouseIds = collect([
                 ...collect($fabricRolls)->pluck('warehouse_id'),
                 ...collect($stInventoryRolls)->pluck('warehouse_id'),
@@ -2759,7 +2756,5 @@ class ReportBuilderController extends Controller
         }
 
         return array_values($summary_data);
-
-        // dd($gslIssue[0]);
     }
 }

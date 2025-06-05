@@ -469,7 +469,7 @@ class ShippingController extends Controller
                 'exp_release_date' => $request->exp_release_date,
                 'ex_factory_date' => $request->ex_factory_date,
                 // 'ex_fty_dt_status' => $ex_fty_dt_status,
-                'ex_factory_entry_date_time' => $export_master->ex_factory_date ? $export_master->ex_factory_entry_date_time :  ($request->ex_factory_date ? date('Y-m-d H:i:s') : null),
+                'ex_factory_entry_date_time' => $export_master->ex_factory_date ? ($export_master->ex_factory_entry_date_time ?? date('Y-m-d H:i:s',strtotime($export_master->ex_factory_date))) :  ($request->ex_factory_date ? date('Y-m-d H:i:s') : null),
                 'feeder_mode' => $request->feeder_mode,
                 'shipping_bill_no' => $request->shipping_bill_no,
                 'shipping_bill_date' => $request->shipping_bill_date,

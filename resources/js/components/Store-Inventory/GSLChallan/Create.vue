@@ -288,7 +288,7 @@
                                         <tbody>
                                             <template v-if="rollLoader">
                                                 <tr>
-                                                    <td colspan="11" class="text-center"><i
+                                                    <td colspan="12" class="text-center"><i
                                                             class="fa fa-spinner fa-spin fa-2x text-primary"></i></td>
                                                 </tr>
                                             </template>
@@ -316,7 +316,7 @@
                                                 </template>
                                                 <template v-else>
                                                     <tr>
-                                                        <td colspan="11" class="text-center text-danger"><b>No Data
+                                                        <td colspan="12" class="text-center text-danger"><b>No Data
                                                                 Available</b></td>
                                                     </tr>
                                                 </template>

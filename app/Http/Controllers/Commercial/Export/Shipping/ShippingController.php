@@ -442,6 +442,11 @@ class ShippingController extends Controller
                 $data['message'] = 'Vessel Sail is required!';
                 return $data;
             }
+            $ex_fty_dt_status = 0;
+            if($export_master->ex_factory_date || $request->ex_factory_date)
+            {
+                $ex_fty_dt_status  = 1;
+            }
 
             $export_master->fill([
                 'shipping_company_id' => $request->shipping_co,
@@ -463,7 +468,7 @@ class ShippingController extends Controller
                 'examine_date' => $request->examine_date,
                 'exp_release_date' => $request->exp_release_date,
                 'ex_factory_date' => $request->ex_factory_date,
-                'ex_fty_dt_status' => $request->ex_factory_date ? 1 : 0,
+                'ex_fty_dt_status' => $ex_fty_dt_status,
                 'feeder_mode' => $request->feeder_mode,
                 'shipping_bill_no' => $request->shipping_bill_no,
                 'shipping_bill_date' => $request->shipping_bill_date,

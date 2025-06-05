@@ -265,6 +265,7 @@ class SupplierPaymentService
         }
         
         $po_ids = collect($request->bills)->pluck('po_id')->unique();
+        $existing_cheque = $request->existing_cheque;
         // dd($po_ids);
         $cq_project = DB::table('pms.purchase_orders')->whereIn('id', $po_ids)->where('project_id', '>', 0)->get();
         // dd($cq_project->count());
@@ -715,51 +716,117 @@ class SupplierPaymentService
 
                         if(in_array($request->payment_type,['Cheque','Cash & Cheque']))
                         {
-                            // $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
-                            // ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
-                            // ->where('cb.bank_account_id',$request->bank_account_id)
-                            // ->where(function($q){
-                            //     $q->whereNull('cbp.entry_id')
-                            //     ->where('cbp.is_damaged','<>',1);
-                            // })
-                            // ->where('cb.status',1)
-                            // ->select('cbp.id')
-                            // ->orderBy('cbp.id','asc')
-                            // ->first();
+                            $bill_amount30 = $request->payment_type == 'Cheque' ? $request->sub_total_amount : $request->cheque_amount;
+                            $tax_amount30 = $request->tax_amount;
+                            $vat_amount30 = $request->vat_amount;
+                            $notes = $request->notes;
+                            if($existing_cheque){
+                                $ex_cr_cq = ChequeRegister::where('cheque_number', $existing_cheque);
+                                if(!$ex_cr_cq->exists()){
+                                    DB::rollback();
+                                    $data['status'] = 'error';
+                                    $data['message'] = 'Existing Cheque Not Found';
+                                    return $data;
+                                }
+
+                                $ex_cr_data = $ex_cr_cq->first();
+                                if($ex_cr_data->subject_id != $request->supplier_id){
+                                    DB::rollback();
+                                    $data['status'] = 'error';
+                                    $data['message'] = 'Bill supplier and cheque supplier not same';
+                                    return $data;
+                                }
+
+                                if($ex_cr_data->json_journal){
+                                    $json_journal_decodes = json_decode($ex_cr_data->json_journal);
+                                    foreach($json_journal_decodes as $json_journal_decode){
+                                        $journal_ids[] = [
+                                            "entry_id" => $json_journal_decode->entry_id,
+                                            "code" => $json_journal_decode->code
+                                        ];
+                                    }
+                                }
+
+                                $bill_amount30 += $ex_cr_data->amount;
+                                $tax_amount30 += $ex_cr_data->tax;
+                                $vat_amount30 += $ex_cr_data->vat;
+                                $notes .= $ex_cr_data->narration;
+                            }
+
                             $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
                             ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
                             ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
                             ->where('cb.bank_account_id',$request->bank_account_id)
-                            ->where('cbp.is_damaged','<>',1)
-                            ->whereNull('cr.id')
-                            ->select('cbp.*')
+                            ->where('cbp.is_damaged','<>',1);
+
+                            if($existing_cheque){
+                                $cheque_book_page = $cheque_book_page->where('cbp.page_number', $existing_cheque);
+                            } else {
+                                $cheque_book_page = $cheque_book_page->whereNull('cr.id');
+                            }
+
+                            $cheque_book_page = $cheque_book_page->select('cbp.*')
                             ->orderBy('cbp.id','asc')
                             ->first();
-                            if($cheque_book_page)
-                            {
-                                $cheque_register = ChequeRegister::create([
-                                    'bank_account_id' => $request->bank_account_id,
-                                    'entry_id' =>  $journal['entry']->id,
-                                    'supplier_ledger_id' => null,
-                                    'cheque_number' => $cheque_book_page->page_number,
-                                    'cheque_date' => $request->date_time ? date('Y-m-d',strtotime($request->date_time)) : date('Y-m-d'),
-                                    'source' => 'payment',
-                                    'type' => $request->cheque_type == 'Cash' ? 'cash' : 'cheque',
-                                    'debit_credit' => 'C',
-                                    'amount' => $request->payment_type == 'Cheque' ? $request->sub_total_amount : $request->cheque_amount,
-                                    'narration' => $request->notes,
-                                    'cheque_book_page_id' => $cheque_book_page->id,
-                                    'subject_type' => 'App\Models\PmsModels\Suppliers',
-                                    'subject_id' => $request->supplier_id,
-                                    'vat'=> $request->vat_amount,
-                                    'tax'=> $request->tax_amount,
-                                    'beneficiary'=> $request->beneficiary ? $request->beneficiary : ($request->cheque_type == 'Cash' ? 'CASH' : $supplier_name),
-                                    'json_journal' => json_encode($journal_ids)
-                                ]);
-                                if($cheque_register)
-                                {
-                                    //ChequeBookPage::find($cheque_book_page->id)->update(['entry_id'=>$journal['entry']->id]);
 
+                            if($cheque_book_page){
+                                $cr_data = [
+                                    'cheque_number' => $cheque_book_page->page_number
+                                ];
+
+                                if($existing_cheque){
+                                    $update_data = [
+                                        'amount' => $bill_amount30,
+                                        'narration' => $notes,
+                                        'tax' => $tax_amount30,
+                                        'vat' => $vat_amount30,
+                                        'json_journal' => json_encode($journal_ids)
+                                    ];
+                                } else {
+                                    $update_data = [
+                                        'bank_account_id' => $request->bank_account_id,
+                                        'entry_id' =>  $journal['entry']->id,
+                                        'supplier_ledger_id' => null,
+                                        'cheque_number' => $cheque_book_page->page_number,
+                                        'cheque_date' => $request->date_time ? date('Y-m-d',strtotime($request->date_time)) : date('Y-m-d'),
+                                        'source' => 'payment',
+                                        'type' => $request->cheque_type == 'Cash' ? 'cash' : 'cheque',
+                                        'debit_credit' => 'C',
+                                        'amount' => $request->payment_type == 'Cheque' ? $request->sub_total_amount : $request->cheque_amount,
+                                        'narration' => $request->notes,
+                                        'cheque_book_page_id' => $cheque_book_page->id,
+                                        'subject_type' => 'App\Models\PmsModels\Suppliers',
+                                        'subject_id' => $request->supplier_id,
+                                        'vat'=> $request->vat_amount,
+                                        'tax'=> $request->tax_amount,
+                                        'beneficiary'=> $request->beneficiary ? $request->beneficiary : ($request->cheque_type == 'Cash' ? 'CASH' : $supplier_name),
+                                        'json_journal' => json_encode($journal_ids)
+                                    ];
+                                }
+
+                                $cheque_register = ChequeRegister::updateOrCreate($cr_data, $update_data);
+
+                                // $cheque_register = ChequeRegister::create([
+                                //     'bank_account_id' => $request->bank_account_id,
+                                //     'entry_id' =>  $journal['entry']->id,
+                                //     'supplier_ledger_id' => null,
+                                //     'cheque_number' => $cheque_book_page->page_number,
+                                //     'cheque_date' => $request->date_time ? date('Y-m-d',strtotime($request->date_time)) : date('Y-m-d'),
+                                //     'source' => 'payment',
+                                //     'type' => $request->cheque_type == 'Cash' ? 'cash' : 'cheque',
+                                //     'debit_credit' => 'C',
+                                //     'amount' => $request->payment_type == 'Cheque' ? $request->sub_total_amount : $request->cheque_amount,
+                                //     'narration' => $request->notes,
+                                //     'cheque_book_page_id' => $cheque_book_page->id,
+                                //     'subject_type' => 'App\Models\PmsModels\Suppliers',
+                                //     'subject_id' => $request->supplier_id,
+                                //     'vat'=> $request->vat_amount,
+                                //     'tax'=> $request->tax_amount,
+                                //     'beneficiary'=> $request->beneficiary ? $request->beneficiary : ($request->cheque_type == 'Cash' ? 'CASH' : $supplier_name),
+                                //     'json_journal' => json_encode($journal_ids)
+                                // ]);
+
+                                if($cheque_register){
                                     $cbp = ChequeBookPage::find($cheque_book_page->id);
                                     $cbp->json_journal = json_encode($journal_ids);
                                     $cbp->save();
@@ -767,10 +834,10 @@ class SupplierPaymentService
                                     @EntryItem::where('chart_of_account_id', $bankAccount->chart_of_account_id)->whereEntryId($journal['entry']->id)->update([
                                         'narration' => 'Supplier Payment ('. $supplier_name .') :: Cheque Number - '. $cbp->page_number
                                     ]);
-
                                 }else{
-                                    DB::rollBack();
-                                    $data['message'] = 'Failed to register cheque book';
+                                    DB::rollback();
+                                    $data['status'] = 'error';
+                                    $data['message'] = 'Cheque book register failed';
                                     return $data;
                                 }
                             }else{
@@ -988,10 +1055,7 @@ class SupplierPaymentService
                     $data['message'] = 'Failed to create bill journal beacuse debit and credit balance mismatch!';
                     return $data;
                 }
-
             //}
-
-
         } catch (\Throwable $th) {
             DB::rollback();
             $data['message'] = $th->getMessage();

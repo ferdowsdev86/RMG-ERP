@@ -238,10 +238,10 @@
                                             <label for="ind_style_id">Style</label>
                                         </div>
                                     </div> -->
-                                    <div class="col-md-2 pb-0 ">
+                                    <div class="col-md-3 pb-0 ">
                                         <div class="form-group mb-0 has-float-label">
                                             <v-select v-model="search_params.os_order_code" :filterable="true"
-                                                :options="orders" label="os_order_code" :reduce="(order) =>order.os_order_code"
+                                                :options="orders" label="order_code" :reduce="(order) =>order.os_order_code"
                                                 id="order_id" @search="onOrderSearch"
                                                 placeholder="Search order No. ...">
                                                 <template slot="no-options">
@@ -271,6 +271,7 @@
                                                     <input style="width: 12px" type="checkbox" v-model="checkAll"
                                                         @click="selectAll()" />
                                                 </th>
+                                                <th class="text-center sticky-head" scope="col">SL</th>
                                                 <th class="text-center sticky-head" scope="col">Buyer</th>
                                                 <th class="text-center sticky-head" scope="col">Roll No</th>
                                                 <th class="text-center sticky-head" scope="col">Supplier Roll No</th>
@@ -299,6 +300,7 @@
                                                                 v-model="inputField.rolls" :value="roll"
                                                                 @change="selectSingleItem()" />
                                                         </td>
+                                                         <td class="text-center">{{ index+1 }}</td>
                                                         <td class="text-center">{{ $parent.buyers[roll.buyer_id] }}</td>
                                                         <td class="text-center">{{ roll.roll_no }}</td>
                                                         <td class="text-center">{{ roll.sup_roll_no }}</td>

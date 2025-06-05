@@ -29,7 +29,6 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::post('gsl-challan-roll-list', 'GSLChallanController@rollList');
     Route::post('gsl-challan-challan-status-update', 'GSLChallanController@approveStatusUpdate');
     Route::get('gsl-challan-order-list', 'GSLChallanController@orderList');
-    Route::get('gsl-challan-style-list', 'GSLChallanController@styleList');
 
     //Store Wash Challan
     Route::resource('wash-challan', 'StoreWashChallanController');

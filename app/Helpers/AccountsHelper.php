@@ -23,7 +23,7 @@ function get_cash_ledgers(){
     $groups = AccountGroup::whereIn('id', [221,222])->get();
     $arr = [];
     foreach($groups as $group){
-        $coas = ChartOfAccount::where('account_group_id', $group->id)->get(['id', 'code', 'name', 'unit_id']);
+        $coas = ChartOfAccount::with(['hr_unit'])->where('account_group_id', $group->id)->get(['id', 'code', 'name', 'unit_id']);
         $arr[] = (object) [
             'id'    => $group->id,
             'name'  => $group->name,

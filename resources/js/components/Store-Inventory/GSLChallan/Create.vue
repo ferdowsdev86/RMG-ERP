@@ -242,7 +242,7 @@
                                     <div class="col-md-2 pb-0 ">
                                         <div class="form-group mb-0 has-float-label">
                                             <v-select v-model="search_params.os_order_code" :filterable="true"
-                                                :options="orders" label="os_order_code" :reduce="(order) =>order.os_order_code"
+                                                :options="orders" label="order_code" :reduce="(order) =>order.os_order_code"
                                                 id="order_id" @search="onOrderSearch"
                                                 placeholder="Search order No. ...">
                                                 <template slot="no-options">

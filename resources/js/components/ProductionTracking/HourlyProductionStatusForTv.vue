@@ -1238,9 +1238,10 @@ export default {
                                         this.nthColumns.push(this.ordinal_suffix_of(parseInt(i)));
                                         pushAt++;
                                     }
+                                    console.log(this.largestNthHour);
                                     if(StartHours < 1){
                                         StartHours = 1;
-                                         this.largestNthHour = 23;
+                                         this.largestNthHour = 4;
                                     }
 
                                     pushAt = 7;

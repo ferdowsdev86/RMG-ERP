@@ -254,22 +254,16 @@ class GSLChallanController extends Controller
     public function orderList(Request $request)
     {
         $orders = DB::table('mbm_os.os_orders')
-        ->where('os_order_code','LIKE',"%{$request->order_code}%")
+        ->where(function($q) use ($request){
+            $q->where('os_order_code','LIKE',"%{$request->order_code}%")
+            ->orWhere('mr_order_code','LIKE',"%{$request->order_code}%");
+        })
         ->where('type','LIKE',"C%")
         ->where("os_unit_id",$request->os_unit_id)
+        ->selectRaw("id,CONCAT(mr_order_code,' (',os_order_code,')') as order_code,os_order_code")
         ->get();
         return response()->json($orders);
     }
-
-    // public function styleList(Request $request)
-    // {
-    //     $styles = DB::table('mbm_os.os_orders')
-    //     ->where('modify_style','LIKE',"%{$request->stl_no}%")
-    //     ->where('type','LIKE',"C%")
-    //     ->where("os_unit_id",$request->os_unit_id)
-    //     ->get();
-    //     return response()->json($styles);
-    // }
 
     public function rollList(Request $request)
     {
@@ -288,15 +282,18 @@ class GSLChallanController extends Controller
         fcr.wash_shrinkage_status,fcr.fp_status,fcr.bin_id,fcr.shade,fcr.shrinkage_group,fcr.art_id,
         inv.id as st_inv_id,g.package,g.mr_buyer_b_id as buyer_id")
         ->when(!empty($request->os_order_code),function($q) use ($request){
-            $q->whereRaw("COALESCE(gio.os_order_code,o.os_order_code) LIKE ? ",["%".$request->os_order_code."%"]);
+            $q->whereRaw("COALESCE(gio.os_order_code,o.os_order_code) LIKE ? ",["%".$request->os_order_code."%"])
+            ->orWhereRaw("COALESCE(gio.mr_order_code,o.mr_order_code) LIKE ? ",["%".$request->os_order_code."%"]);
         })
+
         ->when(!empty($request->roll_no),function($q) use ($request){
             $q->where('fcr.roll_no','LIKE',"%{$request->roll_no}%");
         })
         ->when(!empty($request->sup_roll_no),function($q) use ($request){
             $q->where('fcr.sup_roll_no','LIKE',"%{$request->sup_roll_no}%");
         })
-        ->where('fcr.unit_id',$request->unit_id)
+        // ->where('fcr.unit_id',$request->unit_id)
+        ->where('fcr.unit_id',2)
         ->whereRaw("COALESCE(gio.os_unit_id,o.os_unit_id) = ? ",[$request->os_unit_id])
         ->whereRaw("COALESCE(gio.type, o.type) LIKE ?", ['C%'])
         ->get();

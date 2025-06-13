@@ -215,6 +215,18 @@
 
                                     <div class="col-md-2">
                                         <div class="form-group mb-0 has-float-label select-search-group">
+                                            <input type="text" v-model="search_params.challan_no" class="form-control">
+                                            <label>Challan No</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group mb-0 has-float-label select-search-group">
+                                            <input type="text" v-model="search_params.package" class="form-control">
+                                            <label>Package</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group mb-0 has-float-label select-search-group">
                                             <input type="text" v-model="search_params.roll_no" class="form-control">
                                             <label>Roll No</label>
                                         </div>
@@ -360,6 +372,8 @@ export default {
                 rolls: [],
             },
             search_params:{
+                challan_no:'',
+                package:'',
                 roll_no:'',
                 sup_roll_no:'',
                 os_order_code:'',
@@ -446,6 +460,8 @@ export default {
         resetData()
         {
             this.search_params = {
+                challan_no:'',
+                package:'',
                 roll_no:'',
                 sup_roll_no:'',
                 os_order_code:'',
@@ -502,7 +518,7 @@ export default {
             this.roll_list = [];
             this.search_params.unit_id = this.$parent.user_unit_id;
             this.search_params.os_unit_id = this.inputField.os_unit_id;
-            const hasFilter = this.search_params.roll_no || this.search_params.sup_roll_no || this.search_params.os_order_code;
+            const hasFilter = this.search_params.challan_no || this.search_params.package || this.search_params.roll_no || this.search_params.sup_roll_no || this.search_params.os_order_code;
             if (hasFilter) {
                 this.rollLoader = true;
                 await axios.post(`/store_inventory/gsl-challan-roll-list`,this.search_params)

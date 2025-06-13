@@ -286,6 +286,12 @@ class GSLChallanController extends Controller
             ->orWhereRaw("COALESCE(gio.mr_order_code,o.mr_order_code) LIKE ? ",["%".$request->os_order_code."%"]);
         })
 
+        ->when(!empty($request->challan_no),function($q) use ($request){
+            $q->where('g.challan_no','LIKE',"%{$request->challan_no}%");
+        })
+        ->when(!empty($request->package),function($q) use ($request){
+            $q->where('g.package','LIKE',"%{$request->package}%");
+        })
         ->when(!empty($request->roll_no),function($q) use ($request){
             $q->where('fcr.roll_no','LIKE',"%{$request->roll_no}%");
         })

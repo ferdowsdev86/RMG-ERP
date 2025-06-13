@@ -3611,6 +3611,7 @@ class ReportBuilderController extends Controller
             // DB::raw("(SELECT SUM(carton_qty) FROM mbmcomm.export_child_po_info AS exp_child WHERE exp_child.export_master_id = e.id) as pkg"),
             // 'ssm.shipping_mode_name as shipping_mode',
             DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),
+            DB::raw("(REPLACE(FORMAT(e.total_actual_invoice_value,2),',','')) as actual_value"),
             'c.cnt_name as destination',
             'e.total_invoice_qty as qty',
             DB::raw("DATE_FORMAT(e.invoice_date,'%d-%b-%Y') as invoice_date"),
@@ -3654,6 +3655,7 @@ class ReportBuilderController extends Controller
                 }
             }
         $exports = $exports->orderBy('e.id','asc')->get();
+
         $exp_po = DB::table('mbmcomm.export_child_po_info as epo')
         ->join('mr_purchase_order as po','epo.mr_purchase_order_id','po.po_id')
         ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
@@ -3661,7 +3663,7 @@ class ReportBuilderController extends Controller
         ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
         ->leftJoin('mr_country as des', 'po.po_delivery_country','des.cnt_id')
         ->select('po.po_no','po.po_qty','s.stl_no','epo.inv_qty', 'epo.value','epo.export_master_id','epo.gs_unit_price','epo.gs_value',
-        'epo.lsa_status',DB::raw("(epo.actual_unit_price * epo.inv_qty) as actual_value"),
+        'epo.lsa_status',
         DB::raw("(CASE WHEN mb.b_shortname = 'LEVIS' AND (
             des.cnt_name = 'Turkey'
             OR des.cnt_name = 'India'
@@ -3695,7 +3697,6 @@ class ReportBuilderController extends Controller
 
         $exports = collect($exports)->map(function($p) use ($exp_po){
             $p->po_list = isset($exp_po[$p->id]) ?  $exp_po[$p->id] : [];
-            $p->actual_value = number_format(collect($p->po_list)->where('lsa_status','LSA')->sum('actual_value'),2,'.','');
             $p->rowspan = count($p->po_list);
             $p->buyer = str_replace('&','&amp;',$p->buyer);
             $p->elc_no = str_replace('&','&amp;',$p->elc_no);
@@ -4075,7 +4076,7 @@ class ReportBuilderController extends Controller
             'e.statement_date'
             )
             ->where('e.is_hub','<>',1)
-            ->when(in_array($input['report_type'],['export_history','export_outstanding']),function($q){
+            ->when(in_array($input['report_type'],['export_commercial_history','export_outstanding']),function($q){
                 $q->whereIn('e.lc_type',[1,2]);//1=Sales Contract,2=ELC
             })
             ->when($input['report_type'] == 'export_sms_and_photo_sample_history',function($q){
@@ -4124,6 +4125,7 @@ class ReportBuilderController extends Controller
 
             $exports = $exports->orderBy('e.id','asc')
             ->get();
+
             $exp_po = DB::table('mbmcomm.export_child_po_info')
             ->select('cbm', 'gross_weight', 'net_weight','net_net_weight',
                 'carton_qty', 'hs_code_id','export_master_id','lsa_status','actual_unit_price','inv_qty',DB::raw("(actual_unit_price*inv_qty) as actual_value"))

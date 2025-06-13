@@ -217,7 +217,7 @@
                                                 <tr v-else v-for="(row, row_index) in options.responseData"
                                                     :key="row_index"
                                                     :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
-                                                   
+
                                                     <td :style="`text-align:${column.textAlign}`"
                                                         v-if="column.isVisible"
                                                         v-for="(column, column_index) in options.columns"
@@ -234,6 +234,9 @@
                                                             <template v-else-if="column.key === 'contract_qty'">
                                                                 <span>{{ row.last_locked_amend ?
                                                                     row.last_locked_amend.contract_qty :'' }}</span>
+                                                            </template>
+                                                            <template v-else-if="column.key === 'contract_issue_date'">
+                                                                <span>{{ parseInt(row.lsa_status) === 1 ? row.apparel_issue_date : row.contract_issue_date }}</span>
                                                             </template>
                                                             <template v-else-if="column.key === 'shipped_qty'">
                                                                 <span>{{ row.total_invoice_qty ? row.total_invoice_qty :

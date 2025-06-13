@@ -1511,10 +1511,11 @@ class SalesContractController extends Controller
                                 cm_sales_contract.mr_buyer_b_id,
                                 cm_sales_contract.hr_unit_id,
                                 cm_sales_contract.lc_contract_type,
-                                cm_sales_contract.lc_contract_no,
+                                COALESCE(cm_sales_contract.ref_contract_no,cm_sales_contract.lc_contract_no) as lc_contract_no,
                                 cm_sales_contract.currency_id,
                                 cm_sales_contract.buyer_status,
-                                DATE_FORMAT(cm_sales_contract.contract_issue_date, '%d-%b-%Y') as contract_issue_date,
+                                cm_sales_contract.contract_issue_date,
+                                cm_sales_contract.apparel_issue_date,
                                 cm_sales_contract.btb_bank_id,
                                 cm_sales_contract.lc_open_bank_id,
                                 cm_sales_contract.buyer_bank_branch_id,
@@ -1568,7 +1569,8 @@ class SalesContractController extends Controller
                                     ->orWhere('lb.bank_name', 'like', "%{$request->search}%")
                                     ->orWhere('bb.bank_name', 'like', "%{$request->search}%")
                                     ->orWhere('u.hr_unit_short_name', 'like', "%{$request->search}%")
-                                    ->orWhere('cm_sales_contract.lc_contract_no', 'like', "%{$request->search}%");
+                                    ->orWhere('cm_sales_contract.lc_contract_no', 'like', "%{$request->search}%")
+                                    ->orWhere('cm_sales_contract.ref_contract_no', 'like', "%{$request->search}%");
                                 });
                             })
                             ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {

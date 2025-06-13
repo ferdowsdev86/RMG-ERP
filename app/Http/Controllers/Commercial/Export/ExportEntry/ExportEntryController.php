@@ -2783,8 +2783,8 @@ class ExportEntryController extends Controller
             ->leftjoin('mr_buyer as byr', 'sc.mr_buyer_b_id', 'byr.b_id')
             ->where('sc.id', $contract_id)
             ->select('f.id as file_id', 'f.file_no','u.hr_unit_short_name as unit_name','byr.b_id as buyer_id',
-             'byr.b_name as buyer_name','b.bank_name', 'bb.bank_name as buyer_bank_name','sc.id as elc_id', 'sc.lc_contract_no as elc_no',
-              DB::raw("COALESCE(sc.apparel_issue_date,sc.contract_issue_date) as elc_date"),DB::raw("null as contract_pi_id"))
+             'byr.b_name as buyer_name','b.bank_name', 'bb.bank_name as buyer_bank_name','sc.id as elc_id', DB::raw("COALESCE(sc.ref_contract_no,sc.lc_contract_no) as elc_no"),
+              DB::raw("(CASE WHEN sc.lsa_status = 1 THEN sc.apparel_issue_date ELSE sc.contract_issue_date END) as elc_date"),DB::raw("null as contract_pi_id"))
             ->first();
         }
         $invoice = DB::table('mbmcomm.export_master')->where('invoice_no','like',"%{$file_data->unit_name}%")->orderByDesc('id')->first();
@@ -3091,8 +3091,8 @@ class ExportEntryController extends Controller
             ->leftjoin('mr_buyer as byr', 'sc.mr_buyer_b_id', '=', 'byr.b_id')
             ->where('sc.file_no_id', $file_id)
             ->select('f.id as file_id', 'f.file_no','u.hr_unit_short_name as unit_name','byr.b_id as buyer_id',
-             'byr.b_name as buyer_name','b.bank_name', 'bb.bank_name as buyer_bank_name','sc.id as elc_id', 'sc.lc_contract_no as elc_no',
-             DB::raw("COALESCE(sc.apparel_issue_date,sc.contract_issue_date) as elc_date"),DB::raw("null as contract_pi_id"))
+             'byr.b_name as buyer_name','b.bank_name', 'bb.bank_name as buyer_bank_name','sc.id as elc_id', DB::raw("COALESCE(sc.ref_contract_no,sc.lc_contract_no) as elc_no"),
+             DB::raw("(CASE WHEN sc.lsa_status = 1 THEN sc.apparel_issue_date ELSE sc.contract_issue_date END) as elc_date"),DB::raw("null as contract_pi_id"))
             ->get();
         }
         return response()->json($sc_list);

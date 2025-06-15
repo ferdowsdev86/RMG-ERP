@@ -516,6 +516,14 @@
                 ></WarehouseFabricSummary>
             </div>
             <!-- End :: Warehouse Fabric Summary -->
+             <!-- Start :: Fabric Return -->
+             <div v-else-if="fields.report_type === 'fabric_return'">
+                <FabricReturn
+                    :item="getData"
+                    :fields="fields"
+                />
+            </div>
+            <!-- End :: Fabric Return -->
             <!-- Start :: Direct Issue -->
             <div v-else-if="fields.report_type === 'direct_issue'">
                 <DirectIssueReport
@@ -920,6 +928,7 @@ import UpdatedRollDetailsReport from "./UpdatedRollDetailsReport";
 import ERPStock from "./ERPStock";
 import ERPReturnReport from "./ERPReturnReport";
 import WarehouseFabricSummary from "./WarehouseFabricSummary";
+import FabricReturn from "./FabricReturn";
 
 export default {
     name: "filterReport",
@@ -937,7 +946,7 @@ export default {
         UpdatedRollDetailsReport,
         ERPStock,
         ERPReturnReport,
-        ERPIssueReceiveReport,WarehouseFabricSummary
+        ERPIssueReceiveReport,WarehouseFabricSummary,FabricReturn
     },
     data() {
         return {
@@ -956,7 +965,7 @@ export default {
             searchValue: "",
             urldata: "",
             staticReports: ['four_point_inspection','fabric_inspection','erp_issue_received','accessories_status','erp_issue','erp_received',
-            'direct_issue','direct_received', 'initial_inventory','challan_received','updated_roll_details','warehouse_fabric_summary'],
+            'direct_issue','direct_received', 'initial_inventory','challan_received','updated_roll_details','warehouse_fabric_summary','fabric_return'],
             passChallanLoading:false,
             resultData: {
                 fabric_inspection: [

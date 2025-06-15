@@ -259,6 +259,18 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
+            } elseif ($input['report_type'] == 'fabric_return') {
+                $data = $this->fabric_return($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $urldata = http_build_query($input) . "\n";
+                $result['url_data'] = url("/store_inventory/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
             } elseif ($input['report_type'] == 'erp_return') {
                 $data = $this->erpReturn($input);
                 $result['data']     = $data;
@@ -2495,20 +2507,22 @@ class ReportBuilderController extends Controller
         $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
 
         $fabricRolls = DB::table("mbm_store_inventory.fabric_color_rolls as fcr")
-            ->join('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
-            // ->join('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
+            ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
             ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
             ->leftJoin('mr_order_entry as o','fcr.gi_order_id','o.order_id')
-             ->whereNotNull('b.warehouse_id')
-             ->whereNotExists(function ($query) {
+            // ->whereNotNull('b.warehouse_id')
+            ->when(isset($input['unit']) && in_array(2,$input['unit']),function($q){
+                $q->where("fcr.checked",1);
+            })
+            ->whereNotExists(function ($query) {
                 $query->select(DB::raw(1))
                     ->from('mbm_store_inventory.st_inventory as sinv')
                     ->whereColumn('sinv.roll', 'fcr.roll_no');
             })
             ->selectRaw("COALESCE(o.mr_buyer_b_id,gi.mr_buyer_b_id) as buyer_id,
-            b.warehouse_id,SUM(fcr.inv_yds) as total_qty,COUNT(fcr.roll_no) as total_roll,
-            CONCAT_WS('_',b.warehouse_id,COALESCE(o.mr_buyer_b_id,gi.mr_buyer_b_id)) as wb_key")
-             ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+            b.warehouse_id,SUM(CASE WHEN fcr.act_yds > 0 THEN fcr.act_yds ELSE fcr.inv_yds END) as total_qty,COUNT(fcr.roll_no) as total_roll,
+            CONCAT_WS('_',IFNULL(b.warehouse_id,0),COALESCE(o.mr_buyer_b_id,gi.mr_buyer_b_id)) as wb_key")
+            ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
                 $q->whereIn('fcr.unit_id', $input['unit']);
             })
             ->when(isset($input['warehouse_id']) && !empty($input['warehouse_id']), function ($q) use ($input) {
@@ -2525,13 +2539,16 @@ class ReportBuilderController extends Controller
 
         $stInventoryRolls = DB::table("mbm_store_inventory.st_inventory as sinv")
             ->join("mbm_store_inventory.fabric_color_rolls as fcr",'sinv.roll','fcr.roll_no')
-            ->join('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+            ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
             // ->join('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
             ->leftJoin('mr_order_entry as o','sinv.order_id','o.order_id')
             ->selectRaw("o.mr_buyer_b_id as buyer_id,b.warehouse_id,SUM(sinv.remaining_qty) as total_qty,COUNT(sinv.roll) as total_roll,
-            CONCAT_WS('_',b.warehouse_id,o.mr_buyer_b_id) as wb_key")
+            CONCAT_WS('_',IFNULL(b.warehouse_id,0),o.mr_buyer_b_id) as wb_key")
             ->where('sinv.remaining_qty','>',0)
-             ->whereNotNull('b.warehouse_id')
+            //  ->whereNotNull('b.warehouse_id')
+            ->when(isset($input['unit']) && in_array(2,$input['unit']),function($q){
+                $q->where("fcr.checked",1);
+            })
             ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
                 $q->whereIn('sinv.unit_id', $input['unit']);
             })
@@ -2611,40 +2628,6 @@ class ReportBuilderController extends Controller
             ->groupBy('wb_key')
             ->get()->keyBy('wb_key');
 
-        // $gslRollIssue = DB::table('mbm_store_inventory.roll_activity_logs as a')
-        // ->join('mbm_store_inventory.fabric_color_rolls as fcr','a.subject_id','fcr.roll_no')
-        // ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
-        //  ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
-        // ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(a.records, '$.differences.unit_id.new')) = ?", ['16'])
-        // ->where('a.description','Unit change by Internal Roll Transfer')
-        // ->where('a.name','Roll (Updated)')
-        // ->whereBetween('a.acted_at',[$from_date.' 00:00:01',$to_date.' 23:59:59'])
-        //  ->selectRaw("
-        //     CONCAT_WS('_', IFNULL(b.warehouse_id, 0), gi.mr_buyer_b_id) as wb_key,b.warehouse_id,gi.mr_buyer_b_id as buyer_id,
-        //     SUM(CAST(JSON_UNQUOTE(JSON_EXTRACT(a.records, '$.record.inv_yds')) AS DECIMAL(10,2))) as total_inv_yds
-        // ")
-        // ->groupBy('wb_key')
-        // ->get();
-
-        // $gslRollInvIssue = DB::table('mbm_store_inventory.roll_activity_logs as a')
-        // ->join('mbm_store_inventory.fabric_color_rolls as fcr','a.subject_id','fcr.roll_no')
-        // ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
-        //  ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
-        // ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(a.records, '$.differences.unit_id.new')) = ?", ['16'])
-        // ->where('a.description','Unit change by Internal Roll Transfer')
-        // ->where('a.name','Inventory (Updated)')
-        // ->whereBetween('a.acted_at',[$from_date.' 00:00:01',$to_date.' 23:59:59'])
-        //  ->selectRaw("
-        //     CONCAT_WS('_', IFNULL(b.warehouse_id, 0), gi.mr_buyer_b_id) as wb_key,b.warehouse_id,gi.mr_buyer_b_id as buyer_id,
-        //     SUM(CAST(JSON_UNQUOTE(JSON_EXTRACT(a.records, '$.record.remaining_qty')) AS DECIMAL(10,2))) as total_inv_yds
-        // ")
-        // ->groupBy('wb_key')
-        // ->get();
-
-        // $currentGSLIssue = collect($gslRollIssue)->merge($gslRollInvIssue)->groupBy('wb_key')->map(function($q){
-        //     return number_format($q->sum('total_inv_yds'),2,'.','');
-        // });
-
         $currentGSLIssue = DB::table(DB::raw("
             (
                 SELECT
@@ -2690,7 +2673,6 @@ class ReportBuilderController extends Controller
                 ...collect($rollReceived)->pluck('warehouse_id'),
                 ...collect($rollIssue)->pluck('warehouse_id'),
                 ...collect($currentGSLIssue)->pluck('warehouse_id')
-                // ...collect($gslRollInvIssue)->pluck('warehouse_id')
             ])->unique()->values()->all();
         $buyerIds = collect([
                 ...collect($fabricRolls)->pluck('buyer_id'),
@@ -2698,13 +2680,13 @@ class ReportBuilderController extends Controller
                 ...collect($rollReceived)->pluck('buyer_id'),
                 ...collect($rollIssue)->pluck('buyer_id'),
                 ...collect($currentGSLIssue)->pluck('buyer_id')
-                // ...collect($gslRollInvIssue)->pluck('buyer_id')
             ])->unique()->values()->all();
 
         $warehosues = DB::table('mbm_store_inventory.st_warehouse')->whereIn('id',$warehouseIds)->pluck('name','id')->toArray() + ['0' => 'No Warehouse'];
         $buyers = DB::table('mr_buyer')->whereIn('b_id',$buyerIds)->pluck('b_name','b_id')->toArray();
 
         $currentGSLIssue = $currentGSLIssue->pluck('total_inv_yds', 'wb_key');
+        // $currentGSLIssue = [];
         $summary_data = [];
 
         foreach ($warehosues as $warehouse_id => $warehouse) {
@@ -2756,5 +2738,35 @@ class ReportBuilderController extends Controller
         }
 
         return array_values($summary_data);
+    }
+
+    public function fabric_return($input)
+    {
+        $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
+        $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
+
+        // $data = DB::table('mbm_store_inventory.st_return as sr')
+        // ->join('mbm_store_inventory.st_return_details as srd','srd.issue_id','sr.id')
+        // ->join('mr_order_entry as o','srd.order_id','o.order_id')
+        // ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+        // ->join('mr_material_color as c','srd.clr_id','c.clr_id')
+        // ->selectRaw("sr.issue_no as return_code,sr.issue_date as return_date,srd.req_qty as total_return_qty,o.order_code,s.stl_no,
+        // CASE WHEN c.clr_addt_name THEN CONCAT(c.clr_name,' (',c.clr_addt_name,')' ELSE c.clr_name END as clr_name,o.mr_buyer_b_id as buyer_id,srd.qty_seg")
+        //  ->when(isset($from_date) && $from_date != '', function ($q) use ($from_date, $to_date) {
+        //     return $q->whereBetween('sr.issue_date', [$from_date, $to_date]);
+        // })
+        // ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+        //     $q->whereIn('sr.unit_id', $input['unit']);
+        // })
+        // ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
+        //     $q->whereIn('o.mr_buyer_b_id', $input['buyers']);
+        // })
+        // ->when(isset($input['order_id']) && count($input['order_id']), function ($q) use ($input) {
+        //     $q->where('o.order_id', $input['order_id']);
+        // })
+        // ->when(isset($input['stl_id']) && count($input['stl_id']), function ($q) use ($input) {
+        //     $q->where('o.mr_style_stl_id', $input['stl_id']);
+        // })
+        // ->get();
     }
 }

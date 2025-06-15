@@ -674,9 +674,9 @@ class ServiceBillingAdjustmentController extends BaseController{
 
                         $data['random_code'] = isset($journal) ? $journal['random_code'] : '';
                         $data['entry'] = isset($journal) ? $journal['entry'] : '';
-
-                        $due_check = $billReceive->amount - $billReceive->total_paid;
-                        if($due_check > 0){
+                        
+                        $due_check = $billReceive->amount - ($billReceive->total_paid + ($billReceive->tax_amount && $billReceive->tax_amount > 0 ? $billReceive->tax_amount : 0) + ($billReceive->vat_amount && $billReceive->vat_amount > 0 ? $billReceive->vat_amount : 0));
+                        if((int) $due_check > 0){
                             $bR = BillReceive::find($billReceive->id);
                             $bR->status = 16;
                             $billReceive->update();

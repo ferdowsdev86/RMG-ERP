@@ -21,6 +21,7 @@ use App\Services\StoreInventory\StoreService;
 use App\Models\StoreInventory\FabricColorRoll;
 use App\Models\StoreInventory\InspectionResult;
 use App\Exports\BillReceive\ReportBuilderExport;
+use Symfony\Component\CssSelector\Parser\Shortcut\EmptyStringParser;
 
 class ReportBuilderController extends Controller
 {
@@ -262,6 +263,7 @@ class ReportBuilderController extends Controller
             } elseif ($input['report_type'] == 'fabric_return') {
                 $data = $this->fabric_return($input);
                 $result['data']     = $data;
+                $result['total_qty']     = number_format(collect($data)->sum('return_qty'),2,'.','');
                 $result['input']    = $input;
                 $urldata = http_build_query($input) . "\n";
                 $result['url_data'] = url("/store_inventory/reports/builder?$urldata&export=excel");
@@ -2745,28 +2747,31 @@ class ReportBuilderController extends Controller
         $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
         $to_date = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : '';
 
-        // $data = DB::table('mbm_store_inventory.st_return as sr')
-        // ->join('mbm_store_inventory.st_return_details as srd','srd.issue_id','sr.id')
-        // ->join('mr_order_entry as o','srd.order_id','o.order_id')
-        // ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
-        // ->join('mr_material_color as c','srd.clr_id','c.clr_id')
-        // ->selectRaw("sr.issue_no as return_code,sr.issue_date as return_date,srd.req_qty as total_return_qty,o.order_code,s.stl_no,
-        // CASE WHEN c.clr_addt_name THEN CONCAT(c.clr_name,' (',c.clr_addt_name,')' ELSE c.clr_name END as clr_name,o.mr_buyer_b_id as buyer_id,srd.qty_seg")
-        //  ->when(isset($from_date) && $from_date != '', function ($q) use ($from_date, $to_date) {
-        //     return $q->whereBetween('sr.issue_date', [$from_date, $to_date]);
-        // })
-        // ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
-        //     $q->whereIn('sr.unit_id', $input['unit']);
-        // })
-        // ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
-        //     $q->whereIn('o.mr_buyer_b_id', $input['buyers']);
-        // })
-        // ->when(isset($input['order_id']) && count($input['order_id']), function ($q) use ($input) {
-        //     $q->where('o.order_id', $input['order_id']);
-        // })
-        // ->when(isset($input['stl_id']) && count($input['stl_id']), function ($q) use ($input) {
-        //     $q->where('o.mr_style_stl_id', $input['stl_id']);
-        // })
-        // ->get();
+        $data = DB::table('mbm_store_inventory.st_return as sr')
+        ->join('mbm_store_inventory.st_return_details as srd','srd.issue_id','sr.id')
+        ->join('mr_order_entry as o','srd.order_id','o.order_id')
+        ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+        ->join('mr_material_color as c','srd.clr_id','c.clr_id')
+        ->selectRaw("sr.issue_no as return_code,sr.issue_date as return_date,srd.req_qty as return_qty,o.order_code,s.stl_no,
+        (CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name,' (',c.clr_addt_name,')') ELSE c.clr_name END) as clr_name,
+        o.mr_buyer_b_id as buyer_id,sr.unit_id,srd.qty_seg")
+         ->when(isset($from_date) && $from_date != '', function ($q) use ($from_date, $to_date) {
+            return $q->whereBetween('sr.issue_date', [$from_date, $to_date]);
+        })
+        ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+            $q->whereIn('sr.unit_id', $input['unit']);
+        })
+        ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
+            $q->whereIn('o.mr_buyer_b_id', $input['buyers']);
+        })
+        ->when(isset($input['order_id']) && !empty($input['order_id']), function ($q) use ($input) {
+            $q->where('o.order_id', $input['order_id']);
+        })
+        ->when(isset($input['stl_id']) && !empty($input['stl_id']), function ($q) use ($input) {
+            $q->where('o.mr_style_stl_id', $input['stl_id']);
+        })
+        ->orderBy('sr.issue_date','asc')
+        ->get();
+        return $data;
     }
 }

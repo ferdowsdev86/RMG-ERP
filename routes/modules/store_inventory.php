@@ -53,6 +53,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('get-article-by-color-challan', 'ReportBuilderController@getArtByClrChallan');
 
         Route::patch('four-point-inspection/mark-as-binable', 'ReportBuilderController@markAsBinable');
+        Route::post('roll-informations', 'ReportBuilderController@rollInformations');
     });
 
     // search

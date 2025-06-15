@@ -92,8 +92,8 @@
                                                 <td style="text-align: center;">{{ numberFormat(byr.issued) }}</td>
                                                 <td style="text-align: center;">{{ numberFormat(byr.gsl_issued) }}</td>
                                                 <td style="text-align: center;">{{ numberFormat(byr.total_day_issued) }}</td>
-                                                <td style="text-align: center;">{{ numberFormat(byr.inv_roll) }}</td>
-                                                <td style="text-align: center;">{{ numberFormat(byr.inv_yds) }}</td>
+                                                <td class="text-primary" style="text-align: center;cursor: pointer;" @click="rollInformation(warehouse.name,byr)">{{ numberFormat(byr.inv_roll) }}</td>
+                                                <td style="text-align: center;cursor: pointer;" @click="rollInformation(warehouse.name,byr)">{{ numberFormat(byr.inv_yds) }}</td>
                                             </tr>
                                             <tr :key="i" style="background: #ffebcc;">
                                                 <td colspan="2" style="text-align: center;"><b>{{ warehouse.name }} Total</b></td>
@@ -123,6 +123,102 @@
                 </div>
             </div>
         </div>
+
+        <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
+        aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:95% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="row">
+                            <div class="col-md-4 d-flex">
+                                 <a class="view prev_btn-job" @click="dialog=false" data-toggle="tooltip"
+                                    data-dismiss="modal" data-placement="top" title="" data-original-title="Back to List">
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
+                                    Roll Information
+                                </h5>
+                            </div>
+                            <div class="col-md-8 text-right">
+
+                                <button type="button" class="btn btn-sm btn-success" @click="rollExcelDownload()" data-toggle="tooltip"
+                                    data-placement="top" title="Print Excel Report" data-original-title="Print Excel Report" style="font-size: 14px; margin-left: 6px;">
+                                    <i class="las la-file-excel"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="modal-body" style="padding-top: 20px">
+                        <template v-if="table_loader">
+                            <div class="row">
+                                <div class="col">
+                                    <div class="panel">
+                                        <div class="panel-body pt-5">
+                                            <div class="pageload report-section-fixed">
+                                                <div class="animationLoading">
+                                                    <div id="container-loader">
+                                                        <div id="one"></div>
+                                                        <div id="two"></div>
+                                                        <div id="three"></div>
+                                                    </div>
+                                                    <div id="four"></div>
+                                                    <div id="five"></div>
+                                                    <div id="six"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                        <template v-else>
+                            <div class="col-md-12" id="roll-section">
+                                <table class="table table-sm table-bordered" border="1">
+                                    <thead>
+                                        <tr class="text-center bg-primary">
+                                            <th style="text-align: center;">Sl</th>
+                                            <th style="text-align: center;">Challan No</th>
+                                            <th style="text-align: center;">Gate In Code</th>
+                                            <th style="text-align: center;">Receive Date</th>
+                                            <th style="text-align: center;">Buyer</th>
+                                            <th style="text-align: center;">Warehouse</th>
+                                            <th style="text-align: center;">Bin</th>
+                                            <th style="text-align: center;">Stage</th>
+                                            <th style="text-align: center;">Roll</th>
+                                            <th style="text-align: center;">Qty (Yds)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template v-if="Object.values(roll_data.rolls).length">
+                                            <tr>
+                                                <td style="text-align: right;" colspan="9"><b>Total</b></td>
+                                                <td style="text-align: center;">{{ numberFormat(Object.values(roll_data.rolls).reduce((total,{qty}) => parseFloat(total)+parseFloat(qty||0),0)) }}</td>
+                                            </tr>
+                                            <tr v-for="(roll,i) in Object.values(roll_data.rolls)" :key="i">
+                                                <td style="text-align: center;">{{ i+1 }}</td>
+                                                <td style="text-align: center;">{{ roll.challan_no }}</td>
+                                                <td style="text-align: center;">{{ roll.gate_in_code }}</td>
+                                                <td style="text-align: center;">{{ roll.receive_date }}</td>
+                                                <td style="text-align: center;">{{ roll_data.buyer }}</td>
+                                                <td style="text-align: center;">{{ roll_data.warehouse }}</td>
+                                                <td style="text-align: center;">{{ roll.bin_name }}</td>
+                                                <td style="text-align: center;">{{ rollStatusMap[parseInt(roll.roll_stage)] }}</td>
+                                                <td style="text-align: center;">{{ roll.roll_no }}</td>
+                                                <td style="text-align: center;">{{ roll.qty }}</td>
+                                            </tr>
+                                        </template>
+                                        <template v-else>
+                                            <tr><td colspan="10" class="text-center text-danger">No Data Available</td></tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 <script>
@@ -135,8 +231,24 @@ export default {
             date: new Date(),
             units:{
                 1:"MBM GARMENTS LTD.",
-                2:" CUTTING EDGE INDUSTRIES LTD.",
+                2:"CUTTING EDGE INDUSTRIES LTD.",
                 3:"ABSOLUTE QUALITYWEAR LTD."
+            },
+            roll_data:{
+                warehouse:null,
+                buyer:null,
+                rolls:[]
+            },
+            table_loader:false,
+            dialog:false,
+            rollStatusMap:{
+                0: 'In Process',
+                1: 'Inventory',
+                2: 'Stock',
+                3: 'Leftover',
+                4: 'Rejected',
+                5: 'Stock Booked',
+                6: 'Mark as zero due to unbin and create roll'
             }
         };
     },
@@ -149,6 +261,23 @@ export default {
     },
 
     methods: {
+
+        rollInformation(warehouse_name,buyer_data)
+        {
+            this.roll_data.warehouse = warehouse_name;
+            this.roll_data.buyer = buyer_data.b_name;
+            this.roll_data.rolls = [];
+            this.table_loader = true;
+            this.dialog=true;
+            axios.post("/store_inventory/reports/roll-informations",{ rolls:buyer_data.rolls, unit:this.fields.unit})
+            .then(response => {
+                this.table_loader = false;
+                this.roll_data.rolls = response.data;
+            })
+            .catch(error => {
+                this.roll_data.rolls = [];
+            });
+        },
         onScroll: function (event) {},
 
         printCo() {
@@ -196,6 +325,29 @@ export default {
             var link = document.createElement('a');
             link.href = URL.createObjectURL(blob);
             link.download = 'warehouse-fabric-summary.xls';
+
+            // Trigger download
+            link.click();
+
+            return false;
+        },
+        rollExcelDownload() {
+            var excelTemplate = '<html> ' +
+                '<head> ' +
+                '<meta http-equiv="content-type" content="text/plain; charset=UTF-8"/> ' +
+                '</head> ' +
+                '<body> ' +
+                document.getElementById("roll-section").innerHTML +
+                '</body> ' +
+                '</html>';
+
+            // Create a Blob with the HTML content
+            var blob = new Blob([excelTemplate], { type: 'application/vnd.ms-excel' });
+
+            // Create a download link
+            var link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'rolls.xls';
 
             // Trigger download
             link.click();

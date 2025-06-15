@@ -2513,6 +2513,7 @@ class ReportBuilderController extends Controller
             ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
             ->leftJoin('mr_order_entry as o','fcr.gi_order_id','o.order_id')
             // ->whereNotNull('b.warehouse_id')
+             ->where('fcr.inv_yds','>',0)
             ->when(isset($input['unit']) && in_array(2,$input['unit']),function($q){
                 $q->where("fcr.checked",1);
             })
@@ -2521,7 +2522,7 @@ class ReportBuilderController extends Controller
                     ->from('mbm_store_inventory.st_inventory as sinv')
                     ->whereColumn('sinv.roll', 'fcr.roll_no');
             })
-            ->selectRaw("COALESCE(o.mr_buyer_b_id,gi.mr_buyer_b_id) as buyer_id,
+            ->selectRaw("COALESCE(o.mr_buyer_b_id,gi.mr_buyer_b_id) as buyer_id,GROUP_CONCAT(fcr.roll_no SEPARATOR ', ') as roll_no,
             b.warehouse_id,SUM(CASE WHEN fcr.act_yds > 0 THEN fcr.act_yds ELSE fcr.inv_yds END) as total_qty,COUNT(fcr.roll_no) as total_roll,
             CONCAT_WS('_',IFNULL(b.warehouse_id,0),COALESCE(o.mr_buyer_b_id,gi.mr_buyer_b_id)) as wb_key")
             ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
@@ -2545,6 +2546,7 @@ class ReportBuilderController extends Controller
             // ->join('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
             ->leftJoin('mr_order_entry as o','sinv.order_id','o.order_id')
             ->selectRaw("o.mr_buyer_b_id as buyer_id,b.warehouse_id,SUM(sinv.remaining_qty) as total_qty,COUNT(sinv.roll) as total_roll,
+            GROUP_CONCAT(sinv.roll SEPARATOR ', ') as roll_no,
             CONCAT_WS('_',IFNULL(b.warehouse_id,0),o.mr_buyer_b_id) as wb_key")
             ->where('sinv.remaining_qty','>',0)
             //  ->whereNotNull('b.warehouse_id')
@@ -2566,10 +2568,16 @@ class ReportBuilderController extends Controller
             ->groupBy('wb_key')
             ->get();
 
-        $currentInventory = collect($fabricRolls)->merge($stInventoryRolls)->groupBy('wb_key')->map(function($q){
+        $currentInventory = collect($fabricRolls)->merge($stInventoryRolls)->groupBy('wb_key')->map(function($q,$wb_key){
+            $allRolls = $q->flatMap(function ($item) {
+                return explode(',', $item->roll_no);
+            })->map(function ($roll) {
+                return trim($roll); // remove spaces if any
+            })->unique()->values()->all();
             return [
                 'total_roll' => $q->sum('total_roll'),
                 'total_qty' => number_format($q->sum('total_qty'),2,'.',''),
+                'rolls' => base64_encode(gzcompress(json_encode($allRolls)))
             ];
         });
 
@@ -2734,6 +2742,7 @@ class ReportBuilderController extends Controller
                 $gsl_issued = $currentGSLIssue[$wb_key] ?? 0; // still zero as per your logic
                 $inv_roll = $currentInventory[$wb_key]['total_roll'] ?? 0;
                 $inv_yds = $currentInventory[$wb_key]['total_qty'] ?? 0;
+                $rolls = $currentInventory[$wb_key]['rolls'] ?? null;
 
                 if ($received > 0 || $issued > 0 || $inv_roll > 0 || $inv_yds > 0) {
                     $warehouse_summary['buyers'][$b_id] = [
@@ -2744,7 +2753,8 @@ class ReportBuilderController extends Controller
                         'gsl_issued' => $gsl_issued,
                         'total_day_issued' => $issued + $gsl_issued,
                         'inv_roll' => $inv_roll,
-                        'inv_yds' => $inv_yds
+                        'inv_yds' => $inv_yds,
+                        'rolls' => $rolls
                     ];
 
                     $warehouse_summary['total_received'] += $received;
@@ -2762,6 +2772,47 @@ class ReportBuilderController extends Controller
         }
 
         return array_values($summary_data);
+    }
+
+    public function rollInformations(Request $request)
+    {
+        $json = gzuncompress(base64_decode($request->rolls));
+        $rolls = json_decode($json, true);
+
+        $fabricRolls = DB::table("mbm_store_inventory.fabric_color_rolls as fcr")
+            ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+            ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
+            ->leftJoin('mr_order_entry as o','fcr.gi_order_id','o.order_id')
+            ->where('fcr.inv_yds','>',0)
+            ->when(isset($input['unit']) && in_array(2,$input['unit']),function($q){
+                $q->where("fcr.checked",1);
+            })
+            ->whereNotExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('mbm_store_inventory.st_inventory as sinv')
+                    ->whereColumn('sinv.roll', 'fcr.roll_no');
+            })
+            ->whereIn('fcr.roll_no',$rolls)
+            ->selectRaw("gi.challan_no,gi.gate_in_code,gi.receive_date,gi.package,fcr.roll_no,
+            CASE WHEN fcr.act_yds > 0 THEN fcr.act_yds ELSE fcr.inv_yds END as qty,
+            b.warehouse_id,b.name as bin_name,'0' as roll_stage")
+            ->get();
+        $stInventoryRolls = DB::table("mbm_store_inventory.st_inventory as sinv")
+            ->join("mbm_store_inventory.fabric_color_rolls as fcr",'sinv.roll','fcr.roll_no')
+            ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+            ->leftJoin('mr_order_entry as o','sinv.order_id','o.order_id')
+            ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
+            ->where('sinv.remaining_qty','>',0)
+            ->whereIn('sinv.roll',$rolls)
+            ->when(isset($input['unit']) && in_array(2,$input['unit']),function($q){
+                $q->where("fcr.checked",1);
+            })
+             ->selectRaw("gi.challan_no,gi.gate_in_code,gi.receive_date,gi.package,fcr.roll_no,
+            o.mr_buyer_b_id as buyer_id,b.warehouse_id,sinv.remaining_qty as qty,b.name as bin_name,sinv.roll_stage")
+            ->get();
+        $data = collect($fabricRolls)->merge($stInventoryRolls)->values()->sortBy('roll_no');
+        return response()->json($data);
+
     }
 
     public function fabric_return($input)

@@ -31,10 +31,10 @@ class PoSizeBreakdownReconciliationReportController extends Controller
         ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
         // ->where('po.po_no',"LIKE","%{$request->search_text}%")
         ->selectRaw("po.po_id,po.po_no,o.prod_unit,o.mr_buyer_b_id,CASE
-    WHEN c.clr_addt_name IS NOT NULL
-    THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')')
-    ELSE c.clr_name
-END AS clr_name,o.order_code,s.stl_no,mc.cnt_name,b.b_name,po.po_ex_fty")
+            WHEN c.clr_addt_name IS NOT NULL
+            THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')')
+            ELSE c.clr_name
+            END AS clr_name,o.order_code,s.stl_no,mc.cnt_name,b.b_name,po.po_ex_fty")
         ->where('po.po_id',$po_id)
         ->first();
 
@@ -135,6 +135,35 @@ END AS clr_name,o.order_code,s.stl_no,mc.cnt_name,b.b_name,po.po_ex_fty")
         ->selectRaw("SUM(bundle_qty) as cut_qty,size_no")
         ->groupBy('size_no')
         ->get();
+
+        $bundle_cut_size_shade = collect(DB::table('mbm_production.bundle_cut_size as bcs')
+        ->join('mbm_production.bundle_cut_size_shade as bcss','bcss.bc_size_id','bcs.id')
+        ->whereRaw("JSON_SEARCH(po_info, 'one', ?, NULL, '$[*].po_id') IS NOT NULL", [$po_id])
+        ->whereIn('bcs.size_no',$actualSizes)
+        ->selectRaw("bcs.size_no,bcss.po_info")
+        ->get())
+        ->map(function($q) use ($po_id){
+            $po_info = collect(json_decode($q->po_info,true))->keyBy('po_id')[$po_id];
+            return (Object)[
+                'size_no' => $q->size_no,
+                'cut_qty' => $po_info['qty']
+            ];
+        })->groupBy('size_no')->map(function($q,$size_no){
+            return (Object)[
+                'size_no' => $size_no,
+                'cut_qty' => $q->sum('cut_qty')
+            ];
+        })->values();
+
+        if(count($bundle_cut_size_shade) > 0)
+        {
+            $bundle_cut_size = collect($bundle_cut_size)->merge($bundle_cut_size_shade)->groupBy('size_no')->map(function($q,$size_no){
+                return (Object)[
+                    'size_no' => $size_no,
+                    'cut_qty' => $q->sum('cut_qty')
+                ];
+            })->values();
+        }
 
         $production_data = DB::table('daily_productions')
         ->where('po_id',$po_id)

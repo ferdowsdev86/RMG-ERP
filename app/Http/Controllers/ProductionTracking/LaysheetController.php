@@ -33,6 +33,27 @@ class LaysheetController extends Controller
 
     public function index()
     {
+        //   $bundle_cut_size = DB::table('mbm_production.bundle_cut_size as bcs')
+        //     ->join('mbm_production.bundle_cut_master as bcm','bcs.bcm_id','bcm.id')
+        //     ->whereIn('bcm.st_marker_id',[130481])
+        //     ->selectRaw("SUM(bcs.bundle_qty) as cut_qty,bcs.po_id")
+        //     ->groupBy('bcs.po_id')
+        //     ->get();
+
+        // foreach ($bundle_cut_size as $key => $value) {
+        //     $production = DailyProduction::where(['po_id'=>$value->po_id,'prod_unit_id' => 1, 'mr_operation_type_id' => 1 ,'prod_date' => '2025-06-02'])->first();
+        //     // dd($production);
+        //     if($production)
+        //     {
+        //         if($production->prod_qty >= $value->cut_qty)
+        //         {
+        //             $production->prod_qty = $production->prod_qty -  $value->cut_qty;
+        //             $production->update();
+        //         }
+        //     }
+        // }
+
+        // dd('ok');
         $data['can_approve']= auth()->user()->can('Laysheet Approve');
         $data['buyers'] = DB::table('mr_buyer')->select('b_id','b_shortname')->get()->keyBy('b_id');
         $data['cutting_tables'] = DB::table('mbm_production.cut_plan_tables')->select('id','unit_id','type','width')->get()->keyBy('id');
@@ -579,17 +600,33 @@ class LaysheetController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            $laysheet       = Laysheet::findOrFail($id);
+            $laysheet = Laysheet::findOrFail($id);
             if($laysheet->status != 2)
             {
-                $bundle_cut_size = DB::table('mbm_production.bundle_cut_size as bcs')
-                ->join('mbm_production.bundle_cut_master as bcm','bcs.bcm_id','bcm.id')
-                ->where('bcm.st_marker_id',$laysheet->cpms_id)
-                ->selectRaw("SUM(bcs.bundle_qty) as cut_qty,bcs.size_no,bcs.po_id,CONCAT_WS('_',bcs.po_id,bcs.size_no) as gkey")
-                ->groupBy('bcs.size_no','bcs.po_id')
-                ->get()
-                ->groupBy('po_id');
-                $po_ids = $bundle_cut_size->keys()->all();
+                $bundleMaster = BundleCutMaster::where('st_marker_id',$laysheet->cpms_id)->first();
+                if($bundleMaster->bundle_category == 1)
+                {
+                    $bundle_data = DB::table('mbm_production.bundle_cut_size')
+                    // ->join('mbm_production.bundle_cut_master as bcm','bcs.bcm_id','bcm.id')
+                    // ->where('bcm.st_marker_id',$laysheet->cpms_id)
+                    ->where('bcm_id',$bundleMaster->id)
+                    ->selectRaw("SUM(bundle_qty) as qty,size_no,po_id,CONCAT_WS('_',po_id,size_no) as gkey")
+                    ->groupBy('size_no','po_id')
+                    ->get()
+                    ->groupBy('po_id');
+                }else{
+                    $bundle_data = collect(DB::table("mbm_production.bundle_cut_size_shade")
+                    ->where('bcm_id',$bundleMaster->id)
+                    ->selectRaw("po_info")
+                    ->orderBy('id','asc')
+                    ->get())->map(function($q){
+                        return json_decode($q->po_info,true);
+                    })->flatMap(function ($item) {
+                        return $item;
+                    })->groupBy('po_id');
+                }
+
+                $po_ids = $bundle_data->keys()->all();
 
                 $history = $laysheet->history;
                 $history[] = (Object)[
@@ -615,14 +652,14 @@ class LaysheetController extends Controller
                     ->get()
                     ->keyBy('po_id');
                     //Fetch PO Size List
-                    $po_size_list = collect(DB::table('mr_po_size_qty as psq')
-                    ->join('mr_product_size as ps','psq.mr_product_size_id','ps.id')
-                    ->whereIn('psq.po_id',$po_ids)
-                    ->where('psq.qty', '>', 0)
-                    ->selectRaw("psq.po_id,ps.id as size_id,REPLACE(ps.mr_product_pallete_name,'/P','') as size_no")
-                    ->get())->groupBy('po_id')->map(function($q){
-                        return $q->pluck('size_id','size_no')->all();
-                    })->all();
+                    // $po_size_list = collect(DB::table('mr_po_size_qty as psq')
+                    // ->join('mr_product_size as ps','psq.mr_product_size_id','ps.id')
+                    // ->whereIn('psq.po_id',$po_ids)
+                    // ->where('psq.qty', '>', 0)
+                    // ->selectRaw("psq.po_id,ps.id as size_id,REPLACE(ps.mr_product_pallete_name,'/P','') as size_no")
+                    // ->get())->groupBy('po_id')->map(function($q){
+                    //     return $q->pluck('size_id','size_no')->all();
+                    // })->all();
 
                     $prod_unit_id = $laysheet->unit_id;
                     $prod_date    = $laysheet->laysheet_date;
@@ -664,8 +701,8 @@ class LaysheetController extends Controller
 
 
                     $total_production_qty = 0;
-                    // dd($bundle_cut_size);
-                    foreach ($bundle_cut_size as $po_id => $po) {
+                    // dd($bundle_data);
+                    foreach ($bundle_data as $po_id => $po) {
                         $cut_qty = 0;
                         //Daily Production Data Insert/Update
                         $order_id   = $purchaseOrders[$po_id]->order_id;
@@ -686,7 +723,8 @@ class LaysheetController extends Controller
                             'status' =>  'Out',
                             'prod_date' => $prod_date
                         ])->first();
-                        $cut_qty = $po->sum('cut_qty');
+                        $cut_qty = $po->sum('qty');
+
                         if($dproduction)
                         {
                             $newProdQty = $dproduction->prod_qty + $cut_qty;
@@ -760,30 +798,30 @@ class LaysheetController extends Controller
                         }
 
                         //Daily Production PO Size wise Data Insert/Update
-                        foreach ($po as $size) {
-                            $size_id = $po_size_list[$po_id][$size->size_no] ?? null;
-                            if($size_id)
-                            {
-                                $productionSize = DailyProductionSize::where([
-                                    'production_id' => $dproduction->id,
-                                    'po_id' => $po_id,
-                                    'size_id' => $size_id,
-                                ])->first();
-                                if($productionSize)
-                                {
-                                    $productionSize->qty = $productionSize->qty + ($size->cut_qty ?? 0);
-                                    $productionSize->update();
-                                }else{
-                                    $productionSize = DailyProductionSize::create([
-                                        'production_id' => $dproduction->id,
-                                        'po_id' => $po_id,
-                                        'size_id' => $size_id,
-                                        'po_qty' => $po_qty,
-                                        'qty' => ($size->cut_qty ?? 0)
-                                    ]);
-                                }
-                            }
-                        }
+                        // foreach ($po as $size) {
+                        //     $size_id = $po_size_list[$po_id][$size->size_no] ?? null;
+                        //     if($size_id)
+                        //     {
+                        //         $productionSize = DailyProductionSize::where([
+                        //             'production_id' => $dproduction->id,
+                        //             'po_id' => $po_id,
+                        //             'size_id' => $size_id,
+                        //         ])->first();
+                        //         if($productionSize)
+                        //         {
+                        //             $productionSize->qty = $productionSize->qty + ($size->cut_qty ?? 0);
+                        //             $productionSize->update();
+                        //         }else{
+                        //             $productionSize = DailyProductionSize::create([
+                        //                 'production_id' => $dproduction->id,
+                        //                 'po_id' => $po_id,
+                        //                 'size_id' => $size_id,
+                        //                 'po_qty' => $po_qty,
+                        //                 'qty' => ($size->cut_qty ?? 0)
+                        //             ]);
+                        //         }
+                        //     }
+                        // }
                     }
 
                     if((int) $total_production_qty == (int) $laysheet->total_fabric_cutting_qty)
@@ -1267,20 +1305,47 @@ class LaysheetController extends Controller
         }
 
         $actualSizes = collect($po_size_list)->pluck('actual_size')->unique()->filter()->values()->all();
-        $bundle_cut_size = DB::table('mbm_production.bundle_cut_size as bcs')
-        ->join('mbm_production.bundle_cut_master as bcm','bcs.bcm_id','bcm.id')
-        ->where('bcm.st_marker_id',$cpms_id)
-        ->selectRaw("SUM(bcs.bundle_qty) as cut_qty,bcs.size_no,bcs.po_id,CONCAT_WS('_',bcs.po_id,bcs.size_no) as gkey")
-        ->groupBy('bcs.size_no','bcs.po_id')
-        ->get()
-        ->groupBy('gkey')->map(function($q){
-            return $q->first();
-        });
 
+        $bundleMaster = BundleCutMaster::where('st_marker_id',$cpms_id)->first();
 
+        if($bundleMaster->bundle_category == 1)
+        {
+            $bundle_cut_size = DB::table('mbm_production.bundle_cut_size')
+            ->where('bcm_id',$bundleMaster->id)
+            ->selectRaw("SUM(bundle_qty) as cut_qty,size_no,po_id,CONCAT_WS('_',po_id,size_no) as gkey")
+            ->groupBy('size_no','po_id')
+            ->get()
+            ->groupBy('gkey')->map(function($q){
+                return $q->first();
+            });
+
+        }else{
+            $bundle_cut_size = collect(DB::table('mbm_production.bundle_cut_size as bcs')
+            ->join('mbm_production.bundle_cut_size_shade as bcss','bcss.bc_size_id','bcs.id')
+            ->where('bcs.bcm_id',$bundleMaster->id)
+            ->selectRaw("bcs.size_no,po_info")
+            ->orderBy('bcs.id','asc')
+            ->get())
+            ->map(function($q){
+                $po_info = json_decode($q->po_info,true);
+                foreach ($po_info as &$po) {
+                    $po['size_no'] = $q->size_no;
+                    $po['gkey'] = $po['po_id'].'_'.$q->size_no;
+                }
+                return $po_info;
+            })->flatMap(function ($item) {
+                return $item;
+            })->groupBy('gkey')->map(function($q,$gkey){
+                $firstRecord = $q->first();
+                return (Object)[
+                    'cut_qty' => $q->sum('qty'),
+                    'po_id' => $firstRecord['po_id'],
+                    'size_no' => $firstRecord['size_no'],
+                    'gkey' => $gkey
+                ];
+            });
+        }
         // dd($bundle_cut_size);
-
-
 
         $inseams = collect($po_size_list)->pluck('inseam')->unique()->filter()->values()->all();
         $sizes = collect($po_size_list)->sortBy('size_no')->pluck('size_no')->unique()->filter()->values()->all();
@@ -1288,24 +1353,6 @@ class LaysheetController extends Controller
         $inseam_data = [];
 
         foreach ($po_data as $po_id => $po) {
-            // if(!isset($po_size_data[$po_id]))
-            // {
-
-            //     $po_size_data[$po_id] = [
-            //         "po_id"=> $po->po_id,
-            //         "po_no"=> $po->po_no,
-            //         "prod_unit"=> $po->prod_unit,
-            //         "mr_buyer_b_id"=> $po->mr_buyer_b_id,
-            //         "clr_name"=> $po->clr_name,
-            //         "order_code"=> $po->order_code,
-            //         "stl_no"=> $po->stl_no,
-            //         "cnt_name"=> $po->cnt_name,
-            //         "b_name"=> $po->b_name,
-            //         "po_ex_fty"=> $po->po_ex_fty,
-            //         "sizes" => []
-            //     ];
-
-            // }
             foreach ($sizes as $key => $size) {
                 if(!isset($po_size_data[$po_id][$size]))
                 {
@@ -1375,7 +1422,7 @@ class LaysheetController extends Controller
         if($marker_statements){
             $data = (Object)[
                 'id'=>$marker_statements->id,
-                'max_bundle_id'=>$max_bundle->id,
+                'max_bundle_id'=>$max_bundle->id ?? null,
                 'max_bundle_size' => $marker_statements->max_bundle_size,
                 'st_marker_no' => $marker_statements->st_marker_no,
                 'st_total_plies' => (int) $marker_statements->st_total_plies,

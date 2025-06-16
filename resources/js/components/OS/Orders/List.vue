@@ -23,7 +23,6 @@
                 </div>
             </div>
 
-
             <div class="modal right fade" id="right_modal_item" tabindex="-1" role="dialog"
                 aria-labelledby="right_modal_item">
                 <div class="modal-dialog modal-lg right-modal-width" role="document">
@@ -44,7 +43,371 @@
                     </div>
                 </div>
             </div>
-            
+            <!-- order transfer modal -->
+            <div class="modal right fade" id="order-transfer-modal" tabindex="-1" role="dialog"
+                aria-labelledby="order-transfer-modal" aria-hidden="true" data-backdrop="false">
+                <div class="modal-dialog modal-lg right-modal-width" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <a class="view prev_btn" data-toggle="tooltip" data-dismiss="modal" data-placement="top"
+                                title="" data-original-title="Back to Report">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center text-capitalize" id="modal-title-right">Order {{ order_transfer.category }} - {{ order_transfer.order_info.os_order_code }} </h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div v-if="order_transfer.loader" class="animationLoading">
+                                <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div><div id="seven"></div>
+                            </div>
+                            <div v-else class="modal-content-result" id="content-result">
+                                <template v-if="order_transfer.category == 'transfer'">
+                                    <div v-if="order_transfer.other_info.trans_order" class="row">
+                                        <div class="offset-1 col-10">
+                                            <div class="row">
+                                                <div class="col-sm-4 pr-0">
+                                                    <div class="form-group has-required has-float-label select-search-group">
+                                                        <v-select v-model="order_transfer.other_info.trans_order.type" :options="order_transfer.other_info.order_stage" placeholder="Choose Type..." id="transfer-type" @input="onChangeType"></v-select>
+                                                        <label for="transfer-type" > Transfer Type </label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-4 pr-0">
+                                                    <div class="form-group has-required has-float-label select-search-group">
+                                                        <v-select v-model="order_transfer.other_info.trans_order.os_unit_id" :options="attributes.unit_select_list" label="shortcode" :reduce="(unit) => unit.id" placeholder="Choose GSL unit..." id="gsl-unit"></v-select>
+                                                        <label for="gsl-unit"> GSL Unit </label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-4 pr-0">
+                                                    <div class="form-group has-float-label">
+                                                        <input type="text" class="form-control" id="os_style" placeholder="Style No" :value="order_transfer.order_info.style" readonly />
+                                                        <label for="os_style" >Style No </label>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                            <template v-if="order_transfer.other_info.order && typeof order_transfer.other_info.order !== 'undifined'">
+                                                <div class="row">
+                                                    <div class="col-sm-6 pr-0">
+                                                        <div class="form-group has-float-label">
+                                                            <input type="text" class="form-control" id="original_os_style" placeholder="Style No" :value="order_transfer.order_info.style" readonly />
+                                                            <label for="original_os_style" >Original Style No </label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3 pr-0">
+                                                        <div class="form-group has-float-label">
+                                                            <input type="text" class="form-control" id="seanson-name" placeholder="Season Name" v-model="order_transfer.order_info.season" autocomplete="off" readonly />
+                                                            <label for="seanson-name" > Season </label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3 pr-0">
+                                                        <div class="form-group has-float-label">
+                                                            <input type="text" class="form-control" id="product-number" v-model="order_transfer.order_info.product_type" placeholder="Product" autocomplete="off" readonly />
+                                                            <label for="product-number" > Product </label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-2 pr-0">
+                                                        <div class="form-group has-float-label">
+                                                            <input type="month" class="form-control" id="mr-year-month-order" v-model="order_transfer.other_info.order.ord_month_year" placeholder="Month-Year"required="required" autocomplete="off" readonly />
+                                                            <label for="mr-year-month-order" > Prod Month </label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-2 pr-0">
+                                                        <div class="form-group has-float-label">
+                                                            <input type="date" class="form-control" id="mr-order-delivery-date" v-model="order_transfer.other_info.order.order_delivery_date" placeholder=" Month-Year"required="required" autocomplete="off" readonly />
+                                                            <label for="mr-order-delivery-date" > Delivery Date </label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-2 pr-0">
+                                                        <div class="form-group has-float-label">
+                                                            <input type="text" class="form-control" id="mr-cm" v-model="order_transfer.other_info.order.cm" placeholder=" Month-Year"required="required" autocomplete="off" readonly />
+                                                            <label for="mr-cm" > CM </label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-4 pr-0">
+                                                        <div class="form-group has-float-label">
+                                                            <input type="text" class="form-control" id="spent-cm" v-model="order_transfer.other_info.spentCm" placeholder=" Month-Year"required="required" autocomplete="off" readonly />
+                                                            <label for="spent-cm" >CM has already been spent</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-2 pr-0">
+                                                        <div class="form-group has-float-label">
+                                                            <input type="date" id="mr-pcd" placeholder="Enter PCD" class="form-control" autocomplete="off" v-model="order_transfer.other_info.order.pcd" readonly />
+                                                            <label for="mr-pcd" > PCD </label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-2 pr-0">
+                                                        <div class="form-group has-required has-float-label">
+                                                            <input type="month" class="form-control" id="gsl-year-month-order" v-model="order_transfer.other_info.trans_order.month_year" placeholder=" Month-Year" required="required" autocomplete="off" :min="order_transfer.other_info.trans_order.min_month_year" :max="order_transfer.other_info.trans_order.max_month_year" />
+                                                            <label for="gsl-year-month-order" > GSL Prod Month </label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3 pr-0">
+                                                        <div class="form-group has-required has-float-label">
+                                                            <input type="date" class="form-control" id="gsl-delivery-ex-factory" placeholder="Order Delivery/Ex-factory Date" required="required" v-model="order_transfer.other_info.trans_order.order_delivery_date" autocomplete="off" />
+                                                            <label for="gsl-delivery-ex-factory" > GSL Delivery Date</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-2 pr-0">
+                                                        <div class="form-group has-required has-float-label">
+                                                            <input type="number" id="gsl-cm" placeholder="Enter GSL CM" class="form-control" autocomplete="off" v-model="order_transfer.other_info.trans_order.cm" required />
+                                                            <label for="gsl-cm" > GSL CM </label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-2 pr-0">
+                                                        <div class="form-group has-required has-float-label">
+                                                            <div v-if="!transferTypeLoader" class="info-box1 has-float-text">
+                                                                <a v-if="order_transfer.other_info.trans_order.type !== null" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show" class="number fwb" @click="onClickOrderSplit">{{ order_transfer.other_info.trans_order.order_qty }}</a>
+                                                                <a v-else class="number fwb"> - </a>
+                                                                <p>Order Quantity</p>
+                                                            </div>
+                                                            <div v-else style="margin: 7px;">
+                                                                <a class="number fwb">
+                                                                    <i class="las la-spinner f-25"></i>
+                                                                </a>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-2 pr-0">
+                                                        <div v-if="parseInt(order_transfer.other_info.trans_order.order_qty) > 0" class="form-group">
+                                                            <button @click="updateTransferOrder" class="btn btn-outline-success pull-right" type="button">
+                                                                <i class="fa fa-save"></i> Update
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </template>
+
+                                            <div class="w-100 text-center">
+                                                <h5 class="text-red">{{ order_transfer.other_info.error_msg }}</h5>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </template>
+                                <template v-if="order_transfer.category == 'edit'">
+                                    <div class="row">
+                                        <div class="offset-1 col-10">
+                                            <div class="row">
+                                                
+                                                <div class="col-sm-2 pr-0">
+                                                    <div class="form-group has-required has-float-label select-search-group">
+                                                        <v-select v-model="order_transfer.order_info.os_unit_id" :options="attributes.unit_select_list" label="shortcode" :reduce="(unit) => unit.id" placeholder="Choose GSL unit..." id="gsl-unit" disabled></v-select>
+                                                        <label for="gsl-unit"> GSL Unit </label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-3 pr-0">
+                                                    <div class="form-group has-float-label">
+                                                        <input type="text" class="form-control" id="os_style" placeholder="Style No" :value="order_transfer.order_info.style" readonly />
+                                                        <label for="os_style" >Style No </label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-3 pr-0">
+                                                    <div class="form-group has-float-label">
+                                                        <input type="text" class="form-control" id="original_os_style" placeholder="Style No" :value="order_transfer.order_info.style" readonly />
+                                                        <label for="original_os_style" >Original Style No </label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-2 pr-0">
+                                                    <div class="form-group has-float-label">
+                                                        <input type="text" class="form-control" id="seanson-name" placeholder="Season Name" v-model="order_transfer.order_info.season" autocomplete="off" readonly />
+                                                        <label for="seanson-name" > Season </label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-2 pr-0">
+                                                    <div class="form-group has-float-label">
+                                                        <input type="text" class="form-control" id="product-number" v-model="order_transfer.order_info.product_type" placeholder="Product" autocomplete="off" readonly />
+                                                        <label for="product-number" > Product </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-sm-2 pr-0">
+                                                    <div class="form-group has-float-label">
+                                                        <input type="month" class="form-control" id="gsl-year-month-order" v-model="order_transfer.order_info.month_year" placeholder=" Month-Year" readonly />
+                                                        <label for="gsl-year-month-order" > GSL Prod Month </label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-2 pr-0">
+                                                    <div class="form-group has-float-label">
+                                                        <input type="date" id="mr-pcd" placeholder="Enter PCD" class="form-control" autocomplete="off" v-model="order_transfer.order_info.pcd" readonly />
+                                                        <label for="mr-pcd" > PCD </label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-2 pr-0">
+                                                    <div class="form-group has-required has-float-label select-search-group">
+                                                        <v-select v-model="order_transfer.order_info.type" :options="attributes.all_stage" placeholder="Choose Type..." id="transfer-type" ></v-select>
+                                                        <label for="transfer-type" > Transfer Type </label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-2 pr-0">
+                                                    <div class="form-group has-required has-float-label">
+                                                        <input type="date" class="form-control" id="gsl-delivery-ex-factory" placeholder="Order Delivery/Ex-factory Date" required="required" v-model="order_transfer.order_info.odd" autocomplete="off" />
+                                                        <label for="gsl-delivery-ex-factory" >Delivery Date</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-2 pr-0">
+                                                    <div class="form-group has-required has-float-label">
+                                                        <input type="number" id="gsl-cm" placeholder="Enter GSL CM" class="form-control" autocomplete="off" v-model="order_transfer.order_info.cm" required />
+                                                        <label for="gsl-cm" > GSL CM </label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-2 pr-0">
+                                                    <div class="form-group has-required has-float-label">
+                                                        <div class="info-box1 has-float-text">
+                                                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show" class="number fwb">{{ order_transfer.order_info.order_qty }}</a>
+                                                            <p>Order Quantity</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col pr-0">
+                                                    <div class="form-group">
+                                                        <button @click="updateOrder" class="btn btn-outline-success pull-right" type="button">
+                                                            <i class="fa fa-save"></i> Update
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                                <div class="">
+                                    <hr>
+                                    <div class="panel panel-info border-panel">
+                                        <div class="panel-heading">
+                                            <div class="row">
+                                                <div class="col text-left pa-7">
+                                                    <a class="outline-primary"> <i class="fa fa-list"></i> Order History</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="panel-body" style="height: calc(70vh)">
+                                            <div class="table-responsive">
+                                                <table class="table table-bordered table-sm custom-table">
+                                                    <thead>
+                                                        <tr class="bg-primary sticky-top">
+                                                            <th class="capitalize cursor-pointer text-center bg-custom">SL</th>
+                                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">GSL Unit</th>
+                                                            <th class="capitalize cursor-pointer text-center bg-custom">Buyer</th>
+                                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">GSL Order No</th>
+                                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">Original Style No</th>
+                                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">GSL Style No</th>
+                                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">Season</th>
+                                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">Product</th>
+                                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">Order Qty</th>
+                                                            <th class="capitalize cursor-pointer text-center bg-custom">Prod Stage</th>
+                                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">GSL CM</th>
+                                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">Month Year</th>
+                                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">ODD</th>
+                                                            <th nowrap class="capitalize cursor-pointer text-center bg-custom">PCD</th>
+                                                            <!-- <th nowrap class="capitalize cursor-pointer text-center bg-custom">Status</th> -->
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <template>
+                                                            <tr v-for="(item,i) in order_transfer.other_info.getOsOrders" :key="i">
+                                                                <td class="text-center">
+                                                                    {{ ++i }}
+                                                                </td>
+                                                                <td class="text-center">
+                                                                    {{ attributes.unit_list[item.os_unit_id] || null }}
+                                                                </td>
+                                                                <td class="text-center">
+                                                                    {{ attributes.buyer_list[item.buyer_id] || null }}
+                                                                </td>
+                                                                <td class="text-center">{{ item.os_order_code }}</td>
+                                                                <td class="text-center"> {{ item.modify_style }} </td>
+                                                                <td class="text-center"> {{ item.style }} </td>
+                                                                <td class="text-center"> {{ item.season }} </td>
+                                                                <td class="text-center"> {{ item.product_type }} </td>
+                                                                <td class="text-center"> {{ item.order_qty }} </td>
+                                                                <td class="text-center"> {{ item.type }} </td>
+                                                                <td class="text-center"> {{ item.cm }} </td>
+                                                                <td class="text-center"> {{ item.month_year }} </td>
+                                                                <td class="text-center"> {{ item.odd }} </td>
+                                                                <td class="text-center"> {{ item.pcd }} </td>
+                                                                <!-- <td class="text-center"> {{ item.pcd }} </td> -->
+                                                            </tr>
+                                                        </template>
+                                                    </tbody>
+                                                    <!-- <tfoot>
+                                                        <tr class="tsticky-bottom">
+                                                            <td colspan="7"><h5 class="text-right">Total Order Qty</h5></td>
+                                                            <td><h5 class="text-right">{{ total_order_qty }}</h5></td>
+                                                            <td colspan="5"></td>
+                                                        </tr>
+                                                    </tfoot> -->
+                                                </table>
+                                            </div>      
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- order split -->
+            <div class="modal fade apps-modal apps-data-modal" id="orderClrModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+                <div class="modal-dialog modal-dialog-centered" role="document" v-if="order_transfer.clr_info && order_transfer.clr_info.length > 0">
+                    <div class="modal-content" style="height:auto;left:18%;width: 55%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                        <div class="content-area p-4">
+                            <h4 class="font-weight-bold text-center"> Order Split - {{ order_transfer.order_info.os_order_code }}</h4>
+                            <hr>
+                            <div class="item_section row">
+                                <div class='col quick-bom-table table-custom-scrollbar' id="po-list-section">
+                                    <table class="table table-bordered table-hover table-fixed modal-table" id="itemList">
+                                        <thead>
+                                            <tr>
+                                                <th>Color Name</th>
+                                                <th>Color Qty</th>
+                                                <th>Already Transfer</th>
+                                                <th>Available Qty</th>
+                                                <th>Transfer Qty</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-if="typeof order_transfer.clr_info !== 'undefined' && order_transfer.clr_info.length > 0">
+                                                <tr v-for="clr in order_transfer.clr_info">
+                                                    <td nowrap="">{{ attributes.color_list[clr.clr_id] }}</td>
+                                                    <td>{{ clr.clr_qty }}</td>
+                                                    <td>{{ clr.already_transfer }}</td>
+                                                    <td>{{ clr.max_transfer_qty }}</td>
+                                                    <td>
+                                                        <input type="number" v-model="clr.remaining_transfer" @input="onChangeTransQty(order_transfer.clr_info)" :disabled="clr.max_transfer_qty > 0 ? false : true" class="form-control" />
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td colspan="4"><h4 class="text-center">Total</h4></td>
+                                                    <td><h4>{{ order_transfer.other_info.trans_order.order_qty }}</h4></td>
+                                                </tr>
+                                            </template>
+                                            <tr v-else>
+                                                <td colspan="5" class="text-center">No Color found!</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                
+                                <div class="col pl-0">
+                                    <div class="submit-invoice invoice-save-btn pull-right">
+                                        <button type="button" class="btn btn-outline-success" @click="okModal"> <i class="fa fa-check"></i> OK &nbsp; </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </template>
@@ -61,31 +424,18 @@ export default {
             base_url: window.location.origin,
             attributes:[],
             pageLoader: false,
-            dialogDelete: false,
-            remainingFlag: false,
-            remainingLiability: 0,
-            adjustLiability: 0,
-            liability_flag: 1,
-            remaining_bucket:[],
-            not_in_orders:[],
-            set_bucket:{
-                type: '',
-                order_list: [],
-                style_list: [],
-                order: {},
-                style: {}
-            },
-            order_type: [{key:"Bulk",value:'1'},{key:"Sample",value:'2'},{key:"Combined",value:'3'},{key:"SMS",value:'5'},{key:"2nd Quality",value:'7'},{key:"Liability",value:'8'},{key:"Excess Quantity",value:'9'}],
-            updateBtn: true,
+            transferTypeLoader: false,
             dialog: false,
             modalType:'Add',
             modalTitle:'',
-            selectedOrderID:'',
-            set_position: '',
             order_po_list:[],
             role:'Developer',
-            fields: {
-                name:""
+            order_transfer:{
+                loader: false,
+                category: 'transfer',
+                order_info: {},
+                other_info:{},
+                clr_info:[],
             },
             order_edit:{
                 loader: false,
@@ -120,10 +470,20 @@ export default {
                 },
                 {
                     title: "OS Order No",
-                    type: "text",
+                    type: "custom-html",
                     key: "os_order_code",
                     isVisible: true,
                     isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    render: this.renderOrderNo,
+                },
+                {
+                    title: "Type",
+                    type: "text",
+                    key: "type",
+                    isVisible: true,
+                    isFilter: false,
                     orderable: true,
                     textAlign: 'center',
                 },
@@ -279,15 +639,7 @@ export default {
                 //     render: this.renderOrderType,
                 //     width: '60px',
                 // },
-                {
-                    title: "Type",
-                    type: "text",
-                    key: "type",
-                    isVisible: true,
-                    isFilter: false,
-                    orderable: true,
-                    textAlign: 'center',
-                },
+                
                 {
                     title: "Action",
                     type: "action",
@@ -297,17 +649,37 @@ export default {
                     componentName: "action-button",
                     textAlign: 'center',
                     actions: [
+                        // {
+                        //     label: "Order Transfer",
+                        //     icon: "fa-eye",
+                        //     action: this.orderQuickView,
+                        //     disabled: () => true
+                        // },
                         {
-                            label: "Order Quick View",
-                            icon: "fa-eye",
-                            action: this.orderQuickView,
-                            disabled: () => true
+                            label: "Order Transfer",
+                            icon: "fa-folder-open",
+                            action: this.orderTransfer,
+                            disabled: () => false
+                            // disabled: row => {
+                            //     if (row.order_transfer_status == 0){
+                            //         return true;
+                            //     }else{
+                            //         return false;
+                            //     }
+                            // }
                         },
                         {
                             label: "Order Edit",
                             icon: "fa-edit",
                             action: this.orderEdit,
-                            disabled: () => true
+                            // disabled: () => false
+                            disabled: row => {
+                                if (row.master_order_id != null){
+                                    return true;
+                                }else{
+                                    return false;
+                                }
+                            }
                         },
                         {
                             label: "PO List",
@@ -325,10 +697,6 @@ export default {
                 print: true,
             },
             unitList: [],
-            viewMenu: false,
-            top: '0px',
-            left: '0px',
-            lsa_type: ['LSA', 'NON LSA'],
             loaderContent: '<div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>'
         };
     },
@@ -337,7 +705,6 @@ export default {
     },
     computed: {
         orderTypeMap() {
-            console.log(this.order_type);
             return this.order_type.reduce((map, item) => {
                 map[item.value] = item.key;
                 return map;
@@ -382,7 +749,6 @@ export default {
             }
             
         },
-        
         renderOrderType(row) {
             // const orderTypeMap = {
             //     "1": "Bulk",
@@ -396,12 +762,10 @@ export default {
             return this.orderTypeMap[row.order_type] || 'Unknown';
         },
         renderOrderNo(row) {
-            let bgClr = row.master_flag === 1 ? 'text-warning' : '';
-            let masterText = row.master_flag === 1 ? `<br> M>${row.master_order}` : '';
-            return `<a href="#" class="add-new ${bgClr}" id="order-view-${row.order_id}"
-                     data-orderid="${row.order_id}" data-type="Order View"
-                     data-toggle="tooltip" data-placement="top" title="Order View">
-                         ${row.order_code}${masterText}
+            let bgClr = row.master_order_id !== null ? 'text-warning-color' : '';
+            let masterText = row.master_order_id !== null ? `<br> M>${row.master_order_code}` : '';
+            return `<a href="#" class="add-new ${bgClr}">
+                        ${row.os_order_code}${masterText}
                     </a>`;
         },
         showModal(title) {
@@ -430,61 +794,189 @@ export default {
         showErrorModalContent() {
             $("#content-result").html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
         },
-        
-        
         poList(row) {
             console.log(row)
             this.showModal("PO List");
             const url = `/merch/orders/order-wise-po-info/${row.mr_order_id}`;
             this.fetchDataAndShowModal(url, this.updateModalContent, this.showErrorModalContent);
         },
-        
         orderQuickView(row) {
             this.showModal("Order View");
             const url = `/merch/orders/${row.order_id}?view_type=Order%20View`;
             this.fetchDataAndShowModal(url, this.updateModalContent, this.showErrorModalContent);
         },
-        async orderEdit(row) {
-            $('#order-edit-modal').modal('show');
-            this.remainingFlag = false;
-            this.remainingLiability = 0;
-            this.adjustLiability = 0;
-            this.remaining_bucket = [];
-            this.order_edit.loader = true;
-            this.order_edit.order_info = JSON.parse(JSON.stringify(row));
-            this.order_edit.order_info.pcd_msg = '';
-            this.order_edit.order_info.pcd_max = '';
-            this.order_edit.order_info.pcd_min = '';
-            this.order_edit.order_info.yr_mon_min = '';
-            this.order_edit.order_info.yr_mon_max = '';
-            this.order_edit.order_info.error_msg = '';
-            this.order_edit.order_info.previous_prod_unit = this.order_edit.order_info.prod_unit;
+        orderTransfer(row) {
+            this.order_transfer.category = 'transfer';
+            this.orderModal(row);
+        },
+        async orderModal(row) {
+            this.transfer_reset();
+            $('#order-transfer-modal').modal('show');
+            this.order_transfer.loader = true;
+            this.order_transfer.order_info = JSON.parse(JSON.stringify(row));
             
-            this.not_in_orders = [this.order_edit.order_info.order_id];
-            await axios.get(this.base_url+'/merch/orders-modify-info', {
+            await axios.get(this.base_url+'/os-orders-transfer-create', {
                 params: {
-                    order_id: row.order_id,
-                    res_id: row.res_id,
+                    os_order_id: row.os_order_id,
+                    master_order_id: row.master_order_id != null?row.master_order_id:row.os_order_id,
+                    // master_order_id: row.os_order_id,
+                    mr_order_id: row.mr_order_id,
                     order_qty: row.order_qty,
+                    order_type: row.type,
                 }
             })
             .then(response => {
                 // console.log(response.data)
                 if(response.data.type === 'success'){
-                    this.order_edit.other_info = response.data.values;
-                    this.order_po_list = response.data.values.po_list;
-                    this.order_edit.order_info.po_ids = response.data.values.po_ids;
-                    this.order_edit.loader = false;
+                    this.order_transfer.other_info = response.data.data;
+                    this.order_transfer.loader = false;
 
                 }else{
                     $.notify(response.data.message, response.data.type);
                 }
             })
             .finally(error => {
-                this.order_edit.loader = false;
+                this.order_transfer.loader = false;
             })
         },
-        
+        async updateTransferOrder(){
+            let flag = 0;
+            let msg = '';
+            if(parseFloat(this.order_transfer.other_info.trans_order.cm) == 0){
+                flag = 1;
+                msg = 'GSL CM can not be null';
+            }
+            if(this.order_transfer.other_info.trans_order.os_unit_id == null){
+                flag = 1;
+                msg = 'GSL Unit can not be null';
+            }
+            if(this.order_transfer.other_info.trans_order.month_year == null){
+                flag = 1;
+                msg = 'GSL Production month can not be null';
+            }
+            if(this.order_transfer.other_info.trans_order.order_delivery_date == null){
+                flag = 1;
+                msg = 'GSL delivery date can not be null';
+            }
+            if(flag === 0){
+                $('.app-loader').show();
+                let data = {
+                    master_order_info: this.order_transfer.order_info,
+                    order_info: this.order_transfer.other_info.trans_order,
+                    clr_info: this.order_transfer.clr_info
+                };
+                await axios.post(this.base_url+'/os-orders-transfer-store', data)
+                .then(response => {
+                    $('.app-loader').hide();
+                    $.notify(response.data.message, response.data.type);
+                    if(response.data.type === 'success'){
+                        $('#order-transfer-modal').modal('hide');
+                        this.$refs.inside.reset();
+                    }
+                })
+                .finally(error => {
+                    $('.app-loader').hide();
+                })
+            } else{
+                $.notify(msg, 'error');
+            }
+        },
+        async updateOrder(){
+            let flag = 0;
+            let msg = '';
+            if(parseFloat(this.order_transfer.order_info.cm) == 0){
+                flag = 1;
+                msg = 'GSL CM can not be null';
+            }
+            if(this.order_transfer.order_info.type == null){
+                flag = 1;
+                msg = 'Transfer Type can not be null';
+            }
+            if(this.order_transfer.order_info.odd == null){
+                flag = 1;
+                msg = 'GSL delivery date can not be null';
+            }
+            if(flag === 0){
+                $('.app-loader').show();
+                // await axios.post(this.base_url+'/os-orders-transfer-store', this.order_transfer.order_info)
+                await axios.post(this.base_url+'/os-orders/' + this.order_transfer.order_info.os_order_id, {
+                    _method: 'PUT',
+                    order_data: this.order_transfer.order_info,
+                })
+                .then(response => {
+                    $('.app-loader').hide();
+                    $.notify(response.data.message, response.data.type);
+                    if(response.data.type === 'success'){
+                        $('#order-transfer-modal').modal('hide');
+                        this.$refs.inside.reset();
+                    }
+                })
+                .finally(error => {
+                    $('.app-loader').hide();
+                })
+            } else{
+                $.notify(msg, 'error');
+            }
+        },
+        okModal(){
+            $('#orderClrModal').modal('hide');
+        },
+        orderEdit(row) {
+            this.order_transfer.category = 'edit';
+            this.orderModal(row);
+        },
+        async onChangeType() {
+            this.transferTypeLoader = true;
+            if(this.order_transfer.other_info.trans_order.type != null){
+                await axios.get(this.base_url+'/os-orders-transfer-color-info', {
+                    params: {
+                        // os_order_id: this.order_transfer.order_info.os_order_id,
+                        // master_order_id: this.order_transfer.order_info.master_order_id != null?this.order_transfer.order_info.master_order_id:this.order_transfer.order_info.os_order_id,
+                        master_order_id: this.order_transfer.order_info.os_order_id,
+                        // mr_order_id: this.order_transfer.order_info.mr_order_id,
+                        // order_qty: this.order_transfer.order_info.order_qty,
+                        order_type: this.order_transfer.other_info.trans_order.type,
+                    }
+                })
+                .then(response => {
+                    // console.log(response.data)
+                    if(response.data.type === 'success'){
+                        this.order_transfer.clr_info = response.data.data.clr_data;
+                        this.order_transfer.other_info.trans_order.order_qty = response.data.data.clr_total;
+                        this.transferTypeLoader = false;
+
+                    }else{
+                        $.notify(response.data.message, response.data.type);
+                    }
+                })
+                .finally(error => {
+                    this.order_transfer.loader = false;
+                })
+            }
+        },
+        onClickOrderSplit() {
+            $('#orderClrModal').modal('show');
+        },
+        transfer_reset() {
+            this.transferTypeLoader = false;
+        },
+        onChangeTransQty(clrData) {
+            let total = 0;
+
+            clrData.forEach(val => {
+                let transferQty = Number(val.remaining_transfer) || 0;
+                let maxTransferQty = Number(val.max_transfer_qty) || 0;
+
+                if (transferQty > 0) {
+                  if (transferQty > maxTransferQty && maxTransferQty > 0) {
+                    transferQty = maxTransferQty;
+                    val.remaining_transfer = transferQty;
+                  }
+                  total += transferQty;
+                }
+            });
+            this.order_transfer.other_info.trans_order.order_qty = total;
+        },
     }
 };
 </script>
@@ -494,6 +986,13 @@ export default {
     }
     .info-box1 {
         margin-top: 0;
+    }
+    .info-box1 {
+        width: 100px;
+        border: 1px solid #d1d1d1;
+        border-radius: 5px;
+        padding: 5px;
+        text-align: center;
     }
     #operationModal .modal-content {
         box-shadow: none !important;
@@ -526,6 +1025,9 @@ export default {
         left: 1.8%;
         background: #00000000;
         /* zoom: 89%; */
+    }
+    .text-warning-color {
+        color: #77663b !important;
     }
     @media (max-width: 479px) {
         div#breadcrumbs {

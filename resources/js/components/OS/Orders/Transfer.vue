@@ -347,9 +347,7 @@
                                                         <v-select
                                                             :disabled="total_order_qty == 0"
                                                             v-model="search_params.type"
-                                                            :options="transferType"
-                                                            label="key"
-                                                            :reduce="(type) => type.value"
+                                                            :options="attributes.all_stage"
                                                             placeholder="Transfer Type..."
                                                         ></v-select>
                                                         <label for="transfer_type">Type</label>
@@ -606,6 +604,12 @@ export default {
                 { key: "Already Transfer", value: 1 },
             ],
             transferType: [
+                { key: "C", value: 'C' },
+                { key: "S", value: 'S' },
+                { key: "W", value: 'W' },
+                { key: "F", value: 'F' },
+                // { key: "P", value: 'P' },
+                // { key: "C2P", value: 'C2P' },
                 { key: "C2P", value: 'C2P' },
                 { key: "C2S", value: 'C2S' },
                 { key: "F2P", value: 'F2P' },

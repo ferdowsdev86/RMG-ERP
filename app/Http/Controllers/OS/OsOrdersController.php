@@ -8,14 +8,23 @@ use App\Models\Merch\MrCommonApproval;
 use App\Models\OS\OsOrder;
 use App\Notifications\Merch\OrderCostingApprovalNotification;
 use App\Packages\QueryExtra\QueryExtra;
-use Rap2hpoutre\FastExcel\FastExcel;
+use App\Services\BaseService;
 use App\User;
 use Carbon\Carbon;
 use DB, Cache;
 use Illuminate\Http\Request;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 class OsOrdersController extends Controller
 {
+    protected $response;
+
+    public function __construct(BaseService $response)
+    {
+        ini_set('zlib.output_compression', 1);
+        $this->response = $response;
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -39,6 +48,8 @@ class OsOrdersController extends Controller
             $data['unit_list'] = collect($data['unit_select_list'])->pluck('shortcode', 'id');
             $data['buyer_list'] = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
             $data['color_list'] = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+            $data['season_list'] = collect(season_by_id())->pluck('se_name', 'se_id');
+            $data['all_stage'] = $this->all_stage();
             $result['values'] = $data;
             $result['type'] = 'success';
         } catch (\Exception $e) {
@@ -46,6 +57,7 @@ class OsOrdersController extends Controller
         }
         return response()->json($result);
     }
+
     public function list(Request $request)
     {
         $orderType = order_type_category();
@@ -53,12 +65,13 @@ class OsOrdersController extends Controller
         $query = DB::table('mbm_os.os_orders as ord')
             // ->leftJoin('mr_order_entry as moe', 'ord.mr_order_id', '=', 'moe.order_id')
             ->select(
-                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.mr_style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ord.order_status', 'ord.type', 'ord.modify_style'
+                'ord.mr_order_code as ref_order_no', 'ord.master_order_code', 'ord.master_order_id', 'ord.os_order_code', 'ord.style', 'ord.mr_style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ord.id as os_order_id', 'ord.order_status', 'ord.type', 'ord.modify_style'
             )
             ->orderBy('ord.id', 'DESC')
             ->when($request->filled('search'), function ($q) use ($request) {
                 $q->where('ord.mr_order_code', 'like', "%{$request->search}%")
                 ->orWhere('ord.os_order_code', 'like', "%{$request->search}%")
+                ->orWhere('ord.master_order_code', 'like', "%{$request->search}%")
                 ->orWhere('ord.style', 'like', "%{$request->search}%")
                 ->orWhere('ord.mr_style', 'like', "%{$request->search}%")
                 ->orWhere('ord.modify_style', 'like', "%{$request->search}%")
@@ -78,7 +91,8 @@ class OsOrdersController extends Controller
                                     $q->where('ord.mr_order_code', 'like', "%{$value}%");
                                     break;
                                 case 'os_order_code':
-                                    $q->where('ord.os_order_code', 'like', "%{$value}%");
+                                    $q->where('ord.os_order_code', 'like', "%{$value}%")
+                                        ->orWhere('ord.master_order_code', 'like', "%{$value}%");
                                     break;
                                 case 'mr_style':
                                     $q->where('ord.mr_style', 'like', "%{$value}%");
@@ -319,6 +333,7 @@ class OsOrdersController extends Controller
             $data['brand_list'] = collect(brand_by_id())->pluck('br_name', 'br_id');
             $data['product_type'] = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
             $data['season_list'] = collect(season_by_id())->pluck('se_name', 'se_id');
+            $data['all_stage'] = $this->all_stage();
             $result['values'] = $data;
             $result['type'] = 'success';
         } catch (\Exception $e) {
@@ -388,7 +403,7 @@ class OsOrdersController extends Controller
                 $orderCodeNo = $this->getOrderCode($osUnit);
                 $insOrd['os_order_code'] = $orderCodeNo['order_no'];
                 $insOrd['order_sl'] = $orderCodeNo['order_sl'];
-                $ordId = DB::table('mbm_os.os_orders')->insertGetId($insOrd->toArray());
+                $ordId = OsOrder::create($insOrd->toArray())->id;
                 // $ordId = 1;
                 if($ord['max_cm'] < $ord['cm']) {
                     // approve process
@@ -622,7 +637,21 @@ class OsOrdersController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        // dd($request->all(), $id);
+        try {
+            $ordInfo = $request->order_data;
+            $ord = OsOrder::findOrFail($id);
+            $ord->update([
+                'type' => $ordInfo['type'],
+                'odd' => $ordInfo['odd'],
+                'cm' => $ordInfo['cm'],
+                'updated_by' => auth()->user()->id
+            ]);
+            $data = [];
+            return $this->response->jsonRespond($data, 'Successfully Update Order');
+        } catch (\Exception $e) {
+            return $this->response->jsonRespond([], $e->getMessage(), 'error', 500);
+        }
     }
 
     /**
@@ -804,5 +833,166 @@ class OsOrdersController extends Controller
             $data['message'] = $e->getMessage();
         }
         return response()->json($data);
+    }
+
+    public function transferCreate(Request $request)
+    {
+        // dd($request->all());
+        try {
+            $remainingStage = $this->order_stage($request->order_type);
+            $data['getOsOrders'] = DB::table('mbm_os.os_orders as ord')
+                ->select('ord.mr_order_code as ref_order_no', 'ord.master_order_code', 'ord.os_order_code', 'ord.style', 'ord.mr_style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ord.id as os_order_id', 'ord.order_status', 'ord.type', 'ord.modify_style')
+                // ->where('ord.id', $request->os_order_id)
+                ->where('ord.id', $request->master_order_id)
+                ->orWhere('ord.master_order_id', $request->master_order_id)
+                ->get();
+            $data['error_msg'] = '';
+            if(count($remainingStage) == 0) {
+                $data['error_msg'] = 'All Production Stage Done';
+            }
+            $data['order_stage'] = $remainingStage;
+            
+            $data['spentCm'] = number_format(collect($data['getOsOrders'])->sum('cm'), 2)??0;
+            $data['order'] = DB::table('mr_order_entry as o')
+                ->select('o.order_delivery_date', 'o.pcd', 'oboc.cm', DB::raw("CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0')) as ord_month_year"))
+                ->join('mr_order_bom_other_costing as oboc', 'o.order_id', 'oboc.mr_order_entry_order_id')
+                ->where('o.order_id', $request->mr_order_id)
+                ->first();
+            $minMonYr = date('Y-m-d', strtotime($data['order']->pcd));
+            if(date('d', strtotime($minMonYr)) >= 25){
+                $minMonYr = date('Y-m-d', strtotime('+1 month', strtotime($minMonYr)));
+            }
+
+            $data['trans_order'] = [
+                'order_qty' => 0,
+                'type' => null,
+                'os_unit_id' => null,
+                'month_year' => date('Y-m', strtotime($data['order']->ord_month_year)),
+                'order_delivery_date' => date('Y-m-d', strtotime($data['order']->order_delivery_date)),
+                'min_month_year' => date('Y-m', strtotime($minMonYr)),
+                'max_month_year' => date('Y-m', strtotime($data['order']->ord_month_year)),
+                'cm' => null,
+                'order_qty' => 0,
+            ];
+            
+            return $this->response->jsonRespond($data, null);
+        } catch (\Exception $e) {
+            return $this->response->jsonRespond([], $e->getMessage(), 'error', 500);
+        }
+    }
+
+    public function all_stage($value='')
+    {
+        return ['C2P', 'C2S', 'C', 'S', 'W', 'F', 'F2P', 'P'];
+    }
+
+    public function order_stage($value='')
+    {
+        $stageOrder = [
+            'C' => ['S', 'W', 'F', 'F2P', 'P'],
+            'C2S' => ['W', 'F', 'F2P', 'P'],
+            'S' => ['W', 'F', 'F2P', 'P'],
+            'W' => ['F', 'F2P', 'P'],
+            'F' => ['P'],
+            'F2P' => ['P'],
+            'P' => ['P'],
+            'C2P' => ['C', 'C2S', 'S', 'W', 'F', 'F2P', 'P'],
+        ];
+        return $stageOrder[$value];
+    }
+
+    public function transferClrInfo(Request $request)
+    {
+        // dd($request->all());
+        try {
+            $masterOrderId = $request->master_order_id;
+            $transferredQuantities = DB::table('mbm_os.os_order_color as oc')
+                ->join('mbm_os.os_orders as o', 'oc.os_order_id', '=', 'o.id')
+                ->where('o.master_order_id', $masterOrderId)
+                ->where('o.type', $request->order_type)
+                ->select('oc.clr_id', DB::raw('SUM(oc.clr_qty) as total_qty'))
+                ->groupBy('oc.clr_id')
+                ->pluck('total_qty', 'clr_id');
+
+            $data['clr_data'] = DB::table('mbm_os.os_order_color')
+                ->select('id', 'delivery_date', 'clr_id', 'clr_qty')
+                ->where('os_order_id', $masterOrderId)
+                ->get()
+                ->map(function ($item) use ($transferredQuantities) {
+                    $alreadyTransferred = $transferredQuantities[$item->clr_id] ?? 0;
+                    $remaining = $item->clr_qty - $alreadyTransferred;
+
+                    return (object) [
+                        'id'                 => $item->id,
+                        'delivery_date'      => $item->delivery_date,
+                        'clr_id'             => $item->clr_id,
+                        'clr_qty'            => $item->clr_qty,
+                        'already_transfer'   => $alreadyTransferred,
+                        'remaining_transfer' => $remaining,
+                        'max_transfer_qty'   => $remaining,
+                    ];
+                });
+            $data['clr_total'] = collect($data['clr_data'])->sum('remaining_transfer')??0;
+            return $this->response->jsonRespond($data, null);
+        } catch (\Exception $e) {
+            return $this->response->jsonRespond([], $e->getMessage(), 'error', 500);
+        }
+    }
+
+    public function transferStore(Request $request)
+    {
+        // dd($request->all());
+        DB::beginTransaction();
+        try {
+            $orderTransfer = $request->order_info;
+            $masterOrder = $request->master_order_info;
+            $clrData = $request->clr_info;
+            if((int)$orderTransfer['order_qty'] == 0){
+                $data['message'] = 'Transfer Order Qty can not be 0';
+                DB::rollback();
+                return $data;
+            }
+
+            $insOrd = collect($masterOrder)->only(['season', 'product_type', 'style', 'pcd', 'order_fob', 'mr_style', 'buyer_id', 'mr_order_id', 'modify_style'])
+                ->merge([
+                    'month_year' => $orderTransfer['month_year'],
+                    'odd' => $orderTransfer['order_delivery_date'],
+                    'cm' => $orderTransfer['cm'],
+                    'order_qty' => $orderTransfer['order_qty'],
+                    'type' => $orderTransfer['type'],
+                    'os_unit_id' => $orderTransfer['os_unit_id'],
+                    'mr_order_code' => $masterOrder['ref_order_no'],
+                    'master_order_id' => $masterOrder['master_order_id'] != null?$masterOrder['master_order_id']:$masterOrder['os_order_id'],
+                    'master_order_code' => $masterOrder['master_order_code'] != null?$masterOrder['master_order_code']:$masterOrder['os_order_code'],
+                    'status' => 1,
+                    'order_status' => 'Active',
+                    'created_by' => auth()->user()->id
+                ]);
+            $orderCodeNo = $this->getOrderCode($orderTransfer['os_unit_id']);
+            $insOrd['os_order_code'] = $orderCodeNo['order_no'];
+            $insOrd['order_sl'] = $orderCodeNo['order_sl'];
+            // dd($insOrd);
+            $ordId = OsOrder::create($insOrd->toArray())->id;
+            // $ordId = 1;
+            $insertOrdClr = collect($clrData)->where('remaining_transfer', '>', 0)->map(function ($item) use($orderTransfer, $masterOrder, $ordId){
+                return collect($item)->only(['delivery_date', 'clr_id'])
+                    ->merge([
+                        'clr_qty' => $item['remaining_transfer'],
+                        'mr_order_id' => $masterOrder['mr_order_id'],
+                        'os_unit_id' => $orderTransfer['os_unit_id'],
+                        'os_order_id' => $ordId,
+                    ]);
+            })->toArray();
+
+            if(count($insertOrdClr) > 0){
+                DB::table('mbm_os.os_order_color')->insert($insertOrdClr);
+            }
+            DB::commit();
+            $data = [];
+            return $this->response->jsonRespond($data, 'Successfully Transfer Order');
+        } catch (\Exception $e) {
+            DB::rollback();
+            return $this->response->jsonRespond([], $e->getMessage(), 'error', 500);
+        }
     }
 }

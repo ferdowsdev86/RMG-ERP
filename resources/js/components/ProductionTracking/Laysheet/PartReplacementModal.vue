@@ -393,17 +393,17 @@ export default {
 
     },
     watch: {
-        'fields.rolls': {
-            handler(newRolls) {
-            const totalDefect = newRolls.reduce((sum, roll) => {
-                const value = parseFloat(roll.defect_panel);
-                return sum + (isNaN(value) ? 0 : value);
-            }, 0);
-            this.fields.defect_panel = totalDefect;
-            },
-            deep: true,
-            immediate: true
-        }
+        // 'fields.rolls': {
+        //     handler(newRolls) {
+        //     const totalDefect = newRolls.reduce((sum, roll) => {
+        //         const value = parseFloat(roll.defect_panel);
+        //         return sum + (isNaN(value) ? 0 : value);
+        //     }, 0);
+        //     this.fields.defect_panel = totalDefect;
+        //     },
+        //     deep: true,
+        //     immediate: true
+        // }
     },
     computed:{
         orderColorExtraRollList()

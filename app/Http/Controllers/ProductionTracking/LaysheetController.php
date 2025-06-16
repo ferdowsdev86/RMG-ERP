@@ -1089,18 +1089,19 @@ class LaysheetController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            $input = $request->all();
+            $input = [];
             $input['date'] = date('Y-m-d');
             $input['time'] = date('H:i:s');
             $input['replaced_by'] = auth()->user()->id;
-
+            $input['part'] = $request->part;
             $rolls = collect($request->rolls)->where('replaced_qty' ,'>',0);
+            $input['rolls'] = $rolls;
+            $input['replaced_qty'] = $rolls->sum('replaced_qty');
             $laysheet = Laysheet::findOrFail($request->id);
             $laysheet->defect_panel = ($laysheet->defect_panel ?? 0) + $request->defect_panel;
-
             $part_replace_history = $laysheet->part_replace_history ? json_decode($laysheet->part_replace_history) : [];
-            $part_replace_history[] = $rolls;
-            $laysheet->part_replace_history = json_encode($input);
+            $part_replace_history[] = $input;
+            $laysheet->part_replace_history = json_encode($part_replace_history);
             $laysheet->save();
 
             $roll_update = 0;

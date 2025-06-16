@@ -131,7 +131,7 @@
                                                                 label="key"
                                                                 :reduce="(ct) => ct.value" id="laysheet_status"
                                                                 placeholder="Status"
-                                                                style="font-weight: normal;color: #758489;width: 150px;height: 39px;padding: 0;">
+                                                                style="font-weight: normal;color: #758489;width: 180px;height: 39px;padding: 0;">
                                                             </v-select>
                                                         </template>
                                                         <template v-else>

@@ -394,7 +394,9 @@ class SkillMatrixController extends Controller
                 }
             })
             ->where(function ($q) use ($employeeIds) {
-                $q->whereNotIn('sm.employee_id', $employeeIds);
+                // $q->whereNotIn('sm.employee_id', $employeeIds);
+                $q->whereNotIn('sm.employee_id', $employeeIds)
+                    ->orWhereNull('sm.employee_id');
             })
             // ->whereNotIn('sm.employee_id',$employeeIds)
             // ->Orwhere('sm.employee_id','')

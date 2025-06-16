@@ -18,7 +18,7 @@
              <tr class="text-center top-header">
                 <th colspan="2" style="font-family: Poppins, sans-serif;font-size:11px;text-align: left;font-weight: bold; vertical-align: middle;">Date:&nbsp;&nbsp;{{$headerData['production_date']}}</th>
                 <th style="font-family: Poppins, sans-serif;font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;">{{$headerData['floor_name']}}</th>
-                <th colspan="15" style="font-family: Poppins, sans-serif;font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;"></th>
+                <th colspan="16" style="font-family: Poppins, sans-serif;font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;"></th>
             </tr>
             <tr class="text-center sub-header">
                 <th class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;">BUYER</th>
@@ -38,6 +38,7 @@
                 <th class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;" class="cutting-bg">TOTAL INPUT</th>
                 <th class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;" class="cutting-bg">INPUT BALANCE</th>
                 <th class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;" class="cutting-bg">EXPECTED DATE</th>
+                <th class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;" class="cutting-bg">DAY PART REPLACED QTY (YDS)</th>
                 <th class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;" class="cutting-bg">REMARKS</th>
 
             </tr>
@@ -108,9 +109,11 @@
             @foreach($dailyProductionReportData as $buyerWiseKey =>$buyerWiseData)
                 @foreach ($buyerWiseData as $styleWiseKey => $styleWiseData)
                     @foreach ($styleWiseData as $orderWiseDataKey => $orderWiseData)
+
                         @foreach ($orderWiseData as $poWiseKey => $poWiseData)
                             @foreach ($poWiseData as $colorWiseKey => $colorWiseData)
                             @php
+
                             $noOfItem++;
                             $cuttingInColor = isset($colorWiseData['Cutting']) ? $colorWiseData['Cutting']->filter(fn($sewing)=> $sewing->status == 'Out')->first() ?? [] : [];
 //                                  $cuttingOutColor = isset($colorWiseData['Cutting']) ? $colorWiseData['Cutting']->filter(fn($sewing)=> $sewing->status == 'Out')->first() ?? [] : [];
@@ -137,7 +140,7 @@
                             $cuttingDay = !empty($cuttingInColor)  ? $cuttingInColor->prod_qty : 0;
                             $poNo =  $colorWiseData->first()->first()->po_no;
                             $cuttingTotal = $colorWiseData->first()->first()->totalProdQty;
-                            
+
                             $dayOutCutting = $colorWiseData->first()->first()->dayOutCutting;
 
 
@@ -246,6 +249,8 @@
                             $totalFinishingDayQty += $finishingDay;
                             $totalFinishingQty += $finishingTotal;
                             $totalFinishingWIP += $finishingWIP;
+
+
                         @endphp
                                 <tr class="text-center">
                                     @if($loop->parent->parent->parent->index == 0 && $loop->parent->parent->index == 0  && $loop->parent->index == 0 && $loop->index == 0)
@@ -265,7 +270,7 @@
                                     <td style="font-family: Poppins, sans-serif;white-space:nowrap;font-size:11px ;vertical-align: top; text-align: center;">{{ $colorWiseKey ?? '' }}</td>
                                      <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;white-space:nowrap;">{{$deliveryDate}}</td>
                                     @if($loop->parent->index == 0 && $loop->index == 0)
-                                        <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;white-space:nowrap;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey]['orderWiseColSpan'] }}">{{ $orderWiseDataKey }}</td>
+                                        <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;white-space:nowrap;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey]['orderWiseColSpan'] }}"> {{ $orderWiseDataKey }}</td>
                                     @endif
                                     <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;">{{ $orderQty }}</td>
                                     <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;">{{ $planQty  }}</td>
@@ -279,6 +284,9 @@
                                     <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;">{{ $dayInputTotalSewing }}</td>
                                     <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;">{{ $dayInputBalance }}</td>
                                     <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;white-space:nowrap;">{{ $expectedDate }}</td>
+                                     @if($loop->parent->index == 0 && $loop->index == 0)
+                                        <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;white-space:nowrap;background: #e2ffe2;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey]['orderWiseColSpan'] }}">{{$order_cutting_list[$colorWiseData->first()->first()->order_id] ?? 0}}</td>
+                                    @endif
                                     <td style="font-family: Poppins, sans-serif;white-space:nowrap;font-size:11px ;vertical-align: top;color:{{$bg == '#fff' ? '#000' : '#fff'}}; text-align: center;{{'background:'.$bg.';'}}" >{{$remarks}}</td>
                                 </tr>
                             @endforeach
@@ -299,7 +307,9 @@
                 <td  class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px;font-weight: bold; vertical-align: middle; text-align: center; background: #fff6db;">{{$totalDayInputSewing}}</td>
                 <td  class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px;font-weight: bold; vertical-align: middle; text-align: center;">{{$totalDayInputTotalSewing}}</td>
                 <td  class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px;font-weight: bold; vertical-align: middle; text-align: center;">{{$totalDayInputBalance}}</td>
-                <td  class="bg-primary text-white" colspan="2" style="font-family: Poppins, sans-serif;font-size:11px"></td>
+                <td  class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px"></td>
+                <td  class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px;font-weight: bold; vertical-align: middle; text-align: center;">{{collect($order_cutting_list)->sum()}}</td>
+                <td  class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px"></td>
             </tr>
             </tbody>
         </table>

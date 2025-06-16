@@ -28,8 +28,11 @@
                                 <tr>
                                     <th class="text-center table-title">Serial</th>
                                     <th class="text-center table-title">Roll</th>
+                                    <th class="text-center table-title">Supplier Roll</th>
+                                    <th class="text-center table-title">Inv.Yds</th>
                                     <th class="text-center table-title">Challan No</th>
                                     <th class="text-center table-title">Gate IN Code</th>
+                                    <th class="text-center table-title">Package</th>
                                     <th class="text-center table-title">Claimed By</th>
                                     <th class="text-center table-title">Claimed At</th>
                                     <th class="text-center table-title">Claimed Source</th>
@@ -40,8 +43,11 @@
                                     <tr v-for="(x, k) in tableData" :key="k">
                                         <td class="text-center">{{ meta.current_page * meta.per_page - meta.per_page + k + 1 }}</td>
                                         <td class="text-center">{{ x.roll_no }}</td>
+                                        <td class="text-center">{{ x.roll.sup_roll_no }}</td>
+                                        <td class="text-center">{{ x.roll.inv_yds }}</td>
                                         <td class="text-center">{{ x.challan_no }}</td>
                                         <td class="text-center">{{ x.gate_in_code }}</td>
+                                        <td class="text-center">{{ x.gate_in.package }}</td>
                                         <td class="text-center">{{ x.acted_by }}</td>
                                         <td class="text-center">{{ x.acted_at_formatted }}</td>
                                         <td class="text-center" style="text-transform: uppercase;">{{ x.source }}</td>
@@ -49,7 +55,7 @@
                                 </template>
                                 <template v-else>
                                     <tr>
-                                        <td colspan="7" class="text-center">No Record Found!</td>
+                                        <td colspan="10" class="text-center">No Record Found!</td>
                                     </tr>
                                 </template>
                             </tbody>

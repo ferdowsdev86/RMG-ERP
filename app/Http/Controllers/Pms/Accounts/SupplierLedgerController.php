@@ -29,6 +29,7 @@ use App\Models\PmsModels\LicenseRenewalSupplier;
 use App\Models\PmsModels\SupplierPayment;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\BillTracking\BillReceive;
+use App\Models\Merch\MrCommonApproval;
 use App\Models\PmsModels\BillingMaster;
 
 class SupplierLedgerController extends Controller
@@ -724,6 +725,7 @@ class SupplierLedgerController extends Controller
         ->where('br.supplier_id', $supplier_id)
         ->where('br.suptype', $suptype)
         ->select(
+            'br.id as bill_id',
             'br.invoice_no as notes',
             'e.date as date',
             DB::raw("CONCAT_WS('_',supplier_id,suptype) as id"),
@@ -735,52 +737,13 @@ class SupplierLedgerController extends Controller
             DB::raw("sum(case when e.date < '". $_90days ."' then (br.amount - br.total_paid) else 0 end) as due_120"),
             DB::raw('sum(br.amount - br.total_paid) as total'),
         )
+        ->selectRaw("'sb' AS get_bill_type")
         ->havingRaw('total > 0')
         ->when($units, function($q) use ($units){
             $q->whereIn('br.unit_id', $units);
         })
         ->groupBy('br.id')
         ->get();
-        
-        $rslt = DB::table('pms.billing_master as bm')
-            ->join('pms.suppliers as s', 's.id', 'bm.supplier_id')
-            ->join('pms.purchase_orders as po', 'po.id', 'bm.po_id')
-            ->join('hr_unit as unit', 'unit.hr_unit_id', 'po.hr_unit_id')
-            ->where('bm.status', '2')
-            ->where('bm.supplier_id', '>', 0)
-            ->where('bm.supplier_id', '<>', 12)
-            ->where('bm.supplier_id', $supplier_id)
-            ->where('bm.audit_date', '>', '2024-10-30')
-            ->when($bill_type && in_array($bill_type, [2, 3]), function($q) use($bill_type){
-                if($bill_type == 2){
-                    $q->where('po.project_id', '>', 0);
-                } else if($bill_type == 3){
-                    $q->where('po.project_id', 0);
-                }
-            })
-            ->when($units, function($q) use ($units){
-                $q->whereIn('po.hr_unit_id', $units);
-            })
-            ->select(
-                's.name',
-                'unit.hr_unit_short_name as unit',
-                'po.reference_no as po_no',
-                'po.project_id',
-                'bm.bill_no as notes',
-                'bm.audit_date as date',
-                DB::raw("CONCAT_WS('_',supplier_id,'2') as id"),
-                DB::raw('sum(bm.bill_amount) as bill_amount'),
-                DB::raw('sum(bm.paid_amount) as paid_amount'),
-                DB::raw("sum(case when bm.audit_date >= '". $_30days ."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_30"),
-                DB::raw("sum(case when bm.audit_date >= '". $_60days ."' and bm.audit_date <= '". $_30days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_60"),
-                DB::raw("sum(case when bm.audit_date >= '". $_90days ."' and bm.audit_date <= '". $_60days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_90"),
-                DB::raw("sum(case when bm.audit_date < '". $_90days ."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_120"),
-                DB::raw('sum(bm.bill_amount - bm.paid_amount) as due_amount'),
-            )
-            ->havingRaw('due_amount > 0')            
-            ->groupBy('bm.id')
-            ->orderBy('bm.audit_date', 'asc')
-            ->get();
 
         $arr = [];
         foreach($brcv as $brcv_ftc){
@@ -789,6 +752,8 @@ class SupplierLedgerController extends Controller
                 $sup_name = $get_suppliers[$brcv_ftc->id]['name'];
             }
             $arr[] = [
+                'id' => (int) $brcv_ftc->bill_id,
+                'type' => $brcv_ftc->get_bill_type,
                 'notes' => $brcv_ftc->notes,
                 'project_id' => '',
                 'po_no' => '',
@@ -804,22 +769,68 @@ class SupplierLedgerController extends Controller
             ];
         }
 
-        foreach($rslt as $rslt_ftc){
-            $arr[] = [
-                'notes' => $rslt_ftc->notes,
-                'date' => $rslt_ftc->date,
-                'project_id' => $rslt_ftc->project_id,
-                'po_no' => $rslt_ftc->po_no,
-                'name' => $rslt_ftc->name,
-                'bill_amount' => $rslt_ftc->bill_amount,
-                'paid_amount' => $rslt_ftc->paid_amount,
-                'due_30' => $rslt_ftc->due_30,
-                'due_60' => $rslt_ftc->due_60,
-                'due_90' => $rslt_ftc->due_90,
-                'due_120' => $rslt_ftc->due_120,
-                'amount' => $rslt_ftc->due_amount,
-            ];
-        }
+        if($suptype == 2){
+            $rslt = DB::table('pms.billing_master as bm')
+                ->join('pms.suppliers as s', 's.id', 'bm.supplier_id')
+                ->join('pms.purchase_orders as po', 'po.id', 'bm.po_id')
+                ->join('hr_unit as unit', 'unit.hr_unit_id', 'po.hr_unit_id')
+                ->where('bm.status', '2')
+                ->where('bm.supplier_id', '>', 0)
+                ->where('bm.supplier_id', '<>', 12)
+                ->where('bm.supplier_id', $supplier_id)
+                ->where('bm.audit_date', '>', '2024-10-30')
+                ->when($bill_type && in_array($bill_type, [2, 3]), function($q) use($bill_type){
+                    if($bill_type == 2){
+                        $q->where('po.project_id', '>', 0);
+                    } else if($bill_type == 3){
+                        $q->where('po.project_id', 0);
+                    }
+                })
+                ->when($units, function($q) use ($units){
+                    $q->whereIn('po.hr_unit_id', $units);
+                })
+                ->select(
+                    'bm.id as bill_id',
+                    's.name',
+                    'unit.hr_unit_short_name as unit',
+                    'po.reference_no as po_no',
+                    'po.project_id',
+                    'bm.bill_no as notes',
+                    'bm.audit_date as date',
+                    DB::raw("CONCAT_WS('_',supplier_id,'2') as id"),
+                    DB::raw('sum(bm.bill_amount) as bill_amount'),
+                    DB::raw('sum(bm.paid_amount) as paid_amount'),
+                    DB::raw("sum(case when bm.audit_date >= '". $_30days ."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_30"),
+                    DB::raw("sum(case when bm.audit_date >= '". $_60days ."' and bm.audit_date <= '". $_30days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_60"),
+                    DB::raw("sum(case when bm.audit_date >= '". $_90days ."' and bm.audit_date <= '". $_60days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_90"),
+                    DB::raw("sum(case when bm.audit_date < '". $_90days ."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_120"),
+                    DB::raw('sum(bm.bill_amount - bm.paid_amount) as due_amount'),
+                )
+                ->selectRaw("'po' AS get_bill_type")
+                ->havingRaw('due_amount > 0')            
+                ->groupBy('bm.id')
+                ->orderBy('bm.audit_date', 'asc')
+                ->get();
+
+            foreach($rslt as $rslt_ftc){
+                $arr[] = [
+                    'id' => (int) $rslt_ftc->bill_id,
+                    'type' => $rslt_ftc->get_bill_type,
+                    'notes' => $rslt_ftc->notes,
+                    'date' => $rslt_ftc->date,
+                    'project_id' => $rslt_ftc->project_id,
+                    'po_no' => $rslt_ftc->po_no,
+                    'name' => $rslt_ftc->name,
+                    'bill_amount' => $rslt_ftc->bill_amount,
+                    'paid_amount' => $rslt_ftc->paid_amount,
+                    'due_30' => $rslt_ftc->due_30,
+                    'due_60' => $rslt_ftc->due_60,
+                    'due_90' => $rslt_ftc->due_90,
+                    'due_120' => $rslt_ftc->due_120,
+                    'amount' => $rslt_ftc->due_amount,
+                ];
+            }    
+        }        
 
         $clc = collect($arr);
         $data['total'] = [            
@@ -845,6 +856,65 @@ class SupplierLedgerController extends Controller
             'due_amount' => $clc->sum('due_amount'),
         ];
         return $data;
+    }
+
+    public function make_bill_paid($id, $type){
+        if($type == 'po'){            
+            $qry = BillingMaster::find((int) $id);
+            $qry->payment_status = 2;
+            $qry->paid_amount = $qry->sub_total_amount + $qry->vat_amount + $qry->tax_amount;
+            $log = [];
+            if($qry->log && count(json_decode($qry->log)) > 0){
+                $log[] = json_decode($qry->log);
+            }
+            $log[] = 'Status Changed to Paid by '.auth()->user()->name.' ['.auth()->user()->associate_id.'] at '.now();
+            $qry->log = json_encode($log);
+            if($qry->save()){
+                return response()->json([
+                    'error' => false,
+                    'msg' => 'Success'
+                ]);
+            }
+
+            return response()->json([
+                'error' => true,
+                'msg' => 'Unable to update status'
+            ]);
+        }
+
+        if($type == 'sb'){            
+            $qry = BillReceive::find((int) $id);
+            $qry->status = 16;
+            $qry->total_paid = $qry->amount + $qry->vat_amount + $qry->tax_amount;
+            $log = [];
+            if($qry->log && count(json_decode($qry->log)) > 0){
+                $log[] = json_decode($qry->log);
+            }
+            $log[] = 'Status Changed to Paid by '.auth()->user()->name.' ['.auth()->user()->associate_id.'] at '.now();
+            $qry->log = json_encode($log);
+            if($qry->save()){
+                $uqry = MrCommonApproval::where('subject_id', $qry->id)->where('permission', 'like', '%settlement%');
+                if($uqry->exists()){
+                    $uqry->update([
+                        'status' => 1
+                    ]);
+                }
+                return response()->json([
+                    'error' => false,
+                    'msg' => 'Success'
+                ]);
+            }
+
+            return response()->json([
+                'error' => true,
+                'msg' => 'Unable to update status'
+            ]);
+        }
+        return response()->json([
+            'error' => false,
+            'id' => (int) $id,
+            'type' => $type
+        ]);
     }
 
     public function getSuppliers($type = null){

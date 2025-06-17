@@ -20,7 +20,7 @@
             <th >Associate ID</th>
             <th >Name</th>
             <th> Phone</th>
-            <th >Oracle ID</th>
+            <th >Account No</th>
             <th >Unit</th>
             <th >Location</th>
             <th >OT</th>
@@ -49,7 +49,7 @@
             	<td>{{ $employee->associate_id }}</td>
             	<td>{{ $employee->as_name }}</td>
             	<td>{{ $employee->as_contact }}</td>
-            	<td>{{ $employee->as_oracle_code }}</td>
+            	<td>{{ $employee->account_no??null }}</td>
             	<td>{{ $unit[$employee->as_unit_id]['hr_unit_short_name']??'' }}</td>
             	<td>{{ $location[$employee->as_location]['hr_location_name']??'' }}</td>
             	<td>

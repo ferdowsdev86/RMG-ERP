@@ -338,12 +338,15 @@ import { parse } from 'dotenv';
                 this.data.duties[6].base = (parseFloat(this.data.ass_value) + this.data.duties[0].amount + this.data.duties[1].amount + this.data.duties[2].amount) * 1.3334
                 this.data.duties[6].amount = (this.data.duties[6].base / 100) * parseFloat(this.data.duties[6].rate);
 
-                this.data.total_duty_amount = this.data.duties[0].amount + this.data.duties[1].amount + this.data.duties[2].amount + this.data.duties[3].amount + this.data.duties[4].amount + this.data.duties[5].amount + this.data.duties[6].amount
+                //DF VAT
+                // this.data.duties[7].base = parseFloat(this.data.df_vat);
+                // this.data.duties[7].amount = parseFloat(this.data.df_vat);
+                console.log(this.data.df_vat);
+                this.data.total_duty_amount = this.data.duties[0].amount + this.data.duties[1].amount + this.data.duties[2].amount + this.data.duties[3].amount + this.data.duties[4].amount + this.data.duties[5].amount + this.data.duties[6].amount + parseFloat(this.data.df_vat)
 
                 this.data.total_duty_rate = (this.data.total_duty_amount) / parseFloat(this.data.ass_value) * 100
             }
         }
-
     }
 </script>
 

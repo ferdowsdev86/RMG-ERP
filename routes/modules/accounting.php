@@ -15,6 +15,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('supplier-ledger-summary', 'Pms\Accounts\SupplierLedgerController@supplier_ledger_summary');
     Route::get('get-supplier-aging-report', 'Pms\Accounts\SupplierLedgerController@supplier_aging_report');
     Route::get('supplier-aging-report/get-info', 'Pms\Accounts\SupplierLedgerController@supplier_aging_report_info');
+    Route::get('supplier-aging-report/make-bill-paid/{id}/{type}', 'Pms\Accounts\SupplierLedgerController@make_bill_paid');
 
     Route::get('get-bank-transactions', 'Pms\BillingMasterController@get_bank_transactions');
 

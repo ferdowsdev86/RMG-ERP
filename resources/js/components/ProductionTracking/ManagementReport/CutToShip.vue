@@ -65,12 +65,15 @@
                                         <th class="sticky-head bg-primary" style="text-align:center;">Cutting WIP</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Sewing</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Sewing WIP</th>
+                                        <!-- <th class="sticky-head bg-primary" style="text-align:center;">Operation Cost</th> -->
                                         <th class="sticky-head bg-primary" style="text-align:center;">Wash</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Wash WIP</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Finishing</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Finishing WIP</th>
-                                        <th class="sticky-head bg-primary" style="text-align:center;">Packing</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">FG</th>
+                                        <!-- <th class="sticky-head bg-primary" style="text-align:center;">Packing</th> -->
                                         <th class="sticky-head bg-primary" style="text-align:center;">Ship</th>
+                                        <th class="sticky-head bg-primary" style="text-align:center;">FG Stock</th>
                                         <th class="sticky-head bg-primary" style="text-align:center;">Countries</th>
                                 </thead>
                                 <tbody>
@@ -151,8 +154,12 @@
                                                         </a>
                                                         <a v-else>0</a>
                                                     </td>
-                                                    <td style="text-align:center;" :style="po.bg_color" :class="parseInt(po.po_packing) > parseInt(po.po_finishing)?'text-success fwb':''">{{ Math.abs(po.po_packing) > 0 ? po.po_packing : 0 }}</td>
-                                                    <td style="text-align:center;" :style="po.bg_color" :class="parseInt(po.po_ship_qty) > parseInt(po.po_packing)?'text-red fwb':''">{{ Math.abs(po.po_ship_qty) > 0 ? po.po_ship_qty : 0 }}</td>
+                                                    <td style="text-align:center;background: #dcffdc;">
+                                                        {{ po.po_finishing }}
+                                                    </td>
+                                                    <!-- <td style="text-align:center;" :style="po.bg_color" :class="parseInt(po.po_packing) > parseInt(po.po_finishing)?'text-success fwb':''">{{ Math.abs(po.po_packing) > 0 ? po.po_packing : 0 }}</td> -->
+                                                    <td style="text-align:center;background:#cdf3ff;" :style="po.bg_color" :class="parseInt(po.po_ship_qty) > parseInt(po.po_packing)?'text-red fwb':''">{{ Math.abs(po.po_ship_qty) > 0 ? po.po_ship_qty : 0 }}</td>
+                                                    <td style="text-align:center;background: #ffefd2;">{{ po.fg_stock }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.country }}</td>
                                                 </tr>
                                             </template>

@@ -104,7 +104,7 @@ class ManagementReportBuilderController extends Controller
                 $to_date = $from_date;
             }
         }
-        
+
         $nonProdPO = DB::table('mr_purchase_order as a')
             ->select(
                 'c.stl_no',
@@ -179,7 +179,7 @@ class ManagementReportBuilderController extends Controller
                 $prodPoIds = array_unique(array_keys($todayProdPo->toArray()));
             }
         }
-        
+
         $prodPoQuery = DB::table('mr_purchase_order as a')
             ->select(
                 'b.order_month as month',
@@ -227,7 +227,7 @@ class ManagementReportBuilderController extends Controller
                         ->orWhere('dp.wash_send_unit_id', $input['unit_id']);
                 });
         }
-            
+
         $prodPoQuery->whereNotNull('a.po_no')
             ->whereNotNull('a.po_qty')
             ->when(isset($input['stl_id']), function ($q) use ($input) {
@@ -242,11 +242,11 @@ class ManagementReportBuilderController extends Controller
             ->when(isset($input['po_no']) && $input['po_no'] != '', function ($q) use ($input) {
                 $q->where('a.po_no', 'like', '%'.$input['po_no'].'%');
             });
-        
+
         if($shipFlag == 1){
            $prodPoQuery->where(function ($o) use ($from_date, $to_date) {
                 $o->whereBetween('a.po_ex_fty', [$from_date, $to_date]);
-            }); 
+            });
         }else{
             $prodPoQuery->where(function ($o) use ($from_date, $prodPoIds) {
                 $o->whereDate('a.po_ex_fty', '>=', date('Y-m-d',strtotime($from_date. ' -7 days')));
@@ -256,7 +256,7 @@ class ManagementReportBuilderController extends Controller
                 }
             });
         }
-            
+
         $prodPo = $prodPoQuery->groupBy('a.po_id')->get();
 
         $getStlIds = collect($prodPo)->pluck('stl_id')->unique()->values();
@@ -268,8 +268,8 @@ class ManagementReportBuilderController extends Controller
         }else{
             $getStlProd = [];
         }
-        
-        
+
+
         if(count($nonProdPO) > 0 && count($prodPo) > 0) {
             $prodPo = array_merge($nonProdPO->toArray(), $prodPo->toArray());
         }elseif(count($nonProdPO) > 0){
@@ -314,14 +314,18 @@ class ManagementReportBuilderController extends Controller
             ->get();
             $st_issue = collect($st_issue)->groupBy('order_id', true);
         }
-        
+
         $units = unit_by_id();
         $buyers = buyer_by_id();
         $colors = material_color_by_id();
         $getSeason = season_by_id();
         $getProductType = product_type_by_id();
         $sevenDayBefore = date('Y-m-d',strtotime($from_date. ' -7 days'));
-        $prodPo = collect($prodPo)->sortBy('po_ex_fty')->groupBy('order_id')->map(function($q)use($units, $buyers, $colors, $st_issue, $pi_data, $sevenDayBefore, $todayProdPo, $countries,$getSeason, $getProductType, $getStlProd){
+        $orderIds = collect($prodPo)->pluck('order_id')->unique()->all();
+
+
+        $prodPo = collect($prodPo)->sortBy('po_ex_fty')->groupBy('order_id')->map(function($q)use($units, $buyers, $colors, $st_issue, $pi_data, $sevenDayBefore, $todayProdPo,
+         $countries,$getSeason, $getProductType, $getStlProd){
             $order_data = collect($q)->first();
             $order = (object)[];
             $order->stl_flag = $order_data->stl_flag;
@@ -338,7 +342,7 @@ class ManagementReportBuilderController extends Controller
                 }
             }
             $order->month = $order_data->month;
-            
+
             $order->season_name =  $getSeason[$order_data->mr_season_se_id]->se_name??null;
             $order->order_year = $order_data->order_year;
             $order->pcd_date = $order_data->pcd_date;
@@ -386,25 +390,29 @@ class ManagementReportBuilderController extends Controller
                 $p->cutting_wip = $p->po_cutting - $p->sewing_in;
                 $p->sewing_wip = $p->sewing_in - $p->po_sewing;
                 $p->wash_wip = $p->wash_in - $p->po_wash;
-                $p->finishing_wip = $p->finishing_in - $p->po_finishing;
+                $p->finishing_wip = $p->finishing_in > 0 && $p->po_finishing > 0 ?  $p->finishing_in - $p->po_finishing : 0;
                 $p->country = $countries[$p->po_delivery_country]->cnt_name;
-
+                $fg_stock = abs($p->finishing_wip) - $p->po_ship_qty;
+                $p->fg_stock = $fg_stock > 0 ? $fg_stock : 0;
                 return $p;
             })->values();
-            
+
             $order->order_cutting =  collect($q)->sum('po_cutting');
             $order->sewing_in =  collect($q)->sum('sewing_in');
             $order->cutting_wip = $order->order_cutting - $order->sewing_in;
             $order->order_sewing =  collect($q)->sum('po_sewing');
+            // $order->opr_cost = number_format($order->order_sewing * ($orderOperationCost[$order->order_id] ?? 0),2,'.','');
             $order->sewing_wip = $order->sewing_in - $order->order_sewing;
             $order->wash_in =  collect($q)->sum('wash_in');
             $order->order_wash =  collect($q)->sum('po_wash');
             $order->wash_wip = $order->wash_in - $order->order_wash;
             $order->finishing_in =  collect($q)->sum('finishing_in');
             $order->order_finishing =  collect($q)->sum('po_finishing');
-            $order->finishing_wip = $order->finishing_in - $order->order_finishing;
+            $order->finishing_wip = $order->finishing_in > 0 && $order->order_finishing > 0 ? $order->finishing_in - $order->order_finishing : 0;
             $order->order_packing =  collect($q)->sum('po_packing');
             $order->order_ship_qty =  collect($q)->sum('po_ship_qty');
+            $fg_stock = abs($order->finishing_wip) - $order->order_ship_qty;
+            $order->fg_stock =  $fg_stock > 0 ? $fg_stock : 0;
             $order->rows =  collect($q)->count();
             $order->bg_color = $order->order_ship_qty < collect($q)->sum('po_qty')  ? 'background:#d9f1f7;' : '';
             // $cnts = array_unique($q->pluck('po_delivery_country')->map(function ($cntId) use ($countries) {
@@ -414,7 +422,7 @@ class ManagementReportBuilderController extends Controller
 
             return $order;
         })->values();
-        
+
         $data['master_data'] = $prodPo->chunk(100);
         $data['category'] = 2;
         $data['from_date'] = $from_date;
@@ -688,18 +696,18 @@ class ManagementReportBuilderController extends Controller
         try {
             // DB::enableQueryLog();
             $getData = DB::table('daily_productions as dp')
-                ->select('pt.hr_floor_id', 'pt.hr_line_id', 'dp.e_clr_name', 
+                ->select('pt.hr_floor_id', 'pt.hr_line_id', 'dp.e_clr_name',
                 // 'dp.status',
-                DB::raw("CASE 
-                    WHEN {$request->opr_id} = " . LINE::OPR_WASH . " 
-                        AND dp.mr_operation_type_id = " . LINE::OPR_WASH . " 
+                DB::raw("CASE
+                    WHEN {$request->opr_id} = " . LINE::OPR_WASH . "
+                        AND dp.mr_operation_type_id = " . LINE::OPR_WASH . "
                         AND dp.status = 'IN' THEN 'IN'
-                    
-                    WHEN {$request->opr_id} = " . LINE::OPR_WASH . " 
-                        AND dp.mr_operation_type_id = " . LINE::OPR_FINISHING . " 
+
+                    WHEN {$request->opr_id} = " . LINE::OPR_WASH . "
+                        AND dp.mr_operation_type_id = " . LINE::OPR_FINISHING . "
                         AND dp.status = 'IN' THEN 'OUT'
-                    
-                    ELSE dp.status 
+
+                    ELSE dp.status
                 END as status"),
 
                 DB::raw("(dp.prod_qty - dp.rewash_qty) as prod_qty"), 'dp.created_by', 'dp.updated_by', 'dp.created_at', 'dp.updated_at', 'dp.prod_date', 'dp.pt_daily_line_target_id', 'dp.id', DB::raw("(dp.prod_qty - dp.rewash_qty) as existing_qty"))
@@ -732,9 +740,9 @@ class ManagementReportBuilderController extends Controller
                     ->orderBy('pa.id', 'asc')
                     ->get()
                     ->groupBy('production_id', true);
-                
+
                 $users = DB::table('users')->whereIn('id', $userId)->pluck('name', 'id')->all();
-                
+
                 $floor = floor_by_id();
                 $line = line_by_id();
                 $getData = collect($getData)->groupBy('status', true)->map(function($data)use($users, $floor, $line, $activity){
@@ -806,15 +814,15 @@ class ManagementReportBuilderController extends Controller
                 ->where(['lt.hr_unit_id'=>$request->prod_unit_id, 'lt.production_date'=>$request->prod_date])
                 ->where('lt.opr_id', $request->opr_id)
                 ->whereNotIn('lt.hr_line_id', [
-                    "641", 
-                    "642", 
-                    "643", 
-                    // "471", 
+                    "641",
+                    "642",
+                    "643",
+                    // "471",
                     "480",
                     "369"
                     ])->orderBy('lt.id','asc')->get();
             if(count($data['line_list']) > 0){
-                $data['type'] = 'success'; 
+                $data['type'] = 'success';
             }else{
                 $data['message'] = 'Target&nbsp;not&nbsp;entry!';
             }
@@ -865,10 +873,10 @@ class ManagementReportBuilderController extends Controller
                             'keyval' => $value['id']
                         ];
                         $historyInsert[] = [
-                            'production_id' => $value['id'], 
-                            'old_qty' => $value['existing_qty'], 
-                            'new_qty' => $value['prod_qty'], 
-                            'created_by' => auth()->user()->id, 
+                            'production_id' => $value['id'],
+                            'old_qty' => $value['existing_qty'],
+                            'new_qty' => $value['prod_qty'],
+                            'created_by' => auth()->user()->id,
                         ];
                     }
                 }

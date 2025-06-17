@@ -24,4 +24,13 @@ class BaseService
     {
         return $this->model;
     }
+
+    public function jsonRespond($data = [], $message = '', $type = 'success', $statusCode = 200)
+    {
+        return response()->json([
+            'type' => $type,
+            'message' => $message,
+            'data' => $data
+        ], $statusCode);
+    }
 }

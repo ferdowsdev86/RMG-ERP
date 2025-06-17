@@ -129,7 +129,7 @@
                             $washingSendColor = isset($colorWiseData['Wash']) ? $colorWiseData['Wash']->filter(fn($sewing)=> $sewing->washing_status == 'Send' && $sewing->status == 'Out' )->first() ?? [] : [];
                             $washingReceivedColor = isset($colorWiseData['Wash']) ? $colorWiseData['Wash']->filter(fn($sewing)=> $sewing->washing_status == 'Received' && $sewing->status == 'In')->first() ?? [] : [];
                             $orderQty = $colorWiseData->first()->first()->clr_qty ?? 0;
-                            $deliveryDate = date('d-m-y',strtotime($colorWiseData->first()->first()->po_ex_fty)) ?? 0;
+                            $deliveryDate = date('Y-m-d',strtotime($colorWiseData->first()->first()->po_ex_fty)) ?? 0;
                             $toleranceDate = date('Y-m-d',strtotime($deliveryDate. ' -3 days'));
 
                             $totalOrderQty +=$orderQty;
@@ -157,12 +157,12 @@
                             $totalCuttingQty += $cuttingTotal;
                             $totalCuttingQtyPercent += (float) $cuttingPercent;
 
-                            $remarks = 'Not yet cut';
+                            $remarks = '';
                             $expectedDate = '';
                             $color = 'bg-warning';
-                            $bg = '#ffae75';
+                            $bg = '#fff';
 
-                            if($cuttingTotalBalance > 0)
+                            if($cuttingTotalBalance < 0)
                             {
                                 if($toleranceDate > date('Y-m-d'))
                                 {
@@ -170,7 +170,7 @@
                                     if($dayOutCutting > 0)
                                     {
                                         // $totalRequiredDays = ceil($cuttingTotalBalance/$cuttingDay);
-                                        $totalRequiredDays = ceil($cuttingTotalBalance/$dayOutCutting);
+                                        $totalRequiredDays = ceil(abs($cuttingTotalBalance)/$dayOutCutting);
                                         $expectedDate = date('d-m-y',strtotime(date('Y-m-d').' +'.$totalRequiredDays.' days'));
                                         if(($expectedDate <= $toleranceDate))
                                         {
@@ -183,6 +183,13 @@
                                             $bg='#ff7e79';
                                         }
 
+                                    }else{
+                                        if($cuttingTotal == 0)
+                                        {
+                                            $remarks = 'Not yet cut';
+                                            $color = 'bg-warning';
+                                            $bg = '#ffae75';
+                                        }
                                     }
                                 }else{
                                     $color = 'bg-danger';

@@ -59,7 +59,7 @@
 			                    @endif
 			                    <th >Associate ID</th>
 			                    <th >Name & Phone</th>
-			                    <th >Oracle ID</th>
+			                    <th >Account No</th>
 			                    <th >Designation</th>
 			                    <th >Department</th>
 			                    <th >Section</th>
@@ -86,7 +86,7 @@
 					            		<b>{{ $employee->as_name }}</b>
 					            		<p>{{ $employee->as_contact }}</p>
 					            	</td>
-					            	<td>{{ $employee->as_oracle_code }}</td>
+					            	<td>{{ $employee->account_no??null }}</td>
 					            	<td>{{ $designation[$employee->as_designation_id]['hr_designation_name']??'' }}</td>
 					            	<td>{{ $department[$employee->as_department_id]['hr_department_name']??'' }}</td>
 					            	<td>{{ $section[$employee->as_section_id]['hr_section_name']??'' }}</td>

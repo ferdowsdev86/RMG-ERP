@@ -370,9 +370,10 @@ class AttDataProcessRepository
                         $shift_end_end_new = $shift_out_time_new->copy()->addSeconds($otAllow);
                         if($checkHolidayFlag == 1){
                             $shift_end_end_new = $shift_end_end_new->copy()->addHours(6);
-                        }else {
-                            $shift_end_end_new = $shift_end_end_new->copy()->addHours(3);
-                        }
+                        } 
+                        // else {
+                        //     $shift_end_end_new = $shift_end_end_new->copy()->addHours(3);
+                        // }
                         
                         //check time
                         $check_time = Carbon::createFromFormat('Y-m-d H:i:s', $checktime);

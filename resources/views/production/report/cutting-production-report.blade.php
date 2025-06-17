@@ -18,7 +18,7 @@
              <tr class="text-center top-header">
                 <th colspan="2" style="font-family: Poppins, sans-serif;font-size:11px;text-align: left;font-weight: bold; vertical-align: middle;">Date:&nbsp;&nbsp;{{$headerData['production_date']}}</th>
                 <th style="font-family: Poppins, sans-serif;font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;">{{$headerData['floor_name']}}</th>
-                <th colspan="15" style="font-family: Poppins, sans-serif;font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;"></th>
+                <th colspan="16" style="font-family: Poppins, sans-serif;font-size:11px;text-align: center;font-weight: bold;  vertical-align: middle;"></th>
             </tr>
             <tr class="text-center sub-header">
                 <th class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;">BUYER</th>
@@ -37,8 +37,9 @@
                 <th class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px;text-align: center;font-weight: bold; vertical-align: middle; background: #fff6db;" class="cutting-bg">DAY INPUT</th>
                 <th class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;" class="cutting-bg">TOTAL INPUT</th>
                 <th class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;" class="cutting-bg">INPUT BALANCE</th>
-                <th class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;" class="cutting-bg">EXPECTED DATE</th>
-                <th class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;" class="cutting-bg">REMARKS</th>
+                {{-- <th class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;" class="cutting-bg">EXPECTED DATE</th> --}}
+                <th class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;" class="cutting-bg">DAY PART REPLACED QTY (YDS)</th>
+                {{-- <th class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px;text-align: center;font-weight: bold; vertical-align: middle;" class="cutting-bg">REMARKS</th> --}}
 
             </tr>
             </thead>
@@ -108,9 +109,11 @@
             @foreach($dailyProductionReportData as $buyerWiseKey =>$buyerWiseData)
                 @foreach ($buyerWiseData as $styleWiseKey => $styleWiseData)
                     @foreach ($styleWiseData as $orderWiseDataKey => $orderWiseData)
+
                         @foreach ($orderWiseData as $poWiseKey => $poWiseData)
                             @foreach ($poWiseData as $colorWiseKey => $colorWiseData)
                             @php
+
                             $noOfItem++;
                             $cuttingInColor = isset($colorWiseData['Cutting']) ? $colorWiseData['Cutting']->filter(fn($sewing)=> $sewing->status == 'Out')->first() ?? [] : [];
 //                                  $cuttingOutColor = isset($colorWiseData['Cutting']) ? $colorWiseData['Cutting']->filter(fn($sewing)=> $sewing->status == 'Out')->first() ?? [] : [];
@@ -126,7 +129,7 @@
                             $washingSendColor = isset($colorWiseData['Wash']) ? $colorWiseData['Wash']->filter(fn($sewing)=> $sewing->washing_status == 'Send' && $sewing->status == 'Out' )->first() ?? [] : [];
                             $washingReceivedColor = isset($colorWiseData['Wash']) ? $colorWiseData['Wash']->filter(fn($sewing)=> $sewing->washing_status == 'Received' && $sewing->status == 'In')->first() ?? [] : [];
                             $orderQty = $colorWiseData->first()->first()->clr_qty ?? 0;
-                            $deliveryDate = date('d-m-y',strtotime($colorWiseData->first()->first()->po_ex_fty)) ?? 0;
+                            $deliveryDate = date('Y-m-d',strtotime($colorWiseData->first()->first()->po_ex_fty)) ?? 0;
                             $toleranceDate = date('Y-m-d',strtotime($deliveryDate. ' -3 days'));
 
                             $totalOrderQty +=$orderQty;
@@ -137,7 +140,7 @@
                             $cuttingDay = !empty($cuttingInColor)  ? $cuttingInColor->prod_qty : 0;
                             $poNo =  $colorWiseData->first()->first()->po_no;
                             $cuttingTotal = $colorWiseData->first()->first()->totalProdQty;
-                            
+
                             $dayOutCutting = $colorWiseData->first()->first()->dayOutCutting;
 
 
@@ -154,42 +157,49 @@
                             $totalCuttingQty += $cuttingTotal;
                             $totalCuttingQtyPercent += (float) $cuttingPercent;
 
-                            $remarks = 'Not yet cut';
-                            $expectedDate = '';
-                            $color = 'bg-warning';
-                            $bg = '#ffae75';
+                            // $remarks = '';
+                            // $expectedDate = '';
+                            // $color = 'bg-warning';
+                            // $bg = '#fff';
 
-                            if($cuttingTotalBalance > 0)
-                            {
-                                if($toleranceDate > date('Y-m-d'))
-                                {
-                                    // if($cuttingDay > 0)
-                                    if($dayOutCutting > 0)
-                                    {
-                                        // $totalRequiredDays = ceil($cuttingTotalBalance/$cuttingDay);
-                                        $totalRequiredDays = ceil($cuttingTotalBalance/$dayOutCutting);
-                                        $expectedDate = date('d-m-y',strtotime(date('Y-m-d').' +'.$totalRequiredDays.' days'));
-                                        if(($expectedDate <= $toleranceDate))
-                                        {
-                                            $color = 'bg-success';
-                                            $remarks = '';
-                                            $bg='#fff';
-                                        }else{
-                                            $color = 'bg-danger';
-                                            $remarks = 'Projected Shipment Target Miss';
-                                            $bg='#ff7e79';
-                                        }
+                            // if($cuttingTotalBalance < 0)
+                            // {
+                            //     if($toleranceDate > date('Y-m-d'))
+                            //     {
+                            //         // if($cuttingDay > 0)
+                            //         if($dayOutCutting > 0)
+                            //         {
+                            //             // $totalRequiredDays = ceil($cuttingTotalBalance/$cuttingDay);
+                            //             $totalRequiredDays = ceil(abs($cuttingTotalBalance)/$dayOutCutting);
+                            //             $expectedDate = date('d-m-y',strtotime(date('Y-m-d').' +'.$totalRequiredDays.' days'));
+                            //             if(($expectedDate <= $toleranceDate))
+                            //             {
+                            //                 $color = 'bg-success';
+                            //                 $remarks = '';
+                            //                 $bg='#fff';
+                            //             }else{
+                            //                 $color = 'bg-danger';
+                            //                 $remarks = 'Projected Shipment Target Miss';
+                            //                 $bg='#ff7e79';
+                            //             }
 
-                                    }
-                                }else{
-                                    $color = 'bg-danger';
-                                    $remarks = 'Missed Target';
-                                    $bg='#ff7e79';
-                                }
-                            }else{
-                                $remarks = '';
-                                $bg = '#fff';
-                            }
+                            //         }else{
+                            //             if($cuttingTotal == 0)
+                            //             {
+                            //                 $remarks = 'Not yet cut';
+                            //                 $color = 'bg-warning';
+                            //                 $bg = '#ffae75';
+                            //             }
+                            //         }
+                            //     }else{
+                            //         $color = 'bg-danger';
+                            //         $remarks = 'Missed Target';
+                            //         $bg='#ff7e79';
+                            //     }
+                            // }else{
+                            //     $remarks = '';
+                            //     $bg = '#fff';
+                            // }
 
 
 
@@ -246,6 +256,8 @@
                             $totalFinishingDayQty += $finishingDay;
                             $totalFinishingQty += $finishingTotal;
                             $totalFinishingWIP += $finishingWIP;
+
+
                         @endphp
                                 <tr class="text-center">
                                     @if($loop->parent->parent->parent->index == 0 && $loop->parent->parent->index == 0  && $loop->parent->index == 0 && $loop->index == 0)
@@ -265,7 +277,7 @@
                                     <td style="font-family: Poppins, sans-serif;white-space:nowrap;font-size:11px ;vertical-align: top; text-align: center;">{{ $colorWiseKey ?? '' }}</td>
                                      <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;white-space:nowrap;">{{$deliveryDate}}</td>
                                     @if($loop->parent->index == 0 && $loop->index == 0)
-                                        <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;white-space:nowrap;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey]['orderWiseColSpan'] }}">{{ $orderWiseDataKey }}</td>
+                                        <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;white-space:nowrap;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey]['orderWiseColSpan'] }}"> {{ $orderWiseDataKey }}</td>
                                     @endif
                                     <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;">{{ $orderQty }}</td>
                                     <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;">{{ $planQty  }}</td>
@@ -278,8 +290,11 @@
                                     <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center; background: #fff6db;">{{ $dayInputSewing }}</td>
                                     <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;">{{ $dayInputTotalSewing }}</td>
                                     <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;">{{ $dayInputBalance }}</td>
-                                    <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;white-space:nowrap;">{{ $expectedDate }}</td>
-                                    <td style="font-family: Poppins, sans-serif;white-space:nowrap;font-size:11px ;vertical-align: top;color:{{$bg == '#fff' ? '#000' : '#fff'}}; text-align: center;{{'background:'.$bg.';'}}" >{{$remarks}}</td>
+                                    {{-- <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;white-space:nowrap;">{{ $expectedDate }}</td> --}}
+                                     @if($loop->parent->index == 0 && $loop->index == 0)
+                                        <td style="font-family: Poppins, sans-serif;font-size:11px ;vertical-align: top; text-align: center;white-space:nowrap;background: #e2ffe2;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey]['orderWiseColSpan'] }}">{{$order_cutting_list[$colorWiseData->first()->first()->order_id] ?? 0}}</td>
+                                    @endif
+                                    {{-- <td style="font-family: Poppins, sans-serif;white-space:nowrap;font-size:11px ;vertical-align: top;color:{{$bg == '#fff' ? '#000' : '#fff'}}; text-align: center;{{'background:'.$bg.';'}}" >{{$remarks}}</td> --}}
                                 </tr>
                             @endforeach
                         @endforeach
@@ -299,7 +314,9 @@
                 <td  class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px;font-weight: bold; vertical-align: middle; text-align: center; background: #fff6db;">{{$totalDayInputSewing}}</td>
                 <td  class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px;font-weight: bold; vertical-align: middle; text-align: center;">{{$totalDayInputTotalSewing}}</td>
                 <td  class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px;font-weight: bold; vertical-align: middle; text-align: center;">{{$totalDayInputBalance}}</td>
-                <td  class="bg-primary text-white" colspan="2" style="font-family: Poppins, sans-serif;font-size:11px"></td>
+                {{-- <td  class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px"></td> --}}
+                <td  class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px;font-weight: bold; vertical-align: middle; text-align: center;">{{collect($order_cutting_list)->sum()}}</td>
+                {{-- <td  class="bg-primary text-white" style="font-family: Poppins, sans-serif;font-size:11px"></td> --}}
             </tr>
             </tbody>
         </table>

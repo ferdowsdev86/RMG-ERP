@@ -161,7 +161,7 @@
                                     style="width: 100%;">
                                     <thead>
                                         <tr>
-                                            <th colspan="8" style="text-align: center;"><b>Size</b></th>
+                                            <th colspan="9" style="text-align: center;"><b>Size</b></th>
                                             <th colspan="2" v-for="(size,i) in sizes" :key="i"
                                                 style="text-align: center;"><b>{{ size }}</b></th>
                                         </tr>
@@ -173,6 +173,7 @@
                                             <th style="text-align: center;text-transform: uppercase;"><b>End Bit (Yds)</b></th>
                                             <th style="text-align: center;text-transform: uppercase;"><b>No Of Lay</b></th>
                                             <th style="text-align: center;text-transform: uppercase;"><b>New Roll</b></th>
+                                            <th style="text-align: center;text-transform: uppercase;"><b>Total Replaced (Yds)</b></th>
                                             <!-- <th style="text-align: center;text-transform: uppercase;width:85px;"><b>Defect Panel</b></th> -->
                                             <th style="text-align: center;text-transform: uppercase;width:85px;"><b>Replaced Qty (Yds)</b></th>
 
@@ -204,6 +205,7 @@
                                                         {{ parseFloat(roll.extra_roll_qty) > 0 ? '('+roll.extra_roll_qty+' Yds)' : null }} <i class="fa fa-times-circle" @click="RemoveExtraRoll(roll)"></i>
                                                     </span>
                                                 </td>
+                                                <td style="text-align: center;background: #e2ffe2;">{{ roll.total_replaced_qty }}</td>
                                                 <!-- <td style="text-align: center;">
                                                     <div class="d-flex">
                                                         <button type="button"
@@ -393,17 +395,17 @@ export default {
 
     },
     watch: {
-        'fields.rolls': {
-            handler(newRolls) {
-            const totalDefect = newRolls.reduce((sum, roll) => {
-                const value = parseFloat(roll.defect_panel);
-                return sum + (isNaN(value) ? 0 : value);
-            }, 0);
-            this.fields.defect_panel = totalDefect;
-            },
-            deep: true,
-            immediate: true
-        }
+        // 'fields.rolls': {
+        //     handler(newRolls) {
+        //     const totalDefect = newRolls.reduce((sum, roll) => {
+        //         const value = parseFloat(roll.defect_panel);
+        //         return sum + (isNaN(value) ? 0 : value);
+        //     }, 0);
+        //     this.fields.defect_panel = totalDefect;
+        //     },
+        //     deep: true,
+        //     immediate: true
+        // }
     },
     computed:{
         orderColorExtraRollList()
@@ -611,43 +613,46 @@ export default {
             {
                 return;
             }
-            let error = 0;
-            if(!this.fields.part)
+            if(confirm("Are you sure save this data"))
             {
-                error++;
-                $.notify("Please select part no",'error');
-            }
-            if(!this.fields.defect_panel)
-            {
-                error++;
-                $.notify("Defect panel is required",'error');
-            }
-
-            if(this.fields.rolls.length > 0)
-            {
-                const replaced_qty = this.fields.rolls.reduce((total,{replaced_qty}) => parseFloat(total) + parseFloat(replaced_qty||0),0);
-                if(parseFloat(replaced_qty) <= 0)
+                let error = 0;
+                if(!this.fields.part)
                 {
                     error++;
-                    $.notify("Replaced qty is required",'error');
+                    $.notify("Please select part no",'error');
                 }
-            }
+                if(!this.fields.defect_panel)
+                {
+                    error++;
+                    $.notify("Defect panel is required",'error');
+                }
 
-            if(error === 0)
-            {
-                this.btnDisable = this.btnLoader = true;
-                await axios.post(`/production/update-laysheet-part-replacement-data`,this.fields)
-                .then(res => {
-                    this.btnDisable = this.btnLoader = false;
-                    $.notify(res.data.message,res.data.status);
-                    if(res.data.status === 'success')
+                if(this.fields.rolls.length > 0)
+                {
+                    const replaced_qty = this.fields.rolls.reduce((total,{replaced_qty}) => parseFloat(total) + parseFloat(replaced_qty||0),0);
+                    if(parseFloat(replaced_qty) <= 0)
                     {
-                        this.resetAll();
-                        this.$parent.barcode = null;
-                        this.$emit('hideModal');
+                        error++;
+                        $.notify("Replaced qty is required",'error');
                     }
-                })
-                .catch(err => console.log(err));
+                }
+
+                if(error === 0)
+                {
+                    this.btnDisable = this.btnLoader = true;
+                    await axios.post(`/production/update-laysheet-part-replacement-data`,this.fields)
+                    .then(res => {
+                        this.btnDisable = this.btnLoader = false;
+                        $.notify(res.data.message,res.data.status);
+                        if(res.data.status === 'success')
+                        {
+                            this.resetAll();
+                            this.$parent.barcode = null;
+                            this.$emit('hideModal');
+                        }
+                    })
+                    .catch(err => console.log(err));
+                }
             }
         },
         dateFormat(date)

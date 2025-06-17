@@ -2,43 +2,45 @@
 
 namespace App\Http\Controllers;
 
-use Response;
-use Exception;
-use Carbon\Carbon;
-use App\Models\Hr\Line;
-use App\Models\Employee;
-use App\Models\Hr\Leave;
-use Carbon\CarbonPeriod;
-use App\Models\Merch\Style;
-use Illuminate\Http\Request;
-use App\Models\Hr\HrLateCount;
 use App\Helpers\EmployeeHelper;
+use App\Http\Controllers\Controller;
+use App\Jobs\ProcessAttendanceInOutTime;
+use App\Jobs\ProcessAttendanceIntime;
+use App\Jobs\ProcessAttendanceOuttime;
 use App\Jobs\ProcessBuyerSalary;
-use App\Models\Hr\YearlyHolyDay;
-use App\Models\Hr\HolidayRoaster;
-use Illuminate\Support\Facades\DB;
 use App\Jobs\ProcessEmployeeAbsent;
 use App\Jobs\ProcessUnitWiseSalary;
-use Illuminate\Support\Facades\Log;
-use App\Http\Controllers\Controller;
-use Rap2hpoutre\FastExcel\FastExcel;
-use App\Jobs\ProcessAttendanceIntime;
+use App\Models\Employee;
+use App\Models\Hr\HolidayRoaster;
+use App\Models\Hr\HrLateCount;
+use App\Models\Hr\Leave;
+use App\Models\Hr\Line;
 use App\Models\Hr\SalaryAdjustMaster;
-use App\Jobs\ProcessAttendanceOuttime;
-use App\Repository\Hr\LeaveRepository;
-use App\Repository\Hr\ShiftRepository;
-use App\Packages\QueryExtra\QueryExtra;
-use App\Repository\Hr\SalaryRepository;
-use App\Jobs\ProcessAttendanceInOutTime;
-use App\Models\StoreInventory\StInventory;
-use App\Repository\Hr\RecruitmentRepository;
+use App\Models\Hr\YearlyHolyDay;
+use App\Models\Merch\Style;
 use App\Models\PmsModels\Accounts\FiscalYear;
-use App\Repository\Hr\AttendacneSynRepository;
+use App\Models\StoreInventory\StInventory;
+use App\Notifications\Merch\NotifyWithEmail;
+use App\Packages\QueryExtra\QueryExtra;
 use App\Repository\Hr\AttDataProcessRepository;
+use App\Repository\Hr\AttendacneSynRepository;
 use App\Repository\Hr\AttendanceProcessRepository;
+use App\Repository\Hr\LeaveRepository;
+use App\Repository\Hr\RecruitmentRepository;
+use App\Repository\Hr\SalaryRepository;
+use App\Repository\Hr\ShiftRepository;
 use App\Services\ProductionTracking\DailyLineTargetSetupService;
 use App\Services\StoreInventory\StoreService;
 use App\User;
+use Carbon\Carbon;
+use Carbon\CarbonPeriod;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Rap2hpoutre\FastExcel\FastExcel;
+use Spatie\Permission\Models\Permission;
+use Response;
 
 class TestXYZController extends Controller
 {
@@ -70,20 +72,278 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
+
+        /*$fabricRolls = DB::table("mbm_store_inventory.fabric_color_rolls as fcr")
+            ->join('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+            // ->join('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
+            ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
+            ->leftJoin('mr_order_entry as o','fcr.gi_order_id','o.order_id')
+             ->whereNotNull('b.warehouse_id')
+             ->whereNotExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('mbm_store_inventory.st_inventory as sinv')
+                    ->whereColumn('sinv.roll', 'fcr.roll_no');
+            })
+            ->selectRaw("fcr.roll_no")
+            ->whereIn('fcr.unit_id', [2])
+            ->get()->toArray();
+
+        $stInventoryRolls = DB::table("mbm_store_inventory.st_inventory as sinv")
+            ->join("mbm_store_inventory.fabric_color_rolls as fcr",'sinv.roll','fcr.roll_no')
+            ->join('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+            // ->join('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
+            ->leftJoin('mr_order_entry as o','sinv.order_id','o.order_id')
+            ->selectRaw("fcr.roll_no")
+            ->where('sinv.remaining_qty','>',0)
+             ->whereNotNull('b.warehouse_id')
+             ->whereIn('sinv.unit_id', [2])
+            ->get()->toArray();
+        // dd(collect($fabricRolls)->pluck('inv_yds', 'roll_no'), collect($stInventoryRolls)->pluck('inv_yds', 'roll_no'));
+        $rolls = array_merge(($fabricRolls), ($stInventoryRolls));
+        $d = [];
+        foreach ($rolls as $key => $value) {
+            $d[] = array(
+                'Roll' => $value->roll_no,
+            );
+        }
+        // dd($d);
+        return (new FastExcel(($d)))->download('roll-detailss.xlsx');*/
+
+        /*$permissionName = 'Salary Disburse';
+
+        // Get the permission
+        $permission = Permission::where('name', $permissionName)->first();
+
+        if (! $permission) {
+            return response()->json(['error' => 'Permission not found'], 404);
+        }
+
+        $allUsers = User::permission($permissionName)->get();
+
+        $directUsers = User::whereHas('permissions', function ($query) use ($permissionName) {
+            $query->where('name', $permissionName);
+        })->get();
+
+        $roleBasedUsers = User::whereHas('roles.permissions', function ($query) use ($permissionName) {
+            $query->where('name', $permissionName);
+        })->get();
+        dd($allUsers->pluck('name', 'associate_id'));
+        return response()->json([
+            'permission' => $permissionName,
+            'total_users' => $allUsers->count(),
+            'direct_users' => $directUsers->pluck('name'),     // or any field
+            'role_based_users' => $roleBasedUsers->pluck('name'),
+            'all_users' => $allUsers->pluck('name'),
+        ]);*/
+
+
+
+
+        // use Illuminate\Support\Facades\DB;
+
+        // DB::table('hr_attendance_ceil')
+        //     ->where('in_date', 'like', '2025-05%')
+        //     ->where('o_time', '!=', '')
+        //     ->whereIn('hr_shift_code', ['U2DHO-7', 'C1', 'U2ME1', 'U2DS', 'TWOMD'])
+        //     ->where('ot_hour', 9)
+        //     ->where('in_date', '2025-05-31')
+        //     ->where('out_time', 'like', '2025-06-01 02%')
+        //     ->update([
+        //         'out_time' => DB::raw('DATE_ADD(out_time, INTERVAL 1 HOUR)')
+        //     ]);
+
+        // $d = DB::table('hr_attendance_ceil')
+        //     ->where('in_date', 'like', '2025-05%')
+        //     ->whereNotNull('o_time')
+        //     ->where('o_time', '!=', '')
+        //     ->whereNotNull('out_time')
+        //     ->where('out_time', '!=', '')
+        //     ->whereIn('hr_shift_code', ['U2DHO-7', 'C1', 'U2ME1', 'U2DS', 'TWOMD'])
+        //     ->whereRaw("out_time > o_time")
+        //     // ->update([
+        //     //     'out_time' => DB::raw('o_time')
+        //     // ]);
+        //     ->get();
+        // DB::table('hr_attendance_ceil')
+        // ->where('in_date', 'like', '2025-05%')
+        // ->where('o_time', '!=', '')
+        // ->whereIn('hr_shift_code', ['U2DHO-7', 'C1', 'U2ME1', 'U2DS', 'TWOMD'])
+        // ->whereRaw('DATE_ADD(out_time, INTERVAL 1 HOUR) > o_time')
+        // ->update([
+        //     'out_time' => DB::raw('DATE_ADD(out_time, INTERVAL 1 HOUR)')
+        // ]);
+            
+        // dd('hi');
+        return $this->buyerAttProcessWithSalary();
+        // auto mail not check
+        $today = date('Y-m-d');
+        // $today = date('Y-m-d', strtotime('-1 day'));
+        $getRoll = DB::table('mbm_store_inventory.fabric_color_rolls as r')
+            ->select('r.checked_by', 'u.name as user', 'u.associate_id', 'b.name as bin', DB::raw('COUNT(*) as total_count'), DB::raw('SUM(r.inv_yds) as total_yds'))
+            ->leftJoin('mbm_store_inventory.st_bin as b', 'b.id', 'r.bin_id')
+            ->leftJoin('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', 'w.id')
+            ->leftJoin('users as u', 'u.id', 'r.checked_by')
+            ->whereDate('checked_at', $today)
+            ->where('w.unit_id', 2)
+            ->where('checked', 1)
+            ->whereNoTNull('checked_by')
+            ->groupBy(['checked_by', 'bin_id'])
+            ->get();
+        if(count($getRoll) > 0){
+            $getUserIds = collect($getRoll)->pluck('associate_id')->unique();
+            $basicInfo = DB::table('hr_as_basic_info as b')
+                ->whereIn('associate_id', $getUserIds)
+                ->leftJoin('hr_department as d', 'b.as_department_id', 'd.hr_department_id')
+                ->pluck('d.hr_department_name', 'b.associate_id');
+            
+            $userWise = collect($getRoll)->groupBy('user')
+                ->map(function($q, $k){
+                    return [
+                        'name' => $k,
+                        'associate_id' => $q->first()->associate_id,
+                        'total' => $q->sum('total_count'),
+                        'total_yds' => round($q->sum('total_yds'))
+                    ];
+                })->sortByDesc('total');
+
+            $binWise = collect($getRoll)->groupBy('bin')
+                ->map(function($q, $k){
+                    return [
+                        'name' => $k,
+                        'total' => $q->sum('total_count')
+                    ];
+                })->sortByDesc('total');
+            // dd($userWise, $getUserIds);
+            $totalCount = collect($userWise)->sum('total')??0;
+            $totalYds = collect($userWise)->sum('total_yds')??0;
+            dd($binWise, $userWise, $getRoll);
+            $mail["subject"] = "Fabric counting details-". $today;
+            $body = 'This is to inform you that, here are the details of the fabric counting data as on '.$today.' are given here:';
+            $body .= '<table style="width: 100%; border-collapse: collapse; font-size: 12px;">';
+            $body .= '<thead><tr>';
+            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;">Employee Name</th>';
+            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;">Department</th>';
+            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Total Roll</th>';
+            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Total Yds</th>';
+            $body .= '</tr></thead><tbody>';
+            $unitAtt = [];
+            foreach ($userWise as $key => $d) {
+                $body .= '<tr>';
+                $body .= '<td style="border: 1px solid #dddddd; padding: 8px;">'.$d['name'].'</td>';
+                $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.($basicInfo[$d['associate_id']]??null).'</td>';
+                $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$d['total'].'</td>';
+                $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$d['total_yds'].'</td>';
+                $body .= '</tr>';
+            }
+            $body .= '<tr>';
+            $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center; font-weight:bold">Total</td>';
+            $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center; font-weight:bold"></td>';
+            $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center; font-weight:bold">'.bn_money($totalCount).'</td>';
+            $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center; font-weight:bold">'.bn_money($totalYds).'</td>';
+            $body .= '</tr>';
+            $body .= '</tbody></table>';
+            $body .= 'Bin Wise Details:';
+            $body .= '<table style="width: 100%; border-collapse: collapse; font-size: 12px;">';
+            $body .= '<thead><tr>';
+            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;">Employee Name</th>';
+            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Bin Name</th>';
+            $body .= '<th style="border: 1px solid #dddddd; padding: 8px;text-align:center;">Total Roll</th>';
+            $body .= '</tr></thead><tbody>';
+            foreach ($getRoll as $key => $d) {
+                $body .= '<tr>';
+                $body .= '<td style="border: 1px solid #dddddd; padding: 8px;">'.$d->user.'</td>';
+                $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$d->bin.'</td>';
+                $body .= '<td style="border: 1px solid #dddddd; padding: 8px;text-align:center;">'.$d->total_count.'</td>';
+                $body .= '</tr>';
+            }
+            $body .= '</tbody></table>';
+
+            $mail['body'] = $body;
+            $userList = ['shafikul.islam@cuttingedgebd.com', 'ibn.shaleh@mbm.group', 'ferdows.alam@mbm.group', 'Sanjida.Rimi@mbm.group', 'mahfuzur.rahman@cuttingedgebd.com','ali.zinnah@mbm.group'];
+            // $userList = ['shafikul.islam@cuttingedgebd.com', 'ferdows.alam@mbm.group', 'mahfuzur.rahman@cuttingedgebd.com', 'ali.zinnah@mbm.group'];
+            // $userList = ['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group'];
+            // $userList = ['ali.zinnah@mbm.group'];
+            $users = User::whereIn('email',$userList)->get();
+            foreach ($users as $user) {
+                $user->notify(
+                    (new NotifyWithEmail($mail))->delay(
+                        now()->addSeconds(2)
+                    )
+                );
+            }
+        }
         
-        return $this->buyerSalaryProcess();
-        /*$aduitHistory = [
-          "stage" => 2,
-          "month" => "11",
-          "year" => "2024",
-          "unit_id" => "10",
-          "audit_id" => 176,
-          "status" => "1",
-          "comment" => null,
-          "year_month" => "2024-11"
-        ];
-        $d = $this->salary->makeHrSalaryProvisionJournal($aduitHistory);
-        dd($d);*/
+        dd($getRoll);
+
+
+        return $this->outTimeSecUpdate();
+        /*$basicInfo = DB::table('hr_as_basic_info')
+            ->select('associate_id', 'as_line_id', 'temp_id')
+            ->get();
+        // dd($basicInfo[0]);
+        $tempNotMatrix = DB::table('mbm_ie.skill_matrix_master')
+            ->select('id', 'employee_id', 'temp_id', 'line_id')
+            ->whereNull('employee_id')
+            ->get();
+
+        $empNotMatrix = DB::table('mbm_ie.skill_matrix_master')
+            ->select('id', 'employee_id', 'temp_id', 'line_id')
+            ->whereNull('temp_id')
+            ->get();
+        $update = [];
+        $associateInfo = collect($basicInfo)->pluck('as_line_id', 'associate_id');
+        $tempInfo = collect($basicInfo)->pluck('as_line_id', 'temp_id');
+        foreach ($empNotMatrix as $key => $value) {
+            $empData = $associateInfo[$value->employee_id]??'';
+            // dd($empData);
+            if($empData != '' && $value->line_id != $empData){
+                $update[] =
+                [
+                    'data' => [
+                        'line_id' =>  $empData
+                    ],
+                    'keyval' => $value->id
+                ];
+            } 
+        }
+
+        foreach ($tempNotMatrix as $key => $value) {
+            $empData = $tempInfo[$value->temp_id]??'';
+            if($empData != '' && $value->line_id != $empData){
+                $update[] =
+                [
+                    'data' => [
+                        'line_id' =>  $empData
+                    ],
+                    'keyval' => $value->id
+                ];
+            } 
+        }
+        // dd($update);
+        $chunked = array_chunk($update, 100);
+        // dd($chunked);
+        foreach ($chunked as $key => $update) {
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table('mbm_ie.skill_matrix_master')
+                ->whereKey('id')
+                ->bulkup($update);
+            }
+        }
+        dd($basicInfo, $empNotMatrix, $tempNotMatrix);*/
+        // return $this->outTimeSecUpdate();
+        // $aduitHistory = [
+        //   "stage" => 2,
+        //   "month" => "03",
+        //   "year" => "2025",
+        //   "unit_id" => "3",
+        //   "audit_id" => 176,
+        //   "status" => "1",
+        //   "comment" => null,
+        //   "year_month" => "2025-03"
+        // ];
+        // $d = $this->salary->makeHrSalaryProvisionJournal($aduitHistory);
+        // dd($d);
         // $input['from_date'] = date('Y-m-d', strtotime('-1 days'));
         // $input['to_date'] = $input['from_date'];
         // $d = $this->storeService->sendMailReceiveReport($input);
@@ -92,6 +352,171 @@ class TestXYZController extends Controller
         // $d = $this->attSyn->hoDataSyn();
         // dd($d);
         return "";
+    }
+
+    public function poPlanData($value='')
+    {
+        $order = collect(DB::table('mr_order_entry as o')
+            ->leftJoin('mr_order_bom_other_costing as boc','boc.mr_order_entry_order_id','o.order_id')
+            ->leftJoin('mr_purchase_order as x','x.mr_order_entry_order_id','o.order_id')
+            ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
+            ->leftJoin('mr_country as des', 'x.po_delivery_country','des.cnt_id')
+            ->leftJoin('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
+            ->selectRaw("x.po_id,o.unit_id, o.order_qty,
+                (CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
+                WHEN mb.b_shortname = 'H&M' THEN 'HNM'
+                WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
+                WHEN mb.b_shortname = 'TOPTEN' THEN 'TEN'
+                WHEN mb.b_shortname = 'SANMAR' THEN 'SMR'
+                WHEN mb.b_shortname = 'JAAGO' THEN 'JGO'
+                WHEN mb.b_shortname = 'Next' THEN 'NXT'
+                WHEN mb.b_shortname = 'L&F' THEN 'LNF'
+                WHEN mb.b_shortname = 'K&F' THEN 'KNF'
+                ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,COALESCE(x.po_qty,o.order_qty) as qty,COALESCE(x.selling_fob,boc.agent_fob) as selling_fob,
+                REPLACE(FORMAT(COALESCE(x.po_qty,o.order_qty) * COALESCE(x.selling_fob,boc.agent_fob),2),',','') as value,des.cnt_name,
+                (CASE WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name IN ('Turkey','Pakistan','Brazil','BRASIL','Egypt','Lebanon','Monaco','China','Algeria',
+                'United Arab Emirates', 'Saudi Arabia','Guam','Libya','Singapore','Vietnam', 'Qatar', 'Iraq') THEN 90
+                WHEN mb.b_shortname = 'H&M' AND des.cnt_name IN ('Chile', 'Taiwan', 'India', 'Philippines', 'Serbia', 'Peru', 'Korea', 'Canada') THEN 63
+                WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN 0
+                ELSE mb.ageing END) as buyer_ageing,
+                DATE_FORMAT(COALESCE(x.ref_ex_fty,x.po_ex_fty), '%Y-%m') as po_ex_month,
+                CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0')) as ord_month_year,
+                o.order_delivery_date,
+                COALESCE(x.ref_ex_fty,x.po_ex_fty) as po_ex_fty,
+                (CASE
+                    WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN COALESCE(x.ref_ex_fty,x.po_ex_fty)
+                    WHEN mb.b_shortname = 'LEVIS' AND (
+                    des.cnt_name = 'Turkey'
+                    OR des.cnt_name = 'Pakistan'
+                    OR des.cnt_name = 'Brazil'
+                    OR des.cnt_name = 'BRASIL'
+                    OR des.cnt_name = 'Egypt'
+                    OR des.cnt_name = 'Lebanon'
+                    OR des.cnt_name = 'Monaco'
+                    OR des.cnt_name = 'China'
+                    OR des.cnt_name = 'Algeria'
+                    OR des.cnt_name = 'United Arab Emirates'
+                    OR des.cnt_name = 'Saudi Arabia'
+                    OR des.cnt_name = 'Guam'
+                    OR des.cnt_name = 'Libya'
+                    OR des.cnt_name = 'Singapore'
+                    OR des.cnt_name = 'Vietnam'
+                    OR des.cnt_name = 'Qatar'
+                    OR des.cnt_name = 'Iraq') THEN DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty),INTERVAL (10 + 90) DAY)
+                    WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + mb.ageing) DAY)
+                    WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+                    OR des.cnt_name = 'Taiwan'
+                    OR des.cnt_name = 'India'
+                    OR des.cnt_name = 'Philippines'
+                    OR des.cnt_name = 'Serbia'
+                    OR des.cnt_name = 'Peru'
+                    OR des.cnt_name = 'Korea'
+                    OR des.cnt_name = 'Canada'
+                    ) THEN LAST_DAY(DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty),INTERVAL (10 + 63) DAY))
+                    ELSE DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + mb.ageing) DAY) END) as expected_dt
+                    ")
+                    ->whereIn('o.order_type', [1,3])
+                    ->where('o.order_qty', ">", 0)
+                    // ->where('CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0'))', '2025-05-01', '2025-05')
+                    ->orderBy('x.po_ex_fty','asc')
+                    ->get());
+
+            dd($order);
+        $po_exfactory_data = collect(DB::table('mr_purchase_order as x')
+            ->leftJoin('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
+            ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
+            ->leftJoin('mr_country as des', 'x.po_delivery_country','des.cnt_id')
+            ->leftJoin('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
+            ->selectRaw("x.po_id,o.unit_id, o.order_qty,
+                (CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
+                WHEN mb.b_shortname = 'H&M' THEN 'HNM'
+                WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
+                WHEN mb.b_shortname = 'TOPTEN' THEN 'TEN'
+                WHEN mb.b_shortname = 'SANMAR' THEN 'SMR'
+                WHEN mb.b_shortname = 'JAAGO' THEN 'JGO'
+                WHEN mb.b_shortname = 'Next' THEN 'NXT'
+                WHEN mb.b_shortname = 'L&F' THEN 'LNF'
+                WHEN mb.b_shortname = 'K&F' THEN 'KNF'
+                ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,
+                REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,
+                (CASE WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name IN ('Turkey','Pakistan','Brazil','BRASIL','Egypt','Lebanon','Monaco','China','Algeria',
+                'United Arab Emirates', 'Saudi Arabia','Guam','Libya','Singapore','Vietnam', 'Qatar', 'Iraq') THEN 90
+                WHEN mb.b_shortname = 'H&M' AND des.cnt_name IN ('Chile', 'Taiwan', 'India', 'Philippines', 'Serbia', 'Peru', 'Korea', 'Canada') THEN 63
+                WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN 0
+                ELSE mb.ageing END) as buyer_ageing,
+                DATE_FORMAT(COALESCE(x.ref_ex_fty,x.po_ex_fty), '%Y-%m') as po_ex_month,
+                CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0')) as ord_month_year,
+                o.order_delivery_date,
+                COALESCE(x.ref_ex_fty,x.po_ex_fty) as po_ex_fty,
+                (CASE
+                    WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN COALESCE(x.ref_ex_fty,x.po_ex_fty)
+                    WHEN mb.b_shortname = 'LEVIS' AND (
+                    des.cnt_name = 'Turkey'
+                    OR des.cnt_name = 'Pakistan'
+                    OR des.cnt_name = 'Brazil'
+                    OR des.cnt_name = 'BRASIL'
+                    OR des.cnt_name = 'Egypt'
+                    OR des.cnt_name = 'Lebanon'
+                    OR des.cnt_name = 'Monaco'
+                    OR des.cnt_name = 'China'
+                    OR des.cnt_name = 'Algeria'
+                    OR des.cnt_name = 'United Arab Emirates'
+                    OR des.cnt_name = 'Saudi Arabia'
+                    OR des.cnt_name = 'Guam'
+                    OR des.cnt_name = 'Libya'
+                    OR des.cnt_name = 'Singapore'
+                    OR des.cnt_name = 'Vietnam'
+                    OR des.cnt_name = 'Qatar'
+                    OR des.cnt_name = 'Iraq') THEN DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty),INTERVAL (10 + 90) DAY)
+                    WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + mb.ageing) DAY)
+                    WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+                    OR des.cnt_name = 'Taiwan'
+                    OR des.cnt_name = 'India'
+                    OR des.cnt_name = 'Philippines'
+                    OR des.cnt_name = 'Serbia'
+                    OR des.cnt_name = 'Peru'
+                    OR des.cnt_name = 'Korea'
+                    OR des.cnt_name = 'Canada'
+                    ) THEN LAST_DAY(DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty),INTERVAL (10 + 63) DAY))
+                    ELSE DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + mb.ageing) DAY) END) as expected_dt
+                    ")
+                    ->whereIn('o.order_type', [1,3])
+                    // ->where('x.po_ex_fty', ['2025-05-01', '2025-05-31'])
+                    ->whereRaw("(CASE
+                    WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN COALESCE(x.ref_ex_fty,x.po_ex_fty)
+                    WHEN mb.b_shortname = 'LEVIS' AND (
+                    des.cnt_name = 'Turkey'
+                    OR des.cnt_name = 'Pakistan'
+                    OR des.cnt_name = 'Brazil'
+                    OR des.cnt_name = 'BRASIL'
+                    OR des.cnt_name = 'Egypt'
+                    OR des.cnt_name = 'Lebanon'
+                    OR des.cnt_name = 'Monaco'
+                    OR des.cnt_name = 'China'
+                    OR des.cnt_name = 'Algeria'
+                    OR des.cnt_name = 'United Arab Emirates'
+                    OR des.cnt_name = 'Saudi Arabia'
+                    OR des.cnt_name = 'Guam'
+                    OR des.cnt_name = 'Libya'
+                    OR des.cnt_name = 'Singapore'
+                    OR des.cnt_name = 'Vietnam'
+                    OR des.cnt_name = 'Qatar'
+                    OR des.cnt_name = 'Iraq') THEN DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty),INTERVAL (10 + 90) DAY)
+                    WHEN mb.b_shortname = 'LEVIS' AND des.cnt_name <> 'India' THEN DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + mb.ageing) DAY)
+                    WHEN mb.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+                    OR des.cnt_name = 'Taiwan'
+                    OR des.cnt_name = 'India'
+                    OR des.cnt_name = 'Philippines'
+                    OR des.cnt_name = 'Serbia'
+                    OR des.cnt_name = 'Peru'
+                    OR des.cnt_name = 'Korea'
+                    OR des.cnt_name = 'Canada'
+                    ) THEN LAST_DAY(DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty),INTERVAL (10 + 63) DAY))
+                    ELSE DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + mb.ageing) DAY) END) BETWEEN ? AND ?",['2025-05-01', '2025-05-31'])
+                    ->orderBy('x.po_ex_fty','asc')
+                    ->get());
+        
+        dd($po_exfactory_data);
     }
 
     private function _convertPlanSMV2NewStyle()
@@ -1233,10 +1658,10 @@ class TestXYZController extends Controller
     }
     public function ifterBillProcess()
     {
-        $aunit = 3;
-        $date = '2024-04-';
-        $start = '01';
-        $end = '10';
+        $aunit = 8;
+        $date = '2025-03-';
+        $start = '02';
+        $end = '30';
 
         $startDate = $date.$start;
         $endDate = $date.$end;
@@ -1266,7 +1691,7 @@ class TestXYZController extends Controller
             $getatt = DB::table($tbm)
             ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id')
             ->where('m.in_date', $day)
-            ->whereIn('m.as_id', [2967,2964,2966,9106,2968,3754,3763,9084,3764,761,3758,3757,1714,756,1716,2979,9107,9094,12861,16885,18266,22961,31606,31694,31589,33006,740,2974,2990])
+            // ->whereIn('m.as_id', [2967,2964,2966,9106,2968,3754,3763,9084,3764,761,3758,3757,1714,756,1716,2979,9107,9094,12861,16885,18266,22961,31606,31694,31589,33006,740,2974,2990])
             ->get()
             ->keyBy('asdate')
             ->toArray();
@@ -1296,6 +1721,71 @@ class TestXYZController extends Controller
     }
     public function mbmBillProcess()
     {
+        $request = [];
+        $request['bill_type'] = 1;
+        $request['billing_time'] = 0;
+        $request['from_date'] = '2025-04-01';
+        $request['to_date'] = '2025-04-31';
+        $startDate = date('Y-m-d', strtotime($request['from_date']));
+        $endDate = date('Y-m-d', strtotime($request['to_date']));
+        $unitId = 1;
+        $unitIds = [1,4,5];
+        $insert = [];
+        // Fetch attendance data for all dates in one query
+        $attQuery = DB::table('hr_attendance_mbm AS m')
+            ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'b.associate_id', 'b.as_emp_type_id')
+            ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
+            ->whereBetween('m.in_date', [$startDate, $endDate]);
+        /*if(isset($request['billing_time']) && $request['billing_time'] == 1) {
+            $attQuery->where('m.out_time', '>', DB::raw("CONCAT(m.in_date, ' 19:59:59')"));
+        } else {
+            $attQuery->where('m.out_time', '>', DB::raw("CONCAT(m.in_date, ' 20:59:59')"));
+        }*/
+        $attQuery->where('m.out_time', '>', DB::raw("CONCAT(m.in_date, ' 22:59:59')"))
+            ->whereIn('m.hr_shift_code', ['U1D1-8']);
+        $attQuery->where('m.in_time', '<', DB::raw("CONCAT(m.in_date, ' 11:00:00')"))
+            ->whereNotNull('m.shift_end')
+            ->whereDate('m.shift_end', DB::raw('m.in_date'))
+            ->whereIn('b.as_unit_id', $unitIds)
+            ->whereNotIn('b.as_location', [12, 13])
+            ->where('m.remarks', '!=', 'DSI')
+            ->where(function ($query) {
+                // Employees with as_emp_type_id = 3
+                $query
+                // ->where('b.as_emp_type_id', 3)
+                    ->whereNotIn('b.as_designation_id', [408, 397, 218, 229, 204, 211, 356, 470, 407, 221, 293, 375, 449, 196, 454, 402, 463]);
+
+                // Employees with as_emp_type_id != 3
+                $query->orWhere(function ($q) {
+                    $q->where('b.as_emp_type_id', '!=', 3)
+                        ->whereNotIn('b.as_subsection_id', [185, 108])
+                        ->whereNotIn('b.as_designation_id', [408, 397, 218, 229, 204, 211, 356, 470, 407, 221, 293, 375, 449, 196, 454, 402, 463])
+                        ->whereNotIn('b.as_department_id', [53, 56, 52]);
+                });
+            });
+        $getatt = $attQuery->get()->keyBy('asdate');
+        // dd($getatt);
+        // Prepare data for insertion
+        foreach ($getatt as $att) {
+            $insert[] = [
+                'as_id' => $att->as_id,
+                'bill_date' => $att->in_date,
+                'bill_type' => 1,
+                'amount' => 35,
+                'pay_status' => 0,
+                'created_by' => auth()->user()->id,
+            ];
+        }
+        // dd($insert);
+        // Insert records in chunks
+        if (!empty($insert)) {
+            collect($insert)->chunk(200)->each(function ($chunk) {
+                DB::table('hr_bill')->insertOrIgnore($chunk->toArray());
+            });
+        }
+
+        dd("HI");
+
         $startDate = date('Y-m-d', strtotime('2023-04-01'));
         $endDate = date('Y-m-d', strtotime('2023-04-15'));
         $date = date('Y-m-', strtotime($startDate));
@@ -1450,18 +1940,18 @@ class TestXYZController extends Controller
     }
     public function aqlBillCheck()
     {
-        $date = '2024-12-';
+        $date = '2025-03-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2024-12-01', '2024-12-31'])
-            ->where('bill_type', 1)
+            ->whereBetween('bill_date', ['2025-03-01', '2025-03-31'])
+            ->where('bill_type', 5)
             ->get()
             ->keyBy('asdate')
             ->toArray();
         
-        for ($i=01; $i <= 31; $i++) { 
+        for ($i=28; $i <= 28; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_aql AS m')
@@ -1473,10 +1963,10 @@ class TestXYZController extends Controller
             //     $q->on('s.hr_shift_code', 'm.hr_shift_code');
             // })
             ->where('m.in_date', $day)
-            // ->where('m.out_time', '>', $addEndDate.' 00:59:59')
-            ->where('m.out_time', '>', $day.' 23:59:59')
+            ->where('m.out_time', '>', $addEndDate.' 00:29:59')
+            // ->where('m.out_time', '>', $day.' 23:59:59')
             // ->where('m.out_time', '<=', $day.' 23:59:59')
-            ->where('m.shift_start', '=', $day.' 09:00:00')
+            ->where('m.shift_start', '=', $day.' 06:30:00')
             // ->where('s.hr_shift_night_flag', 0)
             ->whereIn('b.as_location', [9])
             //->whereNotIn('b.as_location', [12,13])
@@ -1485,16 +1975,16 @@ class TestXYZController extends Controller
             ->get()
             ->keyBy('asdate')
             ->toArray();
-            //return $getatt;
+
             foreach ($getatt as $att) {
-                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 1)){
+                if(!isset($getBill[$att->in_date.$att->as_id]) || (isset($getBill[$att->in_date.$att->as_id]) && $getBill[$att->in_date.$att->as_id]->bill_type != 5)){
 
                     $data[] = $att;
                     $insert[] = [
                         'as_id' => $att->as_id,
                         'bill_date' => $att->in_date,
-                        'bill_type' => 1,
-                        'amount' => 45,  // 30/45
+                        'bill_type' => 5,
+                        'amount' => 100,  // 30/45
                         'pay_status' => 0
                     ];
                 
@@ -1514,17 +2004,17 @@ class TestXYZController extends Controller
         
     }
     public function ceilBillOld(){
-        $date = '2024-12-';
+        $date = '2025-03-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2024-12-01', '2024-12-31'])
+            ->whereBetween('bill_date', ['2025-03-01', '2025-03-31'])
             ->where('bill_type', 2)
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        for ($i=01; $i <= 31; $i++) { 
+        for ($i=02; $i <= 29; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_ceil AS m')
@@ -1536,13 +2026,13 @@ class TestXYZController extends Controller
             //     $q->on('s.hr_shift_code', 'm.hr_shift_code');
             // })
             ->where('m.in_date', $day)
-            ->where('m.out_time', '>', $addEndDate.' 02:44:59') //04:44:59, 02:44:59
+            ->where('m.out_time', '>', $addEndDate.' 03:44:59') //04:44:59, 02:44:59
             // ->where('m.out_time', '>', $addEndDate.' 00:59:59')
             // ->where('m.out_time', '<=', $addEndDate .' 01:59:59')
             // ->where('m.out_time', '>', $day.' 21:59:59')
             // ->where('m.out_time', '<=', $day.' 20:59:59')
             // ->where('m.shift_start', '=', $day.' 07:00:00')
-            ->where('m.shift_start', '=', $day.' 18:00:00') // 20, 18 - 50
+            ->where('m.shift_start', '=', $day.' 19:00:00') // 20, 18 - 50
             // ->where('m.shift_start', '<=', $day.' 06:30:00')
             // ->where('m.in_time', '<', $day.' 10:00:00')
             ->where('m.night_flag', 1)
@@ -1584,7 +2074,7 @@ class TestXYZController extends Controller
         return 'success';
     }
     public function ceilBillDinner(){
-        $date = '2024-10-';
+        $date = '2025-03-';
         $startDate = date('Y-m-d', strtotime($date . '01'));
         $endDate = date('Y-m-t', strtotime($startDate));
         $billType = 2; // 1=tiffin, 2=dinner, 5=night
@@ -2043,13 +2533,13 @@ class TestXYZController extends Controller
         ->leftJoin('hr_as_basic_info AS b', function($q){
             $q->on('b.as_id', 't.as_id');
         })
-        ->whereIn('t.bill_type', [1,2,5])
-        ->whereIn('b.as_unit_id', [2])
+        ->whereIn('t.bill_type', [5])
+        ->whereIn('b.as_unit_id', [3])
         //->where('b.as_subsection_id', 108)
-        ->whereIn('b.as_location', [7])
+        // ->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
-        ->where('t.bill_date', '>=', '2024-12-01')
-        ->where('t.bill_date', '<=', '2024-12-31')
+        ->where('t.bill_date', '>=', '2025-03-01')
+        ->where('t.bill_date', '<=', '2025-03-29')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
         //->whereIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])
@@ -2968,30 +3458,30 @@ class TestXYZController extends Controller
     public function jobcardupdate()
     {
 
-        $tb = 'hr_attendance_mbm';
-        $inDate = '2024-07-01';
+        $tb = 'hr_attendance_ceil';
+        // $inDate = '2025-03-21';
         $data = DB::table($tb)
             ->select('id', 'in_time', 'out_time', 'ot_hour', 'late_start', 'hr_shift_code')
             // ->where('in_date', 'like', '2024-06-%')
-            // ->whereIn('in_date', ['2024-06-07'])
             // ->whereDate('in_date', $inDate)
-            ->whereBetween('in_date', ['2024-07-01', '2024-07-06'])
+            ->whereBetween('in_date', ['2025-04-17', '2025-04-19'])
             // ->where('remarks', '!=', 'DSI')
             ->whereNotNull('in_time')
             ->whereNotNull('out_time')
             // ->where('in_time', '<', $inDate.' 08:04:00')
             // ->where('late_status', 1)
             // ->where('remarks', 'BM')
+            ->where('hr_shift_code', 'GG1')
             // ->whereNotIn('hr_shift_code', ['G', 'D'])
-            // ->where('ot_hour', '>', 0)
-            ->where('break_minute', '=', 30)
+            // ->where('ot_hour', '>', 5)
+            // ->where('break_minute', '=', 30)
             // ->whereNoTNull('o_time')
-            ->take(500)
+            // ->take(500)
             ->get();
-        // dd($data);
+        // dd('total',count($data));
         foreach ($data as $key => $v) {
             if ($v->in_time && $v->out_time) {
-                $queue = (new ProcessAttendanceOuttime($tb, $v->id, 1))
+                $queue = (new ProcessAttendanceOuttime($tb, $v->id, 3))
                     ->delay(Carbon::now()->addSeconds(2));
                 dispatch($queue);
             }
@@ -4271,9 +4761,9 @@ class TestXYZController extends Controller
     public function buyerAttProcessWithSalary($value='')
     {
         // 
-        $buyerId = 5; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
+        $buyerId = 7; //3 = ceil2, 4 = ceil4, 5=cew2, 7=aql2, 8 =ceil, 9=mbm
 
-        $start_date = '2024-12-01';
+        $start_date = '2025-05-01';
         // $end_date = '2023-09-30';
         $end_date = date('Y-m-t', strtotime($start_date));
         /*$start_date = '2023-09-26';
@@ -4283,6 +4773,7 @@ class TestXYZController extends Controller
         $buyer = DB::table('hr_buyer_template')->where('id', $buyerId)->first();
 
         $data = [];
+        
         $associateIds = array_values(array_unique(array_column($data, 'associate_id')));
         // dd($associateIds);
         $basicInfo = DB::table('hr_as_basic_info')
@@ -4815,13 +5306,14 @@ class TestXYZController extends Controller
 
     public function bonusArea()
     {
-        $month = '08';
-        $year = '2024';
+        $month = '05';
+        $year = '2025';
         
-        $ruleId = 47;
-        $flag = 0;
+        $ruleId = 59;
+        $flag = 1;
         $associateId = [
-            '23L125083N'
+            '24A010137B',
+            '16C045013I',
         ];
         // dd($associateId);
         $data = DB::table('hr_bonus_sheet')
@@ -4861,7 +5353,7 @@ class TestXYZController extends Controller
                 $master->save();
                 $insert[] = [
                     'salary_adjust_master_id' => $master->id,
-                    'date' => '2024-08-01',
+                    'date' => '2025-05-01',
                     'type' => 4,
                     'amount' => number_format((float) $remaining, 2, '.', ''),
                     'comment' => 'Bonus Area',
@@ -4870,7 +5362,7 @@ class TestXYZController extends Controller
                 $e[$key] = $currentBasic . ' ' . $a->amount;
             }
         }
-        // dd($insert);
+        // dd($insert, $e);
         //return ($insert);
         if (count($insert) > 0) {
             $chunk = collect($insert)->chunk(10);
@@ -5455,7 +5947,7 @@ class TestXYZController extends Controller
 
     public function earnLeaveProcessByYear()
     {
-        // return $this->leave->processEarnLeave(2023);
+        return $this->leave->processEarnLeave();
         return $this->leave->earnLeaveCarrie();
     }
 
@@ -5706,15 +6198,23 @@ class TestXYZController extends Controller
         return $d;
 
     }
-    public function slaryjob()
+    public function salaryjob()
     {
-        $asId = 35421; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
-        $year = 2024;
-        $month = '11';
-        $totalDay = 30;
+        // $asId = 31571; //3123 // //2953 // 8529 // 16002 //15794;//9071; //3762;
+        $datas = [
+            1716,
+            2979,
+            33006
+        ];
+        $year = 2025;
+        $month = '05';
+        $totalDay = 31;
         // dd($asId, $month, $year, $totalDay);
-        $d = $this->salary->employeeMonthlySalaryProcess($asId, $month, $year, $totalDay);
-        dd($d);
+        foreach ($datas as $key => $asId) {
+            $d = $this->salary->employeeMonthlySalaryProcess($asId, $month, $year, $totalDay);
+            // dd($d);
+        }
+        dd("HI");
     }
 
     public function holidayRosterDelete()
@@ -7622,7 +8122,7 @@ class TestXYZController extends Controller
 
     public function recurementMigrate($value='')
     {
-        foreach ([24227] as $id) {
+        foreach ([27200] as $id) {
             $d = $this->recruit->recruitmentApprovalProcess($id);
         }
         dd($d);
@@ -7866,7 +8366,7 @@ class TestXYZController extends Controller
 
     public function stStockUpdate($value='')
     {
-        $unitid = 1;
+        $unitid = 3;
         if($unitid == 1){
             $binId = 1;
         }elseif($unitid == 2){
@@ -7874,13 +8374,214 @@ class TestXYZController extends Controller
         }else{
             $binId = 11;
         }
-        $data = [];
-        $ordIds = array_values(array_unique(array_column($data, 'ORDER NO')));
+        $data = array(
+            0 => array('item_id' => '23', 'order_id' => '10161', 'art_id' => '2119', 'clr_id' => '4629', 'stock' => '319', 'uom_id' => '6'),
+            1 => array('item_id' => '23', 'order_id' => '10161', 'art_id' => '6446', 'clr_id' => '487', 'stock' => '208', 'uom_id' => '6'),
+            2 => array('item_id' => '23', 'order_id' => '10162', 'art_id' => '2119', 'clr_id' => '164', 'stock' => '58', 'uom_id' => '6'),
+            3 => array('item_id' => '23', 'order_id' => '10167', 'art_id' => '6446', 'clr_id' => '487', 'stock' => '300', 'uom_id' => '6'),
+            4 => array('item_id' => '23', 'order_id' => '10170', 'art_id' => '2119', 'clr_id' => '3783', 'stock' => '65.5', 'uom_id' => '6'),
+            5 => array('item_id' => '23', 'order_id' => '10170', 'art_id' => '2119', 'clr_id' => '4381', 'stock' => '140', 'uom_id' => '6'),
+            6 => array('item_id' => '23', 'order_id' => '10170', 'art_id' => '2119', 'clr_id' => '4382', 'stock' => '89', 'uom_id' => '6'),
+            7 => array('item_id' => '23', 'order_id' => '10170', 'art_id' => '6448', 'clr_id' => '4381', 'stock' => '158', 'uom_id' => '6'),
+            8 => array('item_id' => '23', 'order_id' => '10171', 'art_id' => '2049', 'clr_id' => '3783', 'stock' => '340', 'uom_id' => '6'),
+            9 => array('item_id' => '23', 'order_id' => '10171', 'art_id' => '2049', 'clr_id' => '4629', 'stock' => '298', 'uom_id' => '6'),
+            10 => array('item_id' => '23', 'order_id' => '10171', 'art_id' => '6160', 'clr_id' => '3783', 'stock' => '203.5', 'uom_id' => '6'),
+            11 => array('item_id' => '23', 'order_id' => '10171', 'art_id' => '6160', 'clr_id' => '4629', 'stock' => '204', 'uom_id' => '6'),
+            12 => array('item_id' => '23', 'order_id' => '10173', 'art_id' => '6304', 'clr_id' => '47', 'stock' => '1098', 'uom_id' => '6'),
+            13 => array('item_id' => '23', 'order_id' => '10174', 'art_id' => '2119', 'clr_id' => '487', 'stock' => '510.8', 'uom_id' => '6'),
+            14 => array('item_id' => '23', 'order_id' => '10175', 'art_id' => '6439', 'clr_id' => '19265', 'stock' => '10', 'uom_id' => '6'),
+            15 => array('item_id' => '23', 'order_id' => '10175', 'art_id' => '6446', 'clr_id' => '164', 'stock' => '242', 'uom_id' => '6'),
+            16 => array('item_id' => '23', 'order_id' => '10177', 'art_id' => '6446', 'clr_id' => '164', 'stock' => '237', 'uom_id' => '6'),
+            17 => array('item_id' => '23', 'order_id' => '10177', 'art_id' => '6446', 'clr_id' => '4731', 'stock' => '563.35', 'uom_id' => '6'),
+            18 => array('item_id' => '23', 'order_id' => '10177', 'art_id' => '6446', 'clr_id' => '487', 'stock' => '292', 'uom_id' => '6'),
+            19 => array('item_id' => '23', 'order_id' => '10177', 'art_id' => '6446', 'clr_id' => '525', 'stock' => '482', 'uom_id' => '6'),
+            20 => array('item_id' => '23', 'order_id' => '10177', 'art_id' => '6446', 'clr_id' => '988', 'stock' => '230', 'uom_id' => '6'),
+            21 => array('item_id' => '23', 'order_id' => '10179', 'art_id' => '2049', 'clr_id' => '3783', 'stock' => '38.9', 'uom_id' => '6'),
+            22 => array('item_id' => '23', 'order_id' => '10179', 'art_id' => '6304', 'clr_id' => '4629', 'stock' => '418', 'uom_id' => '6'),
+            23 => array('item_id' => '23', 'order_id' => '10179', 'art_id' => '6304', 'clr_id' => '988', 'stock' => '424', 'uom_id' => '6'),
+            24 => array('item_id' => '23', 'order_id' => '10179', 'art_id' => '6446', 'clr_id' => '4629', 'stock' => '317', 'uom_id' => '6'),
+            25 => array('item_id' => '23', 'order_id' => '10208', 'art_id' => '6446', 'clr_id' => '4189', 'stock' => '150', 'uom_id' => '6'),
+            26 => array('item_id' => '23', 'order_id' => '10336', 'art_id' => '2119', 'clr_id' => '487', 'stock' => '132', 'uom_id' => '6'),
+            27 => array('item_id' => '23', 'order_id' => '10932', 'art_id' => '6446', 'clr_id' => '19265', 'stock' => '177', 'uom_id' => '6'),
+            28 => array('item_id' => '23', 'order_id' => '10932', 'art_id' => '6446', 'clr_id' => '4592', 'stock' => '257', 'uom_id' => '6'),
+            29 => array('item_id' => '23', 'order_id' => '10933', 'art_id' => '6446', 'clr_id' => '181', 'stock' => '213', 'uom_id' => '6'),
+            30 => array('item_id' => '23', 'order_id' => '10933', 'art_id' => '6446', 'clr_id' => '4466', 'stock' => '337', 'uom_id' => '6'),
+            31 => array('item_id' => '23', 'order_id' => '11413', 'art_id' => '3449', 'clr_id' => '142', 'stock' => '161', 'uom_id' => '6'),
+            32 => array('item_id' => '23', 'order_id' => '11413', 'art_id' => '6446', 'clr_id' => '142', 'stock' => '123', 'uom_id' => '6'),
+            33 => array('item_id' => '23', 'order_id' => '11413', 'art_id' => '6446', 'clr_id' => '182', 'stock' => '100', 'uom_id' => '6'),
+            34 => array('item_id' => '23', 'order_id' => '11413', 'art_id' => '6446', 'clr_id' => '7512', 'stock' => '205', 'uom_id' => '6'),
+            35 => array('item_id' => '23', 'order_id' => '11414', 'art_id' => '3449', 'clr_id' => '4189', 'stock' => '185', 'uom_id' => '6'),
+            36 => array('item_id' => '23', 'order_id' => '11414', 'art_id' => '6446', 'clr_id' => '3782', 'stock' => '34', 'uom_id' => '6'),
+            37 => array('item_id' => '23', 'order_id' => '11414', 'art_id' => '6446', 'clr_id' => '47', 'stock' => '19', 'uom_id' => '6'),
+            38 => array('item_id' => '23', 'order_id' => '11414', 'art_id' => '6446', 'clr_id' => '7418', 'stock' => '10', 'uom_id' => '6'),
+            39 => array('item_id' => '23', 'order_id' => '11414', 'art_id' => '6446', 'clr_id' => '7419', 'stock' => '37', 'uom_id' => '6'),
+            40 => array('item_id' => '23', 'order_id' => '11551', 'art_id' => '6446', 'clr_id' => '4903', 'stock' => '80', 'uom_id' => '6'),
+            41 => array('item_id' => '23', 'order_id' => '11558', 'art_id' => '6446', 'clr_id' => '487', 'stock' => '324', 'uom_id' => '6'),
+            42 => array('item_id' => '23', 'order_id' => '11568', 'art_id' => '6446', 'clr_id' => '181', 'stock' => '140', 'uom_id' => '6'),
+            43 => array('item_id' => '23', 'order_id' => '11592', 'art_id' => '6325', 'clr_id' => '4645', 'stock' => '341', 'uom_id' => '6'),
+            44 => array('item_id' => '23', 'order_id' => '11592', 'art_id' => '6325', 'clr_id' => '487', 'stock' => '324', 'uom_id' => '6'),
+            45 => array('item_id' => '23', 'order_id' => '11592', 'art_id' => '6446', 'clr_id' => '4645', 'stock' => '253', 'uom_id' => '6'),
+            46 => array('item_id' => '23', 'order_id' => '11598', 'art_id' => '6446', 'clr_id' => '47', 'stock' => '50', 'uom_id' => '6'),
+            47 => array('item_id' => '23', 'order_id' => '11606', 'art_id' => '6446', 'clr_id' => '181', 'stock' => '178', 'uom_id' => '6'),
+            48 => array('item_id' => '23', 'order_id' => '11607', 'art_id' => '6446', 'clr_id' => '181', 'stock' => '167', 'uom_id' => '6'),
+            49 => array('item_id' => '23', 'order_id' => '11636', 'art_id' => '5953', 'clr_id' => '4466', 'stock' => '531', 'uom_id' => '6'),
+            50 => array('item_id' => '23', 'order_id' => '12739', 'art_id' => '6280', 'clr_id' => '525', 'stock' => '318', 'uom_id' => '6'),
+            51 => array('item_id' => '23', 'order_id' => '12777', 'art_id' => '4890', 'clr_id' => '3129', 'stock' => '294', 'uom_id' => '6'),
+            52 => array('item_id' => '23', 'order_id' => '12778', 'art_id' => '4890', 'clr_id' => '2782', 'stock' => '220', 'uom_id' => '6'),
+            53 => array('item_id' => '23', 'order_id' => '12778', 'art_id' => '4890', 'clr_id' => '952', 'stock' => '68', 'uom_id' => '6'),
+            54 => array('item_id' => '23', 'order_id' => '12780', 'art_id' => '4890', 'clr_id' => '5033', 'stock' => '389', 'uom_id' => '6'),
+            55 => array('item_id' => '23', 'order_id' => '12782', 'art_id' => '4890', 'clr_id' => '5044', 'stock' => '75', 'uom_id' => '6'),
+            56 => array('item_id' => '23', 'order_id' => '12782', 'art_id' => '4890', 'clr_id' => '952', 'stock' => '39', 'uom_id' => '6'),
+            57 => array('item_id' => '23', 'order_id' => '12784', 'art_id' => '3138', 'clr_id' => '4466', 'stock' => '94', 'uom_id' => '6'),
+            58 => array('item_id' => '23', 'order_id' => '12784', 'art_id' => '3470', 'clr_id' => '3217', 'stock' => '186', 'uom_id' => '6'),
+            59 => array('item_id' => '23', 'order_id' => '12813', 'art_id' => '6446', 'clr_id' => '7512', 'stock' => '461', 'uom_id' => '6'),
+            60 => array('item_id' => '23', 'order_id' => '12929', 'art_id' => '6325', 'clr_id' => '4629', 'stock' => '100', 'uom_id' => '6'),
+            61 => array('item_id' => '23', 'order_id' => '12929', 'art_id' => '6325', 'clr_id' => '988', 'stock' => '40', 'uom_id' => '6'),
+            62 => array('item_id' => '23', 'order_id' => '13590', 'art_id' => '3138', 'clr_id' => '142', 'stock' => '42.5', 'uom_id' => '6'),
+            63 => array('item_id' => '23', 'order_id' => '13591', 'art_id' => '6446', 'clr_id' => '1809', 'stock' => '286', 'uom_id' => '6'),
+            64 => array('item_id' => '23', 'order_id' => '13591', 'art_id' => '6446', 'clr_id' => '4629', 'stock' => '1006', 'uom_id' => '6'),
+            65 => array('item_id' => '23', 'order_id' => '13591', 'art_id' => '6446', 'clr_id' => '5182', 'stock' => '659', 'uom_id' => '6'),
+            66 => array('item_id' => '23', 'order_id' => '13592', 'art_id' => '6446', 'clr_id' => '4643', 'stock' => '590', 'uom_id' => '6'),
+            67 => array('item_id' => '23', 'order_id' => '13592', 'art_id' => '6446', 'clr_id' => '999', 'stock' => '607', 'uom_id' => '6'),
+            68 => array('item_id' => '23', 'order_id' => '13593', 'art_id' => '6067', 'clr_id' => '222', 'stock' => '166', 'uom_id' => '6'),
+            69 => array('item_id' => '23', 'order_id' => '13593', 'art_id' => '6067', 'clr_id' => '3783', 'stock' => '180', 'uom_id' => '6'),
+            70 => array('item_id' => '23', 'order_id' => '13593', 'art_id' => '6446', 'clr_id' => '4190', 'stock' => '256', 'uom_id' => '6'),
+            71 => array('item_id' => '23', 'order_id' => '13909', 'art_id' => '5386', 'clr_id' => '3175', 'stock' => '174', 'uom_id' => '6'),
+            72 => array('item_id' => '23', 'order_id' => '13910', 'art_id' => '5386', 'clr_id' => '19216', 'stock' => '183', 'uom_id' => '6'),
+            73 => array('item_id' => '23', 'order_id' => '13910', 'art_id' => '5386', 'clr_id' => '19217', 'stock' => '66', 'uom_id' => '6'),
+            74 => array('item_id' => '23', 'order_id' => '13910', 'art_id' => '5386', 'clr_id' => '19218', 'stock' => '135', 'uom_id' => '6'),
+            75 => array('item_id' => '23', 'order_id' => '13910', 'art_id' => '5386', 'clr_id' => '3575', 'stock' => '178', 'uom_id' => '6'),
+            76 => array('item_id' => '23', 'order_id' => '13910', 'art_id' => '5386', 'clr_id' => '7424', 'stock' => '100', 'uom_id' => '6'),
+            77 => array('item_id' => '23', 'order_id' => '13921', 'art_id' => '6280', 'clr_id' => '1069', 'stock' => '672', 'uom_id' => '6'),
+            78 => array('item_id' => '23', 'order_id' => '13937', 'art_id' => '6280', 'clr_id' => '5267', 'stock' => '481', 'uom_id' => '6'),
+            79 => array('item_id' => '23', 'order_id' => '13937', 'art_id' => '6280', 'clr_id' => '7199', 'stock' => '391', 'uom_id' => '6'),
+            80 => array('item_id' => '23', 'order_id' => '14271', 'art_id' => '542', 'clr_id' => '142', 'stock' => '134', 'uom_id' => '6'),
+            81 => array('item_id' => '23', 'order_id' => '14271', 'art_id' => '542', 'clr_id' => '487', 'stock' => '64', 'uom_id' => '6'),
+            82 => array('item_id' => '23', 'order_id' => '14567', 'art_id' => '5729', 'clr_id' => '4469', 'stock' => '5', 'uom_id' => '6'),
+            83 => array('item_id' => '23', 'order_id' => '14570', 'art_id' => '5729', 'clr_id' => '4779', 'stock' => '91', 'uom_id' => '6'),
+            84 => array('item_id' => '23', 'order_id' => '14576', 'art_id' => '5729', 'clr_id' => '19089', 'stock' => '45', 'uom_id' => '6'),
+            85 => array('item_id' => '23', 'order_id' => '14578', 'art_id' => '5729', 'clr_id' => '19204', 'stock' => '58', 'uom_id' => '6'),
+            86 => array('item_id' => '23', 'order_id' => '14581', 'art_id' => '5729', 'clr_id' => '1204', 'stock' => '175', 'uom_id' => '6'),
+            87 => array('item_id' => '23', 'order_id' => '14583', 'art_id' => '5729', 'clr_id' => '36', 'stock' => '89', 'uom_id' => '6'),
+            88 => array('item_id' => '23', 'order_id' => '14585', 'art_id' => '5729', 'clr_id' => '19204', 'stock' => '37', 'uom_id' => '6'),
+            89 => array('item_id' => '23', 'order_id' => '14586', 'art_id' => '5729', 'clr_id' => '3480', 'stock' => '81', 'uom_id' => '6'),
+            90 => array('item_id' => '23', 'order_id' => '14587', 'art_id' => '5729', 'clr_id' => '2988', 'stock' => '57', 'uom_id' => '6'),
+            91 => array('item_id' => '23', 'order_id' => '14588', 'art_id' => '5729', 'clr_id' => '4779', 'stock' => '86', 'uom_id' => '6'),
+            92 => array('item_id' => '23', 'order_id' => '14590', 'art_id' => '5729', 'clr_id' => '2988', 'stock' => '14', 'uom_id' => '6'),
+            93 => array('item_id' => '23', 'order_id' => '14670', 'art_id' => '6280', 'clr_id' => '3783', 'stock' => '918', 'uom_id' => '6'),
+            94 => array('item_id' => '23', 'order_id' => '14754', 'art_id' => '6449', 'clr_id' => '487', 'stock' => '3218', 'uom_id' => '3'),
+            95 => array('item_id' => '23', 'order_id' => '15576', 'art_id' => '6446', 'clr_id' => '3479', 'stock' => '46', 'uom_id' => '6'),
+            96 => array('item_id' => '23', 'order_id' => '15576', 'art_id' => '6446', 'clr_id' => '487', 'stock' => '183', 'uom_id' => '6'),
+            97 => array('item_id' => '23', 'order_id' => '15823', 'art_id' => '5729', 'clr_id' => '3183', 'stock' => '38', 'uom_id' => '6'),
+            98 => array('item_id' => '23', 'order_id' => '15828', 'art_id' => '5729', 'clr_id' => '1204', 'stock' => '124', 'uom_id' => '6'),
+            99 => array('item_id' => '23', 'order_id' => '15832', 'art_id' => '5729', 'clr_id' => '4779', 'stock' => '56', 'uom_id' => '6'),
+            100 => array('item_id' => '23', 'order_id' => '15837', 'art_id' => '6439', 'clr_id' => '164', 'stock' => '89', 'uom_id' => '6'),
+            101 => array('item_id' => '23', 'order_id' => '15852', 'art_id' => '5729', 'clr_id' => '1975', 'stock' => '30', 'uom_id' => '6'),
+            102 => array('item_id' => '23', 'order_id' => '15852', 'art_id' => '5729', 'clr_id' => '3480', 'stock' => '27', 'uom_id' => '6'),
+            103 => array('item_id' => '23', 'order_id' => '15852', 'art_id' => '5729', 'clr_id' => '4779', 'stock' => '94', 'uom_id' => '6'),
+            104 => array('item_id' => '23', 'order_id' => '15956', 'art_id' => '6370', 'clr_id' => '1216', 'stock' => '90', 'uom_id' => '6'),
+            105 => array('item_id' => '23', 'order_id' => '15956', 'art_id' => '6370', 'clr_id' => '19219', 'stock' => '235.5', 'uom_id' => '6'),
+            106 => array('item_id' => '23', 'order_id' => '15956', 'art_id' => '6370', 'clr_id' => '19220', 'stock' => '228.5', 'uom_id' => '6'),
+            107 => array('item_id' => '23', 'order_id' => '15956', 'art_id' => '6370', 'clr_id' => '19221', 'stock' => '179.5', 'uom_id' => '6'),
+            108 => array('item_id' => '23', 'order_id' => '16122', 'art_id' => '3854', 'clr_id' => '171', 'stock' => '65', 'uom_id' => '6'),
+            109 => array('item_id' => '23', 'order_id' => '16122', 'art_id' => '3854', 'clr_id' => '222', 'stock' => '20', 'uom_id' => '6'),
+            110 => array('item_id' => '23', 'order_id' => '16122', 'art_id' => '3854', 'clr_id' => '37', 'stock' => '58', 'uom_id' => '6'),
+            111 => array('item_id' => '23', 'order_id' => '16123', 'art_id' => '3854', 'clr_id' => '487', 'stock' => '155', 'uom_id' => '6'),
+            112 => array('item_id' => '23', 'order_id' => '16124', 'art_id' => '3854', 'clr_id' => '487', 'stock' => '126', 'uom_id' => '6'),
+            113 => array('item_id' => '23', 'order_id' => '16886', 'art_id' => '6124', 'clr_id' => '18954', 'stock' => '74', 'uom_id' => '6'),
+            114 => array('item_id' => '23', 'order_id' => '16886', 'art_id' => '6124', 'clr_id' => '19222', 'stock' => '75', 'uom_id' => '6'),
+            115 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '1204', 'stock' => '273', 'uom_id' => '6'),
+            116 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '131', 'stock' => '43', 'uom_id' => '6'),
+            117 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '140', 'stock' => '1240', 'uom_id' => '6'),
+            118 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '182', 'stock' => '294', 'uom_id' => '6'),
+            119 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '19204', 'stock' => '113', 'uom_id' => '6'),
+            120 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '19222', 'stock' => '32', 'uom_id' => '6'),
+            121 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '2688', 'stock' => '39', 'uom_id' => '6'),
+            122 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '2782', 'stock' => '40', 'uom_id' => '6'),
+            123 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '2901', 'stock' => '35', 'uom_id' => '6'),
+            124 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '2988', 'stock' => '115', 'uom_id' => '6'),
+            125 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '36', 'stock' => '143', 'uom_id' => '6'),
+            126 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '4242', 'stock' => '126', 'uom_id' => '6'),
+            127 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '4359', 'stock' => '38', 'uom_id' => '6'),
+            128 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '5729', 'clr_id' => '7469', 'stock' => '112', 'uom_id' => '6'),
+            129 => array('item_id' => '23', 'order_id' => '5545', 'art_id' => '6451', 'clr_id' => '4546', 'stock' => '18235', 'uom_id' => '6'),
+            130 => array('item_id' => '23', 'order_id' => '8504', 'art_id' => '3449', 'clr_id' => '182', 'stock' => '350', 'uom_id' => '6'),
+            131 => array('item_id' => '23', 'order_id' => '8506', 'art_id' => '3449', 'clr_id' => '3138', 'stock' => '230', 'uom_id' => '6'),
+            132 => array('item_id' => '23', 'order_id' => '9484', 'art_id' => '6304', 'clr_id' => '3156', 'stock' => '578', 'uom_id' => '6'),
+            133 => array('item_id' => '23', 'order_id' => '9544', 'art_id' => '3470', 'clr_id' => '1866', 'stock' => '1429', 'uom_id' => '6'),
+            134 => array('item_id' => '23', 'order_id' => '9594', 'art_id' => '6325', 'clr_id' => '3156', 'stock' => '54', 'uom_id' => '6'),
+            135 => array('item_id' => '23', 'order_id' => '9594', 'art_id' => '6370', 'clr_id' => '36', 'stock' => '60', 'uom_id' => '6'),
+            136 => array('item_id' => '23', 'order_id' => '10161', 'art_id' => '6442', 'clr_id' => '131', 'stock' => '84', 'uom_id' => '6'),
+            137 => array('item_id' => '23', 'order_id' => '10164', 'art_id' => '6442', 'clr_id' => '131', 'stock' => '16', 'uom_id' => '6'),
+            138 => array('item_id' => '23', 'order_id' => '10164', 'art_id' => '6442', 'clr_id' => '4466', 'stock' => '1152', 'uom_id' => '6'),
+            139 => array('item_id' => '23', 'order_id' => '10167', 'art_id' => '6442', 'clr_id' => '131', 'stock' => '489', 'uom_id' => '6'),
+            140 => array('item_id' => '23', 'order_id' => '10170', 'art_id' => '6442', 'clr_id' => '3783', 'stock' => '82', 'uom_id' => '6'),
+            141 => array('item_id' => '23', 'order_id' => '10170', 'art_id' => '6442', 'clr_id' => '4382', 'stock' => '149', 'uom_id' => '6'),
+            142 => array('item_id' => '23', 'order_id' => '10171', 'art_id' => '6442', 'clr_id' => '3783', 'stock' => '370', 'uom_id' => '6'),
+            143 => array('item_id' => '23', 'order_id' => '10173', 'art_id' => '6442', 'clr_id' => '131', 'stock' => '219', 'uom_id' => '6'),
+            144 => array('item_id' => '23', 'order_id' => '10174', 'art_id' => '6442', 'clr_id' => '131', 'stock' => '176', 'uom_id' => '6'),
+            145 => array('item_id' => '23', 'order_id' => '10174', 'art_id' => '6442', 'clr_id' => '4682', 'stock' => '242', 'uom_id' => '6'),
+            146 => array('item_id' => '23', 'order_id' => '10176', 'art_id' => '5973', 'clr_id' => '131', 'stock' => '566', 'uom_id' => '6'),
+            147 => array('item_id' => '23', 'order_id' => '10177', 'art_id' => '6442', 'clr_id' => '525', 'stock' => '146', 'uom_id' => '6'),
+            148 => array('item_id' => '23', 'order_id' => '10457', 'art_id' => '6376', 'clr_id' => '131', 'stock' => '259', 'uom_id' => '6'),
+            149 => array('item_id' => '23', 'order_id' => '10457', 'art_id' => '6428', 'clr_id' => '37', 'stock' => '106', 'uom_id' => '6'),
+            150 => array('item_id' => '23', 'order_id' => '10457', 'art_id' => '6429', 'clr_id' => '131', 'stock' => '962', 'uom_id' => '6'),
+            151 => array('item_id' => '23', 'order_id' => '10457', 'art_id' => '6431', 'clr_id' => '525', 'stock' => '112', 'uom_id' => '6'),
+            152 => array('item_id' => '23', 'order_id' => '10457', 'art_id' => '6432', 'clr_id' => '37', 'stock' => '112', 'uom_id' => '6'),
+            153 => array('item_id' => '23', 'order_id' => '10457', 'art_id' => '6433', 'clr_id' => '19204', 'stock' => '798', 'uom_id' => '6'),
+            154 => array('item_id' => '23', 'order_id' => '10457', 'art_id' => '6434', 'clr_id' => '3162', 'stock' => '827', 'uom_id' => '6'),
+            155 => array('item_id' => '23', 'order_id' => '12836', 'art_id' => '3263', 'clr_id' => '3170', 'stock' => '228', 'uom_id' => '6'),
+            156 => array('item_id' => '23', 'order_id' => '12837', 'art_id' => '6326', 'clr_id' => '988', 'stock' => '434', 'uom_id' => '6'),
+            157 => array('item_id' => '23', 'order_id' => '12838', 'art_id' => '6326', 'clr_id' => '3170', 'stock' => '138', 'uom_id' => '6'),
+            158 => array('item_id' => '23', 'order_id' => '12839', 'art_id' => '3263', 'clr_id' => '525', 'stock' => '452', 'uom_id' => '6'),
+            159 => array('item_id' => '23', 'order_id' => '12840', 'art_id' => '6326', 'clr_id' => '19201', 'stock' => '138', 'uom_id' => '6'),
+            160 => array('item_id' => '23', 'order_id' => '12844', 'art_id' => '6326', 'clr_id' => '4189', 'stock' => '56', 'uom_id' => '6'),
+            161 => array('item_id' => '23', 'order_id' => '12928', 'art_id' => '6442', 'clr_id' => '4383', 'stock' => '126', 'uom_id' => '6'),
+            162 => array('item_id' => '23', 'order_id' => '12928', 'art_id' => '6442', 'clr_id' => '4629', 'stock' => '682', 'uom_id' => '6'),
+            163 => array('item_id' => '23', 'order_id' => '13394', 'art_id' => '6418', 'clr_id' => '7553', 'stock' => '232', 'uom_id' => '6'),
+            164 => array('item_id' => '23', 'order_id' => '13394', 'art_id' => '6423', 'clr_id' => '19208', 'stock' => '83', 'uom_id' => '6'),
+            165 => array('item_id' => '23', 'order_id' => '13394', 'art_id' => '6430', 'clr_id' => '181', 'stock' => '529', 'uom_id' => '6'),
+            166 => array('item_id' => '23', 'order_id' => '14494', 'art_id' => '6371', 'clr_id' => '1204', 'stock' => '674', 'uom_id' => '6'),
+            167 => array('item_id' => '23', 'order_id' => '14494', 'art_id' => '6371', 'clr_id' => '2945', 'stock' => '530', 'uom_id' => '6'),
+            168 => array('item_id' => '23', 'order_id' => '14494', 'art_id' => '6371', 'clr_id' => '3085', 'stock' => '79', 'uom_id' => '6'),
+            169 => array('item_id' => '23', 'order_id' => '14494', 'art_id' => '6371', 'clr_id' => '4689', 'stock' => '129', 'uom_id' => '6'),
+            170 => array('item_id' => '23', 'order_id' => '14494', 'art_id' => '6371', 'clr_id' => '7501', 'stock' => '342', 'uom_id' => '6'),
+            171 => array('item_id' => '23', 'order_id' => '14494', 'art_id' => '6371', 'clr_id' => '988', 'stock' => '258', 'uom_id' => '6'),
+            172 => array('item_id' => '23', 'order_id' => '14494', 'art_id' => '6375', 'clr_id' => '3129', 'stock' => '410', 'uom_id' => '6'),
+            173 => array('item_id' => '23', 'order_id' => '14494', 'art_id' => '6375', 'clr_id' => '4190', 'stock' => '370', 'uom_id' => '6'),
+            174 => array('item_id' => '23', 'order_id' => '14494', 'art_id' => '6375', 'clr_id' => '4624', 'stock' => '484', 'uom_id' => '6'),
+            175 => array('item_id' => '23', 'order_id' => '14495', 'art_id' => '6419', 'clr_id' => '37', 'stock' => '432', 'uom_id' => '6'),
+            176 => array('item_id' => '23', 'order_id' => '14495', 'art_id' => '6420', 'clr_id' => '207', 'stock' => '184', 'uom_id' => '6'),
+            177 => array('item_id' => '23', 'order_id' => '14495', 'art_id' => '6421', 'clr_id' => '3133', 'stock' => '222', 'uom_id' => '6'),
+            178 => array('item_id' => '23', 'order_id' => '14495', 'art_id' => '6422', 'clr_id' => '3133', 'stock' => '964', 'uom_id' => '6'),
+            179 => array('item_id' => '23', 'order_id' => '14495', 'art_id' => '6426', 'clr_id' => '207', 'stock' => '232', 'uom_id' => '6'),
+            180 => array('item_id' => '23', 'order_id' => '14591', 'art_id' => '5973', 'clr_id' => '4466', 'stock' => '318', 'uom_id' => '6'),
+            181 => array('item_id' => '23', 'order_id' => '14591', 'art_id' => '6442', 'clr_id' => '4466', 'stock' => '342', 'uom_id' => '6'),
+            182 => array('item_id' => '23', 'order_id' => '14594', 'art_id' => '6371', 'clr_id' => '131', 'stock' => '558', 'uom_id' => '6'),
+            183 => array('item_id' => '23', 'order_id' => '14594', 'art_id' => '6425', 'clr_id' => '131', 'stock' => '632', 'uom_id' => '6'),
+            184 => array('item_id' => '23', 'order_id' => '14594', 'art_id' => '6427', 'clr_id' => '19209', 'stock' => '465', 'uom_id' => '6'),
+            185 => array('item_id' => '23', 'order_id' => '15660', 'art_id' => '6383', 'clr_id' => '19261', 'stock' => '543', 'uom_id' => '6'),
+            186 => array('item_id' => '23', 'order_id' => '15664', 'art_id' => '6383', 'clr_id' => '19069', 'stock' => '48', 'uom_id' => '6'),
+            187 => array('item_id' => '23', 'order_id' => '15664', 'art_id' => '6383', 'clr_id' => '19071', 'stock' => '285', 'uom_id' => '6'),
+            188 => array('item_id' => '23', 'order_id' => '15670', 'art_id' => '6383', 'clr_id' => '19068', 'stock' => '42', 'uom_id' => '6'),
+            189 => array('item_id' => '23', 'order_id' => '15670', 'art_id' => '6383', 'clr_id' => '19210', 'stock' => '214', 'uom_id' => '6'),
+            190 => array('item_id' => '23', 'order_id' => '15767', 'art_id' => '5837', 'clr_id' => '128', 'stock' => '107', 'uom_id' => '6'),
+            191 => array('item_id' => '23', 'order_id' => '15894', 'art_id' => '6095', 'clr_id' => '131', 'stock' => '212', 'uom_id' => '6'),
+            192 => array('item_id' => '23', 'order_id' => '16136', 'art_id' => '5837', 'clr_id' => '4743', 'stock' => '184', 'uom_id' => '6'),
+            193 => array('item_id' => '23', 'order_id' => '16282', 'art_id' => '5973', 'clr_id' => '7498', 'stock' => '79', 'uom_id' => '6'),
+            194 => array('item_id' => '23', 'order_id' => '16285', 'art_id' => '5973', 'clr_id' => '131', 'stock' => '218', 'uom_id' => '6'),
+            195 => array('item_id' => '23', 'order_id' => '16287', 'art_id' => '2111', 'clr_id' => '4629', 'stock' => '239', 'uom_id' => '6'),
+            196 => array('item_id' => '23', 'order_id' => '16287', 'art_id' => '2111', 'clr_id' => '7499', 'stock' => '223', 'uom_id' => '6'),
+            197 => array('item_id' => '23', 'order_id' => '9274', 'art_id' => '6326', 'clr_id' => '131', 'stock' => '372', 'uom_id' => '6'),
+            198 => array('item_id' => '23', 'order_id' => '9274', 'art_id' => '6326', 'clr_id' => '3170', 'stock' => '361', 'uom_id' => '6'),
+            199 => array('item_id' => '23', 'order_id' => '9280', 'art_id' => '6182', 'clr_id' => '7217', 'stock' => '153', 'uom_id' => '6'),
+        );
+        $ordIds = array_values(array_unique(array_column($data, 'order_id')));
         $getOrder = DB::table('mr_order_entry')
             ->select('order_id', 'order_code', 'order_qty')
-            ->whereIn('order_code', $ordIds)
+            ->whereIn('order_id', $ordIds)
             ->get()
-            ->keyBy('order_code');
+            ->keyBy('order_id');
         $getStock = DB::table('mbm_store_inventory.st_stocks')
             ->where('unit_id', $unitid)
             ->get();
@@ -7901,23 +8602,24 @@ class TestXYZController extends Controller
         $orderNotMatch = [];
         foreach ($data as $key => $value) {
             $value['item_id'] = !isset($value['item_id'])?23:$value['item_id'];
-            $orderInfo = $getOrder[$value['ORDER NO']]??'';
-            if($orderInfo != ''){
+            $orderInfo = $getOrder[$value['order_id']]??'';
+            if($orderInfo != '' && (float)$value['stock'] > 0){
                 $clr = $value['clr_id'] != null && $value['clr_id']?$value['clr_id']:0;
                 $art = $value['art_id'] != null && $value['art_id']?$value['art_id']:0;
                 $key = $unitid.'-'.$orderInfo->order_id.'-'.$value['item_id'].'-'.$clr.'-'.$art;
                 // dump($key);
-                if($value['uom_id'] == 3){
+                if(isset($value['uom_id']) && $value['uom_id'] == 3){
                     $qty = number_format((float)$value['stock']*1.09361, 2, '.', '');
                     $value['uom_id'] = 6;
                 }else{
+                    $value['uom_id'] = 6;
                     $qty = number_format((float)$value['stock'], 2, '.', '');
                 }
                 if(isset($getStock[$key])){
                     // update
                     $update[] = [
                         'data' => [
-                            'stock' => $getStock[$key]->stock+$qty,
+                            'leftover_qty' => $getStock[$key]->stock+$qty,
                             'updated_by' => 41
                         ],
                         'keyval' => $getStock[$key]->id
@@ -7927,7 +8629,7 @@ class TestXYZController extends Controller
                     $p = [
                         'order_id' => $orderInfo->order_id,
                         'item_id' => $value['item_id'],
-                        'stock' => $qty,
+                        'leftover_qty' => $qty,
                         'qty' => 0,
                         'receive_qty' => 0,
                         'clr_id' => $value['clr_id'],
@@ -7947,7 +8649,7 @@ class TestXYZController extends Controller
                 $orderNotMatch[] = $value;
             }
         }
-        // dd($orderNotMatch, collect($insert)->sum('stock'), $insert, $update);
+        // dd($orderNotMatch, collect($insert)->sum('leftover_qty'), $insert, $update);
         $tb = 'mbm_store_inventory.st_stocks';
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(100);
@@ -8077,10 +8779,10 @@ class TestXYZController extends Controller
 
     public function outTimeSecUpdate($value='')
     {
-        $data = [];
+        $data = ['30751'];
         $unit = 1;
         $tableName = get_att_table($unit);
-        $monthYear = '2024-12';
+        $monthYear = '2025-05';
         $getData = DB::table($tableName)
             ->where('in_date', 'like', $monthYear.'%')
             ->whereIn('as_id', $data)
@@ -9584,6 +10286,172 @@ class TestXYZController extends Controller
         }
         dd(count($getPoSize));
         
+    }
+
+    public function dataTransferAtt($value='')
+    {
+        $date = '2025-05-30';
+        $transfer_date = '2025-05-02';
+        $asIds = [1969,
+            3129,
+            3123,
+            3718,
+            13414,
+            13654,
+            13800,
+            12912,
+            13401,
+            13502,
+            13801,
+            13839,
+            17589,
+            17593,
+            18100,
+            17580,
+            19521,
+            24089,
+            24454,
+            28432,
+            28751,
+            30270,
+            30328,
+            32109,
+            33002,
+            33611,
+            33522,
+            33685,
+            33688,
+            33774,
+            34630,
+            34642,
+            35173,
+            35220,
+            35268,
+            35328,
+            35176,
+            35595,
+            35722,
+            35724,
+            35817,
+            35822,
+            35956,
+            37235,
+            37236,
+            37493,
+            37419,
+            37714,
+            37746,
+            38270,
+            38485,
+            38528,
+            38532,
+            38577,
+            38612,
+            38646,
+            38876,
+            38877,
+            38878,
+            38879,
+            38880,
+            38883,
+            38884,
+            38891,
+            38892,
+            38973,
+            38982,
+            38993];
+        $unit = 3;
+        $tableName = get_att_table($unit);
+        $getAtt = DB::table($tableName)
+            ->whereDate('in_date', $date)
+            ->whereNotIn('as_id', $asIds)
+            ->get();
+        // dd($getAtt);
+        $insert = [];
+        foreach ($getAtt as $key => $value) {
+            $att = [];
+            $att = (array)$value;
+            unset($att['id']);
+            $att['in_date'] = $transfer_date;
+            $att['in_time'] = $transfer_date.' '.date('H:i:s', strtotime($att['in_time']));
+            $att['out_time'] = $transfer_date.' '.date('H:i:s', strtotime($att['out_time']));
+            $att['late_start'] = $transfer_date.' '.date('H:i:s', strtotime($att['late_start']));
+            $att['shift_start'] = $transfer_date.' '.date('H:i:s', strtotime($att['shift_start']));
+            $att['shift_end'] = $transfer_date.' '.date('H:i:s', strtotime($att['shift_end']));
+            $insert[] = $att;
+
+        }
+        // dd($insert);
+        DB::table($tableName)->insertOrIgnore($insert);
+    }
+
+    public function skillMatrixAssociateUpdate($value='')
+    {
+        $data = array(
+            15384 => array('associate_id' => '23H123860N'),
+            15574 => array('associate_id' => '23J123961N'),
+            15792 => array('associate_id' => '23J124103N'),
+            16392 => array('associate_id' => '23J124443N'),
+            15586 => array('associate_id' => '23J124549N'),
+            17302 => array('associate_id' => '23L125052N'),
+            18116 => array('associate_id' => '24B125489N'),
+            18284 => array('associate_id' => '24B125549N'),
+            18458 => array('associate_id' => '24C125690N'),
+            18622 => array('associate_id' => '24C125767N'),
+            18725 => array('associate_id' => '24D125845N'),
+            19074 => array('associate_id' => '24E126076N'),
+            19364 => array('associate_id' => '24E126234N'),
+            19865 => array('associate_id' => '24F126538N'),
+            19907 => array('associate_id' => '24F126562N'),
+            20374 => array('associate_id' => '24G126932N'),
+            20377 => array('associate_id' => '24G126946N'),
+            20383 => array('associate_id' => '24G126949N'),
+            20507 => array('associate_id' => '24G126962N'),
+            20697 => array('associate_id' => '24G127043N'),
+            20822 => array('associate_id' => '24G127214N'),
+            20882 => array('associate_id' => '24G127230N'),
+            20999 => array('associate_id' => '24G127273N'),
+            21119 => array('associate_id' => '24H127370N'),
+            21382 => array('associate_id' => '24H127498N'),
+            21477 => array('associate_id' => '24H127550N'),
+            21624 => array('associate_id' => '24H127643N'),
+            21540 => array('associate_id' => '24J127749N'),
+            21796 => array('associate_id' => '24J127750N'),
+            21760 => array('associate_id' => '24J127815N'),
+            21735 => array('associate_id' => '24J127857N'),
+            22059 => array('associate_id' => '24J127907N'),
+            21775 => array('associate_id' => '24J127983N'),
+            22578 => array('associate_id' => '24J128152N'),
+            22690 => array('associate_id' => '24K128308N'),
+            22769 => array('associate_id' => '24K128323N'),
+        );
+        $asIds = array_keys($data);
+        $skillMatrixData = DB::table('mbm_ie.skill_matrix_master')
+            ->whereIn('temp_id', $asIds)
+            ->pluck('id', 'temp_id');
+        // dd($asIds, $skillMatrixData);
+        $update = [];
+        foreach ($data as $key => $value) {
+            // dd($key, $value);
+            if(isset($skillMatrixData[$key])) {
+                $update[] =
+                [
+                    'data' => [
+                        'employee_id' => $value['associate_id'] 
+                    ],
+                    'keyval' => $skillMatrixData[$key]
+                ];
+            }
+        }
+        dd($update);
+        if(count($update) > 0){
+            (new QueryExtra)
+            ->table('mbm_ie.skill_matrix_master')
+            ->whereKey('id')
+            ->bulkup($update);
+        }
+
+        return 'hi';
     }
 } 
 

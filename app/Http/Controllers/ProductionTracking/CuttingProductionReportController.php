@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Exports\DailyProduction\CuttingProductionReportExcel;
 use App\Models\Hr\Unit;
+use App\Models\ProductionTracking\Laysheet;
 
 class CuttingProductionReportController extends Controller
 {
@@ -55,7 +56,7 @@ class CuttingProductionReportController extends Controller
      */
     public function store(Request $request)
     {
-        $data['type'] = 'error';
+        $result['type'] = 'error';
         try {
 
             $x = time();
@@ -240,7 +241,7 @@ class CuttingProductionReportController extends Controller
                 ->get()->keyBy("po_id");
 
 
-            
+
 
             // dd($totalCutting, $totalSewing);
 
@@ -305,12 +306,35 @@ class CuttingProductionReportController extends Controller
                 if (!isset($data[$dailyProduction->po_id])) {
                     $data[$dailyProduction->po_id] = $dailyProduction;
                 }
-                 
+
                     // return $dailyProduction;
                 // }
 
             });
-            // dd(count($data));
+
+            $orderIds = collect($data)->pluck('order_id')->unique()->all();
+
+            $order_cutting_list = DB::table('mbm_production.cut_plan_po_size as ps')
+            ->join('mr_purchase_order as po','ps.po_id','po.po_id')
+            ->join('mbm_production.laysheet as l','ps.cpm_id','l.cpm_id')
+            ->whereIn('po.mr_order_entry_order_id',$orderIds)
+            ->whereNotNull('l.part_replace_history')
+            ->select('po.mr_order_entry_order_id as order_id','ps.cpm_id','l.id','l.laysheet_date','l.part_replace_history')
+            ->groupBy('po.mr_order_entry_order_id','ps.cpm_id','l.id')
+            ->get();
+            $order_cutting_list = $order_cutting_list->groupBy('order_id')->map(function($q) use ($request){
+                $laysheets = collect($q)->where('laysheet_date',$request->production_date);
+                $total_replaced_qty = 0;
+                if(count($laysheets) > 0)
+                {
+                    foreach ($laysheets as $lay) {
+                        $history = $lay->part_replace_history ? json_decode($lay->part_replace_history,true) : [];
+                        $total_replaced_qty += collect($history)->sum('replaced_qty');
+                    }
+                }
+                return $total_replaced_qty > 0 ? $total_replaced_qty : null;
+            })->filter();
+
             $dailyProductionReportData = collect($data)->filter()->values()
                 ->groupBy('b_shortname')
                 ->map(function ($style) {
@@ -329,15 +353,15 @@ class CuttingProductionReportController extends Controller
                         });
                 });
 
-            $dailyProductionReportContentView = view('production.report.cutting-production-report', compact('dailyProductionReportData','headerData'))->render();
+            $dailyProductionReportContentView = view('production.report.cutting-production-report', compact('dailyProductionReportData','headerData','order_cutting_list'))->render();
 
-            $data['value'] = $dailyProductionReportContentView;
-            $data['type'] = 'success';
+            $result['value'] = $dailyProductionReportContentView;
+            $result['type'] = 'success';
         } catch (\Throwable $th) {
-            $data['message'] = $th->getMessage();
+            $result['message'] = $th->getMessage();
         }
 
-        return response()->json($data);
+        return response()->json($result);
     }
 
     /**

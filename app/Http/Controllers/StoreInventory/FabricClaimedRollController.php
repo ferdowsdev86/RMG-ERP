@@ -44,23 +44,31 @@ class FabricClaimedRollController extends Controller
 
         $claimedRoll = FabricRollClaim::whereHas('roll', function ($query) {
             $query->where('unit_id', request()->unit_id); // Filter the related 'roll' records by unit_id
-        })->with(['roll' => function ($query) {
-            $query->where('unit_id', request()->unit_id); // Apply the same filter while eager loading the relationship
-        }]);
+        })->with([
+            'roll' => function ($query) {
+                $query->where('unit_id', request()->unit_id); // Apply the same filter while eager loading the relationship
+            }, 
+            'gateIn'
+        ]);
         if (request()->action == 'download' && request()->format == 'excel') {
             return (
-                new FastExcel($claimedRoll->get()->map(function ($roll) {
+                new FastExcel($claimedRoll->get()->map(function ($croll) {
                     return [
-                        'roll' => $roll->roll_no,
-                        'challan_no' => $roll->challan_no,
-                        'gate_in_code' => $roll->gate_in_code,
-                        'acted_by' => $roll->acted_by,
-                        'acted_at' => $roll->acted_at_formatted,
-                        'source' => $roll->source,
+                        'roll' => $croll->roll_no,
+                        'sup_roll' => $croll->roll->sup_roll_no,
+                        'inv_yds' => $croll->roll->inv_yds,
+                        'challan_no' => $croll->challan_no,
+                        'gate_in_code' => $croll->gate_in_code,
+                        'package' => $croll->gateIn->package,
+                        'acted_by' => $croll->acted_by,
+                        'acted_at' => $croll->acted_at_formatted,
+                        'source' => $croll->source,
                     ];
                 }))
             )->download('claimed-rolls.xlsx');
         }
+
+        // dd($claimedRoll->get()->toArray());
 
         if (request()->wantsJson()) {
             return JsonResource::collection($claimedRoll->paginate(10));

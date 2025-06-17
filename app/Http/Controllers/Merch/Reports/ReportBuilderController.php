@@ -2979,7 +2979,8 @@ class ReportBuilderController extends Controller
         }else{
             $unitName = 'a.unit_id';
         }
-        $nullPoOrders = collect(DB::table('mr_order_entry as a')
+        if($input['ex_factory_category'] != 'po') {
+            $nullPoOrders = collect(DB::table('mr_order_entry as a')
                 ->select(
                     'a.order_id as erp_id',
                     'a.unit_id as contract_unit',
@@ -3038,6 +3039,7 @@ class ReportBuilderController extends Controller
                 ->leftJoin('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
                 ->leftJoin('mr_order_bom_other_costing as bc', 'a.order_id', '=', 'bc.mr_order_entry_order_id')
                 ->whereNull('p.mr_order_entry_order_id')
+                ->where('a.order_qty', '>', 0)
                 ->when(count($unit) > 0, function ($q) use ($unit) {
                     $q->whereIn('e.hr_unit_short_name', $unit);
                 })
@@ -3068,6 +3070,10 @@ class ReportBuilderController extends Controller
                 ->orderBy('a.order_year', 'desc')
                 ->orderBy('a.order_month', 'desc')
                 ->get())->all();
+            
+        } else{
+            $nullPoOrders = [];
+        }
         $notNullPoOrders = collect(DB::table('mr_order_entry as a')
                 ->select(
                     'a.order_id as erp_id',
@@ -3127,6 +3133,7 @@ class ReportBuilderController extends Controller
                 ->leftJoin('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
                 ->leftJoin('mr_order_bom_other_costing as bc', 'a.order_id', '=', 'bc.mr_order_entry_order_id')
                 // ->whereNotNull('p.mr_order_entry_order_id')
+                ->where('a.order_qty', '>', 0)
                 ->when(count($unit) > 0, function ($q) use ($unit) {
                     $q->whereIn('e.hr_unit_short_name', $unit);
                 })
@@ -3143,8 +3150,11 @@ class ReportBuilderController extends Controller
                     $q->where('a.order_code', $input['order']);
                 })
                 ->when(isset($input['ex_factory_from']) && $input['ex_factory_from'] != '', function ($q) use ($input) {
-                    // $q->where('a.order_delivery_date', $input['ex_factory_date']);
-                    $q->whereBetween('p.po_ex_fty', [$input['ex_factory_from'], $input['ex_factory_to']]);
+                    if($input['ex_factory_category'] == 'order') {
+                        $q->where('a.order_delivery_date', $input['ex_factory_date']);
+                    } else {
+                        $q->whereBetween('p.po_ex_fty', [$input['ex_factory_from'], $input['ex_factory_to']]);
+                    }
                 })
                 ->when($order_year, function ($q) use ($order_year) {
                     $q->where('a.order_year', $order_year);

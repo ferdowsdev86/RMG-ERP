@@ -297,6 +297,7 @@
                                                     <!-- <th class="bg-custom text-white">Buyer</th> -->
                                                     <th nowrap class="bg-custom text-white">Order Qty</th>
                                                     <th nowrap class="bg-custom text-white">Clr Name</th>
+                                                    <th class="bg-custom text-white">Transfer Type</th>
                                                     <th class="bg-custom text-white">CM</th>
                                                     <th class="bg-custom text-white">FOB</th>
                                                     <th nowrap class="bg-custom text-white">Clr Qty</th>
@@ -314,7 +315,7 @@
                                                 <template v-for="mn_data in modal_result.data">
                                                     <tr class="fwb text-center">
                                                         <td>{{ mn_data.month_year }}</td>
-                                                        <td colspan="5"></td>
+                                                        <td colspan="6"></td>
                                                         <!-- <td>{{ mn_data.summary.total_order }}</td> -->
                                                         <td></td>
                                                         <td></td>
@@ -340,7 +341,8 @@
                                                         <!-- <td>{{ item.os_unit_id }}</td> -->
                                                         <!-- <td>{{ item.buyer_id }}</td> -->
                                                         <td class="bg-custom1">{{ item.order_qty }}</td>
-                                                        <td class="bg-custom1">{{ item.clr_id }}</td>
+                                                        <td class="bg-custom1">{{ modal_result.color_data[item.clr_id] || '-' }}</td>
+                                                        <td class="bg-custom1">{{ item.type }}</td>
                                                         <td class="bg-custom1">{{ item.cm }}</td>
                                                         <td class="bg-custom1">{{ item.order_fob }}</td>
                                                         <td class="bg-custom1">{{ item.clr_qty }}</td>

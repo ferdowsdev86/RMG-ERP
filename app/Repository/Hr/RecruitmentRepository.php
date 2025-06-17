@@ -163,6 +163,12 @@ class RecruitmentRepository
 
                     WorkerRecruitment::where('worker_id', $worker->worker_id)
                         ->delete();
+                    // skill matrix
+                    DB::table('mbm_ie.skill_matrix_master')
+                        ->where('temp_id', $worker->worker_id)
+                        ->update([
+                            'employee_id' => $IDGenerator['id']
+                        ]);
 
                     // make default absent
                     DB::table('hr_absent')

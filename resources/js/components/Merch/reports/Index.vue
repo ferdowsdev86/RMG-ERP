@@ -824,7 +824,24 @@
                                 />
                                 <label for="ex_factory_date">Production Date</label>
                             </div>
-
+                            <div v-if="exfacCatFlag">
+                                <hr class="mt-2" style="margin-bottom:5px;" />
+                                Ex-factory Base On
+                                <div class="form-inline mb-3">
+                                    <div class="custom-control custom-radio custom-control-inline">
+                                        <input type="radio" id="exfactory_base_on_po_order" class="custom-control-input" v-model="fields.ex_factory_category" value="order_po" />
+                                        <label class="custom-control-label cursor-pointer" for="exfactory_base_on_po_order"> Order & PO</label>
+                                    </div>
+                                    <div class="custom-control custom-radio custom-control-inline" >
+                                        <input type="radio" id="exfactory_base_on_order" class=" custom-control-input" v-model="fields.ex_factory_category" value="order"/>
+                                        <label class="custom-control-label cursor-pointer" for="exfactory_base_on_order"> Order</label>
+                                    </div>
+                                    <div class="custom-control custom-radio custom-control-inline" >
+                                        <input type="radio" id="exfactory_base_on_po" class=" custom-control-input" v-model="fields.ex_factory_category" value="po"/>
+                                        <label class="custom-control-label cursor-pointer" for="exfactory_base_on_po"> PO</label>
+                                    </div>
+                                </div>
+                            </div>
                             <div v-if="unitCatFlag">
                                 <hr class="mt-2" style="margin-bottom:5px;" />
                                 Unit Base On
@@ -1036,6 +1053,7 @@ export default {
             poSection: false,
             achievementSection: false,
             unitCatFlag: false,
+            exfacCatFlag: false,
             showAttributes: {
                 unit: { show: false },
                 buyer: { show: false },
@@ -1086,6 +1104,7 @@ export default {
                 tna_template: "",
                 range_type: 'po',
                 monitoring_type: null,
+                ex_factory_category: 'order_po',
                 unit_category: 'production',
                 export_search_dates:[],
                 columns: [
@@ -1660,6 +1679,7 @@ export default {
             this.poSection = false;
             this.achievementSection = false;
             this.unitCatFlag = false;
+            this.exfacCatFlag = false;
             this.multipleOrderSection = false;
 
             this.fields.unit = [];
@@ -1938,6 +1958,7 @@ export default {
                     { sl: 18, name: "sah" },
                 ];
             } else if (this.fields.report_type === "order_po_details") {
+                this.exfacCatFlag = true;
                 this.unitCatFlag = true;
                 this.brandSection = true;
                 this.styleSection = true;

@@ -116,13 +116,10 @@
                                         {{ item.contact }}
                                     </td>
                                     <td>
-                                        Destination :
-                                        {{ item.destination }}
-                                    </td>
-                                    <td>
                                         Vechicle No :
                                         {{ item.vehicle_no }}
                                     </td>
+                                    <td></td>
                                 </tr>
                                 <tr>
                                     <td>
@@ -177,6 +174,10 @@
                             <table  style="width: 100%;display: table;margin-top: 50px;">
                                 <tr>
                                     <td width="33%" style="text-align: center;">
+                                        <p style="margin: 0 auto;height: 20px;"></p>
+                                        <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Receive By</p>
+                                    </td>
+                                    <td width="33%" style="text-align: center;">
                                         <p style="margin: 0 auto;height: 20px;width: 80%;">{{ item.created_by }} </p>
                                         <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Generate By</p>
                                     </td>
@@ -184,10 +185,7 @@
                                         <p style="margin: 0 auto;height: 20px;">{{ item.approved_by }}</p>
                                         <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Authorised By</p>
                                     </td>
-                                    <td width="33%" style="text-align: center;">
-                                        <p style="margin: 0 auto;height: 20px;"></p>
-                                        <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Receive By</p>
-                                    </td>
+
                                 </tr>
                             </table>
 

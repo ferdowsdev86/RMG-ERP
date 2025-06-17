@@ -847,7 +847,14 @@ class StockController extends Controller
                     }
 
                     if($opening > 0 || $receivedYds > 0){
-                        
+                       $item_name = $rollInfo->item_name ?? 'Fabric';
+                        $itemNames = ['Shell', 'Shell Fabric', 'Fabric'];
+
+                        if (in_array($item_name, $itemNames)) {
+                            $item_name = 'Fabric';
+                        }
+
+
                         $data [] = [
                             'serial' => ++$i,
                             'keys' => $oKey,
@@ -860,12 +867,12 @@ class StockController extends Controller
                             'style_no' => $rollInfo->style_no ?? 'NA',
                             'clr_id' => $rollInfo->clr_id ?? 'NA',
                             'color' => $rollInfo->clr_name ?? 'NA',
-                            'item_name' => $rollInfo->item_name ?? 'Shell',
+                            'item_name' =>  $item_name,
                             // 'item_code' => $rollInfo->item_code ?? '011',
                             'subcat' => $rollInfo->subcat ?? "NA",
-                            'roll_no' => $rollInfo->roll_no ?? 'yd.',
-                            'git_in' => $rollInfo->gi_id ?? 'yd.',
-                            'uom' => isset($uoms[$rollInfo->uom_id]) ? $uoms[$rollInfo->uom_id]->measurement_name : 'yd.',
+                            'roll_no' => $rollInfo->roll_no ?? 'NA',
+                            'git_in' => $rollInfo->gi_id ?? ' NA',
+                            'uom' => isset($uoms[$rollInfo->uom_id]) ? $uoms[$rollInfo->uom_id]->measurement_name : 'Yard',
                             'opening1' => $openingYds  ?? 0,
                             'retun_qty' => number_format($retunQty,2),
                             // 'opening' => number_format(($openingYds-$openingIssYds),2),
@@ -919,6 +926,12 @@ class StockController extends Controller
                             }
                         }
 
+                        $item_name = isset($items[$rollInfo->item_name]) ? $items[$rollInfo->item_name]->item_name :'Fabric';
+                        $itemNames = ['Shell', 'Shell Fabric', 'Fabric'];
+                        if (in_array($item_name, $itemNames)) {
+                            $item_name = 'Fabric';
+                        }
+
                        
 
                        $data [] = [
@@ -933,11 +946,11 @@ class StockController extends Controller
                             'style_no' => $rollInfo->style_no ?? 'NA',
                             'clr_id' => $rollInfo->clr_id ?? 'NA',
                             'color' => isset($color[$rollInfo->clr_id]) ? $color[$rollInfo->clr_id]->clr_name : 'NA',
-                            'item_name' => isset($items[$rollInfo->item_name]) ? $items[$rollInfo->item_name]->item_name :'Shell',
-                            'subcat' => "Main Fabric",
-                            'roll_no' => $rollInfo->roll_no ?? 'yd.',
-                            'git_in' => $rollInfo->gi_id ?? 'yd.',
-                            'uom' => isset($uoms[$rollInfo->uom_id]) ? $uoms[$rollInfo->uom_id]->measurement_name : 'yd.',
+                            'item_name' =>  $item_name,
+                            'subcat' => $rollInfo->subcat ?? "NA",
+                            'roll_no' => $rollInfo->roll_no ?? 'NA',
+                            'git_in' => $rollInfo->gi_id ?? 'NA',
+                            'uom' => isset($uoms[$rollInfo->uom_id]) ? $uoms[$rollInfo->uom_id]->measurement_name : 'Yard',
                             'opening1' => $openingYds  ?? 0,
                             'retun_qty' => number_format($retunQty,2),
                             'opening' => number_format(($opening),2),
@@ -985,7 +998,11 @@ class StockController extends Controller
                                 $opening = 0;
                             }
                         }
-
+                        $item_name = isset($items[$rollInfo->item_name]) ? $items[$rollInfo->item_name]->item_name :'Fabric';
+                        $itemNames = ['Shell', 'Shell Fabric', 'Fabric'];
+                        if (in_array($item_name, $itemNames)) {
+                            $item_name = 'Fabric';
+                        }
                        
 
                        $data [] = [
@@ -1000,11 +1017,11 @@ class StockController extends Controller
                             'style_no' => $rollInfo->style_no ?? 'NA',
                             'clr_id' => $rollInfo->clr_id ?? 'NA',
                             'color' => isset($color[$rollInfo->clr_id]) ? $color[$rollInfo->clr_id]->clr_name : 'NA',
-                            'item_name' => isset($items[$rollInfo->item_name]) ? $items[$rollInfo->item_name]->item_name :'Shell',
-                            'subcat' => "Main Fabric",
-                            'roll_no' => $rollInfo->roll_no ?? 'yd.',
-                            'git_in' => $rollInfo->gi_id ?? 'yd.',
-                            'uom' => isset($uoms[$rollInfo->uom_id]) ? $uoms[$rollInfo->uom_id]->measurement_name : 'yd.',
+                            'item_name' => $item_name,
+                            'subcat' => $rollInfo->subcat ?? "NA",
+                            'roll_no' => $rollInfo->roll_no ?? 'NA',
+                            'git_in' => $rollInfo->gi_id ?? 'Na',
+                            'uom' => isset($uoms[$rollInfo->uom_id]) ? $uoms[$rollInfo->uom_id]->measurement_name : 'Yard',
                             'opening1' => $openingYds  ?? 0,
                             'retun_qty' => number_format($retunQty,2),
                             'opening' => number_format(($opening),2),

@@ -36,31 +36,35 @@
                 <form action="{{ url('accounting/cash-point-employee-ledger') }}" method="get" accept-charset="utf-8" id="report-form">
                     <input type="hidden" name="report_type" id="report_type" value="report">
                     <div class="row">
-                        <div class="col-md-3">
-                            {{-- <select name="coa_id[]" class="form-control rounded select2" id="cash_point_ledger" data-placeholder="Select Unit" multiple>
-                                <option value="">Select Please</option>
-                                <option value="all">All</option>
-                                @foreach($all_units as $all_unit)
-                                    <option value="{{ $all_unit->hr_unit_id }}">{{ $all_unit->hr_unit_short_name }}</option>
-                                @endforeach
-                            </select> --}}
+                        <div class="col-md-4 pr-0">
                             <select name="coa_id[]" class="form-control rounded select2" id="cash_point_ledger" data-placeholder="Select Cash Point" multiple>
                                 <option value="">Select Please</option>
-                                <option value="all">All</option>
+                                {{-- <option value="all">All</option>
                                 @foreach($units as $cash_ledger)
                                 <optgroup label="[{{ $cash_ledger->code }}] {{ $cash_ledger->name }}">
-                                    @php $coas = json_decode($cash_ledger->coas); @endphp
-                                    @foreach($coas as $coa)
-                                    <option value="{{ $coa->id }}">[{{ $coa->code }}] {{ $coa->name }}</option>
+                                    @php $coas = json_decode($cash_ledger->coas); @endphp --}}
+
+                                    @foreach($units as $coa)
+                                    <option value="{{ $coa['coa_id'] }}">
+                                        {{-- [{{ $coa->code }}] --}}
+                                        {{ $coa['unit'] }}
+                                    </option>
                                     @endforeach
-                                </optgroup>
-                                @endforeach
+
+                                {{-- </optgroup>
+                                @endforeach --}}
                             </select>
                             <label for="cash_point_ledger" class="custom-input-label"><strong>Unit Name</strong></label>
+
+                            @if(auth()->user()->canany(['Cash Point Ledger', 'Cash Point Employee Ledger']) || auth()->user()->hasRole('Central Cashier'))
+                            <a href="#" class="text-primary summary_link mt-2" target="_blank">
+                                Employee Summary Report
+                            </a>
+                            @endif
                         </div>
 
                         @if(auth()->user()->canany(['Cash Point Ledger', 'Cash Point Employee Ledger']) || auth()->user()->hasRole('Central Cashier'))
-                        <div class="col-md-3">
+                        <div class="col-md-2 pr-0">
                             <select name="employee_id" class="form-control" id="employee_id">
                                 <option value="">Select</option>
                                 @foreach($cashiers as $cashier)
@@ -71,40 +75,35 @@
                         </div>
                         @endif
 
-                        <div class="col-md-2">
+                        <div class="col-md-2 pr-0">
                             <div class="form-group">
                                 <input type="date" name="from" id="from" value="{{ $from }}" class="form-control">
                                 <label for="from" class="custom-input-label"><strong>Start Date</strong></label>
                             </div>
                         </div>
-                        <div class="col-md-2">
+                        <div class="col-md-2 pr-0">
                             <div class="form-group">
                                 <input type="date" name="to" id="to" value="{{ $to }}" class="form-control">
                                 <label for="to" class="custom-input-label"><strong>End Date</strong></label>
                             </div>
                         </div>
-                    </div>
-                    <div class="row mt-3">
-                        <div class="col-md-12">
-                            <button class="btn btn-sm btn-success report-button py-2" type="submit">
-                                <i class="la la-search"></i>&nbsp;Search
+                        <div class="col-md-2">
+                            <button class="btn btn-sm btn-success report-button py-2 px-3" type="submit">
+                                <i class="fa fa-search"></i>
                             </button>
-                            <a class="btn btn-sm btn-danger py-2" href="{{ url('accounting/cash-point-employee-ledger') }}"><i class="la la-times"></i>&nbsp;Clear</a>
-                            <a class="btn btn-sm btn-success py-2" href="#" onclick="print();">
-                                <i class="fa fa-print"></i>&nbsp;Print
+                            <a class="btn btn-sm btn-danger py-2 px-3" href="{{ url('accounting/cash-point-employee-ledger') }}"><i class="fa fa-times"></i></a>
+                            <a class="btn btn-sm btn-success py-2 px-3" href="#" onclick="print();">
+                                <i class="fa fa-print"></i>
                             </a>
-                            <a class="btn btn-sm btn-success py-2 pdf_link" target="_blank" href="#"><i class="fa fa-file-pdf-o"></i>&nbsp;PDF</a>
-                            <button class="btn btn-sm btn-primary py-2" type="button" id="html2excel"><i class="lar la-file-excel"></i>&nbsp;Excel</button>
-                            @if(auth()->user()->canany(['Cash Point Ledger', 'Cash Point Employee Ledger']) || auth()->user()->hasRole('Central Cashier'))
-                            <a href="#" class="btn btn-sm btn-info py-2 summary_link" target="_blank"><i class="fa fa-file-pdf-o"></i>&nbsp;Employee Summary Report</a>
-                            @endif
-                        </div>                            
+                            <a class="btn btn-sm btn-success py-2 pdf_link px-3" target="_blank" href="#"><i class="fa fa-file-pdf-o"></i></a>
+                            <button class="btn btn-sm btn-primary py-2 px-3" type="button" id="html2excel"><i class="lar la-file-excel" style="font-size: 15px;"></i></button>
+                        </div>
                     </div>
                 </form>
             </div>
         </div>
     </div>
-    <div class="panel panel-info mt-2 p-2 report-view"></div>
+    <div class="panel panel-info mt-2 p-2 report-view" style="display: none;"></div>
 </div>
 @endsection
 
@@ -197,7 +196,7 @@ function viewPDFReport(url = '') {
 
 function loadReport(form, button){
     $('#report_type').val('report');
-    button.prop('disabled', true).html('<i class="las la-spinner"></i>&nbsp;Please Wait...');
+    button.prop('disabled', true).html('<i class="fa fa-spin fa-spinner"></i>');
     $('.report-view').html('<h3 class="text-center"><strong>Please Wait...</strong></h3>').show();
     $.ajax({
         url: form.attr('action'),
@@ -206,14 +205,14 @@ function loadReport(form, button){
     })
     .done(function(response) {
         console.log(response);
-        button.prop('disabled', false).html('<i class="la la-search"></i>&nbsp;Search');
+        button.prop('disabled', false).html('<i class="fa fa-search"></i>');
         $('.report-view').html(response);
         $('.pdf_link').attr('href', $("#pdfLink").text());
         $('.summary_ink').attr('href', $("#summary_ink").text());
     })
     .fail(function(response) {
         console.log(response);
-        button.prop('disabled', false).html('<i class="la la-search"></i>&nbsp;Search');
+        button.prop('disabled', false).html('<i class="fa fa-search"></i>');
         $('.report-view').html(response).hide();
     });
 }

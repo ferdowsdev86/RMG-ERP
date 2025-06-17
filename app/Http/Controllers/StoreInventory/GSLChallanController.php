@@ -25,6 +25,7 @@ class GSLChallanController extends Controller
         $data['buyers'] = DB::table('mr_buyer')->pluck('b_name','b_id')->toArray();
         $data['user_unit_id'] = auth()->user()->employee->as_unit_id;
         $data['approve_permission'] = auth()->user()->can('GSL Challan Approve') || auth()->user()->hasRole('Super Admin') ? true : false;
+        $data['user_id'] = auth()->user()->id;
         return response()->json($data);
     }
 
@@ -35,12 +36,14 @@ class GSLChallanController extends Controller
         ->leftJoin('hr_unit as unit','gc.user_unit_id','unit.hr_unit_id')
         ->leftJoin('users as u','gc.created_by','u.id')
         ->leftJoin('users as au','gc.approved_by','au.id')
-        ->selectRaw("gc.id,gc.os_unit_id,gc.challan_no,DATE_FORMAT(gc.challan_date,'%Y-%m-%d') as challan_date,
+        ->selectRaw("gc.id,gc.os_unit_id,gc.user_unit_id,gc.challan_no,DATE_FORMAT(gc.challan_date,'%Y-%m-%d') as challan_date,
         DATE_FORMAT(gc.challan_date,'%d-%b-%Y %h:%i %p') as challan_datetime,gc.licence_no,
         gc.transport_name,gc.driver_name,gc.contact,gc.vehicle_no,gc.order_code,gc.style_no,
-        gc.total_rolls,gc.total_roll_qty,gc.remarks,gc.created_by,ou.unit_name,gc.status,au.name as approved_by,gc.approved_date,
+        gc.total_rolls,gc.total_roll_qty,gc.remarks,gc.created_by as creator_id,ou.unit_name,gc.status,au.name as approved_by,gc.approved_date,
         ou.address,u.name as created_by,u.associate_id,unit.hr_unit_address,gc.clr_name")
-        ->where('gc.user_unit_id',auth()->user()->unit_permissions())
+        ->when(!auth()->user()->hasRole("Super Admin") && !auth()->user()->hasRole("Top Management"),function($q){
+            $q->whereIn('gc.user_unit_id',auth()->user()->unit_permissions());
+        })
         ->when($request->filled('search'), function ($q) use ($request) {
             $searchValue = "%{$request->search}%";
             $q->where(function ($q) use ($searchValue) {
@@ -92,9 +95,11 @@ class GSLChallanController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            $orderCodes =  implode(',',collect($request->rolls)->pluck('order_code')->unique()->toArray());
-            $styleNo =  implode(',',collect($request->rolls)->pluck('stl_no')->unique()->toArray());
+
+            $orderCodes =  implode(',',collect($request->rolls)->pluck('os_order_code')->unique()->toArray());
+            $styleNo =  implode(',',collect($request->rolls)->pluck('style')->unique()->toArray());
             $clrName =  implode(',',collect($request->rolls)->pluck('clr_name')->unique()->toArray());
+
             $gsl_challan = GSLChallan::create(collect($request->all())->except(['rolls','challan_date'])->merge([
                 'order_code' => $orderCodes,
                 'style_no' => $styleNo,
@@ -112,7 +117,7 @@ class GSLChallanController extends Controller
                 foreach ($request->rolls as $roll) {
                     $fcr_ids[] = $roll['fcr_id'];
                     $st_inv_ids[] = $roll['st_inv_id'];
-                    $gsl_challan_rolls[] = collect($roll)->except(['order_code','stl_no','clr_name','clr_id','gstl_id','stl_id','package','buyer_id'])
+                    $gsl_challan_rolls[] = collect($roll)->except(['clr_name','clr_id'])
                     ->merge(['gc_id'=>$gsl_challan_id,'created_at' => $date])->all();
                 }
                 if(count($gsl_challan_rolls) > 0)
@@ -143,20 +148,15 @@ class GSLChallanController extends Controller
 
     public function show(int $id)
     {
-        $rolls = DB::table('mbm_store_inventory.gsl_challan_rolls as gcr')
-        ->join('mbm_store_inventory.gate_in as g','gcr.gi_id','g.id')
-        ->selectRaw('gcr.*,g.package')
-        ->where('gcr.gc_id',$id)->orderBy('gcr.id')->get();
+        $rolls = DB::table('mbm_store_inventory.gsl_challan_rolls')
+        ->where('gc_id',$id)->orderBy('id')->get();
         return response()->json($rolls);
     }
     public function edit(int $id)
     {
         $rolls = DB::table('mbm_store_inventory.gsl_challan_rolls as gcr')
-        ->leftJoin('mbm_store_inventory.gate_in as g','gcr.gi_id','g.id')
-        ->leftJoin('mr_order_entry as o','gcr.final_order_id','o.order_id')
-        ->leftJoin('mr_style as s','gcr.final_stl_id','s.stl_id')
         ->leftJoin('mr_material_color as c','gcr.final_clr_id','c.clr_id')
-        ->selectRaw("gcr.*,g.package,g.mr_buyer_b_id as buyer_id,o.order_code,s.stl_no,CASE WHEN clr_addt_name THEN CONCAT(clr_name,' (',clr_addt_name,')') ELSE clr_name END as clr_name")
+        ->selectRaw("gcr.*,CASE WHEN clr_addt_name THEN CONCAT(clr_name,' (',clr_addt_name,')') ELSE clr_name END as clr_name")
         ->where('gcr.gc_id',$id)->orderBy('gcr.id')->get();
         return response()->json($rolls);
     }
@@ -167,12 +167,12 @@ class GSLChallanController extends Controller
         DB::beginTransaction();
         try {
 
-            $orderCodes =  implode(',',collect($request->rolls)->pluck('order_code')->unique()->toArray());
-            $styleNo =  implode(',',collect($request->rolls)->pluck('stl_no')->unique()->toArray());
+            $orderCodes =  implode(',',collect($request->rolls)->pluck('os_order_code')->unique()->toArray());
+            $styleNo =  implode(',',collect($request->rolls)->pluck('style')->unique()->toArray());
             $clrName =  implode(',',collect($request->rolls)->pluck('clr_name')->unique()->toArray());
             $gsl_challan = GSLChallan::find($id);
 
-            $gsl_challan->update(collect($request->all())->only(["os_unit_id","licence_no","transport_name","driver_name",
+            $gsl_challan->update(collect($request->all())->only(["licence_no","transport_name","driver_name",
             "contact","vehicle_no","total_rolls","total_roll_qty"])->merge([
                 'order_code' => $orderCodes,
                 'style_no' => $styleNo,
@@ -196,10 +196,11 @@ class GSLChallanController extends Controller
                     {
                         $fcr_ids[] = $roll['fcr_id'];
                         $st_inv_ids[] = $roll['st_inv_id'];
-                        $gsl_challan_rolls[] = collect($roll)->except(['id','order_code','stl_no','clr_name','clr_id','gstl_id','stl_id','package','buyer_id'])
+                        $gsl_challan_rolls[] = collect($roll)->except(['id','clr_name','clr_id','created_at','updated_at'])
                         ->merge(['gc_id'=>$gsl_challan_id,'created_at' => $date])->all();
                     }
                 }
+
                 if(count($gsl_challan_rolls) > 0)
                 {
                     GSLChallanRoll::insert($gsl_challan_rolls);
@@ -209,7 +210,6 @@ class GSLChallanController extends Controller
                        StInventory::whereIn('id',$st_inv_ids)->update(['unit_id' => 16,'remaining_qty' => 0]);
                     }
                 }
-
                 if(count($removeRollIds) > 0)
                 {
                     $removedRollsData = $oldRolls->whereIn('fcr_id',$removeRollIds);
@@ -251,29 +251,46 @@ class GSLChallanController extends Controller
         return response()->json($data);
     }
 
-
+    public function orderList(Request $request)
+    {
+        $orders = DB::table('mbm_os.os_orders')
+        ->where(function($q) use ($request){
+            $q->where('os_order_code','LIKE',"%{$request->order_code}%")
+            ->orWhere('mr_order_code','LIKE',"%{$request->order_code}%");
+        })
+        ->where('type','LIKE',"C%")
+        ->where("os_unit_id",$request->os_unit_id)
+        ->selectRaw("id,CONCAT(mr_order_code,' (',os_order_code,')') as order_code,os_order_code")
+        ->get();
+        return response()->json($orders);
+    }
 
     public function rollList(Request $request)
     {
         $rolls = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
         ->leftJoin('mbm_store_inventory.st_inventory as inv','fcr.roll_no','inv.roll')
-        ->leftJoin('mr_order_entry as gio','fcr.gi_order_id','gio.order_id')
-        ->leftJoin('mr_order_entry as o','fcr.order_id','o.order_id')
+        ->leftJoin('mbm_os.os_orders as gio','fcr.gi_order_id','gio.mr_order_id')
+        ->leftJoin('mbm_os.os_orders as o','fcr.order_id','o.mr_order_id')
         ->leftJoin('mbm_store_inventory.gate_in as g','fcr.gi_id','g.id')
         ->selectRaw("fcr.id as fcr_id,fcr.gi_id,fcr.unit_id,fcr.roll_no,fcr.sup_roll_no,fcr.act_yds,fcr.inv_yds,
         COALESCE(inv.qty,fcr.act_yds,fcr.inv_yds) as transfer_qty,inv.qty as st_inv_qty,inv.remaining_qty as st_inv_remaining_qty,
         fcr.order_id,fcr.gi_order_id,fcr.aw_clr_id,fcr.gi_clr_id,COALESCE(fcr.aw_clr_id,fcr.gi_clr_id) as final_clr_id,
-        COALESCE(gio.order_code,o.order_code) as order_code,gio.mr_style_stl_id as gstl_id,o.mr_style_stl_id as stl_id,
-        fcr.wash_shrinkage_status,fcr.fp_status,fcr.bin_id,fcr.shade,fcr.shrinkage_group,fcr.art_id,inv.id as st_inv_id,g.package,g.mr_buyer_b_id as buyer_id")
-        ->when(!empty($request->order_id),function($q) use ($request){
-            $q->where(function($o) use ($request){
-                $o->where('fcr.gi_order_id',$request->order_id)->orWhere('fcr.order_id',$request->order_id);
-            });
+        COALESCE(gio.mr_order_id,o.mr_order_id) as final_order_id,COALESCE(gio.style,o.style) as style,
+        COALESCE(gio.os_order_code,o.os_order_code) as os_order_code, COALESCE(gio.modify_style,o.modify_style) as stl_no,
+         COALESCE(gio.id,o.id) as os_order_id,COALESCE(gio.season,o.season) as season,
+        COALESCE(gio.mr_order_code,o.mr_order_code) as order_code,
+        fcr.wash_shrinkage_status,fcr.fp_status,fcr.bin_id,fcr.shade,fcr.shrinkage_group,fcr.art_id,
+        inv.id as st_inv_id,g.package,g.mr_buyer_b_id as buyer_id")
+        ->when(!empty($request->os_order_code),function($q) use ($request){
+            $q->whereRaw("COALESCE(gio.os_order_code,o.os_order_code) LIKE ? ",["%".$request->os_order_code."%"])
+            ->orWhereRaw("COALESCE(gio.mr_order_code,o.mr_order_code) LIKE ? ",["%".$request->os_order_code."%"]);
         })
-        ->when(!empty($request->stl_id),function($q) use ($request){
-            $q->where(function($o) use ($request){
-                $o->where('gio.mr_style_stl_id',$request->stl_id)->orWhere('o.mr_style_stl_id',$request->stl_id);
-            });
+
+        ->when(!empty($request->challan_no),function($q) use ($request){
+            $q->where('g.challan_no','LIKE',"%{$request->challan_no}%");
+        })
+        ->when(!empty($request->package),function($q) use ($request){
+            $q->where('g.package','LIKE',"%{$request->package}%");
         })
         ->when(!empty($request->roll_no),function($q) use ($request){
             $q->where('fcr.roll_no','LIKE',"%{$request->roll_no}%");
@@ -281,22 +298,15 @@ class GSLChallanController extends Controller
         ->when(!empty($request->sup_roll_no),function($q) use ($request){
             $q->where('fcr.sup_roll_no','LIKE',"%{$request->sup_roll_no}%");
         })
-        ->where('fcr.unit_id',$request->unit_id)
+        // ->where('fcr.unit_id',$request->unit_id)
+        ->where('fcr.unit_id',2)
+        ->whereRaw("COALESCE(gio.os_unit_id,o.os_unit_id) = ? ",[$request->os_unit_id])
+        ->whereRaw("COALESCE(gio.type, o.type) LIKE ?", ['C%'])
         ->get();
 
         $colorIds = $rolls->pluck('final_clr_id')->unique()->all();
-        $stlIds = collect([
-            ...collect($rolls)->pluck('gstl_id')->unique()->all(),
-            ...collect($rolls)->pluck('stl_id')->unique()->all()
-        ])->unique()->values()->all();
-
-        $styles = DB::table('mr_style')->whereIn('stl_id',$stlIds)->pluck('stl_no','stl_id')->toArray();
         $colors = DB::table('mr_material_color')->whereIn('clr_id',$colorIds)->selectRaw("clr_id,CASE WHEN clr_addt_name THEN CONCAT(clr_name,' (',clr_addt_name,')') ELSE clr_name END as clr_name")->get()->keyBy('clr_id');
-
-        $rolls = $rolls->map(function($q) use ($colors,$styles,$request){
-            $q->final_order_id = !empty($request->order_id) ? $request->order_id : ($q->gi_order_id ?? $q->order_id);
-            $q->final_stl_id = !empty($request->stl_id) ? $request->stl_id : ($q->gstl_id ?? $q->stl_id);
-            $q->stl_no = !empty($request->stl_id) ? $styles[$request->stl_id] : ($styles[$q->gstl_id] ?? $styles[$q->stl_id]);
+        $rolls = $rolls->map(function($q) use ($colors){
             $q->clr_name = $colors[$q->final_clr_id]->clr_name ?? null;
             $q->inv_mtr = number_format($q->transfer_qty * 0.9144,2,'.','');
             return $q;

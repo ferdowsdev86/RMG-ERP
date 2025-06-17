@@ -479,9 +479,9 @@ class PurchaseController extends BaseController
         $data['supplier_payment_terms_id'] = $data['purchaseOrder']->relQuotation->supplier_payment_terms_id;
         $po_payments = collect($data['purchaseOrder']['relSupplierPayments'])->sum('paid_amount');
         $po_bills = count($data['purchaseOrder']['bills']);
-        $data['terms_change'] = 0;
+        $data['terms_changable'] = 0;
         if($po_bills == 0 && $po_payments == 0){
-            $data['terms_change'] = 1;
+            $data['terms_changable'] = 1;
         }
 
         $data['units'] = Unit::select('hr_unit_name', 'hr_unit_id')->where('hr_unit_id','<>',5)->get();

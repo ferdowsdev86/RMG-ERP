@@ -361,7 +361,6 @@
                     <div class="modal-body" style="padding: 0px 15px;">
                         <div class="container-fluid pt-3" style="padding-bottom: 100px;">
                             <div class="row">
-
                                 <div class="col-3">
                                     <div class="form-group has-float-label has-required mb-0" style="margin-bottom: 0px;">
                                         <input type="text" class="form-control" id="unit_name" :value="inputFields.unit_name" readonly>
@@ -374,13 +373,6 @@
                                         <label :for="'unit_name'">Supplier</label>
                                     </div>
                                 </div>
-
-                                <div class="col-3">
-                                    <div class="form-group has-float-label mb-0">
-                                        <input type="text" v-model="inputFields.remarks" class="form-control" id="remarks">
-                                        <label for="remarks">Remarks</label>
-                                    </div>
-                                </div>
                                 <div class="col-3">
                                     <div class="form-group has-float-label has-required mb-0" style="margin-bottom: 0px;">
                                         <v-select  v-model="inputFields.payment_method"
@@ -389,21 +381,12 @@
                                         <label :for="'payment_method'">Payment Method</label>
                                     </div>
                                 </div>
-
-                                <!-- <div class="col-3" v-if="([1,4,6]).includes(parseInt(inputFields.payment_method))">
-                                    <div class="form-group has-float-label has-required mb-0">
-                                        <select class="form-control" v-model="inputFields.cash_ledger_id" placeholder="Select Please..." id="cash_ledger" style="line-height: 25px;">
-                                            <option value="">Select Cash Ledger</option>
-                                            <optgroup v-for="(option, k) in attributes.cash_ledgers" :key="k" v-bind:label="option.name">
-                                                <option v-for="(cl_val, kk) in option.coas" :key="kk" :value="cl_val.id">
-                                                    [{{ cl_val.code }}] {{ cl_val.name }}
-                                                </option>
-                                            </optgroup>
-                                        </select>
-                                        <label for="cash_ledger">Cash Ledger</label>
+                                <div class="col-3" v-if="([5,6]).includes(parseInt(inputFields.payment_method))">
+                                    <div class="form-group has-float-label mb-0">
+                                        <input type="date" v-model="inputFields.payment_date" class="form-control" id="payment_date">
+                                        <label for="payment_date">Payment Date</label>
                                     </div>
-                                </div> -->
-
+                                </div>
                                 <div class="col-3" v-if="([2,4,5,6]).includes(parseInt(inputFields.payment_method))">
                                     <div class="form-group has-float-label has-required mb-0" style="margin-bottom: 0px;">
                                         <v-select v-model="inputFields.bank_id" @input="setBankLedger()"
@@ -415,7 +398,6 @@
                                     </div>
                                     <label class="font-weight-bold mb-0" v-html="cheque_number"></label>
                                 </div>
-
                                 <template v-if="([2,4]).includes(parseInt(inputFields.payment_method))">
                                     <div class="col-2">
                                         <div class="form-group has-float-label has-required mb-0">
@@ -440,8 +422,16 @@
                                         </div>
                                     </div>
                                 </template>
-                                
-
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-12">
+                                    <div class="form-group has-float-label mb-0">
+                                        <input type="text" v-model="inputFields.remarks" class="form-control" id="remarks">
+                                        <label for="remarks">Remarks</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
                                 <div class="col-md-12 table-responsive mt-0 pt-0" style="max-height: 500px;overflow: scroll;">
                                     <table class="table table-sm table-bordered" style="width: 100%;">
                                         <thead>
@@ -574,6 +564,12 @@
                                                             placeholder="Select Please..."/>
                                                 <label :for="'payment_method'">Payment Method</label>
                                             </div> -->
+                                        </div>
+                                        <div class="col-12 pb-0" v-if="([5,6]).includes(parseInt(fieldsConfirm.payment_method))">
+                                            <div class="form-group has-float-label mb-0">
+                                                <input type="date" v-model="fieldsConfirm.payment_date" class="form-control" id="payment_date2">
+                                                <label for="payment_date2">Payment Date</label>
+                                            </div>
                                         </div>
                                         <div class="col-12 pb-0" v-if="selected_bill_type == 47 || selected_bill_type == 118 || selected_bill_type == 137">
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
@@ -1289,7 +1285,8 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     random_code: this.attributes.random_code,
                     beneficiary: '',
                     existing_cheque: '',
-                    cheque_number: ''
+                    cheque_number: '',
+                    payment_date: ''
                 },
                 search_params: {
                     unit: [],
@@ -1467,6 +1464,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
             this.fieldsConfirm.vat_amount = '';
             this.fieldsConfirm.tax_percentage = '';
             this.fieldsConfirm.tax_amount = 0;
+            this.fieldsConfirm.payment_date = null;
             this.vat_apply_checked = false;
             this.tax_apply_checked = false;
             console.log(this.attributes.random_code);
@@ -1706,7 +1704,8 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                     remarks:null,
                     random_code: this.attributes.random_code,
                     beneficiary: this.supplier_list.find(item => parseInt(item.id) === this.options.filter.supplier_index)?.name,
-                    existing_cheque: null
+                    existing_cheque: null,
+                    payment_date: null
                 };
                 this.inputFields.bills = this.options.responseData.filter(item => this.settlementIds.includes(item.id)).map(item => ({
                     id:item.subject_id,
@@ -1869,6 +1868,8 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                             this.inputFields.existing_cheque = "";
                             this.fieldsConfirm.cheque_number = "";
                             this.inputFields.cheque_number = "";
+                            this.inputFields.payment_date = null;
+                            this.fieldsConfirm.payment_date = null;
                             //console.log(this.fieldsConfirm.random_code);
                             // console.log(this.journal_data);
                             // console.log(this.vat_tax_journal_data);
@@ -2166,6 +2167,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                 this.fieldsConfirm.bank_id = '';
                 this.fieldsConfirm.comment = '';
                 this.fieldsConfirm.index = k;
+                this.fieldsConfirm.payment_date = null
 
                 if (parseInt(data.subject.bill_receive_type) == 22) {
 
@@ -2330,6 +2332,7 @@ import Journal from "./../../Bill-Booking/Journal.vue";
                             this.fieldsConfirm.beneficiary = "";
                             this.fieldsConfirm.existing_cheque = "";
                             this.fieldsConfirm.cheque_number = "";
+                            this.fieldsConfirm.payment_date = "";
                             console.log(this.fieldsConfirm.random_code);
                         }
 

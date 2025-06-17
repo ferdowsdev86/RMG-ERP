@@ -34,7 +34,7 @@
 
                         <div
                             class="row pt-4"
-                            v-if="['erp_issue','erp_received','warehouse_fabric_summary','erp_issue_received','erp_return','direct_issue','direct_received'].includes(fields.report_type)" >
+                            v-if="['erp_issue','erp_received','fabric_return','warehouse_fabric_summary','erp_issue_received','erp_return','direct_issue','direct_received'].includes(fields.report_type)" >
                             <div class="col-sm-3">
                                 <button
                                     class="btn btn-sm w-100p btn-outline-primary"
@@ -114,7 +114,7 @@
                             </div>
                             <!-- <template v-if="fields.searchBy == 'challan'"> -->
 
-                                <div  v-if="!['erp_issue_received','warehouse_fabric_summary','erp_issue','erp_return','erp_received','order_status','direct_issue','direct_received','updated_roll_details','erp_stock'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize " :class="(fields.report_type != 'initial_inventory' && fields.report_type != 'challan_received')?'has-required':''">
+                                <div  v-if="!['erp_issue_received','fabric_return','warehouse_fabric_summary','erp_issue','erp_return','erp_received','order_status','direct_issue','direct_received','updated_roll_details','erp_stock'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize " :class="(fields.report_type != 'initial_inventory' && fields.report_type != 'challan_received')?'has-required':''">
                                     <v-select v-model="fields.challans"
                                         :options="challans"
                                         :filterable="false"
@@ -150,7 +150,7 @@
 
 
 
-                            <div v-if="['order_status', 'challan_monitoring'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize has-required">
+                            <div v-if="['order_status', 'challan_monitoring','fabric_return'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize" :class="fields.report_type !== 'fabric_return' ? 'has-required' : ''">
                                 <v-select v-model="fields.order_id"
                                     :options="order_list"
                                     :filterable="false"
@@ -274,7 +274,7 @@
                             </div>
 
 
-                            <div v-if="['updated_roll_details'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize">
+                            <div v-if="['updated_roll_details','fabric_return'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize">
                                 <v-select v-model="fields.clr_name"
                                     :options="color_list"
                                     :filterable="false" @search="onSearchColor"
@@ -574,6 +574,7 @@ export default {
                 { key: "ERP Issue", value: "erp_issue" },
                 { key: "ERP Received", value: "erp_received" },
                 { key: "ERP Issue & Received", value: "erp_issue_received" },
+                { key: "Fabric Return", value: "fabric_return" },
                 { key: "Warehouse Fabric Summary", value: "warehouse_fabric_summary" },
                 { key: "Direct Issue", value: "direct_issue" },
                 { key: "Direct Received", value: "direct_received" },
@@ -751,7 +752,7 @@ export default {
                 message = 'Please select at least one Unit.';
                 // console.log(message);
             }
-            if(!['erp_issue_received','erp_issue','warehouse_fabric_summary','erp_received','erp_return','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details','erp_stock', 'challan_monitoring'].includes(this.fields.report_type) && !this.fields.challans){
+            if(!['erp_issue_received','erp_issue','warehouse_fabric_summary','fabric_return','erp_received','erp_return','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details','erp_stock', 'challan_monitoring'].includes(this.fields.report_type) && !this.fields.challans){
                 flag = false;
                 message = "Challan No required!";
             }
@@ -783,7 +784,7 @@ export default {
 
             }
 
-            if(["warehouse_fabric_summary"].includes(this.fields.report_type))
+            if(["warehouse_fabric_summary","fabric_return"].includes(this.fields.report_type))
             {
                 if(!this.fields.from_date)
                 {

@@ -124,7 +124,7 @@
                         </div>
                         <div class="row">
                             <div class="col-md-12 text-right">
-                                <button type="button" class="btn btn-sm btn-outline-success" @click="dialog=true"><i class="fa fa-plus-circle"></i>Add Roll</button>
+                                <button type="button" class="btn btn-sm btn-outline-success" @click="rollModal()"><i class="fa fa-plus-circle"></i>Add Roll</button>
                             </div>
                             <div class="px-3 w-100 table-responsive"
                                 style="max-height: calc(100vh - 220px); z-index: 0">
@@ -138,6 +138,7 @@
                                             <th class="bg-primary sticky-head text-center">Supplier Roll No.</th>
                                             <th class="bg-primary sticky-head text-center">Order</th>
                                             <th class="bg-primary sticky-head text-center">Style</th>
+                                            <th class="bg-primary sticky-head text-center">Season</th>
                                             <th class="bg-primary sticky-head text-center">Color</th>
                                             <th class="bg-primary sticky-head text-center">Qty (Yds)</th>
                                             <th class="bg-primary sticky-head text-center">Shade</th>
@@ -157,8 +158,9 @@
                                                 <td class="text-center">{{ i+1 }}</td>
                                                 <td class="text-center">{{ roll.roll_no }}</td>
                                                 <td class="text-center">{{ roll.sup_roll_no }}</td>
-                                                <td class="text-center">{{ roll.order_code }}</td>
-                                                <td class="text-center">{{ roll.stl_no }}</td>
+                                                <td class="text-center">{{ roll.os_order_code }}</td>
+                                                <td class="text-center">{{ roll.style }}</td>
+                                                <td class="text-center">{{ roll.season }}</td>
                                                 <td class="text-center">{{ roll.clr_name }}</td>
                                                 <td class="text-center">{{ roll.inv_yds }}</td>
                                                 <td class="text-center">{{ roll.shade }}</td>
@@ -176,7 +178,7 @@
                                         </template>
                                         <template v-else>
                                             <tr>
-                                                <td colspan="13" class="text-center text-danger font-weight-bold">No
+                                                <td colspan="14" class="text-center text-danger font-weight-bold">No
                                                     Data Available</td>
                                             </tr>
                                         </template>
@@ -213,6 +215,18 @@
 
                                     <div class="col-md-2">
                                         <div class="form-group mb-0 has-float-label select-search-group">
+                                            <input type="text" v-model="search_params.challan_no" class="form-control">
+                                            <label>Challan No</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group mb-0 has-float-label select-search-group">
+                                            <input type="text" v-model="search_params.package" class="form-control">
+                                            <label>Package</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group mb-0 has-float-label select-search-group">
                                             <input type="text" v-model="search_params.roll_no" class="form-control">
                                             <label>Roll No</label>
                                         </div>
@@ -224,11 +238,11 @@
                                             <label>Supplier Roll No</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-4 pb-0">
+                                    <!-- <div class="col-md-4 pb-0">
                                         <div class="form-group mb-0 has-float-label select-search-group">
                                             <v-select v-model="search_params.stl_id" @search="onStyleSearch"
-                                                :filterable="true" :options="styles" label="stl_no"
-                                                :reduce="style=>style.stl_id" id="ind_style_id"
+                                                :filterable="true" :options="styles" label="modify_style"
+                                                :reduce="style=>style.id" id="ind_style_id"
                                                 placeholder="Type to search style ...">
                                                 <template slot="no-options">
                                                     Type to search style ...
@@ -236,11 +250,11 @@
                                             </v-select>
                                             <label for="ind_style_id">Style</label>
                                         </div>
-                                    </div>
+                                    </div> -->
                                     <div class="col-md-2 pb-0 ">
                                         <div class="form-group mb-0 has-float-label">
-                                            <v-select v-model="search_params.order_id" :filterable="true"
-                                                :options="orders" label="order_code" :reduce="(order) =>order.order_id"
+                                            <v-select v-model="search_params.os_order_code" :filterable="true"
+                                                :options="orders" label="order_code" :reduce="(order) =>order.os_order_code"
                                                 id="order_id" @search="onOrderSearch"
                                                 placeholder="Search order No. ...">
                                                 <template slot="no-options">
@@ -253,7 +267,7 @@
                                     <div class="col-md-2 pb-0 ">
                                         <div class="form-group mb-0 has-float-label">
                                             <button type="button" class="btn btn-sm btn-outline-success"
-                                                @click="getRollList()"><i class="fa-fa-search"></i> Search</button>
+                                                @click="getRollList()"><i class="fa fa-search"></i> Search</button>
                                             <button type="button" class="btn btn-sm btn-outline-danger ml-3"
                                                 @click="resetData()"><i class="fa fa-undo"></i> Reset</button>
                                         </div>
@@ -270,11 +284,13 @@
                                                     <input style="width: 12px" type="checkbox" v-model="checkAll"
                                                         @click="selectAll()" />
                                                 </th>
+                                                <th class="text-center sticky-head" scope="col">SL</th>
                                                 <th class="text-center sticky-head" scope="col">Buyer</th>
                                                 <th class="text-center sticky-head" scope="col">Roll No</th>
                                                 <th class="text-center sticky-head" scope="col">Supplier Roll No</th>
                                                 <th class="text-center sticky-head" scope="col">Order Code</th>
-                                                <th class="text-center sticky-head" scope="col">Style No</th>
+                                                <th class="text-center sticky-head" scope="col">Style</th>
+                                                <th class="text-center sticky-head" scope="col">Season</th>
                                                 <th class="text-center sticky-head" scope="col">Color</th>
                                                 <th class="text-center sticky-head" scope="col">Shade</th>
                                                 <th class="text-center sticky-head" scope="col">Pattern</th>
@@ -284,7 +300,7 @@
                                         <tbody>
                                             <template v-if="rollLoader">
                                                 <tr>
-                                                    <td colspan="10" class="text-center"><i
+                                                    <td colspan="12" class="text-center"><i
                                                             class="fa fa-spinner fa-spin fa-2x text-primary"></i></td>
                                                 </tr>
                                             </template>
@@ -297,11 +313,13 @@
                                                                 v-model="inputField.rolls" :value="roll"
                                                                 @change="selectSingleItem()" />
                                                         </td>
+                                                        <td class="text-center">{{ index+1 }}</td>
                                                         <td class="text-center">{{ $parent.buyers[roll.buyer_id] }}</td>
                                                         <td class="text-center">{{ roll.roll_no }}</td>
                                                         <td class="text-center">{{ roll.sup_roll_no }}</td>
-                                                        <td class="text-center">{{ roll.order_code }}</td>
-                                                        <td class="text-center">{{ roll.stl_no }}</td>
+                                                        <td class="text-center">{{ roll.os_order_code }}</td>
+                                                        <td class="text-center">{{ roll.style }}</td>
+                                                        <td class="text-center">{{ roll.season }}</td>
                                                         <td class="text-center">{{ roll.clr_name }}</td>
                                                         <td class="text-center">{{ roll.shade }}</td>
                                                         <td class="text-center">{{ roll.shrinkage_group }}</td>
@@ -310,7 +328,7 @@
                                                 </template>
                                                 <template v-else>
                                                     <tr>
-                                                        <td colspan="10" class="text-center text-danger"><b>No Data
+                                                        <td colspan="12" class="text-center text-danger"><b>No Data
                                                                 Available</b></td>
                                                     </tr>
                                                 </template>
@@ -354,11 +372,14 @@ export default {
                 rolls: [],
             },
             search_params:{
+                challan_no:'',
+                package:'',
                 roll_no:'',
                 sup_roll_no:'',
-                order_id:'',
+                os_order_code:'',
                 stl_id:'',
-                unit_id:''
+                unit_id:'',
+                os_unit_id:''
             },
             dialog: false,
             orders: [],
@@ -421,6 +442,14 @@ export default {
 
     },
     methods: {
+        rollModal(){
+            if(!this.inputField.os_unit_id)
+            {
+                $.notify("Please select transfer unit first","error");
+                return
+            }
+            this.dialog = true;
+        },
         removeRoll(i)
         {
             if(confirm("Are you sure to remove this roll?"))
@@ -431,34 +460,37 @@ export default {
         resetData()
         {
             this.search_params = {
+                challan_no:'',
+                package:'',
                 roll_no:'',
                 sup_roll_no:'',
-                order_id:'',
+                os_order_code:'',
                 stl_id:'',
+                os_unit_id:'',
                 unit_id:this.$parent.user_unit_id
             };
             this.roll_list = [];
         },
-        onStyleSearch(search, loading) {
-            if (search.length) {
-                clearTimeout(this.delayTimeout);
-                this.delayTimeout = setTimeout(() => {
-                    loading(true);
-                    this.styles = [];
-                    axios.get(`/production/ind-style-list?search_text=${search}`)
-                        .then((response) => {
-                            this.styles = response.data;
-                        })
-                        .catch((error) => {
-                            console.log(error);
-                            this.errors = true;
-                        })
-                        .finally(() => {
-                            loading(false);
-                        });
-                }, 1000);
-            }
-        },
+        // onStyleSearch(search, loading) {
+        //     if (search.length) {
+        //         clearTimeout(this.delayTimeout);
+        //         this.delayTimeout = setTimeout(() => {
+        //             loading(true);
+        //             this.styles = [];
+        //             axios.get(`/store_inventory/gsl-challan-style-list?stl_no=${search}&&os_unit_id=${this.inputField.os_unit_id}`)
+        //                 .then((response) => {
+        //                     this.styles = response.data;
+        //                 })
+        //                 .catch((error) => {
+        //                     console.log(error);
+        //                     this.errors = true;
+        //                 })
+        //                 .finally(() => {
+        //                     loading(false);
+        //                 });
+        //         }, 1000);
+        //     }
+        // },
 
         onOrderSearch(search, loading) {
             if (search.length) {
@@ -466,7 +498,7 @@ export default {
                 this.delayTimeout = setTimeout(() => {
                     loading(true);
                     this.orders = [];
-                    axios.get(`/production/buyer-order-list?search_text=${search}&b_id=`)
+                    axios.get(`/store_inventory/gsl-challan-order-list?order_code=${search}&&os_unit_id=${this.inputField.os_unit_id}`)
                         .then((response) => {
                             this.orders = response.data;
                         })
@@ -485,7 +517,8 @@ export default {
             this.checkAll = false;
             this.roll_list = [];
             this.search_params.unit_id = this.$parent.user_unit_id;
-            const hasFilter = this.search_params.roll_no || this.search_params.sup_roll_no || this.search_params.order_id || this.search_params.stl_id;
+            this.search_params.os_unit_id = this.inputField.os_unit_id;
+            const hasFilter = this.search_params.challan_no || this.search_params.package || this.search_params.roll_no || this.search_params.sup_roll_no || this.search_params.os_order_code;
             if (hasFilter) {
                 this.rollLoader = true;
                 await axios.post(`/store_inventory/gsl-challan-roll-list`,this.search_params)

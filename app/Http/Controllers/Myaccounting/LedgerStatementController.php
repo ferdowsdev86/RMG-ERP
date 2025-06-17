@@ -403,11 +403,23 @@ class LedgerStatementController extends Controller{
 
                 $coa_id = $css;
                 $get_all_units = $all_units->pluck("hr_unit_id");
+            } else if($coa_id == [-2]){                
+                $coa_id = DB::table('pms.chart_of_accounts')
+                ->whereIn('account_group_id', [221,222])
+                ->whereIn('unit_id', [2, 8, 17])
+                ->pluck('id')->toArray();
+                $getCashPoints = $coa_id;
+            } else if($coa_id == [-3]){
+                // dd($coa_id);
+                $coa_id = DB::table('pms.chart_of_accounts')
+                ->whereIn('account_group_id', [221,222])
+                ->whereNotIn('unit_id', [2, 8, 17])
+                ->pluck('id')->toArray();
+                $getCashPoints = $coa_id;
             } else {
                 $getCashPoints = $coa_id;
             }
-
-            //dd($coa_id);
+            
             if($report_type == 'pdf'){
                 $coa_id = $get_all_units = explode(",", $coa_ids);
             }
@@ -428,6 +440,7 @@ class LedgerStatementController extends Controller{
                 ])
                 ->whereBetween('date', [$from, $to])
                 ->whereHas('items', function($query) use($coa_id, $cost_centres, $get_all_units){
+                    // dd($coa_id);
                     $query->where('amount', '>', 0)
                     ->whereIn('chart_of_account_id', $coa_id);
                     //->whereIn('unit_id', $get_all_units);
@@ -438,6 +451,7 @@ class LedgerStatementController extends Controller{
                 });
 
                 if($employee_id){
+                    // dd($employee_id);
                     $entries = $entries->where('created_by', $employee_id);
                 } else {
                     $cashier = auth()->user()->hasRole('Cashier');
@@ -448,6 +462,7 @@ class LedgerStatementController extends Controller{
                 }
 
                 $entries = $entries->orderBy('date','asc')->get();
+                // dd($entries);
                 //return $entries;
                 $g_entries[] = (object) [
                     'cash_ledger' => $cash_ledger_name->name, //->hr_unit_name,
@@ -470,6 +485,55 @@ class LedgerStatementController extends Controller{
 
         //return $getCashPoints;
         try {
+            $cpls = [];
+            $cpls[] = [
+                'unit' => 'All',
+                'coa_id' => 'all'
+            ];
+            $cpl_2 = DB::table('hr_unit as h')
+            ->join('pms.chart_of_accounts as coa', 'coa.unit_id', 'h.hr_unit_id')
+            ->select(
+                "h.hr_unit_short_name as unit"
+            )
+            ->whereIn('coa.account_group_id', [221,222])
+            ->whereIn('h.hr_unit_id', [2, 8, 17])
+            ->orderBy('h.hr_unit_short_name', 'asc')
+            ->pluck('unit')->implode(', ');
+            $cpls[] = [
+                'unit' => $cpl_2,
+                'coa_id' => -2
+            ];
+
+            $cpl_3 = DB::table('hr_unit as h')
+            ->join('pms.chart_of_accounts as coa', 'coa.unit_id', 'h.hr_unit_id')
+            ->select(
+                "h.hr_unit_short_name as unit"
+            )
+            ->whereIn('coa.account_group_id', [221,222])
+            ->whereNotIn('h.hr_unit_id', [2, 8, 17])
+            ->orderBy('h.hr_unit_short_name', 'asc')
+            ->pluck('unit')->implode(', ');
+            $cpls[] = [
+                'unit' => $cpl_3,
+                'coa_id' => -3
+            ];
+
+            $cpl_1 = DB::table('hr_unit as h')
+            ->join('pms.chart_of_accounts as coa', 'coa.unit_id', 'h.hr_unit_id')
+            ->select(
+                'h.hr_unit_short_name as unit',
+                'coa.id as coa_id'
+            )
+            ->whereIn('account_group_id', [221,222])
+            ->orderBy('h.hr_unit_short_name', 'asc')
+            ->get();
+            foreach($cpl_1 as $cpl_f1){
+                $cpls[] = [
+                    'unit' => $cpl_f1->unit,
+                    'coa_id' => (int) $cpl_f1->coa_id
+                ];
+            }
+            
             $data = [
                 'title' => $title,
                 'chart_of_account_id' => $coa_id,
@@ -477,7 +541,7 @@ class LedgerStatementController extends Controller{
                 'to' => $to,
                 'pdf_link' => $pdf_link,
                 'g_entries' => $g_entries,
-                'units' => get_cash_ledgers(),
+                'units' => $cpls, //get_cash_ledgers(),
                 'error'  => false,
                 'msg'    => 'Success',
                 'cashiers' => $cashiers,
@@ -489,11 +553,12 @@ class LedgerStatementController extends Controller{
             if(request()->has('report_type')){
                 if(request()->report_type == 'pdf'){
                     $data['getCashPoints'] = $coa_id;
-                    //return $data['getCashPoints'];
+                    // return $data['getCashPoints'];
                     return viewMPDF('accounting.backend.pages.reports.ledgerStatements.cashPointPdf', $data, $title, $title, 'a4', 'P');
                 }
 
                 if(request()->report_type == 'report'){
+                    // dd($data);
                     return view('accounting.backend.pages.reports.ledgerStatements.cashPointLedger', $data);
                 }
             }

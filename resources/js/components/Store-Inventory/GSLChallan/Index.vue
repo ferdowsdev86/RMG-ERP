@@ -186,12 +186,12 @@
                                                                         class="las la-cog icon-action action-icon-group"></i>
                                                                 </a>
                                                                 <div class="dropdown-menu dropdown-button-menu">
-                                                                    <a v-if="parseInt(row.status) !== 2" type="button"  class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    <a v-if="parseInt(row.status) !== 2 && (parseInt(row.creator_id) === parseInt(user_id) || approve_permission)" type="button"  class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="editItem(row,options.responseData.indexOf(row))">
                                                                         <i class="ace-icon fa fa-pencil bigger-120 text-primary"></i>
                                                                         <span class="text-black">Edit</span>
                                                                     </a>
-                                                                    <a v-if="parseInt(row.status) === 2" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="viewItem(row)">
                                                                         <i class="ace-icon fa fa-eye bigger-120 text-warning"></i>
                                                                         <span class="text-black">View</span>
@@ -435,6 +435,7 @@ export default {
 
             challan_ids:[],
             selectAll:false,
+            user_id:null
         };
     },
     created(){
@@ -513,6 +514,7 @@ export default {
                     this.user_unit_id = response.data.user_unit_id;
                     this.buyers = response.data.buyers;
                     this.approve_permission = response.data.approve_permission;
+                    this.user_id = response.data.user_id;
             })
             .catch((error) => {
                 console.log(error);

@@ -2783,8 +2783,8 @@ class ExportEntryController extends Controller
             ->leftjoin('mr_buyer as byr', 'sc.mr_buyer_b_id', 'byr.b_id')
             ->where('sc.id', $contract_id)
             ->select('f.id as file_id', 'f.file_no','u.hr_unit_short_name as unit_name','byr.b_id as buyer_id',
-             'byr.b_name as buyer_name','b.bank_name', 'bb.bank_name as buyer_bank_name','sc.id as elc_id', 'sc.lc_contract_no as elc_no',
-              DB::raw("COALESCE(sc.apparel_issue_date,sc.contract_issue_date) as elc_date"),DB::raw("null as contract_pi_id"))
+             'byr.b_name as buyer_name','b.bank_name', 'bb.bank_name as buyer_bank_name','sc.id as elc_id', DB::raw("COALESCE(sc.ref_contract_no,sc.lc_contract_no) as elc_no"),
+              DB::raw("(CASE WHEN sc.lsa_status = 1 THEN sc.apparel_issue_date ELSE sc.contract_issue_date END) as elc_date"),DB::raw("null as contract_pi_id"))
             ->first();
         }
         $invoice = DB::table('mbmcomm.export_master')->where('invoice_no','like',"%{$file_data->unit_name}%")->orderByDesc('id')->first();
@@ -2824,7 +2824,7 @@ class ExportEntryController extends Controller
                     'po.net_weight', 'po.net_net_weight', 'c.cnt_name','st.stl_id','st.stl_no','m.clr_name',
                     'e.buyer_id as mr_buyer_b_id','po.material_group','po.po_type',
                     DB::raw("(CASE WHEN po.po_type= 'regular' THEN m.clr_code ELSE po.remarks END) as clr_code"),
-                    'po.re_cycle_flag','po.lot_no'
+                    'po.re_cycle_flag','po.lot_no','o.prod_unit as unit_id'
                 )
                 ->selectRaw("(CASE
                 WHEN o.mr_season_se_id >= 178 AND o.mr_buyer_b_id = 68 AND po.po_delivery_country NOT IN (80,230,55,110,384,44,99,167) THEN 'LSA'
@@ -2849,7 +2849,7 @@ class ExportEntryController extends Controller
                 'sc.mr_buyer_b_id', 'ord.order_id', 'ord.order_code','po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
                 'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','o.stl_id','st.stl_no','m.clr_name',
                 'o.cm_sales_contract_amend_id','po.material_group','po.po_type', DB::raw("(CASE WHEN po.po_type= 'regular' THEN m.clr_code ELSE po.remarks END) as clr_code"),
-                'po.re_cycle_flag','po.lot_no'
+                'po.re_cycle_flag','po.lot_no','ord.prod_unit as unit_id'
             )
             ->selectRaw("(CASE
             WHEN ord.mr_season_se_id >= 178 AND ord.mr_buyer_b_id = 68 AND po.po_delivery_country NOT IN (80,230,55,110,384,44,99,167) THEN 'LSA'
@@ -3025,7 +3025,7 @@ class ExportEntryController extends Controller
                 $po->mon = '';
                 $po->cat_no = '';
                 $po->ware_id = '';
-                $po->unit_id = '';
+                $po->unit_id = $p->unit_id;
                 $po->lot_no = $export_po_details ? $export_po_details->lot_no : $p->lot_no;
                 $po->sl_no = '';
                 $po->lock_status = $export_po_details ? $export_po_details->lock_status : 0;
@@ -3091,8 +3091,8 @@ class ExportEntryController extends Controller
             ->leftjoin('mr_buyer as byr', 'sc.mr_buyer_b_id', '=', 'byr.b_id')
             ->where('sc.file_no_id', $file_id)
             ->select('f.id as file_id', 'f.file_no','u.hr_unit_short_name as unit_name','byr.b_id as buyer_id',
-             'byr.b_name as buyer_name','b.bank_name', 'bb.bank_name as buyer_bank_name','sc.id as elc_id', 'sc.lc_contract_no as elc_no',
-             DB::raw("COALESCE(sc.apparel_issue_date,sc.contract_issue_date) as elc_date"),DB::raw("null as contract_pi_id"))
+             'byr.b_name as buyer_name','b.bank_name', 'bb.bank_name as buyer_bank_name','sc.id as elc_id', DB::raw("COALESCE(sc.ref_contract_no,sc.lc_contract_no) as elc_no"),
+             DB::raw("(CASE WHEN sc.lsa_status = 1 THEN sc.apparel_issue_date ELSE sc.contract_issue_date END) as elc_date"),DB::raw("null as contract_pi_id"))
             ->get();
         }
         return response()->json($sc_list);

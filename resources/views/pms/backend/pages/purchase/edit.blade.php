@@ -276,15 +276,49 @@
                                 </div>
                             </div>
                             <input type="hidden" value="{{ $supplier_payment_terms_id }}" name="ex_payment_terms_id">
-                            @if($terms_change)
+                            @if($terms_changable)
                             <div class="row">
-                                <div class="col-lg-12">
-                                    <strong>Payment Terms: </strong><br>
+                                <div class="col-lg-6">
+                                    @if($purchaseOrder->new_payment_terms_status == 'approved')
+                                        <strong>Payment Terms (Current): </strong><br>
+                                    @elseif($purchaseOrder->new_payment_terms_status == 'pending')
+                                        <strong>Payment Terms (Modified): </strong><br>
+                                    @endif
+
+                                    @if($purchaseOrder->new_payment_terms && count(json_decode($purchaseOrder->new_payment_terms)) > 0)
+                                        <ul>
+                                        @foreach(json_decode($purchaseOrder->new_payment_terms) as $new_payment_terms)
+                                            <li class="text-success">
+                                                {{ $new_payment_terms->term }} 
+                                                ({{ $new_payment_terms->parcent }}% 
+                                                {{ $new_payment_terms->cheque_type }} in 
+                                                {{ $new_payment_terms->duration }} Days)
+                                            </li>
+                                        @endforeach
+                                        </ul>
+                                    @endif
+                                </div>
+                                <div class="col-lg-6">
+                                    @if($purchaseOrder->relQuotation->payment_terms && count(json_decode($purchaseOrder->relQuotation->payment_terms)) > 0)
+                                        <strong>Payment Terms (Original): </strong><br>
+                                        <ul>
+                                        @foreach(json_decode($purchaseOrder->relQuotation->payment_terms) as $qt_payment_terms)
+                                            <li class="text-danger">
+                                                {{ $qt_payment_terms->term }} 
+                                                ({{ $qt_payment_terms->parcent }}% 
+                                                {{ $qt_payment_terms->cheque_type }} in 
+                                                {{ $qt_payment_terms->duration }} Days)
+                                            </li>
+                                        @endforeach
+                                        </ul>
+                                    @endif
+
+                                    {{-- 
                                     @foreach($payment_terms as $payment_term_1)
                                         @if($payment_term_1->id == $purchaseOrder->new_payment_terms_id || $payment_term_1->id == $purchaseOrder->relQuotation->supplier_payment_terms_id)
                                         <label class="text-success font-weight-bold">{{ makePaymentTermsString($payment_term_1->id) }}</label>
                                         @endif
-                                    @endforeach
+                                    @endforeach --}}
                                 </div>
                             </div>
                             <div class="row">

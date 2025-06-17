@@ -422,35 +422,44 @@
                                             <label for="cash_ledger">Cash Ledger</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-4" v-if="fields.payment_type.includes('Cheque','Cash & Cheque')">
-                                        <div class="form-group mb-0 has-float-label select-search-group has-required">
-                                            <v-select
-                                                v-model="fields.bank_account_id"
-                                                :options="attributes.bank_accounts"
-                                                label="name" id="bank_account_id"
-                                                placeholder="Select Please..." @input="getChequeNumber"
-                                            ></v-select>
-                                            <label for="bank_account_id">Bank Account</label>
+                                    <template v-if="fields.payment_type.includes('Cheque','Cash & Cheque')">
+                                        <div class="col-md-3">
+                                            <div class="form-group mb-0 has-float-label select-search-group has-required">
+                                                <v-select
+                                                    v-model="fields.bank_account_id"
+                                                    :options="attributes.bank_accounts"
+                                                    label="name" id="bank_account_id"
+                                                    placeholder="Select Please..." @input="getChequeNumber"
+                                                ></v-select>
+                                                <label for="bank_account_id">Bank Account</label>
+                                            </div>
+                                            <label class="font-weight-bold">Cheque Number: <span v-html="cheque_number"></span></label>
                                         </div>
-                                        <label class="font-weight-bold">Cheque Number: <span v-html="cheque_number"></span></label>
-                                    </div>
-                                    <div class="col-md-2" v-if="fields.payment_type.includes('Cheque','Cash & Cheque')">
-                                        <div class="form-group has-float-label select-search-group has-required">
-                                            <v-select
-                                                v-model="fields.cheque_type"
-                                                :options="attributes.cheque_types"
-                                                placeholder="Select Please..."
-                                                @input="setNarration"
-                                            ></v-select>
-                                            <label for="cheque_type">Cheque Type</label>
+                                        <div class="col-md-1 px-0">
+                                            <div class="form-group has-float-label select-search-group mb-0">
+                                                <input type="text" @input="setNarration" v-model="fields.existing_cheque" class="form-control" id="mb_existing_cheque">
+                                                <label for="mb_existing_cheque">Existing Cheque</label>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="col-md-3" v-if="fields.payment_type.includes('Cheque','Cash & Cheque')">
-                                        <div class="form-group has-float-label">
-                                            <input type="text" v-model="fields.beneficiary" class="form-control" />
-                                            <label>Beneficiary</label>
+                                        <div class="col-md-2">
+                                            <div class="form-group has-float-label select-search-group has-required">
+                                                <v-select
+                                                    v-model="fields.cheque_type"
+                                                    :options="attributes.cheque_types"
+                                                    placeholder="Select Please..."
+                                                    @input="setNarration"
+                                                ></v-select>
+                                                <label for="cheque_type">Cheque Type</label>
+                                            </div>
                                         </div>
-                                    </div>
+                                        <div class="col-md-3">
+                                            <div class="form-group has-float-label">
+                                                <input type="text" v-model="fields.beneficiary" class="form-control" />
+                                                <label>Beneficiary</label>
+                                            </div>
+                                        </div>
+                                    </template>
+                                    
                                     <div class="col-md-10">
                                         <div class="form-group has-float-label">
                                             <textarea v-model="fields.notes" class="form-control"></textarea>
@@ -520,13 +529,15 @@ export default {
                 unit_id: [],
                 bills:[],
                 adv_adj: false,
+                existing_cheque: ""
             },
         };
     },
     props: ['attributes'],
     created() {
         this.initSuppliers = this.attributes.suppliers;
-        console.log(new Date().toISOString().slice(0,10));
+        // console.log(new Date().toISOString().slice(0,10));
+        console.log(this.attributes.bank_accounts);
     },
     computed:{
         reportData()
@@ -534,7 +545,7 @@ export default {
             return this.report_data.length > 0 ? this.report_data : [];
         }
     },
-    methods: {
+    methods: {        
         adv_adj(){
             this.fields.payment_type = '';
         },
@@ -552,9 +563,9 @@ export default {
             } else if(this.fields.payment_type == 'Cash'){
                 narration += billType+' '+this.supplier_name+' through Cash.';
             } else if(this.fields.payment_type == 'Cheque'){
-                narration += billType+' '+this.supplier_name+' through '+this.fields.cheque_type+' CQ#'+this.cheque_number+' of '+this.fields.bank_account_id.name;
+                narration += billType+' '+this.supplier_name+' through '+this.fields.cheque_type+' CQ#'+(this.fields.existing_cheque ? this.fields.existing_cheque : this.cheque_number)+' of '+this.fields.bank_account_id.name;
             } else if(this.fields.payment_type == 'Cash & Cheque'){
-                narration += billType+' '+this.supplier_name+' through Cash & '+this.fields.cheque_type+' CQ#'+this.cheque_number+' of '+this.fields.bank_account_id.name;
+                narration += billType+' '+this.supplier_name+' through Cash & '+this.fields.cheque_type+' CQ#'+(this.fields.existing_cheque ? this.fields.existing_cheque : this.cheque_number)+' of '+this.fields.bank_account_id.name;
             }
             narration += ' '+this.get_bills+ (this.fields.payment_type != 'Cash' ? ' CQ#' : '');
             this.fields.notes = narration;

@@ -222,98 +222,110 @@ input::placeholder {
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <form method="post" action="{{ url('accounting/grn-expense-process') }}" id="<?= uniqid();?>" style="height: 500px; overflow: scroll">@csrf
-                                                            <input type="hidden" name="grn_reference_no" value="{{ $ftc->grn_ref }}">
-                                                            <input type="hidden" name="grn_id" value="{{ $ftc->grn_id }}">
-                                                            <input type="hidden" name="po_id" value="{{ $ftc->po_id }}">
-                                                            <input type="hidden" name="unit_id" value="{{ $ftc->unit_id }}">
-                                                            <div class="form-group row">
-                                                                <div class="col-lg-12">
-                                                                    <table class="table table-bordered mt-3">
-                                                                        <tr class="bg-lightblue font-weight-bold">
-                                                                            <td>Cost Center</td>
-                                                                            <td>Sub Cost Center</td>
-                                                                            <td>Item</td>
-                                                                            <td>Ledger</td>
-                                                                            <td>Debit</td>
-                                                                            <td>Credit</td>
-                                                                        </tr>
-                                                                        @php $gross_price = 0; @endphp
-                                                                        @foreach($ftc->items as $ldgr)
-                                                                        {{-- @if($ldgr->inventory_account_id) --}}
-                                                                        @php $gross_price += $ldgr->price; @endphp
-                                                                        <tr class="get-sub-cost-center">
-                                                                            <td rowspan="2">
-                                                                                <select name="cost_centre[]" class="form-control cost_center_id" required>
-                                                                                    <option value="">Select</option>
-                                                                                @foreach($ftc->cost_centers as $cost_center)
-                                                                                    <option value="{{ $cost_center->id }}">{{ $cost_center->name }}</option>
-                                                                                @endforeach
-                                                                                </select>
-                                                                            </td>
-                                                                            <td rowspan="2">
-                                                                                <select name="sub_cost_center_id[]" class="form-control sub_cost_center_id d-none">
-                                                                                    <option value="">Select</option>
-                                                                                @foreach($ftc->cost_centers as $sub_cost_center)
-                                                                                    @if($sub_cost_center->name != 'COMMON')
-                                                                                    <option value="{{ $sub_cost_center->id }}">{{ $sub_cost_center->name }}</option>
-                                                                                    @endif
-                                                                                @endforeach
-                                                                                </select>
-                                                                            </td>
-                                                                            <td rowspan="2" class="text-left">
-                                                                                {{ $ldgr->item_name }}
-                                                                            </td> 
-                                                                            <td>
-                                                                                <select name="dr_coa_id[]" class="form-control" required>
-                                                                                <option value="">Select</option>
-                                                                                @foreach($coa as $choa)
-                                                                                    @if(count($choa['coacc']) > 0)
-                                                                                    <optgroup label="[{{ $choa['code'] }}] {{ $choa['name'] }}">
-                                                                                    @foreach($choa['coacc'] as $coac)
-                                                                                    <option value="{{ $coac['id'] }}" @if($ldgr->expense_head_id == $coac['id']) selected @endif>
-                                                                                        &nbsp;&nbsp;&nbsp;[{{ $coac['code'] }}] {{ $coac['name'] }}
-                                                                                    </option>
+                                                        <form method="post" action="{{ url('accounting/grn-expense-process') }}" id="<?= uniqid();?>">@csrf
+                                                            <div style="height: 400px; overflow-y: scroll;">
+                                                                <input type="hidden" name="grn_reference_no" value="{{ $ftc->grn_ref }}">
+                                                                <input type="hidden" name="grn_id" value="{{ $ftc->grn_id }}">
+                                                                <input type="hidden" name="po_id" value="{{ $ftc->po_id }}">
+                                                                <input type="hidden" name="unit_id" value="{{ $ftc->unit_id }}">
+                                                                <div class="form-group row">
+                                                                    <div class="col-lg-12">
+                                                                        <table class="table table-bordered mt-3">
+                                                                            <tr class="bg-lightblue font-weight-bold">
+                                                                                <td>Cost Center</td>
+                                                                                <td>Sub Cost Center</td>
+                                                                                <td>Item</td>
+                                                                                <td>Warehouse</td>
+                                                                                <td>Ledger</td>
+                                                                                <td>Debit</td>
+                                                                                <td>Credit</td>
+                                                                            </tr>
+                                                                            @php $gross_price = 0; @endphp
+                                                                            @foreach($ftc->items as $ldgr)
+                                                                            {{-- @if($ldgr->inventory_account_id) --}}
+                                                                            @php $gross_price += $ldgr->price; @endphp
+                                                                            <tr class="get-sub-cost-center">
+                                                                                <td rowspan="2">
+                                                                                    <select name="cost_centre[]" class="form-control cost_center_id" required>
+                                                                                        <option value="">Select</option>
+                                                                                    @foreach($ftc->cost_centers as $cost_center)
+                                                                                        <option value="{{ $cost_center->id }}">{{ $cost_center->name }}</option>
                                                                                     @endforeach
-                                                                                    </optgroup>
-                                                                                    @endif
-                                                                                @endforeach
-                                                                                </select>
-                                                                            </td>
-                                                                            <td class="text-right">{{ $ldgr->price }}</td>
-                                                                            <td class="text-right"></td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td class="text-right font-weight-bold">
-                                                                                {{ $ldgr->coa ? '['.$ldgr->coa_code.'] '. $ldgr->coa : '-' }}
-                                                                                <input type="hidden" name="cr_coa_id[]" value="{{ $ldgr->coa_id }}">
-                                                                                <input type="hidden" name="amount[]" value="{{ $ldgr->price }}">
-                                                                                <input type="hidden" name="stock_in_id[]" value="{{ $ldgr->stock_in_id }}">
-                                                                            </td>
-                                                                            <td class="text-right"></td>
-                                                                            <td class="text-right">{{ $ldgr->price }}</td>
-                                                                        </tr>
-                                                                        {{-- @endif --}}
-                                                                        @endforeach
-                                                                        <tr class="bg-lightblue">
-                                                                            <td></td>
-                                                                            <td></td>
-                                                                            <td></td>
-                                                                            <td class="font-weight-bold">Total</td>
-                                                                            <td class="text-right font-weight-bold">
-                                                                                {{ $gross_price }}
-                                                                            </td>
-                                                                            <td class="text-right font-weight-bold">
-                                                                                {{ $gross_price }}
-                                                                            </td>
-                                                                        </tr>
-                                                                    </table>
+                                                                                    </select>
+                                                                                </td>
+                                                                                <td rowspan="2">
+                                                                                    <select name="sub_cost_center_id[]" class="form-control sub_cost_center_id d-none">
+                                                                                        <option value="">Select</option>
+                                                                                    @foreach($ftc->cost_centers as $sub_cost_center)
+                                                                                        @if($sub_cost_center->name != 'COMMON')
+                                                                                        <option value="{{ $sub_cost_center->id }}">{{ $sub_cost_center->name }}</option>
+                                                                                        @endif
+                                                                                    @endforeach
+                                                                                    </select>
+                                                                                </td>
+                                                                                <td rowspan="2" class="text-left">
+                                                                                    {{ $ldgr->item_name }}
+                                                                                </td>
+                                                                                <td rowspan="2" class="text-left">
+                                                                                    {{ $ldgr->warehouse }}
+                                                                                </td> 
+                                                                                <td>
+                                                                                    <select name="dr_coa_id[]" class="form-control" required>
+                                                                                    <option value="">Select</option>
+                                                                                    @foreach($coa as $choa)
+                                                                                        @if(count($choa['coacc']) > 0)
+                                                                                        <optgroup label="[{{ $choa['code'] }}] {{ $choa['name'] }}">
+                                                                                        @foreach($choa['coacc'] as $coac)
+                                                                                        <option value="{{ $coac['id'] }}" @if($ldgr->expense_head_id == $coac['id']) selected @endif>
+                                                                                            &nbsp;&nbsp;&nbsp;[{{ $coac['code'] }}] {{ $coac['name'] }}
+                                                                                        </option>
+                                                                                        @endforeach
+                                                                                        </optgroup>
+                                                                                        @endif
+                                                                                    @endforeach
+                                                                                    </select>
+                                                                                </td>
+                                                                                <td class="text-right">{{ $ldgr->price }}</td>
+                                                                                <td class="text-right"></td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td class="text-right font-weight-bold">
+                                                                                    {{ $ldgr->coa ? '['.$ldgr->coa_code.'] '. $ldgr->coa : '-' }}
+                                                                                    <input type="hidden" name="cr_coa_id[]" value="{{ $ldgr->coa_id }}">
+                                                                                    <input type="hidden" name="amount[]" value="{{ $ldgr->price }}">
+                                                                                    <input type="hidden" name="stock_in_id[]" value="{{ $ldgr->stock_in_id }}">
+                                                                                </td>
+                                                                                <td class="text-right"></td>
+                                                                                <td class="text-right">{{ $ldgr->price }}</td>
+                                                                            </tr>
+                                                                            {{-- @endif --}}
+                                                                            @endforeach
+                                                                            <tr class="bg-lightblue">
+                                                                                <td></td>
+                                                                                <td></td>
+                                                                                <td></td>
+                                                                                <td class="font-weight-bold">Total</td>
+                                                                                <td class="text-right font-weight-bold">
+                                                                                    {{ $gross_price }}
+                                                                                </td>
+                                                                                <td class="text-right font-weight-bold">
+                                                                                    {{ $gross_price }}
+                                                                                </td>
+                                                                            </tr>
+                                                                        </table>
+                                                                    </div>
                                                                 </div>
                                                             </div>
 
-                                                            <div class="form-group row mb-0 mt-4">
+                                                            <div class="form-group row mb-0 mt-2">
+                                                                <div class="col-md-12">
+                                                                    <textarea class="form-control" name="notes" placeholder="Notes"></textarea>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="form-group row mb-0 mt-2">
                                                                 <div class="col-md-12 text-right">
-                                                                    <button class="btn btn-primary submit-btn mb-4 mr-4">Submit</button>
+                                                                    <button class="btn btn-primary submit-btn">Submit</button>
                                                                 </div>
                                                             </div>
                                                         </form>

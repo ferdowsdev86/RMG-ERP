@@ -1175,7 +1175,7 @@ export default {
                                 }
 
                                 this.tableData = response.data.value;
-                                // console.log(this.tableData);
+                                console.log(this.tableData);
                                 // console.log('this.tableData');
                                 // console.log(this.tableData);
 
@@ -1222,8 +1222,8 @@ export default {
                                         this.largestNthHour = 23;
                                      }  
                                     //  console.log(this.largestNthHour); 
-                                    //   console.log(StartHours); 
-                                    //     console.log("StartHours"); 
+                                      console.log(StartHours); 
+                                        console.log("StartHours"); 
                                    
                                     // push the dynamic ordinal column till largest nth hour entry
                                     for (let i = 1; i <= this.largestNthHour; i++) {
@@ -1237,6 +1237,11 @@ export default {
                                         }
                                         this.nthColumns.push(this.ordinal_suffix_of(parseInt(i)));
                                         pushAt++;
+                                    }
+                                    console.log(this.largestNthHour);
+                                    if(StartHours < 1){
+                                        StartHours = 1;
+                                         this.largestNthHour = 4;
                                     }
 
                                     pushAt = 7;

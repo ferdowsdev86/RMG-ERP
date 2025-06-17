@@ -28,6 +28,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('gsl-challan-data', 'GSLChallanController@dataTable');
     Route::post('gsl-challan-roll-list', 'GSLChallanController@rollList');
     Route::post('gsl-challan-challan-status-update', 'GSLChallanController@approveStatusUpdate');
+    Route::get('gsl-challan-order-list', 'GSLChallanController@orderList');
 
     //Store Wash Challan
     Route::resource('wash-challan', 'StoreWashChallanController');
@@ -52,6 +53,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('get-article-by-color-challan', 'ReportBuilderController@getArtByClrChallan');
 
         Route::patch('four-point-inspection/mark-as-binable', 'ReportBuilderController@markAsBinable');
+        Route::post('roll-informations', 'ReportBuilderController@rollInformations');
     });
 
     // search

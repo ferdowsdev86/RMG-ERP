@@ -192,6 +192,7 @@
                                     <th class="py-1">Bill No</th>
                                     <th class="py-1">iS Project</th>
                                     <th class="py-1" width="250">Amount</th>
+                                    <th></th>
                                 </tr>
                                 <tr v-for="(b_data, i) in responseData.rslt" :key="i">
                                     <td class="text-center">{{ b_data.date }}</td>
@@ -206,6 +207,12 @@
                                         </label>
                                     </td>
                                     <td class="text-right">{{ formattedNumber(b_data.amount) }}</td>
+                                    <td class="text-center">
+                                        <button class="btn btn-danger btn-xs" @click="remove_paid_bill(b_data)" :disabled="removeBtnLoader">
+                                            <i class="fa fa-spin fa-spinner" v-if="removeBtnLoader"></i>
+                                            <i class="fa fa-times" v-else></i>
+                                        </button>
+                                    </td>
                                 </tr>
                                 <tr class="bg-aliceblue text-right">
                                     <th class="py-1"></th>
@@ -253,6 +260,7 @@ export default {
     },
     data() {
         return {
+            removeBtnLoader: false,
             loader: false,
             modalView: false,
             billingData: false,
@@ -318,6 +326,18 @@ export default {
         // },
     },
     methods: {
+        async remove_paid_bill(val){
+            this.removeBtnLoader = true;
+            await axios.get('/accounting/supplier-aging-report/make-bill-paid/'+val.id+'/'+val.type)
+            .then((rsp) => {
+                // console.log(rsp.data);
+                this.bill_details(this.supplierInfo);
+                this.removeBtnLoader = false;
+            })
+            .catch((error) => {
+                console.log(error);
+            });
+        },
         getDataLoad() {
             console.log(this.filter.supplier_id);
             this.options.getData = [];

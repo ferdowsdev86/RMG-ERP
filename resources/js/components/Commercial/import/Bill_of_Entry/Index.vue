@@ -313,7 +313,7 @@
                                                 <div class="col-md-6">
                                                     <div class="form-group m-0 has-float-label">
                                                         <input type="text" id="others_charge" class="form-control text-right" v-model="fields.others_charge" autocomplete="off" required />
-                                                        <label for="others_charge">Others Charge</label>
+                                                        <label for="others_charge">Port Damarage Charge</label>
                                                         <!-- <small v-if="errors.assesment_value" class="text-danger">{{ errors.assesment_value[0] }}</small> -->
                                                     </div>
                                                 </div>

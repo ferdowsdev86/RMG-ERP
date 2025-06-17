@@ -3044,19 +3044,23 @@ class SalesContractController extends Controller
             ->toArray();
         
         // dd($hs_code_query);
+        $salesAmend = SalesContractAmend::where("cm_sales_contract_id", $id)
+            ->get()
+            ->keyBy("id");
         if(!empty($request->amend_seclected_id)) {
             $amend = SalesContractAmend::where("cm_sales_contract_id", $id)->where('id',$request->amend_seclected_id)
             ->get()
             ->keyBy("id");
+            $salesAmend = collect($salesAmend)->where('id', '<=', $request->amend_seclected_id);
         }else {
             $amend = SalesContractAmend::where("cm_sales_contract_id", $id)->where('lock_status',1)
             ->get()
             ->keyBy("id");
             
         }
+        
         $last_amend = collect($amend)->last();
         $last_amend_id = collect($amend)->last()->id;
-        
         if (!empty($request->amend_seclected_id)) {
             $last_amend = $amend->firstWhere('id', $request->amend_seclected_id);
             if ($amend->firstWhere('id', $request->amend_seclected_id)) {
@@ -3525,8 +3529,6 @@ class SalesContractController extends Controller
                 ->where("co.order_type","<>",'2')
                 ->get();
 
-
-
                $amend_info = DB::table("cm_sales_contract_amend")
                ->where("id",$last_amend_id)
                ->first();
@@ -3623,25 +3625,25 @@ class SalesContractController extends Controller
                 ->where("order_type",'!=', 2)
                 ->get();
         }
-
-        if ($sales->mr_buyer->b_id == 49 && count($amend) > 1) {
-            foreach ($amend as $key => $element) {
+        // dd($sales->mr_buyer->b_id, ($amend));
+        if ($sales->mr_buyer->b_id == 49 && count($salesAmend) > 1) {
+            foreach ($salesAmend as $key => $element) {
                 if ($element["amend_no"] == 0) {
-                    unset($amend[$key]);
+                    unset($salesAmend[$key]);
                 } else {
-                    $sales->amend_info = $amend;
-                    $sales->amend_row_span = count($amend);
+                    $sales->amend_info = $salesAmend;
+                    $sales->amend_row_span = count($salesAmend);
                 }
             }
         }
          else {
             $sales->last_amend_no =
                 collect($sales_order)->count() > 0
-                    ? collect($amend)->last()->amend_no
+                    ? collect($salesAmend)->last()->amend_no
                     : "";
             $sales->elc_amend_date =
-                collect($amend)->count() > 0
-                    ? collect($amend)->last()->elc_amend_date
+                collect($salesAmend)->count() > 0
+                    ? collect($salesAmend)->last()->elc_amend_date
                     : "";
         }
 
@@ -3888,7 +3890,8 @@ class SalesContractController extends Controller
 
         }
         elseif ($sales->mr_buyer->b_id == 49)
-         {
+        {
+            // dd($sales->amend_info);
             $pdf = PDF::loadView( "merch.salescontract.report-pdf-gstar",compact("sales", "sales_order") );
             return $pdf->stream("sales-contract-" . $sales->lc_contract_no . ".pdf");
         }

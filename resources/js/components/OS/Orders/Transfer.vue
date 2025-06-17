@@ -1010,29 +1010,14 @@ export default {
                     $.notify(response.data.message, response.data.type);
                     if(response.data.type == 'success')
                     {
-                        this.isCheckAll = false;
+                        this.uncheckAll();
                         this.filter();
                     }else{
                         this.errors = response.data.errors;
-                        console.log(this.errors);
+                        // console.log(this.errors);
                     }
                     $('.app-loader').hide();
                     this.dialogConfirm = false;
-                    // if (response.data.status === true) {
-                    //     $.notify(response.data.message, 'success');
-                    // } else {
-                    //     const uniqueErrorMessages = new Set();
-
-                    //     Object.values(response.data.errors).forEach(function (errorArray) {
-                    //         errorArray.forEach(function (errorMsg) {
-                    //             uniqueErrorMessages.add(errorMsg);
-                    //         });
-                    //     });
-
-                    //     uniqueErrorMessages.forEach(function (uniqueErrorMsg) {
-                    //         $.notify(uniqueErrorMsg, 'error');
-                    //     });
-                    // }
                 })
                 .catch(error => {
                     console.log(error);
@@ -1048,7 +1033,7 @@ export default {
             this.order_clr.loader = true;
             this.order_clr.title = item.order_code;
             if(item.data.length === 0){
-                axios.post('/os-order-wise-transfer-color', { order_id: item.order_id })
+                axios.post('/os-order-wise-transfer-color', { order_id: item.order_id, order_qty: item.order_qty, ex_factory: item.order_delivery_date })
                 .then(response => {
                     if(response.data.type == 'success')
                     {
@@ -1095,6 +1080,26 @@ export default {
         totalSelectedQty() {
           this.total_order_qty = this.tableDataList.reduce((sum, item) =>
             item.checked === "1" ? sum + (+item.os_order_qty || 0) : sum, 0);
+        },
+        uncheckAll() {
+            this.isCheckAll = false;
+            // Clear check boxes
+            this.tableDataList.forEach(item => {
+                item.checked = "0";
+            });
+
+            if (this.searchOrder) {
+                const visibleOrderIds = this.tableDataList.map(item => item.order_id);
+                const remainingSelected = this.selectedData.filter(id => !visibleOrderIds.includes(id));
+
+                this.selectedData = remainingSelected;
+                this.order_id = remainingSelected;
+            } else {
+                this.selectedData = [];
+                this.order_id = [];
+            }
+
+            this.total_order_qty = 0;
         }
     }
 };

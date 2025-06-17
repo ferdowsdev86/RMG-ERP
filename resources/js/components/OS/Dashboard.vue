@@ -341,7 +341,7 @@
                                                         <!-- <td>{{ item.os_unit_id }}</td> -->
                                                         <!-- <td>{{ item.buyer_id }}</td> -->
                                                         <td class="bg-custom1">{{ item.order_qty }}</td>
-                                                        <td class="bg-custom1">{{ item.clr_id }}</td>
+                                                        <td class="bg-custom1">{{ modal_result.color_data[item.clr_id] || '-' }}</td>
                                                         <td class="bg-custom1">{{ item.type }}</td>
                                                         <td class="bg-custom1">{{ item.cm }}</td>
                                                         <td class="bg-custom1">{{ item.order_fob }}</td>

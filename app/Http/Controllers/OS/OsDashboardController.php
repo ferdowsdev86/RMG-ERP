@@ -202,6 +202,7 @@ class OsDashboardController extends Controller
             $data['type'] = 'success';
             $data['values'] = [
                 'unit' => $unitNames[$request->unit_id] ?? null,
+                'color_data' => collect(material_color_by_id())->pluck('clr_name', 'clr_id'),
                 'summary' => $summary,
                 'data' => $groupedData->values(),
             ];

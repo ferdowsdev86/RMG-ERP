@@ -378,11 +378,11 @@ class OsOrdersController extends Controller
             $updateMrOrd = [];
             foreach ($orderTransfer as $key => $ord) {
                 // check and get order po clr
-                if(!isset($ordsClr[$ord['order_id']]) && count($ord['data']) == 0){
+                /*if(!isset($ordsClr[$ord['order_id']]) && count($ord['data']) == 0){
                     $data['message'] = $ord['order_code'].' Order PO Not Found!';
                     DB::rollback();
                     return $data;
-                }
+                }*/
                 $style = $this->getStyleCode($ord);
                 // dd($style);
                 $insOrd = collect($ord)->only(['season', 'product_type', 'month_year', 'pcd', 'cm', 'order_fob', 'odd', 'mr_style'])
@@ -403,6 +403,7 @@ class OsOrdersController extends Controller
                 $orderCodeNo = $this->getOrderCode($osUnit);
                 $insOrd['os_order_code'] = $orderCodeNo['order_no'];
                 $insOrd['order_sl'] = $orderCodeNo['order_sl'];
+
                 $ordId = OsOrder::create($insOrd->toArray())->id;
                 // $ordId = 1;
                 if($ord['max_cm'] < $ord['cm']) {
@@ -412,8 +413,13 @@ class OsOrdersController extends Controller
                 if(isset($ord['data']) && count($ord['data']) > 0){
                     $setClrData = $ord['data'];
                 }else{
-                    $setClrData = $ordsClr[$ord['order_id']];
+                    $setClrData = $ordsClr[$ord['order_id']]??null;
+                    if($setClrData == null) {
+                        $ord['ex_factory'] = $ord['order_delivery_date'];
+                        $setClrData = $this->makeColorData((object)$ord);
+                    }
                 }
+                
                 $ordClrData = collect($setClrData)->where('clr_qty', '>', 0)->map(function ($item) use($osUnit, $ordId){
                     return collect($item)->only(['mr_order_id', 'delivery_date', 'clr_id', 'clr_qty'])
                         ->merge([
@@ -435,6 +441,7 @@ class OsOrdersController extends Controller
                     'keyval' => $ord['order_id']
                 ];
             }
+            // dd($insOrd, $insertOrdClr, $updateMrOrd);
             if(count($insertOrdClr) > 0){
                 DB::table('mbm_os.os_order_color')->insert($insertOrdClr);
             }
@@ -445,6 +452,7 @@ class OsOrdersController extends Controller
                 ->whereKey('order_id')
                 ->bulkup($updateMrOrd);
             }
+            
             $data['message'] = 'Successfully Transfer Order';
             $data['type'] = 'success';
             DB::commit();
@@ -798,6 +806,7 @@ class OsOrdersController extends Controller
     public function transfreOrdClrData(Request $request)
     {
         $data['type'] = 'error';
+        // dd($request->all());
         try {
             $po = DB::table('mr_purchase_order as p')
                 ->select('p.clr_id', 'clr.clr_name','p.po_ex_fty as delivery_date', 'p.mr_order_entry_order_id as mr_order_id', 
@@ -809,7 +818,10 @@ class OsOrdersController extends Controller
                 ->groupBy('p.po_id')
                 ->orderBy('p.po_ex_fty', 'asc')
                 ->get(); 
-
+            if ($po->isEmpty()) {
+                $po = $this->makeColorData($request);
+            }
+            // dd($po);
             $transferOrder = DB::table('mbm_os.os_order_color')
                 ->where('mr_order_id', $request->order_id)
                 ->pluck('clr_qty', DB::raw('CONCAT_WS("_", mr_order_id, clr_id) as ord_clr'));
@@ -833,6 +845,21 @@ class OsOrdersController extends Controller
             $data['message'] = $e->getMessage();
         }
         return response()->json($data);
+    }
+
+    public function makeColorData($request='')
+    {
+        return collect([
+            (object)[
+                'clr_id' => 0,
+                'clr_name' => '-',
+                'delivery_date' => date('Y-m-d', strtotime($request->ex_factory)),
+                'mr_order_id' => $request->order_id,
+                'po_clr_qty' => $request->order_qty,
+                'clr_qty' => $request->order_qty,
+                'ord_clr' => $request->order_id . '_0',
+            ]
+        ]);
     }
 
     public function transferCreate(Request $request)

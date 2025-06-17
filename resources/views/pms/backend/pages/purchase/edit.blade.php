@@ -321,6 +321,7 @@
                                     @endforeach --}}
                                 </div>
                             </div>
+                            @if((int) $purchaseOrder->notified_to <> (int) auth()->user()->id)
                             <div class="row">
                                 <div class="col-lg-4">
                                     <select class="form-control" name="new_payment_terms_id">
@@ -334,6 +335,7 @@
                                     <label class="text-danger">New payment terms of this PO will have to approve from your reporting boss.</label>
                                 </div>
                             </div>
+                            @endif
                             @else
                                 <input type="hidden" name="new_payment_terms_id" value="">
                             @endif

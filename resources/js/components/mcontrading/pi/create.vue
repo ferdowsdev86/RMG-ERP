@@ -152,17 +152,31 @@
                                             <th>Total</th>
                                         </tr>
                                     </thead>
-                                    <tbody>
-                                        <template v-for="(lcDt, lcDtI) in form.adjustedItems">
+                                    <tbody>                                        
+                                        <template v-for="(dt, i) in form.items">
+                                            <tr v-if="dt.item_name" :key="i">
+                                                <td class="text-center">{{ i+1 }}</td>
+                                                <td>{{ dt.item_name }}</td>
+                                                <td class="text-center">{{ dt.qty }}</td>
+                                                <td class="text-center">{{ dt.uom }}</td>
+                                                <td class="text-right">
+                                                    <input type="text" step="0.01" class="form-control text-right" @input="onChangeUnit(dt, 1)" v-model="dt.unit_price_lc">
+                                                </td>
+                                                <td class="text-right">{{ parseFloat(dt.qty * dt.unit_price_lc).toFixed(2) }}</td>
+                                            </tr>
+                                        </template>
+                                        <!-- <template v-for="(lcDt, lcDtI) in form.adjustedItems">
                                             <tr v-if="lcDt.item_name" :key="lcDtI">
                                                 <td class="text-center">{{ lcDtI+1 }}</td>
                                                 <td>{{ lcDt.item_name }}</td>
                                                 <td class="text-center">{{ lcDt.qty }}</td>
                                                 <td class="text-center">{{ lcDt.uom }}</td>
-                                                <td class="text-right">{{ lcDt.unit_price }}</td>
+                                                <td class="text-right">
+                                                    <input type="text" step="0.01" class="form-control text-right" @input="rowCalc(lcDt)" v-model="lcDt.unit_price">
+                                                </td>
                                                 <td class="text-right">{{ lcDt.total }}</td>
-                                            </tr>    
-                                        </template>
+                                            </tr>
+                                        </template> -->
                                     </tbody>
                                     <tfoot>
                                         <tr>
@@ -189,16 +203,30 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <template v-for="(lcDt, lcDtI) in form.adjustedItemsTT">
-                                            <tr v-if="lcDt.item_name" :key="lcDtI">
-                                                <td class="text-center">{{ lcDtI+1 }}</td>
-                                                <td>{{ lcDt.item_name }}</td>
-                                                <td class="text-center">{{ lcDt.qty }}</td>
-                                                <td class="text-center">{{ lcDt.uom }}</td>
-                                                <td class="text-right">{{ lcDt.unit_price }}</td>
-                                                <td class="text-right">{{ lcDt.total }}</td>
-                                            </tr>    
+                                        <template v-for="(dt, i) in form.items">
+                                            <tr v-if="dt.item_name" :key="i">
+                                                <td class="text-center">{{ i+1 }}</td>
+                                                <td>{{ dt.item_name }}</td>
+                                                <td class="text-center">{{ dt.qty }}</td>
+                                                <td class="text-center">{{ dt.uom }}</td>
+                                                <td class="text-right">
+                                                    <input type="text" step="0.01" class="form-control text-right" @input="onChangeUnit(dt, 2)" v-model="dt.unit_price_tt">
+                                                </td>
+                                                <td class="text-right">{{ parseFloat(dt.qty * dt.unit_price_tt).toFixed(2) }}</td>
+                                            </tr>
                                         </template>
+                                        <!-- <template v-for="(lcTt, lcTtI) in form.adjustedItemsTT">
+                                            <tr v-if="lcTt.item_name" :key="lcTtI">
+                                                <td class="text-center">{{ lcTtI+1 }}</td>
+                                                <td>{{ lcTt.item_name }}</td>
+                                                <td class="text-center">{{ lcTt.qty }}</td>
+                                                <td class="text-center">{{ lcTt.uom }}</td>
+                                                <td class="text-right">
+                                                    <input type="number" step="0.01" class="form-control text-right" @input="rowCalc(lcTt)" v-model="lcTt.unit_price">
+                                                </td>
+                                                <td class="text-right">{{ lcTt.total }}</td>
+                                            </tr>    
+                                        </template> -->
                                     </tbody>
                                     <tfoot>
                                         <tr>
@@ -270,7 +298,11 @@ export default {
                         uom_id: "",
                         qty: "",
                         unit_price: "",
-                        total: ""
+                        total: "",
+                        unit_price_lc: "",
+                        total_lc_val: "",
+                        unit_price_tt: "",
+                        total_tt_val: ""
                     }
                 ]
             }
@@ -299,7 +331,63 @@ export default {
     },
 
     methods: {
-        applyReducedTotal() {
+        price_calc(row){
+            row.total = row.qty * row.unit_price;
+            this.calc_lc_cash_portion(2);
+        },
+        onChangeUnit(val, num){
+            if(num === 1){
+                val.unit_price_tt = parseFloat(val.unit_price - val.unit_price_lc);
+            } else {
+                val.unit_price_lc = parseFloat(val.unit_price - val.unit_price_tt);
+            }
+
+            this.form.pi_lc_portion = this.form.items.reduce((sum, item) => {
+                console.log(parseFloat(item.unit_price_lc) * parseFloat(item.qty));
+                return sum + parseFloat(item.unit_price_lc) * parseFloat(item.qty);
+            }, 0);
+
+            this.form.pi_cash_portion = this.form.items.reduce((sum, item) => {
+                console.log(parseFloat(item.unit_price_tt) * parseFloat(item.qty));
+                return sum + parseFloat(item.unit_price_tt) * parseFloat(item.qty);
+            }, 0);
+        },
+        calc_lc_cash_portion(type){
+            if(type == 1){
+                this.form.pi_cash_portion = this.grandTotal - this.form.pi_lc_portion;
+            } else {
+                this.form.pi_lc_portion = this.grandTotal - this.form.pi_cash_portion;
+            }
+
+            const originalTotal = this.form.items.reduce((sum, item) => {
+                return sum + parseFloat(item.unit_price) * parseFloat(item.qty);
+            }, 0);
+            
+            this.form.items = this.form.items.map(item => {
+                // console.log(k, ind); 
+                const itemTotal = parseFloat(item.unit_price) * parseFloat(item.qty);
+                const ratio = itemTotal / originalTotal;
+
+                const newItemTotal = ratio * this.form.pi_lc_portion;
+                const newUnitPrice = newItemTotal / parseFloat(item.qty);
+                const newUnitPriceTT = item.unit_price - newUnitPrice;
+                const newTotalPriceTT = newUnitPriceTT * item.qty;
+                return {
+                    ...item,
+                    master_unit_price: item.unit_price,
+                    unit_price_lc: parseFloat(newUnitPrice).toFixed(2),
+                    total_lc_val: parseFloat(newItemTotal).toFixed(2),
+                    unit_price_tt: parseFloat(newUnitPriceTT).toFixed(2),
+                    total_tt_val: parseFloat(newTotalPriceTT).toFixed(2)
+                };
+            });
+
+            console.log(this.form.items);
+
+            // this.applyReducedTotal();
+            // this.applyReducedTotalTT();
+        },
+        applyReducedTotal(i = null) {
             const originalTotal = this.form.items.reduce((sum, item) => {
                 return sum + parseFloat(item.unit_price) * parseFloat(item.qty);
             }, 0);
@@ -310,8 +398,6 @@ export default {
 
                 const newItemTotal = ratio * this.form.pi_lc_portion;
                 const newUnitPrice = newItemTotal / parseFloat(item.qty);
-                // console.log(newUnitPrice);
-                // console.log(newItemTotal);
                 return {
                     ...item,
                     master_unit_price: item.unit_price,
@@ -319,11 +405,8 @@ export default {
                     total: newItemTotal.toFixed(2)
                 };
             });
-            
-            console.log(this.form.adjustedItems);
         },
-
-        applyReducedTotalTT() {
+        applyReducedTotalTT(i = null) {
             const originalTotal = this.form.items.reduce((sum, item) => {
                 return sum + parseFloat(item.unit_price) * parseFloat(item.qty);
             }, 0);
@@ -334,29 +417,14 @@ export default {
 
                 const newItemTotal = ratio * this.form.pi_cash_portion;
                 const newUnitPrice = newItemTotal / parseFloat(item.qty);
-                // console.log(newUnitPrice);
-                // console.log(newItemTotal);
                 return {
                     ...item,
                     unit_price: newUnitPrice.toFixed(2),
                     total: newItemTotal.toFixed(2)
                 };
             });
-            
-            console.log(this.form.adjustedItemsTT);
         },
 
-        calc_lc_cash_portion(type){            
-            if(type == 1){
-                this.form.pi_cash_portion = this.grandTotal - this.form.pi_lc_portion;
-            } else {
-                this.form.pi_lc_portion = this.grandTotal - this.form.pi_cash_portion;
-            }
-
-            this.applyReducedTotal();
-            this.applyReducedTotalTT();
-        },
-        
         bookingSearch(){
             axios.get('/merch/booking/search', {
                 params: {terms: this.booking.search}
@@ -382,11 +450,7 @@ export default {
                     $.notify(rsp.data.msg, rsp.data.type);
                 }
             });
-        },
-        price_calc(row){
-            row.total = row.qty * row.unit_price;
-            this.calc_lc_cash_portion(2);
-        },
+        },        
         fileChange(e) {
             this.form.attachments = e.target.files[0];
         },
@@ -498,5 +562,8 @@ export default {
 <style scoped>
 .card-title {
     font-weight: bold;
+}
+input.form-control{
+    border-radius: 3px;
 }
 </style>

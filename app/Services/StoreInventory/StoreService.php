@@ -79,7 +79,7 @@ class StoreService extends BaseService
                     ) as receive_qty
                 "),
                     DB::raw('count(fcr.roll_no) as roll'),
-                    DB::raw("CONCAT_WS('-', CASE WHEN fcr.order_id IS NOT NULL THEN fcr.order_id ELSE fcr.gi_order_id END, CASE WHEN fcr.aw_clr_id > 0 THEN fcr.aw_clr_id ELSE 'n/a' END, fcr.unit_id) as ocu_key"),
+                    DB::raw("CONCAT_WS('-', CASE WHEN fcr.order_id IS NOT NULL THEN fcr.order_id ELSE fcr.gi_order_id END, CASE WHEN fcr.gi_clr_id > 0 THEN fcr.gi_clr_id ELSE 'n/a' END, fcr.unit_id) as ocu_key"),
                     // 'btb.lc_number',
                     // 'f.file_no',
                     'fcr.art_id',

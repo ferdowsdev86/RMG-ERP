@@ -5,7 +5,7 @@
                 <div class="panel iq-card-block iq-card-stretch iq-card-height">
                     <div class="panel-heading d-flex justify-content-between pb-0">
                         <h4 class="card-title text-primary mb-1">
-                            <a v-if="attributes.fields.opr_id == '2' && attributes.fields.status == 'In'" :href="url+'/production/production-scan-input?opr_id=2'" class="btn btn-sm btn-outline-danger"> <i class="fa fa-angle-double-left"></i> Back </a>
+                            <a v-if="attributes.fields.opr_id == '2' && attributes.fields.status == 'In'" :href="url+'/production/production-scan-input?opr_id=2&floor_id='+attributes.fields.floor_id" class="btn btn-sm btn-outline-danger"> <i class="fa fa-angle-double-left"></i> Back </a>
                             <em style="font-size: 18px; font-weight:bold" v-if="attributes.fields.opr_id == '2'">Sewing</em>
                             <em style="font-size: 18px; font-weight:bold" v-if="attributes.fields.opr_id == '3'">Finishing</em>
                             <em style="font-size: 18px; font-weight:bold" v-if="attributes.fields.status == 'Out'"> Production</em>

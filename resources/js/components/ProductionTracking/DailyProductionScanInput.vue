@@ -23,6 +23,12 @@
                                 <label for="floor">Floor</label>
                             </div>
                         </div>
+                        <div class="col-sm-3 pr-0 pb-0">
+                            <div class="form-group has-float-label">
+                                <v-select v-model="fields.scan_category" :options="scan_option" label="label" :reduce="(scan) => scan.key" placeholder="Choose Scan Mode..." id="scan_category"></v-select>
+                                <label for="scan_category">Scan Mode</label>
+                            </div>
+                        </div>
                         
                     </div>
                 </div>
@@ -31,7 +37,7 @@
                 <div class="panel-heading">Floor Wise Line</div>
                 <div class="panel-body">
                     <div class="line-box" v-for="(line, i) in attributes.lineList[fields.floor_id]" :key="i">
-                        <a class="nav-year" :href="url+'/production/production-scan-process?opr_id=2&status=In&scan_category=machine&line_id='+line.hr_line_id" data-toggle="tooltip" data-placement="top" title="" :data-original-title="'Line - '+line.hr_line_name">
+                        <a class="nav-year" :href="url+'/production/production-scan-process?opr_id=2&status=In&scan_category='+fields.scan_category+'&line_id='+line.hr_line_id+'&floor_id='+fields.floor_id" data-toggle="tooltip" data-placement="top" title="" :data-original-title="'Line - '+line.hr_line_name">
                             Line - {{ line.hr_line_name }}
                         </a>
                     </div>
@@ -61,16 +67,23 @@ export default {
             fields: {
                 unit_id: '',
                 floor_id: '',
-                line_id: ''
+                line_id: '',
+                scan_category: 'Scanner'
             },
             lineList:[],
             unitList: [],
-
+            scan_option: [
+                { key: 'machine', label: "Scanner" },
+                /*{ key: 'camera', label: "Camera" },*/
+            ]
         };
     },
     props:['attributes'],
     mounted() { 
-        this.fields.unit_id = this.attributes.unit_id;       
+        this.fields.unit_id = this.attributes.unit_id;
+        if(typeof this.attributes.floor_id !== 'undefined' && this.attributes.floor_id != null && this.attributes.floor_id != 'undefined') {
+            this.fields.floor_id = this.attributes.floor_id;
+        }      
         this.getFloors();
     },
     created() {

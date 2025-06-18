@@ -282,7 +282,7 @@
                                             </div>
 
                                             <div class="col-md-6">
-                                                <div class="form-group has-float-label has-required pl-0"
+                                                <div class="form-group has-float-label pl-0"
                                                     style="margin-bottom: 0px;">
                                                     <!-- <v-select
                                                         v-model="fields.used_by"
@@ -305,7 +305,7 @@
                                                 </div>
                                             </div>
                                             <div class="col-md-6 col-sm-4">
-                                                <div class="form-group has-required has-float-label">
+                                                <div class="form-group has-float-label">
                                                     <input type="text" class="form-control" id="driver_name" v-model="fields.rent_amount">
                                                     <label for="driver_name">Rent Amount</label>
                                                     <small v-if="errors.driver_name" class="text-danger">{{ errors.driver_name[0] }}</small>

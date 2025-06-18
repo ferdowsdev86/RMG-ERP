@@ -5,7 +5,7 @@
                 <div class="panel iq-card-block iq-card-stretch iq-card-height">
                     <div class="panel-heading d-flex justify-content-between pb-0">
                         <h4 class="card-title text-primary mb-1">
-                            <a v-if="attributes.fields.opr_id == '2' && attributes.fields.status == 'In'" :href="url+'/production/production-scan-input?opr_id=2&floor_id='+attributes.fields.floor_id" class="btn btn-sm btn-outline-danger"> <i class="fa fa-angle-double-left"></i> Back </a>
+                            <a v-if="attributes.fields.opr_id == '2' && attributes.fields.status == 'In'" :href="url+'/production/production-scan-input?opr_id=2&floor_id='+attributes.fields.floor_id+'&scan_category='+attributes.fields.scan_category" class="btn btn-sm btn-outline-danger"> <i class="fa fa-angle-double-left"></i> Back </a>
                             <em style="font-size: 18px; font-weight:bold" v-if="attributes.fields.opr_id == '2'">Sewing</em>
                             <em style="font-size: 18px; font-weight:bold" v-if="attributes.fields.opr_id == '3'">Finishing</em>
                             <em style="font-size: 18px; font-weight:bold" v-if="attributes.fields.status == 'Out'"> Production</em>
@@ -17,19 +17,27 @@
                         <div class="row">
                             <div :class="attributes.line_id !== ''?'col-sm-12':'col-sm-9 pr-0'" >
                                 <div class="barcode-scan-section">
-                                    <div class="row justify-content-center">
-                                        <div class="col-4">
+                                    <div class="row">
+                                        <div class="col-3">
                                             <div class="form-group has-float-label">
                                                 <span style="font-size: 25px; margin-top:10px" class="text-danger" >Input: {{ po_info.total_prod_count }} / {{ po_info.target_qty }}</span>
                                             </div>
                                         </div>
-                                        <div class="col-4">
+                                        <div v-if="attributes.fields.scan_category == 'camera'" class="col-6">
+                                            <div>
+                                                <div v-show="isScanning" id="scanner" style="width: 85%; margin: 0 auto;"></div>
+                                            </div>
+                                        </div>
+                                        <div :class="attributes.fields.scan_category == 'camera'?'col-3':'col-4'">
                                             <div class="form-group has-float-label">
                                                 <input type="text" class="form-control qrcode-box" id="barcode" @keyup.enter="insertData" v-model="barcode" placeholder="Scan/Type Barcode" autocomplete="off" autofocus :readonly="line_id == ''" ref="barcode">
                                                 <label for="barcode">Barcode</label>
                                             </div>
+                                            <div v-if="attributes.fields.scan_category == 'camera'" class="form-group has-float-label">
+                                                <p><a @click="onClickShowQR()">{{ last_code }}</a></p>
+                                            </div>
                                         </div>
-                                        <div class="col-4">
+                                        <div v-if="attributes.fields.scan_category != 'camera'" class="col-3">
                                             <div class="form-group has-float-label">
                                                 <p><a @click="onClickShowQR()">{{ last_code }}</a></p>
                                             </div>
@@ -177,7 +185,7 @@
     </div><!-- /.page-content -->
 </template>
 <script>
-
+import { Html5Qrcode } from "html5-qrcode";
 export default {
     name: "ProductionBarCodeScan",
     components: { },
@@ -201,7 +209,10 @@ export default {
             noRearCamera: false,
             noFrontCamera: false,
             line_info: {},
-            bundle_head:{}
+            bundle_head:{},
+            isScanning: false,
+            html5QrCode: null,
+            currentFacingMode: 'user',
         };
     },
     props:['attributes'],
@@ -222,7 +233,13 @@ export default {
             }else{
                 this.result_data = [];
             }
-        } 
+        }
+        if(typeof this.attributes.fields.scan_category !== 'undefined' && this.attributes.fields.scan_category == 'camera') {
+            this.isScanning = true;
+            this.$nextTick(() => {
+                    this.startScanner();
+                });
+        }
     },
     watch: {
 
@@ -237,6 +254,54 @@ export default {
         }
     },
     methods: {
+        startScanner() {
+
+            const scannerId = "scanner";
+            this.html5QrCode = new Html5Qrcode(scannerId);
+            const config = {
+                fps: 30, // Adjusted for optimal performance
+                qrbox: (viewfinderWidth, viewfinderHeight) => {
+                const minEdgePercentage = 1; // 70% of the smaller edge
+                const minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
+                const qrboxSize = Math.floor(minEdgeSize * minEdgePercentage);
+                return {
+                    width: qrboxSize,
+                    height: qrboxSize
+                };
+                },
+                aspectRatio: 16 / 9,
+                videoConstraints: {
+                    facingMode: this.currentFacingMode // Use "environment" for back camera
+                }
+            };
+
+            this.html5QrCode
+                .start(
+                { facingMode: this.currentFacingMode },
+                config,
+                (decodedText) => {
+                    this.barcode = decodedText;
+                    if(this.barcode != null && this.barcode.length > 8) {
+                        this.insertData();
+                    }
+                },
+                (error) => {
+                    // console.warn("QR Scan Error:", error);
+                }
+                )
+                .catch((err) => {
+                    console.error("Scanner start failed:", err);
+                });
+        },
+        stopScanner() {
+            if (this.html5QrCode) {
+                this.html5QrCode.stop().then(() => {
+                this.html5QrCode.clear();
+                }).catch((err) => {
+                console.error("Failed to stop scanner", err);
+                });
+            }
+        },
         onClickShowQR(line=null){
             return '';
             if(line === null){

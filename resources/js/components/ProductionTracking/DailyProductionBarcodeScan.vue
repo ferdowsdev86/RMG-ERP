@@ -18,7 +18,7 @@
                             <div :class="attributes.line_id !== ''?'col-sm-12':'col-sm-9 pr-0'" >
                                 <div class="barcode-scan-section">
                                     <div class="row">
-                                        <div class="col-3">
+                                        <div class="col-3 pr-0">
                                             <div class="form-group has-float-label">
                                                 <span style="font-size: 25px; margin-top:10px" class="text-danger" >Input: {{ po_info.total_prod_count }} / {{ po_info.target_qty }}</span>
                                             </div>
@@ -28,7 +28,7 @@
                                                 <div v-show="isScanning" id="scanner" style="width: 85%; margin: 0 auto;"></div>
                                             </div>
                                         </div>
-                                        <div :class="attributes.fields.scan_category == 'camera'?'col-3':'col-4'">
+                                        <div :class="attributes.fields.scan_category == 'camera'?'col-3':'col-4'" class="pr-0">
                                             <div class="form-group has-float-label">
                                                 <input type="text" class="form-control qrcode-box" id="barcode" @keyup.enter="insertData" v-model="barcode" placeholder="Scan/Type Barcode" autocomplete="off" autofocus :readonly="line_id == ''" ref="barcode">
                                                 <label for="barcode">Barcode</label>
@@ -212,7 +212,7 @@ export default {
             bundle_head:{},
             isScanning: false,
             html5QrCode: null,
-            currentFacingMode: 'user',
+            currentFacingMode: 'environment', //'user',
         };
     },
     props:['attributes'],
@@ -258,6 +258,7 @@ export default {
 
             const scannerId = "scanner";
             this.html5QrCode = new Html5Qrcode(scannerId);
+            this.currentFacingMode = this.currentFacingMode === 'user' || this.currentFacingMode === 'environment' ? 'environment' : 'user';
             const config = {
                 fps: 30, // Adjusted for optimal performance
                 qrbox: (viewfinderWidth, viewfinderHeight) => {

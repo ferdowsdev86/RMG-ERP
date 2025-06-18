@@ -17,7 +17,7 @@
                                 <label for="unit">Unit</label>
                             </div>
                         </div>
-                        <div class="col-sm-6">
+                        <div class="col-sm-9">
                             Scan Mode: 
                             <span class="" v-for="(scan, i) in scan_option" :key="i">
                                 <a @click="selectCamera(scan.key)" class="nav-year nowrap mt-0 mb-0" :class="fields.scan_category == scan.key?'nav-year-active':'nav-year'" data-toggle="tooltip" data-placement="top" title="" :data-original-title="'Mode - '+scan.label">

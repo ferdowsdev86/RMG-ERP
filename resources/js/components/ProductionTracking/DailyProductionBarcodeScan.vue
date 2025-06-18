@@ -418,6 +418,9 @@ export default {
                 $.notify(response.data.message, response.data.type);
                 this.last_code = this.barcode;
                 this.barcode = '';
+                if(this.attributes.fields.scan_category == 'camera') {
+                    this.resetCameraFacing();
+                }
                 this.bundle_error.type = response.data.type;
                 this.bundle_error.msg = response.data.message;
                 if(response.data.type == 'success'){
@@ -577,7 +580,17 @@ export default {
                 this.currentFacingMode = this.currentFacingMode === 'user' ? 'environment' : 'user';
                 await this.startScanner();
             } catch (err) {
-                console.error("Error toggling camera:", err);
+                this.bundle_error.type = 'error';
+                this.bundle_error.msg = 'Something wrong!, please reload this page, - '+err;
+            }
+        },
+        async resetCameraFacing() {
+            try {
+                await this.stopScanner();
+                await this.startScanner();
+            } catch (err) {
+                this.bundle_error.type = 'error';
+                this.bundle_error.msg = 'Something wrong!, please reload this page, - '+err;
             }
         },
     }

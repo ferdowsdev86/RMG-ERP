@@ -49,7 +49,7 @@
                                         <div
                                           v-show="isScanning"
                                           id="scanner"
-                                          class="scanner-box"
+                                          class="scanner-box qr-frame"
                                         ></div>
                                       </div>
                                     </div>
@@ -309,9 +309,17 @@ export default {
         },*/
         startScanner() {
             const scannerId = "scanner";
+
+            if (this.html5QrCode) {
+                try {
+                  this.html5QrCode.clear(); // clear any old canvas/video if needed
+                } catch (e) {
+                  console.warn("Clear failed", e);
+                }
+            }
             this.html5QrCode = new Html5Qrcode(scannerId);
-            const config = {
-                fps: 30,
+            /*const config = {
+                fps: 35,
                 qrbox: (viewfinderWidth, viewfinderHeight) => {
                     const minEdgePercentage = 1;
                     const minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
@@ -325,22 +333,58 @@ export default {
                 videoConstraints: {
                     facingMode: this.currentFacingMode
                 }
-            };
+            };*/
+            /*const scannerElement = document.getElementById(scannerId);
+            const containerWidth = scannerElement.offsetWidth || 300;
+            const containerHeight = scannerElement.offsetHeight || 300;
 
+              // Make QR box about 80–90% of container height
+            const qrboxSize = Math.floor(containerHeight * 0.85); // ~255px for 300px container
+
+            const config = {
+                fps: 30,
+                qrbox: {
+                  width: Math.floor(containerWidth * 0.9),
+                  // height: qrboxSize
+                  height: 250
+                },
+                aspectRatio: containerWidth / containerHeight,
+                videoConstraints: {
+                  facingMode: this.currentFacingMode
+                }
+            };*/
+            const scannerElement = document.getElementById("scanner");
+            const containerWidth = scannerElement?.offsetWidth || 300;
+            const containerHeight = scannerElement?.offsetHeight || 300;
+
+            const qrboxSize = Math.max(Math.floor(containerHeight * 0.85), 100); // never below 100px
+
+            const config = {
+              fps: 30,
+              qrbox: {
+                width: qrboxSize,
+                height: qrboxSize
+              },
+              aspectRatio: containerWidth / containerHeight,
+              videoConstraints: {
+                facingMode: this.currentFacingMode
+              }
+            };
             this.html5QrCode
                 .start(
                     { facingMode: this.currentFacingMode },
                     config,
                     (decodedText) => {
                         // Prevent repeated scan
-                        if (!this.scanInProgress && decodedText && decodedText.length > 8 && decodedText !== this.last_code) {
-                            this.scanInProgress = true;
+                        if (decodedText && decodedText.length > 8 && decodedText !== this.last_code) {
+                            // this.scanInProgress = true;
                             this.barcode = decodedText;
                             this.insertData();
                         }
                     },
                     (error) => {
                         // Optional: handle scan errors
+                        // console.log('scan error: '+error);
                     }
                 )
                 .catch((err) => {
@@ -418,6 +462,7 @@ export default {
                 $.notify(response.data.message, response.data.type);
                 this.last_code = this.barcode;
                 this.barcode = '';
+                
                 this.bundle_error.type = response.data.type;
                 this.bundle_error.msg = response.data.message;
                 if(response.data.type == 'success'){
@@ -435,6 +480,9 @@ export default {
                     // this.onClickShowQR();
                 }else {
                     // this.bundle_error_msg = response.data.message;
+                }
+                if(this.attributes.fields.scan_category == 'camera') {
+                    this.resetCameraFacing();
                 }
                 this.$refs.barcode.focus();
             })
@@ -575,11 +623,46 @@ export default {
             try {
                 await this.stopScanner();
                 this.currentFacingMode = this.currentFacingMode === 'user' ? 'environment' : 'user';
-                await this.startScanner();
+                this.$nextTick(() => {
+                    this.startScanner();
+                });
             } catch (err) {
-                console.error("Error toggling camera:", err);
+                this.bundle_error.type = 'error';
+                this.bundle_error.msg = 'Something wrong!, please reload this page, - '+err;
             }
         },
+        /*async resetCameraFacing() {
+            try {
+                await this.stopScanner();
+                this.$nextTick(() => {
+                    this.startScanner();
+                });
+            } catch (err) {
+                this.bundle_error.type = 'error';
+                this.bundle_error.msg = 'Something wrong!, please reload this page, - '+err;
+            }
+        },*/
+        resetCameraFacing() {
+          this.currentFacingMode = this.currentFacingMode === 'environment' ? 'user' : 'environment';
+
+          // Stop the scanner safely
+          this.html5QrCode.stop()
+            .then(() => {
+              this.html5QrCode.clear(); // VERY important: clears video + overlay canvas
+
+              // Then restart scanner
+              this.$nextTick(() => {
+                this.startScanner();
+              });
+            })
+            .catch((err) => {
+              console.error("Error stopping QR scanner:", err);
+              // Even if stop fails, try restarting
+              this.$nextTick(() => {
+                this.startScanner();
+              });
+            });
+        }
     }
 };
 window.addEventListener('keydown', function(e) {
@@ -649,6 +732,19 @@ window.addEventListener('keydown', function(e) {
   width: 100% !important;
   height: 100% !important;
   object-fit: cover;
+}
+
+.qr-frame {
+    /*position: absolute;*/
+    top: 0%;
+    left: 12%;
+    width: 30vw;
+    height: 250px;
+    /*margin-top: -70px;
+    margin-left: -100px;*/
+    /* border: 2px dashed #00ff00; */
+    z-index: 11;
+    pointer-events: none;
 }
 
 </style>

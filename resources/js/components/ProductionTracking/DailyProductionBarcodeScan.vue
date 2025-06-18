@@ -267,7 +267,7 @@ export default {
 
             const scannerId = "scanner";
             this.html5QrCode = new Html5Qrcode(scannerId);
-            this.currentFacingMode = this.currentFacingMode === 'user' || this.currentFacingMode === 'environment' ? 'environment' : 'user';
+            // this.currentFacingMode = this.currentFacingMode === 'user' || this.currentFacingMode === 'environment' ? 'environment' : 'user';
             const config = {
                 fps: 30, // Adjusted for optimal performance
                 qrbox: (viewfinderWidth, viewfinderHeight) => {

@@ -309,6 +309,14 @@ export default {
         },*/
         startScanner() {
             const scannerId = "scanner";
+
+            if (this.html5QrCode) {
+                try {
+                  this.html5QrCode.clear(); // clear any old canvas/video if needed
+                } catch (e) {
+                  console.warn("Clear failed", e);
+                }
+            }
             this.html5QrCode = new Html5Qrcode(scannerId);
             /*const config = {
                 fps: 35,
@@ -368,14 +376,15 @@ export default {
                     config,
                     (decodedText) => {
                         // Prevent repeated scan
-                        if (!this.scanInProgress && decodedText && decodedText.length > 8 && decodedText !== this.last_code) {
-                            this.scanInProgress = true;
+                        if (decodedText && decodedText.length > 8 && decodedText !== this.last_code) {
+                            // this.scanInProgress = true;
                             this.barcode = decodedText;
                             this.insertData();
                         }
                     },
                     (error) => {
                         // Optional: handle scan errors
+                        // console.log('scan error: '+error);
                     }
                 )
                 .catch((err) => {
@@ -453,9 +462,7 @@ export default {
                 $.notify(response.data.message, response.data.type);
                 this.last_code = this.barcode;
                 this.barcode = '';
-                if(this.attributes.fields.scan_category == 'camera') {
-                    this.resetCameraFacing();
-                }
+                
                 this.bundle_error.type = response.data.type;
                 this.bundle_error.msg = response.data.message;
                 if(response.data.type == 'success'){
@@ -473,6 +480,9 @@ export default {
                     // this.onClickShowQR();
                 }else {
                     // this.bundle_error_msg = response.data.message;
+                }
+                if(this.attributes.fields.scan_category == 'camera') {
+                    this.resetCameraFacing();
                 }
                 this.$refs.barcode.focus();
             })
@@ -621,7 +631,7 @@ export default {
                 this.bundle_error.msg = 'Something wrong!, please reload this page, - '+err;
             }
         },
-        async resetCameraFacing() {
+        /*async resetCameraFacing() {
             try {
                 await this.stopScanner();
                 this.$nextTick(() => {
@@ -631,7 +641,28 @@ export default {
                 this.bundle_error.type = 'error';
                 this.bundle_error.msg = 'Something wrong!, please reload this page, - '+err;
             }
-        },
+        },*/
+        resetCameraFacing() {
+          this.currentFacingMode = this.currentFacingMode === 'environment' ? 'user' : 'environment';
+
+          // Stop the scanner safely
+          this.html5QrCode.stop()
+            .then(() => {
+              this.html5QrCode.clear(); // VERY important: clears video + overlay canvas
+
+              // Then restart scanner
+              this.$nextTick(() => {
+                this.startScanner();
+              });
+            })
+            .catch((err) => {
+              console.error("Error stopping QR scanner:", err);
+              // Even if stop fails, try restarting
+              this.$nextTick(() => {
+                this.startScanner();
+              });
+            });
+        }
     }
 };
 window.addEventListener('keydown', function(e) {
@@ -707,7 +738,7 @@ window.addEventListener('keydown', function(e) {
     /*position: absolute;*/
     top: 0%;
     left: 12%;
-    width: 20vw;
+    width: 30vw;
     height: 250px;
     /*margin-top: -70px;
     margin-left: -100px;*/

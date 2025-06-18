@@ -19,6 +19,7 @@
                             >
                               <i :class="currentFacingMode === 'user' ? 'fa fa-camera' : 'fa fa-camera-retro'"></i>
                             </a>
+                            <b class="fwb ml-5" :class="bundle_error.type == 'success'?'text-success':'text-danger'">{{ bundle_error.msg }}</b>
                         </h4>
                     </div> 
                     <div class="panel-body">
@@ -220,6 +221,10 @@ export default {
             line_info: {},
             bundle_head:{},
             isScanning: false,
+            bundle_error: {
+                type: '',
+                msg: ''
+            },
             html5QrCode: null,
             currentFacingMode: 'environment', //'user',
         };
@@ -413,7 +418,10 @@ export default {
                 $.notify(response.data.message, response.data.type);
                 this.last_code = this.barcode;
                 this.barcode = '';
+                this.bundle_error.type = response.data.type;
+                this.bundle_error.msg = response.data.message;
                 if(response.data.type == 'success'){
+                    // this.bundle_error_msg = '';
                     this.line_info = response.data.value[0];
                     response.data.value.forEach(i=>{
                         if(this.result_data !== ''){
@@ -425,6 +433,8 @@ export default {
                     // this.result_data.unshift(response.data.value);
                     this.po_info.total_prod_count = response.data.total_prod_count;
                     // this.onClickShowQR();
+                }else {
+                    // this.bundle_error_msg = response.data.message;
                 }
                 this.$refs.barcode.focus();
             })

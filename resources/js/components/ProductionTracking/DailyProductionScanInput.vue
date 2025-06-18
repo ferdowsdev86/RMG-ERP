@@ -36,11 +36,11 @@
             <div class="panel panel-info border-panel" v-if="fields.unit_id != null && fields.floor_id != null && attributes.lineList[fields.floor_id] != undefined">
                 <div class="panel-heading">Floor Wise Line</div>
                 <div class="panel-body">
-                    <div class="line-box" v-for="(line, i) in attributes.lineList[fields.floor_id]" :key="i">
+                    <span class="" v-for="(line, i) in attributes.lineList[fields.floor_id]" :key="i">
                         <a class="nav-year" :href="url+'/production/production-scan-process?opr_id=2&status=In&scan_category='+fields.scan_category+'&line_id='+line.hr_line_id+'&floor_id='+fields.floor_id" data-toggle="tooltip" data-placement="top" title="" :data-original-title="'Line - '+line.hr_line_name">
                             Line - {{ line.hr_line_name }}
                         </a>
-                    </div>
+                    </span>
                     
                 </div>
 
@@ -68,13 +68,13 @@ export default {
                 unit_id: '',
                 floor_id: '',
                 line_id: '',
-                scan_category: 'Scanner'
+                scan_category: 'machine'
             },
             lineList:[],
             unitList: [],
             scan_option: [
                 { key: 'machine', label: "Scanner" },
-                /*{ key: 'camera', label: "Camera" },*/
+                { key: 'camera', label: "Camera" },
             ]
         };
     },
@@ -83,6 +83,9 @@ export default {
         this.fields.unit_id = this.attributes.unit_id;
         if(typeof this.attributes.floor_id !== 'undefined' && this.attributes.floor_id != null && this.attributes.floor_id != 'undefined') {
             this.fields.floor_id = this.attributes.floor_id;
+        } 
+        if(typeof this.attributes.scan_category !== 'undefined' && this.attributes.scan_category != null && this.attributes.scan_category != 'undefined') {
+            this.fields.scan_category = this.attributes.scan_category;
         }      
         this.getFloors();
     },

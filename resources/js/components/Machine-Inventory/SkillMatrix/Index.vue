@@ -328,13 +328,13 @@
                                         </div>
                                         <div class="col-md-2 p-1" v-if="modalType == 'Edit'">
                                             <div class="form-group has-required has-float-label">
-                                                <input type="text" v-model="fields.as_name" class="form-control bg-white" id="as_name" readonly>
+                                                <input type="text" v-model="fields.name" class="form-control bg-white" id="as_name" readonly>
                                                 <label for="as_name" >Name</label>
                                             </div>
                                         </div>
                                         <div class="col-md-2 p-1" v-if="modalType == 'Edit'">
                                             <div class="form-group has-required has-float-label">
-                                                <input type="text" v-model="fields.contact" class="form-control bg-white" id="contact" readonly>
+                                                <input type="text" v-model="fields.contract_no" class="form-control bg-white" id="contact" readonly>
                                                 <label for="contact" >Contact No.</label>
                                             </div>
                                         </div>
@@ -1028,6 +1028,7 @@ methods: {
     // }
 
     },
+
     addItem()
     {
         this.employees = [];
@@ -1327,8 +1328,8 @@ methods: {
                         let details = response.data.details;
                         this.fields.id=master.id;
                         this.fields.hr_unit_short_name = master.hr_unit_short_name;
-                        this.fields.as_name=master.as_name;
-                        this.fields.contact=master.contact;
+                        this.fields.name=master.as_name;
+                        this.fields.contract_no=master.contact;
                         this.fields.employee_id=master.employee_id;
                         this.fields.designation=master.hr_designation_name;
                         this.fields.new_emp_designation_id = master.new_emp_designation_id;
@@ -1365,7 +1366,7 @@ methods: {
                         //this.calculateTotalAvgCycle();
                         this.modalType = 'Edit';
                         this.entryModal = true;
-                        this.modalTitle = `Edit ${this.fields.as_name} Skill Matrix`;
+                        this.modalTitle = `Edit ${this.fields.name} Skill Matrix`;
 
                     }else{
                         $.notify(response.data.message,response.data.type);

@@ -17,7 +17,7 @@ class TransportVehicleRequest extends CustomFormRequest
     public function rules()
     {
         $this->rules = [
-            'driver_name' => 'required',
+            'driver_name' => 'nullable',
             'driver_mobile_no' => 'nullable',
             'vehicle_no' => ['required',Rule::unique('mysql_transport.mbm_transport.tr_vehicles', 'vehicle_no')->using(function () {
                 return 'mysql_transport';
@@ -27,7 +27,7 @@ class TransportVehicleRequest extends CustomFormRequest
             'payable_account_id' => 'required',
             'vehicle_type' => 'required',
             'fuel_type' => 'required',
-            'used_by' => 'required',
+            'used_by' => 'nullable',
             'unit_id' => 'nullable',
             'location_id' => 'nullable',
             'rent_amount' => 'nullable'

@@ -467,7 +467,19 @@
                         <br>
                         <br>
                         ------------------------------------
-                        @if(isset($inc->employee->as_unit_id) && in_array($inc->employee->as_unit_id, [1,2,4,5]) && $inc->employee->as_location != 12)
+                        <p style="margin-top:5px;"> 
+                            @if(isset($location[$inc->employee->as_location]) && isset($location[$inc->employee->as_location]['hr_designation_name']))
+                            {{ $location[$inc->employee->as_location]['hr_designation_name'] }}
+                            @endif
+                            - HRD & M 
+                        </p>
+                        @if(isset($inc->employee->as_location) && $inc->employee->as_location == 12)
+                            <p style="margin-top:10px;"> MBM Group</p>
+                        @else
+                            <p style="margin-top:10px;"> {{ $unit[$inc->employee->as_unit_id]['hr_unit_name']??'MBM Group' }} </p>
+                        @endif
+
+                        <!-- @if(isset($inc->employee->as_unit_id) && in_array($inc->employee->as_unit_id, [1,2,4,5]) && $inc->employee->as_location != 12)
                         <p style="margin-top:5px;"> GENERAL MANAGER - HRD & M </p>
                         @elseif(isset($inc->employee->as_unit_id) && in_array($inc->employee->as_unit_id, [8]) && $inc->employee->as_location != 12)
                         <p style="margin-top:5px;"> DEPUTY GENERAL MANAGER - HRD & M </p>             
@@ -478,7 +490,7 @@
                             <p style="margin-top:10px;"> MBM Group</p>
                         @else
                             <p style="margin-top:10px;"> {{ $unit[$inc->employee->as_unit_id]['hr_unit_name']??'MBM Group' }} </p>
-                        @endif
+                        @endif -->
                         <br>
                         <br>
                         <p style="margin-bottom:5px">Copy: Personal file, Finance & Accounts. </p>
@@ -544,7 +556,18 @@
                         <br><br>
                         <br>
                         ------------------------------------
-                        @if(isset($inc->employee->as_unit_id) && in_array($inc->employee->as_unit_id, [1,2,4,5]) && $inc->employee->as_location != 12)
+                        <p style="margin-top:5px;"> 
+                            @if(isset($location[$inc->employee->as_location]) && isset($location[$inc->employee->as_location]['hr_designation_name']))
+                            {{ $location[$inc->employee->as_location]['hr_designation_name'] }}
+                            @endif
+                            - HRD & M 
+                        </p>
+                        @if(isset($inc->employee->as_location) && $inc->employee->as_location == 12)
+                            <p style="margin-top:10px;"> MBM Group</p>
+                        @else
+                            <p style="margin-top:10px;"> {{ $unit[$inc->employee->as_unit_id]['hr_unit_name']??'MBM Group' }} </p>
+                        @endif
+                        <!-- @if(isset($inc->employee->as_unit_id) && in_array($inc->employee->as_unit_id, [1,2,4,5]) && $inc->employee->as_location != 12)
                         <p style="margin-top:5px;"> GENERAL MANAGER - HRD & M </p>                    
                         @elseif(isset($inc->employee->as_unit_id) && in_array($inc->employee->as_unit_id, [8]) && $inc->employee->as_location != 12)
                         <p style="margin-top:5px;"> DEPUTY GENERAL MANAGER - HRD & M </p>             
@@ -555,7 +578,7 @@
                             <p style="margin-top:10px;"> MBM Group</p>
                         @else
                             <p style="margin-top:10px;"> {{ $unit[$inc->employee->as_unit_id]['hr_unit_name']??'MBM Group' }} </p>
-                        @endif
+                        @endif -->
                         <br>
                         <br><br><br>
                         <p style="margin-bottom:5px">Copy: Personal file, Finance & Accounts. </p>

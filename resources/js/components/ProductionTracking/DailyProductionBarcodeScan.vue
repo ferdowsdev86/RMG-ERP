@@ -49,7 +49,7 @@
                                         <div
                                           v-show="isScanning"
                                           id="scanner"
-                                          class="scanner-box"
+                                          class="scanner-box qr-frame"
                                         ></div>
                                       </div>
                                     </div>
@@ -326,7 +326,7 @@ export default {
                     facingMode: this.currentFacingMode
                 }
             };*/
-            const scannerElement = document.getElementById(scannerId);
+            /*const scannerElement = document.getElementById(scannerId);
             const containerWidth = scannerElement.offsetWidth || 300;
             const containerHeight = scannerElement.offsetHeight || 300;
 
@@ -337,12 +337,30 @@ export default {
                 fps: 30,
                 qrbox: {
                   width: Math.floor(containerWidth * 0.9),
-                  height: qrboxSize
+                  // height: qrboxSize
+                  height: 250
                 },
                 aspectRatio: containerWidth / containerHeight,
                 videoConstraints: {
                   facingMode: this.currentFacingMode
                 }
+            };*/
+            const scannerElement = document.getElementById("scanner");
+            const containerWidth = scannerElement?.offsetWidth || 300;
+            const containerHeight = scannerElement?.offsetHeight || 300;
+
+            const qrboxSize = Math.max(Math.floor(containerHeight * 0.85), 100); // never below 100px
+
+            const config = {
+              fps: 30,
+              qrbox: {
+                width: qrboxSize,
+                height: qrboxSize
+              },
+              aspectRatio: containerWidth / containerHeight,
+              videoConstraints: {
+                facingMode: this.currentFacingMode
+              }
             };
             this.html5QrCode
                 .start(
@@ -595,7 +613,9 @@ export default {
             try {
                 await this.stopScanner();
                 this.currentFacingMode = this.currentFacingMode === 'user' ? 'environment' : 'user';
-                await this.startScanner();
+                this.$nextTick(() => {
+                    this.startScanner();
+                });
             } catch (err) {
                 this.bundle_error.type = 'error';
                 this.bundle_error.msg = 'Something wrong!, please reload this page, - '+err;
@@ -604,7 +624,9 @@ export default {
         async resetCameraFacing() {
             try {
                 await this.stopScanner();
-                await this.startScanner();
+                this.$nextTick(() => {
+                    this.startScanner();
+                });
             } catch (err) {
                 this.bundle_error.type = 'error';
                 this.bundle_error.msg = 'Something wrong!, please reload this page, - '+err;
@@ -680,17 +702,18 @@ window.addEventListener('keydown', function(e) {
   height: 100% !important;
   object-fit: cover;
 }
-.focus-box {
-    position: absolute;
-    top: 5%;
-    left: 50%;
-    width: 200px;
+
+.qr-frame {
+    /*position: absolute;*/
+    top: 0%;
+    left: 12%;
+    width: 20vw;
     height: 250px;
-    border: 3px solid #00ff00;
-    transform: translateX(-50%);
+    /*margin-top: -70px;
+    margin-left: -100px;*/
+    /* border: 2px dashed #00ff00; */
+    z-index: 11;
     pointer-events: none;
-    box-sizing: border-box;
-    opacity: 0.8;
 }
 
 </style>

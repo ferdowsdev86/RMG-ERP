@@ -604,25 +604,22 @@ export default {
         },
         designationWiseGradeNew()
         {
-                if(this.fields.new_emp_designation_id == '374')
-                    {
-                    this.fields.grade = 1; //3
-                    }
-                    else if (this.fields.new_emp_designation_id == '298')
-                    {
-                    this.fields.grade = 2;//4
-                    }
-                    else if (this.fields.new_emp_designation_id == '398')
-                    {
-                    this.fields.grade = 3; //5
-                    }
-                    // else if (this.fields.new_emp_designation_id == '414')
-                    // {
-                    //  this.fields.grade = 6;
-                    // }
-                else
-                {}
+            if(this.fields.new_emp_designation_id == '374')
+            {
+                this.fields.grade = 1; //3
+            }
+            else if (this.fields.new_emp_designation_id == '298')
+            {
+                this.fields.grade = 2;//4
+            }
+            else if (this.fields.new_emp_designation_id == '398')
+            {
+                this.fields.grade = 3; //5
+            }
+            else
+            {
 
+            }
         },
         padNumber(num)
         {
@@ -856,7 +853,7 @@ export default {
                         this.fields.workerId = scannedText;
 
                         let employee_data = (this.fields.employee_type === false ? this.employees : this.newEmployees).filter((employee) =>  parseInt(employee.associate_id) == parseInt(this.fields.workerId))[0];
-                        console.log(employee_data);
+
 
                         this.fields.name = employee_data.as_name;
                         this.fields.contract_no = employee_data.as_contact;
@@ -873,7 +870,7 @@ export default {
                             this.skillDetails = response.data.details;
                             this.fields.line = response.data.skill.line_id ?? employee_data.as_line_id;
                             this.fields.max_eff_level = response.data.max_eff_level ?? 0;
-                            this.fields.new_emp_designation_id = response.data.skill.new_emp_designation_id;
+                            this.fields.new_emp_designation_id = response.data.skill.new_emp_designation_id && [374,298,398].includes(parseInt(response.data.skill.new_emp_designation_id)) ? response.data.skill.new_emp_designation_id : null;
                             this.fields.new_employee_salary = response.data.skill.new_employee_salary;
                             if(this.fields.employee_type === false)
                             {

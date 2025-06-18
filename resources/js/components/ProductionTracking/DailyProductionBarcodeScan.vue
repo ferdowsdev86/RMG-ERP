@@ -310,8 +310,8 @@ export default {
         startScanner() {
             const scannerId = "scanner";
             this.html5QrCode = new Html5Qrcode(scannerId);
-            const config = {
-                fps: 30,
+            /*const config = {
+                fps: 35,
                 qrbox: (viewfinderWidth, viewfinderHeight) => {
                     const minEdgePercentage = 1;
                     const minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
@@ -325,8 +325,25 @@ export default {
                 videoConstraints: {
                     facingMode: this.currentFacingMode
                 }
-            };
+            };*/
+            const scannerElement = document.getElementById(scannerId);
+            const containerWidth = scannerElement.offsetWidth || 300;
+            const containerHeight = scannerElement.offsetHeight || 300;
 
+              // Make QR box about 80–90% of container height
+            const qrboxSize = Math.floor(containerHeight * 0.85); // ~255px for 300px container
+
+            const config = {
+                fps: 30,
+                qrbox: {
+                  width: Math.floor(containerWidth * 0.9),
+                  height: qrboxSize
+                },
+                aspectRatio: containerWidth / containerHeight,
+                videoConstraints: {
+                  facingMode: this.currentFacingMode
+                }
+            };
             this.html5QrCode
                 .start(
                     { facingMode: this.currentFacingMode },
@@ -418,6 +435,9 @@ export default {
                 $.notify(response.data.message, response.data.type);
                 this.last_code = this.barcode;
                 this.barcode = '';
+                if(this.attributes.fields.scan_category == 'camera') {
+                    this.resetCameraFacing();
+                }
                 this.bundle_error.type = response.data.type;
                 this.bundle_error.msg = response.data.message;
                 if(response.data.type == 'success'){
@@ -577,7 +597,17 @@ export default {
                 this.currentFacingMode = this.currentFacingMode === 'user' ? 'environment' : 'user';
                 await this.startScanner();
             } catch (err) {
-                console.error("Error toggling camera:", err);
+                this.bundle_error.type = 'error';
+                this.bundle_error.msg = 'Something wrong!, please reload this page, - '+err;
+            }
+        },
+        async resetCameraFacing() {
+            try {
+                await this.stopScanner();
+                await this.startScanner();
+            } catch (err) {
+                this.bundle_error.type = 'error';
+                this.bundle_error.msg = 'Something wrong!, please reload this page, - '+err;
             }
         },
     }
@@ -649,6 +679,18 @@ window.addEventListener('keydown', function(e) {
   width: 100% !important;
   height: 100% !important;
   object-fit: cover;
+}
+.focus-box {
+    position: absolute;
+    top: 5%;
+    left: 50%;
+    width: 200px;
+    height: 250px;
+    border: 3px solid #00ff00;
+    transform: translateX(-50%);
+    pointer-events: none;
+    box-sizing: border-box;
+    opacity: 0.8;
 }
 
 </style>

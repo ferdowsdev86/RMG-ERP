@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PmsModels\Accounts\Entry;
 use App\Models\PmsModels\MonthlyCommonSalary;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\PmsModels\Accounts\EntryItem;
 
 class MonthlyCommonSalaryController extends Controller
 {
@@ -69,7 +70,13 @@ class MonthlyCommonSalaryController extends Controller
                 ]
             );
             if($result){
-                Entry::where('subject_id',$result->id)->whereIn('subject_type',['doctors_advocates_salary','foreigners_salary'])->delete();
+                $entries = Entry::where('subject_id',$result->id)->whereIn('subject_type',['doctors_advocates_salary','foreigners_salary'])->get();
+                if(!empty($entries))
+                {
+                    $entryIds = $entries->pluck('id')->all();
+                    EntryItem::whereIn('entry_id',$entryIds)->forceDelete();
+                    Entry::whereIn('id',$entryIds)->delete();
+                }
                 $rate = getExchangeRates(1, date('Y-m-d'), date('H:i:s'));
                 $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
 
@@ -254,6 +261,8 @@ class MonthlyCommonSalaryController extends Controller
         ->get();
 
         $month_salary = collect($month_salary)->whereNotIn('gkey',collect($temp_salary)->pluck('gkey')->all())->keyBy('as_id');
+
+        $month_salary = collect($month_salary)->merge($temp_salary)->keyBy('as_id');
 
         $mkt_employee_list = collect($mkt_employee_list)->map(function($item) use ($month_salary){
             $item->salary = isset($month_salary[$item->associate_id]) ?  $month_salary[$item->associate_id]->total_payable : 0;

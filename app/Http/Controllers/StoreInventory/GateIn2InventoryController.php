@@ -5896,7 +5896,7 @@ class GateIn2InventoryController extends Controller
     public function ordRoll(Request $request)
     {
         $data['type'] = 'error';
-        // try {
+        try {
             DB::enableQueryLog();
             $inventoryQuery = DB::table('mbm_store_inventory.st_inventory as inv')
                                 ->select(
@@ -5997,9 +5997,9 @@ class GateIn2InventoryController extends Controller
             $data['summary'] = $getSummary;
             // $data['fields'] = $request->all();
             $data['type'] = 'success';
-        // } catch (Exception $e) {
-        //     $data['message'] = $e->getMessage();
-        // }
+        } catch (Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
         // dd($data);
         return response()->json($data);
     }

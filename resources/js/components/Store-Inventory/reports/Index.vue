@@ -334,7 +334,7 @@
                                 <label for="challan_no">PO No.</label>
                             </div> -->
 
-                            <div class="row mt-2" id="range-form" v-if="!['order_status','accessories_status','erp_stock'].includes(fields.report_type)">
+                            <div class="row mt-2" id="range-form" v-if="!['order_status','accessories_status','erp_stock','warehouse_fabric_summary'].includes(fields.report_type)">
                                 <div class="col">
                                     <div class="form-group has-float-label" :class="fields.report_type == 'initial_inventory'?'has-required':''">
                                         <input
@@ -394,6 +394,21 @@
                                             autocomplete="off"
                                         />
                                         <label for="inv_to_date">Inv To Date</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mt-2" id="range-form" v-if="fields.report_type == 'warehouse_fabric_summary'">
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="date"
+                                            v-model="fields.date"
+                                            class="report_date datepicker form-control"
+                                            id="date"
+                                            placeholder="Y-m-d"
+                                            autocomplete="off"
+                                        />
+                                        <label for="date">Date</label>
                                     </div>
                                 </div>
                             </div>
@@ -545,6 +560,7 @@ export default {
                 inv_to_date: "",
                 shrinkage_group:"",
                 shade:"",
+                date:"",
                 columns: [
 
                 ],
@@ -784,7 +800,7 @@ export default {
 
             }
 
-            if(["warehouse_fabric_summary","fabric_return"].includes(this.fields.report_type))
+            if(["fabric_return"].includes(this.fields.report_type))
             {
                 if(!this.fields.from_date)
                 {
@@ -794,6 +810,14 @@ export default {
                 if(!this.fields.to_date)
                 {
                     $.notify("Please select to date", "error");
+                    return;
+                }
+            }
+            if(["warehouse_fabric_summary"].includes(this.fields.report_type))
+            {
+                if(!this.fields.date)
+                {
+                    $.notify("Please select date", "error");
                     return;
                 }
             }

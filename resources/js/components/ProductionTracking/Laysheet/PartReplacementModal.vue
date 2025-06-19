@@ -367,31 +367,31 @@ export default {
     },
     mounted() {
         this.$parent.startKeepAlive();
-        // let touchStartY = 0;
+        let touchStartY = 0;
 
-        // const onTouchStart = (e) => {
-        //     touchStartY = e.touches[0].clientY;
-        // };
+        const onTouchStart = (e) => {
+            touchStartY = e.touches[0].clientY;
+        };
 
-        // const onTouchMove = (e) => {
-        //     const currentY = e.touches[0].clientY;
-        //     const scrollTop = document.body.scrollTop || document.documentElement.scrollTop;
+        const onTouchMove = (e) => {
+            const currentY = e.touches[0].clientY;
+            const scrollTop = document.body.scrollTop || document.documentElement.scrollTop;
 
-        //     if (scrollTop <= 0 && currentY > touchStartY) {
-        //         // User is pulling down from top — block it
-        //         e.preventDefault();
-        //     }
-        // };
+            if (scrollTop <= 0 && currentY > touchStartY) {
+                // User is pulling down from top — block it
+                e.preventDefault();
+            }
+        };
 
-        // // Add listeners to the body, not just window
-        // document.body.addEventListener('touchstart', onTouchStart, { passive: false });
-        // document.body.addEventListener('touchmove', onTouchMove, { passive: false });
+        // Add listeners to the body, not just window
+        document.body.addEventListener('touchstart', onTouchStart, { passive: false });
+        document.body.addEventListener('touchmove', onTouchMove, { passive: false });
 
-        // // Clean up to avoid memory leaks
-        // this.$once('hook:beforeDestroy', () => {
-        //     document.body.removeEventListener('touchstart', onTouchStart);
-        //     document.body.removeEventListener('touchmove', onTouchMove);
-        // });
+        // Clean up to avoid memory leaks
+        this.$once('hook:beforeDestroy', () => {
+            document.body.removeEventListener('touchstart', onTouchStart);
+            document.body.removeEventListener('touchmove', onTouchMove);
+        });
 
     },
     watch: {

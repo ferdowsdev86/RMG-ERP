@@ -298,6 +298,9 @@ class AjaxSearchController extends Controller
         if(!empty($request->b_id)){
             $query->where('s.mr_buyer_b_id',$request->b_id);
         }
+        if(!empty($request->b_ids)){
+            $query->whereIn('s.mr_buyer_b_id',$request->b_ids);
+        }
         if(!empty($request->prd_status)){
             $query->where('p.status', $request->prd_status);
         }

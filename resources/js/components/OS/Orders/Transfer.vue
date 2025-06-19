@@ -756,7 +756,8 @@ export default {
                     loading(true);
                     axios.get(this.base_url+'/merch/search/buyer-style-info-list', {
                         params: {
-                            search_text: search
+                            search_text: search,
+                            b_ids: this.search_params.buyer
                         }
                     })
                     .then(response => {

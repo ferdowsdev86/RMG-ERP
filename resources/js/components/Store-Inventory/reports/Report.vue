@@ -511,7 +511,7 @@
              <!-- Start :: Warehouse Fabric Summary -->
              <div v-else-if="fields.report_type === 'warehouse_fabric_summary'">
                 <WarehouseFabricSummary
-                    :item="getData.data"
+                    :item="getData"
                     :fields="fields"
                 ></WarehouseFabricSummary>
             </div>

@@ -698,9 +698,11 @@ class OsOrdersController extends Controller
                     DB::raw("CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0')) as ord_month_year"),
                     DB::raw("'0' as checked"),
                 )
-                ->whereIn('o.mr_buyer_b_id', $request->buyer)
                 ->where('o.order_qty', '>', 0)
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id');
+            if(!empty($request->buyer)) {
+                $queryOrder->whereIn('o.mr_buyer_b_id', $request->buyer);
+            }
             if (isset($request->report_type)) {
                 if($request->report_type == 1){
                 $queryOrder->leftJoin('mbm_os.os_orders as ord', 'o.order_id', 'ord.mr_order_id')
@@ -735,6 +737,7 @@ class OsOrdersController extends Controller
                 $queryOrder->where('o.order_id', $request->order_id);
             }
             $orderData = $queryOrder->get();
+            // dd($orderData);
             if(count($orderData) > 0){
                 $getOrderIds = collect($orderData)->pluck('order_id');
                 $productType = product_type_by_id();

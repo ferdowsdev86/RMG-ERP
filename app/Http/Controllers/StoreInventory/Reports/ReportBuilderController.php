@@ -260,6 +260,18 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
+            } elseif ($input['report_type'] == 'fabric_current_inventory') {
+                $data = $this->fabric_current_inventory($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $urldata = http_build_query($input) . "\n";
+                $result['url_data'] = url("/store_inventory/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
             } elseif ($input['report_type'] == 'fabric_return') {
                 $data = $this->fabric_return($input);
                 $result['data']     = $data;
@@ -2778,6 +2790,134 @@ class ReportBuilderController extends Controller
     //     return array_values($summary_data);
     // }
 
+    public function fabric_current_inventory($input)
+    {
+
+        $fabricRolls = DB::table("mbm_store_inventory.fabric_color_rolls as fcr")
+            ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+            ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
+            ->leftJoin('mr_order_entry as o','fcr.gi_order_id','o.order_id')
+            // ->whereNotNull('b.warehouse_id')
+             ->where('fcr.inv_yds','>',0)
+            ->when(isset($input['unit']) && in_array(2,$input['unit']),function($q){
+                $q->where("fcr.checked",1);
+            })
+            ->whereNotExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('mbm_store_inventory.st_inventory as sinv')
+                    ->whereColumn('sinv.roll', 'fcr.roll_no');
+            })
+            ->selectRaw("COALESCE(o.mr_buyer_b_id,gi.mr_buyer_b_id) as buyer_id,GROUP_CONCAT(fcr.roll_no SEPARATOR ', ') as roll_no,
+            b.warehouse_id,SUM(CASE WHEN fcr.act_yds > 0 THEN fcr.act_yds ELSE fcr.inv_yds END) as total_qty,COUNT(fcr.roll_no) as total_roll,
+            CONCAT_WS('_',IFNULL(b.warehouse_id,0),COALESCE(o.mr_buyer_b_id,gi.mr_buyer_b_id)) as wb_key")
+            ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+                $q->whereIn('fcr.unit_id', $input['unit']);
+            })
+            ->when(isset($input['warehouse_id']) && !empty($input['warehouse_id']), function ($q) use ($input) {
+                $q->where('b.warehouse_id', $input['warehouse_id']);
+            })
+            ->when(isset($input['bin_id']) && count($input['bin_id']), function ($q) use ($input) {
+                $q->whereIn('fcr.bin_id', $input['bin_id']);
+            })
+            ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
+                $q->whereIn(DB::raw("COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id)"), $input['buyers']);
+            })
+            ->groupBy('wb_key')
+            ->get();
+
+        $stInventoryRolls = DB::table("mbm_store_inventory.st_inventory as sinv")
+            ->join("mbm_store_inventory.fabric_color_rolls as fcr",'sinv.roll','fcr.roll_no')
+            ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+            // ->join('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
+            ->leftJoin('mr_order_entry as o','sinv.order_id','o.order_id')
+            ->selectRaw("o.mr_buyer_b_id as buyer_id,b.warehouse_id,SUM(sinv.remaining_qty) as total_qty,COUNT(sinv.roll) as total_roll,
+            GROUP_CONCAT(sinv.roll SEPARATOR ', ') as roll_no,
+            CONCAT_WS('_',IFNULL(b.warehouse_id,0),o.mr_buyer_b_id) as wb_key")
+            ->where('sinv.remaining_qty','>',0)
+            //  ->whereNotNull('b.warehouse_id')
+            ->when(isset($input['unit']) && in_array(2,$input['unit']),function($q){
+                $q->where("fcr.checked",1);
+            })
+            ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+                $q->whereIn('sinv.unit_id', $input['unit']);
+            })
+            ->when(isset($input['warehouse_id']) && !empty($input['warehouse_id']), function ($q) use ($input) {
+                $q->where('b.warehouse_id', $input['warehouse_id']);
+            })
+            ->when(isset($input['bin_id']) && count($input['bin_id']), function ($q) use ($input) {
+                $q->whereIn('fcr.bin_id', $input['bin_id']);
+            })
+            ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
+                $q->whereIn("o.mr_buyer_b_id", $input['buyers']);
+            })
+            ->groupBy('wb_key')
+            ->get();
+
+        $currentInventory = collect($fabricRolls)->merge($stInventoryRolls)->groupBy('wb_key')->map(function($q,$wb_key){
+            $allRolls = $q->flatMap(function ($item) {
+                return explode(',', $item->roll_no);
+            })->map(function ($roll) {
+                return trim($roll); // remove spaces if any
+            })->unique()->values()->all();
+            return [
+                'total_roll' => $q->sum('total_roll'),
+                'total_qty' => number_format($q->sum('total_qty'),2,'.',''),
+                'rolls' => base64_encode(gzcompress(json_encode($allRolls)))
+            ];
+        });
+
+        $warehouseIds = collect([
+                ...collect($fabricRolls)->pluck('warehouse_id'),
+                ...collect($stInventoryRolls)->pluck('warehouse_id')
+            ])->unique()->values()->all();
+        $buyerIds = collect([
+                ...collect($fabricRolls)->pluck('buyer_id'),
+                ...collect($stInventoryRolls)->pluck('buyer_id')
+            ])->unique()->values()->all();
+
+        $warehosues = DB::table('mbm_store_inventory.st_warehouse')->whereIn('id',$warehouseIds)->pluck('name','id')->toArray() + ['0' => 'No Warehouse'];
+        $buyers = DB::table('mr_buyer')->whereIn('b_id',$buyerIds)->pluck('b_name','b_id')->toArray();
+
+        $summary_data = [];
+
+        foreach ($warehosues as $warehouse_id => $warehouse) {
+            $warehouse_summary = [
+                'id' => $warehouse_id,
+                'name' => $warehouse,
+                'buyers' => [],
+                'total_inv_roll' => 0,
+                'total_inv_yds' => 0,
+            ];
+
+            foreach ($buyers as $b_id => $b_name) {
+                $wb_key = $warehouse_id . '_' . $b_id;
+
+                $inv_roll = $currentInventory[$wb_key]['total_roll'] ?? 0;
+                $inv_yds = $currentInventory[$wb_key]['total_qty'] ?? 0;
+                $rolls = $currentInventory[$wb_key]['rolls'] ?? null;
+
+                if ($inv_roll > 0 || $inv_yds > 0) {
+                    $warehouse_summary['buyers'][$b_id] = [
+                        'b_id' => $b_id,
+                        'b_name' => $b_name,
+                        'inv_roll' => $inv_roll,
+                        'inv_yds' => $inv_yds,
+                        'rolls' => $rolls
+                    ];
+
+                    $warehouse_summary['total_inv_roll'] += $inv_roll;
+                    $warehouse_summary['total_inv_yds'] += $inv_yds;
+                }
+            }
+
+            if (!empty($warehouse_summary['buyers'])) {
+                $summary_data[$warehouse_id] = $warehouse_summary;
+            }
+        }
+
+        return array_values($summary_data);
+    }
+
     public function warehouse_fabric_summary($input)
     {
         $from_date = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : '';
@@ -2941,12 +3081,6 @@ class ReportBuilderController extends Controller
                     })
                     ->toArray();
         }
-
-
-        ///
-
-
-
 
         $rollReceived = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
                 ->selectRaw(

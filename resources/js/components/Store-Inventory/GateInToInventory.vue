@@ -788,21 +788,8 @@
                                                                             <span v-else class="hover-text-primary" style="cursor: pointer;" @click="openTimeLine(data)">{{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}</span>
                                                                         </td>
                                                                         <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Inventory')).isVisible">
-                                                                            <!-- <a @click="getRollInfo(data, '1', 'inventory')" v-if="data.inventory_qty.length > 0" class="hover-text-primary">
-                                                                                {{ numberFormat(data.inventory_qty, 2, '.', ',') }}
-                                                                            </a>
-                                                                            <p v-else> -->
-                                                                                {{ numberFormat(data.inventory_qty, 2, '.', ',') }}
-                                                                            <!-- </p> -->
+                                                                            {{ numberFormat(data.inventory_qty, 2, '.', ',') }}
                                                                         </td>
-                                                                        <!-- <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Booking')).isVisible"> -->
-                                                                            <!-- <a @click="getRollInfo(data, '1', 'inventory')" v-if="data.booking_qty.length > 0" class="hover-text-primary">
-                                                                                {{ numberFormat(data.booking_qty, 2, '.', ',') }}
-                                                                            </a> -->
-                                                                            <!-- <p v-else> -->
-                                                                                <!-- {{ numberFormat(data.booking_qty, 2, '.', ',') }} -->
-                                                                            <!-- </p> -->
-                                                                        <!-- </td> -->
                                                                         <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Stock')).isVisible">
                                                                             <!-- <a @click="getRollInfo(data, '2', 'stock')" v-if="data.stock_qty.length > 0" class="hover-text-primary">
                                                                                 {{ numberFormat(data.stock_qty, 2, '.', ',') }}
@@ -1076,24 +1063,12 @@
                                                                             <span v-else class="hover-text-primary" style="cursor: pointer;" @click="openTimeLine(data)">{{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}</span>
                                                                         </td>
                                                                         <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Inventory')).isVisible">
-                                                                            <!-- v-if="data.inventory_qty.length > 0 || data.booking_qty.length > 0" -->
                                                                             <a @click="getRollInfo(data, '1', 'inventory')" class="hover-text-primary">
                                                                                 {{ numberFormat(data.inventory_qty, 2, '.', ',') }}
                                                                             </a>
-                                                                            <!-- <p v-else>
-                                                                                {{ numberFormat(data.inventory_qty, 2, '.', ',') }}
-                                                                            </p> -->
                                                                         </td>
-                                                                        <!-- <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Booking')).isVisible"> -->
-                                                                            <!-- <a @click="getRollInfo(data, '1', 'inventory')" v-if="data.booking_qty.length > 0" class="hover-text-primary">
-                                                                                {{ numberFormat(data.booking_qty, 2, '.', ',') }}
-                                                                            </a> -->
-                                                                            <!-- <p v-else> -->
-                                                                                <!-- {{ numberFormat(data.booking_qty, 2, '.', ',') }} -->
-                                                                            <!-- </p> -->
-                                                                        <!-- </td> -->
                                                                         <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Stock')).isVisible">
-                                                                            <a @click="getRollInfo(data, '2', 'stock')" v-if="data.stock_qty.length > 0" class="hover-text-primary">
+                                                                            <a @click="getRollInfo(data, '2', 'stock')" v-if="parseFloat(data.stock_qty) > 0" class="hover-text-primary">
                                                                                 {{ numberFormat(data.stock_qty, 2, '.', ',') }}
                                                                             </a>
                                                                             <p v-else>
@@ -1101,7 +1076,7 @@
                                                                             </p>
                                                                         </td>
                                                                         <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Leftover')).isVisible">
-                                                                            <a @click="getRollInfo(data, '3', 'leftover')" v-if="data.leftover.length > 0" class="hover-text-primary" :style="data.has_rejected ? 'color: red' : ''">
+                                                                            <a @click="getRollInfo(data, '3', 'leftover')" v-if="parseFloat(data.leftover) > 0" class="hover-text-primary" :style="data.has_rejected ? 'color: red' : ''">
                                                                                 {{ numberFormat(data.leftover, 2, '.', ',') }}
                                                                             </a>
                                                                             <p v-else>
@@ -1344,17 +1319,17 @@
                                 <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report" >
                                 <i class="las la-chevron-left"></i>
                                 </a>
-                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common">
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common" style="font-weight: 700;">
                                     Order Roll Info
-                                    <button v-if="attributes.inventory_modify" type="button" class="ml-5 btn btn-xs " :class="viewType == 'edit' ? 'btn-warning':'btn-primary'" @click="onChangeViewType()"><i class="fa" :class="viewType == 'edit' ? 'fa-eye' : 'fa-pencil-square-o'" aria-hidden="true"></i></button>
-                                    &nbsp; &nbsp; &nbsp;
-                                    <button type="button" class="btn btn-xs btn-success hidden-print"
-                                        @click="excelDownload()" data-toggle="tooltip" data-placement="top"
-                                        title="Download Details" data-original-title="Excel Download"
-                                        style="font-size: 14px">
-                                        <i class="fa fa-file-excel-o"></i>
-                                    </button>
                                 </h5>
+                                <button v-if="attributes.inventory_modify" type="button" class="ml-5 btn btn-xs " :class="viewType == 'edit' ? 'btn-warning':'btn-primary'" @click="onChangeViewType()"><i class="fa" :class="viewType == 'edit' ? 'fa-eye' : 'fa-pencil-square-o'" aria-hidden="true"></i></button>
+                                    &nbsp; &nbsp; &nbsp;
+                                <button type="button" class="btn btn-xs btn-success hidden-print"
+                                    @click="excelDownload()" data-toggle="tooltip" data-placement="top"
+                                    title="Download Details" data-original-title="Excel Download"
+                                    style="font-size: 14px">
+                                    <i class="fa fa-file-excel-o"></i>
+                                </button>
                             </div>
                             <div class="col-4 p-0 text-center">
 
@@ -2078,7 +2053,7 @@
                     let concent = confirm("Are you sure you want to update the " + stockType + " qty?");
 
                     if (concent) {
-                        await http.patch('/store_inventory/sync-total', {'stock_type': stockType, 'stock_id': this.roll_info.fields.stock_id, 'rolls': this.roll_info.data[stockType]})
+                        await http.patch('/store_inventory/sync-total', {'stock_type': stockType, 'stock_id': this.roll_info.fields.stock_id, 'rolls': this.roll_info.data[stockType], 'unit_id': this.fields.unit})
                             .then(res => {
                                 if (res.status == 200) {
                                     $.notify(res.data.message, res.data.status);
@@ -2527,7 +2502,7 @@
                     let concent = confirm("Are you sure you want to move this rolls to in process?");
 
                     if (concent) {
-                        http.post(`${this.url}/store_inventory/move-to-inprocess`, {rolls: this.inprocessingRolls, stock_id: this.roll_info.fields.stock_id})
+                        http.post(`${this.url}/store_inventory/move-to-inprocess`, {rolls: this.inprocessingRolls, stock_id: this.roll_info.fields.stock_id, unit_id: this.fields.unit})
                             .then(res => {
                                 // console.log(res.data)
 

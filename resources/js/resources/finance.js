@@ -36,3 +36,4 @@ Vue.component('daily-transaction-summary', require('./../components/Finance/repo
 Vue.component('supplier-cash-ledger-report', require('./../components/Finance/reports/SupplierCashLedger.vue').default);
 Vue.component('finance-monthly-common-salary', require('./../components/Finance/CommonSalary/Index.vue').default);
 Vue.component('monthly-update-pf-report-ledger', require('./../components/Finance/MonthlyBudgetReport/ProfitLossLedgerUpdate.vue').default);
+Vue.component('cost-of-material-report', require('./../components/Finance/CostOfMaterial/Index.vue').default);

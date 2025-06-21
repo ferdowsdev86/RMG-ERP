@@ -107,7 +107,7 @@ class LineEfficiencyAnalysis extends Controller
         $line_target_data_2 = $query->groupBy('d_prod_date');
 
         $monthYear = Carbon::parse($fields['start_date'])->format('Y-m');
-        $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $fields['unit_id'])->where('plan_month_year', $monthYear)->whereIn('line_id', $query->pluck('hr_line_id')->unique())->get();
+        $line_loading_plan = DB::table('line_loading_plan_edge')->where('unit_id', $fields['unit_id'])->where('plan_month_year', $monthYear)->whereIn('line_id', $query->pluck('hr_line_id')->unique())->get();
         $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
         $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
 

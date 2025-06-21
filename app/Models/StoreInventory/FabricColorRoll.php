@@ -21,6 +21,11 @@ class FabricColorRoll extends Model
     const FABRIC_REPLACE = 3;
     const FABRIC_DELETE = 4;
 
+    const REPORT_TYPE_ALL = 1;
+    const REPORT_TYPE_BULK = 2;
+    const REPORT_TYPE_REPLENISHMENT = 3;
+    const REPORT_TYPE_SAMPLE = 4;
+
     public function defect_points()
     {
         return $this->belongsToMany(DefectPoint::class, 'mbm_store_inventory.fabric_four_point_defects', 'fcr_id', 'defect_point_id', 'id', 'id')

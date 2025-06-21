@@ -1502,7 +1502,7 @@ class SalesContractController extends Controller
                             ->leftJoin('hr_unit as u', 'f.hr_unit', '=', 'u.hr_unit_id')
                             ->leftJoin('mbmcomm.export_master as e', function ($join) {
                                 $join->on('cm_sales_contract.id', '=', 'e.cm_sales_contract_id')
-                                     ->whereNotNull('e.ex_factory_date');
+                                     ->whereNotNull('e.ex_factory_date')->where('is_hub','<>',1);
                             })
                             ->leftJoin('users', 'cm_sales_contract.created_by', '=', 'users.id')
                             ->selectRaw("

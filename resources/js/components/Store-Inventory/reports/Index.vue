@@ -34,7 +34,7 @@
 
                         <div
                             class="row pt-4"
-                            v-if="['erp_issue','erp_received','fabric_return','warehouse_fabric_summary','erp_issue_received','erp_return','direct_issue','direct_received'].includes(fields.report_type)" >
+                            v-if="['erp_issue','erp_received','fabric_current_inventory','fabric_return','warehouse_fabric_summary','erp_issue_received','erp_return','direct_issue','direct_received'].includes(fields.report_type)" >
                             <div class="col-sm-3">
                                 <button
                                     class="btn btn-sm w-100p btn-outline-primary"
@@ -114,7 +114,7 @@
                             </div>
                             <!-- <template v-if="fields.searchBy == 'challan'"> -->
 
-                                <div  v-if="!['erp_issue_received','fabric_return','warehouse_fabric_summary','erp_issue','erp_return','erp_received','order_status','direct_issue','direct_received','updated_roll_details','erp_stock'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize " :class="(fields.report_type != 'initial_inventory' && fields.report_type != 'challan_received')?'has-required':''">
+                                <div  v-if="!['erp_issue_received','fabric_current_inventory','fabric_return','warehouse_fabric_summary','erp_issue','erp_return','erp_received','order_status','direct_issue','direct_received','updated_roll_details','erp_stock'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize " :class="(fields.report_type != 'initial_inventory' && fields.report_type != 'challan_received')?'has-required':''">
                                     <v-select v-model="fields.challans"
                                         :options="challans"
                                         :filterable="false"
@@ -334,7 +334,7 @@
                                 <label for="challan_no">PO No.</label>
                             </div> -->
 
-                            <div class="row mt-2" id="range-form" v-if="!['order_status','accessories_status','erp_stock'].includes(fields.report_type)">
+                            <div class="row mt-2" id="range-form" v-if="!['order_status','accessories_status','erp_stock','warehouse_fabric_summary','fabric_current_inventory'].includes(fields.report_type)">
                                 <div class="col">
                                     <div class="form-group has-float-label" :class="fields.report_type == 'initial_inventory'?'has-required':''">
                                         <input
@@ -394,6 +394,21 @@
                                             autocomplete="off"
                                         />
                                         <label for="inv_to_date">Inv To Date</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mt-2" id="range-form" v-if="fields.report_type == 'warehouse_fabric_summary'">
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="date"
+                                            v-model="fields.date"
+                                            class="report_date datepicker form-control"
+                                            id="date"
+                                            placeholder="Y-m-d"
+                                            autocomplete="off"
+                                        />
+                                        <label for="date">Date</label>
                                     </div>
                                 </div>
                             </div>
@@ -545,6 +560,7 @@ export default {
                 inv_to_date: "",
                 shrinkage_group:"",
                 shade:"",
+                date:"",
                 columns: [
 
                 ],
@@ -584,6 +600,7 @@ export default {
                 { key: "Updated Roll Details", value: "updated_roll_details" },
                 { key: "ERP Stock", value: "erp_stock" },
                 { key: "ERP Return", value: "erp_return" },
+                { key: "Fabric Current Inventory", value: "fabric_current_inventory" },
             ],
             items:[],
             category:[
@@ -752,7 +769,7 @@ export default {
                 message = 'Please select at least one Unit.';
                 // console.log(message);
             }
-            if(!['erp_issue_received','erp_issue','warehouse_fabric_summary','fabric_return','erp_received','erp_return','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details','erp_stock', 'challan_monitoring'].includes(this.fields.report_type) && !this.fields.challans){
+            if(!['erp_issue_received','fabric_current_inventory','erp_issue','warehouse_fabric_summary','fabric_return','erp_received','erp_return','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details','erp_stock', 'challan_monitoring'].includes(this.fields.report_type) && !this.fields.challans){
                 flag = false;
                 message = "Challan No required!";
             }
@@ -771,7 +788,7 @@ export default {
                 flag = false;
                 message = "Date fields required!";
             }
-            if (["four_point_inspection","warehouse_fabric_summary"].includes(this.fields.report_type)) {
+            if (["four_point_inspection","warehouse_fabric_summary","fabric_current_inventory"].includes(this.fields.report_type)) {
                 if(this.fields.unit.length === 0)
                 {
                     flag = false;
@@ -784,7 +801,7 @@ export default {
 
             }
 
-            if(["warehouse_fabric_summary","fabric_return"].includes(this.fields.report_type))
+            if(["fabric_return"].includes(this.fields.report_type))
             {
                 if(!this.fields.from_date)
                 {
@@ -794,6 +811,14 @@ export default {
                 if(!this.fields.to_date)
                 {
                     $.notify("Please select to date", "error");
+                    return;
+                }
+            }
+            if(["warehouse_fabric_summary"].includes(this.fields.report_type))
+            {
+                if(!this.fields.date)
+                {
+                    $.notify("Please select date", "error");
                     return;
                 }
             }

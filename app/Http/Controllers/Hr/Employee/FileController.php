@@ -174,6 +174,22 @@ class FileController extends Controller
             $data['subSection'] = subSection_by_id();
             $data['area'] = area_by_id();
             $data['location'] = location_by_id();
+            $locationAuthorizedIds = collect($data['location'])->pluck('hr_authorized')->unique()->filter()->values();
+            if(!empty($locationAuthorizedIds)) {
+            	$authorizeDes = DB::table('hr_as_basic_info as b')
+            		->select('d.hr_designation_id', 'd.hr_designation_name', 'd.hr_designation_name_bn', 'b.associate_id', 'b.as_name')
+            		->leftJoin('hr_designation as d', 'b.as_designation_id', 'd.hr_designation_id')
+            		->whereIn('b.associate_id', $locationAuthorizedIds)
+            		->get()
+            		->keyBy('associate_id');
+            	$data['location'] = collect($data['location'])->map(function($q) use ($authorizeDes) {
+				    if (isset($authorizeDes[$q['hr_authorized']])) {
+				        $q = array_merge($q, (array)$authorizeDes[$q['hr_authorized']]);
+				    }
+				    return $q;
+				})->toArray();
+            }
+            
             $data['emp_type'] = emp_type_by_id();
 			$data['print_date'] = isset($input['report_print_date'])?date('Y-m-d', strtotime($input['report_print_date'])):date('Y-m-d');
 			// dd($data['emp_type']);

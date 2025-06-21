@@ -426,7 +426,7 @@ class BundleCutController extends Controller
             'csz.po_id', 'm.body', 'm.start_no','m.bundle_category','csz.po_info',
              'm.bundle_start_no', 'm.stl_remarks', 'm.po_remarks', 'csz.bundle_no',
               'csz.size_group', 'csz.start_ply', 'csz.end_ply', 's.qty', 's.shade', 's.shade_remarks',
-               'sz.size_no as size', 'm.num_of_item','mpo.po_no', 'mpo.ref_po_no', 'csgd.line_id', 'mpo.po_delivery_country')
+               'sz.size_no as size', 'm.num_of_item','mpo.po_no', 'mpo.ref_po_no', 'csgd.line_id', 'mpo.po_delivery_country', 'l.status as laysheet_status')
             ->join('mbm_production.bundle_cut_master AS m', 'm.id', 'csz.bcm_id')
             ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
             ->join('mbm_production.bundle_cut_size AS sz', 'sz.id', 'csz.bc_size_id')
@@ -434,13 +434,25 @@ class BundleCutController extends Controller
             ->leftJoin('mr_purchase_order as mpo','csz.po_id','mpo.po_id')
             ->leftJoin('mbm_production.cut_plan_marker_statement as cpms', 'm.st_marker_id', 'cpms.id')
             ->leftJoin('mbm_production.cut_statement_generate_details as csgd', 'cpms.id', 'csgd.cpms_id')
+            ->leftJoin('mbm_production.laysheet as l', 'cpms.id', 'l.cpms_id')
+            // ->leftJoin('mbm_production.bundle_production as bp', 'csz.id', 'bp.bcss_id')
             ->where('m.id', $id)
             ->get();
+        $getBunleProd = [];
+        $bundleIds = collect($records)->pluck('ssid')->unique()->values();
+        if(!empty($bundleIds)){
+            $getBunleProd = DB::table('mbm_production.bundle_production as bp')
+                ->select('bp.bcss_id', 'bp.prod_info', 'bp.created_at', 'bp.created_by', 'bp.line_id', 'u.name')
+                ->leftJoin('users as u', 'bp.created_by', 'u.id')
+                ->whereIn('bcss_id', $bundleIds)
+                ->get()
+                ->keyBy('bcss_id');
+        }
         // dd($records);
         $getCountry = country_by_id();
         $getLine = line_by_id();
-        $records = collect($records)->map(function($q)use($getLine, $getCountry){
-            $q->line_name = $getLine[$q->line_id]['hr_line_name']??'';
+        $records = collect($records)->map(function($q)use($getLine, $getCountry, $getBunleProd){
+            // $q->line_name = $getLine[$q->line_id]['hr_line_name']??'';
             if($q->bundle_category == 1 && isset($q->po_info) && count(json_decode($q->po_info)) > 0){
                 $q->bundle_category = 2;
             }
@@ -456,11 +468,23 @@ class BundleCutController extends Controller
             }
             $q->group_key = $q->size.'-'.$q->size_group;
             $q->shrinkage = $match[0]??'';
+            $q->checked = false;
+            if(!empty($getBunleProd[$q->ssid])) {
+                $q->prod_info = $getBunleProd[$q->ssid]->prod_info;
+                $q->created_at = date('Y-m-d', strtotime($getBunleProd[$q->ssid]->created_at));
+                $q->created_by = $getBunleProd[$q->ssid]->name;
+                $q->line_name = $getLine[$getBunleProd[$q->ssid]->line_id]['hr_line_name']??'';
+            } else{
+                $q->prod_info = null;
+                $q->created_at = null;
+                $q->created_by = null;
+            }
             return $q;
         });
-
+        // dd($records);
         $data['id'] = $records->first()->id;
         $data['ssid'] = $records->first()->ssid;
+        $data['laysheet_status'] = $records->first()->laysheet_status;
         $data['num_of_item'] = $records->first()->num_of_item;
         $data['code'] = $records->first()->code;
         $data['cut_no'] = $records->first()->cut_no;
@@ -713,5 +737,208 @@ class BundleCutController extends Controller
             ->orderBy('id', 'asc')
             ->get();
         return response()->json($parts);
+    }
+
+    public function prodAttributes()
+    {
+        $priorityUnits = [1, 2, 3];
+        $allowedUnits = array_intersect(auth()->user()->unit_permissions(), $priorityUnits);
+
+        $data["unitList"] = DB::table("hr_unit")
+            ->select("hr_unit_id", "hr_unit_short_name")
+            ->whereIn('hr_unit_id', $allowedUnits)
+            ->get();
+
+        $unitIds = $data["unitList"]->pluck('hr_unit_id')->all();
+
+        $data['unit_id'] = (string)collect($priorityUnits)->first(fn($id) => in_array($id, $unitIds)) ?? '';
+        $floorData = DB::table('hr_floor')
+            ->select(
+                'hr_floor.hr_floor_name',
+                'hr_floor.hr_floor_id',
+                'hr_floor.hr_floor_unit_id',
+                'hr_line.hr_line_name',
+                'hr_line.hr_line_id'
+            )
+            ->join('hr_line', 'hr_line.hr_line_floor_id', 'hr_floor.hr_floor_id')
+            ->whereIn('hr_floor.hr_floor_unit_id', $priorityUnits)
+            ->where('hr_line.opr_id', 2)
+            ->get();
+
+        $floorCollection = collect($floorData);
+
+        $data['floorList'] = $floorCollection
+            ->unique('hr_floor_id')
+            ->groupBy('hr_floor_unit_id')
+            ->toArray();
+
+        $data['lineList'] = $floorCollection
+            ->unique('hr_line_id')
+            ->groupBy('hr_floor_id')->map(function($q){
+                return $q->keyBy('hr_line_id');
+            })
+            ->toArray();
+
+        return response()->json($data);
+    }
+
+    public function bundleProd(Request $request)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            // get pt id
+            $ptId = DB::table('pt_sewing_daily_line_targets')
+                ->where('hr_unit_id', $request->unit_id)
+                ->where('hr_line_id', $request->line_id)
+                ->where('production_date', $request->prod_date)
+                ->where('opr_id', $request->opr_id)
+                ->value('id');
+
+            if (!$ptId) {
+                $data['message'] = 'Today Line target missing, please setup this line target';
+                return response()->json($data);
+            }
+
+            // Fetch Bundles
+            $getBundle = DB::table('mbm_production.bundle_cut_size_shade as csz')
+                ->select('csz.id', 'csz.bundle_category', 'csz.po_info', 'csz.po_id', 's.qty')
+                ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
+                ->whereIn('csz.id', $request->bundle_ids)
+                ->get();
+
+            $poData = [];
+
+            foreach ($getBundle as $bundle) {
+                if ($bundle->bundle_category == 1) {
+                    $poData[] = [
+                        'bundle_id' => $bundle->id,
+                        'po_id' => $bundle->po_id,
+                        'qty' => $bundle->qty
+                    ];
+                } else {
+                    $decoded = json_decode($bundle->po_info);
+                    foreach ($decoded as $po) {
+                        $poData[] = [
+                            'bundle_id' => $bundle->id,
+                            'po_id' => $po->po_id,
+                            'qty' => $po->qty
+                        ];
+                    }
+                }
+            }
+
+            if (empty($poData)) return response()->json(['type' => 'error', 'message' => 'No PO data found.']);
+            // dd($poData);
+            $poIds = array_unique(array_column($poData, 'po_id'));
+
+            // Fetch PO Master Data
+            $getPoData = DB::table('mr_purchase_order as po')
+                ->select(
+                    'o.order_id', 'po.po_id', 'po.po_no as e_po_no', 'c.clr_name as e_clr_name',
+                    'o.order_code as e_order_code', 's.stl_no as e_stl_no', 'o.unit_id as hr_unit_id',
+                    's.stl_id', 'po.clr_id', 'po.po_qty'
+                )
+                ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', 'o.order_id')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                ->leftJoin('mr_material_color as c', 'po.clr_id', 'c.clr_id')
+                ->whereIn('po.po_id', $poIds)
+                ->get()
+                ->keyBy('po_id');
+
+            // Prepare and Group PO Info
+            $poInfo = collect($poData)->map(function ($p) use ($getPoData) {
+                $master = $getPoData[$p['po_id']] ?? null;
+                return $master ? array_merge($p, (array) $master) : null;
+            })->filter()->groupBy('po_id')->map(function ($group) {
+                $first = $group->first();
+                $first['qty'] = $group->sum('qty');
+                return $first;
+            })->values();
+
+            // Pre-fetch Existing Production Quantities
+            $existingProd = DB::table('daily_productions')
+                ->select('po_id', 'prod_qty')
+                ->where('pt_daily_line_target_id', $ptId)
+                ->where('prod_unit_id', $request->unit_id)
+                ->where('prod_date', $request->prod_date)
+                ->where('mr_operation_type_id', $request->opr_id)
+                ->where('status', $request->status)
+                ->get()
+                ->keyBy('po_id');
+
+            // Batch Insert or Update Production and History
+            $prodHistory = [];
+            $prodBundle = [];
+            foreach ($poInfo as $prod) {
+                $existingQty = $existingProd[$prod['po_id']]->prod_qty ?? 0;
+                $totalQty = $prod['qty'] + $existingQty;
+                $dailyProduction = DailyProduction::updateOrCreate(
+                    [
+                        'pt_daily_line_target_id' => $ptId,
+                        'hr_unit_id' => $prod['hr_unit_id'],
+                        'mr_operation_type_id' => $request->opr_id,
+                        'po_id' => $prod['po_id'],
+                        'status' => $request->status,
+                        'prod_date' => $request->prod_date,
+                    ],
+                    [
+                        'order_id' => $prod['order_id'],
+                        'stl_id' => $prod['stl_id'] ?? '',
+                        'clr_id' => $prod['clr_id'],
+                        'clr_qty' => $prod['po_qty'],
+                        'prod_unit_id' => $request->unit_id,
+                        'e_stl_no' => $prod['e_stl_no'],
+                        'e_order_code' => $prod['e_order_code'],
+                        'e_po_no' => $prod['e_po_no'], // fixed key access
+                        'e_clr_name' => $prod['e_clr_name'],
+                        'prod_qty' => $totalQty,
+                    ]
+                );
+
+                $prodHistory[] = [
+                    'production_date' => $dailyProduction->prod_date,
+                    'daily_production_id' => $dailyProduction->id,
+                    'hr_line_id' => $request->unit_id,
+                    'action' => 'increment',
+                    'po_id' => $prod['po_id'],
+                    'group_key' => $prod['bundle_id'],
+                    'opr_id' => $request->opr_id,
+                    'status' => $request->status
+                ];
+            }
+            $prodPoData = collect($prodHistory)->pluck('daily_production_id', 'po_id');
+
+            foreach ($poData as $key => $bundle) {
+                $prodBundle[] = [
+                    'bcss_id' => $bundle['bundle_id'],
+                    'prod_info' => $prodPoData[$bundle['po_id']],
+                    'line_id' => $request->line_id,
+                    'created_by' => auth()->user()->id
+                ];
+            }
+            // dd($prodBundle);
+            // create prod history
+            if(count($prodHistory) > 0) {
+                DB::table('production_output_actions')->insertOrIgnore($prodHistory);
+            }
+            // create prod history
+            if(count($prodBundle) > 0) {
+                $prodBundleInsert = collect($prodBundle)->groupBy('bcss_id')->map(function($q){
+                    $prod = $q->first();
+                    $prod['prod_info'] = implode(',',array_unique(array_column($q->toArray(), 'prod_info')));
+                    return $prod;
+
+                })->values()->all();
+                // dd($prodBundleInsert);
+                DB::table('mbm_production.bundle_production')->insert($prodBundleInsert);
+            }
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully production sewing input';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
     }
 }

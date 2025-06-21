@@ -174,7 +174,14 @@ class AttendanceRepository
 			// if status exist filter
 			if(isset($request['status'])){
 				$filterStatus = $request['status'];
-				$att = collect($att)->filter(function($q) use ($filterStatus){
+				$attIds = collect($att)->pluck('associate_id')->unique()->values();
+				$benefit = DB::table('hr_benefits')
+					->select('bank_no', 'ben_as_id')
+					->whereNotNull('bank_no')
+					->whereIn('ben_as_id', $attIds)
+					->pluck('bank_no', 'ben_as_id');
+				$att = collect($att)->filter(function($q) use ($filterStatus, $benefit){
+					$q->account_no = $benefit[$q->associate_id]??null;
 					return $q->status == $filterStatus;
 				});
 				if($request['status'] == 'A'){
@@ -192,7 +199,6 @@ class AttendanceRepository
 				
 			}
 			$att = collect($att)->sortBy('as_floor_id');
-			
 			if(isset($request['export'])){
 				$data['att'] = $att;
 				$data['request'] = $request;

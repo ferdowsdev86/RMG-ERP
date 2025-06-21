@@ -1004,7 +1004,7 @@ class LaysheetController extends Controller
             ->leftJoin('mbm_store_inventory.st_inventory as si','r.roll_no','si.roll')
             ->selectRaw("r.id,r.roll_no,r.shade,lay,r.shrinkage_group,r.used_qty,r.remaining_qty,
             COALESCE(si.laysheet_remaining_qty,si.qty) as stock_qty,r.extra_roll_no,r.extra_roll_qty,r.part,
-            r.extra_roll_remaining_qty,r.replaced_qty,r.size_data,defect_panel")
+            r.extra_roll_remaining_qty,r.replaced_qty,r.replaced_qty as total_replaced_qty,r.size_data,defect_panel")
             ->where('ls_id',$id)
             ->orderBy('id',$direction)
             ->get()->map(function($q) use (&$lay){
@@ -1043,6 +1043,7 @@ class LaysheetController extends Controller
 
                         $roll_size_data[$roll->roll_no]['stock_qty']   = $roll->stock_qty;
 
+                        $roll_size_data[$roll->roll_no]['total_replaced_qty']   = $roll->total_replaced_qty ?? null;
                         $roll_size_data[$roll->roll_no]['extra_roll_no']   = $roll->extra_roll_no ?? null;
                         $roll_size_data[$roll->roll_no]['extra_roll_qty']   = $roll->extra_roll_qty ?? 0;
                         $roll_size_data[$roll->roll_no]['replaced_qty']   = $roll->replaced_qty ?? 0;
@@ -1089,16 +1090,20 @@ class LaysheetController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-
+            $input = [];
+            $input['date'] = date('Y-m-d');
+            $input['time'] = date('H:i:s');
+            $input['replaced_by'] = auth()->user()->id;
+            $input['part'] = $request->part;
             $rolls = collect($request->rolls)->where('replaced_qty' ,'>',0);
+            $input['rolls'] = $rolls;
+            $input['replaced_qty'] = $rolls->sum('replaced_qty');
             $laysheet = Laysheet::findOrFail($request->id);
             $laysheet->defect_panel = ($laysheet->defect_panel ?? 0) + $request->defect_panel;
-
             $part_replace_history = $laysheet->part_replace_history ? json_decode($laysheet->part_replace_history) : [];
-            $part_replace_history[] = $rolls;
-            $laysheet->part_replace_history = json_encode($request->all());
+            $part_replace_history[] = $input;
+            $laysheet->part_replace_history = json_encode($part_replace_history);
             $laysheet->save();
-
             $roll_update = 0;
             if(count($rolls) > 0)
             {

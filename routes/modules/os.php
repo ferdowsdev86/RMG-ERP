@@ -18,6 +18,11 @@ Route::group(['namespace' => 'OS'], function () {
     Route::get('os-dashboard-details-data', 'OsDashboardController@dashbardDetailsData');
     // order section
     Route::resource('os-orders', 'OsOrdersController');
+    // transfer child
+    Route::get('os-orders-transfer-create', 'OsOrdersController@transferCreate');
+    Route::get('os-orders-transfer-color-info', 'OsOrdersController@transferClrInfo');
+    Route::post('os-orders-transfer-store', 'OsOrdersController@transferStore');
+    
     Route::get('os-orders-transfer-attributes', 'OsOrdersController@transferAttributes');
     Route::get('os-orders-list-attributes', 'OsOrdersController@listAttributes');
     Route::get('os-orders-list', 'OsOrdersController@list');

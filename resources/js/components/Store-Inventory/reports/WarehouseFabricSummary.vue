@@ -48,7 +48,7 @@
                             <tbody>
                                 <tr>
                                     <td :colspan="8" style="text-align: center;font-weight: 16px;">
-                                        <b>{{ units[fields.unit[0]] }}</b>
+                                        <b>{{ units[item.input.unit[0]] }}</b>
                                     </td>
                                 </tr>
                                 <tr>
@@ -58,7 +58,7 @@
                                 </tr>
                                 <tr>
                                     <td :colspan="8"  style="text-align: center;font-weight: 10px;">
-                                        <b>Date: {{ fields.from_date }} to {{ fields.to_date }}</b>
+                                        <b>Date: {{ item.input.date }}</b>
                                     </td>
                                 </tr>
 
@@ -71,48 +71,50 @@
                                     <tr class="text-center sticky-head">
                                         <th class="bg-primary text-white">Warehouse</th>
                                         <th class="bg-primary text-white">Buyer</th>
+                                        <th class="bg-primary text-white">Opening Yds</th>
                                         <th class="bg-primary text-white">Day Fabric Received Yds</th>
                                         <th class="bg-primary text-white">Day Cutting Issue Yds</th>
                                         <th class="bg-primary text-white">Day GSL Issue Yds</th>
                                         <th class="bg-primary text-white">Total Day Issue Yds</th>
-                                        <th class="bg-primary text-white">Total Inventory Roll</th>
-                                        <th class="bg-primary text-white">Total Inventory Yds</th>
+                                        <th class="bg-primary text-white">Closing Yds</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <template v-if="item.length === 0">
+                                    <template v-if="item.data.length === 0">
                                         <tr><td colspan="8" class="text-center text-danger"><b>No Data Found</b></td></tr>
                                     </template>
                                     <template v-else>
-                                        <template v-for="(warehouse,i) in item">
+                                        <template v-for="(warehouse,i) in item.data">
                                             <tr v-for="(byr,j) in Object.values(warehouse.buyers)" :key="`${i}_${j}`">
                                                 <td style="text-align: center;" :rowspan="Object.values(warehouse.buyers).length" v-if="j===0">{{ warehouse.name }}</td>
                                                 <td style="text-align: center;">{{ byr.b_name }}</td>
+                                                <td style="text-align: center;">{{ numberFormat(byr.opening) }}</td>
                                                 <td style="text-align: center;">{{ numberFormat(byr.received) }}</td>
                                                 <td style="text-align: center;">{{ numberFormat(byr.issued) }}</td>
                                                 <td style="text-align: center;">{{ numberFormat(byr.gsl_issued) }}</td>
                                                 <td style="text-align: center;">{{ numberFormat(byr.total_day_issued) }}</td>
-                                                <td class="text-primary" style="text-align: center;cursor: pointer;" @click="rollInformation(warehouse.name,byr)">{{ numberFormat(byr.inv_roll) }}</td>
-                                                <td style="text-align: center;cursor: pointer;" @click="rollInformation(warehouse.name,byr)">{{ numberFormat(byr.inv_yds) }}</td>
+                                                <td style="text-align: center;">{{ numberFormat(byr.closing) }}</td>
+                                                <!-- <td class="text-primary" style="text-align: center;cursor: pointer;" @click="rollInformation(warehouse.name,byr)">{{ numberFormat(byr.inv_roll) }}</td>
+                                                <td style="text-align: center;cursor: pointer;" @click="rollInformation(warehouse.name,byr)">{{ numberFormat(byr.inv_yds) }}</td> -->
                                             </tr>
                                             <tr :key="i" style="background: #ffebcc;">
                                                 <td colspan="2" style="text-align: center;"><b>{{ warehouse.name }} Total</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_opening) }}</b></td>
                                                 <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_received) }}</b></td>
                                                 <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_issued) }}</b></td>
                                                 <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_gsl_issued) }}</b></td>
                                                 <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_day_issued) }}</b></td>
-                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_inv_roll) }}</b></td>
-                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_inv_yds) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ numberFormat(warehouse.total_closing) }}</b></td>
                                             </tr>
                                         </template>
                                         <tr style="background: #d5ffd6;">
                                             <td colspan="2" style="text-align: center;"><b>Grand Total</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.reduce((total,{total_received}) => parseFloat(total)+parseFloat(total_received||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.reduce((total,{total_issued}) => parseFloat(total)+parseFloat(total_issued||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.reduce((total,{total_gsl_issued}) => parseFloat(total)+parseFloat(total_gsl_issued||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.reduce((total,{total_day_issued}) => parseFloat(total)+parseFloat(total_day_issued||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.reduce((total,{total_inv_roll}) => parseFloat(total)+parseFloat(total_inv_roll||0),0)) }}</b></td>
-                                            <td style="text-align: center;"><b>{{ numberFormat(item.reduce((total,{total_inv_yds}) => parseFloat(total)+parseFloat(total_inv_yds||0),0)) }}</b></td>
+                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_opening}) => parseFloat(total)+parseFloat(total_opening||0),0)) }}</b></td>
+                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_received}) => parseFloat(total)+parseFloat(total_received||0),0)) }}</b></td>
+                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_issued}) => parseFloat(total)+parseFloat(total_issued||0),0)) }}</b></td>
+                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_gsl_issued}) => parseFloat(total)+parseFloat(total_gsl_issued||0),0)) }}</b></td>
+                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_day_issued}) => parseFloat(total)+parseFloat(total_day_issued||0),0)) }}</b></td>
+                                            <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_closing}) => parseFloat(total)+parseFloat(total_closing||0),0)) }}</b></td>
                                         </tr>
 
                                     </template>
@@ -224,7 +226,7 @@
 <script>
 import moment from "moment";
 export default {
-    name: "ERPReceiveReport",
+    name: "FabricWarehouseReport",
     data() {
         return {
             base_url: window.location.origin,

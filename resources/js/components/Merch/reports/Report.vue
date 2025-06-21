@@ -2317,7 +2317,7 @@
                                                                     {{ item.order_qty }}
                                                                 </td>
                                                                 <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
-                                                                    
+                                                                    {{ parseFloat(item.order_qty*item.orderFob).toFixed(2) }}
                                                                 </td>
                                                                 <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
                                                                     {{

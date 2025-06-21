@@ -117,6 +117,7 @@
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->style ?? '' }}</td>
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->season ?? '' }}</td>
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->order_qty ?? '' }}</td>
+                <td style="font-size:11px;border:1px solid black;"> {{ number_format($item->order_qty*$item->orderFob,2) ?? '0' }}</td>
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->ex_factory_date ?? ''}}</td>
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->pcd_date??''}}</td>
                 <td style="font-size:11px;border:1px solid black;"> {{ $item->cm ?? '' }}</td>

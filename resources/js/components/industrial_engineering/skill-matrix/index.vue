@@ -40,7 +40,7 @@
                                         <div style="width:60%;text-align: left;">
                                             <button type="button" class="btn btn-sm btn-success text-white" :disabled="fields.workerId && fields.smv && fields.operation && fields.machine ? false : true" @click="startStop"><i class="fa fa-play" aria-hidden="true"></i> Start</button>
                                             <button type="button" class="btn btn-sm ml-3" style="background: #ff9824 !important;border-color: #ff9824 !important;color:white;" @click="capac" :disabled="fields.laps.length === 5 || cycleDisable"><i class="fa fa-plus-square" aria-hidden="true"></i> Lap</button>
-                                            
+
                                             <!-- <button type="button" class="btn btn-sm btn-danger text-white" @click="startStop"><i class="fa fa-stop" aria-hidden="true"></i> Stop</button> -->
                                         </div>
                                         <div style="width:40%;text-align: right;">
@@ -48,6 +48,13 @@
                                         </div>
 
                                     </div>
+                                </div>
+                                <div class="col-md-12 d-flex pb-0" style="align-items: center;">
+                                    <label class="switch mr-2">
+                                        <input type="checkbox" @click="toggleCheckbox">
+                                        <div class="slider round"></div>
+                                    </label>
+                                    <b class="mr-2">Employee Type:</b> <span style="height: 20px;padding: 5px 10px;" class="badge" :class="this.fields.employee_type ? 'badge-success' : 'badge-danger'">{{ this.fields.employee_type ? 'NEW' : 'OLD' }}</span>
                                 </div>
                                 <div class="col-md-12 py-2">
                                     <div class="form-group mb-0 has-float-label">
@@ -58,18 +65,36 @@
                                 <div class="col-md-12 py-2">
                                     <div class="form-group mb-0 has-float-label d-flex align-items-center has-required">
                                         <div class="flex-grow-1">
-                                            <v-select v-model="fields.workerId" :filterable="false" :options="employees" label="employee_name"
+                                            <v-select v-if="this.fields.employee_type === false" v-model="fields.workerId" :filterable="false" :options="Object.values(employees)" label="employee_name"
                                                                 :reduce="employee=>employee.associate_id" @input="setEmployeeData" @search="onSearch" id="employee_id" placeholder="Type to search employee ...">
                                                 <template slot="no-options">
                                                 Type to search employee ...
                                                 </template>
                                             </v-select>
+                                            <v-select v-else v-model="fields.workerId" :options="Object.values(employees)" label="employee_name"
+                                                                :reduce="employee=>employee.associate_id" @input="setEmployeeData" id="employee_id" placeholder="Type to search employee ...">
+                                                <template slot="no-options">
+                                                Type to search employee ...
+                                                </template>
+                                            </v-select>
                                             <!-- <input type="text" v-model="fields.workerId" class="form-control" required /> -->
-                                            <label>Worker Name/ID</label>
+                                            <label>Name/ID</label>
                                         </div>
-                                        <button @click="qrCodeScanner=!qrCodeScanner" type="button" class="btn btn-primary btn-sm text-white ml-2 d-flex align-items-center">
+                                        <button @click="qrCodeScanner=!qrCodeScanner" :disabled="this.fields.employee_type ? true : false" type="button" class="btn btn-primary btn-sm text-white ml-2 d-flex align-items-center">
                                             <i class="las la-qrcode mr-1"></i> Scan
                                         </button>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2"  v-if="this.fields.employee_type">
+                                    <div class="form-group mb-0 has-float-label">
+                                        <input type="text" class="form-control bg-white text-left" id="hr_section_name" v-model="fields.hr_section_name" readonly>
+                                        <label for="hr_section_name">Section</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2"  v-if="this.fields.employee_type">
+                                    <div class="form-group mb-0 has-float-label">
+                                        <input type="text" class="form-control bg-white text-left" id="hr_subsec_name" v-model="fields.hr_subsec_name" readonly>
+                                        <label for="hr_subsec_name">Sub Section</label>
                                     </div>
                                 </div>
                                 <div class="col-md-12 py-2">
@@ -101,7 +126,7 @@
                                     </div>
                                 </div>
                                 <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2">
-                                    <div class="form-group mb-0 has-float-label has-required">
+                                    <div class="form-group mb-0 has-float-label">
                                         <v-select
                                             class="select-data flex-grow-1"
                                             id="line_id"
@@ -109,7 +134,7 @@
                                             :options="linesList"
                                             label="line_name"
                                             :reduce="(line) => line.line_id"
-                                            placeholder="Select Line Name"
+                                            placeholder="Select Line No"
                                         ></v-select>
                                         <label for="line_id">Line No</label>
                                     </div>
@@ -150,6 +175,76 @@
                                         <label>Earned Point	</label>
                                     </div>
                                     <small class="text-danger" v-if="parseFloat(fields.earn_point) === 0">No Earned Point</small>
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2" v-if="this.fields.employee_type">
+                                    <div class="form-group mb-0 has-float-label">
+                                        <input type="text" class="form-control bg-white" id="hr_subsec_name" v-model="fields.grade" readonly>
+                                        <label for="grade" >Grade</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2" v-else>
+                                    <div class="form-group mb-0 has-float-label">
+                                        <input type="text" class="form-control bg-white" id="hr_subsec_name" v-model="fields.old_grade" readonly>
+                                        <label for="grade" >Present Grade</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2" v-if="this.fields.employee_type">
+                                    <div class="form-group mb-0 has-float-label">
+                                        <v-select v-model="fields.new_emp_designation_id" :options="proposedDesignations" @input="designationWiseGradeNew" label="hr_designation_name"
+                                            :reduce="designation=>designation.hr_designation_id" id="new_emp_designation_id" placeholder="Type to search grade ...">
+                                        <template slot="no-options">
+                                        Type to search grade ...
+                                        </template>
+                                        </v-select>
+                                        <label for="new_emp_designation_id" >Proposed Designation</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2" v-if="!this.fields.employee_type">
+                                            <div class="form-group has-float-label">
+                                                <input type="text" class="form-control bg-white" id="total_experience" v-model="fields.total_experience" readonly>
+                                                <label for="total_experience">Total Experience</label>
+                                            </div>
+                                        </div>
+                                 <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2" v-if="!this.fields.employee_type">
+                                    <div class="form-group mb-0 has-float-label">
+                                        <input type="text" class="form-control bg-white" id="present_salary" v-model="fields.present_salary" readonly>
+                                        <label for="present_salary">Present Salary</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2" v-if="this.fields.employee_type">
+                                    <div class="form-group mb-0 has-float-label">
+                                        <input type="text" class="form-control" id="new_employee_salary" v-model="fields.new_employee_salary" >
+                                        <label for="present_salary">Salary</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2" v-if="!this.fields.employee_type">
+                                    <div class="form-group mb-0 has-float-label">
+                                        <input type="text" id="proposed_increment" v-model="fields.proposed_increment" @keyup="calculateGrossSalary" :class="fields.proposed_increment < 0?'form-control bg-warning':'form-control'">
+                                        <label for="proposed_increment">Proposed Increment</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2" v-if="!this.fields.employee_type">
+                                    <div class="form-group mb-0 has-float-label">
+                                        <input type="text" class="form-control bg-white" id="hr_subsec_name" v-model="fields.grade" readonly>
+                                        <label for="grade" >Proposed Grade</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2" v-if="!this.fields.employee_type">
+                                        <div class="form-group mb-0 has-float-label">
+                                        <v-select v-model="fields.proposed_grade_id" :options="proposedDesignations" label="hr_designation_name"  @input="designationWiseGradeOld"
+                                            :reduce="designation=>designation.hr_designation_id" id="hr_designation_id" placeholder="Type to search grade ...">
+                                        <template slot="no-options">
+                                        Type to search grade ...
+                                        </template>
+                                        </v-select>
+                                        <label for="hr_designation_id" >Proposed Designation</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2" v-if="!this.fields.employee_type">
+                                    <div class="form-group mb-0 has-float-label">
+                                        <input type="text" class="form-control " id="proposed_gross_salary" v-model="fields.proposed_gross_salary" readonly>
+                                        <label for="proposed_gross_salary">Proposed Gross Salary</label>
+                                    </div>
                                 </div>
                                 <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2" v-if="parseFloat(fields.efficiency_level) > parseFloat(fields.max_eff_level)">
                                     <div class="form-group mb-0 has-float-label" >
@@ -197,7 +292,7 @@
                                         <td class="text-center" :colspan="fields.laps.length"><b>Lap</b></td>
                                     </tr>
                                     <tr>
-                                        <td class="text-center" v-for="(cycle,i) in fields.laps" :key="`${i}_cycle_head`"><b>{{ i+1 }}</b> 
+                                        <td class="text-center" v-for="(cycle,i) in fields.laps" :key="`${i}_cycle_head`"><b>{{ i+1 }}</b>
                                             <button type="button" class="btn btn-xs btn-danger ml-3 text-white" @click="RemoveCycle(i)"><i class="fa fa-times-circle"></i></button></td>
                                     </tr>
                                     <tr>
@@ -377,6 +472,7 @@ export default {
             loader:false,
             loading:false,
             fields: {
+                unit_id:null,
                 time: 0,
                 capacity: '',
                 workerId: '',
@@ -394,7 +490,20 @@ export default {
                 laps:[],
                 employee_type:false,
                 max_eff_level:0,
-                pg_id:null
+                pg_id:null,
+                new_emp_designation_id:'',
+                hr_section_name:'',
+                hr_subsec_name:'',
+                doj:'',
+                total_experience:'',
+                present_salary:'',
+                new_employee_salary:'',
+                proposed_increment:0,
+                proposed_grade_id:'',
+                proposed_gross_salary:'',
+                grade:'',
+                old_grade:'',
+                process_grade:'',
             },
             btnLoader:false,
             btnDisable:false,
@@ -427,6 +536,8 @@ export default {
             noFrontCamera: false,
             showFocusBox: true,
             lastLapTime: 0,
+            proposedDesignations:[],
+            newEmployees:[]
         };
     },
     created() {
@@ -443,30 +554,95 @@ export default {
         }
     },
     methods: {
+        toggleCheckbox()
+        {
+            this.fields.employee_type = !this.fields.employee_type;
+            this.employees = this.fields.employee_type === true ? this.newEmployees : [];
+
+            this.fields.time= 0;
+            this.fields.capacity= '';
+            this.fields.workerId= '';
+            this.fields.line= '';
+            this.fields.machine= '';
+            this.fields.allowance= '';
+            this.fields.cycle= '';
+            this.fields.operation= '';
+            this.fields.avgTime= '';
+            this.fields.countId= '';
+            this.fields.master_id='';
+            this.fields.smv='';
+            this.fields.efficiency_level='';
+            this.fields.earn_point='';
+            this.fields.laps=[];
+            this.fields.max_eff_level=0;
+            this.fields.pg_id=null
+            this.running = false;
+            this.paused = false;
+            this.cycleDisable = true;
+            this.lastLapTime = 0;
+            this.skillDetails = [];
+        },
+        calculateGrossSalary()
+        {
+            //let gross_salary = (this.fields.present_salary ? parseFloat(this.fields.present_salary) : 0) + (this.fields.proposed_increment ? parseFloat(this.fields.proposed_increment) : 0);
+            let gross_salary = (this.fields.present_salary ? parseFloat(this.fields.present_salary) : 0);
+            this.fields.proposed_gross_salary = parseFloat(gross_salary);
+        },
+        designationWiseGradeOld()
+        {
+            if(this.fields.proposed_grade_id == '374'){
+                this.fields.grade = 1; ///3
+            }
+            else if (this.fields.proposed_grade_id == '298'){
+                this.fields.grade = 2; //4
+            }
+            else if (this.fields.proposed_grade_id == '398'){
+                this.fields.grade = 3; //5
+            }else{
+
+            }
+        },
+        designationWiseGradeNew()
+        {
+            if(this.fields.new_emp_designation_id == '374')
+            {
+                this.fields.grade = 1; //3
+            }
+            else if (this.fields.new_emp_designation_id == '298')
+            {
+                this.fields.grade = 2;//4
+            }
+            else if (this.fields.new_emp_designation_id == '398')
+            {
+                this.fields.grade = 3; //5
+            }
+            else
+            {
+
+            }
+        },
         padNumber(num)
         {
             return num.toString().padStart(2, '0');
         },
         loadAttributes() {
             this.pageLoader = true;
-            axios.get(`/industrial_engineering/operation-attributes`)
+            axios.get(`/industrial_engineering/skill-matrix-new-attributes`)
             .then((response) => {
-                if(response.data.type == 'success'){
-                    this.attributes = response.data.values;
-                    this.machineList = this.attributes.machineList;
-                    this.operationList = this.attributes.operationList;
-                    this.linesList = this.attributes.linesList;
-                    this.processGradeList = this.attributes.processGradeList;
-                    this.point = this.attributes.point;
-                    this.pageLoader = false;
-                }else{
-                    $.notify(response.data.message, response.data.type);
-                }
+                this.machineList = response.data.machineList;
+                this.operationList = response.data.operationList;
+                this.linesList = response.data.linesList;
+                this.processGradeList = response.data.processGradeList;
+                this.point = response.data.point;
+                this.newEmployees = response.data.employees;
+                this.proposedDesignations = response.data.hr_designation;
+                this.pageLoader = false;
             })
             .catch((error) => {
                 console.log(error);
             })
         },
+
         async onInit( promise ) {
             this.loading = true;
             try {
@@ -516,7 +692,17 @@ export default {
             this.loading = true;  // Start loading state
 
             try {
-                this.handleScannedCode(decodedString);
+                // this.onSearch(decodedString, true);
+                this.employees = [];
+                axios.post(`/skill-matrix-employee-list`,{search:decodedString,type:this.fields.employee_type})
+                .then(response => {
+                    this.employees = response.data;
+                    this.handleScannedCode(decodedString);
+                })
+                .catch(error => {
+                    console.log(error);
+                });
+
             } catch (error) {
                 this.showError("An error occurred while decoding the QR code.");
             } finally {
@@ -640,7 +826,7 @@ export default {
         //     }
         // },
         onSearch(search, loading){
-            if(search.length >= 3) {
+            if(search.length >= 3 && this.fields.employee_type === false) {
                 this.employees = [];
                 loading(true);
                 axios.post(`/skill-matrix-employee-list`,{search:search,type:this.fields.employee_type})
@@ -664,20 +850,58 @@ export default {
                 this.skillDetails = [];     // this.employees = [];
                 axios.post(`/skill-matrix-employee-data-get`, { search: scannedText, type: this.fields.employee_type, searchType: 1 })
                     .then(response => {
+                        this.fields.workerId = scannedText;
+
+                        let employee_data = (this.fields.employee_type === false ? this.employees : this.newEmployees).filter((employee) =>  parseInt(employee.associate_id) == parseInt(this.fields.workerId))[0];
+
+
+                        this.fields.name = employee_data.as_name;
+                        this.fields.contract_no = employee_data.as_contact;
+                        this.fields.doj = employee_data.as_doj;
+                        this.fields.total_experience = employee_data.emp_adv_info_work_exp;
+                        this.fields.present_salary = employee_data.ben_current_salary;
+                        this.fields.hr_unit_short_name = employee_data.hr_unit_short_name;
+                        this.fields.hr_section_name = employee_data.hr_section_name;
+                        this.fields.hr_subsec_name = employee_data.hr_subsec_name;
+                        this.fields.unit_id = employee_data.as_unit_id;
+
                         if(response.data.type == 'success'){
-                            this.fields.workerId = scannedText;
                             this.fields.master_id = response.data.skill.id;
                             this.skillDetails = response.data.details;
-                            this.fields.line = response.data.skill.line_id ?? null;
+                            this.fields.line = response.data.skill.line_id ?? employee_data.as_line_id;
                             this.fields.max_eff_level = response.data.max_eff_level ?? 0;
-                            this.employees = [];
-                            this.employees.push({associate_id:response.data.skill.associate_id,employee_name:response.data.skill.employee_name});
+                            this.fields.new_emp_designation_id = response.data.skill.new_emp_designation_id && [374,298,398].includes(parseInt(response.data.skill.new_emp_designation_id)) ? response.data.skill.new_emp_designation_id : null;
+                            this.fields.new_employee_salary = response.data.skill.new_employee_salary;
+                            if(this.fields.employee_type === false)
+                            {
+                                this.fields.old_grade = employee_data.hr_designation_grade;
+                                this.fields.proposed_increment=response.data.skill.proposed_increment;
+                                this.fields.proposed_grade_id= response.data.skill.proposed_grade_id;
+                                this.fields.proposed_gross_salary=response.data.skill.proposed_gross_salary;
+                                // this.employees = [];
+                                // this.employees.push({associate_id:response.data.skill.associate_id,employee_name:response.data.skill.employee_name});
+                                this.designationWiseGradeOld();
+                            }else{
+                                this.designationWiseGradeNew();
+                            }
+
                             this.resetAll();
                             this.qrCodeScanner = false;
                         }else{
-                            this.fields.workerId = scannedText;
-                            $.notify(response.data.message);
+                            this.fields.line = employee_data.as_line_id;
                         }
+                        // if(this.fields.employee_type===true)
+                        // {
+                        //     let employee_data = this.newEmployees.filter((employee) =>  parseInt(employee.associate_id) == parseInt(this.fields.workerId))[0];
+                        //     this.fields.doj = employee_data.as_doj;
+                        //     this.fields.total_experience = employee_data.emp_adv_info_work_exp;
+                        //     this.fields.present_salary = employee_data.ben_current_salary;
+                        //     this.fields.hr_unit_short_name = employee_data.hr_unit_short_name;
+                        //     this.fields.hr_section_name = employee_data.hr_section_name;
+                        //     this.fields.hr_subsec_name = employee_data.hr_subsec_name;
+                        //     this.fields.unit_id = employee_data.as_unit_id;
+                        //     this.fields.old_grade = employee_data.hr_designation_grade;
+                        // }
                     })
                     .catch(error => {
                         console.log(error)
@@ -827,7 +1051,20 @@ export default {
                     laps:[],
                     employee_type:false,
                     max_eff_level:0,
-                    pg_id:null
+                    pg_id:null,
+                    new_emp_designation_id:'',
+                    hr_section_name:'',
+                    hr_subsec_name:'',
+                    doj:'',
+                    total_experience:'',
+                    present_salary:'',
+                    new_employee_salary:'',
+                    proposed_increment:0,
+                    proposed_grade_id:'',
+                    proposed_gross_salary:'',
+                    grade:'',
+                    old_grade:'',
+                    process_grade:'',
                 };
                 this.running = false;
                 this.paused = false;
@@ -1174,5 +1411,60 @@ export default {
 .custom-btn{
     width: 65px !important;
     padding: 3px 5px !important;
+}
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 25px;
+}
+
+.switch input {
+  display: none;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color:  #101010;
+  -webkit-transition: 0.4s;
+  transition: 0.4s;
+}
+
+.slider:before {
+  position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.4s;
+}
+
+input:checked + .slider {
+  background-color: #089bab;
+}
+
+input:focus + .slider {
+  box-shadow: 0 0 1px #101010;
+}
+
+input:checked + .slider:before {
+  -webkit-transform: translateX(24px);
+  -ms-transform: translateX(24px);
+  transform: translateX(24px);
+}
+
+.slider.round {
+  border-radius: 34px;
+}
+
+.slider.round:before {
+  border-radius: 50%;
 }
 </style>

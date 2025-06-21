@@ -2003,7 +2003,7 @@ class DailyProductionController extends Controller
         $data["unitList"] = DB::table("hr_unit")
             ->select("hr_unit_id", "hr_unit_short_name")
             ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
-            ->whereIn('hr_unit_id', [1,2,3,8])
+            ->whereIn('hr_unit_id', [1,2,3])
             ->get();
         $unitIds = array_column($data["unitList"]->toArray(), 'hr_unit_id');
         

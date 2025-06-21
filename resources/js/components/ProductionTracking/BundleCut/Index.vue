@@ -368,7 +368,7 @@
             </div>
         </div>
 
-        <BundleRecord  v-if="bundleRecordModal" :item="viewData"
+        <BundleRecord  v-if="bundleRecordModal" :bundle_recode="viewData"
         @hideModal="bundleRecordModal = false" />
         <BundleSlip v-if="bundleSlipModal" :item="viewData" :countries="countries" :bundleid="selected_id" @hideModal="bundleSlipModal = false" />
 
@@ -749,13 +749,14 @@ export default {
 
         bundleRecord(data)
         {
-
-            axios.get(`${this.dataUrl}/${data.id}/records`)
+            this.viewData = JSON.parse(JSON.stringify(data));
+            this.bundleRecordModal = true;
+            /*axios.get(`${this.dataUrl}/${data.id}/records`)
                 .then(res => {
                     this.viewData = res.data;
                     this.bundleRecordModal = true;
                 })
-                .catch(err => console.log(err));
+                .catch(err => console.log(err));*/
         },
 
         // saveNumOfItem(masterId, numberOfItem) {

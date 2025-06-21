@@ -1371,7 +1371,7 @@
                         </div>
                         @endif
 
-                        @if($user->canany(['Budget and Forcasting','Import Monitoring Report', 'Commercial Management Report']))
+                        @if($user->canany(['Budget and Forcasting','Import Monitoring Report', 'Commercial Management Report','Cost Of Material Report']))
                           <div class="col-lg-12">
                            <div class="iq-card iq-accordion-block m-2">
                               <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -1418,6 +1418,18 @@
                                                   </div>
                                                   <div class="feature-icon-small">
                                                       <h5>Supplier Aging Report</h5>
+                                                  </div>
+                                                </div>
+                                              </a>
+                                            </div>
+                                            <div class="col-sm-25 ml-4 mr-0">
+                                              <a href="{{ url('accounting/cost-of-material-report') }}">
+                                                <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                  <div class="feature-i-small iq-bg-success d-block mauto">
+                                                    <i class="fa fa-book"></i>
+                                                  </div>
+                                                  <div class="feature-icon-small">
+                                                      <h5>Cost Of Material</h5>
                                                   </div>
                                                 </div>
                                               </a>

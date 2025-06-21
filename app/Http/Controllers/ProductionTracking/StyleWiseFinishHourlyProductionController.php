@@ -851,6 +851,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
 
             $avaliablePoIds = collect($availablePOs)->pluck('po_id')->unique()->toArray();
             $clrPoOrderStyle = $this->_getClrPoOrderStyleNoByPoId($avaliablePoIds);
+            // dd($avaliablePoIds, $clrPoOrderStyle);
 
             foreach ($availablePOs as &$po) {
                 if ($hourlyQtyLeft <= 0) break;
@@ -861,9 +862,9 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 $dailyProdId = DB::table('daily_productions')->insertGetId([
                     'prod_date' => $date,
                     'po_id' => $po['po_id'],
-                    'order_id' => $request->order_id,
-                    'stl_id' => $request->stl_id,
-                    'clr_id' => $request->clr_id,
+                    'order_id' => $clrPoOrderStyle[$po['po_id']]->order_id,
+                    'stl_id' => $clrPoOrderStyle[$po['po_id']]->stl_id,
+                    'clr_id' => $clrPoOrderStyle[$po['po_id']]->clr_id,
                     'clr_qty' => $clrPoOrderStyle[$po['po_id']]->po_qty,
                     'hr_unit_id' => $request->unit_id,
                     'e_clr_name' => $clrPoOrderStyle[$po['po_id']]->clr_name,
@@ -1046,7 +1047,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
         }
 
         return DB::table("mr_purchase_order as p")
-            ->select("p.po_id", "p.po_no", "o.order_code", "s.stl_no", "c.clr_name", "p.po_qty")
+            ->select("p.po_id", "p.po_no", "o.order_id", "o.order_code", "s.stl_id", "s.stl_no", "c.clr_id", "c.clr_name", "p.po_qty")
             ->leftJoin("mr_material_color as c", "c.clr_id", "p.clr_id")
             ->leftJoin("mr_order_entry as o", "o.order_id", "p.mr_order_entry_order_id")
             ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")

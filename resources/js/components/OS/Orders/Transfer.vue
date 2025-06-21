@@ -243,7 +243,7 @@
                                                 v-model="search_params.stl_id"
                                                 :options="stylesList"
                                                 label="stl_no"
-                                                :reduce="(style) => style.stl_id"
+                                                :reduce="(style) => style.mr_style_stl_id"
                                                 placeholder="Choose Style...">
                                                 <template slot="no-options">
                                                     Type to search Style No. ...
@@ -754,9 +754,10 @@ export default {
                 clearTimeout(this.delayTimeout);
                 this.delayTimeout = setTimeout(() => {
                     loading(true);
-                    axios.get(this.url+'/merch/search/mbm-order-no', {
+                    axios.get(this.base_url+'/merch/search/buyer-style-info-list', {
                         params: {
-                            keyword: search
+                            search_text: search,
+                            b_ids: this.search_params.buyer
                         }
                     })
                     .then(response => {
@@ -819,7 +820,7 @@ export default {
                 //     }
                 // }
             }else{
-                $.notify('Select buyer first','error');
+                // $.notify('Select buyer first','error');
             }
 
             if(flag === true)

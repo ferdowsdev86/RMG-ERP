@@ -99,7 +99,7 @@ class ExportEntryController extends Controller
 
     public function sales_contract_balance_check(int $id,int $type)
     {
-        $data['sc_export_value'] = ExportMaster::where('cm_sales_contract_id',$id)->where('lc_type','<>',2)->sum('total_invoice_value') ?? 0;
+        $data['sc_export_value'] = ExportMaster::where('cm_sales_contract_id',$id)->where([['lc_type','<>',2],['is_hub','<>',1]])->sum('total_invoice_value') ?? 0;
         $current_date = date('Y-m-d');
         $data['warning_msg'] = '';
         if($type != 2)

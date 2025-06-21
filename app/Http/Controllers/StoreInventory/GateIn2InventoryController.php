@@ -3351,6 +3351,7 @@ class GateIn2InventoryController extends Controller
             : (is_array($rawSearch) ? $rawSearch : null);
             $search = collect($search);
         // dd(gettype($search));
+        // dd($search['mill']);
 
         $searchableBuyer = null;
         if (!empty($search['buyer']) && (int)$search['buyer'] > 0) {
@@ -3544,6 +3545,45 @@ class GateIn2InventoryController extends Controller
                         ->whereNull('inv.qty')
                         ->whereIn('f.roll_type', [1, 2, 3, 4])
                         ->where('f.unit_id', request()->unit)
+                        ->when(!empty($searchableBuyer), function ($q) use ($searchableBuyer) {
+                            $q->where('gi.mr_buyer_b_id', (int) $searchableBuyer);
+                        })
+                        ->when(!empty($search['mill']) && (int)$search['mill'] > 0, function ($q) use ($search) {
+                            // dd($search->mill);
+                            $q->where('gi.mr_supplier_id', (int) $search['mill']);
+                        })
+                        ->when(!empty($search['package']) && (int)$search['package'] > 0, function ($q) use ($search) {
+                            $q->where('gi.package', (int) $search['package']);
+                        })
+                        ->when(!empty($search['challan_no']) && strlen($search['challan_no']) > 0, function ($q) use ($search) {
+                            $q->where('gi.challan_no', 'LIKE', '%'.$search['challan_no'].'%');
+                        })
+                        ->when(!is_null($searchableArticles), function ($q) use ($searchableArticles) {
+                            $q->whereIn('f.art_id', $searchableArticles);
+                        })
+                        ->when(!is_null($searchableStyles), function ($q) use ($searchableStyles) {
+                            // dump($searchableStyles);
+                            $q->whereIn('st.stl_id', $searchableStyles);
+                        })
+                        ->when(!is_null($searchableOrders), function ($q) use ($searchableOrders) {
+                            // dump($searchableOrders);
+                            $q->whereIn('f.order_id', $searchableOrders);
+                        })
+                        ->when(!is_null($searchableColors), function ($q) use ($searchableColors) {
+                            $q->whereIn('f.aw_clr_id', $searchableColors);
+                        })
+                        ->when(!is_null($searchableItems), function ($q) use ($searchableItems) {
+                            $q->whereIn('f.item_id', $searchableItems);
+                        })
+                        ->when(!empty($search['ex_fty_date']), function ($q) use ($search) {
+                            $q->where('mo.order_delivery_date', $search['ex_fty_date']);
+                        })
+                        ->when(!empty($search['odr_qty']), function ($q) use ($search) {
+                            $q->where('mo.order_qty', $search['odr_qty']);
+                        })
+                        ->when(!is_null($searchablePis), function ($q) use ($searchablePis) {
+                            $q->whereIn('pi.id', $searchablePis);
+                        })
                         ->groupBy(
                             DB::raw("COALESCE(f.order_id, f.gi_order_id)"),
                             "bu.b_shortname",
@@ -3921,14 +3961,14 @@ class GateIn2InventoryController extends Controller
                         ->when(!empty($searchableBuyer), function ($q) use ($searchableBuyer) {
                             $q->where('gi.mr_buyer_b_id', (int) $searchableBuyer);
                         })
-                        ->when(!empty($search->mill) && (int)$search->mill > 0, function ($q) use ($search) {
-                            $q->where('gi.mr_supplier_id', (int)$search->mill);
+                        ->when(!empty($search['mill']) && (int)$search['mill'] > 0, function ($q) use ($search) {
+                            $q->where('gi.mr_supplier_id', (int)$search['mill']);
                         })
-                        ->when(!empty($search->package) && (int)$search->package > 0, function ($q) use ($search) {
-                            $q->where('gi.package', (int)$search->package);
+                        ->when(!empty($search['package']) && (int)$search['package'] > 0, function ($q) use ($search) {
+                            $q->where('gi.package', (int)$search['package']);
                         })
-                        ->when(!empty($search->challan_no) && strlen($search->challan_no) > 0, function ($q) use ($search) {
-                            $q->where('gi.challan_no', 'LIKE', '%'.$search->challan_no.'%');
+                        ->when(!empty($search['challan_no']) && strlen($search['challan_no']) > 0, function ($q) use ($search) {
+                            $q->where('gi.challan_no', 'LIKE', '%'.$search['challan_no'].'%');
                         })
                         ->when(!is_null($searchableArticles), function ($q) use ($searchableArticles) {
                             $q->whereIn('f.art_id', $searchableArticles);
@@ -3948,11 +3988,11 @@ class GateIn2InventoryController extends Controller
                             // dd($searchableItems);
                             $q->whereIn('f.item_id', $searchableItems);
                         })
-                        ->when(!empty($search->ex_fty_date), function ($q) use ($search) {
-                            $q->where('mo.order_delivery_date', $search->ex_fty_date);
+                        ->when(!empty($search['ex_fty_date']), function ($q) use ($search) {
+                            $q->where('mo.order_delivery_date', $search['ex_fty_date']);
                         })
-                        ->when(!empty($search->odr_qty), function ($q) use ($search) {
-                            $q->where('mo.order_qty', $search->odr_qty);
+                        ->when(!empty($search['odr_qty']), function ($q) use ($search) {
+                            $q->where('mo.order_qty', $search['odr_qty']);
                         })
                         ->when(!is_null($searchablePis), function ($q) use ($searchablePis) {
                             $q->whereIn('pi.id', $searchablePis);

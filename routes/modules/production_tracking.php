@@ -207,6 +207,7 @@ Route::get('production/shade_shrinkage_report', 'ProductionTracking\DailyProduct
 Route::prefix('production')->namespace('ProductionTracking')->group(function (Router $router) {
     Route::resource('bundle-cut','BundleCutController');
     Route::get('bundle-cut-data-list','BundleCutController@dataTable');
+    Route::get('bundle-cut-production-attributes','BundleCutController@prodAttributes');
     Route::get('bundle-cut-data-list/{id}/records','BundleCutController@getRecords');
     Route::get('bundle-cut-multi-records','BundleCutController@multiRecords');
     Route::patch('bundle-cut-data-list/{id}/records','BundleCutController@updateNumberOfItem');
@@ -221,6 +222,8 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::get('bundle-cut-parts-data-list','BundleCutPartsController@dataTable');
     Route::get('bundle-cut-style-parts/{stl_id}','BundleCutPartsController@style_wise_parts');
 
+    // bundle wise production entry
+    Route::post('bundle-wise-production', 'BundleCutController@bundleProd');
 
     Route::get('style-wise-order-list/{stl_id}','CutPlanStatementController@order_list');
     Route::get('cut-plan-data/{orderId}','CutPlanStatementController@data');

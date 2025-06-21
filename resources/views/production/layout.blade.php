@@ -64,8 +64,7 @@
    </style>
 </head>
 
-<body
-   class="@if(request()->segment(1) == 'production' || request()->segment(3) =='bom' || request()->segment(3) =='costing' || request()->segment(2) =='po-costing' || request()->segment(2) =='po-bom' || request()->segment(2) =='daily-production' || request()->segment(3) =='hourly-production-outputs' || request()->segment(2) =='production-scan-process' || request()->segment(2) =='cut-plan' || request()->segment(3) =='floor-attendance' || request()->segment(2) =='hourly-production-status-real-time') sidebar-main-menu @endif">
+<body class="@if(request()->segment(1) == 'production' || request()->segment(3) =='bom' || request()->segment(3) =='costing' || request()->segment(2) =='po-costing' || request()->segment(2) =='po-bom' || request()->segment(2) =='daily-production' || request()->segment(3) =='hourly-production-outputs' || request()->segment(2) =='production-scan-process' || request()->segment(2) =='cut-plan' || request()->segment(3) =='floor-attendance' || request()->segment(2) =='hourly-production-status-real-time' || request()->segment(2) == 'bundle-cut') sidebar-main-menu @endif">
    <!-- loader Start -->
    <div id="loading">
       <div id="loading-center">

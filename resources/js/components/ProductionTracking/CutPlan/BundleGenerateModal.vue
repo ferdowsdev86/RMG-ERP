@@ -80,7 +80,7 @@
                                                     <a v-else data-toggle="tooltip" data-placement="top" title="Bundle already generated" data-original-title="Bundle already generated" style="color:white !important"><i class="las la-check-circle text-green f-25"></i></a>
                                                 </td> -->
                                                 <td class="text-center" style="position:relative">
-                                                    <a v-if="marker.lock_status === 1 && marker.bundle_id === marker_statements.max_bundle_id" data-toggle="tooltip" data-placement="top" title="Bundle delete" data-original-title="Bundle delete" style="color:white !important" @click="onBundleRemove(marker.bundle_id, marker.code, marker.cut_no, marker.st_marker_no)" class="btn btn-xs btn-outline-danger"><i class="las la-trash-alt row_icon m-0"></i></a>
+                                                    <a v-if="marker.lock_status === 1 && marker.bundle_id === marker_statements.max_bundle_id && marker.laysheet_status == 2" data-toggle="tooltip" data-placement="top" title="Bundle delete" data-original-title="Bundle delete" style="color:white !important" @click="onBundleRemove(marker.bundle_id, marker.code, marker.cut_no, marker.st_marker_no)" class="btn btn-xs btn-outline-danger"><i class="las la-trash-alt row_icon m-0"></i></a>
 
                                                     <button v-if="marker.lock_status === 0 && marker.shrinkage !== null" @click="bundleGenerateShow(cut, marker.id, marker)" title="Generate Bundle Record" type="button" class="btn btn-sm c-btn btn-primary"> <i class="fa fa-qrcode"></i></button>
                                                     <a v-else-if="marker.shrinkage === null" class="text-center">-</a>
@@ -188,7 +188,7 @@
           </div>
         </div>
         
-        <BundleRecord  v-if="bundleRecordModal" :item="viewData" @hideModal="bundleRecordModal = false" />
+        <BundleRecord  v-if="bundleRecordModal" :bundle_recode="viewData" @hideModal="bundleRecordModal = false" />
         <BundleSlip v-if="bundleSlipModal" :item="viewData" :countries="countries" :bundleid="selected_id" @hideModal="bundleSlipModal = false" />
         
     </div>
@@ -363,12 +363,15 @@
             //     }
             // },
             bundleRecord(data) {
-                axios.get(`${this.dataUrl}/${data.bundle_id}/records`)
+                this.viewData = JSON.parse(JSON.stringify(data));
+                this.bundleRecordModal = true;
+                this.viewData.id = data.bundle_id;
+                /*axios.get(`${this.dataUrl}/${data.bundle_id}/records`)
                     .then(res => {
                         this.viewData = res.data;
                         this.bundleRecordModal = true;
                     })
-                    .catch(err => console.log(err));
+                    .catch(err => console.log(err));*/
             },
             bundleSlip(data) {
                 axios.get(`${this.dataUrl}/${data.bundle_id}/slips`)

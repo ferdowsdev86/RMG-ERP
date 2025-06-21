@@ -273,7 +273,7 @@
                 </div>
             </div>
         </div>
-        <BundleRecord  v-if="bundleRecordModal" :item="viewData" @hideModal="bundleRecordModal = false" />
+        <BundleRecord  v-if="bundleRecordModal" :bundle_recode="viewData" @hideModal="bundleRecordModal = false" />
         <BundleSlip v-if="bundleSlipModal" :item="viewData" :countries="countries" :bundleid="selected_id" @hideModal="bundleSlipModal = false" />
     </div>
 </template>
@@ -417,12 +417,15 @@ export default {
                 });
         },
         bundleRecord(data) {
-            axios.get(`${this.dataUrl}/${data.bundle_id}/records`)
+            this.viewData = JSON.parse(JSON.stringify(data));
+            this.viewData.id = data.bundle_id;
+            this.bundleRecordModal = true;
+            /*axios.get(`${this.dataUrl}/${data.bundle_id}/records`)
                 .then(res => {
                     this.viewData = res.data;
                     this.bundleRecordModal = true;
                 })
-                .catch(err => console.log(err));
+                .catch(err => console.log(err));*/
         },
         bundleSlip(data) {
             axios.get(`${this.dataUrl}/${data.bundle_id}/slips`)

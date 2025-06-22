@@ -338,7 +338,7 @@
             {!! $sales->buyer_terms_conditions_three !!}
         </div>
 
-        <table class="table table-borderless table-authorize" style="margin-top:30px;width:100%;">
+        <table class="table table-borderless table-authorize" style="margin-top:8px;width:100%;">
             <tbody>
                 <tr>
                     <td style="width:80%; font-weight: bold;">

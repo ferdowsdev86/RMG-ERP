@@ -209,7 +209,7 @@
                                                 <th style="width: 50px; display: inline-block;" class="t_body">
                                                     {{ item.hr_line_name }}
                                                 </th>
-                                                <th style="width: 250px; display: inline-block;" class="t_body">{{ item.stl_no }}</th>
+                                                <th style="width: 250px; display: inline-block;" class="t_body" v-html="item.stl_no"></th>
                                                 <th style="width: 105px; display: inline-block;" class="t_body">{{ item.order_code }}</th>
                                                 <th style="width: 100px; display: inline-block; min-height: 32px;" class="t_body">{{ item.po_no }}</th>
                                                 <th style="width: 190px; display: inline-block;" class="t_body">{{ item.color_name }}</th>
@@ -217,7 +217,12 @@
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Product Category')).isVisible">{{ item.prd_type_name }}</td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'FOB')).isVisible">{{ item.agent_fob }}</td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Costing SMV')).isVisible" data-name="Costing SMV | Style SMV">{{ parseInt(item.stl_smv) > 0 ? item.stl_smv : 'IE INCOMPLETE' }}</td>
-                                                <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible" data-name="Production SMV | Sewing SMV | Caculation">{{ parseInt(item.production_smv) > 0 ? item.production_smv : 'IE INCOMPLETE' }}</td>
+                                                <td style="color: rgb(13, 181, 200); cursor: pointer; font-weight: 700;" 
+                                                    class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible" 
+                                                    data-name="Production SMV | Sewing SMV | Caculation"
+                                                    @click="openSMVModal(item)">
+                                                    {{ parseInt(item.production_smv) > 0 ? item.production_smv : 'IE INCOMPLETE' }}
+                                                </td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible">{{ numberFormat(item.number_worker, 0, '.', ',') }}</td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible">{{ numberFormat(item.plan_target, 0, '.', ',') }}</td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan WH')).isVisible">{{ item.hour }}</td>
@@ -325,7 +330,7 @@
                                                 <th class="t_body" style="width: 50px; display: inline-block;">
                                                     {{ item.hr_line_name }}
                                                 </th>
-                                                <th class="t_body" style="width: 250px; display: inline-block;">{{ item.stl_no }}</th>
+                                                <th class="t_body" style="width: 250px; display: inline-block;" v-html="item.stl_no"></th>
                                                 <th class="t_body" style="width: 105px; display: inline-block;">{{ item.order_code }}</th>
                                                 <th class="t_body" style="width: 100px; display: inline-block; min-height: 32px;">{{ item.po_no }}</th>
                                                 <th class="t_body" style="width: 190px; display: inline-block;">{{ item.color_name }}</th>
@@ -333,7 +338,12 @@
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Product Category')).isVisible">{{ item.prd_type_name }}</td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'FOB')).isVisible">{{ item.agent_fob }}</td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Costing SMV')).isVisible" data-name="Costing SMV | Style SMV">{{ parseInt(item.stl_smv) > 0 ? item.stl_smv : 'IE INCOMPLETE' }}</td>
-                                                <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible" data-name="Production SMV | Sewing SMV | Calculation">{{ parseInt(item.production_smv) > 0 ? item.production_smv : 'IE INCOMPLETE' }}</td>
+                                                <td style="color: rgb(13, 181, 200); cursor: pointer; font-weight: 700;" 
+                                                    class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible" 
+                                                    data-name="Production SMV | Sewing SMV | Calculation"
+                                                    @click="openSMVModal(item)">
+                                                    {{ parseInt(item.production_smv) > 0 ? item.production_smv : 'IE INCOMPLETE' }}
+                                                </td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible">{{ numberFormat(item.number_worker, 0, '.', ',') }}</td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible">{{ numberFormat(item.plan_target, 0, '.', ',') }}</td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan WH')).isVisible">{{ item.hour }}</td>
@@ -470,6 +480,95 @@
             </div>
         </div>
         <v-app>
+            <v-dialog v-model="isSMVModalOpen" persistent max-width="800px">
+                <v-card>
+                    <v-card-title>
+                        <h6 class="font-weight-bold modal-h4 text-center" v-if="activeStyle != null">
+                            <span v-html="activeStyle.stl_no" style="font-weight: 700; font-size: 1em;"></span> ON Line: {{ activeStyle.hr_line_name }}
+                        </h6>
+                        <v-spacer></v-spacer>
+                        <button type="button" class="btn btn-danger btn-sm" @click="isSMVModalOpen = false, activeStyle = null, smvData = null">
+                            <i class="fa fa-times" aria-hidden="true"></i>
+                        </button>
+                    </v-card-title>
+                    <v-card-text>
+                        <v-container>
+                            <v-row>
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Serial</th>
+                                            <th>Date</th>
+                                            <th>Category</th>
+                                            <th>SMV</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(data, k) in smvData" :key="k">
+                                            <td>{{ k + 1 }}</td>
+                                            <td>
+                                                <template v-if="data.mode == 'display'">
+                                                    {{ data.date }}
+                                                </template>
+                                                <template v-else>
+                                                    <input type="date" v-model="data.date" class="form-control" :id="`date_${k}`">
+                                                </template>
+                                            </td>
+                                            <td>
+                                                <template v-if="data.mode == 'display'">
+                                                    {{ data.category??'general' }}
+                                                </template>
+                                                <template v-else>
+                                                    <input type="text" v-model="data.category" class="form-control" :id="`category_${k}`">
+                                                </template>
+                                            </td>
+                                            <td>
+                                                
+                                                <template v-if="data.mode == 'display'">
+                                                    {{ data.smv??'general' }}
+                                                </template>
+                                                <template v-else>
+                                                    <input type="text" v-model="data.smv" class="form-control" :id="`smv_${k}`">
+                                                </template>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-success btn-sm" v-if="data.mode == 'edit'" @click="saveSMVData(data)">
+                                                    <i class="las la-save"></i>
+                                                </button>
+                                                <button class="btn btn-info btn-sm" v-if="data.mode == 'display'" @click="data.mode = 'edit'">
+                                                    <i class="las la-edit"></i>
+                                                </button>
+                                                <button class="btn btn-warning btn-sm" v-if="data.mode == 'edit'" @click="data.mode = 'display'">
+                                                    <i class="las la-undo-alt"></i>
+                                                </button>
+                                                <button class="btn btn-danger btn-sm" v-if="data.croosable == 1" @click="deleteRowFromSmvModal(k)"">
+                                                    <i class="las la-times"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="3"></td>
+                                            <td>
+                                                <button class="btn btn-success btn-sm" @click="addNewRowOnSmv">Add New</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                            </v-row>
+                        </v-container>
+                    </v-card-text>
+                    <!-- <v-card-action>
+                        <v-spacer></v-spacer>
+                        <v-btn color="blue darken-1" @click="storeSMVData()" style="color: white;">
+                            <i class="fa fa-spinner fa-spin" v-if="btn_loader"></i>
+                            <i class="fa fa-save" v-else></i>
+                            Save
+                        </v-btn>
+                    </v-card-action> -->
+                </v-card>
+            </v-dialog>
             <!-- Worker Calculation modal -->
             <v-dialog v-model="worker_calculation_dialog" persistent max-width="800px">
                 <v-card>
@@ -619,6 +718,7 @@
 
 <script>
 import { number } from 'echarts/core';
+// import { data } from 'jquery';
 
 
 
@@ -627,6 +727,9 @@ export default {
 
     data() {
         return {
+            isSMVModalOpen: false,
+            activeStyle: null,
+            smvData: null,
             availableColumn: [
                 { sl: 1, name: "Floor", isVisible: true, isDisabled: true },
                 { sl: 2, name: "Sewing Line No", isVisible: true, isDisabled: true },
@@ -737,6 +840,78 @@ export default {
         }
     },
     methods: {
+        deleteRowFromSmvModal(key) {
+            this.smvData.splice(key, 1); // assuming smvData is an array
+        },
+        addNewRowOnSmv() {
+            let lastRow = this.smvData.length > 0 ? Object.values(this.smvData).at(-1) : null;
+            console.log(lastRow)
+
+            this.smvData.push({
+                "mode": "edit",
+                "croosable": 1,
+                "date": this.fields.production_date,
+                "category": "",
+                "smv": lastRow != null ? lastRow.unit_wise_production_smv : this.activeStyle.production_smv,
+                "line_id": lastRow != null ? lastRow.line_id : this.activeStyle.hr_line_id,
+                "stl_id": lastRow != null ? lastRow.stl_id : this.activeStyle.stl_id,
+                "unit_wise_production_smv": lastRow != null ? lastRow.unit_wise_production_smv : this.activeStyle.production_smv,
+                "unit_wise_stl_smv": lastRow != null ? lastRow.unit_wise_stl_smv : this.activeStyle.stl_smv,
+                // "grp_key": lastRow != null ? lastRow.stl_id : this.activeStyle.stl_id + '-' + lastRow != null ? lastRow.line_id : this.activeStyle.hr_line_id,
+                "ie_style_smv_id": null,
+                "ie_style_operation_id": null,
+                "unit_id": lastRow != null ? lastRow.unit_id : this.fields.unit_id,
+            })
+        },
+        saveSMVData(data) {
+            console.log(data);
+            axios.post('/ind_eng/day_efficiency/style-line-date-wise-smv', data)
+                .then(res => {
+                    if (res.status == 201) {
+                        data.mode = 'display';
+                        data.croosable = 0;
+                        data.ie_style_smv_id = res.data.data.ie_style_smv_id;
+                        data.ie_style_operation_id = res.data.data.ie_style_operation_id;
+                    }
+                    if (res.status == 200) {
+                        data.mode = 'display';
+                    //     data.category = res.data.data.category;
+                    //     data.smv = res.data.data.smv;
+                    //     data.date = res.data.data.date;
+                    }
+
+                    $.notify(res.data.message, "success");
+                })
+                .catch(err => {
+                    $.notify("Something went wrong", "error");
+                    console.log(err)
+                });
+        },
+        openSMVModal(item) {
+
+            this.activeStyle = item;
+            this.isSMVModalOpen = true;
+            // console.log(item.stl_id, item.hr_line_id, this.fields.production_date, this.fields.unit_id);
+            axios.get('/ind_eng/day_efficiency/style-line-date-wise-smv', {
+                    params : {
+                        stl_id: item.stl_id,
+                        line_id: item.hr_line_id,
+                        production_date: this.fields.production_date,
+                        unit_id: this.fields.unit_id
+                    }
+                })
+                .then(res => {
+                    this.smvData = res.data;
+                    if (res.data.length == 0) {
+                        $.notify("No records found!", "info")
+                    }
+                })
+                .catch(err => {
+                    $.notify("Something went wrong", "error");
+                    console.log(err)
+                });
+
+        },
         // totalPlanManPower(data, isNumberFormat = true) {
         //     let total = 0;
         //     data.map(a => {

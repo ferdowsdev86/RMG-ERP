@@ -228,7 +228,7 @@
                         PRICE<br>(FOB)</th>
                     <th style="font-size:7px; text-align: center;  width:10%; border:1px solid black;">TOTAL AMOUNT IN
                         US$</th>
-                    <th style="font-size:7px; text-align: center;  width:10%; border:1px solid black;">DESTINATION</th>
+                    <!-- <th style="font-size:7px; text-align: center;  width:10%; border:1px solid black;">DESTINATION</th> -->
                     <th style="font-size:7px; text-align: center;  width:10%; border:1px solid black;">STORAGE LOCATION
                     </th>
                     <th style="font-size:7px; text-align: center;  width:10%; border:1px solid black;">SHIPMENT(ExF)DATE
@@ -251,9 +251,9 @@
                             <td style="border:1px solid black; text-align:center;">${{ $item['contract_fob'] }}</td>
                             <td style="border:1px solid black; text-align:center">
                                 ${{ number_format($item['contract_value'], 2, '.', ',') }}</td>
-                            <td style="border:1px solid black; text-align:center">
+                            <!-- <td style="border:1px solid black; text-align:center">
                                 {{ isset($item['country_address']) ? explode(', ', $item['country_address'])[0] : 'NL01' }}
-                            </td>
+                            </td> -->
                             <td style="border:1px solid black; text-align:center">
                                 @php
                                     $countryAdd = '0010';
@@ -273,7 +273,7 @@
                     @endforeach
                 @else
                     <tr>
-                        <td colspan="9" style="border:1px solid black; text-align:center;">No Data Found</td>
+                        <td colspan="8" style="border:1px solid black; text-align:center;">No Data Found</td>
                     </tr>
                 @endif
 
@@ -283,7 +283,7 @@
                     <td style="border:1px solid black;"></td>
                     <td style="border:1px solid black; text-align:center">
                         <b>${{ number_format($sales->total_value, 2, '.', ',') }}</b></td>
-                    <td colspan="3" style="border:1px solid black;"> </td>
+                    <td colspan="2" style="border:1px solid black;"> </td>
                 </tr>
             </tbody>
         </table>

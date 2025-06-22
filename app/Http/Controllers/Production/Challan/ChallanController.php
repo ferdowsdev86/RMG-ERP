@@ -188,11 +188,7 @@ class ChallanController extends Controller
         return new QueryBuilderBaseDataTableCollection($query);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+
     public function check_challan_no($new_chalan_no){
         if(DB::table('mbm_production.pr_challan_master')->where('challan_no', 'like', "%{$new_chalan_no}%")->exists()){
             $new_chalan_no = $this->check_challan_no($new_chalan_no+1);
@@ -1571,7 +1567,7 @@ class ChallanController extends Controller
                             ->groupBy('dp.po_id');
 
                 $po_data = $query->get();
-
+                $po_gsl_challan = [];
                 if(!$po_data->isEmpty())
                 {
                     $po_wash = DB::table('daily_productions')
@@ -1580,6 +1576,15 @@ class ChallanController extends Controller
                                     ->selectRaw("po_id,(SUM(prod_qty) - IFNULL(SUM(rewash_qty),0)) as prod_qty")
                                     ->groupBy('po_id')
                                     ->get()->keyBy('po_id');
+                    $po_gsl_challan = DB::table('mbm_production.pr_challan_child_general as c')
+                    ->join('mbm_production.pr_challan_master as m','c.pr_challan_master_id','m.id')
+                     ->whereIn('c.po_id',collect($po_data)->pluck('po_id')->unique()->all())
+                    ->where('m.challan_type',5)
+                    ->where('m.unit_id',$unit_id)
+                    ->selectRaw("c.po_id,SUM(shift_qty) as shift_qty")
+                    ->groupBy('c.po_id')
+                    ->get()
+                    ->keyBy('po_id');
 
                     // $po_rewash = DB::table('daily_productions')
                     //                 ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'In'],['rewash_qty','>',0]])
@@ -1589,16 +1594,22 @@ class ChallanController extends Controller
                     //                 ->get()->keyBy('po_id');
                 }
             }
+
             $countries = DB::table('mr_country')->whereIn('cnt_id',collect($purchase_orders)->pluck('country_id')->unique()->all())->pluck('cnt_name','cnt_id');
             $colors = DB::table('mr_material_color')->whereIn('clr_id',collect($po_data)->pluck('clr_id')->unique()->all())
             ->select('clr_name','clr_id','clr_code','clr_addt_name')->get()
             ->keyBy('clr_id');
 
-            $data = collect($po_data)->map(function($q) use ($po_wash,$countries,$colors,$purchase_orders,$units,$po_rewash){
+            $data = collect($po_data)->map(function($q) use ($po_wash,$countries,$colors,$purchase_orders,$units,$po_rewash,$po_gsl_challan){
                 $cnt_id = isset($purchase_orders[$q->po_id]) ? $purchase_orders[$q->po_id]->country_id : '';
                 $clr = isset($colors[$q->clr_id]) ? $colors[$q->clr_id]->clr_name.($colors[$q->clr_id]->clr_code ? ' | '.$colors[$q->clr_id]->clr_code : '').($colors[$q->clr_id]->clr_addt_name ? ' | '.$colors[$q->clr_id]->clr_addt_name : '') : '';
                 $washQty = isset($po_wash[$q->po_id]) ? $po_wash[$q->po_id]->prod_qty : 0;
-// dd($q->prod_qty - $washQty);
+
+                if(count($po_gsl_challan) > 0)
+                {
+                    $washQty -= $po_gsl_challan[$q->po_id]->shift_qty ?? 0;
+                }
+
                 return [
                     'po_id' => $q->po_id,
                     'order_id' => $q->order_id,
@@ -1785,7 +1796,6 @@ class ChallanController extends Controller
                                 ->selectRaw("po_id,SUM(prod_qty) as prod_qty")
                                 ->groupBy('po_id')
                                 ->get()->keyBy('po_id');
-
                 $po_rewash = DB::table('daily_productions')
                                 ->where([['prod_unit_id',$unit_id],['mr_operation_type_id', 9],['status', 'In'],['rewash_qty','>',0]])
                                 ->whereIn('po_id',collect($purchase_orders)->pluck('po_id')->unique()->all())

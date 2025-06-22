@@ -818,13 +818,13 @@ class OsOrdersController extends Controller
                 )
                 ->leftJoin('mr_material_color as clr', 'p.clr_id', 'clr.clr_id')
                 ->where('p.mr_order_entry_order_id', $request->order_id)
-                ->groupBy('p.po_id')
+                ->groupBy(DB::raw('CONCAT_WS("_", p.mr_order_entry_order_id, p.clr_id)'))
                 ->orderBy('p.po_ex_fty', 'asc')
                 ->get(); 
             if ($po->isEmpty()) {
                 $po = $this->makeColorData($request);
             }
-            // dd($po);
+            
             $transferOrder = DB::table('mbm_os.os_order_color')
                 ->where('mr_order_id', $request->order_id)
                 ->pluck('clr_qty', DB::raw('CONCAT_WS("_", mr_order_id, clr_id) as ord_clr'));

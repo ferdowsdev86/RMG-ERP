@@ -238,9 +238,9 @@ class DailyProductionListService extends BaseService
                 throw new UserDisplayableException("Operation now allowed!");
             }
 
-            if (in_array((int) $request["input"]["opr_id"], [2, 3]) && $request["input"]["status"] == 'Out') {
-                throw new UserDisplayableException("Operation now allowed!");
-            }
+            // if (in_array((int) $request["input"]["opr_id"], [2, 3]) && $request["input"]["status"] == 'Out') {
+            //     throw new UserDisplayableException("Operation now allowed!");
+            // }
 
             $oprId = $request['input']['opr_id'];
             $status = $request['input']['status'];

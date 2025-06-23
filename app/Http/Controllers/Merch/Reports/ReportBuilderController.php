@@ -6721,7 +6721,7 @@ class ReportBuilderController extends Controller
     public function cuttingToShipReport($input)
     {
         // dd($input);
-        $from_date = '';
+        /*$from_date = '';
         $to_date = '';
         if (isset($input['from_date']) && $input['from_date'] != '' && isset($input['to_date']) && $input['to_date'] != '') {
             $from_date = date('Y-m-d', strtotime($input['from_date']));
@@ -6790,7 +6790,84 @@ class ReportBuilderController extends Controller
             });
         }
 
-        $master_data->orderBy('b.unit_id','asc')->get();
+        $master_data->orderBy('b.unit_id','asc')->get();*/
+        
+        $from_date = !empty($input['from_date']) ? date('Y-m-d', strtotime($input['from_date'])) : null;
+        $to_date   = !empty($input['to_date']) ? date('Y-m-d', strtotime($input['to_date'])) : null;
+
+        // Dynamic shipment subquery (filter challan_date only if export-po)
+        $shipmentSub = DB::table('mbm_production.pr_challan_child as dp')
+            ->join('mbm_production.pr_challan_master as pcm', 'dp.pr_challan_master_id', '=', 'pcm.id')
+            ->when($input['range_type'] === 'export-po' && $from_date && $to_date, function ($q) use ($from_date, $to_date) {
+                $q->whereBetween('pcm.challan_date', [$from_date, $to_date]);
+            })
+            ->select('dp.po_id', DB::raw('SUM(dp.shift_qty) as total'))
+            ->groupBy('dp.po_id');
+
+        $master_data = DB::table('mr_purchase_order as a')
+            ->select(
+                'e.hr_unit_short_name as unit',
+                'd.b_name as buyer',
+                'c.stl_no',
+                'b.order_code as order_no',
+                'a.po_no',
+                'b.unit_id',
+                'b.mr_buyer_b_id as b_id',
+                'c.stl_id',
+                'c.prd_type_id',
+                'b.mr_season_se_id',
+                'b.order_id',
+                'a.po_id',
+                'a.po_ex_fty',
+                'b.order_delivery_date',
+                'a.po_qty',
+                'b.order_qty',
+                DB::raw('COALESCE(dp_cutting.total, 0) as po_cutting'),
+                DB::raw('COALESCE(dp_sewing.total, 0) as po_sewing'),
+                DB::raw('COALESCE(dp_wash.total, 0) as po_wash'),
+                DB::raw('COALESCE(dp_finishing.total, 0) as po_finishing'),
+                DB::raw('COALESCE(dp_packing.total, 0) as po_packing'),
+                DB::raw('dp_packing_date.first_date as po_packing_date'),
+                DB::raw('COALESCE(dp_ship.total, 0) as po_ship_qty')
+            )
+            ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
+            ->join('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
+            ->join('mr_buyer as d', 'b.mr_buyer_b_id', '=', 'd.b_id')
+            ->join('hr_unit as e', 'b.unit_id', '=', 'e.hr_unit_id')
+            ->leftJoin(DB::raw("(SELECT po_id, SUM(prod_qty) as total FROM daily_productions WHERE status = 'Out' AND mr_operation_type_id = 1 GROUP BY po_id) as dp_cutting"), 'a.po_id', '=', 'dp_cutting.po_id')
+            ->leftJoin(DB::raw("(SELECT po_id, SUM(prod_qty) as total FROM daily_productions WHERE status = 'Out' AND mr_operation_type_id = 2 GROUP BY po_id) as dp_sewing"), 'a.po_id', '=', 'dp_sewing.po_id')
+            ->leftJoin(DB::raw("(SELECT po_id, SUM(prod_qty - rewash_qty) as total FROM daily_productions WHERE status = 'Out' AND mr_operation_type_id = 9 AND wash_send_unit_id NOT IN (17, 8) GROUP BY po_id) as dp_wash"), 'a.po_id', '=', 'dp_wash.po_id')
+            ->leftJoin(DB::raw("(SELECT po_id, SUM(prod_qty) as total FROM daily_productions WHERE status = 'Out' AND mr_operation_type_id = 3 GROUP BY po_id) as dp_finishing"), 'a.po_id', '=', 'dp_finishing.po_id')
+            ->leftJoin(DB::raw("(SELECT po_id, SUM(packing_qty) as total FROM mbm_production.pr_po_packing WHERE lock_status = 1 GROUP BY po_id) as dp_packing"), 'a.po_id', '=', 'dp_packing.po_id')
+            ->leftJoin(DB::raw("(SELECT po_id, MIN(DATE_FORMAT(packing_date,'%Y-%m-%d')) as first_date FROM mbm_production.pr_po_packing WHERE lock_status = 1 GROUP BY po_id) as dp_packing_date"), 'a.po_id', '=', 'dp_packing_date.po_id')
+            ->leftJoinSub($shipmentSub, 'dp_ship', function ($join) {
+                $join->on('a.po_id', '=', 'dp_ship.po_id');
+            })
+
+            ->whereNotNull('a.po_no')
+            ->whereNotNull('a.po_qty')
+            ->when(!empty($input['unit']), fn($q) => $q->whereIn('e.hr_unit_short_name', $input['unit']))
+            ->when(!empty($input['buyer']), fn($q) => $q->whereIn('b.mr_buyer_b_id', $input['buyer']))
+            ->when(!empty($input['style']), fn($q) => $q->whereIn('c.stl_id', $input['style']))
+            ->when(!empty($input['order']), fn($q) => $q->where('b.order_id', $input['order']))
+            ->when(!empty($input['po_no']), fn($q) => $q->where('a.po_no', $input['po_no']));
+
+        // Apply ex_factory date range only for export-po
+        if ($input['range_type'] === 'export-po') {
+            $master_data
+                ->leftJoin('mbmcomm.export_child_po_info as ecpi', 'a.po_id', '=', 'ecpi.mr_purchase_order_id')
+                ->leftJoin('mbmcomm.export_master as em', 'ecpi.export_master_id', '=', 'em.id')
+                ->when($from_date && $to_date, fn($q) => $q->whereBetween('em.ex_factory_date', [$from_date, $to_date]));
+        } else {
+            $master_data->when($from_date && $to_date, function ($q) use ($from_date, $to_date, $input) {
+                $field = ($input['range_type'] ?? '') === 'order' ? 'b.order_delivery_date' : 'a.po_ex_fty';
+                $q->whereBetween($field, [$from_date, $to_date]);
+            });
+        }
+
+        $data = $master_data->orderBy('b.unit_id', 'asc')->get();
+
+
         if($input['cutting_to_ship_type'] == 1)
         {
             $master_data->orderBy('b.order_delivery_date','asc');
@@ -6854,8 +6931,6 @@ class ReportBuilderController extends Controller
             return $a;
 
        })->values();
-
-
 
        $arraymarageData = collect($productionInfo)->flatten(1)->keyby('po_id')->toArray();
 

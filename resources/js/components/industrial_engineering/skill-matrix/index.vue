@@ -246,7 +246,8 @@
                                         <label for="proposed_gross_salary">Proposed Gross Salary</label>
                                     </div>
                                 </div>
-                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2" v-if="parseFloat(fields.efficiency_level) > parseFloat(fields.max_eff_level)">
+                                <!-- <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2" v-if="parseFloat(fields.efficiency_level) > parseFloat(fields.max_eff_level)"> -->
+                                <div class="col-md-6 col-sm-6 col-xs-6 col-6 py-2">
                                     <div class="form-group mb-0 has-float-label" >
                                         <v-select  class="select-data" v-model="fields.pg_id"
                                             :options="processGradeList"

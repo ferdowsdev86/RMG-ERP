@@ -196,9 +196,9 @@
                         <p style="font-size: 8px;"><b>SUPPLIER:</b></p>
                     </td>
                     <td class="text-left" style="height: 9px !important;vertical-align:top;">
-                        <p style="font-size:8px;">MBM Garments Ltd.</p>
-                        <p style="font-size:8px;">M-19 & M-14, Section-14, Mirpur-1206</p>
-                        <p style="font-size:8px;">Dhaka, Bangladesh</p>
+                        <p style="font-size:8px;">APPAREL RESOURCE ASIA PTE. LTD.</p>
+                        <p style="font-size:8px;">168 ROBINSON ROAD # 18-02 CAPITAL TOWER</p>
+                        <p style="font-size:8px;">SINGAPORE (068912)</p>
                     </td>
                     <td class="text-left" style="height: 9px !important;vertical-align:top;">
                         <p style="font-size: 8px;"><b>BUYER:</b></p>

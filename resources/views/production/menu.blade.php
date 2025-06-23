@@ -95,6 +95,11 @@ $segment5 = request()->segment(5);
                         <i class="las la-file"></i>Bundle Cut
                     </a>
                 </li>
+                <li class="{{ $segment2 == 'bundle-statement' ? 'active' : '' }}">
+                    <a href="{{ url('production/bundle-statement') }}" class="iq-waves-effect">
+                        <i class="las la-file"></i>Statement
+                    </a>
+                </li>
                 @endif
                 @if (auth()->user()->canany(['Cut Complete']))
                 <li class="{{ $segment2 == 'cut-complete' ? 'active' : '' }}">

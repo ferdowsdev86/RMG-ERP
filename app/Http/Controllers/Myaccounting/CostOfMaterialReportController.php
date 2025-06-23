@@ -43,11 +43,13 @@ class CostOfMaterialReportController extends Controller
             ->join('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
             ->join('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
             ->join('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
+
             ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
+            ->join('cm_file as f', 'e.file_id', '=', 'f.id')
             ->join('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
             ->join('mr_material_color as clr', 'd.clr_id', '=', 'clr.clr_id')
             ->leftJoin('daily_productions as dp','d.po_id','dp.po_id')
-            ->selectRaw("d.po_id,d.po_no,e.item as product_category,st.stl_no as style,o.order_id,o.order_qty,o.mr_buyer_b_id as buyer_id,o.unit_id,
+            ->selectRaw("d.po_id,d.po_no,e.item as product_category,st.stl_no as style,o.order_id,o.order_qty,o.mr_buyer_b_id as buyer_id,f.hr_unit as unit_id,
                 a.production_unit_id as prod_unit,
                 DATE_FORMAT(STR_TO_DATE(CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0'), '-01'), '%Y-%m-%d'), '%M') AS month,
                 o.order_code as mbm_order,d.po_qty,st.unit_wise_production_smv,

@@ -37,6 +37,13 @@
 
                     </div>
                     <div class="modal-body">
+                        <div class="statement_list mb-2" v-if="statement_list.length > 0">
+                            <span class="" v-for="(statement, i) in statement_list" :key="i">
+                                <a @click="st_view(statement)" class="nav-year nav-year-active nowrap" data-toggle="tooltip" data-placement="top" title="" :data-original-title="'ST - '+statement.code">
+                                   {{ statement.code }}
+                                </a>
+                            </span>
+                        </div>
                         <div v-if="typeof attributes.unitList !== 'undefined' && fields.bundle_ids.length > 0">
                             <div class="row">
                                 <div class="col-2 p-1 pl-3">
@@ -284,18 +291,25 @@
                 </div>
             </div>
         </div>
+        <StatementView v-if="statementModal" :statement="single_statement" @hideModal="statementModal = false" />
     </div>
 </template>
 
 <script>
 import moment from 'moment';
+import StatementView from './StView.vue';
 export default {
     name: "BundleRecord",
+    components: {
+        StatementView
+    },
     props: ['bundle_recode'],
     data() {
         return {
             url: window.location.origin,
             pageloader: false,
+            statementModal: false,
+            single_statement: {},
             attributes: {},
             dialogConfirm: false,
             fields: {
@@ -317,7 +331,8 @@ export default {
             isGrpPoProcess: false,
             isCheckAll: false,
             bundle_data: [],
-            item: {}
+            item: {},
+            statement_list: []
         }
     },
     created() {
@@ -341,6 +356,7 @@ export default {
     methods: {
         bundle_info() {
             this.pageloader = true;
+            this.loadStatementList();
             axios.get(this.url+'/production/bundle-cut-data-list/'+this.bundle_recode.id+'/records')
                 .then(res => {
                     this.item = res.data;
@@ -358,6 +374,15 @@ export default {
             .catch((error) => {
                 console.log(error);
             })
+        },
+        loadStatementList() {
+            axios.get(this.url+'/production/bundle-wise-statement-list/'+this.bundle_recode.id)
+                .then(res => {
+                    if(res.data.type == 'success') {
+                        this.statement_list = res.data.data;
+                    }
+                })
+                .catch(err => console.log(err));    
         },
         reset_prod() {
             this.fields.line_id = null;
@@ -706,6 +731,10 @@ export default {
             .catch((error) => {
                 console.log(error);
             })
+        },
+        st_view(row) {
+            this.single_statement = row;
+            this.statementModal = true;   
         }
     },
 

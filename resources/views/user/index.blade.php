@@ -1970,7 +1970,7 @@
                          </div>
                         </div>
                         @endif
-                        {{-- @if($user->canany(['IOU Monitoring'])) --}}
+                        @if($user->canany(['Skill Matrix List','NPT Process','Skill Matrix Search Report']))
                         <div class="col-lg-12">
                             <div class="iq-card iq-accordion-block m-2">
                                 <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -1983,6 +1983,7 @@
                                     <section id="features">
                                     <div class="container-fluid p-0 text-center">
                                         <div class="row">
+                                            @if($user->canany(['Skill Matrix List']))
                                            <div class="col-md-2 pr-0">
                                                 <a href="{{ url('/industrial_engineering/skill-matrices-new') }}">
                                                     <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -1995,6 +1996,8 @@
                                                     </div>
                                                 </a>
                                             </div>
+                                            @endif
+                                            @if($user->canany(['NPT Process']))
                                             <div class="col-md-3 pr-0">
                                                 <a href="{{ url('/industrial_engineering/npt-process/create') }}">
                                                     <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -2007,7 +2010,8 @@
                                                     </div>
                                                 </a>
                                             </div>
-                                                {{-- @if ($user->can('IOU Monitoring')) --}}
+                                            @endif
+                                            @if($user->canany(['Skill Matrix Search Report']))
                                                 <div class="col-md-3 pr-0">
                                                     <a href="{{ url('/ie/management-reports/builder?type=1') }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -2033,7 +2037,7 @@
                                                     </a>
                                                 </div>
 
-                                                {{-- @endif --}}
+                                            @endif
                                         </div>
                                         </div>
                                     </section>
@@ -2041,7 +2045,7 @@
                                 </div>
                             </div>
                         </div>
-                        {{-- @endif --}}
+                        @endif
                     </div>
                </div>
             </div>

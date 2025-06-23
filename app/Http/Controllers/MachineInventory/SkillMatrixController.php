@@ -22,6 +22,9 @@ class SkillMatrixController extends Controller
 
     public function index()
     {
+         if(!auth()->user()->canany(['Skill Matrix List'])) {
+            return $this->backWithError('Unauthorized');
+        }
         $linId =  DB::table('mbm_ie.skill_matrix_master')->pluck('line_id')->unique();
         // dd($linId);
         $data['operationList'] = DB::table('mbm_ie.operation_libraries')->select('id', 'operation_name')->distinct()->orderBy('operation_name','ASC')->get();
@@ -1829,6 +1832,9 @@ class SkillMatrixController extends Controller
 
     public function newIndex()
     {
+        if(!auth()->user()->canany(['Skill Matrix List'])) {
+            return $this->backWithError('Unauthorized');
+        }
         return view('industrial_engineering.skill-matrix.index');
     }
 

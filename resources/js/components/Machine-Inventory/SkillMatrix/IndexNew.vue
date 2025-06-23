@@ -997,13 +997,20 @@
                                                             <input type="text" :id="`earn_point_${i}`" class="form-control text-center" v-model="skill.earn_point" readonly>
                                                         </td>
                                                         <td class="text-center">
-                                                            <template v-if="fields.skills.filter(item => parseFloat(item.efficiency_level) > 0).reduce((maxIdx, item, idx, arr) => parseFloat(item.efficiency_level) > parseFloat(arr[maxIdx].efficiency_level) ? idx : maxIdx, 0) === i">
+                                                            <template>
                                                                 <v-select :id="`pg_id_${i}`" style="width:120px;" class="select-data" v-model="skill.pg_id"
                                                                 :options="attributes.process_grade"
                                                                 label="name" :reduce="(gd) => gd.id"
                                                                 placeholder="Select Please ..."
                                                             ></v-select>
                                                             </template>
+                                                            <!-- <template v-if="fields.skills.filter(item => parseFloat(item.efficiency_level) > 0).reduce((maxIdx, item, idx, arr) => parseFloat(item.efficiency_level) > parseFloat(arr[maxIdx].efficiency_level) ? idx : maxIdx, 0) === i">
+                                                                <v-select :id="`pg_id_${i}`" style="width:120px;" class="select-data" v-model="skill.pg_id"
+                                                                :options="attributes.process_grade"
+                                                                label="name" :reduce="(gd) => gd.id"
+                                                                placeholder="Select Please ..."
+                                                            ></v-select>
+                                                            </template> -->
                                                         </td>
 
                                                         <td class="text-center">

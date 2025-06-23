@@ -315,8 +315,9 @@ class DayEfficiencyController extends Controller
                                         $production_smv += $lineNDateWiseSMVs[$item->first()->stl_id.'-'.$item->first()->hr_line_id][$requestDate]->smv;
                                     }
 
-                                    if (!isset($lineNDateWiseSMVs[$item->first()->stl_id.'-'.$item->first()->hr_line_id][$requestDate])) { // if not find specific date
-                                        $production_smv += $lineNDateWiseSMVs[$item->first()->stl_id.'-'.$item->first()->hr_line_id]->values()->first()->smv; // go for closest previous date
+                                    if (!isset($lineNDateWiseSMVs[$item->first()->stl_id.'-'.$item->first()->hr_line_id][$requestDate])) {// if not find specific date
+                                        $closestDateSMVs = get_closest_previous_value($lineNDateWiseSMVs[$item->first()->stl_id.'-'.$item->first()->hr_line_id], $requestDate);
+                                        $production_smv += $closestDateSMVs->smv; // go for closest previous date
                                     }
                                 }
 
@@ -376,13 +377,14 @@ class DayEfficiencyController extends Controller
                     if (!is_null($lineNDateWiseSMVs)) {
                         if (isset($lineNDateWiseSMVs[$c['stl_id'].'-'.$c['hr_line_id']])) {
                             if (isset($lineNDateWiseSMVs[$c['stl_id'].'-'.$c['hr_line_id']][$requestDate])) {
-                                $c['stl_no'] .= ' - <span style="color: crimson">' . Str::upper($lineNDateWiseSMVs[$c['stl_id'].'-'.$c['hr_line_id']][$requestDate]->category ?? 'general') . '</span>';
+                                $c['stl_no'] .= ' - <span style="color: crimson">' . Str::upper($lineNDateWiseSMVs[$c['stl_id'].'-'.$c['hr_line_id']][$requestDate]->category ?? '') . '</span>';
                                 $c['production_smv'] = $lineNDateWiseSMVs[$c['stl_id'].'-'.$c['hr_line_id']][$requestDate]->smv;
                             }
 
                             if (!isset($lineNDateWiseSMVs[$c['stl_id'].'-'.$c['hr_line_id']][$requestDate])) {
-                                $c['stl_no'] .= ' - <span style="color: crimson">' . Str::upper($lineNDateWiseSMVs[$c['stl_id'].'-'.$c['hr_line_id']]->values()->first()->category ?? 'general') . '</span>';
-                                $c['production_smv'] = $lineNDateWiseSMVs[$c['stl_id'].'-'.$c['hr_line_id']]->values()->first()->smv;
+                                $c['stl_no'] .= ' - <span style="color: crimson">' . Str::upper($lineNDateWiseSMVs[$c['stl_id'].'-'.$c['hr_line_id']]->values()->first()->category ?? '') . '</span>';
+                                $closestDateSMV = get_closest_previous_value($lineNDateWiseSMVs[$c['stl_id'].'-'.$c['hr_line_id']], $requestDate);
+                                $c['production_smv'] = $closestDateSMV->smv;
                             }
                         }
                     }

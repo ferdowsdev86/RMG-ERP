@@ -125,6 +125,8 @@ class TopSheetController extends Controller
             ->orderBy('c.serial', 'ASC')
             ->get();
 
+        $styleIds = null_clean_array($query->pluck('stl_id')->unique()->toArray());
+
         $date = new DateTime($startOfTheMonth);
         $date->modify('last day of this month');
         $lastDateThisMonth = $date->format('Y-m-d');
@@ -171,6 +173,21 @@ class TopSheetController extends Controller
             ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
             ->get();
 
+        $styleIds = array_merge($styleIds, null_clean_array($monthly_query->pluck('stl_id')->unique()->toArray()));
+
+        $lineNDateWiseSMVs = null;
+        // Finding line wise style production smv
+        $lineNDateWiseSMVs = DB::table("mbm_ie.ie_style_smv as s")
+            ->select("s.stl_id", "s.category", "s.smv", "o.date", "o.line_id", DB::raw("CONCAT_WS('-', s.stl_id, o.line_id) as grp_key"))
+            ->leftJoin("mbm_ie.ie_style_operations as o", "o.ie_style_smv_id", "s.id")
+            ->whereIn("s.stl_id", $styleIds)
+            ->whereBetween("o.date", [$startOfTheMonth, $lastOfTheMonth])
+            ->where("s.unit_id", $fields->unit_id)
+            ->get()->groupBy("grp_key")->map(function ($item) {
+                return $item->keyBy('date');
+            });
+        // dd($lineNDateWiseSMVs);
+
         $planEdge = DB::table('line_loading_plan_edge as llpe')
             ->select('llpe.line_id', 'llpe.allocated_qty', 'llpe.manpower', 'llpe.plan_eff', 'llpe.cm', 'llte.plan_target', 'llte.plan_date', 'l.hr_line_floor_id as floor_id')
             ->leftJoin('hr_line as l', 'llpe.line_id', 'l.hr_line_id')
@@ -210,7 +227,7 @@ class TopSheetController extends Controller
 
         $totalSahForEfficiency = 0;
         $dayWorkingHours = [];
-        $line_target_data = collect($line_target_data)->map(function ($q, $fkey) use ($monthly_line_target_data, &$totalSahForEfficiency, &$dayWorkingHours, $planEndDateFloor, $planEdge, $planEdgeFloor) {
+        $line_target_data = collect($line_target_data)->map(function ($q, $fkey) use ($monthly_line_target_data, &$totalSahForEfficiency, &$dayWorkingHours, $planEndDateFloor, $planEdge, $planEdgeFloor, $lineNDateWiseSMVs) {
             // FLOOR SCOPE
             $totalManHrsInFloor = 0;
             $totalSahInFloor = 0;
@@ -218,7 +235,7 @@ class TopSheetController extends Controller
             // dd($q);
             $lineGrp = $q->groupBy('hr_line_name');
             // dd($lineGrp);
-            $q->groupBy('hr_line_name')->map(function($lineItem) use (&$totalManHrsInFloor, &$totalSahInFloor, &$totalSahForEfficiency, &$totalSahInFloorForEff, &$dayWorkingHours) {
+            $q->groupBy('hr_line_name')->map(function($lineItem) use (&$totalManHrsInFloor, &$totalSahInFloor, &$totalSahForEfficiency, &$totalSahInFloorForEff, &$dayWorkingHours, $lineNDateWiseSMVs) {
                 // LINE SCOPE
                 if ($lineItem->first()->hr_line_id != '406') {
 
@@ -245,11 +262,34 @@ class TopSheetController extends Controller
                     $totalManHrsInFloor += $totalManHrs;
 
                     $sahInLine = 0;
-                    $lineItem->where('d_p_status', 'Out')->groupBy('po_id')->map(function($poItem) use (&$sahInLine, &$totalSahForEfficiency, &$totalSahInFloorForEff) {
+                    $lineItem->where('d_p_status', 'Out')->groupBy('po_id')->map(function($poItem) use (&$sahInLine, &$totalSahForEfficiency, &$totalSahInFloorForEff, $lineNDateWiseSMVs) {
                         // PO SCOPE
                         $_item = $poItem->first();
                         $output = is_null($_item->d_p_prod_qty) ? 0 : (float)$_item->d_p_prod_qty;
-                        $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
+                        if (!is_null($lineNDateWiseSMVs)) {
+                            if (isset($lineNDateWiseSMVs[$_item->stl_id.'-'.$_item->hr_line_id])) {
+                                if (isset($lineNDateWiseSMVs[$_item->stl_id.'-'.$_item->hr_line_id][$_item->production_date])) {
+                                    $smv = $lineNDateWiseSMVs[$_item->stl_id.'-'.$_item->hr_line_id][$_item->production_date]->smv;
+                                }
+
+                                if (!isset($lineNDateWiseSMVs[$_item->stl_id.'-'.$_item->hr_line_id][$_item->production_date])) {
+                                    $closestDateSMV = get_closest_previous_value($lineNDateWiseSMVs[$_item->stl_id.'-'.$_item->hr_line_id], $_item->production_date);
+                                    if (is_null ($closestDateSMV)) {
+                                        $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
+                                    } else {
+                                        $smv = $closestDateSMV->smv;
+                                    }
+                                }
+                            }
+
+                            if (!isset($lineNDateWiseSMVs[$_item->stl_id.'-'.$_item->hr_line_id])) {
+                                $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
+                            }
+                        } else {
+                            $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
+                        }
+                        // dd($smv);
+                        // $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
                         $sah = ($output * $smv) / 60;
 
                         $sahInLine += $sah;
@@ -347,21 +387,43 @@ class TopSheetController extends Controller
 
             $mtdTotalManHrsInFloor = 0;
             $mtdTotalSahInFloor = 0;
-            $monthly_data->groupBy('hr_line_name')->map(function($lineItem) use (&$mtdTotalManHrsInFloor, &$mtdTotalSahInFloor) {
+            $monthly_data->groupBy('hr_line_name')->map(function($lineItem) use (&$mtdTotalManHrsInFloor, &$mtdTotalSahInFloor, $lineNDateWiseSMVs) {
                 // LINE SCOPE
                 $lineItem->where('hr_line_id', '<>', Line::TC_LINE_ID)
                             ->groupBy('d_prod_date')
-                            ->map(function($dateItem) use (&$mtdTotalManHrsInFloor, &$mtdTotalSahInFloor) {
+                            ->map(function($dateItem) use (&$mtdTotalManHrsInFloor, &$mtdTotalSahInFloor, $lineNDateWiseSMVs) {
                     // PRODUCTION DATE SCOPE
                     $mtdTotalHrs = $dateItem->first()->total_man_hrs;
                     $mtdTotalManHrsInFloor += $mtdTotalHrs;
 
                     $mtdSahInLine = 0;
-                    $dateItem->where('d_p_status', 'Out')->groupBy('po_id')->map(function($poItem) use (&$mtdSahInLine) {
+                    $dateItem->where('d_p_status', 'Out')->groupBy('po_id')->map(function($poItem) use (&$mtdSahInLine, $lineNDateWiseSMVs) {
                         // PO SCOPE
                         $_item = $poItem->first();
                         $output = $_item->d_p_prod_qty ? $_item->d_p_prod_qty : 0;
-                        $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
+                        if (!is_null($lineNDateWiseSMVs)) {
+                            if (isset($lineNDateWiseSMVs[$_item->stl_id.'-'.$_item->hr_line_id])) {
+                                if (isset($lineNDateWiseSMVs[$_item->stl_id.'-'.$_item->hr_line_id][$_item->production_date])) {
+                                    $smv = $lineNDateWiseSMVs[$_item->stl_id.'-'.$_item->hr_line_id][$_item->production_date]->smv;
+                                }
+
+                                if (!isset($lineNDateWiseSMVs[$_item->stl_id.'-'.$_item->hr_line_id][$_item->production_date])) {
+                                    $closestDateSMV = get_closest_previous_value($lineNDateWiseSMVs[$_item->stl_id.'-'.$_item->hr_line_id], $_item->production_date);
+                                    if (is_null ($closestDateSMV)) {
+                                        $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
+                                    } else {
+                                        $smv = $closestDateSMV->smv;
+                                    }
+                                }
+                            }
+
+                            if (!isset($lineNDateWiseSMVs[$_item->stl_id.'-'.$_item->hr_line_id])) {
+                                $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
+                            }
+                        } else {
+                            $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
+                        }
+                        // $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
                         $mtdSah = ($output * $smv) / 60;
                         // dd($mtdSah);
                         // dd($output, $smv);

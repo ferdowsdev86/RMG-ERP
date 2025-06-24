@@ -882,7 +882,7 @@ class CutPlanController extends Controller
                     'size_cut_prctg'=>''
                 ];
             })->values()->all();
-
+            // dd($po);
             foreach ($po as $key => $value) {
                 $po_size[$value->po_id] = (Object)[
                     'po_id'=> $value->po_id,
@@ -893,7 +893,7 @@ class CutPlanController extends Controller
                     'total_qty'=> (int) $value->po_qty,
                     'total_extra_qty'=> (int) $value->po_qty,
                     'sizes' => collect($allSizes)->map(function($q) use ($po_size_list,$value){
-                        $po_size = collect($po_size_list)->where('po_id',$value->po_id)->where('size_no',$q->size_no, true);
+                        $po_size = collect($po_size_list)->where('po_id',$value->po_id)->where('size_no',$q->size_no);
                         return (Object)[
                             'size_index'=>$q->size_index,
                             'size_po_key'=>$q->size_index.'-'.$value->po_id,
@@ -941,6 +941,7 @@ class CutPlanController extends Controller
         $data['size_category'] = $sizeCategory;
         $data['size_colspan'] = $sizeColspan;
         $data['po_lists'] = $poCntList;
+        // dd($po_size);
         return response()->json($data);
     }
 

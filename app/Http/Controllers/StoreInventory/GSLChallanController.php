@@ -267,6 +267,7 @@ class GSLChallanController extends Controller
 
     public function rollList(Request $request)
     {
+
         $rolls = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
         ->leftJoin('mbm_store_inventory.st_inventory as inv','fcr.roll_no','inv.roll')
         ->leftJoin('mbm_os.os_orders as gio','fcr.gi_order_id','gio.mr_order_id')
@@ -281,32 +282,39 @@ class GSLChallanController extends Controller
         COALESCE(gio.mr_order_code,o.mr_order_code) as order_code,
         fcr.wash_shrinkage_status,fcr.fp_status,fcr.bin_id,fcr.shade,fcr.shrinkage_group,fcr.art_id,
         inv.id as st_inv_id,g.package,g.mr_buyer_b_id as buyer_id")
-        ->when(!empty($request->os_order_code),function($q) use ($request){
-            $q->whereRaw("COALESCE(gio.os_order_code,o.os_order_code) LIKE ? ",["%".$request->os_order_code."%"])
-            ->orWhereRaw("COALESCE(gio.mr_order_code,o.mr_order_code) LIKE ? ",["%".$request->os_order_code."%"]);
+        // ->when(!empty($request->os_order_code),function($q) use ($request){
+        //     $q->whereRaw("COALESCE(gio.os_order_code,o.os_order_code) LIKE ? ",["%".$request->os_order_code."%"])
+        //     ->orWhereRaw("COALESCE(gio.mr_order_code,o.mr_order_code) LIKE ? ",["%".$request->os_order_code."%"]);
+        // })
+
+        ->when(!empty($request->os_order_code), function($q) use ($request){
+            $q->where(function($sub) use ($request){
+                $sub->whereRaw("COALESCE(gio.os_order_code, o.os_order_code) LIKE ?", ["%".$request->os_order_code."%"])
+                    ->orWhereRaw("COALESCE(gio.mr_order_code, o.mr_order_code) LIKE ?", ["%".$request->os_order_code."%"]);
+            });
         })
 
+
         ->when(!empty($request->challan_no),function($q) use ($request){
-            $q->where('g.challan_no','LIKE',"%{$request->challan_no}%");
+            $q->where('g.challan_no','LIKE',"%".$request->challan_no."%");
         })
         ->when(!empty($request->package),function($q) use ($request){
-            $q->where('g.package','LIKE',"%{$request->package}%");
+            $q->where('g.package','LIKE',"%".$request->package."%");
         })
         ->when(!empty($request->roll_no),function($q) use ($request){
-            $q->where('fcr.roll_no','LIKE',"%{$request->roll_no}%");
+            $q->where('fcr.roll_no','LIKE',"%".$request->roll_no."%");
         })
         ->when(!empty($request->sup_roll_no),function($q) use ($request){
-            $q->where('fcr.sup_roll_no','LIKE',"%{$request->sup_roll_no}%");
+            $q->where('fcr.sup_roll_no','LIKE',"%".$request->sup_roll_no."%");
         })
-        // ->where('fcr.unit_id',$request->unit_id)
-        ->where('fcr.unit_id',2)
+        ->where('fcr.unit_id',$request->unit_id)
         ->whereRaw("COALESCE(gio.os_unit_id,o.os_unit_id) = ? ",[$request->os_unit_id])
         ->whereRaw("COALESCE(gio.type, o.type) LIKE ?", ['C%'])
         ->get();
 
         $colorIds = $rolls->pluck('final_clr_id')->unique()->all();
         $colors = DB::table('mr_material_color')->whereIn('clr_id',$colorIds)->selectRaw("clr_id,CASE WHEN clr_addt_name THEN CONCAT(clr_name,' (',clr_addt_name,')') ELSE clr_name END as clr_name")->get()->keyBy('clr_id');
-        $rolls = $rolls->map(function($q) use ($colors){
+        $rolls = $rolls->unique('roll_no')->map(function($q) use ($colors){
             $q->clr_name = $colors[$q->final_clr_id]->clr_name ?? null;
             $q->inv_mtr = number_format($q->transfer_qty * 0.9144,2,'.','');
             return $q;

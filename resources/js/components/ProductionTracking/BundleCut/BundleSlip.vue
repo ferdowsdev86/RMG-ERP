@@ -70,7 +70,7 @@
                                                             </tr>
                                                             <tr>
                                                                 <td class="td5 col1" style="font-size: 6pt;padding-left: 2px;vertical-align: top;" rowspan="2">Style</td>
-                                                                <td class="col2" rowspan="2" style="font-size: 6pt;vertical-align: top;word-wrap: break-word;white-space: normal;">{{ part.stl_remarks.substr(0,36) }}</td>
+                                                                <td class="col2" rowspan="2" style="font-size: 5.5pt;vertical-align: top;word-wrap: break-word;white-space: normal;">{{ part.stl_remarks.substr(0,36) }}</td>
 
                                                                 <td class="td5 col3" style="padding-left:1px;"><b style="font-size: 6pt;">Bdl No</b></td>
                                                                 <td class="td5 col4" style="text-align: center;padding-right: 2px;"><b style="font-size: 6pt;">{{ part.bundle_no }}</b></td>
@@ -81,7 +81,7 @@
                                                             </tr>
                                                             <tr>
                                                                 <td class="td5 col1" style="font-size: 6pt;padding-left: 2px;">Color</td>
-                                                                <td colspan="3" class="col2" style="font-size: 6pt; padding-right:0;word-wrap: break-word;white-space: normal;">
+                                                                <td colspan="3" class="col2" style="font-size: 5.5pt; padding-right:0;word-wrap: break-word;white-space: normal;">
                                                                     <template v-if="part.bundle_category == 2">
                                                                         {{ part.clr_addt_name ? part.clr_addt_name.substr(0,15)+' -':'' }}
                                                                         {{ part.po_remarks.substr(0,12) }}
@@ -107,17 +107,17 @@
                                                                 <td class="td5" style="text-align: center;padding-right: 2px;"><b style="font-size: 6pt;"> {{ part.qty }}</b></td> -->
                                                             </tr>
                                                             <tr>
-                                                                <td colspan="2" style="text-align: center;">
+                                                                <!-- <td colspan="2" style="text-align: center;">
                                                                     <barcode :value="part.barcode" tag="svg"
                                                                         :options="{ height: 20, width: 0.8, displayValue: false, }">
                                                                     </barcode>
                                                                 </td>
-                                                                <td colspan="2" class="td6" style="text-align: center;padding-right: 3px;">{{ part.barcode }}</td>
-                                                                <!-- <td colspan="4" class="td6"  style="text-align: center;">
+                                                                <td colspan="2" class="td6" style="text-align: center;padding-right: 3px;">{{ part.barcode }}</td> -->
+                                                                <td colspan="4" class="td6"  style="text-align: center;">
                                                                     <barcode :value="part.barcode" tag="svg"
                                                                         :options="{ height: 14, width: 1.4, displayValue: true, fontSize: 7 }">
                                                                     </barcode>
-                                                                </td> -->
+                                                                </td>
                                                             </tr>
                                                         </table>
                                                     </td>
@@ -234,7 +234,7 @@
                var base_url = window.location.origin;
               var print = new SimplePrint({
                   styles: [
-                      base_url + "/assets/css/print/production/bundle_slip2.css",
+                      base_url + "/assets/css/print/production/bundle_slip2.css?v=1.0",
                   ],
               });
               print.render(document.getElementById("printArea"));

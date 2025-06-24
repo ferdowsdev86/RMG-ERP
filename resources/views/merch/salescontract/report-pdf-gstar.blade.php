@@ -228,8 +228,8 @@
                         PRICE<br>(FOB)</th>
                     <th style="font-size:7px; text-align: center;  width:10%; border:1px solid black;">TOTAL AMOUNT IN
                         US$</th>
-                    <th style="font-size:7px; text-align: center;  width:10%; border:1px solid black;">DESTINATION</th>
-                    <th style="font-size:7px; text-align: center;  width:10%; border:1px solid black;">STORAGE LOCATION
+                    <!-- <th style="font-size:7px; text-align: center;  width:10%; border:1px solid black;">DESTINATION</th> -->
+                    <!-- <th style="font-size:7px; text-align: center;  width:10%; border:1px solid black;">STORAGE LOCATION -->
                     </th>
                     <th style="font-size:7px; text-align: center;  width:10%; border:1px solid black;">SHIPMENT(ExF)DATE
                     </th>
@@ -244,17 +244,17 @@
                 @if (!$sales_order->isEmpty())
                     @foreach ($sales_order as $item)
                         <tr>
-                            <td style="border:1px solid black;">{{ $item['po_no'] }}</td>
-                            <td style="border:1px solid black;">{{ $item['stl_no'] }}</td>
+                            <td style="border:1px solid black; text-align:center;">{{ $item['po_no'] }}</td>
+                            <td style="border:1px solid black; text-align:center;">{{ $item['stl_no'] }}</td>
                             <td style="border:1px solid black; text-align:center;">{{ $item['stl_garment_description'] }}</td>
-                            <td style="border:1px solid black; text-align:right;">{{ $item['total_po_qty'] }}</td>
+                            <td style="border:1px solid black; text-align:right; text-align:center;">{{ $item['total_po_qty'] }}</td>
                             <td style="border:1px solid black; text-align:center;">${{ $item['contract_fob'] }}</td>
                             <td style="border:1px solid black; text-align:center">
                                 ${{ number_format($item['contract_value'], 2, '.', ',') }}</td>
-                            <td style="border:1px solid black; text-align:center">
+                            <!-- <td style="border:1px solid black; text-align:center">
                                 {{ isset($item['country_address']) ? explode(', ', $item['country_address'])[0] : 'NL01' }}
-                            </td>
-                            <td style="border:1px solid black; text-align:center">
+                            </td> -->
+                            <!-- <td style="border:1px solid black; text-align:center">
                                 @php
                                     $countryAdd = '0010';
                                     if(isset($item['country_address'])){
@@ -265,25 +265,25 @@
                                     }
                                 @endphp
                                 {{ $countryAdd }}
-                            </td>
-                            <td style="border:1px solid black;">
+                            </td> -->
+                            <td style="border:1px solid black; text-align:center;">
                                 {{ $item['order_exfactory_date'] != null ? date('F j, Y', strtotime($item['order_exfactory_date'])) : date('F j, Y', strtotime($item['order_delivery_date'])) }}
                             </td>
                         </tr>
                     @endforeach
                 @else
                     <tr>
-                        <td colspan="9" style="border:1px solid black; text-align:center;">No Data Found</td>
+                        <td colspan="8" style="border:1px solid black; text-align:center;">No Data Found</td>
                     </tr>
                 @endif
 
                 <tr>
                     <td colspan="3" style="border:1px solid black;"></td>
-                    <td style="border:1px solid black; text-align:right;"><b>{{ $sales->total_qty }} PCS</b></td>
+                    <td style="border:1px solid black; text-align:center;"><b>{{ $sales->total_qty }} PCS</b></td>
                     <td style="border:1px solid black;"></td>
                     <td style="border:1px solid black; text-align:center">
                         <b>${{ number_format($sales->total_value, 2, '.', ',') }}</b></td>
-                    <td colspan="3" style="border:1px solid black;"> </td>
+                    <td style="border:1px solid black;"> </td>
                 </tr>
             </tbody>
         </table>
@@ -338,7 +338,7 @@
             {!! $sales->buyer_terms_conditions_three !!}
         </div>
 
-        <table class="table table-borderless table-authorize" style="margin-top:30px;width:100%;">
+        <table class="table table-borderless table-authorize" style="margin-top:8px;width:100%;">
             <tbody>
                 <tr>
                     <td style="width:80%; font-weight: bold;">
@@ -356,7 +356,7 @@
 
             </tbody>
         </table>
-        <table class="table table-borderless table-authorize" style="margin-top:20px;width:100%;">
+        <table class="table table-borderless table-authorize" style="margin-top:5px;width:100%;">
             <tbody>
                 <tr>
                     <td style="width:80%">

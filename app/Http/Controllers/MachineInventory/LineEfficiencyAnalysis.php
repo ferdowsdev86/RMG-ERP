@@ -101,26 +101,63 @@ class LineEfficiencyAnalysis extends Controller
                     ->orderBy('c.serial', 'ASC')
                     // ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
                     ->get();
-        // dd($query);
+
+        $styleIds = null_clean_array($query->pluck('stl_id')->unique()->toArray());
+
+        $lineNDateWiseSMVs = null;
+        // Finding line wise style production smv
+        $lineNDateWiseSMVs = DB::table("mbm_ie.ie_style_smv as s")
+            ->select("s.stl_id", "s.category", "s.smv", "o.date", "o.line_id", DB::raw("CONCAT_WS('-', s.stl_id, o.line_id) as grp_key"))
+            ->leftJoin("mbm_ie.ie_style_operations as o", "o.ie_style_smv_id", "s.id")
+            ->whereIn("s.stl_id", $styleIds)
+            ->whereBetween("o.date", [$fields['start_date'], $fields['end_date']])
+            ->where("s.unit_id", $fields['unit_id'])
+            ->get()->groupBy("grp_key")->map(function ($item) {
+                return $item->keyBy('date');
+            });
+            
         $line_target_data = $query->groupBy(['hr_floor_name', 'hr_line_name']);
 
         $line_target_data_2 = $query->groupBy('d_prod_date');
 
         $monthYear = Carbon::parse($fields['start_date'])->format('Y-m');
-        $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $fields['unit_id'])->where('plan_month_year', $monthYear)->whereIn('line_id', $query->pluck('hr_line_id')->unique())->get();
+        $line_loading_plan = DB::table('line_loading_plan_edge')->where('unit_id', $fields['unit_id'])->where('plan_month_year', $monthYear)->whereIn('line_id', $query->pluck('hr_line_id')->unique())->get();
         $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
         $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
 
-        $line_target_data_2 = collect($line_target_data_2)->map(function ($q) use ($line_loading_plan_l_p, $line_loading_plan_l_o) {
+        $line_target_data_2 = collect($line_target_data_2)->map(function ($q) use ($line_loading_plan_l_p, $line_loading_plan_l_o, $lineNDateWiseSMVs) {
             $d = collect($q[0])->except(['d_p_status', 'd_p_prod_qty']);
             // dd($d['total_man_hrs']);
             $d['man_hrs'] = $d['total_man_hrs'];
 
             $sahInLine = 0;
-            $q->where('d_p_status', 'Out')->groupBy('po_id')->map(function($poItem) use (&$sahInLine) {
+            $q->where('d_p_status', 'Out')->groupBy('po_id')->map(function($poItem) use (&$sahInLine, $lineNDateWiseSMVs) {
                 $_item = $poItem->first();
+                // dd($_item);
                 $output = is_null($_item->d_p_prod_qty) ? 0 : (float)$_item->d_p_prod_qty;
-                $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
+                if (!is_null($lineNDateWiseSMVs)) {
+                    if (isset($lineNDateWiseSMVs[$_item->stl_id.'-'.$_item->hr_line_id])) {
+                        if (isset($lineNDateWiseSMVs[$_item->stl_id.'-'.$_item->hr_line_id][$_item->production_date])) {
+                            $smv = $lineNDateWiseSMVs[$_item->stl_id.'-'.$_item->hr_line_id][$_item->production_date]->smv;
+                        }
+
+                        if (!isset($lineNDateWiseSMVs[$_item->stl_id.'-'.$_item->hr_line_id][$_item->production_date])) {
+                            $closestDateSMV = get_closest_previous_value($lineNDateWiseSMVs[$_item->stl_id.'-'.$_item->hr_line_id], $_item->production_date);
+                            if (is_null ($closestDateSMV)) {
+                                $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
+                            } else {
+                                $smv = $closestDateSMV->smv;
+                            }
+                        }
+                    }
+
+                    if (!isset($lineNDateWiseSMVs[$_item->stl_id.'-'.$_item->hr_line_id])) {
+                        $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
+                    }
+                } else {
+                    $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
+                }
+                
                 $sah = ($output * $smv) / 60;
 
                 $sahInLine += $sah;
@@ -132,7 +169,28 @@ class LineEfficiencyAnalysis extends Controller
             $style_wise_item = $q->groupBy('stl_id');
             $production_smv = 0;
             foreach ($style_wise_item as $s_item) {
-                $production_smv += $s_item[0]->production_smv;
+                if (!is_null($lineNDateWiseSMVs)) {
+                    if (isset($lineNDateWiseSMVs[$s_item[0]->stl_id.'-'.$s_item[0]->hr_line_id])) {
+                        if (isset($lineNDateWiseSMVs[$s_item[0]->stl_id.'-'.$s_item[0]->hr_line_id][$s_item[0]->production_date])) {
+                            $production_smv += $lineNDateWiseSMVs[$s_item[0]->stl_id.'-'.$s_item[0]->hr_line_id][$s_item[0]->production_date]->smv;
+                        }
+
+                        if (!isset($lineNDateWiseSMVs[$s_item[0]->stl_id.'-'.$s_item[0]->hr_line_id][$s_item[0]->production_date])) {
+                            $closestDateSMV = get_closest_previous_value($lineNDateWiseSMVs[$s_item[0]->stl_id.'-'.$s_item[0]->hr_line_id], $s_item[0]->production_date);
+                            if (is_null ($closestDateSMV)) {
+                                $production_smv += $s_item[0]->production_smv;
+                            } else {
+                                $production_smv += $closestDateSMV->smv;
+                            }
+                        }
+                    }
+
+                    if (!isset($lineNDateWiseSMVs[$s_item[0]->stl_id.'-'.$s_item[0]->hr_line_id])) {
+                        $production_smv += is_null($s_item[0]->production_smv) ? 0 : (float)$s_item[0]->production_smv;
+                    }
+                } else {
+                    $production_smv += $s_item[0]->production_smv;
+                }
             }
             $d['production_smv'] = $production_smv / $style_wise_item->count() ?? 0;
             $status_wise_out_qty = $q->groupBy('d_p_status');

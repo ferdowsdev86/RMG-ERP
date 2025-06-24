@@ -20,6 +20,9 @@ class NptProcessController extends Controller
         // \App\Jobs\NptProcessFactoryHeadEmailJob::dispatch()->onQueue('npt_process_factory_head');
         // php artisan queue:work --queue=npt_process_elc_head
         // dd('ok');
+        if(!auth()->user()->canany(['NPT Process'])) {
+            return $this->backWithError('Unauthorized');
+        }
         $units = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3])->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get();
         $npt_process_library  = NptProcessLibrary::get();
         return view('machine_inventory.npt-process.index',compact('units','npt_process_library'));
@@ -94,6 +97,9 @@ class NptProcessController extends Controller
 
     public function create()
     {
+        if(!auth()->user()->canany(['NPT Process'])) {
+            return $this->backWithError('Unauthorized');
+        }
         $npt_process_library  = NptProcessLibrary::get();
         if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management'))
         {

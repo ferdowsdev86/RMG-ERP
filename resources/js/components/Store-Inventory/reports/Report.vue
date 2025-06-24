@@ -511,11 +511,19 @@
              <!-- Start :: Warehouse Fabric Summary -->
              <div v-else-if="fields.report_type === 'warehouse_fabric_summary'">
                 <WarehouseFabricSummary
-                    :item="getData.data"
+                    :item="getData"
                     :fields="fields"
                 ></WarehouseFabricSummary>
             </div>
             <!-- End :: Warehouse Fabric Summary -->
+             <!-- Start :: Fabric Current Inventory Summary -->
+             <div v-else-if="fields.report_type === 'fabric_current_inventory'">
+                <FabricCurrentInventorySummary
+                    :item="getData"
+                    :fields="fields"
+                ></FabricCurrentInventorySummary>
+            </div>
+            <!-- End :: Fabric Current Inventory Summary -->
              <!-- Start :: Fabric Return -->
              <div v-else-if="fields.report_type === 'fabric_return'">
                 <FabricReturn
@@ -929,6 +937,7 @@ import ERPStock from "./ERPStock";
 import ERPReturnReport from "./ERPReturnReport";
 import WarehouseFabricSummary from "./WarehouseFabricSummary";
 import FabricReturn from "./FabricReturn";
+import FabricCurrentInventorySummary from "./FabricCurrentInventorySummary";
 
 export default {
     name: "filterReport",
@@ -946,7 +955,7 @@ export default {
         UpdatedRollDetailsReport,
         ERPStock,
         ERPReturnReport,
-        ERPIssueReceiveReport,WarehouseFabricSummary,FabricReturn
+        ERPIssueReceiveReport,WarehouseFabricSummary,FabricReturn,FabricCurrentInventorySummary
     },
     data() {
         return {
@@ -965,7 +974,7 @@ export default {
             searchValue: "",
             urldata: "",
             staticReports: ['four_point_inspection','fabric_inspection','erp_issue_received','accessories_status','erp_issue','erp_received',
-            'direct_issue','direct_received', 'initial_inventory','challan_received','updated_roll_details','warehouse_fabric_summary','fabric_return'],
+            'direct_issue','direct_received', 'initial_inventory','challan_received','updated_roll_details','warehouse_fabric_summary','fabric_return','fabric_current_inventory'],
             passChallanLoading:false,
             resultData: {
                 fabric_inspection: [

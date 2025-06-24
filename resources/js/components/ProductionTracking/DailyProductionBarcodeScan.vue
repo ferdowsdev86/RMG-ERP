@@ -5,35 +5,53 @@
                 <div class="panel iq-card-block iq-card-stretch iq-card-height">
                     <div class="panel-heading d-flex justify-content-between pb-0">
                         <h4 class="card-title text-primary mb-1">
-                            <a v-if="attributes.fields.opr_id == '2' && attributes.fields.status == 'In'" :href="url+'/production/production-scan-input?opr_id=2'" class="btn btn-sm btn-outline-danger"> <i class="fa fa-angle-double-left"></i> Back </a>
+                            <a v-if="attributes.fields.opr_id == '2' && attributes.fields.status == 'In'" :href="url+'/production/production-scan-input?opr_id=2&floor_id='+attributes.fields.floor_id+'&scan_category='+attributes.fields.scan_category" class="btn btn-sm btn-outline-danger"> <i class="fa fa-angle-double-left"></i> Back </a>
                             <em style="font-size: 18px; font-weight:bold" v-if="attributes.fields.opr_id == '2'">Sewing</em>
                             <em style="font-size: 18px; font-weight:bold" v-if="attributes.fields.opr_id == '3'">Finishing</em>
                             <em style="font-size: 18px; font-weight:bold" v-if="attributes.fields.status == 'Out'"> Production</em>
                             <em style="font-size: 18px; font-weight:bold" v-if="attributes.fields.status == 'In'"> In</em>
                             <span style="font-size: 20px;" class="text-success" > - Line {{ attributes.fields.line_name }}</span>
+                            &nbsp;
+                            <a 
+                              v-if="attributes.fields.scan_category == 'camera'" 
+                              class="btn btn-sm btn-outline-success" 
+                              @click="toggleCameraFacing"
+                            >
+                              <i :class="currentFacingMode === 'user' ? 'fa fa-camera' : 'fa fa-camera-retro'"></i>
+                            </a>
+                            <b class="fwb ml-5" :class="bundle_error.type == 'success'?'text-success':'text-danger'">{{ bundle_error.msg }}</b>
                         </h4>
                     </div> 
                     <div class="panel-body">
                         <div class="row">
                             <div :class="attributes.line_id !== ''?'col-sm-12':'col-sm-9 pr-0'" >
                                 <div class="barcode-scan-section">
-                                    <div class="row justify-content-center">
-                                        <div class="col-4">
+                                    <div class="row">
+                                        <div class="col-4 pr-0 pb-0">
                                             <div class="form-group has-float-label">
-                                                <span style="font-size: 25px; margin-top:10px" class="text-danger" >Input: {{ po_info.total_prod_count }} / {{ po_info.target_qty }}</span>
+                                                <span style="font-size: 22px; margin-top:10px" class="text-danger" >Input: {{ po_info.total_prod_count }} / {{ po_info.target_qty }}</span>
                                             </div>
                                         </div>
-                                        <div class="col-4">
+                                        <div class="col-5 pr-0 pb-0">
                                             <div class="form-group has-float-label">
                                                 <input type="text" class="form-control qrcode-box" id="barcode" @keyup.enter="insertData" v-model="barcode" placeholder="Scan/Type Barcode" autocomplete="off" autofocus :readonly="line_id == ''" ref="barcode">
                                                 <label for="barcode">Barcode</label>
                                             </div>
                                         </div>
-                                        <div class="col-4">
+                                        <div class="col-3">
                                             <div class="form-group has-float-label">
                                                 <p><a @click="onClickShowQR()">{{ last_code }}</a></p>
                                             </div>
                                         </div>
+                                    </div>
+                                    <div class="row justify-content-center" v-if="attributes.fields.scan_category == 'camera'">
+                                      <div class="col-auto p-0">
+                                        <div
+                                          v-show="isScanning"
+                                          id="scanner"
+                                          class="scanner-box qr-frame"
+                                        ></div>
+                                      </div>
                                     </div>
                                 </div>
                                 <div class="list_section">
@@ -177,7 +195,7 @@
     </div><!-- /.page-content -->
 </template>
 <script>
-
+import { Html5Qrcode } from "html5-qrcode";
 export default {
     name: "ProductionBarCodeScan",
     components: { },
@@ -201,7 +219,14 @@ export default {
             noRearCamera: false,
             noFrontCamera: false,
             line_info: {},
-            bundle_head:{}
+            bundle_head:{},
+            isScanning: false,
+            bundle_error: {
+                type: '',
+                msg: ''
+            },
+            html5QrCode: null,
+            currentFacingMode: 'environment', //'user',
         };
     },
     props:['attributes'],
@@ -222,7 +247,13 @@ export default {
             }else{
                 this.result_data = [];
             }
-        } 
+        }
+        if(typeof this.attributes.fields.scan_category !== 'undefined' && this.attributes.fields.scan_category == 'camera') {
+            this.isScanning = true;
+            this.$nextTick(() => {
+                    this.startScanner();
+                });
+        }
     },
     watch: {
 
@@ -237,6 +268,138 @@ export default {
         }
     },
     methods: {
+        /*startScanner() {
+            const scannerId = "scanner";
+            this.html5QrCode = new Html5Qrcode(scannerId);
+            // this.currentFacingMode = this.currentFacingMode === 'user' || this.currentFacingMode === 'environment' ? 'environment' : 'user';
+            const config = {
+                fps: 30, // Adjusted for optimal performance
+                qrbox: (viewfinderWidth, viewfinderHeight) => {
+                const minEdgePercentage = 1; // 70% of the smaller edge
+                const minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
+                const qrboxSize = Math.floor(minEdgeSize * minEdgePercentage);
+                return {
+                    width: qrboxSize,
+                    height: qrboxSize
+                };
+                },
+                aspectRatio: 16 / 9,
+                videoConstraints: {
+                    facingMode: this.currentFacingMode // Use "environment" for back camera
+                }
+            };
+
+            this.html5QrCode
+                .start(
+                { facingMode: this.currentFacingMode },
+                config,
+                (decodedText) => {
+                    this.barcode = decodedText;
+                    if(this.barcode != null && this.barcode.length > 8) {
+                        this.insertData();
+                    }
+                },
+                (error) => {
+                    // console.warn("QR Scan Error:", error);
+                }
+                )
+                .catch((err) => {
+                    console.error("Scanner start failed:", err);
+                });
+        },*/
+        startScanner() {
+            const scannerId = "scanner";
+
+            if (this.html5QrCode) {
+                try {
+                  this.html5QrCode.clear(); // clear any old canvas/video if needed
+                } catch (e) {
+                  console.warn("Clear failed", e);
+                }
+            }
+            this.html5QrCode = new Html5Qrcode(scannerId);
+            /*const config = {
+                fps: 35,
+                qrbox: (viewfinderWidth, viewfinderHeight) => {
+                    const minEdgePercentage = 1;
+                    const minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
+                    const qrboxSize = Math.floor(minEdgeSize * minEdgePercentage);
+                    return {
+                        width: qrboxSize,
+                        height: qrboxSize
+                    };
+                },
+                aspectRatio: 16 / 9,
+                videoConstraints: {
+                    facingMode: this.currentFacingMode
+                }
+            };*/
+            /*const scannerElement = document.getElementById(scannerId);
+            const containerWidth = scannerElement.offsetWidth || 300;
+            const containerHeight = scannerElement.offsetHeight || 300;
+
+              // Make QR box about 80–90% of container height
+            const qrboxSize = Math.floor(containerHeight * 0.85); // ~255px for 300px container
+
+            const config = {
+                fps: 30,
+                qrbox: {
+                  width: Math.floor(containerWidth * 0.9),
+                  // height: qrboxSize
+                  height: 250
+                },
+                aspectRatio: containerWidth / containerHeight,
+                videoConstraints: {
+                  facingMode: this.currentFacingMode
+                }
+            };*/
+            const scannerElement = document.getElementById("scanner");
+            const containerWidth = scannerElement?.offsetWidth || 300;
+            const containerHeight = scannerElement?.offsetHeight || 300;
+
+            const qrboxSize = Math.max(Math.floor(containerHeight * 0.85), 100); // never below 100px
+
+            const config = {
+              fps: 30,
+              qrbox: {
+                width: qrboxSize,
+                height: qrboxSize
+              },
+              aspectRatio: containerWidth / containerHeight,
+              videoConstraints: {
+                facingMode: this.currentFacingMode
+              }
+            };
+            this.html5QrCode
+                .start(
+                    { facingMode: this.currentFacingMode },
+                    config,
+                    (decodedText) => {
+                        // Prevent repeated scan
+                        if (decodedText && decodedText.length > 8 && decodedText !== this.last_code) {
+                            // this.scanInProgress = true;
+                            this.barcode = decodedText;
+                            this.insertData();
+                        }
+                    },
+                    (error) => {
+                        // Optional: handle scan errors
+                        // console.log('scan error: '+error);
+                    }
+                )
+                .catch((err) => {
+                    console.error("Scanner start failed:", err);
+                });
+        },
+        stopScanner() {
+            if (this.html5QrCode) {
+                this.html5QrCode.stop().then(() => {
+                this.html5QrCode.clear();
+                }).catch((err) => {
+                console.error("Failed to stop scanner", err);
+                });
+            }
+        },
         onClickShowQR(line=null){
             return '';
             if(line === null){
@@ -295,11 +458,15 @@ export default {
                 params: {barcode:this.barcode,opr_id:this.attributes.fields.opr_id, status:this.attributes.fields.status, line_id: this.line_id}
             })
             .then(response => {
-                console.log(response.data)
+                // console.log(response.data)
                 $.notify(response.data.message, response.data.type);
                 this.last_code = this.barcode;
                 this.barcode = '';
+                
+                this.bundle_error.type = response.data.type;
+                this.bundle_error.msg = response.data.message;
                 if(response.data.type == 'success'){
+                    // this.bundle_error_msg = '';
                     this.line_info = response.data.value[0];
                     response.data.value.forEach(i=>{
                         if(this.result_data !== ''){
@@ -311,6 +478,11 @@ export default {
                     // this.result_data.unshift(response.data.value);
                     this.po_info.total_prod_count = response.data.total_prod_count;
                     // this.onClickShowQR();
+                }else {
+                    // this.bundle_error_msg = response.data.message;
+                }
+                if(this.attributes.fields.scan_category == 'camera') {
+                    this.resetCameraFacing();
                 }
                 this.$refs.barcode.focus();
             })
@@ -447,6 +619,50 @@ export default {
             this.reload();
             this.viewModal = false;
         },
+        async toggleCameraFacing() {
+            try {
+                await this.stopScanner();
+                this.currentFacingMode = this.currentFacingMode === 'user' ? 'environment' : 'user';
+                this.$nextTick(() => {
+                    this.startScanner();
+                });
+            } catch (err) {
+                this.bundle_error.type = 'error';
+                this.bundle_error.msg = 'Something wrong!, please reload this page, - '+err;
+            }
+        },
+        /*async resetCameraFacing() {
+            try {
+                await this.stopScanner();
+                this.$nextTick(() => {
+                    this.startScanner();
+                });
+            } catch (err) {
+                this.bundle_error.type = 'error';
+                this.bundle_error.msg = 'Something wrong!, please reload this page, - '+err;
+            }
+        },*/
+        resetCameraFacing() {
+          this.currentFacingMode = this.currentFacingMode === 'environment' ? 'user' : 'environment';
+
+          // Stop the scanner safely
+          this.html5QrCode.stop()
+            .then(() => {
+              this.html5QrCode.clear(); // VERY important: clears video + overlay canvas
+
+              // Then restart scanner
+              this.$nextTick(() => {
+                this.startScanner();
+              });
+            })
+            .catch((err) => {
+              console.error("Error stopping QR scanner:", err);
+              // Even if stop fails, try restarting
+              this.$nextTick(() => {
+                this.startScanner();
+              });
+            });
+        }
     }
 };
 window.addEventListener('keydown', function(e) {
@@ -500,6 +716,35 @@ window.addEventListener('keydown', function(e) {
 }
 .scan-confirmation img{
     align-items: center;
+}
+.scanner-box {
+  width: 80vw;        /* 90% of viewport width */
+  height: 300px;
+  background-color: #000;
+  border: 2px solid #ccc;
+  border-radius: 8px;
+  position: relative;
+  z-index: 10;
+  margin: 0 auto;
+  overflow: hidden;
+}
+#scanner video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+}
+
+.qr-frame {
+    /*position: absolute;*/
+    top: 0%;
+    left: 12%;
+    width: 30vw;
+    height: 250px;
+    /*margin-top: -70px;
+    margin-left: -100px;*/
+    /* border: 2px dashed #00ff00; */
+    z-index: 11;
+    pointer-events: none;
 }
 
 </style>

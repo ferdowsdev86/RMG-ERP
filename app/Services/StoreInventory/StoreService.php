@@ -80,6 +80,7 @@ class StoreService extends BaseService
                 "),
                     DB::raw('count(fcr.roll_no) as roll'),
                     DB::raw("CONCAT_WS('-', CASE WHEN fcr.order_id IS NOT NULL THEN fcr.order_id ELSE fcr.gi_order_id END, CASE WHEN fcr.aw_clr_id > 0 THEN fcr.aw_clr_id ELSE 'n/a' END, fcr.unit_id) as ocu_key"),
+                    DB::raw("CONCAT_WS('-', gi.id, CASE WHEN fcr.order_id IS NOT NULL THEN fcr.order_id ELSE fcr.gi_order_id END, CASE WHEN fcr.aw_clr_id > 0 THEN fcr.aw_clr_id ELSE 'n/a' END, fcr.unit_id) as gocu_key"),
                     // 'btb.lc_number',
                     // 'f.file_no',
                     'fcr.art_id',
@@ -112,11 +113,20 @@ class StoreService extends BaseService
                                     ->whereIn('fcr.gi_order_id', $input['orders']);
                             });
                     });
-                })->whereIn('fcr.roll_type', [1, 3])
+                })
+                ->whereIn('fcr.roll_type', [1, 3])
+                // ->where("gi.challan_no", '2114633')
                 ->whereNotNull('fcr.created_at')
                 // ->whereNotNull('fcr.gi_order_id')
                 // ->groupBy('fcr.gi_order_id', 'fcr.gi_clr_id')
-                ->groupBy('ocu_key')
+                ->groupBy(
+                    // 'ocu_key',
+                        "gocu_key"
+                        // "gi.id",
+                        // "fcr.order_id",
+                        // "fcr.aw_clr_id",
+                        // "fcr.unit_id"
+                    )
                 ->get();
 
             // dd(collect($query)->sum('receive_qty'));

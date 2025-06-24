@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\MachineInventory;
 
+use Exception;
 use Carbon\Carbon;
 use App\Models\Hr\Line;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
@@ -110,6 +112,24 @@ class DayEfficiencyController extends Controller
             ->orderBy('c.serial', 'ASC')
             // ->where('e.stl_id', 1890)
             ->get();
+
+        $styleIds = null_clean_array($query->pluck('stl_id')->unique()->toArray());
+
+        $lineNDateWiseSMVs = null;
+        // Finding line wise style production smv
+        $lineNDateWiseSMVs = DB::table("mbm_ie.ie_style_smv as s")
+            ->select("s.stl_id", "s.category", "s.smv", "o.date", "o.line_id", DB::raw("CONCAT_WS('-', s.stl_id, o.line_id) as grp_key"))
+            ->leftJoin("mbm_ie.ie_style_operations as o", "o.ie_style_smv_id", "s.id")
+            ->whereIn("s.stl_id", $styleIds)
+            ->where("o.date", "<=", $fields->production_date)
+            ->where("s.unit_id", $fields->unit_id)
+            ->get()->groupBy("grp_key")->map(function ($item) {
+                return $item->keyBy('date');
+            });
+
+        // dd($styleIds, $lineNDateWiseSMVs);
+        $requestDate = $fields->production_date;
+
             // dd($query);
         // dd(DB::getQueryLog());
         $lineWiseGrp = $query->groupBy('hr_line_name');
@@ -117,14 +137,32 @@ class DayEfficiencyController extends Controller
         $avg_production_smv = [];
         $production_smv_total = [];
         $count = [];
-        $lineWiseGrp->map(function($lineWise, $key) use (&$avg_production_smv, &$production_smv_total, &$count) {
+        $lineWiseGrp->map(function($lineWise, $key) use (&$avg_production_smv, &$production_smv_total, &$count, $lineNDateWiseSMVs, $requestDate) {
             $style_wise_item = $lineWise->groupBy('stl_id');
             // $avg_production_smv[$key] = 0;
             $production_smv_total[$key] = 0;
             $count[$key] = 0;
             foreach ($style_wise_item as $s_item) {
                 $line = $s_item[0]->hr_line_name;
-                $production_smv_total[$line] += $s_item[0]->production_smv;
+                // dd($s_item[0]->stl_id.'-'.$s_item[0]->hr_line_id, $lineNDateWiseSMVs);
+                if (!is_null($lineNDateWiseSMVs)) {
+                    if (isset($lineNDateWiseSMVs[$s_item[0]->stl_id.'-'.$s_item[0]->hr_line_id])) {
+                        if (isset($lineNDateWiseSMVs[$s_item[0]->stl_id.'-'.$s_item[0]->hr_line_id][$requestDate])) {
+                            $production_smv_total[$line] += $lineNDateWiseSMVs[$s_item[0]->stl_id.'-'.$s_item[0]->hr_line_id][$requestDate]->smv;
+                        }
+
+                        if (!isset($lineNDateWiseSMVs[$s_item[0]->stl_id.'-'.$s_item[0]->hr_line_id][$requestDate])) {
+                            $production_smv_total[$line] += $lineNDateWiseSMVs[$s_item[0]->stl_id.'-'.$s_item[0]->hr_line_id]->values()->first()->smv;
+                        }
+                    }
+
+                    if (!isset($lineNDateWiseSMVs[$s_item[0]->stl_id.'-'.$s_item[0]->hr_line_id])) {
+                        $production_smv_total[$line] += $s_item[0]->production_smv;
+                    }
+                } else {
+                    $production_smv_total[$line] += $s_item[0]->production_smv;
+                }
+                
                 $count[$line]++;
             }
             // if ($d['hr_line_name'] == '1') {
@@ -132,6 +170,7 @@ class DayEfficiencyController extends Controller
             // }
             // $avg_production_smv[$key] = $production_smv_total[$key] / $count[$key] ?? 0;
         });
+        // dd($production_smv_total);
         foreach ($production_smv_total as $line => $production_smv) {
             $avg_production_smv[$line] = $production_smv_total[$line] / $count[$line];
         }
@@ -205,7 +244,7 @@ class DayEfficiencyController extends Controller
         // dd($wips);
         $countDay = $count_day->groupBy(['hr_line_id', 'stl_id', 'order_id', 'po_id', 'clr_id']);
         $monthYear = Carbon::parse($fields->production_date)->format('Y-m');
-        $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $fields->unit_id)->where('plan_month_year', $monthYear)->whereIn('line_id', $query->pluck('hr_line_id')->unique())->get();
+        $line_loading_plan = DB::table('line_loading_plan_edge')->where('unit_id', $fields->unit_id)->where('plan_month_year', $monthYear)->whereIn('line_id', $query->pluck('hr_line_id')->unique())->get();
         $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
         $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
         $buyers = buyer_by_id();
@@ -216,11 +255,11 @@ class DayEfficiencyController extends Controller
         $expData = [];
 
 
-        $line_target_data = collect($line_target_data)->map(function ($q) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $avg_production_smv, &$expData) {
+        $line_target_data = collect($line_target_data)->map(function ($q) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $avg_production_smv, &$expData, $lineNDateWiseSMVs, $requestDate) {
             $style_wise_item = $q->groupBy('stl_id');
-            $q = collect($q)->map(function ($a) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $style_wise_item, $avg_production_smv, &$expData) {
+            $q = collect($q)->map(function ($a) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $style_wise_item, $avg_production_smv, &$expData, $lineNDateWiseSMVs, $requestDate) {
                     $as = 0;
-                $a = collect($a)->map(function ($r) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $style_wise_item, $avg_production_smv, &$expData, $as) {
+                $a = collect($a)->map(function ($r) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $style_wise_item, $avg_production_smv, &$expData, $as, $lineNDateWiseSMVs, $requestDate) {
                     $d = collect($r[0])->except(['d_p_status', 'd_p_prod_qty']);
                     $d['wip'] = $wips[$d['hr_line_id']][$d['po_id']];
                     // if ($d['po_id'] == 21976) dd($d['wip']);
@@ -270,7 +309,25 @@ class DayEfficiencyController extends Controller
                     foreach (collect($style_wise_item)->first() as $s_item) {
                         foreach ($s_item as $item) {
                             // dump($item->first());
-                            $production_smv += $item->first()->production_smv;
+                            if (!is_null($lineNDateWiseSMVs)) {
+                                if (isset($lineNDateWiseSMVs[$item->first()->stl_id.'-'.$item->first()->hr_line_id])) { // check stl and line grp key exist
+                                    if (isset($lineNDateWiseSMVs[$item->first()->stl_id.'-'.$item->first()->hr_line_id][$requestDate])) { // check specific date exists
+                                        $production_smv += $lineNDateWiseSMVs[$item->first()->stl_id.'-'.$item->first()->hr_line_id][$requestDate]->smv;
+                                    }
+
+                                    if (!isset($lineNDateWiseSMVs[$item->first()->stl_id.'-'.$item->first()->hr_line_id][$requestDate])) {// if not find specific date
+                                        $closestDateSMVs = get_closest_previous_value($lineNDateWiseSMVs[$item->first()->stl_id.'-'.$item->first()->hr_line_id], $requestDate);
+                                        $production_smv += $closestDateSMVs->smv; // go for closest previous date
+                                    }
+                                }
+
+                                if (!isset($lineNDateWiseSMVs[$item->first()->stl_id.'-'.$item->first()->hr_line_id])) { // if not found then set fallback smv
+                                    $production_smv += $item->first()->production_smv;
+                                }
+                            } else { // set fallback smv
+                                $production_smv += $item->first()->production_smv;
+                            }
+                            // $production_smv += $item->first()->production_smv;
                             $count++;
                         }
                         // $production_smv += $s_item[0]->production_smv;
@@ -313,10 +370,25 @@ class DayEfficiencyController extends Controller
 
         $orderdata = collect($line_target_data)->toArray();
         $arraymarageData  =  array_merge(...array_map('array_values',array_merge(...array_map('array_values', $orderdata))));
-        $line_target_data = $line_target_data->map(function ($a) use($arraymarageData) {
-            return $a->map(function ($b) use($arraymarageData) {
+        $line_target_data = $line_target_data->map(function ($a) use($arraymarageData, $lineNDateWiseSMVs, $requestDate) {
+            return $a->map(function ($b) use($arraymarageData, $lineNDateWiseSMVs, $requestDate) {
 
-                return $b->map(function ($c) use ($b, $arraymarageData) {
+                return $b->map(function ($c) use ($b, $arraymarageData, $lineNDateWiseSMVs, $requestDate) {
+                    if (!is_null($lineNDateWiseSMVs)) {
+                        if (isset($lineNDateWiseSMVs[$c['stl_id'].'-'.$c['hr_line_id']])) {
+                            if (isset($lineNDateWiseSMVs[$c['stl_id'].'-'.$c['hr_line_id']][$requestDate])) {
+                                $c['stl_no'] .= ' - <span style="color: crimson">' . Str::upper($lineNDateWiseSMVs[$c['stl_id'].'-'.$c['hr_line_id']][$requestDate]->category ?? '') . '</span>';
+                                $c['production_smv'] = $lineNDateWiseSMVs[$c['stl_id'].'-'.$c['hr_line_id']][$requestDate]->smv;
+                            }
+
+                            if (!isset($lineNDateWiseSMVs[$c['stl_id'].'-'.$c['hr_line_id']][$requestDate])) {
+                                $c['stl_no'] .= ' - <span style="color: crimson">' . Str::upper($lineNDateWiseSMVs[$c['stl_id'].'-'.$c['hr_line_id']]->values()->first()->category ?? '') . '</span>';
+                                $closestDateSMV = get_closest_previous_value($lineNDateWiseSMVs[$c['stl_id'].'-'.$c['hr_line_id']], $requestDate);
+                                $c['production_smv'] = $closestDateSMV->smv;
+                            }
+                        }
+                    }
+
                     $c['profit_loss_bg'] = floatval($c['out_d_p_prod_qty'] == null || $c['out_d_p_prod_qty'] == '' ? 0 : $c['out_d_p_prod_qty']) * ($c['cm'] == null || $c['cm'] == '' ? 0 : floatval($c['cm'])) - floatval($c['line_cost_as_per_cpm']) < 0.0 ? '#ef4f4f' : '#c9f0da';
                     $orderdata = collect($arraymarageData)
                     // ->where('hr_line_id','343')
@@ -384,7 +456,134 @@ class DayEfficiencyController extends Controller
         $data['unit_name'] = isset($fields->unit_id) ? unit_by_id()[$fields->unit_id]['hr_unit_short_name'] : null;
         $data['production_date'] = $fields->production_date;
         return $data;
+    }
 
+    public function styleLineDateWiseSmv(Request $request)
+    {
+        $lineNDateWiseSMVs = null;
+        $unitKeyMap = [
+            1 => 'mbm',
+            2 => 'ceil',
+            3 => 'aql'
+        ];
+        $unitKey = $unitKeyMap[$request->unit_id];
+
+        $lineNDateWiseSMVs = DB::table("mbm_ie.ie_style_smv as s")
+            ->select(
+                "s.unit_id",
+                "s.id as ie_style_smv_id",
+                "o.id as ie_style_operation_id",
+                DB::raw("'display' as mode"),
+                DB::raw("false as croosable"),
+                "s.stl_id",
+                "stl.stl_no",
+                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(stl.unit_wise_stl_smv, '$.\"$unitKey\"')) as unit_wise_stl_smv"),
+                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(stl.unit_wise_production_smv, '$.\"$unitKey\"')) as unit_wise_production_smv"),
+                "s.category",
+                "s.smv",
+                "o.date",
+                "o.line_id",
+                "l.hr_line_name",
+                DB::raw("CONCAT_WS('-', s.stl_id, o.line_id) as grp_key")
+            )
+            ->leftJoin("mbm_ie.ie_style_operations as o", "o.ie_style_smv_id", "s.id")
+            ->leftJoin("hr_line as l", "l.hr_line_id", "o.line_id")
+            ->leftJoin("mr_style as stl", "stl.stl_id", "s.stl_id")
+            ->where("s.stl_id", $request->stl_id)
+            // ->where("o.date", "<=", $request->production_date)
+            ->where("s.unit_id", $request->unit_id)
+            ->where("o.line_id", $request->line_id)
+            ->get();
+
+        return response()->json($lineNDateWiseSMVs, 200);
+    }
+
+    public function saveStyleLineDateWiseSmv(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            if (is_null($request->ie_style_smv_id) && is_null($request->ie_style_operation_id)) {
+                // find style combination and save
+                $style = DB::table("mbm_ie.ie_style_smv")
+                    ->select("id")
+                    ->where("category", $request->category)
+                    ->where("smv", $request->smv)
+                    ->where('unit_id', $request->unit_id)
+                    ->where('stl_id', $request->stl_id)
+                    ->get()->first();
+
+                $insertedData = null;
+
+                if (is_null($style)) { // create
+                    $styleId = DB::table("mbm_ie.ie_style_smv")->insertGetId([
+                        'stl_id' => $request->stl_id,
+                        'category' => $request->category,
+                        'unit_id' => $request->unit_id,
+                        'smv' => $request->smv
+                    ]);
+
+                    $insertedId = DB::table("mbm_ie.ie_style_operations")->insertGetId([
+                        'ie_style_smv_id' => $styleId,
+                        'line_id' => $request->line_id,
+                        'date' => $request->date
+                    ]);
+
+                    $insertedData = DB::table("mbm_ie.ie_style_operations")
+                        ->where('id', $insertedId)
+                        ->first();
+                }
+
+                if (!is_null($style)) {
+                    $insertedId = DB::table("mbm_ie.ie_style_operations")->insertGetId([
+                        'ie_style_smv_id' => $style->id,
+                        'line_id' => $request->line_id,
+                        'date' => $request->date
+                    ]);
+
+                    $insertedData = DB::table("mbm_ie.ie_style_operations")
+                        ->where('id', $insertedId)
+                        ->first();
+                }
+
+                DB::commit();
+
+                if ($insertedData) {
+                    return response()->json(['message' => "SMV saved successfully!", 'status' => "success", "data" => [
+                        "ie_style_smv_id" => $insertedData->ie_style_smv_id,
+                        "ie_style_operation_id" => $insertedData->id
+                    ]], 201);
+                }
+            }
+            if (!is_null($request->ie_style_smv_id) && !is_null($request->ie_style_operation_id)) {
+                // find style combination and save
+                DB::table("mbm_ie.ie_style_smv")
+                    ->where("id", $request->ie_style_smv_id)
+                    ->update([
+                        'category' => $request->category,
+                        'smv' => $request->smv,
+                    ]);
+
+                DB::table("mbm_ie.ie_style_operations")
+                    ->where("id", $request->ie_style_operation_id)
+                    // ->where("ie_style_smv_id", $request->ie_style_smv_id)
+                    ->update([
+                        'date' => $request->date
+                    ]);
+
+                DB::commit();
+
+                return response()->json(['message' => "SMV saved successfully!", 'status' => "success", "data" => [
+                    "category" => $request->category,
+                    "smv" => $request->smv,
+                    "date" => $request->date
+                ]], 200);
+            }
+            
+        } catch (Exception $exception) {
+            DB::rollBack();
+
+            return response()->json(['message' => $exception->getMessage(), 'status' => "error"], 500);
+        }
     }
 
     /**

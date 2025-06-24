@@ -63,7 +63,7 @@
                             <td style="{{ $tdStyle }} text-align: center;">{{ $row->package ?? '' }}</td>
                             <td style="{{ $tdStyle }} text-align: center;">{{ $row->item_name ?? '' }}</td>
                             <td style="{{ $tdStyle }} text-align: center;">Yard</td>
-                            <td style="{{ $tdStyle }} text-align: center;" data-max-date="{{ $row->max_date }}">{{ $row->aging }}</td>
+                            <td style="{{ $tdStyle }} text-align: center;">{{ $row->aging }}</td>
                             <td style="{{ $tdStyle }} text-align: right;">{{ number_format($row->incomplete_stock_qty, 2, '.', ',') }}</td>
                             <td style="{{ $tdStyle }} text-align: right;">{{ number_format($row->inventory_qty, 2, '.', ',') }}</td>
                             <td style="{{ $tdStyle }} text-align: right;">{{ number_format($row->stock_qty, 2, '.', ',') }}</td>

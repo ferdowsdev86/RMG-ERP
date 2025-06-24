@@ -87,7 +87,7 @@ class OsOrdersController extends Controller
                                 case 'unit_id':
                                     $q->where('ord.os_unit_id', $value);
                                     break;
-                                case 'ref_order_code':
+                                case 'ref_order_no':
                                     $q->where('ord.mr_order_code', 'like', "%{$value}%");
                                     break;
                                 case 'os_order_code':
@@ -698,9 +698,11 @@ class OsOrdersController extends Controller
                     DB::raw("CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0')) as ord_month_year"),
                     DB::raw("'0' as checked"),
                 )
-                ->whereIn('o.mr_buyer_b_id', $request->buyer)
                 ->where('o.order_qty', '>', 0)
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id');
+            if(!empty($request->buyer)) {
+                $queryOrder->whereIn('o.mr_buyer_b_id', $request->buyer);
+            }
             if (isset($request->report_type)) {
                 if($request->report_type == 1){
                 $queryOrder->leftJoin('mbm_os.os_orders as ord', 'o.order_id', 'ord.mr_order_id')
@@ -735,6 +737,7 @@ class OsOrdersController extends Controller
                 $queryOrder->where('o.order_id', $request->order_id);
             }
             $orderData = $queryOrder->get();
+            // dd($orderData);
             if(count($orderData) > 0){
                 $getOrderIds = collect($orderData)->pluck('order_id');
                 $productType = product_type_by_id();
@@ -815,13 +818,13 @@ class OsOrdersController extends Controller
                 )
                 ->leftJoin('mr_material_color as clr', 'p.clr_id', 'clr.clr_id')
                 ->where('p.mr_order_entry_order_id', $request->order_id)
-                ->groupBy('p.po_id')
+                ->groupBy(DB::raw('CONCAT_WS("_", p.mr_order_entry_order_id, p.clr_id)'))
                 ->orderBy('p.po_ex_fty', 'asc')
                 ->get(); 
             if ($po->isEmpty()) {
                 $po = $this->makeColorData($request);
             }
-            // dd($po);
+            
             $transferOrder = DB::table('mbm_os.os_order_color')
                 ->where('mr_order_id', $request->order_id)
                 ->pluck('clr_qty', DB::raw('CONCAT_WS("_", mr_order_id, clr_id) as ord_clr'));

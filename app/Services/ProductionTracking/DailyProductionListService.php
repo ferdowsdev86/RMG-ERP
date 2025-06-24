@@ -197,6 +197,23 @@ class DailyProductionListService extends BaseService
 
     }
 
+    private function _getClrPoOrderStyleNoByPoId(array $poIds)
+    {
+        // dd($poIds);
+        if (count($poIds) == 0) {
+            throw new UserDisplayableException("Valid PO Required!");
+        }
+
+        return DB::table("mr_purchase_order as p")
+            ->select("p.po_id", "p.po_no", "o.order_id", "o.order_code", "s.stl_id", "s.stl_no", "c.clr_id", "c.clr_name", "p.po_qty")
+            ->leftJoin("mr_material_color as c", "c.clr_id", "p.clr_id")
+            ->leftJoin("mr_order_entry as o", "o.order_id", "p.mr_order_entry_order_id")
+            ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
+            ->whereIn('p.po_id', $poIds)
+            ->get()
+            ->keyBy('po_id');
+    }
+
     public function storeProcess($request)
     {
         $data['type'] = 'success';
@@ -204,6 +221,26 @@ class DailyProductionListService extends BaseService
         $turnOfSize = false;
 
         try {
+
+            if (empty($request["input"])) {
+                throw new UserDisplayableException("Invalid request!");
+            }
+
+            if (empty($request["input"]["opr_id"])) {
+                throw new UserDisplayableException("Please provide operation!");
+            }
+
+            if (empty($request["input"]["status"])) {
+                throw new UserDisplayableException("Please provide operation type!");
+            }
+
+            if ((int) $request["input"]["opr_id"] == 1 && $request["input"]["status"] == 'In') {
+                throw new UserDisplayableException("Operation now allowed!");
+            }
+
+            // if (in_array((int) $request["input"]["opr_id"], [2, 3]) && $request["input"]["status"] == 'Out') {
+            //     throw new UserDisplayableException("Operation now allowed!");
+            // }
 
             $oprId = $request['input']['opr_id'];
             $status = $request['input']['status'];
@@ -232,6 +269,20 @@ class DailyProductionListService extends BaseService
                 $ignoreLines[] = 369;
             }
 
+            $poLists = [];
+
+            foreach ($request['data'] as $key => $floorWise) {
+                foreach ($floorWise as $key => $lineWise) {
+                    foreach ($lineWise['value'] as $key => $value) {
+                        $poLists[] = $value['po_id'];
+                    }
+                }
+            }
+
+            $oSCRecords = $this->_getClrPoOrderStyleNoByPoId($poLists);
+
+            // dd($oSCRecords);
+
             foreach ($request['data'] as $key => $floorWise) {
                 foreach ($floorWise as $key => $lineWise) {
                     $targetId = $lineWise['id'];
@@ -239,6 +290,7 @@ class DailyProductionListService extends BaseService
                     $pts[] = $targetId;
 
                     foreach ($lineWise['value'] as $key => $value) {
+                        // $poLists[] = $value['po_id'];
 
                         $dpIds[] = $value['id'];
                         if (!isset($value['hr_line_id']) || !in_array($value['hr_line_id'], $ignoreLines)) {
@@ -246,16 +298,24 @@ class DailyProductionListService extends BaseService
                             $valueData[] = [
                                 'pt_daily_line_target_id' => $targetId,
                                 'hr_unit_id' => $value['hr_unit_id'],
-                                'stl_id' => $value['stl_id'],
-                                'e_stl_no' => $value['stl_no'],
-                                'order_id' => $value['order_id'],
-                                'e_order_code' => $value['order_code'],
+                                // 'stl_id' => $value['stl_id'],
+                                // 'e_stl_no' => $value['stl_no'],
+                                // 'order_id' => $value['order_id'],
+                                // 'e_order_code' => $value['order_code'],
+                                // 'e_po_no' => $value['po_no'],
+                                // 'clr_id' => $value['clr_id'],
+                                // 'e_clr_name' => $value['clr_name'],
+                                // 'clr_qty' => $value['clr_qty'],
+                                'stl_id' => $oSCRecords[$value['po_id']]->stl_id,
+                                'e_stl_no' => $oSCRecords[$value['po_id']]->stl_no,
+                                'order_id' => $oSCRecords[$value['po_id']]->order_id,
+                                'e_order_code' => $oSCRecords[$value['po_id']]->order_code,
                                 'mr_operation_type_id' => $value['mr_operation_type_id'],
                                 'po_id' => $value['po_id'],
-                                'e_po_no' => $value['po_no'],
-                                'clr_id' => $value['clr_id'],
-                                'e_clr_name' => $value['clr_name'],
-                                'clr_qty' => $value['clr_qty'],
+                                'e_po_no' => $oSCRecords[$value['po_id']]->po_no,
+                                'clr_id' => $oSCRecords[$value['po_id']]->clr_id,
+                                'e_clr_name' => $oSCRecords[$value['po_id']]->clr_name,
+                                'clr_qty' => $oSCRecords[$value['po_id']]->po_qty,
                                 'po_status' => $value['po_status'],
                                 'prod_qty' => $value[$qtyColum],
                                 'prev_qty' => $qtyColum == 'out_qty' && isset($value['prev_qty']) ? $value['prev_qty'] : 0,

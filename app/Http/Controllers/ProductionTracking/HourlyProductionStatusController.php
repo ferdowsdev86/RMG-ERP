@@ -37,7 +37,7 @@ class HourlyProductionStatusController extends Controller
     {
         try {
             $data = [
-                'units' => collect(unit_by_id())->whereIn('hr_unit_id', auth()->user()->unit_permissions())->whereIn('hr_unit_id', [1,2,3,8])->sortByDesc('hr_unit_name')->values(),
+                'units' => collect(unit_by_id())->whereIn('hr_unit_id', auth()->user()->unit_permissions())->whereIn('hr_unit_id', [1,2,3])->sortByDesc('hr_unit_name')->values(),
                 'operation_types' => Operation::query()->select('opr_id', 'opr_name')->get(),
                 'status' => ['in'=>'In', 'out'=>'Out'],
                 'current_date' => now()->format('Y-m-d'),
@@ -97,7 +97,7 @@ class HourlyProductionStatusController extends Controller
     {
         try {
             $data = [
-                'units' => collect(unit_by_id())->whereIn('hr_unit_id', auth()->user()->unit_permissions())->whereIn('hr_unit_id', [1,2,3,8])->sortByDesc('hr_unit_name')->values(),
+                'units' => collect(unit_by_id())->whereIn('hr_unit_id', auth()->user()->unit_permissions())->whereIn('hr_unit_id', [1,2,3])->sortByDesc('hr_unit_name')->values(),
                 'operation_types' => Operation::query()->select('opr_id', 'opr_name')->get(),
                 'status' => ['in' => 'In', 'out' => 'Out'],
                 'current_date' => now()->format('Y-m-d'),
@@ -111,9 +111,9 @@ class HourlyProductionStatusController extends Controller
 
             ];
             if(isset($request->unit_id)){
-                $data['unitId'] = $request->unit_id ?? 1;
+                $data['unitId'] = $request->unit_id ?? (auth()->user()->unit_permissions()[0]??1);
             }else{
-                $data['unitId'] = auth()->user()->employee->as_unit_id;
+                $data['unitId'] = auth()->user()->employee->as_unit_id??(auth()->user()->unit_permissions()[0]??1);
             }
             
             return view('production.hourly-production-report.index-for-tv', compact('data'));
@@ -127,12 +127,12 @@ class HourlyProductionStatusController extends Controller
     public function rtpIndex()
     {
         $data = [];
-        $data['units'] = DB::table('hr_unit')->select('hr_unit_id', 'hr_unit_short_name')->whereIn('hr_unit_id', [1,2,3,8])->get()->toArray();
+        $data['units'] = DB::table('hr_unit')->select('hr_unit_id', 'hr_unit_short_name')->whereIn('hr_unit_id', [1,2,3])->get()->toArray();
         $data['floors'] = DB::table('hr_floor')
                                 ->distinct()
                                 ->select('hr_floor.hr_floor_name', 'hr_floor.hr_floor_id', 'hr_floor.hr_floor_unit_id')
                                 ->join('hr_line', 'hr_line.hr_line_floor_id', 'hr_floor.hr_floor_id')
-                                ->whereIn('hr_floor.hr_floor_unit_id', [1,2,3,8])
+                                ->whereIn('hr_floor.hr_floor_unit_id', [1,2,3])
                                 ->where('hr_line.opr_id', 2)
                                 ->get()->groupBy('hr_floor_unit_id')->toArray();
         $data['current_date'] = Carbon::now()->format('Y-m-d');

@@ -376,6 +376,11 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('profit-loss-report-data','Myaccounting\ProfitLossReportController@report_data');
     Route::post('profit-loss-report-data/group-ledgers','Myaccounting\ProfitLossReportController@group_ledgers');
 
+     //Cost Of Material Report
+    Route::get('cost-of-material-report','Myaccounting\CostOfMaterialReportController@index');
+    Route::get('cost-of-material-report-data','Myaccounting\CostOfMaterialReportController@report_data');
+    Route::get('cost-of-material-report-attributes','Myaccounting\CostOfMaterialReportController@attributes');
+
     Route::resource('monthly-dollar-rate','Myaccounting\MonthlyDollarRateController');
     Route::get('monthly-dollar-rate-datatable','Myaccounting\MonthlyDollarRateController@dataTable');
 

@@ -475,7 +475,6 @@ class ReportBuilderController extends Controller
                 }else{
                     $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
                 }
-
                 $filename .= '.xlsx';
                 return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
             }
@@ -1660,6 +1659,20 @@ class ReportBuilderController extends Controller
                     WHEN a.order_month = "12" THEN "Dec"
                     ELSE 0
                     END) AS month'),
+                    DB::raw('(CASE
+                    WHEN a.order_type = "1" THEN "Bulk"
+                    WHEN a.order_type = "2" THEN "Sample"
+                    WHEN a.order_type = "3" THEN "Combine"
+                    WHEN a.order_type = "4" THEN "Chemical"
+                    WHEN a.order_type = "5" THEN "SMS"
+                    WHEN a.order_type = "6" THEN "Sample Courier"
+                    WHEN a.order_type = "7" THEN "2nd Quality"
+                    WHEN a.order_type = "8" THEN "Liability"
+                    WHEN a.order_type = "9" THEN "Excess Quantity"
+                    WHEN a.order_type = "10" THEN "Replenishment"
+                    WHEN a.order_type = "99" THEN "Dummy"
+                    ELSE 0
+                    END) AS order_type'),
                     'a.mr_buyer_b_id as buyer',
                     'a.order_id',
                     'c.stl_id', 'c.prd_type_id', 'c.gmt_id', 'a.mr_buyer_b_id as b_id',

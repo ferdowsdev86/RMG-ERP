@@ -662,8 +662,13 @@
 
                     @if(auth()->user()->canany(['Wash Type Manage', 'Wash Type List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='wash_type') active @endif">
-                            <a href="{{ url('merch/setup/wash_type') }}"><i class="las la-folder-plus"></i> Wash
-                                Type</a>
+                            <a href="{{ url('merch/setup/wash_type') }}"><i class="las la-folder-plus"></i> Wash Type</a>
+                        </li>
+                    @endif
+
+                    @if(auth()->user()->canany(['Stone Setup']) || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='stone_setup') active @endif">
+                            <a href="{{ url('merch/setup/stone_setup') }}"><i class="las la-folder-plus"></i> Stone Setup</a>
                         </li>
                     @endif
 

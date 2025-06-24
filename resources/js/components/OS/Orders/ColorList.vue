@@ -129,15 +129,15 @@ export default {
                     orderable: true,
                     textAlign: 'center'
                 },
-                // {
-                //     title: "Order No",
-                //     type: "text",
-                //     key: "ref_order_no",
-                //     isVisible: true,
-                //     isFilter: true,
-                //     orderable: true,
-                //     textAlign: 'center',
-                // },
+                {
+                    title: "Order No",
+                    type: "text",
+                    key: "ref_order_no",
+                    isVisible: false,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                },
                 {
                     title: "OS Order No",
                     type: "text",

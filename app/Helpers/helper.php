@@ -2422,6 +2422,13 @@ if(!function_exists('pi_by_id')){
     }
 }
 
+/**
+ * Strip Out NULL Element From Array
+ *
+ * @author MBM Group
+ * @date 2024-12-18
+ * @purpose Strip out null elements from array
+ */
 if (!function_exists('null_clean_array')) {
     function null_clean_array(array $array) {
         $nullStrKey = array_search('null', $array);
@@ -2435,5 +2442,30 @@ if (!function_exists('null_clean_array')) {
         }
 
         return collect($array)->values()->toArray();
+    }
+}
+
+/**
+ * Get Closest Key
+ *
+ * @author MBM Group
+ * @date 2025-06-23
+ * @purpose To get the closest key element, which is smaller than intended date, 
+ * this function can be used to closest small key too
+ */
+if (!function_exists('get_closest_previous_value')) {
+    function get_closest_previous_value($data, $searchDate)
+    {
+        $result = null;
+
+        foreach ($data as $date => $value) {
+            if ($date <= $searchDate) {
+                $result = $value;
+            } else {
+                break;
+            }
+        }
+
+        return $result;
     }
 }

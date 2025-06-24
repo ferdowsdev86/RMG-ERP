@@ -87,7 +87,7 @@ class OsOrdersController extends Controller
                                 case 'unit_id':
                                     $q->where('ord.os_unit_id', $value);
                                     break;
-                                case 'ref_order_code':
+                                case 'ref_order_no':
                                     $q->where('ord.mr_order_code', 'like', "%{$value}%");
                                     break;
                                 case 'os_order_code':

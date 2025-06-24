@@ -70,9 +70,14 @@
                                                         <td><b>Batch No.</b></td>
                                                         <td>{{ batchDetails.batch }}</td>
                                                         <td><b>Reference No.</b></td>
-                                                        <td>{{ batchDetails.goods_received_items_stock_in.rel_goods_received_items.rel_goods_received_note.grn_reference_no }}</td>
+                                                        <td>
+                                                            <!-- {{ batchDetails.goods_received_items_stock_in.rel_goods_received_items.rel_goods_received_note.grn_reference_no }} -->
+                                                        </td>
                                                         <td><b>Product</b></td>
-                                                        <td>{{ batchDetails.goods_received_items_stock_in.rel_goods_received_items.rel_product.name }}</td>
+                                                        <td>
+                                                            {{ batchDetails.product.name }}
+                                                            <!-- {{ batchDetails.goods_received_items_stock_in.rel_goods_received_items.rel_product.name }} -->
+                                                        </td>
                                                     </tr>
                                                     <tr>
                                                         <td><b>Quantity</b></td>
@@ -89,20 +94,36 @@
                                                             <span v-else-if="batchDetails.subject_type ? (batchDetails.subject_type).replace(/\\/g, '-') == 'App-Models-Employee' : ''">Employee</span>
                                                             <span v-else-if="batchDetails.subject_type ? (batchDetails.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Line' : ''">Line</span>
                                                         </td>
-                                                        <td><b>Assign To</b></td>
+                                                        <td><b>Assign To ({{ batchDetails.version }})</b></td>
                                                         <td>
                                                             <span v-if="(batchDetails.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Department'">{{ batchDetails.subject.hr_department_name }}</span>
                                                             <span v-else-if="(batchDetails.subject_type).replace(/\\/g, '-') == 'App-Models-Employee'">
-                                                                {{ batchDetails.subject.as_name }}<br>({{ batchDetails.subject.associate_id }})<br>({{ batchDetails.subject.department.hr_department_name }})
+                                                                {{ batchDetails.subject?.as_name }}<br>({{ batchDetails.subject?.associate_id }})<br>({{ batchDetails.subject?.department?.hr_department_name }})
                                                             </span>
                                                             <span v-else-if="(batchDetails.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Line'">{{ batchDetails.subject.hr_line_name }} | {{ batchDetails.subject.floor.hr_floor_name }}</span>
                                                         </td>
-                                                        <td><b>Assign Date</b></td>
-                                                        <td>{{ batchDetails.depreciation_start_date }}</td>
+                                                        <td></td>
+                                                        <td></td>
                                                     </tr>
                                                     <tr>
                                                         <td><b>Location</b></td>
                                                         <td>{{ batchDetails.location?.hr_location_name }}</td>
+                                                        <td><b>Invoice Number</b></td>
+                                                        <td>{{ batchDetails.invoice_number }}</td>
+                                                        <td><b>Serial Number</b></td>
+                                                        <td>{{ batchDetails.serial_number }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Vendor</b></td>
+                                                        <td>{{ batchDetails.vendor }}</td>
+                                                        <td><b>Description</b></td>
+                                                        <td colspan="3">{{ batchDetails.description }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Purchase Date</b></td>
+                                                        <td>{{ batchDetails.purchase_date }}</td>
+                                                        <td><b>Assign Date</b></td>
+                                                        <td>{{ batchDetails.assign_date ? batchDetails.assign_date : batchDetails.depreciation_start_date }}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -359,7 +380,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '100px',
-                    render: row => row.goods_received_items_stock_in.rel_goods_received_items.rel_goods_received_note.grn_reference_no
+                    render: ''//row => row.goods_received_items_stock_in.rel_goods_received_items.rel_goods_received_note.grn_reference_no
                 },
                 {
                     title: "Product",
@@ -370,7 +391,7 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '100px',
-                    render: row => row.goods_received_items_stock_in.rel_goods_received_items.rel_product.name
+                    render: ''//row => row.goods_received_items_stock_in.rel_goods_received_items.rel_product.name
                 },
                 {
                     title: "Quantity",
@@ -541,6 +562,7 @@ export default {
         },
         async showBatchItem(row)
         {
+            console.log(row);
             this.batchDetailsModal = true;
             this.loader = true;
             await axios
@@ -549,9 +571,7 @@ export default {
                     this.loader = false;
                     this.batchDetails = {...row,items:response.data};
                     delete this.batchDetails.actions;
-
                 });
-
         },
         async getDepreciationList(item)
         {

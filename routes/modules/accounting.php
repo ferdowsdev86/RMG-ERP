@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('/accounting')->as('accounting.')->group(function (){
     //custom query
+    Route::post('custom-excel-upload', 'Myaccounting\CustomController@import');
     Route::get('custom-query', 'Myaccounting\CustomController@index');
     Route::get('journal/item/delete/{id}', 'Myaccounting\EntryController@itemDelete');
     //daily trasaction summary

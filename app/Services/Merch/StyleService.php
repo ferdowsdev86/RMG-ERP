@@ -64,6 +64,8 @@ class StyleService
             $this->styleSizeGroup($request->prdsz_id, $stlId);
             // process Wash
             $this->styleWashType($request->wash, $stlId);
+            // process Stone
+            $this->styleStoneType($request->stone, $stlId);
             // costing template sync
             $this->syncCostingTemplate($request->costing_template, $stlId);
             // style tech pack
@@ -240,6 +242,25 @@ class StyleService
             if (count($ins) > 0) {
                 // style size group create
                 $this->styleRepository->stlSizeGroupStore($ins);
+            }
+        }
+    }
+    
+    public function styleStoneType($getStone, $stlId)
+    {
+        if (is_array($getStone) && sizeof($getStone) > 0) {
+            $ins = [];
+            foreach ($getStone as $sstone) {
+                if (!empty($sstone)) {
+                    $ins[] = [
+                        "mr_style_stl_id" => $stlId,
+                        "mr_stone_type_id" => $sstone,
+                    ];
+                }
+            }
+            if (count($ins) > 0) {
+                // style wash create
+                $this->styleRepository->stlStoneStore($ins);
             }
         }
     }

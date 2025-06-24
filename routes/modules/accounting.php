@@ -372,6 +372,11 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('cash-requisition-withdraw','Myaccounting\CashRequisitionController@cashWithdraw');
 
     //Profit Loss Report
+    Route::get('income-statement-report','Myaccounting\IncomeStatementReportController@index');
+    Route::get('income-statement-report-data','Myaccounting\IncomeStatementReportController@report_data');
+
+
+    //Profit Loss Report
     Route::get('profit-loss-report','Myaccounting\ProfitLossReportController@index');
     Route::get('profit-loss-report-data','Myaccounting\ProfitLossReportController@report_data');
     Route::post('profit-loss-report-data/group-ledgers','Myaccounting\ProfitLossReportController@group_ledgers');

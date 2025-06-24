@@ -9,6 +9,7 @@ use App\Models\FixedAssets\FixedAssetBatch;
 use App\Models\FixedAssets\FixedAssetBatchItem;
 use App\Models\FixedAssets\FixedAssetBatchItemUser;
 use App\User;
+use App\Models\Employee;
 use App\Models\PmsModels\Category;
 use App\Models\PmsModels\Product;
 
@@ -74,7 +75,8 @@ class FixedAssetBarcodeController extends Controller
             $items = FixedAssetBatch::with([
                 //'requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders',
                 'product',
-                'items'
+                'items',
+                'unit'
             ])
             ->whereHas('items', function($query) use ($batch_id){
                 return $query->where('fixed_asset_batch_id', $batch_id);
@@ -86,14 +88,27 @@ class FixedAssetBarcodeController extends Controller
             $arr = [];
             foreach($items as $item){
                 foreach($item->items as $kItem){
+                    $assign_to = "";
+                    if($item->subject_type == 'App\Models\Employee'){
+                        $info = Employee::find($item->subject_id);
+                        $assign_to = $info ? $info->as_name.' ['.$info->associate_id.']' : NULL;
+                    }
                     $arr[] = (object) [
                         'asset_code' => $kItem->asset_code,
                         'sku' => $item->product->sku,
                         'name' => $item->product->name,
+                        'vendor' => $item->vendor,
+                        'purchase_date' => date('d-m-Y', strtotime($item->purchase_date)),
+                        'serial_number' => $item->serial_number,
+                        'unit' => $item->unit->hr_unit_short_name,
+                        'assign_to' => $assign_to,
+                        'assign_date' => date('d-m-Y', strtotime($item->assign_date)),
+                        'version' => $item->version,
+                        'invoice_number' => $item->invoice_number,
                     ];    
                 }                
             }
-            
+            // return $arr;
             $data['title'] = 'Print Barcodes for Batches #'.$items->pluck('batch')->implode(', ');
             $data = [
                 'title' => $data['title'],

@@ -132,7 +132,8 @@ class AssetController extends Controller
 
     public function dataTable(Request $request)
     {
-        $query = FixedAssetBatch::with(['subject','uom','location','item_depreciations','goodsReceivedItemsStockIn.relGoodsReceivedItems.relProduct', 'goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote','unit'])
+        // $query = FixedAssetBatch::with(['subject','uom','location','item_depreciations','goodsReceivedItemsStockIn.relGoodsReceivedItems.relProduct', 'goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote','unit'])
+        $query = FixedAssetBatch::with(['subject','uom','location','item_depreciations', 'unit', 'product'])
                 ->when($request->filled('search'), function ($q) use ($request) {
                     $q->where('batch', 'like', "%{$request->search}%")
                     ->orWhere(function($q) use ($request){
@@ -237,8 +238,8 @@ class AssetController extends Controller
                 'Batch No' => $row->batch,
                 'Unit' => $row->unit->hr_unit_short_name,
                 'Location' => $row->location->hr_location_name,
-                'Reference' => $row->goods_received_items_stock_in->rel_goods_received_items->rel_goods_received_note->grn_reference_no,
-                'Product' => $row->goods_received_items_stock_in->rel_goods_received_items->rel_product->name,
+                // 'Reference' => $row->goods_received_items_stock_in->rel_goods_received_items->rel_goods_received_note->grn_reference_no,
+                // 'Product' => $row->goods_received_items_stock_in->rel_goods_received_items->rel_product->name,
                 'Quantity' => $row->qty.' '.$row->uom->unit_name,
                 'Depreciation Rate (%)' => $row->depreciation_rate,
                 'Asset Value' => $row->value,

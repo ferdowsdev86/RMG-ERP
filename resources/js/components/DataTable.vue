@@ -205,7 +205,7 @@
                                         <template v-else-if="column.key === 'subject_id'">
                                             <span v-if="row.subject_type && (row.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Department'">{{ row.subject.hr_department_name }}</span>
                                             <span v-else-if="row.subject_type && (row.subject_type).replace(/\\/g, '-') == 'App-Models-Employee'">
-                                                {{ row.subject.as_name }}<br>({{ row.subject.associate_id }})<br>({{ row.subject.department.hr_department_name }})
+                                                {{ row.subject?.as_name }}<br>({{ row.subject?.associate_id }})<br>({{ row.subject?.department?.hr_department_name }})
                                             </span>
                                             <span v-else-if="row.subject_type && (row.subject_type).replace(/\\/g, '-') == 'App-Models-Hr-Line'">{{ row.subject.hr_line_name }} | {{ row.subject.floor.hr_floor_name }}</span>
                                         </template>
@@ -220,7 +220,10 @@
                                             <template v-if="column.key === 'order_consumption_code'">
                                                 <span class="text-success" style="cursor: pointer;" @click="$parent.showOrderPOSize(row,options.responseData.indexOf(row))">{{row.order_code}}</span>
                                             </template>
-                                            <template v-else>
+                                            <template v-else-if="column.key === 'product'">
+                                                    {{row.product.name}}
+                                            </template>
+                                            <template v-else>                                                
                                                 <span :class="[column.className, column.key]" v-if="typeof column.render === 'function'" v-html="column.render(row)"
                                                 ></span>
                                                 <span :class="[column.className, column.key]" v-else-if="column.limit">

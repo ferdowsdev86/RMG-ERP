@@ -104,3 +104,5 @@ Vue.component('sample-courier-document', require('./../components/Merch/SampleCo
 // reservation
 
 Vue.component('reservation-list', require('./../components/Merch/Reservation/Index.vue').default);
+//stone setup
+Vue.component('stone-setup', require('./../components/Merch/setup/StoneSetup.vue').default);

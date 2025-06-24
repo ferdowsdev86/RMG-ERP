@@ -9,6 +9,7 @@ use App\Models\Merch\OperationCost;
 use App\Models\Merch\Style;
 use DB;
 use Illuminate\Support\Collection;
+use App\Models\Merch\StlStoneType;
 
 class StyleRepository
 {
@@ -83,6 +84,11 @@ class StyleRepository
     public function stlSizeGroupStore($stlSizeGroup)
     {
         DB::table('mr_stl_size_group')->insertOrIgnore($stlSizeGroup);
+    }
+
+    public function stlStoneStore($stlStone)
+    {
+        DB::table('mr_stl_stone_type')->insertOrIgnore($stlStone);
     }
 
     public function stlWashStore($stlWash)

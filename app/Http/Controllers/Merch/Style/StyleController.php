@@ -42,7 +42,8 @@ use Response;
 use Validator, stdClass;
 use App\Notifications\Merch\NotifyWithEmail;
 use Rap2hpoutre\FastExcel\FastExcel;
-
+use App\Models\Merch\StoneCategory;
+use App\Models\Merch\StlStoneType;
 class StyleController extends Controller
 {
     protected $styleService;
@@ -113,6 +114,8 @@ class StyleController extends Controller
         );
         $data['unit'] = unit_by_id()->whereIn('hr_unit_id', [1,2,3]);
         $data['user'] = auth()->user()->employee;
+
+        $data['stone_types'] = StoneCategory::with(['mr_stone_type'])->get();
         return view("merch.style.style-create", $data);
     }
 
@@ -537,6 +540,19 @@ class StyleController extends Controller
         );
         $unit = unit_by_id()->whereIn('hr_unit_id', [1,2,3]);
         $style_id = $id;
+
+        $selectedStones = DB::table("mr_stl_stone_type AS s")
+            ->leftJoin("mr_stone_type AS w", "w.id", "s.mr_stone_type_id")
+            ->where("s.mr_style_stl_id", $id)
+            ->select([
+                "s.id",
+                "s.mr_stone_type_id",
+                "w.stone_name",
+                "w.id as stone_id",
+            ])
+            ->get();
+            
+        $stone_types = StoneCategory::with(['mr_stone_type'])->get();
         return view(
             "merch.style.style-edit",
             compact(
@@ -579,7 +595,9 @@ class StyleController extends Controller
                 "colors",
                 "color",
                 'ordStatus',
-                'unit'
+                'unit',
+                'stone_types',
+                'selectedStones'
             )
         );
     }
@@ -2482,6 +2500,27 @@ class StyleController extends Controller
                 )->delete();
             }
 
+            //update stone types
+            if (is_array($request->stone) && sizeof($request->stone) > 0) {
+                StlStoneType::where(
+                    "mr_style_stl_id",
+                    $request->style_id
+                )->delete();
+                foreach ($request->stone as $sstone) {
+                    if (!empty($sstone)) {
+                        StlStoneType::insert([
+                            "mr_style_stl_id" => $request->style_id,
+                            "mr_stone_type_id" => $sstone,
+                        ]);
+                    }
+                }
+            } else {
+                StlStoneType::where(
+                    "mr_style_stl_id",
+                    $request->style_id
+                )->delete();
+            }
+
             // Update Style color
             if (is_array($request->clr_id) && sizeof($request->clr_id) > 0) {
                 MrStyleColor::where("stl_id", $request->style_id)->delete();
@@ -4365,6 +4404,7 @@ class StyleController extends Controller
         }
         DB::beginTransaction();
         try {
+            // dd($request->stone);
             $styleToCopy = Style::where("stl_id", $request->style_id)->first();
             $getStyle = Style::where("stl_id", $request->style_id)->first();
             if ($request->style_img_n != "") {
@@ -4592,6 +4632,23 @@ class StyleController extends Controller
 
                         $this->logFileWrite(
                             "Style Wash Inserted",
+                            DB::getPdo()->lastInsertId()
+                        );
+                    }
+                }
+
+                //stone types
+                if (is_array($request->stone) && sizeof($request->stone) > 0) {
+                    foreach ($request->stone as $sstone) {
+                        if (!empty($sstone)) {
+                            StlStoneType::insert([
+                                "mr_style_stl_id" => $stl_id,
+                                "mr_stone_type_id" => $sstone,
+                            ]);
+                        }
+
+                        $this->logFileWrite(
+                            "Style Stone Inserted",
                             DB::getPdo()->lastInsertId()
                         );
                     }
@@ -5268,6 +5325,19 @@ class StyleController extends Controller
                 "merch.common.get_selected_operation_smv",
                 compact("smvWiseOperation")
             )->render();
+            
+            //stone types
+            $selectedStones = DB::table("mr_stl_stone_type AS s")
+            ->leftJoin("mr_stone_type AS w", "w.id", "s.mr_stone_type_id")
+            ->where("s.mr_style_stl_id", $id)
+            ->select([
+                "s.id",
+                "s.mr_stone_type_id",
+                "w.stone_name",
+                "w.id as stone_id",
+            ])
+            ->get();            
+            $stone_types = StoneCategory::with(['mr_stone_type'])->get();
 
             return view(
                 "merch/style/style_new_copy_form",
@@ -5310,7 +5380,9 @@ class StyleController extends Controller
                     "uploaded_techpack",
                     "colors",
                     "color",
-                    'unit'
+                    'unit',
+                    'stone_types',
+                    'selectedStones'
                 )
             );
         } else {

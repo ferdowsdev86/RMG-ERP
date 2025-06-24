@@ -866,7 +866,7 @@ class CutPlanController extends Controller
             }
         }else{
             static $sizeIdCounter = 0;
-            $allSizes = collect($po_size_list)->pluck('size_no')->unique()->map(function($size) use(&$sizeIdCounter){
+            $allSizes = collect($po_size_list)->pluck('size_no')->unique(null, true)->map(function($size) use(&$sizeIdCounter){
                 $sizeIdCounter++;
                 return (Object)[
                     'inseam' => '',
@@ -893,7 +893,7 @@ class CutPlanController extends Controller
                     'total_qty'=> (int) $value->po_qty,
                     'total_extra_qty'=> (int) $value->po_qty,
                     'sizes' => collect($allSizes)->map(function($q) use ($po_size_list,$value){
-                        $po_size = collect($po_size_list)->where('po_id',$value->po_id)->where('size_no',$q->size_no);
+                        $po_size = collect($po_size_list)->where('po_id',$value->po_id)->where('size_no',$q->size_no, true);
                         return (Object)[
                             'size_index'=>$q->size_index,
                             'size_po_key'=>$q->size_index.'-'.$value->po_id,

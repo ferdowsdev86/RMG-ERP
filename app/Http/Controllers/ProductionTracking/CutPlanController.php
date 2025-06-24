@@ -724,7 +724,7 @@ class CutPlanController extends Controller
                 return $q;
             })->sortBy('sorting_no');
         }else{
-            $po_size_list = collect($po_size_list)->map(function($q) use ($po_id_wise,$pr_cutting_size,$size_sorting, $sizeCategory,$buyer_id){
+            $po_size_list = collect($po_size_list)->map(function($q) use ($po_id_wise,$pr_cutting_size,$size_sorting, $sizeCategory,$buyer_id, $ordWiseGender){
 
                 $country = $po_id_wise[$q->po_id]->cnt_name;
 

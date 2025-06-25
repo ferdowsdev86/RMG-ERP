@@ -599,7 +599,8 @@ class LaysheetController extends Controller
             $laysheet = Laysheet::findOrFail($id);
 
             $cutPlanMaster = CutPlanMaster::find($laysheet->cpm_id);
-            $os_order_ids = collect($cutPlanMaster->order_data)->pluck('os_order_id')->unique()->values()->all();
+            $os_order_ids = collect($cutPlanMaster->order_data)->pluck('os_order_id')->unique()->filter()->values()->all();
+
             if($laysheet->status != 2)
             {
                 $bundleMaster = BundleCutMaster::where('st_marker_id',$laysheet->cpms_id)->first();

@@ -524,6 +524,7 @@
                     req_type:"",
                     order_id:"",
                     ref_order_id:"",
+                    os_order_id:"",
                     style_id:"",
                     buyer_id:"",
                     remarks:"",
@@ -592,6 +593,7 @@
                 this.fields.order_qty = this.fields.order.order_qty;
                 this.fields.stl_no = this.fields.order.stl_no;
                 this.fields.order_id = this.fields.order.order_id;
+                this.fields.os_order_id = this.fields.order.os_order_id;
                 this.onClickFilter(loadType);
             },
             onOrderSearch(search, loading) {

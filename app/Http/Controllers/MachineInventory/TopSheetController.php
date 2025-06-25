@@ -173,6 +173,21 @@ class TopSheetController extends Controller
             ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
             ->get();
 
+        $earnByFloors = DB::table("daily_productions as dp")
+                        ->select(
+                            "pt.hr_floor_id as floor_id",
+                            DB::raw("SUM(dp.prod_qty) as total_productions"),
+                            DB::raw("ROUND(SUM(dp.prod_qty * COALESCE(bc.cm, 0)), 2) as earn")
+                        )
+                        ->leftJoin("pt_sewing_daily_line_targets as pt", "pt.id", "dp.pt_daily_line_target_id")
+                        ->leftJoin("mr_stl_bom_other_costing as bc", "bc.mr_style_stl_id", "dp.stl_id")
+                        ->where("dp.prod_unit_id", $fields->unit_id)
+                        ->where("dp.status", "Out")
+                        ->where("dp.mr_operation_type_id", LINE::OPR_SEWING)
+                        ->whereBetween("dp.prod_date", [$startOfTheMonth, $lastOfTheMonth])
+                        ->whereNotIn("pt.hr_line_id", [406, 644, 645, 646])->groupBy('pt.hr_floor_id')->get()->keyBy('floor_id');
+        // dd($earnQuery);
+
         $styleIds = array_merge($styleIds, null_clean_array($monthly_query->pluck('stl_id')->unique()->toArray()));
 
         $lineNDateWiseSMVs = null;
@@ -188,13 +203,25 @@ class TopSheetController extends Controller
             });
         // dd($lineNDateWiseSMVs);
 
+        $cpm = DB::table("mbm_ie.ie_unit_cpm")
+            ->select("cpm")
+            ->where('year_month', Carbon::parse($fields->production_date)->format('Y-m'))
+            ->where("unit_id", $fields->unit_id)->first();
+
+        $cpm = (float) $cpm->cpm??0;
+
         $planEdge = DB::table('line_loading_plan_edge as llpe')
-            ->select('llpe.line_id', 'llpe.allocated_qty', 'llpe.manpower', 'llpe.plan_eff', 'llpe.cm', 'llte.plan_target', 'llte.plan_date', 'l.hr_line_floor_id as floor_id')
+            ->select('llpe.line_id', 'llpe.allocated_qty', 'llpe.manpower', 'llpe.plan_eff', 'llpe.cm', 'llte.plan_target', 'llte.plan_date', 'l.hr_line_floor_id as floor_id', 'llpe.style_no')
             ->leftJoin('hr_line as l', 'llpe.line_id', 'l.hr_line_id')
             ->leftJoin('line_loading_target_edge as llte', 'llpe.id', 'llte.line_loading_id')
             ->where('llpe.unit_id', $fields->unit_id)
             ->whereBetween('llte.plan_date', [$startOfTheMonth, $lastOfTheMonth])
             ->get();
+
+        $stlWisePlanCm = $planEdge->groupBy('style_no')->map(function ($q) {
+            return $q->first()->cm;
+        });
+
         $planEdgeLine = collect($planEdge)->groupBy('line_id', true)
             ->map(function($q){
                 $plan = (object)[];
@@ -227,13 +254,13 @@ class TopSheetController extends Controller
 
         $totalSahForEfficiency = 0;
         $dayWorkingHours = [];
-        $line_target_data = collect($line_target_data)->map(function ($q, $fkey) use ($monthly_line_target_data, &$totalSahForEfficiency, &$dayWorkingHours, $planEndDateFloor, $planEdge, $planEdgeFloor, $lineNDateWiseSMVs) {
+        $line_target_data = collect($line_target_data)->map(function ($q, $fkey) use ($monthly_line_target_data, &$totalSahForEfficiency, &$dayWorkingHours, $planEndDateFloor, $planEdge, $planEdgeFloor, $lineNDateWiseSMVs, $cpm, $earnByFloors) {
             // FLOOR SCOPE
             $totalManHrsInFloor = 0;
             $totalSahInFloor = 0;
             $totalSahInFloorForEff = 0;
             // dd($q);
-            $lineGrp = $q->groupBy('hr_line_name');
+            // $lineGrp = $q->groupBy('hr_line_name');
             // dd($lineGrp);
             $q->groupBy('hr_line_name')->map(function($lineItem) use (&$totalManHrsInFloor, &$totalSahInFloor, &$totalSahForEfficiency, &$totalSahInFloorForEff, &$dayWorkingHours, $lineNDateWiseSMVs) {
                 // LINE SCOPE
@@ -437,6 +464,10 @@ class TopSheetController extends Controller
             $d['monthly_day_man_hrs'] = $mtdTotalManHrsInFloor;
             $d['monthly_day_achieve_sah'] = $mtdTotalSahInFloor;
             $d['monthly_achieve_efficiency'] = $d['monthly_day_man_hrs'] ? ($d['monthly_day_achieve_sah'] / $d['monthly_day_man_hrs']) * 100 : 0;
+            $d['cost_mtd'] = (float) $mtdTotalManHrsInFloor * $cpm * 60;
+            // dd($d['hr_floor_id']);
+            $d['earn_mtd'] = $earnByFloors[$d['hr_floor_id']]->earn;
+            // dd($d['cost']);
 
             $monthly_line_item = $monthly_data->groupBy('id');
             
@@ -480,10 +511,10 @@ class TopSheetController extends Controller
 
             $d['eff_mtd'] = $d['without_minute_monthly_day_man_hrs'] > 0 ? number_format($d['monthly_day_achieve_sah'] / $d['without_minute_monthly_day_man_hrs'] * 100,2,'.','') : 0;
 
-            $d['earn_mtd'] = $d['monthly_output_qty'] * ($monthly_cm / $monthly_style_wise_item->count());
-            $d['earn_mtd'] = number_format((float) ($d['earn_mtd']), 2, '.', '');
-            $d['cost_mtd'] = $d['without_minute_monthly_day_man_hrs'] * ($monthly_cpm / $monthly_style_wise_item->count()) * 60;
-            $d['cost_mtd'] = number_format((float) ($d['cost_mtd']), 2, '.', '');
+            // $d['earn_mtd'] = $d['monthly_output_qty'] * ($monthly_cm / $monthly_style_wise_item->count());
+            // $d['earn_mtd'] = number_format((float) ($d['earn_mtd']), 2, '.', '');
+            // $d['cost_mtd'] = $d['without_minute_monthly_day_man_hrs'] * ($monthly_cpm / $monthly_style_wise_item->count()) * 60;
+            // $d['cost_mtd'] = number_format((float) ($d['cost_mtd']), 2, '.', '');
             $d['pl_mtd'] = $d['earn_mtd'] - $d['cost_mtd'];
             return $d;
         })->values();
@@ -610,6 +641,13 @@ class TopSheetController extends Controller
         $monthly_line_target_data = $monthly_query->groupBy('hr_floor_name');
 
         $line_target_data = $query->groupBy('hr_floor_name');
+
+        $cpm = DB::table("mbm_ie.ie_unit_cpm")
+            ->select("cpm")
+            ->where('year_month', Carbon::parse($startOfTheMonth)->format('Y-m'))
+            ->where("unit_id", $fields->unit_id)->first();
+
+        $cpm = (float) $cpm->cpm??0;
 
         // dd($line_target_data);
 

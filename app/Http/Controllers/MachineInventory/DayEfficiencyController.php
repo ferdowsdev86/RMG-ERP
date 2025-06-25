@@ -85,6 +85,7 @@ class DayEfficiencyController extends Controller
                 DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_stl_smv, '$.$unit')) as stl_smv"),
                 DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_production_smv, '$.$unit')) as production_smv"),
                 'g.cm',
+                // DB::raw("100 as cm"),
                 'h.order_code',
                 'd.order_id',
                 'd.status as d_p_status',
@@ -107,6 +108,7 @@ class DayEfficiencyController extends Controller
             ->where('a.hr_unit_id', $fields->unit_id)
             ->where('a.production_date', $fields->production_date)
             ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
+            // ->where('i.po_id', 44475)
             // ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
             ->orderBy('b.serial', 'ASC')
             ->orderBy('c.serial', 'ASC')
@@ -126,6 +128,22 @@ class DayEfficiencyController extends Controller
             ->get()->groupBy("grp_key")->map(function ($item) {
                 return $item->keyBy('date');
             });
+
+        // $cmByStyles = DB::table("mr_order_bom_other_costing as c")
+        //     ->select("c.mr_style_stl_id", "c.cm")
+        //     ->whereIn("c.mr_style_stl_id", $styleIds)
+        //     ->groupBy("c.mr_style_stl_id")
+        //     ->get()->keyBy("mr_style_stl_id");
+
+        // DB::enableQueryLog();
+        $cpm = DB::table("mbm_ie.ie_unit_cpm")
+            ->select("cpm")
+            ->where('year_month', Carbon::parse($fields->production_date)->format('Y-m'))
+            ->where("unit_id", $fields->unit_id)->first();
+
+        $cpm = (float) $cpm->cpm??0;
+
+        // dd($cmByStyles);
 
         // dd($styleIds, $lineNDateWiseSMVs);
         $requestDate = $fields->production_date;
@@ -187,6 +205,7 @@ class DayEfficiencyController extends Controller
                 ->where('pt.hr_unit_id', $fields->unit_id)
                 ->where('dp.mr_operation_type_id', $oprId)
                 ->where('pt.production_date', '<=', $fields->production_date)
+                // ->where('dp.po_id', 44475)
                 // ->groupBy("pt.hr_line_id", "dp.po_id", "dp.status")
                 ->get()
                 ->groupBy(["hr_line_id", "po_id", "status"]);
@@ -238,6 +257,7 @@ class DayEfficiencyController extends Controller
             ->whereIn('dp.order_id', $query->pluck('order_id')->unique())
             ->whereIn('dp.po_id', $query->pluck('po_id')->unique())
             ->whereIn('dp.clr_id', $query->pluck('clr_id')->unique())
+            // ->where('dp.po_id', 44475)
             ->where('dp.status', 'Out')
             // ->orderBy('l.hr_line_id', 'ASC')
             ->get();
@@ -250,16 +270,20 @@ class DayEfficiencyController extends Controller
         $buyers = buyer_by_id();
         $color = material_color_by_id();
 
+        $stlWisePlanCm = $line_loading_plan->groupBy('style_no')->map(function ($q) {
+            return $q->first()->cm;
+        });
+
         $line_target_data = $query->groupBy(['group_key', 'order_id', 'po_id']);
 
         $expData = [];
 
 
-        $line_target_data = collect($line_target_data)->map(function ($q) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $avg_production_smv, &$expData, $lineNDateWiseSMVs, $requestDate) {
+        $line_target_data = collect($line_target_data)->map(function ($q) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $avg_production_smv, &$expData, $lineNDateWiseSMVs, $requestDate, $stlWisePlanCm) {
             $style_wise_item = $q->groupBy('stl_id');
-            $q = collect($q)->map(function ($a) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $style_wise_item, $avg_production_smv, &$expData, $lineNDateWiseSMVs, $requestDate) {
+            $q = collect($q)->map(function ($a) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $style_wise_item, $avg_production_smv, &$expData, $lineNDateWiseSMVs, $requestDate, $stlWisePlanCm) {
                     $as = 0;
-                $a = collect($a)->map(function ($r) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $style_wise_item, $avg_production_smv, &$expData, $as, $lineNDateWiseSMVs, $requestDate) {
+                $a = collect($a)->map(function ($r) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $style_wise_item, $avg_production_smv, &$expData, $as, $lineNDateWiseSMVs, $requestDate, $stlWisePlanCm) {
                     $d = collect($r[0])->except(['d_p_status', 'd_p_prod_qty']);
                     $d['wip'] = $wips[$d['hr_line_id']][$d['po_id']];
                     // if ($d['po_id'] == 21976) dd($d['wip']);
@@ -343,11 +367,18 @@ class DayEfficiencyController extends Controller
                     } else {
                         $d['efficiency_percentage'] = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((((float)$d['out_d_p_prod_qty'] * (float)$avg_production_smv[$d['hr_line_name']]) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
                     }
+                    // dd($cpm);
 
-                    $d['cpm'] = $cpm;
-                    $d['line_cost_as_per_cpm'] = number_format(($d['total_man_hrs'] ?? 0) * 60 * $cpm, 2, '.', '');
+                    // $d['cpm'] = $cpm;
+                    // $d['line_cost_as_per_cpm'] = number_format(($d['total_man_hrs'] ?? 0) * 60 * $cpm, 2, '.', '');
 
+                    // dd($d);
+                    $d['plan_cm'] = 0;
+                    if ($d['plan_cm'] == 0 && isset($stlWisePlanCm[$d['stl_no']])) {
+                        $d['plan_cm'] = (float) $stlWisePlanCm[$d['stl_no']];
+                    }
 
+                    // $d['line_earn_as_per_plan_cm'] = round((float) $d['out_d_p_prod_qty'] * $d['plan_cm'], 2);
                     // dd($d);
                     // $d['line_cost_as_per_cpm'] =  ($r[0]->production_smv != 0 && $r[0]->production_smv != null && $r[0]->production_smv != '') ? (($r[0]->cm / $r[0]->production_smv) * (collect($d['man_hrs'])->sum('calcResMin') / 60) * 60) : 0;
                     if (isset($r[0]->po_id) && $r[0]->po_id != '') {
@@ -370,10 +401,10 @@ class DayEfficiencyController extends Controller
 
         $orderdata = collect($line_target_data)->toArray();
         $arraymarageData  =  array_merge(...array_map('array_values',array_merge(...array_map('array_values', $orderdata))));
-        $line_target_data = $line_target_data->map(function ($a) use($arraymarageData, $lineNDateWiseSMVs, $requestDate) {
-            return $a->map(function ($b) use($arraymarageData, $lineNDateWiseSMVs, $requestDate) {
+        $line_target_data = $line_target_data->map(function ($a) use($arraymarageData, $lineNDateWiseSMVs, $requestDate, $stlWisePlanCm, $cpm) {
+            return $a->map(function ($b) use($arraymarageData, $lineNDateWiseSMVs, $requestDate, $stlWisePlanCm, $cpm) {
 
-                return $b->map(function ($c) use ($b, $arraymarageData, $lineNDateWiseSMVs, $requestDate) {
+                return $b->map(function ($c) use ($b, $arraymarageData, $lineNDateWiseSMVs, $requestDate, $stlWisePlanCm, $cpm) {
                     if (!is_null($lineNDateWiseSMVs)) {
                         if (isset($lineNDateWiseSMVs[$c['stl_id'].'-'.$c['hr_line_id']])) {
                             if (isset($lineNDateWiseSMVs[$c['stl_id'].'-'.$c['hr_line_id']][$requestDate])) {
@@ -389,7 +420,6 @@ class DayEfficiencyController extends Controller
                         }
                     }
 
-                    $c['profit_loss_bg'] = floatval($c['out_d_p_prod_qty'] == null || $c['out_d_p_prod_qty'] == '' ? 0 : $c['out_d_p_prod_qty']) * ($c['cm'] == null || $c['cm'] == '' ? 0 : floatval($c['cm'])) - floatval($c['line_cost_as_per_cpm']) < 0.0 ? '#ef4f4f' : '#c9f0da';
                     $orderdata = collect($arraymarageData)
                     // ->where('hr_line_id','343')
                     ->where('hr_line_id',$c['hr_line_id'])
@@ -438,9 +468,29 @@ class DayEfficiencyController extends Controller
 
                     // exit();
 
-                    }else{
+                    } else {
                         $c['single_item_man_hrs'] = 0;
                     }
+
+                    // dd($c);
+
+                    // Cost Calculation
+                    // $c['cm'] = $c['cm']??0;
+                    $c['cpm'] = $cpm;
+                   
+                    // $c['line_cost_as_per_cpm'] = (float) $c['single_item_man_hrs'] * $c['cpm'] * 60;
+
+                    // Earn Calculation
+                    // dd($c);
+                    
+                    // $c['profit_loss'] = round($c['plan_cm'] - $c['line_cost_as_per_cpm'], 2);
+
+                    // dump($c);
+
+                    // dd($c['cpm']);
+
+                    // $c['profit_loss_bg'] = $c['profit_loss'] < 0.0 ? '#ef4f4f' : '#c9f0da';
+
                     // echo "<pre>";
                     // print_r($c['single_item_man_hrs']);
                     return $c;

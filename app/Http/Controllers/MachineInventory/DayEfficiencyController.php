@@ -71,8 +71,9 @@ class DayEfficiencyController extends Controller
             ->leftJoin('hr_line as c', 'a.hr_line_id', 'c.hr_line_id')
             ->leftJoin('mr_style as e', 'd.stl_id', 'e.stl_id')
             ->leftJoin('mr_product_type as f', 'e.prd_type_id', 'f.prd_type_id')
-            ->leftJoin('mr_stl_bom_other_costing as g', 'e.stl_id', 'g.mr_style_stl_id')
+            // ->leftJoin('mr_stl_bom_other_costing as g', 'e.stl_id', 'g.mr_style_stl_id')
             ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
+            ->leftJoin('mr_order_bom_other_costing as bc', 'bc.mr_order_entry_order_id', 'h.order_id')
             ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
             ->leftJoin('mr_stl_bom_other_costing as boc', 'e.stl_id', 'boc.mr_style_stl_id')
             ->select(
@@ -84,7 +85,8 @@ class DayEfficiencyController extends Controller
                 'f.prd_type_name',
                 DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_stl_smv, '$.$unit')) as stl_smv"),
                 DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_production_smv, '$.$unit')) as production_smv"),
-                'g.cm',
+                // 'g.cm',
+                'bc.cm',
                 // DB::raw("100 as cm"),
                 'h.order_code',
                 'd.order_id',

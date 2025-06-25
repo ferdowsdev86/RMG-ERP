@@ -139,7 +139,6 @@ class BankAcceptanceEntryController extends Controller
                     $q->imports = $imports;
                     return $q;
                 });
-
                 $data['status'] = true;
                 $data['message'] = 'Data Has Been Saved';
             }else{

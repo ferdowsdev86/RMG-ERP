@@ -27,6 +27,10 @@ Route::get('operation-library-list', 'MachineInventory\OperationListController@l
 Route::post('skill-matrix/get-point', 'MachineInventory\SkillMatrixController@get_point');
 Route::post('skill-matrix/get-final-result', 'MachineInventory\SkillMatrixController@get_final_result');
 Route::group(['prefix' => 'ind_eng', 'namespace' => 'MachineInventory'], function () {
+    Route::get('/cpms-list', 'CPMController@getCpms');
+    Route::post('/cpms', 'CPMController@store');
+    Route::put('/cpms/{cpm}', 'CPMController@update');
+
     Route::get('/day_efficiency/style-line-date-wise-smv', 'DayEfficiencyController@styleLineDateWiseSmv');
     Route::post('/day_efficiency/style-line-date-wise-smv', 'DayEfficiencyController@saveStyleLineDateWiseSmv');
     Route::resource('/day_efficiency', 'DayEfficiencyController');

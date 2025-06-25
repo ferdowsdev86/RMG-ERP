@@ -3025,8 +3025,8 @@ class ReportBuilderController extends Controller
 
             $dateRangeGSLIssue = DB::table("mbm_store_inventory.gsl_challans as gc")
                 ->join('mbm_store_inventory.gsl_challan_rolls as gcr','gc.id','gcr.gc_id')
-                ->join('mbm_store_inventory.fabric_color_rolls as fcr','gcr.fcr_id','fcr.id')
-                ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+                // ->join('mbm_store_inventory.fabric_color_rolls as fcr','gcr.fcr_id','fcr.id')
+                ->leftJoin('mbm_store_inventory.st_bin as b', 'gcr.bin_id', '=', 'b.id')
                 ->leftJoin('mr_order_entry as o', 'gcr.final_order_id', '=', 'o.order_id')
                 ->selectRaw(
                         "b.warehouse_id,o.mr_buyer_b_id as buyer_id,
@@ -3140,8 +3140,8 @@ class ReportBuilderController extends Controller
 
         $currentGSLIssue = DB::table("mbm_store_inventory.gsl_challans as gc")
         ->join('mbm_store_inventory.gsl_challan_rolls as gcr','gc.id','gcr.gc_id')
-        ->join('mbm_store_inventory.fabric_color_rolls as fcr','gcr.fcr_id','fcr.id')
-        ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+        // ->join('mbm_store_inventory.fabric_color_rolls as fcr','gcr.fcr_id','fcr.id')
+        ->leftJoin('mbm_store_inventory.st_bin as b', 'gcr.bin_id', '=', 'b.id')
         ->leftJoin('mr_order_entry as o', 'gcr.final_order_id', '=', 'o.order_id')
         ->selectRaw(
                 "b.warehouse_id,o.mr_buyer_b_id as buyer_id,
@@ -3160,7 +3160,6 @@ class ReportBuilderController extends Controller
         ->groupBy('wb_key')
         ->get()
         ->keyBy('wb_key');
-
 
         $warehouseIds = collect([
                 ...collect($openingFabricRolls)->pluck('warehouse_id'),

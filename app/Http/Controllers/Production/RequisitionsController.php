@@ -132,8 +132,9 @@ class RequisitionsController extends Controller
         try {
 
             $requisition_no = StoreInventoryRequisition::generateRequisitionNo(10);
+
             // $requisition_no = StoreInventoryRequisition::generateRequisitionNo(10);
-            $requisition = StoreInventoryRequisition::create(collect($request->all())->only(['style_id','order_id','unit_id', 'buyer_id','remarks'])->merge([
+            $requisition = StoreInventoryRequisition::create(collect($request->all())->only(['style_id','order_id','unit_id', 'buyer_id','remarks','os_order_id'])->merge([
                 'requisition_no' => $requisition_no,
                 'requisition_date' => $request->requisition_date,
                 'item_type' => $request->type,

@@ -425,6 +425,15 @@ class ShippingController extends Controller
 
     public function update(Request $request, $id)
     {
+        if($request->bl_no){
+            $cq = ExportMaster::where('id', '<>', $id)->where('bl_no', $request->bl_no);
+            if($cq->exists()){
+                $data['type'] = 'error';
+                $data['message'] = $request->bl_no.' already exists!';
+                return $data;
+            }
+        }
+
         if(!empty($request->shipping_bill_no) && empty($request->shipping_bill_date))
         {
             $data['type'] = 'error';

@@ -292,33 +292,43 @@
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Efficiency %')).isVisible">
                                                     {{ calculateEfficiency(item) }}%
                                                 </td>
-                                                <!-- <td>{{ parseFloat(item.efficiency_percentage).toFixed(2) }}%</td> -->
 
                                                 <td class="t_body" :rowspan="total_line_span_count(line_data)" v-if="(availableColumn.find(({ name }) => name === 'Avg. Efficiency %')).isVisible">
                                                     {{ avgEfficiency(line_data) }}%
                                                 </td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'CPM ($)')).isVisible">
                                                     {{ item.cpm }}
-                                                    <!-- {{
-                                                        parseFloat((item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm)) /
-                                                            (item.production_smv == null || isNaN(item.production_smv) ? 0 :
-                                                                parseFloat(item.production_smv))).toFixed(2)
-                                                    }} -->
                                                 </td>
-                                                <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Line Cost as per CPM')).isVisible">{{ numberFormat(parseFloat(item.line_cost_as_per_cpm), 2, '.', ',') }}</td>
+                                                <!-- <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Line Cost as per CPM')).isVisible">{{ Math.round(item.single_item_man_hrs * item.cpm * 60 * 100) / 100 }}</td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Line Earn as per CM')).isVisible">
-                                                    {{ numberFormat(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty)
-                                                        ? 0 : parseFloat(item.out_d_p_prod_qty))
-                                                        * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))), 2, '.', ',')
-                                                    }}
+                                                    {{ Math.round(item.out_d_p_prod_qty * item.cm * 100) / 100 }}
                                                 </td>
-                                                <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible" :style="`background: ${item.profit_loss_bg}`">
-                                                    {{
-                                                        numberFormat(parseFloat(parseFloat((item.out_d_p_prod_qty == null ||
-                                                            isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))
-                                                            * (item.cm == null || isNaN(item.cm) ? 0 :
-                                                                parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)), 2, '.', ',')
-                                                    }}
+                                                <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible" :style="`background: ${(Math.round(item.out_d_p_prod_qty * item.cm * 100) / 100) - (Math.round(item.single_item_man_hrs * item.cpm * 60 * 100) / 100) < 0 ? '#ef4f4f' : '#c9f0da'}`">
+                                                    {{ (Math.round(item.out_d_p_prod_qty * item.cm * 100) / 100) - (Math.round(item.single_item_man_hrs * item.cpm * 60 * 100) / 100) }}
+                                                </td> -->
+                                                <td v-if="(availableColumn.find(({ name }) => name === 'Line Cost as per CPM')).isVisible"
+                                                    class="t_body"
+                                                    data-formula="day man hrs * cpm * 60"
+                                                    :data-cpm="item.cpm"
+                                                    :data-day-man-hrs="item.single_item_man_hrs">
+                                                    
+                                                    {{ (item.single_item_man_hrs * item.cpm * 60).toFixed(2) }}
+                                                </td>
+
+                                                <td v-if="(availableColumn.find(({ name }) => name === 'Line Earn as per CM')).isVisible"
+                                                    class="t_body"
+                                                    data-formula="total production * plan cm"
+                                                    :data-total-production="item.out_d_p_prod_qty"
+                                                    :data-plan-cm="item.cm">
+                                                    
+                                                    {{ (item.out_d_p_prod_qty * item.cm).toFixed(2) }}
+                                                </td>
+
+                                                <td class="t_body"
+                                                    v-if="(availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible"
+                                                    :style="`background: ${(item.out_d_p_prod_qty * item.cm - item.single_item_man_hrs * item.cpm * 60).toFixed(2) < 0 ? '#ef4f4f' : '#c9f0da'}`">
+                                                    
+                                                    {{ (item.out_d_p_prod_qty * item.cm - item.single_item_man_hrs * item.cpm * 60).toFixed(2) }}
                                                 </td>
                                                 <td class="t_body" @click="remarks_modal(item)" style="color: #0db5c8; cursor: pointer; background: #e2f4f8;" v-if="(availableColumn.find(({ name }) => name === 'Remarks')).isVisible">{{
                                                     item.remarks }}</td>
@@ -378,11 +388,6 @@
                                                             parseFloat(item.total_man_power))
                                                     }}
                                                 </td>
-                                                <!-- <td class="t_body" @click="worker_calculation(item)" style="color: #0db5c8; cursor: pointer;" v-if="(availableColumn.find(({ name }) => name === 'Day Working Hour')).isVisible">
-                                                    <b>
-                                                        {{ floating2Point(parseFloat(item.day_working_hour)) }}
-                                                    </b>
-                                                </td> -->
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Input Qty (Pcs)')).isVisible">{{ numberFormat(item.in_d_p_prod_qty, 0, '.', ',') }}</td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Total Output Qty (Pcs)')).isVisible">{{ numberFormat(item.out_d_p_prod_qty, 0, '.', ',') }}</td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible">
@@ -404,32 +409,52 @@
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Efficiency %')).isVisible">
                                                     {{ calculateEfficiency(item) }}%
                                                 </td>
-                                                <!-- <td :rowspan="total_line_span_count(line_data)">
-                                                    {{ avgEffeciency(line_data) }}%
-                                                </td> -->
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'CPM ($)')).isVisible">
                                                     {{ numberFormat(item.cpm, 2, '.', ',') }}
-                                                    <!-- {{
-                                                        parseFloat((item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm)) /
-                                                            (item.production_smv == null || isNaN(item.production_smv) ? 0 :
-                                                                parseFloat(item.production_smv))).toFixed(2)
-                                                    }} -->
                                                 </td>
-                                                <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Line Cost as per CPM')).isVisible">{{ parseFloat(item.line_cost_as_per_cpm).toFixed(2) }}</td>
-                                                <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Line Earn as per CM')).isVisible">
-                                                    {{ numberFormat(parseFloat((item.out_d_p_prod_qty == null || isNaN(item.out_d_p_prod_qty)
-                                                        ? 0 : parseFloat(item.out_d_p_prod_qty))
-                                                        * (item.cm == null || isNaN(item.cm) ? 0 : parseFloat(item.cm))), 2, '.', ',')
-                                                    }}
+                                                <!-- <td v-if="(availableColumn.find(({ name }) => name === 'Line Cost as per CPM')).isVisible"
+                                                    class="t_body"
+                                                    data-formula="day man hrs * cpm * 60"
+                                                    :data-cpm="item.cpm" 
+                                                    :data-day-man-hrs="item.single_item_man_hrs">
+                                                    {{ Math.round(item.single_item_man_hrs * item.cpm * 60 * 100) / 100 }}
                                                 </td>
-                                                <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible" :style="`background: ${item.profit_loss_bg}`">
-                                                    {{
-                                                        numberFormat(parseFloat(parseFloat((item.out_d_p_prod_qty == null ||
-                                                            isNaN(item.out_d_p_prod_qty) ? 0 : parseFloat(item.out_d_p_prod_qty))
-                                                            * (item.cm == null || isNaN(item.cm) ? 0 :
-                                                                parseFloat(item.cm))) - parseFloat(item.line_cost_as_per_cpm)), 2, '.', ',')
-                                                    }}
+                                                <td v-if="(availableColumn.find(({ name }) => name === 'Line Earn as per CM')).isVisible"
+                                                    class="t_body" 
+                                                    data-formula="total production * plan cm" 
+                                                    :data-total-production="item.out_d_p_prod_qty" 
+                                                    :data-plan-cm="item.cm">
+                                                    {{ Math.round(item.out_d_p_prod_qty * item.cm * 100) / 100 }}
                                                 </td>
+                                                <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible" :style="`background: ${(Math.round(item.out_d_p_prod_qty * item.cm * 100) / 100) - (Math.round(item.single_item_man_hrs * item.cpm * 60 * 100) / 100) < 0 ? '#ef4f4f' : '#c9f0da'}`">
+                                                    {{ (Math.round(item.out_d_p_prod_qty * item.cm * 100) / 100) - (Math.round(item.single_item_man_hrs * item.cpm * 60 * 100) / 100) }}
+                                                </td> -->
+
+                                                <td v-if="(availableColumn.find(({ name }) => name === 'Line Cost as per CPM')).isVisible"
+                                                    class="t_body"
+                                                    data-formula="day man hrs * cpm * 60"
+                                                    :data-cpm="item.cpm"
+                                                    :data-day-man-hrs="item.single_item_man_hrs">
+                                                    
+                                                    {{ (item.single_item_man_hrs * item.cpm * 60).toFixed(2) }}
+                                                </td>
+
+                                                <td v-if="(availableColumn.find(({ name }) => name === 'Line Earn as per CM')).isVisible"
+                                                    class="t_body"
+                                                    data-formula="total production * plan cm"
+                                                    :data-total-production="item.out_d_p_prod_qty"
+                                                    :data-plan-cm="item.cm">
+                                                    
+                                                    {{ (item.out_d_p_prod_qty * item.cm).toFixed(2) }}
+                                                </td>
+
+                                                <td class="t_body"
+                                                    v-if="(availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible"
+                                                    :style="`background: ${(item.out_d_p_prod_qty * item.cm - item.single_item_man_hrs * item.cpm * 60).toFixed(2) < 0 ? '#ef4f4f' : '#c9f0da'}`">
+                                                    
+                                                    {{ (item.out_d_p_prod_qty * item.cm - item.single_item_man_hrs * item.cpm * 60).toFixed(2) }}
+                                                </td>
+
 
                                                 <td class="t_body" @click="remarks_modal(item)" style="color: #0db5c8; cursor: pointer; background: #e2f4f8;" v-if="(availableColumn.find(({ name }) => name === 'Remarks')).isVisible">{{
                                                     item.remarks }}</td>
@@ -466,7 +491,7 @@
                                     <td v-if="(availableColumn.find(({ name }) => name === 'Day SAH')).isVisible" v-text="totalDaySah(input_field.data)"></td>
                                     <td v-text="unitEfficiency(input_field.data)" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="Calculate based on only defined man hours row greater than 0"></td>
                                     <td v-text="unitAvgEfficiency(input_field.data)"></td>
-                                    <td v-if="(availableColumn.find(({ name }) => name === 'CPM ($)')).isVisible" v-text="totalCpm(input_field.data)"></td>
+                                    <td v-if="(availableColumn.find(({ name }) => name === 'CPM ($)')).isVisible">-</td>
                                     <td v-if="(availableColumn.find(({ name }) => name === 'Line Cost as per CPM')).isVisible" v-text="totalLineCostPerCpm(input_field.data)"></td>
                                     <td v-if="(availableColumn.find(({ name }) => name === 'Line Earn as per CM')).isVisible" v-text="totalLineEarnPerCpm(input_field.data)"></td>
                                     <td v-if="(availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible" v-text="totalProfitLoss(input_field.data)"></td>
@@ -1549,7 +1574,8 @@ export default {
             data.map(a => {
                 a.map(b => {
                     b.map(c => {
-                        total += isNaN(parseFloat(c.line_cost_as_per_cpm)) ? 0 : parseFloat(c.line_cost_as_per_cpm);
+                        total += c.single_item_man_hrs * c.cpm * 60
+                        // total += isNaN(parseFloat(c.line_cost_as_per_cpm)) ? 0 : parseFloat(c.line_cost_as_per_cpm);
                     });
                 });
             });
@@ -1565,7 +1591,8 @@ export default {
             data.map(a => {
                 a.map(b => {
                     b.map(c => {
-                        total += parseFloat((c.out_d_p_prod_qty == null || isNaN(c.out_d_p_prod_qty) ? 0 : parseFloat(c.out_d_p_prod_qty)) * (c.cm == null || isNaN(c.cm) ? 0 : parseFloat(c.cm)));
+                        total += c.out_d_p_prod_qty * c.cm;
+                        // total += parseFloat((c.out_d_p_prod_qty == null || isNaN(c.out_d_p_prod_qty) ? 0 : parseFloat(c.out_d_p_prod_qty)) * (c.cm == null || isNaN(c.cm) ? 0 : parseFloat(c.cm)));
                     });
                 });
             });

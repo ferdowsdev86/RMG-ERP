@@ -58,7 +58,6 @@ class BankAcceptanceEntryController extends Controller
                 return $q;
             });
 
-
             $data['currencyList']= Currency::get();
 
             $data['is_admin'] = auth()->user()->hasRole('Super Admin');
@@ -86,6 +85,7 @@ class BankAcceptanceEntryController extends Controller
         try {
             $bank_acceptance = CmBankAcceptanceImp::create(collect($request->validated())->merge([
                 'code' => date('ymdhis'),
+                'acceptance_commission_accounts' => json_encode($request->acceptance_commission_accounts),
                 'created_by' => auth()->user()->id,
                 'created_at' => date('Y-m-d H:i:s')
             ])->all());
@@ -158,15 +158,17 @@ class BankAcceptanceEntryController extends Controller
         $data['status'] = false;
         DB::beginTransaction();
         try {
-
             $bank_acceptance = CmBankAcceptanceImp::findOrFail($request->id);
             if($bank_acceptance){
-                $bank_acceptance->update(collect($request->validated())->merge(['updated_by'=>auth()->user()->id])->all());
+                $bank_acceptance->update(collect($request->validated())
+                ->merge([
+                    'updated_by'=>auth()->user()->id,
+                    'acceptance_commission_accounts' => json_encode($request->acceptance_commission_accounts),
+                    ])->all());
 
                 if(!empty($request->acceptance_date) && $bank_acceptance->exchange_rate > 0)
                 {
                     $ledger = $this->ledger_data($bank_acceptance,$request);
-
                     if($ledger['status'] != true)
                     {
                         DB::rollBack();
@@ -175,12 +177,13 @@ class BankAcceptanceEntryController extends Controller
                     }
                     $loan_ledger = $this->loan_ledger_data($bank_acceptance,$request);
 
-                    if($loan_ledger['status'] != 'true')
+                    if($loan_ledger['status'] != true)
                     {
                         DB::rollBack();
                         $data['message'] = $loan_ledger['message'];
                         return response()->json($data);
                     }
+
                 }
                 // $result = $this->ledger_data($bank_acceptance);
                 // if($result){
@@ -194,7 +197,7 @@ class BankAcceptanceEntryController extends Controller
             }else{
                 $data['message'] = 'Failed To Update Data';
             }
-
+            // dd('ok');
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -253,10 +256,11 @@ class BankAcceptanceEntryController extends Controller
     {
         $btb_masters = DB::table('mbmcomm.btb_master as btb')
         ->join('bank as b','btb.bank_id','=','b.id')
+        ->join('cm_file as f','btb.file_id','=','f.id')
         ->where('btb.lc_number',"LIKE","%{$search_text}%")
         ->whereIn('btb.btb_type',[0,3,4,6,7])
         ->whereNull('btb.close_date')
-        ->select('btb.id','b.bank_name','btb.lc_number','btb.lc_period','btb.supplier_period','btb.from_date_id')
+        ->select('btb.id','b.bank_name','f.hr_unit','btb.bank_id','btb.lc_number','btb.lc_period','btb.supplier_period','btb.from_date_id')
         ->orderBy('btb.id')
         ->get();
         return response()->json($btb_masters);
@@ -271,7 +275,7 @@ class BankAcceptanceEntryController extends Controller
         ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
         ->join('cm_file as g', 'b.file_id', 'g.id')
         ->leftJoin('mr_supplier as s','b.mr_supplier_id','=','s.sup_id')
-        ->leftJoin('pms.suppliers as mcons', 'b.mr_supplier_id', '=', 'mcons.id')        
+        ->leftJoin('pms.suppliers as mcons', 'b.mr_supplier_id', '=', 'mcons.id')
         ->orderByDesc('a.id')
         ->where([['a.btb_master_id',$btb_master_id],['a.bank_acceptance_status',0]])
         ->get();
@@ -745,96 +749,114 @@ class BankAcceptanceEntryController extends Controller
                             $supplier_ledger_flag = true;
                         }
                     }
+
+
                 }
             }else{
                 $accpt_jnl_flag = true;
                 $supplier_ledger_flag = true;
             }
 
-            //Acceptance Commission Charge Journal
-            $lc_charge = $bank_acceptance->acceptance_comm;
-            // $lc_charge = $lc_charge >= $bank_coa->min_charge ? $lc_charge : $bank_coa->min_charge;
-
-            if($lc_charge > 0  && $bank_coa->lc_charge_acc_id && !empty($default_coa['lc_com_cha_acc_id']))
+            if(count($data->acceptance_commission_accounts) > 0)
             {
-                $commissiom_entry = Entry::where(['subject_id' => $bank_acceptance->id,'subject_type' => 'acceptance_commission'])->first();
-                $jnl_flag = false;
-                if($commissiom_entry)
+                $entries = Entry::where(['subject_id' => $bank_acceptance->id,'subject_type' => 'acceptance_commission'])->get();
+                if(!$entries->isEmpty())
                 {
-                    if($commissiom_entry->debit != $lc_charge)
-                    {
-                        EntryItem::where('entry_id',$commissiom_entry->id)->update(['amount' => 0]);
-                        $updated = $commissiom_entry->update([
-                            'debit' => 0,
-                            'credit' => 0,
-                        ]);
-
-                        if($updated)
+                    foreach ($entries as $entry) {
+                        $entry_items = EntryItem::where('entry_id',$entry->id)->get();
+                        if(!$entry_items->isEmpty())
                         {
-                            $jnl_flag = true;
+                            $reverse_items  = [];
+                            $reverse_json_data = (object)[
+                                'source_point' => $entry->source_point,
+                                'show_json_data' => 1,
+                                'details' => $entry->json_details,
+                                'subject_id' => $btb_master->id,
+                                'subject_type' => 'acceptance_commission_reverse',
+                                'is_reversed' => 1
+                            ];
+                            foreach ($entry_items as $entry_item) {
+                                array_push($reverse_items, [
+                                    'cost_centre_id' => $entry_item->cost_centre_id,
+                                    'chart_of_account_id' => $entry_item->chart_of_account_id,
+                                    'debit' => $entry_item->debit_credit == 'C' ? $entry_item->amount : 0,
+                                    'credit' => $entry_item->debit_credit == 'D' ? $entry_item->amount : 0,
+                                    'narration' => $entry_item->narration.". Reversed For Update",
+                                    'type' => 'acceptance_commission',
+                                    'source' => $value['id'],
+                                ]);
+                            }
+                            $this->financeService->saveLedgerEntries(5,date('Y-m-d H:i:s',strtotime($entry->date)), 1, '', 'GIT', $reverse_items, $entry->exchange_rate_id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $reverse_json_data);
                         }
                     }
-                }else{
-                    $jnl_flag = true;
                 }
-                if($jnl_flag == true)
-                {
-                    $lc_commission_json_data = (object)[
-                        'source_point' => 'GIT Acceptance Commission',
-                        'show_json_data' => 1,
-                        'details' => [
-                            ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
-                            ['key'=> 'FOREIGN/LOCAL','value'=> strtoupper($btb_master->lc_status)],
-                            ['key'=> 'L/C TYPE','value'=> $btb_master->lc_type_name],
-                            ['key'=> 'BANK','value'=> $data->bank],
-                            ['key'=> 'B/L NO.','value'=> $import_master],
-                            ['key'=> 'ACCEPTANCE AMOUNT','value'=> 'BDT '.$total_amount],
-                            ['key'=> 'ACCEPTANCE DATE','value'=> date('d-M-Y',strtotime($bank_acceptance->acceptance_date))],
-                            ['key'=> 'ACCEPTANCE COMMISSION','value'=> 'BDT '.$lc_charge],
-                            ['key'=> 'ACCEPTANCE COMMISSION DATE','value'=> date('d-M-Y',strtotime($bank_acceptance->acceptance_comm_date))],
-                            ['key'=> 'EXCHANGE RATE','value'=> ($data->exchange_rate ?? $exchange_rate->buying_rate)],
-                            ['key'=> 'L/C CURRENCY','value'=> $btb_master->currency_name]
-                        ],
-                        'subject_id' => $bank_acceptance->id,
-                        'subject_type' => 'acceptance_commission',
-                        'unit_id'=>$file_info->hr_unit
+                foreach ($data->acceptance_commission_accounts as $key => $value) {
+                    list($id,$acceptance_comm,$acceptance_comm_date,$coa_id,$type,$status) = [
+                        $value['id'],
+                        $value['acceptance_comm'],
+                        $value['acceptance_comm_date'],
+                        $value['coa_id'],
+                        $value['type'],
+                        $value['status']
                     ];
-
-                    $lc_item_data = [];
-                    if($default_coa['lc_com_cha_acc_id'] && $bank_coa->lc_charge_acc_id)
+                    if($acceptance_comm > 0 && $coa_id)
                     {
-                        array_push($lc_item_data, [
-                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                            'chart_of_account_id' => $default_coa['lc_com_cha_acc_id'],
-                            'debit' => $lc_charge,
-                            'credit' => 0,
-                            'narration' => "GIT acceptance commission :: ILC No. $btb_master->lc_number ($btb_master->lc_type_name) and B/L NO.: $import_master",
-                            'type' => 'acceptance_commission',
-                            'source' => $bank_acceptance->id,
-                        ]);
-                        array_push($lc_item_data, [
-                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                            'chart_of_account_id' => $bank_coa->lc_charge_acc_id,
-                            'debit' => 0,
-                            'credit' => $lc_charge,
-                            'narration' => "GIT acceptance commission:: ILC No. $btb_master->lc_number ($btb_master->lc_type_name) and B/L NO.: $import_master",
-                            'type' => 'acceptance_commission',
-                            'source' => $bank_acceptance->id
-                        ]);
-                        $commission_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($bank_acceptance->acceptance_comm_date)), 1, '', 'GIT', $lc_item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $lc_commission_json_data,[]);
-                        if($commission_journal['success'] == true)
+                        $lc_commission_json_data = (object)[
+                            'source_point' => 'GIT Acceptance Commission',
+                            'show_json_data' => 1,
+                            'details' => [
+                                ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
+                                ['key'=> 'FOREIGN/LOCAL','value'=> strtoupper($btb_master->lc_status)],
+                                ['key'=> 'L/C TYPE','value'=> $btb_master->lc_type_name],
+                                ['key'=> 'BANK','value'=> $data->bank],
+                                ['key'=> 'B/L NO.','value'=> $import_master],
+                                ['key'=> 'SUPPLIER','value'=> $btb_master->sup_name.' ['.$btb_master->sup_code.']'],
+                                ['key'=> 'ACCEPTANCE AMOUNT','value'=> 'BDT '.$total_amount],
+                                ['key'=> 'ACCEPTANCE DATE','value'=> date('d-M-Y',strtotime($bank_acceptance->acceptance_date))],
+                                ['key'=> 'EXCHANGE RATE','value'=> ($data->exchange_rate ?? $exchange_rate->buying_rate)],
+                                ['key'=> 'L/C CURRENCY','value'=> $btb_master->currency_name],
+                            ],
+                            'subject_id' => $bank_acceptance->id,
+                            'subject_type' => 'acceptance_commission',
+                            'unit_id'=>$file_info->hr_unit
+                        ];
+
+                        $lc_item_data = [];
+                        if($default_coa['lc_com_cha_acc_id'] && $coa_id)
                         {
-                            $accpt_comm_jnl_flag = true;
+                            array_push($lc_item_data, [
+                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                'chart_of_account_id' => $default_coa['lc_com_cha_acc_id'],
+                                'debit' => $acceptance_comm,
+                                'credit' => 0,
+                                'narration' => "GIT acceptance commission :: ILC No. $btb_master->lc_number ($btb_master->lc_type_name) and B/L NO.: $import_master",
+                                'type' => 'acceptance_commission',
+                                'source' => $bank_acceptance->id,
+                            ]);
+                            array_push($lc_item_data, [
+                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                'chart_of_account_id' => $coa_id,
+                                'debit' => 0,
+                                'credit' => $acceptance_comm,
+                                'narration' => "GIT acceptance commission:: ILC No. $btb_master->lc_number ($btb_master->lc_type_name) and B/L NO.: $import_master",
+                                'type' => 'acceptance_commission',
+                                'source' => $bank_acceptance->id
+                            ]);
+                            $commission_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($acceptance_comm_date)), 1, '', 'GIT', $lc_item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $lc_commission_json_data,[]);
+                            if($commission_journal['success'] == true)
+                            {
+                                $accpt_comm_jnl_flag = true;
+                            }else{
+                                $accpt_comm_jnl_flag = false;
+                            }
                         }
                     }
-                }else{
-                    $accpt_comm_jnl_flag = true;
                 }
             }else{
                 $accpt_comm_jnl_flag = true;
             }
 
-            if($accpt_jnl_flag == true && $accpt_comm_jnl_flag == true && $supplier_ledger_flag == true)
+            if($accpt_jnl_flag == true && $supplier_ledger_flag == true && $accpt_comm_jnl_flag == true)
             {
                 DB::commit();
                 return ['status' => true,'message' => 'success'];
@@ -860,7 +882,7 @@ class BankAcceptanceEntryController extends Controller
     {
         $data['status'] = true;
         $loan = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
-        ->select('acc.*', 
+        ->select('acc.*',
         DB::raw("CASE WHEN btb.btb_type = '7' THEN 16 ELSE 1 END AS sup_type"),
         DB::raw("CASE WHEN btb.btb_type = '7' THEN mcons.id ELSE s.sup_id END AS sup_id"),
         DB::raw("CASE WHEN btb.btb_type = '7' THEN mcons.name ELSE s.sup_name END AS sup_name"),

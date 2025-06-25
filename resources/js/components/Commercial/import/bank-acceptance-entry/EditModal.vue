@@ -48,7 +48,7 @@
                             </div>
                             <div class="row py-3">
                                 <div class="col-md-2 col-sm-3">
-                                    <div class="form-group has-float-label ">
+                                    <div class="form-group mb-0 has-float-label ">
                                         <label for="bill_ex_rec_date" >Bill Ex. Rec. Date</label>
                                         <input type="date" id="bill_ex_rec_date" class="form-control" v-model="fields.bill_ex_rec_date" autocomplete="off" />
                                         <small v-if="errors.bill_ex_rec_date" class="text-danger">{{ errors.bill_ex_rec_date[0] }}</small>
@@ -56,7 +56,7 @@
                                 </div>
 
                                 <div class="col-md-2 col-sm-3">
-                                    <div class="form-group has-float-label ">
+                                    <div class="form-group mb-0 has-float-label ">
                                         <label for="discre_date" >Discre. Date</label>
                                         <input type="date" id="discre_date" class="form-control" v-model="fields.discre_date" autocomplete="off" />
                                         <small v-if="errors.discre_date" class="text-danger">{{ errors.discre_date[0] }}</small>
@@ -64,7 +64,7 @@
                                 </div>
 
                                 <div class="col-md-2 col-sm-3">
-                                    <div class="form-group has-float-label ">
+                                    <div class="form-group mb-0 has-float-label ">
                                         <label for="discre_acp_date" >Discre. Acpt. Date</label>
                                         <input type="date" id="discre_acp_date" class="form-control" v-model="fields.discre_acp_date" autocomplete="off" />
                                         <small v-if="errors.discre_acp_date" class="text-danger">{{ errors.discre_acp_date[0] }}</small>
@@ -72,7 +72,7 @@
                                 </div>
 
                                 <div class="col-md-2 col-sm-3">
-                                    <div class="form-group has-float-label ">
+                                    <div class="form-group mb-0 has-float-label ">
                                         <label for="acceptance_date" >Acceptance Date</label>
                                         <input type="date" id="acceptance_date" class="form-control" @change="dueDate" v-model="fields.acceptance_date" autocomplete="off" />
                                         <small v-if="errors.acceptance_date" class="text-danger">{{ errors.acceptance_date[0] }}</small>
@@ -80,7 +80,7 @@
                                 </div>
 
                                 <div class="col-md-2 col-sm-3">
-                                    <div class="form-group has-float-label ">
+                                    <div class="form-group mb-0 has-float-label ">
                                         <label for="negotiation_date" >Negotitation Date</label>
                                         <input type="date" id="negotiation_date" class="form-control" v-model="fields.negotiation_date" autocomplete="off" />
                                         <small v-if="errors.negotiation_date" class="text-danger">{{ errors.negotiation_date[0] }}</small>
@@ -88,7 +88,7 @@
                                 </div>
 
                                 <div class="col-md-2 col-sm-3">
-                                    <div class="form-group has-float-label ">
+                                    <div class="form-group mb-0 has-float-label ">
                                         <label for="days" >Days</label>
                                         <input type="text" id="days" class="form-control  text-right" v-model="fields.days" autocomplete="off" readonly />
                                         <small v-if="errors.days" class="text-danger">{{ errors.days[0] }}</small>
@@ -96,14 +96,14 @@
                                 </div>
 
                                 <div class="col-md-2 col-sm-3">
-                                    <div class="form-group has-float-label ">
+                                    <div class="form-group mb-0 has-float-label ">
                                         <label for="due_date" >Due Date</label>
                                         <input type="date" id="due_date" class="form-control" v-model="fields.due_date" autocomplete="off" />
                                         <small v-if="errors.due_date" class="text-danger">{{ errors.due_date[0] }}</small>
                                     </div>
                                 </div>
                                 <div class="col-md-2 col-sm-3">
-                                    <div class="form-group has-float-label ">
+                                    <div class="form-group mb-0 has-float-label ">
                                         <label for="supplier_due_date" >Supplier Due Date</label>
                                         <input type="date" id="supplier_due_date" class="form-control" v-model="fields.supplier_due_date" autocomplete="off" />
                                         <small v-if="errors.supplier_due_date" class="text-danger">{{ errors.supplier_due_date[0] }}</small>
@@ -111,29 +111,29 @@
                                 </div>
 
                                 <div class="col-md-2 col-sm-3">
-                                    <div class="form-group has-float-label ">
+                                    <div class="form-group mb-0 has-float-label ">
                                         <label for="exchange_rate" >Exchange Rate</label>
                                         <input type="text" id="exchange_rate" class="form-control text-right" v-model="fields.exchange_rate" autocomplete="off" />
                                         <small v-if="errors.exchange_rate" class="text-danger">{{ errors.exchange_rate[0] }}</small>
                                     </div>
                                 </div>
                                 <div class="col-md-2 col-sm-3">
-                                    <div class="form-group has-float-label ">
+                                    <div class="form-group mb-0 has-float-label ">
                                         <label for="bank_bill_no" >Bank Bill</label>
                                         <input type="text" id="bank_bill_no" class="form-control text-right" v-model="fields.bank_bill_no" autocomplete="off" />
                                         <small v-if="errors.bank_bill_no" class="text-danger">{{ errors.bank_bill_no[0] }}</small>
                                     </div>
                                 </div>
 
-                                <div class="col-md-2 col-sm-3">
-                                    <div class="form-group has-float-label ">
+                                <!-- <div class="col-md-2 col-sm-3">
+                                    <div class="form-group mb-0 has-float-label ">
                                         <label for="acceptance_comm" >Acpt Commission</label>
                                         <input type="text" id="acceptance_comm" class="form-control" v-model="fields.acceptance_comm" @input="RemoveComma" autocomplete="off" />
                                         <small v-if="errors.acceptance_comm" class="text-danger">{{ errors.acceptance_comm[0] }}</small>
                                     </div>
                                 </div>
                                 <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group mb-0 has-float-label">
                                                 <label for="acceptance_comm_date">Acpt
                                                     Commission Date</label>
                                                 <input type="date" id="acceptance_comm_date" class="form-control" v-model="
@@ -146,9 +146,9 @@
                                                             .acceptance_comm_date[0]
                                                     }}</small>
                                             </div>
-                                        </div>
+                                        </div> -->
                                 <div class="col-md-2 col-sm-3">
-                                    <div class="form-group has-float-label ">
+                                    <div class="form-group mb-0 has-float-label ">
                                         <v-select v-model="fields.bank_frd_receive" :options="yes_no">
 
                                         </v-select>
@@ -157,7 +157,7 @@
                                     </div>
                                 </div>
                                 <div class="col-md-2 col-sm-3">
-                                    <div class="form-group has-float-label ">
+                                    <div class="form-group mb-0 has-float-label ">
                                         <v-select v-model="fields.libor_rate_present" :options="yes_no">
 
                                         </v-select>
@@ -167,14 +167,14 @@
                                 </div>
 
                                 <div class="col-md-2 col-sm-3">
-                                    <div class="form-group has-float-label ">
+                                    <div class="form-group mb-0 has-float-label ">
                                         <label for="libor_rate" >Libor Rate</label>
                                         <input type="text" id="libor_rate" class="form-control text-right" v-model="fields.libor_rate" autocomplete="off" />
                                         <small v-if="errors.libor_rate" class="text-danger">{{ errors.libor_rate[0] }}</small>
                                     </div>
                                 </div>
                                 <div class="col-md-4 col-sm-3">
-                                    <div class="form-group has-float-label ">
+                                    <div class="form-group mb-0 has-float-label ">
                                         <v-select v-model="fields.due_provided_by" :options="bank_calculate">
 
                                         </v-select>
@@ -183,18 +183,57 @@
                                     </div>
                                 </div>
                                 <div class="col-md-2 col-sm-3">
-                                    <div class="form-group has-float-label ">
+                                    <div class="form-group mb-0 has-float-label ">
                                         <label for="mix_period" >Mix Period</label>
                                         <input type="text" id="mix_period" class="form-control text-right" v-model="fields.mix_period" autocomplete="off" readonly />
                                         <small v-if="errors.mix_period" class="text-danger">{{ errors.mix_period[0] }}</small>
                                     </div>
                                 </div>
                                 <div class="col-md-2 col-sm-3">
-                                    <div class="form-group has-float-label ">
+                                    <div class="form-group mb-0 has-float-label ">
                                         <label for="bill_ex_drawn_by" >Bill Ex Drawn By</label>
                                         <input type="text" id="bill_ex_drawn_by" class="form-control" v-model="fields.bill_ex_drawn_by" autocomplete="off" />
                                         <small v-if="errors.bill_ex_drawn_by" class="text-danger">{{ errors.bill_ex_drawn_by[0] }}</small>
                                     </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12 text-center">
+                                    <h4 class="font-weight-bold">Acceptance Commission</h4>
+                                </div>
+                                <div class="col-md-12">
+                                    <table class="table table-bordered table-sm" style="width: auto;margin: 0 auto;">
+                                        <thead>
+                                            <th class="text-center">Account</th>
+                                            <th class="text-center">Amount (BDT)</th>
+                                            <th class="text-center">Date</th>
+                                            <th class="text-center">Action</th>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(acc,i) in fields.acceptance_commission_accounts" :key="i">
+                                                <td>
+                                                    <v-select style="width: 200px;"
+                                                        v-model="acc.coa_id"
+                                                        :options="cdBankAccounts" @input="acc.type = cdBankAccounts.find(item => parseInt(item.coa_id) == parseInt(acc.coa_id)).bat_id"
+                                                        label="account_number"
+                                                        :reduce="(coa) => coa.coa_id"
+                                                        placeholder="Choose Account..."
+                                                    ></v-select>
+                                                </td>
+                                                <td><input type="text" v-model="acc.acceptance_comm" @input="removeCdAmountComma(acc)" class="form-control text-right" :id="`acceptance_comm${i}`" /></td>
+                                                <td><input type="date" v-model="acc.acceptance_comm_date" class="form-control text-right" :id="`acceptance_comm_date${i}`" /></td>
+                                                <td class="text-center"><button v-if="i !== 0" type="button" class="btn btn-sm btn-danger" @click="fields.acceptance_commission_accounts.splice(i,1)"><i class="fa fa-trash"></i></button></td>
+                                            </tr>
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <td class="text-right"><b>Total</b></td>
+                                                <td class="text-right"><b>{{ fields.acceptance_comm }}</b></td>
+                                                <td></td>
+                                                <td class="text-center"><button type="button" class="btn btn-sm btn-success" @click="addNewAcc()"><i class="fa fa-plus-square"></i></button></td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
                                 </div>
                             </div>
                         </div>
@@ -225,16 +264,64 @@ export default {
         }
     },
     created(){
-        this.fields = this.item;
-        console.log(this.item);
+
+        this.fields = {...this.item,acceptance_commission_accounts: []};
+        if(parseFloat(this.item.acceptance_comm) > 0 && this.item.acceptance_commission_accounts === null)
+        {
+            this.fields.acceptance_commission_accounts = [{id:1,coa_id:null,acceptance_comm:this.item.acceptance_comm,acceptance_comm_date:this.item.acceptance_comm_date,type:null,status:'old'}];
+        }else{
+            this.fields = {...this.item,acceptance_commission_accounts: this.item.acceptance_commission_accounts ? JSON.parse(this.item.acceptance_commission_accounts) : [{id:1,coa_id:null,acceptance_comm:null,acceptance_comm_date:false,type:null,status:'new'}]};
+        }
+    },
+    mounted() {
+        if(this.cdBankAccounts.length === 1 && this.fields.acceptance_commission_accounts.length === 1)
+        {
+            this.fields.acceptance_commission_accounts[0].coa_id = this.cdBankAccounts[0].coa_id;
+            this.fields.acceptance_commission_accounts[0].type = this.cdBankAccounts[0].bat_id;
+        }
+
+    },
+    computed:{
+        cdBankAccounts()
+        {
+            const key = this.item.bank_id+'_'+this.item.hr_unit;
+            return this.$parent.attributes.bank_accounts[key].filter(item => parseInt(item.bat_id) === 1);
+        }
     },
     methods:{
+        removeCdAmountComma(acc)
+        {
+            acc.acceptance_comm = acc.acceptance_comm.replace(/,/g,"");
+            this.fields.acceptance_comm = this.fields.acceptance_commission_accounts.reduce((total,{acceptance_comm}) => parseFloat(total) + parseFloat(acceptance_comm||0),0);
+        },
+        addNewAcc()
+        {
+            const coa_id = this.cdBankAccounts.length === 1 ? this.cdBankAccounts[0].coa_id : null;
+            const type = this.cdBankAccounts.length === 1 ? this.cdBankAccounts[0].bat_id : null;
+            this.fields.acceptance_commission_accounts.push({id:this.fields.acceptance_commission_accounts.length + 1,coa_id:coa_id,acceptance_comm:null,acceptance_comm_date:false,type:type,status:'new'});
+        },
         RemoveComma()
         {
             this.fields.acceptance_comm = this.fields.acceptance_comm.replace(/,/g,"");
         },
         update(){
             if(this.btnDisable)
+            {
+                return;
+            }
+            let error = 0;
+            if(this.fields.acceptance_commission_accounts.length > 0)
+            {
+                this.fields.acceptance_commission_accounts.forEach(item => {
+                    if(parseFloat(item.acceptance_comm) > 0 && !item.acceptance_comm_date)
+                    {
+                        $.notify("Please select acceptance commission date", "error");
+                        error++;
+                    }
+                });
+            }
+
+            if(error > 0)
             {
                 return;
             }

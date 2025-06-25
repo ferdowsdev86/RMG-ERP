@@ -442,16 +442,22 @@ class ShippingController extends Controller
             $journalFlag = 0;
             $export_master = ExportMaster::find($id);
             $vessel_sail_approve_status = null;
-            if($export_master->vessel_sail == null){
-                if($request->vessel_sail != null){
-                    // $journalFlag = 1;
-                    $vessel_sail_approve_status = 'pending';
-                }
-            }elseif($request->vessel_sail == null){
+
+            if($request->vessel_sail == null){
                 $data['type'] = 'error';
                 $data['message'] = 'Vessel Sail is required!';
                 return $data;
             }
+            
+            if(isset($request->vessel_sail) && ($request->vessel_sail != '' || $request->vessel_sail != null)){
+                if($export_master->vessel_sail == null || $export_master->vessel_sail == ''){
+                    // $journalFlag = 1;
+                    $vessel_sail_approve_status = 'pending';
+                } else {
+                    $vessel_sail_approve_status = $export_master->vessel_sail_approve_status;
+                }
+            }
+                
             // $ex_fty_dt_status = 0;
             // if($export_master->ex_factory_date || $request->ex_factory_date)
             // {

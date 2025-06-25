@@ -180,7 +180,7 @@ class TopSheetController extends Controller
                             DB::raw("ROUND(SUM(dp.prod_qty * COALESCE(bc.cm, 0)), 2) as earn")
                         )
                         ->leftJoin("pt_sewing_daily_line_targets as pt", "pt.id", "dp.pt_daily_line_target_id")
-                        ->leftJoin("mr_stl_bom_other_costing as bc", "bc.mr_style_stl_id", "dp.stl_id")
+                        ->leftJoin("mr_order_bom_other_costing as bc", "bc.mr_order_entry_order_id", "dp.order_id")
                         ->where("dp.prod_unit_id", $fields->unit_id)
                         ->where("dp.status", "Out")
                         ->where("dp.mr_operation_type_id", LINE::OPR_SEWING)

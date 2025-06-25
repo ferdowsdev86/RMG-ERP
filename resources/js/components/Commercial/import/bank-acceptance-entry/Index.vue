@@ -293,7 +293,7 @@
                                 <div class="container-fluid mt-3">
                                     <div class="row py-3">
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group mb-0 has-float-label">
                                                 <label for="bill_ex_rec_date">Bill Ex. Rec. Date</label>
                                                 <input type="date" id="bill_ex_rec_date" class="form-control" v-model="
                                                         fields.bill_ex_rec_date
@@ -308,7 +308,7 @@
                                         </div>
 
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group mb-0 has-float-label">
                                                 <label for="discre_date">Discre. Date</label>
                                                 <input type="date" id="discre_date" class="form-control"
                                                     v-model="fields.discre_date" autocomplete="off" />
@@ -319,7 +319,7 @@
                                         </div>
 
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group mb-0 has-float-label">
                                                 <label for="discre_acp_date">Discre. Acpt. Date</label>
                                                 <input type="date" id="discre_acp_date" class="form-control" v-model="
                                                         fields.discre_acp_date
@@ -334,7 +334,7 @@
                                         </div>
 
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group mb-0 has-float-label">
                                                 <label for="acceptance_date">Acceptance Date</label>
                                                 <input type="date"
                                                     id="acceptance_date" class="form-control"
@@ -350,7 +350,7 @@
                                         </div>
 
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group mb-0 has-float-label">
                                                 <label for="negotiation_date">Negotitation Date</label>
                                                 <input type="date" id="negotiation_date" class="form-control" v-model="
                                                         fields.negotiation_date
@@ -365,7 +365,7 @@
                                         </div>
 
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group mb-0 has-float-label">
                                                 <label for="days">Days</label>
                                                 <input type="text" id="days" class="form-control text-right"
                                                     v-model="fields.days" autocomplete="off" readonly />
@@ -375,7 +375,7 @@
                                         </div>
 
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label has-required">
+                                            <div class="form-group mb-0 has-float-label has-required">
                                                 <label for="due_date">Due Date</label>
                                                 <input type="date" id="due_date" class="form-control"
                                                     v-model="fields.due_date" autocomplete="off" />
@@ -385,7 +385,7 @@
                                             </div>
                                         </div>
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label has-required">
+                                            <div class="form-group mb-0 has-float-label has-required">
                                                 <label for="supplier_due_date">Supplier Due Date</label>
                                                 <input type="date" id="supplier_due_date" class="form-control" v-model="
                                                         fields.supplier_due_date
@@ -399,7 +399,7 @@
                                             </div>
                                         </div>
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group mb-0 has-float-label">
                                                 <label for="exchange_rate">Exchange Rate</label>
                                                 <input type="text" id="exchange_rate" class="form-control text-right"
                                                     v-model="
@@ -412,7 +412,7 @@
                                         </div>
 
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group mb-0 has-float-label">
                                                 <label for="bank_bill_no">Bank Bill</label>
                                                 <input type="text" id="bank_bill_no" class="form-control text-right"
                                                     v-model="
@@ -424,8 +424,8 @@
                                             </div>
                                         </div>
 
-                                        <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label">
+                                        <!-- <div class="col-md-2 col-sm-3">
+                                            <div class="form-group mb-0 has-float-label">
                                                 <label for="acceptance_comm">Acpt
                                                     Commission (BDT)</label>
                                                 <input type="text" id="acceptance_comm" class="form-control" v-model="
@@ -440,7 +440,7 @@
                                             </div>
                                         </div>
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group mb-0 has-float-label">
                                                 <label for="acceptance_comm_date">Acpt
                                                     Commission Date</label>
                                                 <input type="date" id="acceptance_comm_date" class="form-control" v-model="
@@ -453,9 +453,9 @@
                                                             .acceptance_comm_date[0]
                                                     }}</small>
                                             </div>
-                                        </div>
+                                        </div> -->
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group mb-0 has-float-label">
                                                 <v-select v-model="
                                                         fields.bank_frd_receive
                                                     " :options="yes_no">
@@ -470,7 +470,7 @@
                                             </div>
                                         </div>
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group mb-0 has-float-label">
                                                 <v-select v-model="
                                                         fields.libor_rate_present
                                                     " :options="yes_no">
@@ -486,7 +486,7 @@
                                         </div>
 
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group mb-0 has-float-label">
                                                 <label for="libor_rate">Libor Rate</label>
                                                 <input type="text" id="libor_rate" class="form-control text-right"
                                                     v-model="fields.libor_rate" autocomplete="off" />
@@ -496,7 +496,7 @@
                                             </div>
                                         </div>
                                         <div class="col-md-4 col-sm-3">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group mb-0 has-float-label">
                                                 <v-select v-model="
                                                         fields.due_provided_by
                                                     " :options="bank_calculate">
@@ -512,7 +512,7 @@
                                             </div>
                                         </div>
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group mb-0 has-float-label">
                                                 <label for="mix_period">Mix Period</label>
                                                 <input type="text" id="mix_period" class="form-control text-right"
                                                     v-model="fields.mix_period" autocomplete="off" readonly />
@@ -522,7 +522,7 @@
                                             </div>
                                         </div>
                                         <div class="col-md-2 col-sm-3">
-                                            <div class="form-group has-float-label">
+                                            <div class="form-group mb-0 has-float-label">
                                                 <label for="bill_ex_drawn_by">Bill Ex Drawn By</label>
                                                 <input type="text" id="bill_ex_drawn_by" class="form-control" v-model="
                                                         fields.bill_ex_drawn_by
@@ -536,6 +536,46 @@
                                             </div>
                                         </div>
                                     </div>
+
+                                     <div class="row">
+                                <div class="col-md-12 text-center">
+                                    <h4 class="font-weight-bold">Acceptance Commission</h4>
+                                </div>
+                                <div class="col-md-12">
+                                    <table class="table table-bordered table-sm" style="width: auto;margin: 0 auto;">
+                                        <thead>
+                                            <th class="text-center">Account</th>
+                                            <th class="text-center">Amount (BDT)</th>
+                                            <th class="text-center">Date</th>
+                                            <th class="text-center">Action</th>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(acc,i) in fields.acceptance_commission_accounts" :key="i">
+                                                <td>
+                                                    <v-select style="width: 200px;"
+                                                        v-model="acc.coa_id"
+                                                        :options="cdBankAccounts" @input="acc.type = cdBankAccounts.find(item => parseInt(item.coa_id) == parseInt(acc.coa_id)).bat_id"
+                                                        label="account_number"
+                                                        :reduce="(coa) => coa.coa_id"
+                                                        placeholder="Choose Account..."
+                                                    ></v-select>
+                                                </td>
+                                                <td><input type="text" v-model="acc.acceptance_comm" @input="removeCdAmountComma(acc)" class="form-control text-right" :id="`acceptance_comm${i}`" /></td>
+                                                <td><input type="date" v-model="acc.acceptance_comm_date" class="form-control text-right" :id="`acceptance_comm_date${i}`" /></td>
+                                                <td class="text-center"><button v-if="i !== 0" type="button" class="btn btn-sm btn-danger" @click="fields.acceptance_commission_accounts.splice(i,1)"><i class="fa fa-trash"></i></button></td>
+                                            </tr>
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <td class="text-right"><b>Total</b></td>
+                                                <td class="text-right"><b>{{ fields.acceptance_comm }}</b></td>
+                                                <td></td>
+                                                <td class="text-center"><button type="button" class="btn btn-sm btn-success" @click="addNewAcc()"><i class="fa fa-plus-square"></i></button></td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
                                 </div>
                             </div>
                             <div class="modal-footer">
@@ -1192,11 +1232,30 @@ export default {
             }else{
                 return this.attributes.bank_accounts[key].filter(item => parseInt(item.bat_id) === parseInt(this.inputPaymentBillField.dad_erq));
             }
-
+        },
+        cdBankAccounts()
+        {
+            if(!this.fields.bank_id || !this.fields.hr_unit)
+            {
+                return [];
+            }
+            const key = this.fields.bank_id+'_'+this.fields.hr_unit;
+            return this.attributes.bank_accounts[key].filter(item => parseInt(item.bat_id) === 1);
         }
     },
 
     methods: {
+        removeCdAmountComma(acc)
+        {
+            acc.acceptance_comm = acc.acceptance_comm.replace(/,/g,"");
+            this.fields.acceptance_comm = this.fields.acceptance_commission_accounts.reduce((total,{acceptance_comm}) => parseFloat(total) + parseFloat(acceptance_comm||0),0);
+        },
+        addNewAcc()
+        {
+            const coa_id = this.cdBankAccounts.length === 1 ? this.cdBankAccounts[0].coa_id : null;
+            const type = this.cdBankAccounts.length === 1 ? this.cdBankAccounts[0].bat_id : null;
+            this.fields.acceptance_commission_accounts.push({id:this.fields.acceptance_commission_accounts.length + 1,coa_id:coa_id,acceptance_comm:null,acceptance_comm_date:false,type:type,status:'new'});
+        },
         RemoveComma()
         {
             this.fields.acceptance_comm = this.fields.acceptance_comm.replace(/,/g,"");
@@ -1283,13 +1342,33 @@ export default {
                 mix_period: "",
                 bill_ex_drawn_by: "",
                 invoice_list:[],
-                value:0
+                value:0,
+                bank_id: "",
+                hr_unit: "",
+                acceptance_commission_accounts: []
             };
+            this.fields.acceptance_commission_accounts.push({id:this.fields.acceptance_commission_accounts.length + 1,coa_id:null,acceptance_comm:null,acceptance_comm_date:false,type:null,status:'new'});
+
             this.bankAcceptanceModal = true;
         },
 
         save() {
             if(this.btnDisable)
+            {
+                return;
+            }
+             let error = 0;
+            if(this.fields.acceptance_commission_accounts.length > 0)
+            {
+                this.fields.acceptance_commission_accounts.forEach(item => {
+                    if(parseFloat(item.acceptance_comm) > 0 && !item.acceptance_comm_date)
+                    {
+                        $.notify("Please select acceptance commission date", "error");
+                        error++;
+                    }
+                });
+            }
+            if(error > 0)
             {
                 return;
             }
@@ -1347,7 +1426,7 @@ export default {
         viewItem(data) {
             this.viewData = [];
             this.viewData = data;
-            this.viewData.import_payment_due_date_approver = this.attributes.import_payment_due_date_approver;   
+            this.viewData.import_payment_due_date_approver = this.attributes.import_payment_due_date_approver;
             // console.log(this.attributes.import_payment_due_date_approver, this.viewData);
             this.viewModal = true;
         },
@@ -1401,6 +1480,8 @@ export default {
         setLCData() {
             this.fields.invoice_list = [];
             this.fields.bank = "";
+            this.fields.bank_id = "";
+            this.fields.hr_unit = "";
             this.invoice_list = [];
             this.checkedInvoice = [];
             this.fields.bank = "";
@@ -1415,10 +1496,16 @@ export default {
                             parseInt(this.fields.btb_master_id)
                     )[0];
                     this.fields.bank = btb_data.bank_name;
+                    this.fields.bank_id = btb_data.bank_id;
+                    this.fields.hr_unit = btb_data.hr_unit;
                     this.fields.days = btb_data.lc_period;
                     this.fields.mix_period = btb_data.supplier_period;
                     this.fields.from_date_id = btb_data.from_date_id;
-
+                     if(this.cdBankAccounts.length === 1 && this.fields.acceptance_commission_accounts.length === 1)
+                    {
+                        this.fields.acceptance_commission_accounts[0].coa_id = this.cdBankAccounts[0].coa_id;
+                        this.fields.acceptance_commission_accounts[0].type = this.cdBankAccounts[0].bat_id;
+                    }
                     axios
                     .get(`/commercial/import/search-lc-invoice-list/${this.fields.btb_master_id}`)
                     .then((response) => {

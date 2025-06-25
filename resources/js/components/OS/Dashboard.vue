@@ -300,7 +300,8 @@
                                                     <th class="bg-custom text-white">Transfer Type</th>
                                                     <th class="bg-custom text-white">CM</th>
                                                     <th class="bg-custom text-white">FOB</th>
-                                                    <th nowrap class="bg-custom text-white">Clr Qty</th>
+                                                    <th nowrap class="bg-custom text-white">PO No</th>
+                                                    <th nowrap class="bg-custom text-white">Qty</th>
                                                     <th class="bg-custom text-white">Cutting</th>
                                                     <th class="bg-custom text-white">Sewing</th>
                                                     <th class="bg-custom text-white">Wash Send</th>
@@ -314,8 +315,8 @@
                                             <tbody class="xyz-body">
                                                 <template v-for="mn_data in modal_result.data">
                                                     <tr class="fwb text-center">
-                                                        <td>{{ mn_data.month_year }}</td>
-                                                        <td colspan="6"></td>
+                                                        <td nowrap="">{{ mn_data.month_year }}</td>
+                                                        <td colspan="7"></td>
                                                         <!-- <td>{{ mn_data.summary.total_order }}</td> -->
                                                         <td></td>
                                                         <td></td>
@@ -331,7 +332,7 @@
                                                         <td>{{ mn_data.summary.total_ship }}</td>
                                                     </tr>
                                                     <tr v-for="(item, f) in mn_data.data" :key="f" class="">
-                                                        <td class="bg-custom1">{{ item.os_order_code }}</td>
+                                                        <td nowrap class="bg-custom1">{{ item.os_order_code }}</td>
                                                         <td class="bg-custom1">{{ item.delivery_date }}</td>
                                                         <td class="bg-custom1" nowrap>
                                                             <a data-toggle="tooltip" data-placement="top" :title="item.style" :data-original-title="item.style">{{ item.style.length >= 15 ? item.style.substring(0,15) + ".." : item.style }}</a>
@@ -345,6 +346,7 @@
                                                         <td class="bg-custom1">{{ item.type }}</td>
                                                         <td class="bg-custom1">{{ item.cm }}</td>
                                                         <td class="bg-custom1">{{ item.order_fob }}</td>
+                                                        <td class="bg-custom1">{{ item.po_no }}</td>
                                                         <td class="bg-custom1">{{ item.clr_qty }}</td>
                                                         <td class="bg-custom1">{{ item.cutting_qty }}</td>
                                                         <td class="bg-custom1" :class="item.sewing_achive_status == false?'bg-danger':''">

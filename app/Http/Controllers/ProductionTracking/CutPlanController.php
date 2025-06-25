@@ -724,7 +724,7 @@ class CutPlanController extends Controller
                 return $q;
             })->sortBy('sorting_no');
         }else{
-            $po_size_list = collect($po_size_list)->map(function($q) use ($po_id_wise,$pr_cutting_size,$size_sorting, $sizeCategory,$buyer_id){
+            $po_size_list = collect($po_size_list)->map(function($q) use ($po_id_wise,$pr_cutting_size,$size_sorting, $sizeCategory,$buyer_id, $ordWiseGender){
 
                 $country = $po_id_wise[$q->po_id]->cnt_name;
 
@@ -866,7 +866,7 @@ class CutPlanController extends Controller
             }
         }else{
             static $sizeIdCounter = 0;
-            $allSizes = collect($po_size_list)->pluck('size_no')->unique()->map(function($size) use(&$sizeIdCounter){
+            $allSizes = collect($po_size_list)->pluck('size_no')->unique(null, true)->map(function($size) use(&$sizeIdCounter){
                 $sizeIdCounter++;
                 return (Object)[
                     'inseam' => '',
@@ -882,7 +882,7 @@ class CutPlanController extends Controller
                     'size_cut_prctg'=>''
                 ];
             })->values()->all();
-
+            // dd($po);
             foreach ($po as $key => $value) {
                 $po_size[$value->po_id] = (Object)[
                     'po_id'=> $value->po_id,
@@ -941,6 +941,7 @@ class CutPlanController extends Controller
         $data['size_category'] = $sizeCategory;
         $data['size_colspan'] = $sizeColspan;
         $data['po_lists'] = $poCntList;
+        // dd($po_size);
         return response()->json($data);
     }
 

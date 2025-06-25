@@ -99,10 +99,10 @@ class OsDashboardController extends Controller
         try {
             $ordQuery = DB::table('mbm_os.os_orders as o')
                 ->select(
-                    'o.id as order_id', 'o.os_unit_id', 'o.os_order_code', 'o.mr_order_code', 'o.buyer_id', 'o.style', 'o.season', 'o.product_type', 'o.order_qty', 'o.month_year', 'o.odd', 'o.pcd', 'o.cm', 'o.type', 'o.order_fob', 'oc.delivery_date', 'oc.clr_id', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty',
+                    'o.id as order_id', 'o.os_unit_id', 'o.os_order_code', 'o.mr_order_code', 'o.buyer_id', 'o.style', 'o.season', 'o.product_type', 'o.order_qty', 'o.month_year', 'o.odd', 'o.pcd', 'o.cm', 'o.type', 'o.order_fob', 'oc.delivery_date', 'oc.clr_id', 'oc.po_no', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty',
                     DB::raw('o.order_qty * o.order_fob as fob'),
                     DB::raw('o.order_qty * o.cm as ord_cm'),
-                    DB::raw("CONCAT(o.id, '-', oc.clr_id) as ord_clr")
+                    DB::raw("CONCAT(o.id, '-', oc.clr_id, '-', 'oc.po_id') as ord_clr")
                 )
                 ->leftJoin('mbm_os.os_order_color as oc', 'o.id', '=', 'oc.os_order_id')
                 ->where('o.status', 1);
@@ -122,10 +122,10 @@ class OsDashboardController extends Controller
             // Fetch production data grouped by ord_clr
             $productions = DB::table('mbm_os.os_daily_productions')
                 ->select(
-                    DB::raw("CONCAT(os_order_id, '-', clr_id) as ord_clr"),
+                    DB::raw("CONCAT(os_order_id, '-', clr_id, '-', po_id) as ord_clr"),
                     'cutting_qty', 'sewing_qty', 'wash_send', 'wash_qty', 'finish_qty', 'packing_qty', 'ship_qty', 'prod_date'
                 )
-                ->whereIn(DB::raw("CONCAT(os_order_id, '-', clr_id)"), $ordClrIds)
+                ->whereIn(DB::raw("CONCAT(os_order_id, '-', clr_id, '-', po_id)"), $ordClrIds)
                 ->orderByDesc('prod_date')
                 ->get()
                 ->groupBy('ord_clr');
@@ -233,7 +233,7 @@ class OsDashboardController extends Controller
         $data['type'] = 'error';
         try {
             $ordQuery = DB::table('mbm_os.os_orders as o')
-                ->select('o.os_unit_id', 'o.os_order_code', 'o.mr_order_code', 'o.buyer_id', 'o.style', 'o.season', 'o.product_type', 'o.order_qty', 'o.month_year', 'o.odd', 'o.pcd', 'o.cm', 'o.order_fob', 'oc.delivery_date', 'oc.clr_id', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty',
+                ->select('o.os_unit_id', 'o.os_order_code', 'o.mr_order_code', 'o.buyer_id', 'o.style', 'o.season', 'o.product_type', 'o.order_qty', 'o.month_year', 'o.odd', 'o.pcd', 'o.cm', 'o.order_fob', 'oc.po_no', 'oc.delivery_date', 'oc.clr_id', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty',
                     DB::raw('order_qty * order_fob as fob'),
                     DB::raw('order_qty * cm as ord_cm')
                 )

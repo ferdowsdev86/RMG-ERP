@@ -141,10 +141,17 @@ class OsOrdersController extends Controller
         $orderTypeMap = collect($orderType)->pluck('value', 'key');
         $query = DB::table('mbm_os.os_order_color as ordClr')
             ->leftJoin('mbm_os.os_orders as ord', 'ordClr.os_order_id', '=', 'ord.id')
-            // ->leftJoin('mr_order_entry as moe', 'ord.mr_order_id', '=', 'moe.order_id')
             ->select(
-                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ordClr.clr_id', 'ordClr.id as ord_clr_id', 'ordClr.clr_qty', 'ordClr.delivery_date', 'ordClr.status', 'ordClr.cutting_qty', 'ordClr.sewing_qty', 'ordClr.wash_qty', 'ordClr.wash_send', 'ordClr.finish_qty', 'ordClr.packing_qty', 'ordClr.ship_qty',
-                // DB::raw("CASE WHEN ordClr.status = 1 THEN 'Running' ELSE 'Close' END as status")
+                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ordClr.os_order_id', 'ordClr.clr_id', 'ordClr.id as ord_clr_id', 'ordClr.delivery_date', 'ordClr.status', 
+                DB::raw("'color' as category"),
+                DB::raw('SUM(ordClr.clr_qty) as clr_qty'),
+                DB::raw('SUM(ordClr.cutting_qty) as cutting_qty'),
+                DB::raw('SUM(ordClr.sewing_qty) as sewing_qty'),
+                DB::raw('SUM(ordClr.wash_qty) as wash_qty'),
+                DB::raw('SUM(ordClr.wash_send) as wash_send'),
+                DB::raw('SUM(ordClr.finish_qty) as finish_qty'),
+                DB::raw('SUM(ordClr.packing_qty) as packing_qty'),
+                DB::raw('SUM(ordClr.ship_qty) as ship_qty')
             )
             ->orderBy('ord.odd', 'DESC')
             ->when($request->filled('search'), function ($q) use ($request) {
@@ -153,6 +160,7 @@ class OsOrdersController extends Controller
                 ->orWhere('ord.style', 'like', "%{$request->search}%")
                 ->orWhere('ord.order_qty', 'like', "%{$request->search}%");
             })
+            ->groupBy('ordClr.clr_id')
             ->when($request->filled('filter'), function ($q) use ($request) {
                 $filter = json_decode($request->filter, true);
                 if ($filter) {
@@ -227,9 +235,17 @@ class OsOrdersController extends Controller
                 'Order Category' => $row->type,
                 // 'FOB' => $row->cm,
             ];
-            if($category == 'ord_clr') {
+            if(in_array($category, ['ord_clr', 'ord_po'])) {
                 $dataEx['Color Name'] = $color_list[$row['clr_id']]??null;
+            }
+            if($category == 'ord_clr') {
                 $dataEx['Color Qty'] = $row['clr_qty']??0;
+            }
+            if($category == 'ord_po') {
+                $dataEx['PO No'] = $row['po_no'];
+                $dataEx['Qty'] = $row['clr_qty']??0;
+            }
+            if(in_array($category, ['ord_clr', 'ord_po'])) {
                 $dataEx['Cutting Qty'] = $row['cutting_qty']??0;
                 $dataEx['Sewing Qty'] = $row['sewing_qty']??0;
                 $dataEx['Wash Send Qty'] = $row['wash_send']??0;
@@ -248,15 +264,15 @@ class OsOrdersController extends Controller
 
     public function poList(Request $request)
     {
-        // dd($request->all());
         $orderType = order_type_category();
         $orderTypeMap = collect($orderType)->pluck('value', 'key');
         $query = DB::table('mbm_os.os_order_color as ordClr')
-            ->leftJoin('mr_purchase_order as po', 'ordClr.mr_order_id', '=', 'po.mr_order_entry_order_id')
             ->leftJoin('mbm_os.os_orders as ord', 'ordClr.os_order_id', '=', 'ord.id')
-            // ->leftJoin('mr_order_entry as moe', 'ord.mr_order_id', '=', 'moe.order_id')
+            // ->leftJoin('mr_purchase_order as po', 'ordClr.po_id', '=', 'po.po_id')
             ->select(
-                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ordClr.clr_id', 'ordClr.clr_qty', 'ordClr.delivery_date', 'ordClr.cutting_qty', 'ordClr.sewing_qty', 'ordClr.wash_qty', 'ordClr.finish_qty', 'ordClr.packing_qty', 'ordClr.ship_qty', 'po.po_no', 'po.po_qty', 'po.po_ex_fty'
+                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ordClr.os_order_id', 'ordClr.clr_id', 'ordClr.id as ord_clr_id', 'ordClr.po_no', 'ordClr.clr_qty', 'ordClr.delivery_date', 'ordClr.status', 'ordClr.cutting_qty', 'ordClr.sewing_qty', 'ordClr.wash_qty', 'ordClr.wash_send', 'ordClr.finish_qty', 'ordClr.packing_qty', 'ordClr.ship_qty',
+                DB::raw("'po' as category")
+                // DB::raw("CASE WHEN ordClr.status = 1 THEN 'Running' ELSE 'Close' END as status")
             )
             ->orderBy('ord.odd', 'DESC')
             ->when($request->filled('search'), function ($q) use ($request) {
@@ -275,7 +291,7 @@ class OsOrdersController extends Controller
                                 case 'unit_id':
                                     $q->where('ord.os_unit_id', $value);
                                     break;
-                                case 'ref_order_code':
+                                case 'ref_order_no':
                                     $q->where('ord.mr_order_code', 'like', "%{$value}%");
                                     break;
                                 case 'os_order_code':
@@ -304,9 +320,9 @@ class OsOrdersController extends Controller
             });
 
         if ($request->export == 'excel') {
-            return $this->exportToExcel($query, 'po');
+            return $this->exportToExcel($query, 'ord_po');
         }
-        
+
         $perPage = $request->input('per_page', 20);
         $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
         $ordIds = collect($results->items())->pluck('order_id')->toArray();
@@ -373,7 +389,7 @@ class OsOrdersController extends Controller
                 ->get()
                 ->keyBy('order_id');
             $ordsClr = $this->getOrdsClrData($ordSumIds);
-            // dd($orderTransfer);
+            // dd($ordsClr);
             $insertOrdClr = [];
             $updateMrOrd = [];
             foreach ($orderTransfer as $key => $ord) {
@@ -421,7 +437,7 @@ class OsOrdersController extends Controller
                 }
                 
                 $ordClrData = collect($setClrData)->where('clr_qty', '>', 0)->map(function ($item) use($osUnit, $ordId){
-                    return collect($item)->only(['mr_order_id', 'delivery_date', 'clr_id', 'clr_qty'])
+                    return collect($item)->only(['mr_order_id', 'delivery_date', 'clr_id', 'clr_qty', 'po_id', 'po_no'])
                         ->merge([
                             'os_unit_id' => $osUnit['id'],
                             'os_order_id' => $ordId,
@@ -466,18 +482,20 @@ class OsOrdersController extends Controller
     public function getOrdsClrData($ordIds='')
     {
         $getPo = DB::table('mr_purchase_order')
-            ->select('mr_order_entry_order_id as order_id', 'clr_id', 'po_ex_fty', 'po_qty',
+            ->select('po_id', 'po_no', 'mr_order_entry_order_id as order_id', 'clr_id', 'po_ex_fty', 'po_qty',
                 DB::raw('CONCAT_WS("_", mr_order_entry_order_id, clr_id) as ord_clr')
             )
             ->whereIn('mr_order_entry_order_id', $ordIds)
             ->get();
         $ordClr = collect($getPo)->groupBy('order_id', true)
             ->map(function($ord){
-                return collect($ord)->groupBy('ord_clr', true)
+                return collect($ord)->groupBy('po_id', true)
                     ->map(function($ordClr){
                         $ordData = $ordClr->sortBy('po_ex_fty')->first();
                         return [
                             'mr_order_id' => $ordData->order_id,
+                            'po_id' => $ordData->po_id,
+                            'po_no' => $ordData->po_no,
                             'delivery_date' => $ordData->po_ex_fty,
                             'clr_id' => $ordData->clr_id,
                             'clr_qty' => $ordClr->sum('po_qty')??0,
@@ -793,11 +811,19 @@ class OsOrdersController extends Controller
     {
         $data['type'] = 'error';
         try {
-            DB::table('mbm_os.os_order_color')
-            ->where('id', $request->ord_clr_id)
-            ->update([
-                'status' => DB::raw("CASE WHEN status = 1 THEN 2 ELSE 1 END")
+            $query = DB::table('mbm_os.os_order_color');
+
+            if ($request->category === 'po') {
+                $query->where('id', $request->ord_clr_id);
+            } else {
+                $query->where('os_order_id', $request->os_order_id)
+                    ->where('clr_id', $request->clr_id);
+            }
+
+            $updatedRows = $query->update([
+                'status' => DB::raw('CASE WHEN status = 1 THEN 2 ELSE 1 END'),
             ]);
+            // dd($request->all(), $updatedRows);
             $data['type'] = 'success';
             $data['message'] = 'Successfully update status';
         } catch (\Exception $e) {
@@ -813,12 +839,15 @@ class OsOrdersController extends Controller
         try {
             $po = DB::table('mr_purchase_order as p')
                 ->select('p.clr_id', 'clr.clr_name','p.po_ex_fty as delivery_date', 'p.mr_order_entry_order_id as mr_order_id', 
-                    DB::raw('SUM(p.po_qty) as po_clr_qty'),
-                    DB::raw('CONCAT_WS("_", p.mr_order_entry_order_id, p.clr_id) as ord_clr')
+                    DB::raw('SUM(p.po_qty) as po_clr_qty'), 
+                    // 'p.po_qty as po_clr_qty', 
+                    'p.po_id', 'p.po_no', 'p.po_ex_fty',
+                    DB::raw('CONCAT(p.mr_order_entry_order_id, "_", p.clr_id, "_", p.po_id) as ord_clr')
                 )
                 ->leftJoin('mr_material_color as clr', 'p.clr_id', 'clr.clr_id')
                 ->where('p.mr_order_entry_order_id', $request->order_id)
-                ->groupBy(DB::raw('CONCAT_WS("_", p.mr_order_entry_order_id, p.clr_id)'))
+                ->where('p.po_qty', '>', 0)
+                ->groupBy(DB::raw('CONCAT(p.mr_order_entry_order_id, "_", p.clr_id, "_", p.po_id)'))
                 ->orderBy('p.po_ex_fty', 'asc')
                 ->get(); 
             if ($po->isEmpty()) {
@@ -827,7 +856,8 @@ class OsOrdersController extends Controller
             
             $transferOrder = DB::table('mbm_os.os_order_color')
                 ->where('mr_order_id', $request->order_id)
-                ->pluck('clr_qty', DB::raw('CONCAT_WS("_", mr_order_id, clr_id) as ord_clr'));
+                ->pluck('clr_qty', DB::raw('CONCAT(mr_order_id, "_", clr_id, "_", po_id) as ord_clr'));
+                // ->pluck('clr_qty', 'po_id');
             $po = collect($po)->map(function($q)use($transferOrder){
                 $q->already_transfer = $transferOrder[$q->ord_clr]??0;
                 $q->clr_qty = $q->po_clr_qty - $q->already_transfer;
@@ -854,8 +884,10 @@ class OsOrdersController extends Controller
     {
         return collect([
             (object)[
+                'po_id' => 0,
                 'clr_id' => 0,
                 'clr_name' => '-',
+                'po_no' => '-',
                 'delivery_date' => date('Y-m-d', strtotime($request->ex_factory)),
                 'mr_order_id' => $request->order_id,
                 'po_clr_qty' => $request->order_qty,
@@ -936,25 +968,41 @@ class OsOrdersController extends Controller
         // dd($request->all());
         try {
             $masterOrderId = $request->master_order_id;
+            
+            // Get the transferred quantities
             $transferredQuantities = DB::table('mbm_os.os_order_color as oc')
                 ->join('mbm_os.os_orders as o', 'oc.os_order_id', '=', 'o.id')
                 ->where('o.master_order_id', $masterOrderId)
                 ->where('o.type', $request->order_type)
-                ->select('oc.clr_id', DB::raw('SUM(oc.clr_qty) as total_qty'))
-                ->groupBy('oc.clr_id')
-                ->pluck('total_qty', 'clr_id');
+                ->select(
+                    DB::raw('CONCAT_WS("_", IFNULL(oc.po_id, ""), IFNULL(oc.clr_id, "")) as po_clr_key'),
+                    DB::raw('IFNULL(SUM(oc.clr_qty), 0) as total_qty')
+                )
+                ->groupBy(DB::raw('CONCAT_WS("_", oc.po_id, oc.clr_id)'))
+                ->pluck('total_qty', 'po_clr_key')
+                ->filter(fn($qty, $key) => !empty($key) && $qty > 0)
+                ->toArray();
 
-            $data['clr_data'] = DB::table('mbm_os.os_order_color')
-                ->select('id', 'delivery_date', 'clr_id', 'clr_qty')
-                ->where('os_order_id', $masterOrderId)
+            // Get the detailed order color data and map the results
+            $data['clr_data'] = DB::table('mbm_os.os_order_color as oc')
+                ->select(
+                    'oc.id', 'oc.delivery_date', 'oc.clr_id', 'oc.po_id', 'oc.clr_qty', 'oc.po_no',
+                    DB::raw('CONCAT_WS("_", IFNULL(oc.po_id, ""), IFNULL(oc.clr_id, "")) as po_clr_key')
+                )
+                // ->leftJoin('mr_purchase_order as po', 'oc.po_id', '=', 'po.po_id')
+                ->where('oc.os_order_id', $masterOrderId)
                 ->get()
                 ->map(function ($item) use ($transferredQuantities) {
-                    $alreadyTransferred = $transferredQuantities[$item->clr_id] ?? 0;
-                    $remaining = $item->clr_qty - $alreadyTransferred;
+                    // Retrieve already transferred quantity or set to 0 if not found
+                    $alreadyTransferred = $transferredQuantities[$item->po_clr_key] ?? 0;
+                    // Calculate remaining quantity
+                    $remaining = max(0, $item->clr_qty - $alreadyTransferred); // Avoid negative remaining
 
                     return (object) [
                         'id'                 => $item->id,
                         'delivery_date'      => $item->delivery_date,
+                        'po_no'              => $item->po_no,
+                        'po_id'              => $item->po_id,
                         'clr_id'             => $item->clr_id,
                         'clr_qty'            => $item->clr_qty,
                         'already_transfer'   => $alreadyTransferred,
@@ -962,6 +1010,7 @@ class OsOrdersController extends Controller
                         'max_transfer_qty'   => $remaining,
                     ];
                 });
+
             $data['clr_total'] = collect($data['clr_data'])->sum('remaining_transfer')??0;
             return $this->response->jsonRespond($data, null);
         } catch (\Exception $e) {
@@ -1005,7 +1054,7 @@ class OsOrdersController extends Controller
             $ordId = OsOrder::create($insOrd->toArray())->id;
             // $ordId = 1;
             $insertOrdClr = collect($clrData)->where('remaining_transfer', '>', 0)->map(function ($item) use($orderTransfer, $masterOrder, $ordId){
-                return collect($item)->only(['delivery_date', 'clr_id'])
+                return collect($item)->only(['delivery_date', 'clr_id', 'po_id', 'po_no'])
                     ->merge([
                         'clr_qty' => $item['remaining_transfer'],
                         'mr_order_id' => $masterOrder['mr_order_id'],

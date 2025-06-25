@@ -77,8 +77,8 @@
                                             <br>Order no
                                         </th>
                                         <th nowrap class="text-center bg-custom">
-                                            Color Name <br>
-                                            (Color Qty)
+                                            Color, PO <br>
+                                            Name(Qty)
                                         </th>
                                         <th class="text-center bg-custom">Cutting Qty</th>
                                         <th class="text-center bg-custom">Sewing Qty</th>
@@ -106,6 +106,7 @@
                                                 }}
                                               </span>
                                               <br>
+                                              <span class="text-success">{{ item.po_no }}</span>
                                               ({{ item.clr_qty }})
                                         </td>
                                         <td>
@@ -177,8 +178,8 @@
                                             Order
                                         </th>
                                         <th nowrap class="text-center bg-custom">
-                                            Color Name <br>
-                                            (Color Qty)
+                                            Color, PO <br>
+                                            Name(Qty)
                                         </th>
                                         <th class="text-center bg-custom">Cutting</th>
                                         <th class="text-center bg-custom">Sewing</th>
@@ -201,6 +202,7 @@
                                                 }}
                                               </span>
                                               <br>
+                                              <span class="text-success">{{ item.po_no }}</span>
                                               ({{ item.clr_qty }})
                                         </td>
                                         <td class='text-center'>
@@ -259,8 +261,9 @@
                         <div class="h-min-400 modal-content-result" id="content-result-common">
                             <div class="panel">
                                 <div class="panel-body pl-0 pr-0 pt-0">
-                                    <h5 class="text-left">Style: {{ prod_entry.style }}, &nbsp; Color Qty: {{ prod_entry.clr_qty }}</h5>
+                                    <h5 class="text-left">Style: {{ prod_entry.style }}, &nbsp; Qty: {{ prod_entry.clr_qty }}</h5>
                                     <h5 class="text-left">Color: {{ (attributes.color_list[prod_entry.clr_id] || '') }}</h5>
+                                    <h5 class="text-left">PO: {{ prod_entry.po_no }}</h5>
                                     <div class="table-responsive" >
                                         <table class="table table-bordered table-hover table-fixed modal-table" id="itemList">
                                             <tbody>

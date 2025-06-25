@@ -52,6 +52,16 @@ class ShippingController extends Controller
     }
 
     public function get_vessel_sail_date_approval_list(Request $request){
+        $qry = DB::table('mbmcomm.export_master')->where(function($q){
+            $q->whereNull('vessel_sail_approve_status')->orWhere('vessel_sail_approve_status', '');
+        })->where(function($q){
+            $q->where('vessel_sail', '!=', '')->whereNotNull('vessel_sail');
+        })->where('dad_status', '<>', 1)->update([
+            'vessel_sail_approve_status' => 'pending'
+        ]);
+        //get(['vessel_sail_approve_status', 'vessel_sail', 'dad_status']);
+        
+
         $data['permission'] = auth()->user()->hasRole('C&F Admin');
         $data['ex_fty_unlock'] = auth()->user()->hasRole('Super Admin') || auth()->user()->canany(['Unlock Ex Factory Date']) ? true : false;
         $data['files']= DB::table('cm_file')->where('status',1)->get();

@@ -31,6 +31,7 @@ mix
     .js('resources/js/transport_app.js', 'public/js')
     .js('resources/js/finance_app.js', 'public/js')
     .js('resources/js/purchase_app.js', 'public/js')
+    .js('resources/js/wash.js', 'public/js')
     .sass('resources/sass/app.scss', 'public/css');
 
 mix.styles([

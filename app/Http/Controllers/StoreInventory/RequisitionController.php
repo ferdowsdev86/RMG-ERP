@@ -729,6 +729,7 @@ class RequisitionController extends Controller
     {
         $searchStyleId = collect();
         $searchOrderId = collect();
+        $searchOsOrderId = collect();
 
         if ($request->search) {
             $searchStyleId = DB::table('mr_style')
@@ -738,6 +739,10 @@ class RequisitionController extends Controller
             $searchOrderId = DB::table('mr_order_entry')
                 ->where('order_code', 'like', '%' . $request->search . '%')
                 ->pluck('order_id');
+
+            $searchOsOrderId = DB::table('mbm_os.os_orders')
+                ->where('os_order_code', 'like', '%' . $request->search . '%')
+                ->pluck('id');
         }
 
         // Initial query to fetch the requisitions
@@ -746,9 +751,11 @@ class RequisitionController extends Controller
             ->orderBy('sr.id', 'desc')
             ->where('sr.status', 1)
             ->whereIn('sr.unit_id', auth()->user()->unit_permissions())
-            ->when($request->filled('search'), function ($q) use ($request, $searchStyleId, $searchOrderId) {
+            ->when($request->filled('search'), function ($q) use ($request, $searchStyleId, $searchOrderId,$searchOsOrderId) {
                 if ($searchStyleId->isNotEmpty()) {
                     $q->whereIn('sr.style_id', $searchStyleId);
+                } else if ($searchOsOrderId->isNotEmpty()) {
+                    $q->whereIn('sr.os_order_id', $searchOsOrderId);
                 } else if ($searchOrderId->isNotEmpty()) {
                     $q->whereIn('sr.order_id', $searchOrderId);
                 } else {
@@ -762,13 +769,18 @@ class RequisitionController extends Controller
 
         // Extract order_ids and style_ids from the results
         $orderIds = collect($results->items())->pluck('order_id')->unique();
+        $osOrderIds = collect($results->items())->pluck('os_order_id')->unique();
         $stlIds = collect($results->items())->pluck('style_id')->unique();
 
         // Fetch order codes and style numbers
         $getOrder = [];
+        $getOsOrder = [];
         $getStyle = [];
         if (count($orderIds) > 0) {
             $getOrder = DB::table('mr_order_entry')->whereIn('order_id', $orderIds)->pluck('order_code', 'order_id');
+        }
+        if (count($osOrderIds) > 0) {
+            $getOsOrder = DB::table('mbm_os.os_orders')->whereIn('id', $osOrderIds)->select('os_order_code', 'id','style')->get()->keyBy('id');
         }
         if (count($stlIds) > 0) {
             $getStyle = DB::table('mr_style')->whereIn('stl_id', $stlIds)->pluck('stl_no', 'stl_id');
@@ -778,13 +790,17 @@ class RequisitionController extends Controller
         $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
 
         // Transform the results to include additional details
-        $results->getCollection()->transform(function ($q) use ($unitList, $getOrder, $getStyle) {
+        $results->getCollection()->transform(function ($q) use ($unitList, $getOrder, $getStyle,$getOsOrder) {
             $q->item = $q->item_type == 1 ? 'Fabric' : 'Accessories';
             $q->order_code = $getOrder[$q->order_id] ?? null;
+            $q->os_order_code = $getOsOrder[$q->os_order_id]->os_order_code ?? null;
             $q->stl_no = $getStyle[$q->style_id] ?? null;
+            $q->os_stl_no = $getOsOrder[$q->os_order_id]->style ?? null;
             $q->unit_name = $unitList[$q->unit_id] ?? '';
             return $q;
         });
+
+        dd($results->toArray());
 
         return new QueryBuilderBaseDataTableCollection($results);
     }
@@ -793,6 +809,7 @@ class RequisitionController extends Controller
     {
         $searchStyleId = collect();
         $searchOrderId = collect();
+        $searchOsOrderId = collect();
         $status = $request->status ?? 1;
 
         if ($request->search) {
@@ -803,6 +820,10 @@ class RequisitionController extends Controller
             $searchOrderId = DB::table('mr_order_entry')
                 ->where('order_code', 'like', '%' . $request->search . '%')
                 ->pluck('order_id');
+
+                  $searchOsOrderId = DB::table('mbm_os.os_orders')
+                ->where('os_order_code', 'like', '%' . $request->search . '%')
+                ->pluck('id');
         }
 
         // Initial query to fetch the requisitions
@@ -811,9 +832,11 @@ class RequisitionController extends Controller
             ->orderBy('sr.id', 'desc')
             ->where('sr.status', 0)
             ->whereIn('sr.unit_id', auth()->user()->unit_permissions())
-            ->when($request->filled('search'), function ($q) use ($request, $searchStyleId, $searchOrderId) {
+            ->when($request->filled('search'), function ($q) use ($request, $searchStyleId, $searchOrderId,$searchOsOrderId) {
                 if ($searchStyleId->isNotEmpty()) {
                     $q->whereIn('sr.style_id', $searchStyleId);
+                } else if ($searchOsOrderId->isNotEmpty()) {
+                    $q->whereIn('sr.os_order_id', $searchOsOrderId);
                 } else if ($searchOrderId->isNotEmpty()) {
                     $q->whereIn('sr.order_id', $searchOrderId);
                 } else {
@@ -827,13 +850,18 @@ class RequisitionController extends Controller
 
         // Extract order_ids and style_ids from the results
         $orderIds = collect($results->items())->pluck('order_id')->unique();
+          $osOrderIds = collect($results->items())->pluck('os_order_id')->unique();
         $stlIds = collect($results->items())->pluck('style_id')->unique();
 
         // Fetch order codes and style numbers
         $getOrder = [];
+         $getOsOrder = [];
         $getStyle = [];
         if (count($orderIds) > 0) {
             $getOrder = DB::table('mr_order_entry')->whereIn('order_id', $orderIds)->pluck('order_code', 'order_id');
+        }
+        if (count($osOrderIds) > 0) {
+            $getOsOrder = DB::table('mbm_os.os_orders')->whereIn('id', $osOrderIds)->select('os_order_code', 'id','style')->get()->keyBy('id');
         }
         if (count($stlIds) > 0) {
             $getStyle = DB::table('mr_style')->whereIn('stl_id', $stlIds)->pluck('stl_no', 'stl_id');
@@ -843,10 +871,12 @@ class RequisitionController extends Controller
         $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
 
         // Transform the results to include additional details
-        $results->getCollection()->transform(function ($q) use ($unitList, $getOrder, $getStyle) {
+        $results->getCollection()->transform(function ($q) use ($unitList, $getOrder, $getStyle,$getOsOrder) {
             $q->item = $q->item_type == 1 ? 'Fabric' : 'Accessories';
             $q->order_code = $getOrder[$q->order_id] ?? null;
+             $q->os_order_code = $getOsOrder[$q->os_order_id]->os_order_code ?? null;
             $q->stl_no = $getStyle[$q->style_id] ?? null;
+            $q->os_stl_no = $getOsOrder[$q->os_order_id]->style ?? null;
             $q->unit_name = $unitList[$q->unit_id] ?? '';
             return $q;
         });
@@ -1512,8 +1542,8 @@ class RequisitionController extends Controller
         $data['type'] = 'error';
         $result = [];
         try {
+            $os_order_id = $request->os_order_id ?? null;
 
-            // dd($request->all());
             // $reqRolls = collect($request->req_rolls)->flip()->all();
             // export order clr data
             $ordClrExp = explode('-', $request->ord_clr);
@@ -1536,7 +1566,13 @@ class RequisitionController extends Controller
                 ->leftJoin('mbm_store_inventory.st_inventory as inv', 'inv.roll', 'f.roll_no')
                 ->leftJoin('mbm_store_inventory.gate_in as g', 'inv.gate_in_id', 'g.id')
                 ->where('f.unit_id', $ordClrExp[0])
-                ->where('inv.order_id', $ordClrExp[1])
+                ->when(!empty($os_order_id), function ($query) use ($os_order_id) {
+                    return $query->where('inv.os_order_id', $os_order_id);
+                })
+                ->when(empty($os_order_id), function ($query) use ($ordClrExp) {
+                    return $query->where('inv.order_id', $ordClrExp[1]);
+                })
+                // ->where('inv.order_id', $ordClrExp[1])
                 ->where('inv.clr_id', $ordClrExp[2]);
                 // ->where('inv.item_id', $ordClrExp[3])
             if($ordClrExp[5] == 4){
@@ -1546,7 +1582,7 @@ class RequisitionController extends Controller
                 $rollDetailsQuery->addSelect(DB::raw("CONCAT_WS('-', f.shrinkage_group, CASE WHEN f.act_width > 0 THEN f.act_width ELSE f.inv_width END, '') as shrinkage_width"));
             }
             $rollDetails = $rollDetailsQuery->get()->keyBy('roll_no');
-            // dd($rollDetails);
+
             $getRolls = collect($rollDetails)->pluck('roll_no')->unique()->values()->toArray();
             $getGateIds = collect($rollDetails)->pluck('gi_id')->unique()->values()->toArray();
             $getGateInInfo = DB::table('mbm_store_inventory.gate_in as gi')
@@ -1575,19 +1611,25 @@ class RequisitionController extends Controller
                 ->leftJoin('mbm_store_inventory.st_requisition_details as srd', 'sr.id', '=', 'srd.requisition_id')
                 ->where('sr.requisition_type', $ordClrExp[5])
                 ->where('sr.delivery_status', '!=', 1);
-            if($ordClrExp[5] != 2){
+            if($ordClrExp[5] != 2){//Requistion Type 2 is for bulk fabric
                 $reqQuery->leftJoin('mbm_store_inventory.st_issue_details as sid', 'srd.id', '=', 'sid.requisition_details_id')
                     ->whereIn('srd.requisition_id', $reqExp)
                     // ->whereColumn('srd.qty', '>', 'srd.total_issue_qty')
                     ->addSelect(DB::raw('ROUND(SUM(COALESCE(sid.qty + sid.stock, 0))) as issued_qty'));
             }else{
                 $reqQuery->where('sr.unit_id', $ordClrExp[0])
-                ->where('sr.order_id', $ordClrExp[1])
+                // ->where('sr.order_id', $ordClrExp[1])
+                ->when(!empty($os_order_id), function ($query) use ($os_order_id) {
+                    return $query->where('sr.os_order_id', $os_order_id);
+                })
+                ->when(empty($os_order_id), function ($query) use ($ordClrExp) {
+                    return $query->where('sr.order_id', $ordClrExp[1]);
+                })
                 ->where('srd.clr_id', $ordClrExp[2]);
             }
 
             $requisitions = $reqQuery->groupBy('shrinkage_width')->get();
-            // dd($requisitions);
+
             $reqRolls = [];
             foreach ($requisitions as $key => $req) {
                 $seg = json_decode('[' . $req->qty_seg_array . ']', true);

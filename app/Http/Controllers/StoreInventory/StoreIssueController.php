@@ -60,28 +60,32 @@ class StoreIssueController extends Controller
                     ->leftJoin('users as u', 'r.approve_by','u.id')
                     ->leftJoin('mr_material_category as mat','r.item_type','mat.mcat_id')
                     ->leftJoin('mr_material_color as c', 'sid.clr_id', 'c.clr_id')
-                    ->select('r.*','mat.mcat_name as item_category','u.name as approval_name','i.issue_no','b.b_shortname as buyer_name', 'sid.clr_id','i.issue_date','s.stl_no', 'o.order_code','i.id as i_id', DB::raw('GROUP_CONCAT(DISTINCT c.clr_name ORDER BY c.clr_name ASC) as color_names'), DB::raw('GROUP_CONCAT(DISTINCT c.clr_addt_name ORDER BY c.clr_addt_name ASC) as clr_addt_name'),
+                    ->select('r.*','mat.mcat_name as item_category','u.name as approval_name','i.issue_no',
+                    'b.b_shortname as buyer_name', 'sid.clr_id','i.issue_date','s.stl_no', 'o.order_code',
+                    'i.id as i_id', DB::raw('GROUP_CONCAT(DISTINCT c.clr_name ORDER BY c.clr_name ASC) as color_names'),
+                    DB::raw('GROUP_CONCAT(DISTINCT c.clr_addt_name ORDER BY c.clr_addt_name ASC) as clr_addt_name'),
                     DB::raw("(SELECT name FROM users WHERE users.id = i.employee_id) as issued_to"),
-                    DB::raw("(SELECT name FROM users WHERE users.id = i.created_by) as issued_by")
+                    DB::raw("(SELECT name FROM users WHERE users.id = i.created_by) as issued_by"),
+                    'i.os_order_no','i.os_style_no'
                     )
                     ->whereIn('r.unit_id', auth()->user()->unit_permissions())
                     ->when($request->filled('issue_no'), function ($q) use ($request) {
-                        $q->where('i.issue_no', $request->issue_no);
+                        $q->where('i.issue_no', 'LIKE',"%".$request->issue_no."%");
                     })
                     ->when($request->filled('po_no'), function ($q) use ($request) {
-                        $q->where('i.po_no', $request->po_no);
+                        $q->where('i.po_no', 'LIKE',"%".$request->po_no."%");
                     })
                     ->when($request->filled('item_category'), function ($q) use ($request) {
-                        $q->where('mat.mcat_name', $request->item_category);
+                        $q->where('mat.mcat_name', 'LIKE',"%".$request->item_category."%");
                     })
                     ->when($request->filled('stl_no'), function ($q) use ($request) {
-                        $q->where('s.stl_no', $request->stl_no);
+                        $q->where('s.stl_no', 'LIKE',"%".$request->stl_no."%")->orWhere('i.os_style_no', 'LIKE',"%".$request->stl_no."%");
                     })
                     ->when($request->filled('order_code'), function ($q) use ($request) {
-                        $q->where('o.order_code', $request->order_code);
+                        $q->where('o.order_code', 'LIKE',"%".$request->order_code."%")->orWhere('i.os_order_no', 'LIKE',"%".$request->order_code."%");
                     })
                     ->when($request->filled('buyer_name'), function ($q) use ($request) {
-                        $q->where('b.b_shortname', $request->buyer_name);
+                        $q->where('b.b_shortname','LIKE',"%".$request->buyer_name."%");
                     })
                     ->when($request->filled('requisition_date'), function ($q) use ($request) {
                         $q->where('r.requisition_date', $request->requisition_date);
@@ -1008,6 +1012,8 @@ class StoreIssueController extends Controller
     {
         $searchStyleId = collect();
         $searchOrderId = collect();
+        $searchOsOrderId = collect();
+
         // dd($request->all());
         if ($request->search) {
             $searchStyleId = DB::table('mr_style')
@@ -1017,13 +1023,18 @@ class StoreIssueController extends Controller
             $searchOrderId = DB::table('mr_order_entry')
                 ->where('order_code', 'like', '%' . $request->search . '%')
                 ->pluck('order_id');
+
+            $searchOsOrderId = DB::table('mbm_os.os_orders')
+                ->where('os_order_code', 'like', '%' . $request->search . '%')
+                ->pluck('id');
         }
 
         // Initial query to fetch the requisitions
         $query = DB::table('mbm_store_inventory.st_requisition as r')
             ->select('r.unit_id', 'r.item_type', 'r.approve_by', 'r.buyer_id', 'r.order_id', 'r.style_id', 'r.requisition_type', 'r.status', 'rd.clr_id', 'rd.item_id','s.stl_no as stl_full_name',
                 DB::raw('SUM(rd.qty) as requisition_qty'),
-                DB::raw('SUBSTRING(s.stl_no, 1, 10) as stl_no'), 'o.order_code', 'o.order_qty', 'o.order_delivery_date', DB::raw('CASE WHEN r.delivery_status = 0 THEN "Pending" WHEN r.delivery_status = 2 THEN "Partial" ELSE "Done" END as status_stage'),
+                DB::raw('SUBSTRING(s.stl_no, 1, 10) as stl_no'), 'o.order_code','os.os_order_code','os.style as os_stl_no','r.os_order_id',
+                DB::raw("COALESCE(os.order_qty,o.order_qty) as order_qty"), 'o.order_delivery_date', DB::raw('CASE WHEN r.delivery_status = 0 THEN "Pending" WHEN r.delivery_status = 2 THEN "Partial" ELSE "Done" END as status_stage'),
                 DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(r.unit_id, '-', r.order_id), '-', rd.clr_id), '-', IFNULL (rd.item_id, ''), '-', r.status), '-', r.requisition_type) as ord_clr"),
                 DB::raw('GROUP_CONCAT(rd.qty_seg) as qty_seg_array'),
                 DB::raw('GROUP_CONCAT(DISTINCT r.id ORDER BY r.id) as reqs_id'),
@@ -1034,13 +1045,16 @@ class StoreIssueController extends Controller
             ->leftJoin('mbm_store_inventory.st_requisition_details as rd', 'r.id', 'rd.requisition_id')
             ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
             ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
+            ->leftJoin('mbm_os.os_orders as os', 'r.os_order_id', 'os.id')
             // ->where('o.order_code', '24H1LEV1289')
             ->whereIn('r.unit_id', auth()->user()->unit_permissions())
             ->where('r.delivery_status', '!=', 1)
             ->orderBy('r.id', 'desc')
-            ->when($request->filled('search'), function ($q) use ($searchStyleId, $searchOrderId, $request) {
+            ->when($request->filled('search'), function ($q) use ($searchStyleId, $searchOrderId, $request,$searchOsOrderId) {
                 if ($searchStyleId->isNotEmpty()) {
                     $q->whereIn('r.style_id', $searchStyleId);
+                } else if ($searchOsOrderId->isNotEmpty()) {
+                    $q->whereIn('r.os_order_id', $searchOsOrderId);
                 } else if ($searchOrderId->isNotEmpty()) {
                     $q->whereIn('r.order_id', $searchOrderId);
                 } else {
@@ -1654,12 +1668,15 @@ class StoreIssueController extends Controller
         try {
             $queryStock = DB::table('mbm_store_inventory.st_stocks')
                 ->select('id', 'item_id', 'stock', 'qty', 'clr_id', 'pi_consumption', 'uom_id', 'size_length', 'art_id', 'shade_id', 'thread_brand', 'tex_id', 'depends_on', 'tape_id', 'size_id', 'receive_qty', 'order_qty', 'issued_qty', 'issued_stock', 'approved_consumption', DB::raw("CONCAT(CONCAT(CONCAT(order_id, '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as item_clr"))
-                ->where('order_id', $request->order_id);
+                ->where('order_id', $request->order_id)
+                ->when(isset($request->os_order_id) && $request->os_order_id != null, function ($query) use ($request) {
+                    return $query->where('os_order_id', $request->os_order_id);
+                });
                 if(isset($request->type) && $request->type != null){
                     $queryStock->where('item_type', $request->type);
                 }
             $getStock = $queryStock->get();
-            // dd($getStock);
+
             $getItems = collect($getStock)->pluck('item_id')->unique();
             $getInventory = [];
             if(isset($request->type) && $request->type == 1 && count($getItems) > 0){
@@ -2172,7 +2189,7 @@ class StoreIssueController extends Controller
                     }
                 }
             }*/
-            
+
             DB::commit();
             $data['type'] = 'success';
             $data['url'] = url("/store_inventory/store-issue/$issueId?send=issue");
@@ -2431,6 +2448,7 @@ class StoreIssueController extends Controller
         try {
             // index 0=unit, 1=order_id, 2=clr_id, 3=item_id, 4=approval status, 5=requisition type
             $ordClrExp = explode('-', $request->ord_clr);
+            $os_order_id = $request->os_order_id??null;
             if(count($ordClrExp) != 6){
                 $data['message'] = 'Something wrong, please reload the page and try again';
                 return $data;
@@ -2444,13 +2462,23 @@ class StoreIssueController extends Controller
             $issueShrinkageGroup = collect($issueRolls)->groupBy('req_shrinkage_width', true);
 
             $requisitions = DB::table('mbm_store_inventory.st_requisition as sr')
-                ->select('sr.id', 'sr.requisition_no', 'sr.requisition_qty', 'requisition_date', 'sr.status', 'sr.delivery_status', 'sr.requisition_type', 'srd.id as requisition_details_id', 'srd.qty', 'srd.total_issue_qty','sr.unit_id', 'sr.buyer_id', 'sr.item_type', 'sr.order_id', 'srd.clr_id', 'srd.art_id', 'srd.uom_id', 'srd.item_id', 'srd.shrinkage', 'srd.width', 'srd.shade', 'sr.style_id', 'srd.approved_consumption','sr.issue_qty as req_issue_qty',
+                ->select('sr.id', 'sr.requisition_no', 'sr.requisition_qty', 'requisition_date',
+                'sr.status', 'sr.delivery_status', 'sr.requisition_type', 'srd.id as requisition_details_id',
+                 'srd.qty', 'srd.total_issue_qty','sr.unit_id', 'sr.buyer_id', 'sr.item_type', 'sr.order_id','sr.os_order_id',
+                  'srd.clr_id', 'srd.art_id', 'srd.uom_id', 'srd.item_id', 'srd.shrinkage', 'srd.width',
+                   'srd.shade', 'sr.style_id', 'srd.approved_consumption','sr.issue_qty as req_issue_qty',
                     DB::raw("CONCAT_WS('-', srd.shrinkage, srd.width, IFNULL(srd.shade, '')) as shrinkage_width"),
                 )
                 ->leftJoin('mbm_store_inventory.st_requisition_details as srd', 'sr.id', '=', 'srd.requisition_id')
                 ->where('sr.delivery_status', '!=', 1)
                 ->where('sr.unit_id', $ordClrExp[0])
-                ->where('sr.order_id', $ordClrExp[1])
+                ->when(!empty($os_order_id), function ($query) use ($os_order_id) {
+                    return $query->where('sr.os_order_id', $os_order_id);
+                })
+                ->when(empty($os_order_id), function ($query) use ($ordClrExp) {
+                    return $query->where('sr.order_id', $ordClrExp[1]);
+                })
+                // ->where('sr.order_id', $ordClrExp[1])
                 ->where('sr.requisition_type', $ordClrExp[5])
                 ->where('srd.clr_id', $ordClrExp[2])
                 ->whereColumn('srd.qty', '>', 'srd.total_issue_qty')
@@ -2621,6 +2649,7 @@ class StoreIssueController extends Controller
                                 'item_type' => $reqRow->item_type,
                                 'item_id' => $reqRow->item_id,
                                 'order_id' => $reqRow->order_id,
+                                'os_order_id' => $reqRow->os_order_id,
                                 'clr_id' => $reqRow->clr_id,
                                 'uom_id' => $reqRow->uom_id,
                                 'art_id' => $reqRow->art_id,
@@ -2662,7 +2691,13 @@ class StoreIssueController extends Controller
             $getStock = collect(DB::table('mbm_store_inventory.st_stocks')
                 ->select('id', 'qty', 'stock', 'leftover_qty', 'garment_qty')
                 ->where('unit_id', $ordClrExp[0])
-                ->where('order_id', $ordClrExp[1])
+                ->when(!empty($os_order_id), function ($query) use ($os_order_id) {
+                    return $query->where('os_order_id', $os_order_id);
+                })
+                ->when(empty($os_order_id), function ($query) use ($ordClrExp) {
+                    return $query->where('order_id', $ordClrExp[1]);
+                })
+                // ->where('order_id', $ordClrExp[1])
                 ->where('item_id', $ordClrExp[3])
                 ->where('clr_id', $ordClrExp[2])
                 ->where('art_id', $artId)
@@ -2684,16 +2719,19 @@ class StoreIssueController extends Controller
                     'issue_no' => 'R'.$issueNo,
                     'type' => 1,
                     'style_no' => $request->style_no,
+                    'os_style_no' => $request->os_style_no,
+                    'style_no' => $request->style_no,
                     'order_no' => $request->order_no,
+                    'os_order_no' => $request->os_order_no,
                     'issue_date' => $request->issue_date,
                     'employee_id' => $request->employee_id,
                     'floor_id' => $floorId,
                     'line_id' => $lineId,
                     'department_id' => $departmentId,
                     'ref_order_id' => $requisition['order_id'],
+                    'os_order_id' => $requisition['os_order_id'],
                     'created_by' => auth()->user()->id
                 ])->all();
-
                 // get issue id
                 $issueId = DB::table('mbm_store_inventory.st_issue')->insertGetId($issue);
 
@@ -2718,6 +2756,7 @@ class StoreIssueController extends Controller
                             'stock_id' => $getStock['id'],
                             'issue_id' => $issueId,
                             'order_id' => $value['order_id'],
+                            'os_order_id' => $value['os_order_id'],
                             'item_id' => $value['item_id'],
                             'clr_id' => $value['clr_id']??null,
                             'uom_id' => $value['uom_id'],
@@ -2832,6 +2871,7 @@ class StoreIssueController extends Controller
             $data["url"] = url("/store_inventory/store-issue");
             $data["type"] = "success";
             $data["message"] = "Data Saved Successfully";
+            // dd('ok');
             DB::commit();
         } catch (\Exception $e) {
             DB::rollback();

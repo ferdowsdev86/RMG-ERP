@@ -36,9 +36,11 @@ class CutPlanController extends Controller
 
     public function index(){
         $data['achive_consumption'] = auth()->user()->canany(['Achieve Consumption']);
-        $data['buyers'] = DB::table('mr_buyer')->select('b_id','b_name')->get();
+        $data['buyers'] = DB::table('mr_buyer')->selectRaw("b_id,CONCAT(b_name,' (',b_shortname,')') as b_name")->get();
         $data['tables'] = DB::table('mbm_production.cut_plan_tables')->select('id','type','width','unit_id')->get()->groupBy('unit_id');
         $data['percentages'] = collect(DB::table('mbm_production.cut_plan_percentage')->get())->groupBy('percentage')->all();
+        $data['units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->whereIn('hr_unit_id', auth()->user()->unit_permissions())->get();
+        $data['user_unit_id'] = auth()->user()->employee->as_unit_id;
         $data['current_date'] = date('Y-m-d');
         return view('production.cut-plan.index',compact('data'));
     }
@@ -92,7 +94,7 @@ class CutPlanController extends Controller
         $data['status'] ='error';
         DB::beginTransaction();
         try {
-            // dd($request->all());
+
             $dateTime = date('Y-m-d H:i:s');
             if(!empty($request->id)){
                 // delete remove marker
@@ -107,9 +109,9 @@ class CutPlanController extends Controller
                 $colors = DB::table('mr_material_color')->whereIn('clr_id',$request->clr_id)->select('clr_id','clr_name','clr_addt_name')->get()->toArray();
 
                 $master_collection =  collect($request->all())
-                ->except(['id','order_id','clr_id','code','inseams', 'po_lists', 'sizes_group_index','po_sizes','sizes','markers','order_qty','se_name','sup_name','created_by','updated_by','created_at','updated_at','stl_no','order_code','order_qty','clr_name', 'clr_code_name','b_name','hr_unit_name','unit_id','remaining_plies','order_data','clr_data', 'max_bundle_size','size_category','size_colspan', 'remove_marker'])
+                ->except(['id','order_id','clr_id','code','inseams', 'po_lists', 'sizes_group_index','po_sizes','order_data','sizes','markers','order_qty','se_name','sup_name','created_by','updated_by','created_at','updated_at','stl_no','order_code','order_qty','clr_name', 'clr_code_name','b_name','hr_unit_name','unit_id','remaining_plies','order_data','clr_data', 'max_bundle_size','size_category','size_colspan', 'remove_marker'])
                 ->merge([
-                    'order_data' => $orders,
+                    'order_data' => $request->b_id == 186 ? json_decode($request->order_data) : $orders,
                     'clr_data' => $colors,
                     'updated_by' => auth()->user()->id]
                 )->all();
@@ -191,11 +193,11 @@ class CutPlanController extends Controller
 
                 $master_data = CutPlanMaster::create(
                     collect($request->all())
-                    ->except(['id','order_id','clr_id','inseams', 'po_lists', 'sizes_group_index','po_sizes','sizes','markers','order_qty','se_name','sup_name','size_category','size_colspan', 'remove_marker'])->merge([
+                    ->except(['id','order_id','clr_id','inseams', 'po_lists', 'sizes_group_index','po_sizes','sizes','order_data','markers','order_qty','se_name','sup_name','size_category','size_colspan', 'remove_marker'])->merge([
                     'code' => $code,
-                    'order_data' => $orders,
+                    'order_data' => $request->b_id == 186 ? json_decode($request->order_data) : $orders,
                     'clr_data' => $colors,
-                    'unit_id' => auth()->user()->employee->as_unit_id,
+                    'unit_id' => $request->unit_id,
                     'created_by' => auth()->user()->id
                 ])->all());
                 $masterId = $master_data->id;
@@ -489,8 +491,8 @@ class CutPlanController extends Controller
         $statementDetails = array_column($markers->toArray(), 'statements');
         $statementDetails = array_filter($statementDetails);
 
-        $statementDetails = $statementDetails 
-            ? array_flip(array_column(array_merge(...$statementDetails), 'id')) 
+        $statementDetails = $statementDetails
+            ? array_flip(array_column(array_merge(...$statementDetails), 'id'))
             : [];
         $sizeColspan = [];
         if(count($sizeCategory) > 1){
@@ -588,15 +590,38 @@ class CutPlanController extends Controller
 
     public function order_list(Request $request)
     {
-        $query = DB::table('mr_order_entry as o')
-            ->join('mr_style as s','o.mr_style_stl_id','s.stl_id');
-        if(isset($request->b_id)){
-            $query->where('o.mr_buyer_b_id',$request->b_id);
+        if(isset($request->b_id) && !empty($request->b_id)){
+            if($request->b_id == 186)
+            {
+                 $query = DB::table('mr_order_entry as o')
+                    ->join('mbm_os.os_orders as os',function($join) {
+                        $join->on('o.order_id', '=', 'os.mr_order_id')
+                            ->where('os.type','LIKE',"C%");
+                    })
+                    ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+                    ->where('os.os_order_code','LIKE',"%{$request->search_text}%")
+                    ->selectRaw("os.id as os_order_id,o.order_id, os.os_order_code as order_code,
+                    os.order_qty as order_qty, o.mr_style_stl_id as stl_id, os.os_unit_id as unit_id, COALESCE(os.style,s.stl_no) as stl_no,COALESCE(s.stl_garment_description,
+                    s.stl_description) as stl_description,os.season")
+                    ->orderBy('o.order_id', 'asc');
+                $orders = $query->get();
+            }else{
+                $query = DB::table('mr_order_entry as o')
+                    ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+                    ->where('o.order_code','LIKE',"%{$request->search_text}%")
+                    ->where('o.mr_buyer_b_id',$request->b_id)
+                    ->select(DB::raw("null as os_order_id"),'o.order_id', 'o.order_code','order_qty','o.mr_style_stl_id as stl_id','o.unit_id', 's.stl_no',DB::raw("COALESCE(s.stl_garment_description,s.stl_description) as stl_description"))
+                    ->orderBy('o.order_id', 'asc');
+                $orders = $query->get();
+            }
+        }else{
+            $query = DB::table('mr_order_entry as o')
+                ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+                ->where('o.order_code','LIKE',"%{$request->search_text}%")
+                ->select(DB::raw("null as os_order_id"),'o.order_id', 'o.order_code','order_qty','o.mr_style_stl_id as stl_id','o.unit_id', 's.stl_no',DB::raw("COALESCE(s.stl_garment_description,s.stl_description) as stl_description"))
+                ->orderBy('o.order_id', 'asc');
+            $orders = $query->get();
         }
-        $query->where('o.order_code','LIKE',"%{$request->search_text}%")
-            ->select('o.order_id', 'o.order_code','order_qty','o.mr_style_stl_id as stl_id','o.unit_id', 's.stl_no')
-            ->orderBy('o.order_id', 'asc');
-        $orders = $query->get();
         return response()->json($orders);
     }
     public function indStyleList(Request $request)
@@ -626,14 +651,26 @@ class CutPlanController extends Controller
 
     public function po_color_list(Request $request)
     {
+        $order_data = json_decode($request->order_data,true);
+        $os_order_id = collect($order_data)->pluck('os_order_id')->filter()->unique()->all();
         $order_id = $request->order_id;
-        $po_color = DB::table('mr_purchase_order as po')
-            ->join('mr_material_color as mmc','po.clr_id','mmc.clr_id')
-            ->whereIn('po.mr_order_entry_order_id',$order_id)
-            ->select('mmc.clr_id',DB::raw("CONCAT_WS(' | ',mmc.clr_name,mmc.clr_addt_name) as clr_name"), DB::raw("IFNULL(SUM(po.po_qty),0)  as clr_qty"))
-            ->orderBy('mmc.clr_name', 'asc')
-            ->groupBy('po.clr_id')
-            ->get();
+        if(count($os_order_id) > 0){
+            $po_color = DB::table('mbm_os.os_order_color as osc')
+               ->join('mr_material_color as mmc','osc.clr_id','mmc.clr_id')
+                ->whereIn('osc.os_order_id',$os_order_id)
+                ->select('mmc.clr_id',DB::raw("CONCAT_WS(' | ',mmc.clr_name,mmc.clr_addt_name) as clr_name"), DB::raw("IFNULL(SUM(osc.clr_qty),0)  as clr_qty"))
+                ->orderBy('mmc.clr_name', 'asc')
+                ->groupBy('osc.clr_id')
+                ->get();
+        }else{
+            $po_color = DB::table('mr_purchase_order as po')
+                ->join('mr_material_color as mmc','po.clr_id','mmc.clr_id')
+                ->whereIn('po.mr_order_entry_order_id',$order_id)
+                ->select('mmc.clr_id',DB::raw("CONCAT_WS(' | ',mmc.clr_name,mmc.clr_addt_name) as clr_name"), DB::raw("IFNULL(SUM(po.po_qty),0)  as clr_qty"))
+                ->orderBy('mmc.clr_name', 'asc')
+                ->groupBy('po.clr_id')
+                ->get();
+        }
         return response()->json($po_color);
     }
 
@@ -642,25 +679,51 @@ class CutPlanController extends Controller
         $order_id = $request->order_id;
         $clr_id   = $request->clr_id;
         $buyer_id   = $request->buyer_id;
+        $order_data = json_decode($request->order_data,true);
+        $os_order_id = collect($order_data)->pluck('os_order_id')->filter()->unique()->all();
 
         $po_id = isset($request->po_id) ? $request->po_id : [];
 
         $size_sorting = ['XXXS' => '0','XXS' => '1','XS' => '2','S' => '3','M' => '4','L' => '5','XL' => '6',
         'XXL' => '7','2XL' => '7','XXXL' => '8','3XL' => '8','CH' => '3','M' => '4','G' => '5','EG' => '6','ECH' => '7'];
-        $po = DB::table('mr_purchase_order as po')
-            ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
-            ->whereIn('po.mr_order_entry_order_id',$order_id)
-            ->whereIn('po.clr_id',$clr_id)
-            ->when(count($po_id) > 0, function($query) use ($po_id){
-                return $query->whereIn('po.po_id',$po_id);
-            })
-            ->select('po.po_id','po.mr_order_entry_order_id as order_id',
-            DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"), DB::raw('CASE WHEN po.ref_po_no != "" THEN CASE WHEN po.po_type = "ppk" THEN CONCAT(po.ref_po_no, " (PPK)") ELSE po.ref_po_no END ELSE po.ref_po_no END AS ref_po_no'),'po.ref_po_qty',
-            'po.po_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name','po.po_type',
-            DB::raw('CONCAT_WS("-", po_no, cnt_name) as po_cnt')
-            )
-            ->orderByRaw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) ASC")
-            ->get();
+        if(count($os_order_id) > 0)
+        {
+
+            $po = DB::table('mbm_os.os_order_color as osc')
+                ->join('mr_purchase_order as po','osc.po_id','po.po_id')
+                ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
+                ->whereIn('osc.os_order_id',$os_order_id)
+                ->whereIn('osc.clr_id',$clr_id)
+                ->when(count($po_id) > 0, function($query) use ($po_id){
+                    return $query->whereIn('osc.po_id',$po_id);
+                })
+                ->select('po.po_id','po.mr_order_entry_order_id as order_id',
+                DB::raw("(CASE WHEN po.po_type = 'regular' THEN osc.po_no ELSE CONCAT(osc.po_no,' ','(PPK)') END) as po_no"),
+                DB::raw('CASE WHEN po.ref_po_no != "" THEN CASE WHEN po.po_type = "ppk" THEN CONCAT(po.ref_po_no, " (PPK)")
+                ELSE po.ref_po_no END ELSE po.ref_po_no END AS ref_po_no'),'po.ref_po_qty',
+                'osc.clr_qty as po_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name','po.po_type',
+                DB::raw('CONCAT_WS("-", osc.po_no, c.cnt_name) as po_cnt')
+                )
+                ->orderByRaw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) ASC")
+                ->get();
+        }else{
+            $po = DB::table('mr_purchase_order as po')
+                    ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
+                    ->whereIn('po.mr_order_entry_order_id',$order_id)
+                    ->whereIn('po.clr_id',$clr_id)
+                    ->when(count($po_id) > 0, function($query) use ($po_id){
+                        return $query->whereIn('po.po_id',$po_id);
+                    })
+                    ->select('po.po_id','po.mr_order_entry_order_id as order_id',
+                    DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"),
+                    DB::raw('CASE WHEN po.ref_po_no != "" THEN CASE WHEN po.po_type = "ppk" THEN CONCAT(po.ref_po_no, " (PPK)") ELSE po.ref_po_no END ELSE po.ref_po_no END AS ref_po_no'),'po.ref_po_qty',
+                    'po.po_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name','po.po_type',
+                    DB::raw('CONCAT_WS("-", po_no, cnt_name) as po_cnt')
+                    )
+                    ->orderByRaw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) ASC")
+                    ->get();
+        }
+
         $ordWiseGender = DB::table('mr_order_entry as o')
             ->select('gender', 'order_id')
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
@@ -2241,7 +2304,12 @@ class CutPlanController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
+
             $style = $request->style;
+
+            $cutPlanMaster = CutPlanMaster::findOrFail($request->cmp_id);
+            $os_order_ids = collect($cutPlanMaster->order_data)->pluck('os_order_id')->unique()->all();
+
             // $makerStatement = $request->cut['markers'];
             $markersData = $request->cut;
             // $poData = $request->po;
@@ -2300,11 +2368,11 @@ class CutPlanController extends Controller
 
                 // dd($markerSize);
                 $sizeWiseRecode = [];
-                $style = $request->style;
+                // $style = $request->style;
                 // dd($style);
                 // dd($makerStatement);
                 $markerRecode = collect($makerStatement)
-                    ->map(function($q)use($poData, $markerSize, $maxSize, $sizeWiseRecode, $style){
+                    ->map(function($q)use($poData, $markerSize, $maxSize, $sizeWiseRecode, $style,$cutPlanMaster,$os_order_ids){
                         $q = (object) $q;
                         $q->cut_marker = $q->cut_no.$q->st_marker_no;
                         // $q->shades = array_values(json_decode($q->shades, true));
@@ -2566,7 +2634,13 @@ class CutPlanController extends Controller
                     $bundleNo = (int)$request->bundle_no;
                     $startNo = (int)$request->start_ply;
                 }else{
-                    $bundle_cut = BundleCutMaster::where([ 'stl_id' => $style['stl_id'], 'order_id' => is_array($style['order_id']) ? rtrim(implode(',',$style['order_id']),',') : $style['order_id'], 'po_remarks'=> $style['clr_name']])->orderByDesc('id')->first();
+                    if(count($os_order_ids) > 0)
+                    {
+                        $bundle_cut = BundleCutMaster::where([ 'stl_id' => $style['stl_id'], 'order_id' => is_array($style['order_id']) ? rtrim(implode(',',$style['order_id']),',') : $style['order_id'],'os_order_id' => rtrim(implode(',',$os_order_ids),','), 'po_remarks'=> $style['clr_name']])->orderByDesc('id')->first();
+                    }else{
+                        $bundle_cut = BundleCutMaster::where([ 'stl_id' => $style['stl_id'], 'order_id' => is_array($style['order_id']) ? rtrim(implode(',',$style['order_id']),',') : $style['order_id'], 'po_remarks'=> $style['clr_name']])->orderByDesc('id')->first();
+                    }
+
                     if($bundle_cut != null){
                         $bc_size_shade = BundleCutSizeShade::where('bcm_id',$bundle_cut->id)->orderByDesc('id')->first();
                     }else{
@@ -2577,27 +2651,45 @@ class CutPlanController extends Controller
                     $startNo = $bc_size_shade ? $bc_size_shade->end_ply + 1 : 1;
                 }
 
-                $stl_remarks = $this->truncateString($style['stl_no']).' (Q#'.$style['order_qty'].') '.$style['se_name'];
+                $stl_remarks = $this->truncateString($cutPlanMaster->gsl_style ? $cutPlanMaster->gsl_style : $style['stl_no']).' (Q#'.$style['order_qty'].') '.$style['se_name'];
                 $counter = 0;
                 // dd($bundleNo, $startNo, $markerRecode);
 
                 $cutMarkerSizeIds = [];
 
                 foreach ($markerRecode as $key => $marker) {
-                    if(!BundleCutMaster::where([
+                    $flag = false;
+                    if(count($os_order_ids) > 0)
+                    {
+                        $os_order_id = rtrim(implode(',',$os_order_ids),',');
+                        $flag = BundleCutMaster::where([
                         'cut_no'=> $marker->cut_no.$marker->st_marker_no,
                         'st_marker_id'=> $marker->id,
                         'stl_id' => $style['stl_id'],
-                        'order_id' => is_array($style['order_id']) ? rtrim(implode(',',$style['order_id']),',') : $style['order_id']])->exists())
+                        'order_id' => is_array($style['order_id']) ? rtrim(implode(',',$style['order_id']),',') : $style['order_id'],
+                        'os_order_id' => $os_order_id
+                        ])->exists();
+
+                        $orders = $cutPlanMaster->order_data;
+                    }else{
+                        $flag = BundleCutMaster::where([
+                        'cut_no'=> $marker->cut_no.$marker->st_marker_no,
+                        'st_marker_id'=> $marker->id,
+                        'stl_id' => $style['stl_id'],
+                        'order_id' => is_array($style['order_id']) ? rtrim(implode(',',$style['order_id']),',') : $style['order_id']])->exists();
+
+                         $orders = DB::table('mr_order_entry')->whereIn('order_id',$style['order_id'])
+                        ->select('order_id','order_code','order_qty')
+                        ->get()->toArray();
+                    }
+                    if(!$flag)
                     {
                         $patternInfo = !empty($marker->st_pattern)?',P#'.$marker->st_pattern:null;
                         $body = "(SG#$marker->shrinkage)".$patternInfo;
                         $color = $style['clr_name'];
                         $code = date('Ymd');
                         $code_data = BundleCutMaster::where('code','LIKE',"%{$code}%")->orderByDesc('id')->first();
-                        $orders = DB::table('mr_order_entry')->whereIn('order_id',$style['order_id'])
-                        ->select('order_id','order_code','order_qty')
-                        ->get()->toArray();
+
                         if($code_data)
                         {
                             $code_no = explode($code,$code_data->code);
@@ -2613,6 +2705,7 @@ class CutPlanController extends Controller
                             'st_marker_id'=> $marker->id,
                             'stl_id' => $style['stl_id'],
                             'order_id' => is_array($style['order_id']) ? rtrim(implode(',',$style['order_id']),',') : $style['order_id'],
+                            'os_order_id' => count($os_order_ids) > 0 ? rtrim(implode(',',$os_order_ids),',') : null,
                             // 'po_id' => $po->po_id,
                             'stl_remarks' => $stl_remarks,
                             'po_remarks' => $color,

@@ -119,7 +119,7 @@
                                         </tr>
                                         <tr>
                                             <td><b>STYLE</b></td>
-                                            <td colspan="3"><b>:</b> {{ item.stl_no }} {{ item.se_name }}</td>
+                                            <td colspan="3"><b>:</b> {{ item.gsl_style ? item.gsl_style :  item.stl_no+' '+item.se_name }}</td>
                                             <td><b>STYLE DESCRIPTION</b></td>
                                             <td colspan="3"><b>:</b> {{ item.stl_description }}</td>
 

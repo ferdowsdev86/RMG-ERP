@@ -141,7 +141,7 @@
             <!-- delete modal -->
             <!-- review modal -->
             <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common">
-              <div class="modal-dialog modal-lg right-modal-width" role="document"style="width:90% !important" >
+              <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:90% !important" >
                 <div class="modal-content">
                     <div class="modal-header">
                         <div class="row w-100">
@@ -152,7 +152,7 @@
                                 <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Order -  {{ requisition_data.order_code }} <strong v-if="requisition_data.ref_order_code != ''"> ref Order - {{ requisition_data.ref_order_code }}</strong></h5>
                             </div>
                             <div class="col-4 p-0 text-center">
-                                 
+
                             </div>
                             <div class="col-md-4 d-flex justify-content-end">
                                 <!-- <div class="icon-input">
@@ -187,7 +187,7 @@
                                                         <th class="vertical-align" width="100">Article</th>
                                                         <th class="vertical-align" width="100">Garment Qty</th>
                                                         <!-- <th class="vertical-align" width="80">Receive Qty</th> -->
-                                                        
+
                                                         <th class="vertical-align" width="80">Cutting Percent</th>
                                                         <th class="vertical-align" width="80">Total Issued</th>
                                                         <!-- <th class="vertical-align" width="100">Inventory</th> -->
@@ -227,17 +227,17 @@
                                                                 Approved Roll
                                                             </span>
                                                         </th>
-                                                        
+
                                                     </tr>
                                                 </thead>
                                                 <tbody class="xyz-body">
-                                                    
+
                                                     <template v-for="value in requisition_data.details">
                                                         <tr>
                                                             <!-- <td>{{ value.item_name }}</td> -->
                                                             <td>{{ value.description }}</td>
                                                             <td>{{ value.art_name }}</td>
-                                                            <td> 
+                                                            <td>
                                                                 {{ value.garment_qty }}
 
                                                             </td>
@@ -268,13 +268,13 @@
                                                                 <input type="text" step="any" v-model="value.require_garment" @input="onChangeReqGarment(value)"  class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
                                                             </td>
                                                             <td>
-                                                                <input type="text" step="any" v-model="value.total_require_qty" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()" @input="onChangeTotalReq(value)"> 
+                                                                <input type="text" step="any" v-model="value.total_require_qty" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()" @input="onChangeTotalReq(value)">
                                                             </td>
-                                                            
+
                                                             <td class="table-warning">
                                                                 <input type="text" step="any" v-model="value.qty" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
                                                             </td>
-                                                            
+
                                                         </tr>
                                                     </template>
                                                 </tbody>
@@ -285,17 +285,17 @@
                                         </div>
                                     </div>
                                 </div>
-                                
+
                             </div>
                           </div>
                         </div>
                     </div>
                     <div class="modal-footer">
                         <div style="display: flex; justify-content: center;">
-                            
+
                         </div>
                         <div style="display: flex; justify-content: center;">
-                            
+
                         </div>
                       <div class="inner_buttons">
 
@@ -374,6 +374,7 @@
                         isFilter: false,
                         orderable: true,
                         textAlign: 'center',
+                        render: row => row.os_stl_no ? row.os_stl_no : row.stl_no
                     },
                     {
                         title: "Order",
@@ -383,6 +384,7 @@
                         isFilter: false,
                         orderable: true,
                         textAlign: 'center',
+                        render: row => row.os_order_code ? row.os_order_code : row.order_code
                     },
                     {
                         title: "Category",
@@ -533,14 +535,14 @@
         },
         methods: {
             renderShowAndReview(row) {
-                return `<a href="/store_inventory/requisition/requisition-operation/${row.id}?send=requisition" 
+                return `<a href="/store_inventory/requisition/requisition-operation/${row.id}?send=requisition"
                         data-toggle="tooltip"
                         data-placement="top"
                         title="Requisition Details"
                         class="btn btn-sm btn-outline-primary" target="_blank">
                         <i class="las la-eye f-18"></i>
                     </a>
-                    <a class="review-requisition btn btn-sm btn-outline-success" 
+                    <a class="review-requisition btn btn-sm btn-outline-success"
                         id="${row.id}"
                         requisition_no="${row.requisition_no}"
                         data-toggle="tooltip"
@@ -706,7 +708,7 @@
                         $.notify(response.data.message, response.data.type);
                     }
 
-                    
+
 
                 })
                 .catch(error => {
@@ -718,7 +720,7 @@
                 if(parseFloat(value.total_require_qty) > 0 && parseFloat(value.approved_consumption) > 0){
                     value.require_garment = Math.round(value.total_require_qty/value.approved_consumption);
                     value.qty = parseFloat(value.total_require_qty);
-                    
+
                 }else{
                     value.require_garment = 0;
                 }

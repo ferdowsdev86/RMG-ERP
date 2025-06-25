@@ -152,7 +152,7 @@
                                 <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Order -  {{ requisition_data.order_code }}</h5>
                             </div>
                             <div class="col-4 p-0 text-center">
-                                 
+
                             </div>
                             <div class="col-md-4 d-flex justify-content-end">
                                 <!-- <div class="icon-input">
@@ -186,7 +186,7 @@
                                                         <th class="vertical-align" width="100">Article</th>
                                                         <th class="vertical-align" width="100">Garment Qty</th>
                                                         <th class="vertical-align" width="80">Receive Qty</th>
-                                                        
+
                                                         <th class="vertical-align" width="80">Cutting Percent</th>
                                                         <th class="vertical-align" width="80">Total Issued</th>
                                                         <!-- <th class="vertical-align" width="100">Inventory</th> -->
@@ -202,20 +202,20 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody class="xyz-body">
-                                                    
+
                                                     <template v-for="value in requisition_data.details">
                                                         <tr>
                                                             <td>{{ value.item_name }}</td>
                                                             <td>{{ value.description }}</td>
                                                             <td>{{ value.art_name }}</td>
-                                                            <td> 
+                                                            <td>
                                                                 {{ value.garment_qty }}
                                                             </td>
                                                             <td> {{ value.receive_qty }}</td>
                                                             <td>{{ value.cutting_percentage }}</td>
                                                             <td>{{ value.total_issue_qty }}</td>
                                                             <td>{{ value.total_require_qty }}</td>
-                                                            
+
                                                             <td> {{ value.qty }}</td>
                                                             <td>{{ value.unit_consumption }}</td>
                                                             <td class="table-warning">
@@ -228,17 +228,17 @@
                                         </div>
                                     </div>
                                 </div>
-                                
+
                             </div>
                           </div>
                         </div>
                     </div>
                     <div class="modal-footer">
                         <div style="display: flex; justify-content: center;">
-                            
+
                         </div>
                         <div style="display: flex; justify-content: center;">
-                            
+
                         </div>
                       <div class="inner_buttons">
 
@@ -317,6 +317,7 @@
                         isFilter: false,
                         orderable: true,
                         textAlign: 'center',
+                        render: row => row.os_stl_no ? row.os_stl_no : row.stl_no
                     },
                     {
                         title: "Order",
@@ -326,6 +327,7 @@
                         isFilter: false,
                         orderable: true,
                         textAlign: 'center',
+                        render: row => row.os_order_code ? row.os_order_code : row.order_code
                     },
                     {
                         title: "Category",
@@ -486,9 +488,9 @@
                 }
             },
             renderShow(row) {
-                return `<a href="/store_inventory/requisition/requisition-operation/${row.id}?send=requisition" 
-                    data-toggle="tooltip" 
-                    data-placement="top" 
+                return `<a href="/store_inventory/requisition/requisition-operation/${row.id}?send=requisition"
+                    data-toggle="tooltip"
+                    data-placement="top"
                     title="Requisition Details" class="btn btn-xs btn-outline-primary">
                     <i class="las la-eye f-18"></i>
                 </a>`;
@@ -607,7 +609,7 @@
                         count++;
                     }
                 });
-                
+
                 if(count === 0)
                 {
                     $('.app-loader').show();
@@ -645,7 +647,7 @@
                         $.notify(response.data.message, response.data.type);
                     }
 
-                    
+
 
                 })
                 .catch(error => {

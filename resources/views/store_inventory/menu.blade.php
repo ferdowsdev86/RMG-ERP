@@ -51,6 +51,9 @@
                 <li class="@if($segment2 == 'direct_gate_in') active @endif">
                     <a href="{{ url('store_inventory/direct_gate_in') }}"><i class="las la-truck"></i>Local</a>
                 </li>
+                <li class="@if($segment2 == 'gsl-challan-receive') active @endif">
+                    <a href="{{ url('store_inventory/gsl-challan-receive') }}"><i class="las la-truck"></i>Subcontract</a>
+                </li>
             </ul>
         </li>
         @endif

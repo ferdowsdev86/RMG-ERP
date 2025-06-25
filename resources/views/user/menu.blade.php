@@ -11,7 +11,6 @@
          <li>
             <a style="background: #daf0f3;color: #000;">
                <i class="las la-city "></i>  <span> {!!permitted_units()!!} </span>
-
             </a>
          </li>
          <li class="@if($segment1 == '') active @endif">
@@ -30,6 +29,11 @@
          @if(auth()->user()->module_permission('Merchandising'))
          <li>
             <a href="{{ url('/merchandising') }}" class="iq-waves-effect"><i class="las la-tshirt"></i><span>Merchandising</span></a>
+         </li>
+         @endif
+         @if(auth()->user()->module_permission('Wash'))
+         <li>
+            <a href="{{ url('/wash') }}" class="iq-waves-effect"><i class="las la-image"></i><span>Wash</span></a>
          </li>
          @endif
 

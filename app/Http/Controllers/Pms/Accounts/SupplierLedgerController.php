@@ -30,6 +30,7 @@ use App\Models\PmsModels\SupplierPayment;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\BillTracking\BillReceive;
 use App\Models\Merch\MrCommonApproval;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\BillingMaster;
 
 class SupplierLedgerController extends Controller
@@ -305,77 +306,6 @@ class SupplierLedgerController extends Controller
         } catch (\Throwable $th) {
             return $this->backWithError($th->getMessage());
         }
-    }
-
-    public function supplier_ledger_summary(){
-        $fdt = $data['fdt'] = request()->has('fdt') ? request()->fdt : '';
-        $tdt = $data['tdt'] = request()->has('tdt') ? request()->tdt : '';
-        $unit = $data['unit'] = request()->has('unit') ? request()->unit : '';
-        $coa = $data['coa'] = request()->has('coa') ? request()->coa : '';
-        $data['units'] = Unit::where('hr_unit_id', '<>', 5)->orderBy('hr_unit_name', 'asc')->get();
-        $data['coas'] = SupplierLedgers::with('coa')->whereNotNull('coa_id')->where('coa_id', '!=', '')->groupBy('coa_id')->get();
-        // return $data['coas'];
-
-        $suppliers = FCLCustomer::orderBy('name', 'asc')->get();
-        // $suppliers = Suppliers::orderBy('name', 'asc')->get();
-        $fcl_cutomer_ids = $suppliers->pluck('id')->all();
-        $openingBalance = $fdt ? SupplierLedgers::with(['entry.unit'])
-            ->when($unit, function($q) use ($unit){
-                $q->whereHas('entry.unit', function($r) use ($unit){
-                    $r->where('unit_id', $unit);
-                });
-            })
-            ->when($coa, function($q) use ($coa){
-                $q->where('coa_id', $coa);
-            })
-            ->where('supplier_type', 11)
-            ->whereIn('supplier_id',  $fcl_cutomer_ids)
-            ->where('date','<',$fdt)
-            ->selectRaw("SUM(debit)-SUM(credit) as opening,supplier_id")
-            ->groupBy('supplier_id')
-            ->pluck('opening','supplier_id')
-            ->toArray() : [];
-        $supplierBalance = SupplierLedgers::with(['entry.unit'])
-            ->when($unit, function($q) use ($unit){
-                $q->whereHas('entry.unit', function($r) use ($unit){
-                    $r->where('unit_id', $unit);
-                });
-            })
-            ->when($coa, function($q) use ($coa){
-                $q->where('coa_id', $coa);
-            })
-            ->where('supplier_type', 11)
-            ->whereIn('supplier_id',  $fcl_cutomer_ids)
-            ->when($fdt && $tdt, function($q) use ($fdt,$tdt){
-                $q->whereBetween('date',[$fdt,$tdt]);
-            })
-            ->selectRaw("SUM(debit) as debit,SUM(credit) as credit,supplier_id")
-            ->groupBy('supplier_id')
-            ->get()
-            ->keyBy('supplier_id');
-
-        $data['qry'] = [];
-        $sl = 1;
-        foreach($suppliers as $ftc){
-            $bt = $ftc->balance_type;
-            $ob = ($ftc->opening_balance ?? 0)+($openingBalance[$ftc->id]??0);
-            $dr = $supplierBalance[$ftc->id]->debit ?? 0;
-            $cr = $supplierBalance[$ftc->id]->credit ?? 0;
-            $cb = $bt == 'D' ? $ob + $dr - $cr : -$ob + $dr - $cr;
-
-            if($ob != 0 || $dr != 0 || $cr != 0 || $cb != 0){
-                $data['qry'][] = (object) [
-                    'sl' => $sl++,
-                    'name' => $ftc->name,
-                    'ob' => $ob,
-                    'dr' => $dr,
-                    'cr' => $cr,
-                    'cb' => $cb
-                ];
-            }
-        }
-        
-        return view('accounting.backend.pages.reports.supplier-summary-report', $data);
     }
 
     public function supplier_aging_report(){
@@ -915,6 +845,208 @@ class SupplierLedgerController extends Controller
             'id' => (int) $id,
             'type' => $type
         ]);
+    }
+
+    public function supplier_ledger_summary(){
+        $get_suppliers = $this->getSuppliers2();
+        // return $get_suppliers;
+        $fdt = $data['fdt'] = request()->has('fdt') ? request()->fdt : date('Y-m-01');
+        $tdt = $data['tdt'] = request()->has('tdt') ? request()->tdt : date('Y-m-d');
+        $unit = $data['unit'] = request()->has('unit') ? request()->unit : '';
+        $coa = $data['coa'] = request()->has('coa') ? request()->coa : '';
+        $data['units'] = Unit::where('hr_unit_id', '<>', 5)->orderBy('hr_unit_name', 'asc')->get();
+        $data['coas'] = ChartOfAccount::whereIn('id', [181,182,225,226,227,228,229])->get();
+        // SupplierLedgers::with('coa')->whereNotNull('coa_id')->where('coa_id', '!=', '')->groupBy('coa_id')->get();
+        // return $data['coas'];
+
+        $suppliers = $this->getSuppliers2(); //FCLCustomer::orderBy('name', 'asc')->get();
+        // $suppliers = Suppliers::orderBy('name', 'asc')->get();
+        $customer_ids = collect($suppliers)->pluck('id')->all();
+        // return $suppliers;
+
+        $openingBalance = $fdt ? SupplierLedgers::with(['entry.unit'])
+            ->when($unit, function($q) use ($unit){
+                $q->whereHas('entry.unit', function($r) use ($unit){
+                    $r->where('unit_id', $unit);
+                });
+            })
+            ->when($coa, function($q) use ($coa){
+                $q->where('coa_id', $coa);
+            })
+            ->where('date', '<', $fdt)
+            // ->where('date', '>', '2024-10-30')
+            ->where('supplier_type', '<>', 7)
+            ->where('supplier_id', '>', 0)
+            // ->where('entry_id', '>', 0)
+            ->selectRaw("SUM(debit)-SUM(credit) as opening, supplier_id, supplier_type,CONCAT(supplier_id, '_',supplier_type) as gkey")
+            ->groupBy('gkey')
+            ->pluck('opening', 'gkey')
+            ->toArray() : [];
+        // return $openingBalance;
+
+        $supplierBalance = SupplierLedgers::with(['entry.unit'])
+            ->when($unit, function($q) use ($unit){
+                $q->whereHas('entry.unit', function($r) use ($unit){
+                    $r->where('unit_id', $unit);
+                });
+            })
+            ->when($coa, function($q) use ($coa){
+                $q->where('coa_id', $coa);
+            })
+            // ->where('supplier_type', 11)
+            // ->whereIn('supplier_id',  $customer_ids)
+            ->when($fdt && $tdt, function($q) use ($fdt,$tdt){
+                $q->whereBetween('date',[$fdt,$tdt]);
+            })
+            // ->where('date', '>', '2024-10-30')
+            ->where('supplier_type', '<>', 7)
+            ->where('supplier_id', '>', 0)
+            ->where('entry_id', '>', 0)
+            ->selectRaw("SUM(debit) as debit, SUM(credit) as credit, supplier_id, supplier_type,CONCAT(supplier_id, '_',supplier_type) as gkey")
+            ->groupBy('gkey')
+            ->get()
+            ->keyBy('gkey');        
+        // return $supplierBalance;
+
+        $arr = [];
+        foreach($suppliers as $k => $ftc){
+            $op_bal = isset($openingBalance[$k]) ? (int) $openingBalance[$k] : 0;
+            $tr_dr = isset($supplierBalance[$k]) ? (int) $supplierBalance[$k]['debit'] : 0;
+            $tr_cr = isset($supplierBalance[$k]) ? (int) $supplierBalance[$k]['credit'] : 0;
+            $cl_bal = $op_bal + $tr_dr - $tr_cr;
+            
+            $arr[] = [
+                'id' => $ftc['id'],
+                'name' => $ftc['name'],
+                'ob' => $op_bal,
+                'dr' => $tr_dr,
+                'cr' => $tr_cr,
+                'cb' => $cl_bal
+            ];
+            
+            // $bt = $ftc->balance_type;
+            // $ob = ($ftc->opening_balance ?? 0)+($openingBalance[$ftc->id]??0);
+            // $dr = $supplierBalance[$ftc->id]->debit ?? 0;
+            // $cr = $supplierBalance[$ftc->id]->credit ?? 0;
+            // $cb = $bt == 'D' ? $ob + $dr - $cr : -$ob + $dr - $cr;
+
+            // if($ob != 0 || $dr != 0 || $cr != 0 || $cb != 0){
+            //     $data['qry'][] = (object) [
+            //         'sl' => $sl++,
+            //         'name' => $ftc->name,
+            //         'ob' => $ob,
+            //         'dr' => $dr,
+            //         'cr' => $cr,
+            //         'cb' => $cb
+            //     ];
+            // }
+        }
+
+        // Sort by 'name' alphabetically
+        usort($arr, function ($a, $b) {
+            return strcmp($a['name'], $b['name']);
+        });
+        
+        $data['qry'] = $arr;
+        return view('accounting.backend.pages.reports.supplier-summary-report', $data);
+    }
+
+    public function getSuppliers2(){
+        $sup1 = DB::table('mr_supplier as s')
+            ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.sup_id')
+            ->select('s.sup_id as id', 's.sup_name as name', DB::raw("CONCAT_WS('_',sl.supplier_id,1) as sup_group"))
+            ->selectRaw("'1' AS stype")
+            ->where('sl.supplier_type', 1)
+            ->groupBy('sl.supplier_id')
+            ->get()
+            ->toArray();        
+        $sup2 = DB::table('pms.suppliers as s')
+            ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
+            ->select('s.id', 's.name', DB::raw("CONCAT_WS('_',sl.supplier_id,2) as sup_group"))
+            ->selectRaw("'2' AS stype")
+            ->where('sl.supplier_type', 2)
+            ->groupBy('sl.supplier_id')
+            ->get()
+            ->toArray();
+        $sup3 = DB::table('mbm_transport.tr_suppliers as s')
+            ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
+            ->select('s.id', 's.name', DB::raw("CONCAT_WS('_',sl.supplier_id,3) as sup_group"))
+            ->selectRaw("'3' AS stype")
+            ->where('sl.supplier_type', 3)
+            ->groupBy('sl.supplier_id')
+            ->get()
+            ->toArray();
+        $sup4 = DB::table('mbm_transport.tr_suppliers as s')
+            ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
+            ->select('s.id', 's.name as name', DB::raw("CONCAT_WS('_',sl.supplier_id,4) as sup_group"))
+            ->selectRaw("'4' AS stype")
+            ->where('sl.supplier_type', 4)
+            ->groupBy('sl.supplier_id')
+            ->get()
+            ->toArray();
+        $sup5 = DB::table('mbmcomm.export_forwarder as s')
+            ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
+            ->select('s.id', 's.name', DB::raw("CONCAT_WS('_',sl.supplier_id,5) as sup_group"))
+            ->selectRaw("'5' AS stype")
+            ->where('sl.supplier_type', 5)
+            ->groupBy('sl.supplier_id')
+            ->get()
+            ->toArray();
+        $sup6 = DB::table('mbmcomm.setup_insurance_company_name as s')
+            ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
+            ->select('s.id', 's.company_name as name', DB::raw("CONCAT_WS('_',sl.supplier_id,6) as sup_group"))
+            ->selectRaw("'6' AS stype")
+            ->where('sl.supplier_type', 6)
+            ->groupBy('sl.supplier_id')
+            ->get()
+            ->toArray();
+        $sup8 = DB::table('mbmcomm.setup_cnf_agent_master as s')
+            ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
+            ->select('s.id', 's.agent_name as name', DB::raw("CONCAT_WS('_',sl.supplier_id,8) as sup_group"))
+            ->selectRaw("'8' AS stype")
+            ->where('sl.supplier_type', 8)
+            ->groupBy('sl.supplier_id')
+            ->get()
+            ->toArray();
+        $sup9 = DB::table('mr_buyer as s')
+            ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.b_id')
+            ->select('s.b_id as id', 's.b_name as name', DB::raw("CONCAT_WS('_',sl.supplier_id,9) as sup_group"))
+            ->selectRaw("'9' AS stype")
+            ->where('sl.supplier_type', 9)
+            ->groupBy('sl.supplier_id')
+            ->get()
+            ->toArray();
+        $sup10 = DB::table('sub_contract_supplier as s')
+            ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
+            ->select('s.id', 's.sup_name as name', DB::raw("CONCAT_WS('_',sl.supplier_id,10) as sup_group"))
+            ->selectRaw("'10' AS stype")
+            ->where('sl.supplier_type', 10)
+            ->groupBy('sl.supplier_id')
+            ->get()
+            ->toArray();
+        $sup11 = DB::table('pythondb.contact_customer as s')
+            ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
+            ->select('s.id', 's.name', DB::raw("CONCAT_WS('_',sl.supplier_id,11) as sup_group"))
+            ->selectRaw("'11' AS stype")
+            ->where('sl.supplier_type', 11)
+            ->groupBy('sl.supplier_id')
+            ->get()
+            ->toArray();
+        $rslt = array_merge($sup1,$sup2,$sup3,$sup4,$sup5,$sup6,$sup8+$sup9,$sup10,$sup11);
+        $arr = [];
+        foreach($rslt as $k => $f){
+            $arr[$f->sup_group] = [
+                'id' => $f->sup_group,
+                'name' => ltrim(rtrim($f->name, ' '), ' '),
+            ];
+        }
+
+        // Sort by 'name' alphabetically
+        // usort($arr, function ($a, $b) {
+        //     return strcmp($a['name'], $b['name']);
+        // });
+
+        return $arr;
     }
 
     public function getSuppliers($type = null){

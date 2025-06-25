@@ -2,6 +2,7 @@
     <div>
         <div class="breadcrumbs ace-save-state  top-nav-btn top-nav-adjust" id="breadcrumbs">
             <router-link :to="{ name: 'os-transfer-order' }" tag="a" class="btn btn-sm btn-primary text-white"><i class="las la-plus"></i> Transfer Order </router-link>
+            <router-link :to="{ name: 'os-po-list' }" tag="a" class="btn btn-sm btn-warning text-white"><i class="las la-list-ol"></i> Order PO List </router-link>
             <router-link :to="{ name: 'os-order-color' }" tag="a" class="btn btn-sm btn-success text-white"><i class="las la-list-ol"></i> Order Color List </router-link>
         </div>
         <div v-if="pageLoader" class="panel">
@@ -355,7 +356,7 @@
             <!-- order split -->
             <div class="modal fade apps-modal apps-data-modal" id="orderClrModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
                 <div class="modal-dialog modal-dialog-centered" role="document" v-if="order_transfer.clr_info && order_transfer.clr_info.length > 0">
-                    <div class="modal-content" style="height:auto;left:18%;width: 55%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+                    <div class="modal-content" style="height:auto;left:5%;width: 65%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                         <div class="content-area p-4">
                             <h4 class="font-weight-bold text-center"> Order Split - {{ order_transfer.order_info.os_order_code }}</h4>
@@ -364,17 +365,21 @@
                                 <div class='col quick-bom-table table-custom-scrollbar' id="po-list-section">
                                     <table class="table table-bordered table-hover table-fixed modal-table" id="itemList">
                                         <thead>
-                                            <tr>
-                                                <th>Color Name</th>
-                                                <th>Color Qty</th>
-                                                <th>Already Transfer</th>
-                                                <th>Available Qty</th>
-                                                <th>Transfer Qty</th>
+                                            <tr class="table-success sticky-top">
+                                                <th nowrap="">PO No</th>
+                                                <th nowrap="">Delivery Date</th>
+                                                <th nowrap="">Color Name</th>
+                                                <th nowrap="">Qty</th>
+                                                <th nowrap="">Already Transfer</th>
+                                                <th nowrap="">Available Qty</th>
+                                                <th nowrap="">Transfer Qty</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <template v-if="typeof order_transfer.clr_info !== 'undefined' && order_transfer.clr_info.length > 0">
                                                 <tr v-for="clr in order_transfer.clr_info">
+                                                    <td nowrap="">{{ clr.po_no }}</td>
+                                                    <td nowrap="">{{ clr.delivery_date }}</td>
                                                     <td nowrap="">{{ attributes.color_list[clr.clr_id] }}</td>
                                                     <td>{{ clr.clr_qty }}</td>
                                                     <td>{{ clr.already_transfer }}</td>
@@ -383,13 +388,13 @@
                                                         <input type="number" v-model="clr.remaining_transfer" @input="onChangeTransQty(order_transfer.clr_info)" :disabled="clr.max_transfer_qty > 0 ? false : true" class="form-control" />
                                                     </td>
                                                 </tr>
-                                                <tr>
-                                                    <td colspan="4"><h4 class="text-center">Total</h4></td>
+                                                <tr class="tsticky-bottom">
+                                                    <td colspan="6"><h4 class="text-center">Total</h4></td>
                                                     <td><h4>{{ order_transfer.other_info.trans_order.order_qty }}</h4></td>
                                                 </tr>
                                             </template>
                                             <tr v-else>
-                                                <td colspan="5" class="text-center">No Color found!</td>
+                                                <td colspan="7" class="text-center">No Color found!</td>
                                             </tr>
                                         </tbody>
                                     </table>

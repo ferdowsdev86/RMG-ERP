@@ -72,7 +72,7 @@
 import moment from 'moment'
 import DataTable from '../../DataTable.vue';
 export default {
-    name: "OsOrderList",
+    name: "OsOrderClrList",
     components: {
         DataTable,
     },
@@ -329,12 +329,12 @@ export default {
                     componentName: "action-button",
                     textAlign: 'center',
                     actions: [
-                        {
-                            label: this.showCloseLabel,
-                            icon: 'fa-refresh',
-                            action: this.showCloseModal,
-                            disabled: row => false
-                        },
+                        // {
+                        //     label: this.showCloseLabel,
+                        //     icon: 'fa-refresh',
+                        //     action: this.showCloseModal,
+                        //     disabled: row => false
+                        // },
                     ],
                 },
             ],

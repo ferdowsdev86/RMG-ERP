@@ -52,6 +52,16 @@ class ShippingController extends Controller
     }
 
     public function get_vessel_sail_date_approval_list(Request $request){
+        $qry = DB::table('mbmcomm.export_master')->where(function($q){
+            $q->whereNull('vessel_sail_approve_status')->orWhere('vessel_sail_approve_status', '');
+        })->where(function($q){
+            $q->where('vessel_sail', '!=', '')->whereNotNull('vessel_sail');
+        })->where('dad_status', '<>', 1)->update([
+            'vessel_sail_approve_status' => 'pending'
+        ]);
+        //get(['vessel_sail_approve_status', 'vessel_sail', 'dad_status']);
+        
+
         $data['permission'] = auth()->user()->hasRole('C&F Admin');
         $data['ex_fty_unlock'] = auth()->user()->hasRole('Super Admin') || auth()->user()->canany(['Unlock Ex Factory Date']) ? true : false;
         $data['files']= DB::table('cm_file')->where('status',1)->get();
@@ -432,16 +442,22 @@ class ShippingController extends Controller
             $journalFlag = 0;
             $export_master = ExportMaster::find($id);
             $vessel_sail_approve_status = null;
-            if($export_master->vessel_sail == null){
-                if($request->vessel_sail != null){
-                    // $journalFlag = 1;
-                    $vessel_sail_approve_status = 'pending';
-                }
-            }elseif($request->vessel_sail == null){
+
+            if($request->vessel_sail == null){
                 $data['type'] = 'error';
                 $data['message'] = 'Vessel Sail is required!';
                 return $data;
             }
+            
+            if(isset($request->vessel_sail) && ($request->vessel_sail != '' || $request->vessel_sail != null)){
+                if($export_master->vessel_sail == null || $export_master->vessel_sail == ''){
+                    // $journalFlag = 1;
+                    $vessel_sail_approve_status = 'pending';
+                } else {
+                    $vessel_sail_approve_status = $export_master->vessel_sail_approve_status;
+                }
+            }
+                
             // $ex_fty_dt_status = 0;
             // if($export_master->ex_factory_date || $request->ex_factory_date)
             // {

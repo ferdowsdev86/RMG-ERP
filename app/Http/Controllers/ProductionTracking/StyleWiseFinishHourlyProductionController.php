@@ -267,12 +267,14 @@ class StyleWiseFinishHourlyProductionController extends Controller
 
             $targets = $targets->where('opr_id', 3)->get();
 
-            $lines = $targets->pluck('hr_line_id')->filter(function($line) {
-                return !in_array($line, [
-                    480
-                    // 471
-                ]);
-            })->toArray();
+            $lines = $targets->pluck('hr_line_id')
+            //->filter(function($line) {
+            //     return !in_array($line, [
+            //         480
+            //         // 471
+            //     ]);
+            // })
+            ->toArray();
 
             // Get All the closed po
             $poIds = DB::table("daily_productions as dp")

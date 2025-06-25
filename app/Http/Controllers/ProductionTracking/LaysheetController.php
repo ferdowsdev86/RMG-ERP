@@ -35,13 +35,13 @@ class LaysheetController extends Controller
     {
         //   $bundle_cut_size = DB::table('mbm_production.bundle_cut_size as bcs')
         //     ->join('mbm_production.bundle_cut_master as bcm','bcs.bcm_id','bcm.id')
-        //     ->whereIn('bcm.st_marker_id',[130481])
+        //     ->whereIn('bcm.st_marker_id',[131363])
         //     ->selectRaw("SUM(bcs.bundle_qty) as cut_qty,bcs.po_id")
         //     ->groupBy('bcs.po_id')
         //     ->get();
 
         // foreach ($bundle_cut_size as $key => $value) {
-        //     $production = DailyProduction::where(['po_id'=>$value->po_id,'prod_unit_id' => 1, 'mr_operation_type_id' => 1 ,'prod_date' => '2025-06-02'])->first();
+        //     $production = DailyProduction::where(['po_id'=>$value->po_id,'prod_unit_id' => 1, 'mr_operation_type_id' => 1 ,'prod_date' => '2025-06-21'])->first();
         //     // dd($production);
         //     if($production)
         //     {
@@ -80,7 +80,7 @@ class LaysheetController extends Controller
         l.marker_length, l.lay_length_yds, l.lay_length_inch, l.lay_length, l.consumption,
         l.total_fabric_qty, l.total_lay, l.total_fabric_used_qty, l.total_fabric_remaining_qty,
         l.total_fabric_short_qty, l.pattern_group, l.sg_group, l.status, l.created_by,l.causer_id,c.name as creator,
-        cc.name as approver,l.parimeter,l.total_cut_qty,l.total_fabric_cutting_qty,cpms.st_total_plies,l.parimeter,cpms.lock_status,l.shade_type,l.remarks")
+        cc.name as approver,l.parimeter,l.total_cut_qty,l.total_fabric_cutting_qty,cpms.st_total_plies,l.parimeter,cpms.lock_status,l.shade_type,l.remarks,cpm.gsl_style")
         ->when(auth()->user()->can('Laysheet Approve') && !auth()->user()->hasRole('Super Admin'),function($q){
             $q->where('l.notified_ids','LIKE',"%".auth()->user()->id."%");
         })
@@ -91,7 +91,7 @@ class LaysheetController extends Controller
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('ms.stl_no', 'like', "%{$request->search}%")
-                // ->orWhere('mmc.clr_name', 'like', "%{$request->search}%")
+                ->orWhere('cpm.gsl_style', 'like', "%{$request->search}%")
                 // ->orWhere('mb.b_name', 'like', "%{$request->search}%")
                 ->orWhere('l.id', 'like', "%".str_replace(['ls-', 'LS-'], '', $request->search)."%")
                 ->orWhere('mse.se_name', 'like', "%{$request->search}%")
@@ -110,7 +110,7 @@ class LaysheetController extends Controller
             $q->where('ms.mr_buyer_b_id',$request->mr_buyer_b_id);
         })
         ->when(isset($request->stl_no) && !empty($request->stl_no), function ($q) use ($request) {
-            $q->where('ms.stl_no', 'like', "%{$request->stl_no}%");
+            $q->where('ms.stl_no', 'like', "%{$request->stl_no}%")->orWhere('cpm.gsl_style', 'like', "%{$request->stl_no}%");
         })
         ->when(isset($request->order_code) && !empty($request->order_code), function ($q) use ($request) {
             $q->where('cpm.order_data', 'like', "%{$request->order_code}%");
@@ -161,7 +161,7 @@ class LaysheetController extends Controller
         $order_code = $request->search_text;
         $results = DB::table('mbm_production.cut_plan_master')
         ->where('order_data', 'LIKE', '%'.$order_code.'%')
-        ->selectRaw("id,b_id,stl_id,clr_qty,order_consumption as consumption,cp_table_width,order_data,clr_data,cp_table_id")
+        ->selectRaw("id,b_id,stl_id,clr_qty,order_consumption as consumption,cp_table_width,order_data,clr_data,cp_table_id,gsl_style")
         ->get();
 
         $buyers = DB::table('mr_buyer')->pluck('b_shortname','b_id')->toArray();
@@ -178,9 +178,10 @@ class LaysheetController extends Controller
             }) : [];
             $order_data = (Object)[];
             $order_data->cpm_id = $q->id;
-            $order_data->order_info = implode(', ',collect($order)->pluck('order_code')->unique()->values()->all()).' | Buyer: '.$buyers[$q->b_id].' | Style: '.$styles[$q->stl_id]->stl_no.' | Color: '.implode(', ',collect($color)->pluck('clr_text')->unique()->values()->all()).' | Qty: '.$q->clr_qty;
+            $order_data->order_info = implode(', ',collect($order)->pluck('order_code')->unique()->values()->all()).' | Buyer: '.$buyers[$q->b_id].' | Style: '.($q->gsl_style ? $q->gsl_style : $styles[$q->stl_id]->stl_no).' | Color: '.implode(', ',collect($color)->pluck('clr_text')->unique()->values()->all()).' | Qty: '.$q->clr_qty;
             $order_data->clr_name = implode(', ',collect($color)->pluck('clr_name')->unique()->values()->all());
             $order_data->order_ids = collect($order)->pluck('order_id')->unique()->values()->all();
+            $order_data->os_order_ids = collect($order)->pluck('os_order_id')->unique()->values()->all();
             $order_data->clr_id = collect($color)->pluck('clr_id')->unique()->values()->all()[0];
             $order_data->clr_qty = $q->clr_qty;
             $order_data->consumption = $q->consumption;
@@ -353,33 +354,18 @@ class LaysheetController extends Controller
 
     public function order_color_issued_rolls(Request $request){
         $clr = DB::table('mr_material_color')->where('clr_id',$request->clr_id)->first();
-        // $inventory_rolls = DB::table('mbm_store_inventory.st_issue as s')
-        // ->join('mbm_store_inventory.st_issue_roll as sr','s.id','sr.issue_id')
-        // ->join('mbm_store_inventory.st_inventory as si','sr.roll_no','si.roll')
-        // ->join('mbm_store_inventory.fabric_color_rolls as f','si.roll','f.roll_no')
-        // ->join('mr_material_color as c','si.clr_id','c.clr_id')
-        // ->join('mr_order_entry as o','si.order_id','o.order_id')
-        // ->selectRaw("si.roll as roll_no,f.shade,f.shrinkage_group,COALESCE(si.laysheet_remaining_qty,si.qty) as qty,null as lay,
-        // null as used_qty,null as remaining_qty,null as short_qty,null as remarks,o.order_code,o.order_id")
-        // ->whereIn('s.ref_order_id',$request->order_ids)
-        // ->where(function($q) use ($clr){
-        //     $q->where('c.clr_name','LIKE',"%{$clr->clr_name}%")
-        //     ->orWhere('c.clr_name','LIKE',"%{$clr->clr_addt_name}%")
-        //     ->orWhere('c.clr_addt_name','LIKE',"%{$clr->clr_name}%")
-        //     ->orWhere('c.clr_addt_name','LIKE',"%{$clr->clr_addt_name}%");
-        // })
-        // ->whereRaw("COALESCE(si.laysheet_remaining_qty,si.qty) > 0")
-        // ->get();
+        $fullClrName = trim($clr->clr_addt_name) ? "{$clr->clr_name} ({$clr->clr_addt_name})" : $clr->clr_name;
+        $order_ids = $request->order_ids;
+        $os_order_ids = $request->os_order_ids;
 
         $inventory_rolls = collect(DB::table('mbm_store_inventory.st_issue as s')
-        ->join('mbm_store_inventory.st_issue_roll as sr', function ($join) {
-            $join->on('s.id', '=', 'sr.issue_id')
-                ->whereRaw('sr.issue_id = (SELECT MAX(issue_id) FROM mbm_store_inventory.st_issue_roll WHERE roll_no = sr.roll_no)');
-        })
+        ->join('mbm_store_inventory.st_issue_details as sid', 's.id', '=', 'sid.issue_id')
+        ->join('mbm_store_inventory.st_issue_roll as sr','sid.id', '=', 'sr.issue_details_id')
         ->join('mbm_store_inventory.st_inventory as si', 'sr.roll_no', '=', 'si.roll')
         ->join('mbm_store_inventory.fabric_color_rolls as f', 'si.roll', '=', 'f.roll_no')
-        ->join('mr_material_color as c', 'si.clr_id', '=', 'c.clr_id')
-        ->join('mr_order_entry as o', 'si.order_id', '=', 'o.order_id')
+        ->join('mr_material_color as c', 'sid.clr_id', '=', 'c.clr_id')
+        ->leftJoin('mr_order_entry as o', 'si.order_id', '=', 'o.order_id')
+        ->leftJoin('mbm_os.os_orders as os', 'si.os_order_id', '=', 'os.id')
         ->selectRaw("
             si.roll as roll_no,f.sup_roll_no,
             f.shade,
@@ -390,16 +376,28 @@ class LaysheetController extends Controller
             null as remaining_qty,
             null as short_qty,
             null as remarks,
-            o.order_code,
-            o.order_id
+            o.order_id,o.order_code,os.id as os_order_id,os.os_order_code
         ")
-        ->whereIn('s.ref_order_id', $request->order_ids)
-        ->where(function ($q) use ($clr) {
-            $q->where('c.clr_name', 'LIKE', "%{$clr->clr_name}%")
-            ->orWhere('c.clr_name', 'LIKE', "%{$clr->clr_addt_name}%")
-            ->orWhere('c.clr_addt_name', 'LIKE', "%{$clr->clr_name}%")
-            ->orWhere('c.clr_addt_name', 'LIKE', "%{$clr->clr_addt_name}%");
+        ->when(count($os_order_ids) > 0,function($q) use ($os_order_ids){
+            $q->whereIn('s.os_order_id', $os_order_ids);
         })
+        ->when(count($os_order_ids) == 0,function($q) use ($order_ids){
+            dd('ok');
+            $q->whereIn('s.ref_order_id', $order_ids);
+        })
+        ->whereRaw("
+            CASE
+                WHEN c.clr_addt_name IS NOT NULL AND c.clr_addt_name != ''
+                THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')')
+                ELSE c.clr_name
+            END LIKE ?
+        ", ["%{$fullClrName}%"])
+        // ->where(function ($q) use ($clr) {
+        //     $q->where('c.clr_name', 'LIKE', "%{$clr->clr_name}%")
+        //     ->orWhere('c.clr_name', 'LIKE', "%{$clr->clr_addt_name}%")
+        //     ->orWhere('c.clr_addt_name', 'LIKE', "%{$clr->clr_name}%")
+        //     ->orWhere('c.clr_addt_name', 'LIKE', "%{$clr->clr_addt_name}%");
+        // })
         ->whereRaw("COALESCE(si.laysheet_remaining_qty, si.qty) > 0")
         ->get())->unique('roll_no')->values();
 
@@ -411,7 +409,6 @@ class LaysheetController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            // dd($request->all());
             $cut_plan   = CutPlanMaster::find($request->cpm_id);
             $orders     = DB::table('mr_order_entry')->whereIn('order_id',collect($cut_plan->order_data)->pluck('order_id')->unique()->values()->all())->pluck('prod_unit')->toArray();
             $unit_id    = $cut_plan->unit_id;
@@ -544,7 +541,7 @@ class LaysheetController extends Controller
                 $q->where('as_unit_id',$laysheet->unit_id);
             })->get();
 
-            if(!$users->isEmpty())
+            if(!$users->isEmpty() && $laysheet->status == 0)
             {
                 $history = [];
                 $history[] = (Object)[
@@ -601,6 +598,9 @@ class LaysheetController extends Controller
         DB::beginTransaction();
         try {
             $laysheet = Laysheet::findOrFail($id);
+
+            $cutPlanMaster = CutPlanMaster::find($laysheet->cpm_id);
+            $os_order_ids = collect($cutPlanMaster->order_data)->pluck('os_order_id')->unique()->values()->all();
             if($laysheet->status != 2)
             {
                 $bundleMaster = BundleCutMaster::where('st_marker_id',$laysheet->cpms_id)->first();
@@ -640,17 +640,36 @@ class LaysheetController extends Controller
                 $laysheet->status = $status;
                 $laysheet->causer_id = auth()->user()->id;
                 $laysheet->history = $history;
-                if($laysheet->update() && $status == 2)
+                $laysheet->save();
+
+                if($status == 2)
                 {
                     //Fetch PO Order,Style,Color Information
-                    $purchaseOrders = DB::table('mr_purchase_order as p')
-                    ->join('mr_order_entry as o','p.mr_order_entry_order_id','o.order_id')
-                    ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
-                    ->join('mr_material_color as c','p.clr_id','c.clr_id')
-                    ->selectRaw("p.po_id,p.po_no,o.order_id,o.order_code,s.stl_id,s.stl_no,c.clr_id,p.po_qty,o.unit_id,CASE WHEN o.mr_buyer_b_id = 68 THEN CONCAT_WS(' | ',c.clr_name,c.clr_addt_name) ELSE c.clr_name END as clr_name")
-                    ->whereIn('p.po_id',$po_ids)
-                    ->get()
-                    ->keyBy('po_id');
+                    if(count($os_order_ids) > 0)
+                    {
+                        $purchaseOrders = DB::table('mbm_os.os_order_color as osc')
+                            ->join('mr_purchase_order as po','osc.po_id','po.po_id')
+                            ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+                            ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+                            ->join('mr_material_color as mmc','osc.clr_id','mmc.clr_id')
+                            ->whereIn('osc.os_order_id',$os_order_ids)
+                            ->whereIn('osc.po_id',$po_ids)
+                             ->selectRaw("osc.po_id,osc.po_no,o.order_id,o.order_code,s.stl_id,s.stl_no,mmc.clr_id,osc.clr_qty as po_qty,o.unit_id,
+                        CASE WHEN o.mr_buyer_b_id = 68 THEN CONCAT_WS(' | ',mmc.clr_name,mmc.clr_addt_name) ELSE mmc.clr_name END as clr_name,osc.os_order_id")
+                            ->get()
+                            ->keyBy('po_id');
+                    }else{
+                        $purchaseOrders = DB::table('mr_purchase_order as p')
+                        ->join('mr_order_entry as o','p.mr_order_entry_order_id','o.order_id')
+                        ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+                        ->join('mr_material_color as c','p.clr_id','c.clr_id')
+                        ->selectRaw("p.po_id,p.po_no,o.order_id,o.order_code,s.stl_id,s.stl_no,c.clr_id,p.po_qty,o.unit_id,
+                        CASE WHEN o.mr_buyer_b_id = 68 THEN CONCAT_WS(' | ',c.clr_name,c.clr_addt_name) ELSE c.clr_name END as clr_name,null as os_order_id")
+                        ->whereIn('p.po_id',$po_ids)
+                        ->get()
+                        ->keyBy('po_id');
+                    }
+
                     //Fetch PO Size List
                     // $po_size_list = collect(DB::table('mr_po_size_qty as psq')
                     // ->join('mr_product_size as ps','psq.mr_product_size_id','ps.id')
@@ -706,6 +725,7 @@ class LaysheetController extends Controller
                         $cut_qty = 0;
                         //Daily Production Data Insert/Update
                         $order_id   = $purchaseOrders[$po_id]->order_id;
+                        $os_order_id   = $purchaseOrders[$po_id]->os_order_id;
                         $order_code = $purchaseOrders[$po_id]->order_code;
                         $stl_id     = $purchaseOrders[$po_id]->stl_id;
                         $stl_no     = $purchaseOrders[$po_id]->stl_no;
@@ -717,6 +737,7 @@ class LaysheetController extends Controller
                             'prod_unit_id' => $prod_unit_id,
                             'stl_id' => $stl_id,
                             'order_id' => $order_id,
+                            'os_order_id' => $os_order_id,
                             'mr_operation_type_id' => 1,
                             'po_id' => $po_id,
                             'clr_id' => $clr_id,
@@ -740,7 +761,6 @@ class LaysheetController extends Controller
                                 'status' => 'Updated',
                                 'author' => auth()->user()->name,
                                 'datetime' => date('d-M-Y h:i:s A')
-
                             ];
 
                             $dproduction->prod_qty = $newProdQty;
@@ -771,6 +791,7 @@ class LaysheetController extends Controller
                                 'hr_unit_id' => $purchaseOrders[$po_id]->unit_id,
                                 'stl_id' => $stl_id,
                                 'order_id' => $order_id,
+                                'os_order_id' => $os_order_id,
                                 'mr_operation_type_id' => 1,
                                 'po_id' => $po_id,
                                 'clr_id' => $clr_id,
@@ -862,8 +883,6 @@ class LaysheetController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            // dd($request->all());
-
             $end_time   = date('H:i:s',strtotime($request->end_time));
             $shrinkage_group = array_unique(array_column($request->rolls, 'shrinkage_group'));
             $currentShade = '';

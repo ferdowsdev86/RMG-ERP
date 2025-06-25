@@ -203,5 +203,14 @@ class AppServiceProvider extends ServiceProvider
             ['production.hourly-production-report.index-for-tv'],
             PermissionComposer::class
         );
+
+        View::composer(
+            ['machine_inventory.day_efficiency.index'],
+            RoleComposer::class
+        );
+        View::composer(
+            ['machine_inventory.day_efficiency.index'],
+            PermissionComposer::class
+        );
     }
 }

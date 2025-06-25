@@ -2108,7 +2108,7 @@ export default {
                         });
 
                         const order = this.order_list.find(o => parseInt(o.cpm_id) === parseInt(this.fields.cpm_id));
-                        axios.post(`/production/order-color-issued-rolls`, {order_ids:[...new Set(JSON.parse(row.order_data).map(order => order.order_id))],clr_id:[...new Set(JSON.parse(row.clr_data).map(clr => clr.clr_id))]})
+                        axios.post(`/production/order-color-issued-rolls`, {order_ids:[...new Set(JSON.parse(row.order_data).map(order => order.order_id))],os_order_ids:[...new Set(JSON.parse(row.order_data).map(order => order.os_order_id))],clr_id:[...new Set(JSON.parse(row.clr_data).map(clr => clr.clr_id))]})
                                 .then((response) => {
                                     this.orderRolls = response.data;
                                 })

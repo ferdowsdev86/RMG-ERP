@@ -1526,6 +1526,7 @@ class ChallanController extends Controller
         $po_rewash = [];
         if($challan_type == 2)
         {
+            $po_gsl_challan = [];
             if(in_array($unit_id,[8,17]))
             {
                 $query = DB::table('daily_productions as dp')
@@ -1567,7 +1568,7 @@ class ChallanController extends Controller
                             ->groupBy('dp.po_id');
 
                 $po_data = $query->get();
-                $po_gsl_challan = [];
+
                 if(!$po_data->isEmpty())
                 {
                     $po_wash = DB::table('daily_productions')

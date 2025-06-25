@@ -356,14 +356,14 @@ class LaysheetController extends Controller
         $clr = DB::table('mr_material_color')->where('clr_id',$request->clr_id)->first();
         $fullClrName = trim($clr->clr_addt_name) ? "{$clr->clr_name} ({$clr->clr_addt_name})" : $clr->clr_name;
         $order_ids = $request->order_ids;
-        $os_order_ids = $request->os_order_ids;
+        $os_order_ids = array_filter($request->os_order_ids);
 
         $inventory_rolls = collect(DB::table('mbm_store_inventory.st_issue as s')
-        ->join('mbm_store_inventory.st_issue_details as sid', 's.id', '=', 'sid.issue_id')
-        ->join('mbm_store_inventory.st_issue_roll as sr','sid.id', '=', 'sr.issue_details_id')
-        ->join('mbm_store_inventory.st_inventory as si', 'sr.roll_no', '=', 'si.roll')
-        ->join('mbm_store_inventory.fabric_color_rolls as f', 'si.roll', '=', 'f.roll_no')
-        ->join('mr_material_color as c', 'sid.clr_id', '=', 'c.clr_id')
+        ->leftJoin('mbm_store_inventory.st_issue_details as sid', 's.id', '=', 'sid.issue_id')
+        ->leftJoin('mbm_store_inventory.st_issue_roll as sr','sid.id', '=', 'sr.issue_details_id')
+        ->leftJoin('mbm_store_inventory.st_inventory as si', 'sr.roll_no', '=', 'si.roll')
+        ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'si.roll', '=', 'f.roll_no')
+        ->leftJoin('mr_material_color as c', 'sid.clr_id', '=', 'c.clr_id')
         ->leftJoin('mr_order_entry as o', 'si.order_id', '=', 'o.order_id')
         ->leftJoin('mbm_os.os_orders as os', 'si.os_order_id', '=', 'os.id')
         ->selectRaw("
@@ -382,7 +382,6 @@ class LaysheetController extends Controller
             $q->whereIn('s.os_order_id', $os_order_ids);
         })
         ->when(count($os_order_ids) == 0,function($q) use ($order_ids){
-            dd('ok');
             $q->whereIn('s.ref_order_id', $order_ids);
         })
         ->whereRaw("
@@ -600,7 +599,8 @@ class LaysheetController extends Controller
             $laysheet = Laysheet::findOrFail($id);
 
             $cutPlanMaster = CutPlanMaster::find($laysheet->cpm_id);
-            $os_order_ids = collect($cutPlanMaster->order_data)->pluck('os_order_id')->unique()->values()->all();
+            $os_order_ids = collect($cutPlanMaster->order_data)->pluck('os_order_id')->unique()->filter()->values()->all();
+
             if($laysheet->status != 2)
             {
                 $bundleMaster = BundleCutMaster::where('st_marker_id',$laysheet->cpms_id)->first();

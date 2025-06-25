@@ -452,11 +452,11 @@ class ShippingController extends Controller
             $export_master = ExportMaster::find($id);
             $vessel_sail_approve_status = null;
 
-            if($request->vessel_sail == null){
-                $data['type'] = 'error';
-                $data['message'] = 'Vessel Sail is required!';
-                return $data;
-            }
+            // if($request->vessel_sail == null){
+            //     $data['type'] = 'error';
+            //     $data['message'] = 'Vessel Sail is required!';
+            //     return $data;
+            // }
             
             if(isset($request->vessel_sail) && ($request->vessel_sail != '' || $request->vessel_sail != null)){
                 if($export_master->vessel_sail == null || $export_master->vessel_sail == ''){

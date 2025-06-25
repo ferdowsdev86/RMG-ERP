@@ -13,6 +13,7 @@
             </ul><!-- /.breadcrumb -->
         </div> --}}
         @include('inc/message')
+        <cpms></cpms>
         <day-efficiency-list :data="{{ json_encode($data) }}" />
     </div>
 </div>

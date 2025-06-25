@@ -560,16 +560,11 @@ class RollUpdateController extends Controller
             $pos = collect(po_by_id())->keyBy('po_id');
             $articles = article_by_id();
             $units = DB::table('hr_unit')->select('hr_unit_short_name', 'hr_unit_id')->pluck('hr_unit_short_name', 'hr_unit_id');
-
-            // Issue
-            $issueData = DB::table('mbm_store_inventory.st_issue_roll as ir')
+            
+            // requisition
+            $requisitionData = DB::table('mbm_store_inventory.st_requisition_details as rd')
                 ->select(
-                    'ir.roll_no',
-                    'i.issue_no',
-                    'i.issue_date',
-                    'i.issue_qty',
                     'r.issue_qty as req_issue_qty',
-                    'i.created_by as issuer_id',
                     'r.requisition_no',
                     'r.requisition_date',
                     'r.created_by as req_user_id',
@@ -582,17 +577,63 @@ class RollUpdateController extends Controller
                             ELSE 'Unknown'
                         END as requisition_type
                     "),
-                    'r.requisition_qty'
+                    'r.requisition_qty',
+                    'rd.qty_seg'
+                )
+                ->leftJoin('mbm_store_inventory.st_requisition as r', 'rd.requisition_id', '=', 'r.id')
+                ->where(function ($query) use ($rollNos) {
+                    foreach ($rollNos as $rollNo) {
+                        $query->orWhere('rd.qty_seg', 'LIKE', '%' . $rollNo . '%');
+                    }
+                })
+                ->get()
+                ->mapWithKeys(function ($item) {
+                    $qtySeg = json_decode($item->qty_seg, true); // Decode the JSON
+                    $roll = null;
+                    foreach ($qtySeg as $key => $value) {
+                        if (isset($value['roll'])) {
+                            $roll = $value['roll'];
+                            break;
+                        }
+                    }
+                    if ($roll) {
+                        return [$roll => $item];
+                    }
+                    return [];
+                });
+                
+            // Issue
+            $issueData = DB::table('mbm_store_inventory.st_issue_roll as ir')
+                ->select(
+                    'ir.roll_no',
+                    'i.issue_no',
+                    'i.issue_date',
+                    'i.issue_qty',
+                    // 'r.issue_qty as req_issue_qty',
+                    'i.created_by as issuer_id',
+                    // 'r.requisition_no',
+                    // 'r.requisition_date',
+                    // 'r.created_by as req_user_id',
+                    // DB::raw("
+                    //     CASE 
+                    //         WHEN r.requisition_type = 1 THEN 'Initial'
+                    //         WHEN r.requisition_type = 2 THEN 'Bulk'
+                    //         WHEN r.requisition_type = 3 THEN 'Size Side'
+                    //         WHEN r.requisition_type = 4 THEN 'FTL'
+                    //         ELSE 'Unknown'
+                    //     END as requisition_type
+                    // "),
+                    // 'r.requisition_qty'
                 )
                 ->leftJoin('mbm_store_inventory.st_issue as i', 'i.id', '=', 'ir.issue_id')
-                ->leftJoin('mbm_store_inventory.st_requisition as r', 'i.requisition_id', '=', 'r.id')
+                // ->leftJoin('mbm_store_inventory.st_requisition as r', 'i.requisition_id', '=', 'r.id')
                 ->whereIn('ir.roll_no', $rollNos)
                 ->get()
                 ->keyBy('roll_no');
 
             // Collect unique user IDs from issuer and requisitioner
             $issuerIds = $issueData->pluck('issuer_id')->unique();
-            $reqUserIds = $issueData->pluck('req_user_id')->unique();
+            $reqUserIds = $requisitionData->pluck('req_user_id')->unique();
 
             // Merge and de duplicate all user IDs
             $allUserIds = $issuerIds->merge($reqUserIds)->unique()->values()->toArray();
@@ -610,7 +651,7 @@ class RollUpdateController extends Controller
             $warehouseNBin = $warehouseNBin->whereIn("unit_id", auth()->user()->unit_permissions());
             
             $binKeyName = $warehouseNBin->pluck('bin_name', 'bin_id');
-            $rolls->getCollection()->transform(function ($q) use ($issueData, $styles, $orders, $articles, $colors, $layInfos, $rollInfos, $binKeyName, $units, $users) {
+            $rolls->getCollection()->transform(function ($q) use ($issueData, $requisitionData, $styles, $orders, $articles, $colors, $layInfos, $rollInfos, $binKeyName, $units, $users) {
 
                 $q->checked = (int)$q->checked == 0 ? false : true;
                 $q->checked_from_server = (int)$q->checked == 0 ? false : true;
@@ -643,12 +684,13 @@ class RollUpdateController extends Controller
                 $q->laysheet_remaining_qty = isset($rollInfos[$q->roll_no]) ? $rollInfos[$q->roll_no]->laysheet_remaining_qty : 0;
                 // issue requisition
                 $issue = $issueData[$q->roll_no]??false;
-                $q->requisition_no = $issue && isset($issue->requisition_no) ? $issue->requisition_no : '-';
-                $q->requisition_date = $issue && isset($issue->requisition_date) ? $issue->requisition_date : '-';
-                $q->requisition_type = $issue && isset($issue->requisition_type) ? $issue->requisition_type : '-';
-                $q->requisition_qty = $issue && isset($issue->requisition_qty) ? $issue->requisition_qty : 0;
-                $q->requisition_by = $issue && isset($issue->req_user_id) ? ($users[$issue->req_user_id]??'-') : '-';
-                $q->r_issue_qty = $issue && isset($issue->req_issue_qty) ? $issue->req_issue_qty : 0;
+                $requisition = $requisitionData[$q->roll_no]??false;
+                $q->requisition_no = $requisition && isset($requisition->requisition_no) ? $requisition->requisition_no : '-';
+                $q->requisition_date = $requisition && isset($requisition->requisition_date) ? $requisition->requisition_date : '-';
+                $q->requisition_type = $requisition && isset($requisition->requisition_type) ? $requisition->requisition_type : '-';
+                $q->requisition_qty = $requisition && isset($requisition->requisition_qty) ? $requisition->requisition_qty : 0;
+                $q->requisition_by = $requisition && isset($requisition->req_user_id) ? ($users[$requisition->req_user_id]??'-') : '-';
+                $q->r_issue_qty = $requisition && isset($requisition->req_issue_qty) ? $requisition->req_issue_qty : 0;
                 
                 $q->issue_no = $issue && isset($issue->issue_no) ? $issue->issue_no : '-';
                 $q->issue_date = $issue && isset($issue->issue_date) ? $issue->issue_date : '-';

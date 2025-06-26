@@ -9,9 +9,11 @@
                     <a href="#">Maternity Leave</a>
                 </li>
                 <li class="active">Application List</li>
+                @if(auth()->user()->can('Maternity Payment'))
                 <li class="top-nav-btn">
                     <a href="{{url('hr/operation/maternity-leave')}}" target="_blank" class="btn btn-primary pull-right" >Application</i></a>
                 </li>
+                @endif
             </ul>
         </div>
 

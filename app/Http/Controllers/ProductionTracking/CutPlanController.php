@@ -2995,7 +2995,7 @@ class CutPlanController extends Controller
                 ->select('id', 'name')
                 ->orderBy('id', 'asc')
                 ->get();
-            if(empty($parts)) {
+            if(count($parts) == 0) {
                 DB::rollBack();
                 $data['message'] = "This style parts library data is not available!";
                 return $data;
@@ -3547,7 +3547,7 @@ class CutPlanController extends Controller
                 }
                 $cutMarkerSizeIds[] = $marker->cp_marker_id;
             }
-
+            
             if($counter > 0)
             {
                 // CutPlanMarker::whereIn('id',$cutMarkerSizeIds)->update(['bg_lock_status' => 1]);

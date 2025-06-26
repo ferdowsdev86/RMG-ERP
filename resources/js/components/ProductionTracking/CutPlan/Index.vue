@@ -1246,7 +1246,15 @@ export default {
                         title: "SL",
                         type: "sl",
                         isVisible: true,
-                        orderable: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "CPM",
+                        type: "text",
+                        key: "id",
+                        isVisible: true,
+                        orderable: false,
                         textAlign:'center'
                     },
                     {

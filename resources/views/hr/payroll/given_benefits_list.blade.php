@@ -24,9 +24,11 @@
                     <a href="#">Payroll</a>
                 </li>
                 <li class="active">End of Job Benefit List</li>
+                @if(auth()->user()->can('End of Job Benefits'))
                 <li class="top-nav-btn">
                     <a href="{{url('hr/payroll/benefits')}}" class="btn btn-sm btn-primary  pull-right" >End of Job Benefit</a>
                 </li>
+                @endif
             </ul><!-- /.breadcrumb -->
  
         </div>

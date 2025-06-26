@@ -6,10 +6,11 @@
         <div class="breadcrumbs ace-save-state" id="breadcrumbs">
             <ul class="breadcrumb">
                 <li>
-                    <i class="ace-icon fa fa-home home-icon"></i>
+                    <i class="ace-icon fa fa-bars"></i>
                     <a href="#">Wash</a>
                 </li>
-                <li><a href="#">Dashboard</a></li>
+                <li><a href="#">Booking</a></li>
+                <li class="active">Create</li>
             </ul>
         </div>
     </div>

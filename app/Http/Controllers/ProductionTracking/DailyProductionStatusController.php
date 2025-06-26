@@ -267,10 +267,10 @@ class DailyProductionStatusController extends Controller
                 return $p;
             });
             // dd('-----');
-            $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $request->unit_id)->whereIn('line_id', collect($getTarget)->pluck('hr_line_id'))->get();
+            $line_loading_plan = DB::table('line_loading_plan_edge')->where('unit_id', $request->unit_id)->whereIn('line_id', collect($getTarget)->pluck('hr_line_id'))->get();
             $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
             $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
-            $line_loading_target = DB::table('line_loading_target')->where('plan_date', $request->production_date)->whereIn('line_loading_id', $line_loading_plan->pluck('id'))->get();
+            $line_loading_target = DB::table('line_loading_target_edge')->where('plan_date', $request->production_date)->whereIn('line_loading_id', $line_loading_plan->pluck('id'))->get();
             $line_loading_target = $line_loading_target->groupBy('line_loading_id');
           
             $prodData = collect($getTarget)->sortBy('serial')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData, $line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target){
@@ -402,9 +402,9 @@ class DailyProductionStatusController extends Controller
             //                             ->groupBy('pt.hr_line_id')
             //                             ->get()->keyBy('hr_line_id')->toArray();
 
-            $lineWiseMonthlyPlan = DB::table('line_loading_plan as p')
+            $lineWiseMonthlyPlan = DB::table('line_loading_plan_edge as p')
                                         ->select('p.line_id', 'l.hr_line_name', DB::raw("SUM(`plan_target`) as total_plan"))
-                                        ->leftJoin('line_loading_target as t', 't.line_loading_id', 'p.id')
+                                        ->leftJoin('line_loading_target_edge as t', 't.line_loading_id', 'p.id')
                                         ->leftJoin('hr_line as l', 'l.hr_line_id', 'p.line_id')
                                         ->whereBetween('t.plan_date', [$startOfTheMonth, $productionDate->format('Y-m-d')])
                                         ->where('p.unit_id', $request->unit_id)
@@ -713,10 +713,10 @@ class DailyProductionStatusController extends Controller
             })->filter()->values();
 
             $monthYear = Carbon::parse($request->production_date)->format('Y-m');
-            $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $request->unit_id)->where('plan_month_year', $monthYear)->whereIn('line_id', collect($getTarget)->pluck('hr_line_id'))->get();
+            $line_loading_plan = DB::table('line_loading_plan_edge')->where('unit_id', $request->unit_id)->where('plan_month_year', $monthYear)->whereIn('line_id', collect($getTarget)->pluck('hr_line_id'))->get();
             $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
             $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
-            $line_loading_target_plan = DB::table('line_loading_target as t')->select('t.*', 'p.line_id')->leftJoin('line_loading_plan as p', 't.line_loading_id', 'p.id')->where('t.plan_date', $request->production_date)->whereIn('t.line_loading_id', $line_loading_plan->pluck('id'))->get();
+            $line_loading_target_plan = DB::table('line_loading_target_edge as t')->select('t.*', 'p.line_id')->leftJoin('line_loading_plan_edge as p', 't.line_loading_id', 'p.id')->where('t.plan_date', $request->production_date)->whereIn('t.line_loading_id', $line_loading_plan->pluck('id'))->get();
             $line_loading_target = $line_loading_target_plan->groupBy('line_loading_id');
             
             $lineWisePlan = collect($line_loading_target_plan)->groupBy('line_id', true)->map(function($q){
@@ -1126,10 +1126,10 @@ class DailyProductionStatusController extends Controller
                 return $p;
             });
 
-            $line_loading_plan = DB::table('line_loading_plan')->where('unit_id', $request->unit_id)->whereIn('line_id', collect($getTarget)->pluck('hr_line_id'))->get();
+            $line_loading_plan = DB::table('line_loading_plan_edge')->where('unit_id', $request->unit_id)->whereIn('line_id', collect($getTarget)->pluck('hr_line_id'))->get();
             $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_id']);
             $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
-            $line_loading_target = DB::table('line_loading_target')->where('plan_date', $request->production_date)->whereIn('line_loading_id', $line_loading_plan->pluck('id'))->get();
+            $line_loading_target = DB::table('line_loading_target_edge')->where('plan_date', $request->production_date)->whereIn('line_loading_id', $line_loading_plan->pluck('id'))->get();
             $line_loading_target = $line_loading_target->groupBy('line_loading_id');
             $dailyProductionStatusData = collect($getTarget)->sortBy('serial')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData, $line_loading_plan_l_p,$line_loading_plan_l_o, $line_loading_target){
                 

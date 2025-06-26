@@ -3032,7 +3032,7 @@ class SalesContractController extends Controller
         $sales = SalesContract::with("mr_buyer","mr_unit","approver", "buyer_contact")
             ->where("id", $id)
             ->first();
-        // dd($sales);
+        // dd($sales->elc_amend_date);
         $codes = $sales->hs_code ? array_unique(json_decode($sales->hs_code ?? [],true)) : [];
         // dd($codes);
 
@@ -3058,7 +3058,6 @@ class SalesContractController extends Controller
             ->keyBy("id");
             
         }
-        
         $last_amend = collect($amend)->last();
         $last_amend_id = collect($amend)->last()->id;
         if (!empty($request->amend_seclected_id)) {
@@ -3663,17 +3662,32 @@ class SalesContractController extends Controller
             $qty_difference = $total_qty - $secondLastAmend_contract_qty;
             $value_difference = $total_value - $secondLastAmend_contract_value;
             if ($sales->last_amend_no != 0) {
-                if ($qty_difference >= 0 && $value_difference >= 0) {
-                    $amendment_condition_levis =
-                        "Amend on " .
-                        date("F j, Y", strtotime($sales->elc_amend_date)) .
-                        " due to increased qty & value.";
-                } elseif ($qty_difference < 0 && $value_difference < 0) {
-                    $amendment_condition_levis =
-                        "Amend on " .
-                        date("F j, Y", strtotime($sales->elc_amend_date)) .
-                        " due to reduced qty & value.";
+                if(isset($type) &&  $type == 'lsa_sales_contract'){
+                    if ($qty_difference >= 0 && $value_difference >= 0) {
+                        $amendment_condition_levis =
+                            "Amend on " .
+                            date("F j, Y", strtotime($last_amend->amend_apparel_date)) .
+                            " due to increased qty & value.";
+                    } elseif ($qty_difference < 0 && $value_difference < 0) {
+                        $amendment_condition_levis =
+                            "Amend on " .
+                            date("F j, Y", strtotime($last_amend->amend_apparel_date)) .
+                            " due to reduced qty & value.";
+                    }
+                } else{
+                    if ($qty_difference >= 0 && $value_difference >= 0) {
+                        $amendment_condition_levis =
+                            "Amend on " .
+                            date("F j, Y", strtotime($sales->elc_amend_date)) .
+                            " due to increased qty & value.";
+                    } elseif ($qty_difference < 0 && $value_difference < 0) {
+                        $amendment_condition_levis =
+                            "Amend on " .
+                            date("F j, Y", strtotime($sales->elc_amend_date)) .
+                            " due to reduced qty & value.";
+                    }
                 }
+                
             }
             if(isset($type) &&  $type == 'lsa_sales_contract'){
                 $sales->total_value = collect($amend)->last()->lsa_value;;
@@ -3745,7 +3759,7 @@ class SalesContractController extends Controller
             "USD",
             '$',
             number_format($sales->total_value, 2, ".", ","),
-            date("F j, Y", strtotime($sales->apparel_issue_date ? $sales->apparel_issue_date : $sales->contract_issue_date)),
+            (isset($type) && $type == 'lsa_sales_contract')?date("F j, Y", strtotime($sales->apparel_issue_date ? $sales->apparel_issue_date : $sales->contract_issue_date)):date("F j, Y", strtotime($sales->contract_issue_date)),
             date("d-m-Y",strTotime($sales->close_date)),
             date("d-m-Y",strTotime($sales->lsd)),
             $sales->mr_unit->hr_unit_name,

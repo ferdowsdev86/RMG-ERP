@@ -54,6 +54,7 @@
 
         
         @include('inc/message')
+        @if(auth()->user()->can('End of Job Benefits'))
         <div class="panel panel-success" style="">
             <div class="panel-body">
                 {{Form::open(['url'=>'hr/payroll/benefits_save', 'class'=>'form-horizontal'])}}
@@ -128,6 +129,7 @@
                 {{Form::close()}}
             </div>
         </div>
+        @endif
         <div class="panel panel-success" style="">
             <div class="panel-body">
 

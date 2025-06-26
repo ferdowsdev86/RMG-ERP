@@ -18,18 +18,8 @@
                         <div class="panel">
                             <div class="panel-body">
                                 <div class="row" id="printAreaOdc">
-                                    <div class="col">
-                                        <div class="row">
-                                            <div class="col">
-                                                <div style="
-                                                                text-align: right !important;
-                                                            ">
-                                                    <img class="" :src="image_src" alt="Image Not Found"
-                                                        style="height: 65px" />
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row fixed-a4-height">
+                                    <div class="col-md-12 letter-container" :style="`background-image: url(${url}/assets/images/letterheads/${item?.hr_unit_short_name}.png);background-repeat: no-repeat;background-position: top center;background-size: cover;height: 100vh;padding-top: 150px;margin-top: 0px;`">
+                                        <div class="row fixed-a4-height" style="width:80%;margin: 0 auto;">
                                             <div class="col">
                                                 <p> {{ item.code }} ইং</p>
                                                 <br />
@@ -130,9 +120,17 @@
                                                     রপ্তানীকৃত পোষাক ব্যবহার উপকরনের ৬ (ছয়) মাসের রপ্তানিকৃত প্রয়োজনীয় কাপড় ও আনুদ্রব্যাদি আমদানি করিতে পারবে।
                                                 </p>
                                                 <br>
-                                                <p>জাতীয় রাজস্ব বোর্ডের আদেশ যার নথি নং ৩(১) শুল্কঃ রপ্তানি ও বন্ড/২০০১/৭০২(৮) তাং ১৩.১২.২০০৩ এবং অর্থ মন্ত্রণালয়ের এস, আর,ও নং- ২১৩-আইন/২০২৪/৬৫/ কাস্টমস, তারিখঃ ২৯/০৫/২০২৪ খ্রিষ্টাব্দ এর
+                                                <!-- <p>জাতীয় রাজস্ব বোর্ডের আদেশ যার নথি নং ৩(১) শুল্কঃ রপ্তানি ও বন্ড/২০০১/৭০২(৮) তাং ১৩.১২.২০০৩ এবং অর্থ মন্ত্রণালয়ের এস, আর,ও নং- ২১৩-আইন/২০২৪/৬৫/ কাস্টমস, তারিখঃ ২৯/০৫/২০২৪ খ্রিষ্টাব্দ এর
                                                     সংশোধনী এস. আর. ও নং- ২৪১-আইন/২০২৪/৮৩/ কাস্টমস, তারিখঃ ২৬/০৬/২০২৪ এবং বাণিজ্য মন্ত্রণালয়ের এস. আর. ও নং-৯২/আইন/২০২২ তাং ২০.০৪.২০২২ ইং মোতাবেক এই প্রত্যয়ন পত্র ইস্যু করা হইল।
                                                     বর্ণিত আমদানি চালানের পণ্য প্রাপ্যতার মধ্যে সীমাবদ্ধ থাকায় পণ্য ছাড়করণের ব্যাংকের কোন আপত্তি নেই।
+                                                </p> -->
+                                                 <p>
+                                                    অর্থ মন্ত্রনালয়ের জাতীয় রাজস্ব বোর্ড এর এস,আর,ও নং-213-আইন/2024/65/কাস্টমস,
+                                                    তারিখ-29/05/2024 খ্রিষ্টাব্দ এর সংশোধনী এস,আর,ও নং-241-আইন/2024/83/ কাস্টমস ,
+                                                    তারিখ-26/06/2024 খ্রিষ্টাব্দ ও এস,আর,ও নং-234/আইন/2025/56 কাস্টমস  তাং 29/05/2025 এ উপবিধি 7(4)
+                                                    ধারা মোতাবেক এবং বানিজ্য মন্ত্রনালয়ের এস,আর,ও নং-92/ আইন/2022 তাং 20/04/2022 মোতাবেক এই প্রত্যয়ন পত্র ইস্যু করা হইল।
+                                                    প্রতিষ্ঠানের অন্য কোন লিয়েন ব্যাংক কর্তৃক চলতি মেয়াদে এই রূপ কোন প্রত্যয়ন পত্র ইতিপূর্বে ইস্যু করা হয় নাই।
+                                                    বর্নিত আমদানি চালানের পন্য প্রাপ্যতার মধ্যে সীমাবদ্দ থাকায় পন্য ছাড়করনের ব্যাংকের কোন আপত্তি নেই
                                                 </p>
                                                 <br>
 
@@ -140,45 +138,6 @@
 
 
 
-                                            </div>
-                                        </div>
-                                        <div class="content-footer-part">
-                                            <div class="row bb-2" style="font-style: italic">
-                                                <p style="font-family: 'Italianno', cursive; color: #d0a446; font-weight: bolder;">
-                                                    {{ item.hr_unit_name }}
-                                                </p>
-                                            </div>
-                                            <div class="row footer-address-section">
-                                                <div class="col br-2">
-                                                    <p>
-                                                        <span style="font-weight: 700;">Factory:</span> {{
-                                                            item.hr_unit_address
-                                                        }}
-                                                    </p>
-                                                    <p>
-                                                        {{
-                                                            item.hr_unit_telephone
-                                                        }}
-                                                    </p>
-                                                    <p>
-                                                        Email:mbmcomm@mbmdhaka.com
-                                                    </p>
-                                                </div>
-                                                <div class="col">
-                                                    <p>
-                                                        <span style="font-weight: 700;">Corporate Office:</span> Plot:
-                                                        # 1358, Road # 50
-                                                        (old),9 (new)
-                                                    </p>
-                                                    <p>
-                                                        Avenue # 11, Mirpur
-                                                        DOHS,Dhaka, PABX:
-                                                        +8809611 411 411
-                                                    </p>
-                                                    <p>
-                                                        Email:info@mbmdhaka.com
-                                                    </p>
-                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -206,6 +165,7 @@ export default {
     name: "FocCertificate",
     data() {
         return {
+            url: window.location.origin,
             image_src: "",
             month: [
                 "January",
@@ -232,9 +192,12 @@ export default {
             var base_url = window.location.origin;
             var print = new SimplePrint({
                 styles: [
+                    // base_url + "/assets/css/bootstrap-5-2-0.css",
+                    // base_url + "/assets/css/print/commercial/odc-from-bank.css",
+                    // base_url + "/assets/css/print/commercial/footer.css",
+
                     base_url + "/assets/css/bootstrap-5-2-0.css",
-                    base_url + "/assets/css/print/commercial/odc-from-bank.css",
-                    base_url + "/assets/css/print/commercial/footer.css",
+                    base_url + "/assets/css/print/commercial/letterpad.css",
                 ],
             });
 
@@ -258,6 +221,10 @@ export default {
     border: 1px solid #000;
 }
 
+.fixed-a4-height {
+    margin-top: 150px !important;
+}
+
 .bb-2 {
     border-bottom: 2px solid #000;
 }
@@ -278,10 +245,10 @@ export default {
     margin-top: 5px;
 }
 
-.fixed-a4-height {
+/*.fixed-a4-height {
     height: 800px !important;
     min-height: 800px !important;
-}
+}*/
 
 .modal-footer {
     position: sticky;

@@ -57,9 +57,7 @@
                                     Factory Address :<br />
                                     GSL
                                     <br />
-                                    {{
-                                            item.hr_unit_address
-                                    }}
+                                    East Sadarpur, Ashulia, Savar, Dhaka
                                 </td>
                                 <td style="
                                         width: 50%;
@@ -68,7 +66,6 @@
                                     ">
                                     To Address : <br />
                                     {{ item.unit_name }} <br />
-                                    {{ item.address }}
                                 </td>
                             </tr>
                         </table>
@@ -102,7 +99,7 @@
                                         {{ item.transport_name }}
                                     </td>
                                     <td>
-                                        Drever Licence No :
+                                        Lock No. :
                                         {{ item.licence_no }}
                                     </td>
                                     <td>
@@ -135,6 +132,9 @@
                                         Color:
                                         {{ item.clr_name }}
                                     </td>
+                                </tr>
+                                <tr>
+                                    <td>Article: {{item.art_name}}</td>
                                 </tr>
                             </table>
                             <table class="table table-sm table-bordered mt-2" style="width:100%;" border="1">

@@ -876,7 +876,7 @@ class FocController extends Controller
             ->leftJoin('cm_file AS f', 'fc.file_id', 'f.id')
             ->leftJoin('hr_unit AS h', 'f.hr_unit', 'h.hr_unit_id')
             ->leftJoin('mr_buyer AS br', 'sc.mr_buyer_b_id', 'br.b_id')
-            ->select('f.file_no', 'b.bank_name', 'b.short_code', 'bb.branch_name', 'bb.address', 'br.b_shortname', 'h.hr_unit_name', 'h.hr_unit_logo', 'h.hr_unit_address', 'h.hr_unit_telephone')
+            ->select('f.file_no', 'b.bank_name', 'b.short_code', 'bb.branch_name', 'bb.address', 'br.b_shortname', 'h.hr_unit_name', 'h.hr_unit_short_name', 'h.hr_unit_logo', 'h.hr_unit_address', 'h.hr_unit_telephone')
             ->where('fc.id', $id)
             ->first();
 
@@ -954,6 +954,7 @@ class FocController extends Controller
                 'fc.uom_id',
                 'h.hr_unit_id',
                 'h.hr_unit_name',
+                'h.hr_unit_short_name',
                 'h.hr_unit_logo',
                 'h.hr_unit_address',
                 'h.hr_unit_telephone',

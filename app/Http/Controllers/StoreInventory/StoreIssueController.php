@@ -52,109 +52,109 @@ class StoreIssueController extends Controller
     {
         $colors = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
         $query = DB::table('mbm_store_inventory.st_issue as i')
-                    ->leftJoin('mbm_store_inventory.st_requisition as r','i.requisition_id', 'r.id')
-                    ->leftJoin('mbm_store_inventory.st_issue_details as sid', 'i.id', 'sid.issue_id')
-                    ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
-                    ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
-                    ->leftJoin('mr_buyer as b', 'r.buyer_id','b.b_id')
-                    ->leftJoin('users as u', 'r.approve_by','u.id')
-                    ->leftJoin('mr_material_category as mat','r.item_type','mat.mcat_id')
-                    ->leftJoin('mr_material_color as c', 'sid.clr_id', 'c.clr_id')
-                    ->select('r.*','mat.mcat_name as item_category','u.name as approval_name','i.issue_no',
-                    'b.b_shortname as buyer_name', 'sid.clr_id','i.issue_date','s.stl_no', 'o.order_code',
-                    'i.id as i_id', DB::raw('GROUP_CONCAT(DISTINCT c.clr_name ORDER BY c.clr_name ASC) as color_names'),
-                    DB::raw('GROUP_CONCAT(DISTINCT c.clr_addt_name ORDER BY c.clr_addt_name ASC) as clr_addt_name'),
-                    DB::raw("(SELECT name FROM users WHERE users.id = i.employee_id) as issued_to"),
-                    DB::raw("(SELECT name FROM users WHERE users.id = i.created_by) as issued_by"),
-                    'i.os_order_no','i.os_style_no'
-                    )
-                    ->whereIn('r.unit_id', auth()->user()->unit_permissions())
-                    ->when($request->filled('issue_no'), function ($q) use ($request) {
-                        $q->where('i.issue_no', 'LIKE',"%".$request->issue_no."%");
-                    })
-                    ->when($request->filled('po_no'), function ($q) use ($request) {
-                        $q->where('i.po_no', 'LIKE',"%".$request->po_no."%");
-                    })
-                    ->when($request->filled('item_category'), function ($q) use ($request) {
-                        $q->where('mat.mcat_name', 'LIKE',"%".$request->item_category."%");
-                    })
-                    ->when($request->filled('stl_no'), function ($q) use ($request) {
-                        $q->where('s.stl_no', 'LIKE',"%".$request->stl_no."%")->orWhere('i.os_style_no', 'LIKE',"%".$request->stl_no."%");
-                    })
-                    ->when($request->filled('order_code'), function ($q) use ($request) {
-                        $q->where('o.order_code', 'LIKE',"%".$request->order_code."%")->orWhere('i.os_order_no', 'LIKE',"%".$request->order_code."%");
-                    })
-                    ->when($request->filled('buyer_name'), function ($q) use ($request) {
-                        $q->where('b.b_shortname','LIKE',"%".$request->buyer_name."%");
-                    })
-                    ->when($request->filled('requisition_date'), function ($q) use ($request) {
-                        $q->where('r.requisition_date', $request->requisition_date);
-                    })
-                    ->when($request->filled('issue_date'), function ($q) use ($request) {
-                        $q->where('i.issue_date', $request->issue_date);
-                    })
-                    ->when($request->filled('search'), function ($q) use ($request) {
-                    $q->where(function ($o) use ($request) {
-                        $o->where('i.issue_no', 'like', "%{$request->search}%")
-                        ->orWhere('i.issue_date', 'like', "%{$request->search}%")
-                        ->orWhere('o.order_code', 'like', "%{$request->search}%")
-                        ->orWhere('r.po_no', 'like', "%{$request->search}%")
-                        ->orWhere('s.stl_no', 'like', "%{$request->search}%")
-                        ->orWhere('b.b_shortname', 'like', "%{$request->search}%")
-                        ->orWhere('u.name', 'like', "%{$request->search}%")
-                        ->orWhere('mat.mcat_name', 'like', "%{$request->search}%")
-                        ->orWhere('r.requisition_date', 'like', "%{$request->search}%");
-                    });
-                    })
-                    ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
-                        $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
-                    })
-                    ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
-                        $q->orderByDesc('id');
-                    })
-                    ->when($request->filled('range'), function ($q) use ($request) {
-                        $range = json_decode($request->range, true);
-                        if ($range && isset($range['from']) && isset($range['to']) && !empty($range['from']) && !empty($range['to'])) {
-                            $q->whereBetween('r.requisition_date', [$range['from'], $range['to']])
-                              ->orWhereBetween('i.issue_date', [$range['from'], $range['to']]);
-                        }
-                    })
-                    ->groupBy('i.id')
-                    ->when($request->filled('filter'), function ($q) use ($request, $colors) {
-                        $filter = json_decode($request->filter, true);
-                        $getUser = DB::table('users')->pluck('name', 'id');
-                        if ($filter) {
-                            foreach ($filter as $name => $value) {
-                                $value = trim($value);
-                                if (!empty($value)) {
-                                    switch ($name) {
-                                        case 'requisition_no':
-                                            $q->where('r.requisition_no', $value);
-                                            break;
-                                        case 'issue_qty':
-                                            $q->where('i.issue_qty', $value);
-                                            break;
-                                        case 'approval_name':
-                                            $filteredBuyerIds = $getUser->filter(function ($shortname) use ($value) {
-                                                return stripos($shortname, $value) !== false;
-                                            })->keys()->toArray();
-                                            $q->whereIn('r.approve_by', $filteredBuyerIds);
-                                                break;
-                                        case 'color_names':
-                                            $filteredColors = $colors->filter(function ($clr_name) use ($value) {
-                                                return stripos($clr_name, $value) !== false;
-                                            })->keys()->toArray();
-                                            $q->whereIn('sid.clr_id', $filteredColors);
-                                            break;
-                                        default:
-                                            $q->where($name, 'like', "%{$value}%");
-                                            break;
-                                    }
-                                }
+            ->leftJoin('mbm_store_inventory.st_requisition as r','i.requisition_id', 'r.id')
+            ->leftJoin('mbm_store_inventory.st_issue_details as sid', 'i.id', 'sid.issue_id')
+            ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
+            ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
+            ->leftJoin('mr_buyer as b', 'r.buyer_id','b.b_id')
+            ->leftJoin('users as u', 'r.approve_by','u.id')
+            ->leftJoin('mr_material_category as mat','r.item_type','mat.mcat_id')
+            ->leftJoin('mr_material_color as c', 'sid.clr_id', 'c.clr_id')
+            ->select('r.requisition_no', 'r.requisition_date', 'i.issue_qty','mat.mcat_name as item_category','u.name as approval_name','i.issue_no',
+            'b.b_shortname as buyer_name', 'sid.clr_id','i.issue_date','s.stl_no', 'o.order_code',
+            'i.id as i_id', DB::raw('GROUP_CONCAT(DISTINCT c.clr_name ORDER BY c.clr_name ASC) as color_names'),
+            DB::raw('GROUP_CONCAT(DISTINCT c.clr_addt_name ORDER BY c.clr_addt_name ASC) as clr_addt_name'),
+            DB::raw("(SELECT as_name FROM hr_as_basic_info WHERE hr_as_basic_info.as_id = i.employee_id) as issued_to"),
+            DB::raw("(SELECT name FROM users WHERE users.id = i.created_by) as issued_by"),
+            'i.os_order_no','i.os_style_no'
+            )
+            ->whereIn('r.unit_id', auth()->user()->unit_permissions())
+            ->when($request->filled('issue_no'), function ($q) use ($request) {
+                $q->where('i.issue_no', 'LIKE',"%".$request->issue_no."%");
+            })
+            ->when($request->filled('po_no'), function ($q) use ($request) {
+                $q->where('i.po_no', 'LIKE',"%".$request->po_no."%");
+            })
+            ->when($request->filled('item_category'), function ($q) use ($request) {
+                $q->where('mat.mcat_name', 'LIKE',"%".$request->item_category."%");
+            })
+            ->when($request->filled('stl_no'), function ($q) use ($request) {
+                $q->where('s.stl_no', 'LIKE',"%".$request->stl_no."%")->orWhere('i.os_style_no', 'LIKE',"%".$request->stl_no."%");
+            })
+            ->when($request->filled('order_code'), function ($q) use ($request) {
+                $q->where('o.order_code', 'LIKE',"%".$request->order_code."%")->orWhere('i.os_order_no', 'LIKE',"%".$request->order_code."%");
+            })
+            ->when($request->filled('buyer_name'), function ($q) use ($request) {
+                $q->where('b.b_shortname','LIKE',"%".$request->buyer_name."%");
+            })
+            ->when($request->filled('requisition_date'), function ($q) use ($request) {
+                $q->where('r.requisition_date', $request->requisition_date);
+            })
+            ->when($request->filled('issue_date'), function ($q) use ($request) {
+                $q->where('i.issue_date', $request->issue_date);
+            })
+            ->when($request->filled('search'), function ($q) use ($request) {
+            $q->where(function ($o) use ($request) {
+                $o->where('i.issue_no', 'like', "%{$request->search}%")
+                ->orWhere('i.issue_date', 'like', "%{$request->search}%")
+                ->orWhere('o.order_code', 'like', "%{$request->search}%")
+                ->orWhere('r.po_no', 'like', "%{$request->search}%")
+                ->orWhere('s.stl_no', 'like', "%{$request->search}%")
+                ->orWhere('b.b_shortname', 'like', "%{$request->search}%")
+                ->orWhere('u.name', 'like', "%{$request->search}%")
+                ->orWhere('mat.mcat_name', 'like', "%{$request->search}%")
+                ->orWhere('r.requisition_date', 'like', "%{$request->search}%");
+            });
+            })
+            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+            })
+            ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderByDesc('i.id');
+            })
+            ->when($request->filled('range'), function ($q) use ($request) {
+                $range = json_decode($request->range, true);
+                if ($range && isset($range['from']) && isset($range['to']) && !empty($range['from']) && !empty($range['to'])) {
+                    $q->whereBetween('r.requisition_date', [$range['from'], $range['to']])
+                      ->orWhereBetween('i.issue_date', [$range['from'], $range['to']]);
+                }
+            })
+            ->groupBy('i.id')
+            ->when($request->filled('filter'), function ($q) use ($request, $colors) {
+                $filter = json_decode($request->filter, true);
+                $getUser = DB::table('users')->pluck('name', 'id');
+                if ($filter) {
+                    foreach ($filter as $name => $value) {
+                        $value = trim($value);
+                        if (!empty($value)) {
+                            switch ($name) {
+                                case 'requisition_no':
+                                    $q->where('r.requisition_no', $value);
+                                    break;
+                                case 'issue_qty':
+                                    $q->where('i.issue_qty', $value);
+                                    break;
+                                case 'approval_name':
+                                    $filteredBuyerIds = $getUser->filter(function ($shortname) use ($value) {
+                                        return stripos($shortname, $value) !== false;
+                                    })->keys()->toArray();
+                                    $q->whereIn('r.approve_by', $filteredBuyerIds);
+                                        break;
+                                case 'color_names':
+                                    $filteredColors = $colors->filter(function ($clr_name) use ($value) {
+                                        return stripos($clr_name, $value) !== false;
+                                    })->keys()->toArray();
+                                    $q->whereIn('sid.clr_id', $filteredColors);
+                                    break;
+                                default:
+                                    $q->where($name, 'like', "%{$value}%");
+                                    break;
                             }
                         }
-                    });
-
+                    }
+                }
+            });
+        // dd($query->get());
         // Fetch additional data
         $buyer = buyer_by_id();
         $itemCat = item_category_by_id();
@@ -2737,6 +2737,7 @@ class StoreIssueController extends Controller
 
                 $totalIssueQty = 0;
                 $totalReqQty = 0;
+                $issueTotalQty = 0;
                 // $req_details = collect($req_details)->whereNotNull('approved_consumption');
                 foreach ($req_details as $dkey => $value) {
                     if($value['issue_qty'] > 0){
@@ -2744,9 +2745,11 @@ class StoreIssueController extends Controller
                         $rollStageWise = collect($value['qty_seg'])->groupBy('roll_stage')->map(function($q){
                             return $q->sum('qty');
                         });
+
                         $totalIssueQty += $value['total_issue_qty'];
                         $masterIssueQty += $value['total_issue_qty'];
                         $totalReqQty += $value['total_req_qty'];
+                        $issueTotalQty += $value['issue_qty']; 
                         $qty = $getStock['qty'] - ($rollStageWise[1]??0);
                         $stock = $getStock['stock'] - ($rollStageWise[2]??0);
                         $getStock['qty'] = $qty;
@@ -2794,7 +2797,7 @@ class StoreIssueController extends Controller
                 }
 
                 // update total issue qty
-                StoreInventoryIssue::where('id', $issueId)->update(['issue_qty' => $totalIssueQty]);
+                StoreInventoryIssue::where('id', $issueId)->update(['issue_qty' => $issueTotalQty]);
 
                 // update requisition
                 $reqTotalQty = $requisition['req_issue_qty'] + $totalIssueQty;
@@ -2803,7 +2806,7 @@ class StoreIssueController extends Controller
                    $deliveryStatus = 1;
                 }
 
-                DB::table('mbm_store_inventory.st_requisition')->where('id', $value['requisition_id'])->update(['issue_qty'=>$reqTotalQty, 'delivery_status' => $deliveryStatus]);
+                DB::table('mbm_store_inventory.st_requisition')->where('id', $value['requisition_id'])->update(['issue_qty'=>$totalIssueQty, 'delivery_status' => $deliveryStatus]);
             }
             // dd($issueDe, $details_roll);
             // update requisition details

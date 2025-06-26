@@ -307,7 +307,9 @@ class GSLChallanController extends Controller
         ->when(!empty($request->sup_roll_no),function($q) use ($request){
             $q->where('fcr.sup_roll_no','LIKE',"%".$request->sup_roll_no."%");
         })
-        ->where('fcr.unit_id',$request->unit_id)
+        ->when(!auth()->user()->hasRole('Super Admin'),function($q) use ($request){
+            $q->where('fcr.unit_id',$request->unit_id);
+        })
         ->whereRaw("COALESCE(gio.os_unit_id,o.os_unit_id) = ? ",[$request->os_unit_id])
         ->whereRaw("COALESCE(gio.type, o.type) LIKE ?", ['C%'])
         ->get();

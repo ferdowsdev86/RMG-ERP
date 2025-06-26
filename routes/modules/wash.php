@@ -6,4 +6,5 @@ Route::prefix('/wash')->as('wash.')->group(function (){
     Route::get('/', 'Wash\DashboardController@index');
     Route::resource('/booking', 'Wash\BookingController');
     Route::get('get-order-booking-items', 'Wash\BookingController@getOrderBookingItems');
+    Route::post('get-selected-style-stone-types', 'Wash\BookingController@getSelectedStyleStoneTypes');
 });

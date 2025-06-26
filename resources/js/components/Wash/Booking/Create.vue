@@ -42,23 +42,92 @@
                                     <label for="buyer">Buyer </label>
                                 </div>
                             </div>
-                            <!-- add supplier before saving -->
-                            <!-- 
-                            <div class='col-sm-2 pr-0'>
-                                <div class="form-group has-float-label has-required mb-0">
-                                    <v-select v-model="fields.booking_supplier_id" :options="attributes.booking_supplier" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="supplier" >
-                                        <template slot="option.sup_id" slot-scope="option">
-                                          <div style="display: flex; align-items: baseline">
-                                            <p>{{ option.sup_name }}</p>
-                                          </div>
-                                        </template>
-                                    </v-select>
-                                    <label for="supplier">Supplier</label>
-                                </div>
-                            </div> -->
                             <div class="col-sm-1">
                                 <button type="button" class="btn btn-primary btn-sm" @click="bookingFilter()">
                                     <i class="fa fa-search"></i> 
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3" v-if="fields.getStoneTypes && parseFloat(fields.getStoneTypes.length) > 0">
+                            <div class="col-lg-12">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr class="text-center bg-aliceblue">
+                                            <th class="py-1" width="100">Sl</th>
+                                            <th class="py-1">Item Name</th>
+                                            <th class="py-1" width="200">UOM</th>
+                                            <th class="py-1" width="150">Qty</th>
+                                            <th class="py-1" width="150">Price</th>
+                                            <th class="py-1" width="150">Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(dt, i) in fields.getStoneTypes" :key="i">
+                                            <td width="100" class="text-center">{{ i+1 }}</td>
+                                            <td>{{ dt.stone_name }}</td>
+                                            <td width="200" class="text-center">
+                                                <v-select v-model="dt.uom_id" :options="attributes.uom" label="measurement_short_name" :reduce="name=>name.id" placeholder="Choose UoM..." id="uom_id">
+                                                </v-select>
+                                            </td>
+                                            <td width="150">
+                                                <input type="number" class="form-control text-center" v-model="dt.qty" @input="getCalc(dt)" placeholder="Qty">
+                                            </td>
+                                            <td width="150">
+                                                <input type="number" class="form-control text-right" v-model="dt.price" @input="getCalc(dt)" placeholder="Unit Price">
+                                            </td>
+                                            <td width="150">
+                                                <input type="number" class="form-control text-right" v-model="dt.total" disabled>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3" v-if="fields.getStoneData && parseFloat(fields.getStoneData.length) > 0">
+                            <div class="col-lg-12">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr class="text-center bg-aliceblue">
+                                            <th class="py-1" width="100">Sl</th>
+                                            <th class="py-1">Style No</th>
+                                            <th class="py-1" width="150">Qty</th>                                            
+                                            <th class="py-1" width="150">Order No</th>
+                                            <th class="py-1" width="150">Item</th>
+                                            <th class="py-1" width="150">Qty</th>
+                                            <th class="py-1" width="150">Unit Price</th>
+                                            <th class="py-1" width="150">Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(dt, k) in fields.getStoneData" :key="k">
+                                            <td width="100" class="text-center">{{ k+1 }}</td>
+                                            <td>{{ dt.style }}</td>
+                                            <td class="text-center">{{ dt.order_qty }}</td>
+                                            <td>{{ dt.order_code }}</td>
+                                            <td>{{ dt.stone_name }}</td>
+                                            <td class="text-center">{{ dt.qty }}</td>
+                                            <td class="text-right">{{ dt.unit_price }}</td>
+                                            <td class="text-right">{{ dt.total_price }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="row" v-if="fields.getStoneData && parseFloat(fields.getStoneData.length) > 0">
+                            <!-- add supplier before saving --> 
+                            <div class="col-lg-8"></div>                           
+                            <div class='col-lg-2 text-right'>
+                                <div class="form-group has-float-label has-required mb-0">
+                                    <v-select v-model="fields.supplier_id" :options="attributes.booking_supplier" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="supplier" >
+                                    </v-select>
+                                    <label for="supplier">Supplier</label>
+                                </div>
+                            </div>
+                            <div class="col-lg-2 text-right">
+                                <button class=" btn btn-sm btn-outline-success confirm-disbursed" @click="save">
+                                    <i class="las la-save"></i> Save
                                 </button>
                             </div>
                         </div>
@@ -193,25 +262,15 @@
                     </div>
 
                     <div class="modal-footer">
-                        <div class="form-group has-float-label" v-if="libraryType">
-                            <label>Form Type</label>
-                            <div style="border:1px solid #d1d1d1;padding: 5px;">
-                                <input type="radio" name="library_type" v-model="fields.library_type" value="1"/> Library Wise
-                                <input type="radio" name="library_type" v-model="fields.library_type" value="2"/> Manual
-                                <input type="radio" name="library_type" v-model="fields.library_type" value="3"/> IE Library
+                        <div class="row w-50">
+                            <div class="col-lg-4"></div>
+                            <div class="col-lg-4">
+                                <p><b>Garments Qty: <label class="text-primary">{{ check_garment_qty }}</label> </b></p>
                             </div>
-                        </div>
-                        <div style="display: flex; justify-content: center;">
-                            <div class="info-box1 has-float-text">
-                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Garments Qty"  class="number fwb">{{ check_garment_qty }}</a>
-                                <p><b>Garments Qty</b></p>
+                            <div class="col-lg-4 text-right">
+                                <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" @click="selectedOk"><i class="las la-check"></i> Done</button>
+                                <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal" @click="allCheckedReset"><i class="las la-times"></i> Cancel </a>
                             </div>
-                        </div>
-                        <div class="inner_buttons">
-                            <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" @click="selectedOk">
-                                <i class="las la-check"></i> Done
-                            </button>
-                            <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal" @click="allCheckedReset"><i class="las la-times"></i> Cancel </a>
                         </div>
                     </div>
                 </div>
@@ -237,31 +296,13 @@ export default {
                 unit_id: '',
                 buyer_id: '',
                 supplier_id: '',
-                booking_supplier_id: '',
-                shipment_date: '',
-                remarks: '',
-                description: '',
-                booking_category: 'Assort',
-                po_status: 'yes',
-                zipper_uom:'',
-                auto_pi:'',
                 all_checked:[],
-                library_type:1,
+                getStoneTypes: [],
+                getStoneData: [],
             },
-            inputs: {
-                total_booking_qty: 0,
-                total_booking_value: 0,
-            },
-            articles:[],
             check_garment_qty:0,
-            getdata:[],
-            getThreadBrand: ['Astra', 'Dual Duty', 'Epic', 'PPC'],
             //1 for bulk, 2 for sample, 3 for combine, 4 for chemical, 5 for SMS, 6 for Sample Courier, 7 for 2nd quality, 8 for Liability, 9 for Excess Quantity, 10 for replenishment, 99 for Dummy
             orderTypes: ['', 'Bulk', 'Sample', 'Combine', 'Chemical', 'SMS', 'Sample Courier', '2nd Quality', 'Liability', 'Excess Quantity', 'Replenishment', 'Dummy'],
-            getBookingCategory: ['Greige', 'Assort'],
-            getBookingPo: ['yes', 'no'],
-            singleBom:{},
-            summary:{},
             chooseItem: {},
             searchValue:"",
             searchOrder:"",
@@ -269,21 +310,10 @@ export default {
             searchStyle:"",
             searchSeason:"",
             searchItem:"",
-            searchArticle:"",
-            searchSalesContract:"",
             searchOrderType:"",
             selectedItems:[],
             errors: {},
-            shades:[],
-            texes:[],
-            thread_brands:[],
-            tapes:[],
-            editIndex:'',
-            checkAll:'',
-            article_measurements:[],
-            bookingGreigeFlag: false,
-            bookingPoFlag: true,
-            bookingCatFlag: false
+            checkAll:''
         }
     },
     computed:{
@@ -364,11 +394,6 @@ export default {
                             (item.item_name
                         ?.toLowerCase()
                         .includes(
-                            this.searchArticle.toLowerCase().trim()))
-                            &&
-                            (item.season_name
-                        ?.toLowerCase()
-                        .includes(
                             this.searchSeason.toLowerCase().trim()))
                             &&
                             (item.stl_no
@@ -403,8 +428,6 @@ export default {
                 if(response.data.type == 'success'){
                     this.pageLoader = false;
                     this.attributes = response.data.values;
-                    // this.fields.carton_types = this.attributes.carton_types;
-                    // this.fields.library_type = 1;
                 }else{
                     $.notify(response.data.message, response.data.type);
                 }
@@ -502,99 +525,60 @@ export default {
             }
         },
         selectedOk(){
+            console.log(this.selectedItems);
             if(this.selectedItems.length > 0){
                 $('.app-loader').show();
-                let baseUrl = this.url+'/merch/selected-order-item-booking';
-                if(this.fields.booking_category === 'Greige'){
-                    baseUrl = this.url+'/merch/selected-order-group-item-booking';
-                }
+                let baseUrl = this.url+'/wash/get-selected-style-stone-types';
                 axios.post(baseUrl, {
-                    booking_supplier_id:this.fields.booking_supplier_id,
-                    buyer_id:this.fields.buyer_id,
-                    po_status:this.fields.po_status,
-                    booking_category:this.fields.booking_category,
-                    items:this.selectedItems,
-                    library_type: this.fields.library_type
+                    items: this.selectedItems
                 })
-                .then(response => {
+                .then(rsp => {
+                    // console.log(rsp);
                     $('.app-loader').hide();
-                    if(this.fields.booking_category == 'Greige'){
-                        this.bookingGreigeFlag = true;
-                    }else{
-                        this.bookingGreigeFlag = false;
-                    }
-
-                    // console.log(response.data)
-                    if(response.data.type === 'success'){
-                        this.dataLoading = false;
-                        this.getdata = response.data.value;
-                        this.singleBom = {};
-                        this.editIndex = '';
-                        this.fields.description = '';
-                        this.articles = response.data.articles;
-                        if(this.fields.booking_category == 'Greige'){
-                            this.summary = response.data.summary;
-                        }else{
-                            this.summary = response.data.summary.item;
-                            this.fields.supplier_type = response.data.summary.item[0].supplier_type;
-                            this.fields.shipment_date = this.attributes.date;
-
-                            if (response.data.summary.item[0].item_name === 'Thread' || response.data.summary.item[0].item_name === 'D-CORE') {
-                                this.editIndex = "";
-                                this.fields.description = response.data.summary.item_description;
-                                this.shades = response.data.shades;
-                                this.texes = [2,3].includes(parseInt(this.fields.library_type)) ? response.data.texes : [];
-                                this.thread_brands = response.data.thread_brands;
-                                if(parseInt(this.fields.library_type) == 1)
-                                {
-                                    Object.values(response.data.summary.item).forEach((items,key) => {
-                                        Object.values(items.orderDetails).forEach((itemsDe,key1) => {
-                                            Object.values(itemsDe.orderPo).forEach((order,index) => {
-                                                response.data.summary.item[key].orderDetails[key1].orderPo[index].shades = Object.values(order.shades);
-                                            });
-                                        });
-                                    });
-                                }
-                                this.singleBom = response.data.summary.item;
-                            } else if (response.data.summary.item[0].item_name === 'Zipper' || response.data.summary.item[0].item_name === 'Hidden Zipper' || response.data.summary.item[0].item_name === 'Drawcord') {
-                                this.editIndex = "";
-                                this.fields.description = response.data.summary.item_description;
-
-                                this.tapes = response.data.tapes;
-                                this.article_measurements = response.data.article_measurements;
-                                this.singleBom = response.data.summary.item;
-                                this.zipperOnLoadComponentCalcultation();
-                            }else{
-                                this.dataLoading = true;
-                            }
-                        }
-                        $('.close').click();
-                    }else{
-                        $.notify(response.data.message, response.data.type);
-                    }
-                })
-                .catch(error => {
+                    $("#right_modal_common").modal('hide');
+                    this.dataLoading = false;
+                    this.fields.getStoneTypes = rsp.data.stone_types;
+                    this.fields.getStoneData = rsp.data.data;
+                    console.log(this.fields.getStoneData.length);
+                }).catch(error => {
                     $('.app-loader').hide();
-                    $.notify("Something wrong, please try again!", 'error');
+                    // $.notify("Something wrong, please try again!", 'error');
                     console.log(error);
                     console.log('error');
+                });
+            }
+        },
+        save(){
+            if(this.selectedItems.length > 0){
+                $('.app-loader').show();
+                let baseUrl = this.url+'/wash/booking';
+                axios.post(baseUrl, {
+                    params: this.fields
                 })
-            }else{
-                $.notify('No item choose!', 'error');
+                .then(rsp => {
+                    console.log(rsp);
+                    $('.app-loader').hide();
+                    this.dataLoading = false;
+                    this.fields.getStoneTypes = [];
+                    this.fields.getStoneData = [];
+                }).catch(error => {
+                    $('.app-loader').hide();
+                    // $.notify("Something wrong, please try again!", 'error');
+                    console.log(error);
+                    console.log('error');
+                });
             }
         },
         itemOnChange(item, event){
             let qty = 0;
-            if(item.garments_qty !== '' && item.garments_qty !== null){
-                qty = item.garments_qty;
+            if(item.order_qty !== '' && item.order_qty !== null){
+                qty = item.order_qty;
             }
-            let req_qty = item.precost_req_qty;
+            
             if(event.target.checked){
                 this.check_garment_qty += parseInt(qty);
-                this.check_req_qty += parseFloat(req_qty);
             }else{
                 this.check_garment_qty -= parseInt(qty);
-                this.check_req_qty -= parseFloat(req_qty);
             }
             this.itemCheck();
         },
@@ -617,10 +601,67 @@ export default {
             });
             this.libraryType = items > 0 ? true : false;
         },
+        allChecked() {
+            this.check_garment_qty = 0;
+            let items = 0;
+            if ( document.getElementById('itemAll').checked==true) {
+
+                for (let i = 0; i < Object.values(this.orderList).length; i++)
+                {
+                    if(this.orderList[i].order_qty !== '' && this.orderList[i].order_qty !== null){
+                        this.check_garment_qty += parseInt(this.orderList[i].order_qty);
+                    }
+
+                    if(document.getElementById('item-'+this.orderList[i].id).disabled== false && document.getElementById('item-'+this.orderList[i].id).checked == false)
+                    {
+                        document.getElementById('item-'+this.orderList[i].id).checked = true;
+                        this.selectedItems.push(this.orderList[i]);
+                        items++;
+                    }
+                }
+            }
+            this.libraryType = items > 0 ? true : false;
+            if (document.getElementById('itemAll').checked==false) {
+                for (let i = 0; i < Object.values(this.orderList).length; i++)
+                {
+                    if(document.getElementById('item-'+this.orderList[i].id).disabled== false)
+                    {
+                        document.getElementById('item-'+this.orderList[i].id).checked = false;
+                    }
+
+                    for (let j = 0; j < Object.values(this.selectedItems).length; j++)
+                    {
+                    if(this.selectedItems[j].id == this.orderList[i].id)
+                    {
+                        this.selectedItems.splice(j, 1);
+                    }
+
+                    }
+                }
+                this.check_garment_qty = 0;
+                // this.selectedItems=[];
+            }
+        },
+        getCalc(dt){
+            let total = dt.qty * dt.price;
+            dt.total = total ?? 0;
+
+            this.fields.getStoneData.forEach(el => {                
+                if(el.stone_id == dt.stone_id){
+                    const stone_qty = dt.total_order_qty > 0 ? (dt.qty / dt.total_order_qty) * el.order_qty : 0;
+                    el.qty = parseFloat(stone_qty).toFixed(0),
+                    el.unit_price = dt.price ?? 0,
+                    el.total_price = parseFloat(el.qty * el.unit_price).toFixed(2)
+                }
+            });
+        }
     }    
 }
 </script>
 <style scoped>
+    .bg-aliceblue{
+        background: aliceblue;
+    }
     .color-bar1 li {
         display: inline-block;
         vertical-align: middle;

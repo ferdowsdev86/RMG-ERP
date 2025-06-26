@@ -295,8 +295,8 @@ class GSLChallanController extends Controller
 
         ->when(!empty($request->os_order_code), function($q) use ($request){
             $q->where(function($sub) use ($request){
-                $sub->whereRaw("COALESCE(gio.os_order_code, o.os_order_code) LIKE ?", ["%".$request->os_order_code."%"])
-                    ->orWhereRaw("COALESCE(gio.mr_order_code, o.mr_order_code) LIKE ?", ["%".$request->os_order_code."%"]);
+                $sub->whereRaw("COALESCE(o.os_order_code,gio.os_order_code) LIKE ?", ["%".$request->os_order_code."%"])
+                    ->orWhereRaw("COALESCE(o.mr_order_code,gio.mr_order_code) LIKE ?", ["%".$request->os_order_code."%"]);
             });
         })
 

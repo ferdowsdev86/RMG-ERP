@@ -758,7 +758,7 @@ class BankAcceptanceEntryController extends Controller
 
             if(count($data->acceptance_commission_accounts) > 0)
             {
-                $entries = Entry::where(['subject_id' => $bank_acceptance->id,'subject_type' => 'acceptance_commission'])->get();
+                $entries = Entry::where(['subject_id' => $bank_acceptance->id,'subject_type' => 'acceptance_commission'])->where('date','>=','2025-05-01')->get();
                 if(!$entries->isEmpty())
                 {
                     foreach ($entries as $entry) {
@@ -798,7 +798,7 @@ class BankAcceptanceEntryController extends Controller
                         $value['type'],
                         $value['status']
                     ];
-                    if($acceptance_comm > 0 && $coa_id)
+                    if($acceptance_comm > 0 && $coa_id && $acceptance_comm_date >= '2025-05-01')
                     {
                         $lc_commission_json_data = (object)[
                             'source_point' => 'GIT Acceptance Commission',

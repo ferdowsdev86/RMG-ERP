@@ -21,7 +21,7 @@
                                 <div class="row" id="printAreaOdc">
                                     <div class="col-md-12 letter-container"
                                         :style="`background-image: url(${url}/assets/images/letterheads/${item.unit?.hr_unit_short_name}.png);background-repeat: no-repeat;background-position: top center;background-size: cover;height: 100vh;padding-top: 150px;margin-top: 0px;`">
-                                        <div class="row fixed-a4-height" style="width:90%;margin: 0 auto;">
+                                        <div class="row fixed-a4-height" style="width:80%;margin: 0 auto;">
                                             <div class="col">
                                                 <p>
                                                     {{ item.unit.hr_unit_short_name }}-{{

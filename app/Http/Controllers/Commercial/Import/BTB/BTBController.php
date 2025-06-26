@@ -654,7 +654,7 @@ class BTBController extends Controller
                                                 'source' => $value['id'],
                                             ]);
                                         }
-                                        $this->financeService->saveLedgerEntries(5,date('Y-m-d H:i:s'), 1, '', 'GIT', $reverse_items, $entry->exchange_rate_id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $reverse_json_data);
+                                        $this->financeService->saveLedgerEntries(5,date('Y-m-d H:i:s',strtotime($entry->date)), 1, '', 'GIT', $reverse_items, $entry->exchange_rate_id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $reverse_json_data);
                                     }
 
                                     if($lc_charge > 0  && $bank_coa->lc_charge_acc_id && !empty($default_coa['lc_com_cha_acc_id']))

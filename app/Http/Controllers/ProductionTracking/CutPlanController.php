@@ -2995,7 +2995,7 @@ class CutPlanController extends Controller
                 ->select('id', 'name')
                 ->orderBy('id', 'asc')
                 ->get();
-            if(empty($parts)) {
+            if(count($parts) == 0) {
                 DB::rollBack();
                 $data['message'] = "This style parts library data is not available!";
                 return $data;
@@ -3012,6 +3012,7 @@ class CutPlanController extends Controller
                     return $q->pluck('cut_qty', 'size_index');
                 });
             $sizeWiseRecode = [];
+            // dd($makerStatement);
             $markerRecode = collect($makerStatement)
                 ->map(function($q)use($poData, $markerSize, $maxSize, $sizeWiseRecode, $style,$cutPlanMaster,$os_order_ids){
                     $q = (object) $q;
@@ -3034,6 +3035,7 @@ class CutPlanController extends Controller
                     }
                     $cutMark = $markerSize[$q->id]??'';
                     $cutMarkSet = [];
+
                     foreach ($cutMark as $key => $cut) {
                         $cvalue = 0;
                         $tCut = (int)$cut;
@@ -3085,14 +3087,14 @@ class CutPlanController extends Controller
                                         
                                         $cutShades[] = $value;
                                     }
+                                    $cutMarkSet[$key][] = ['qty'=>$cutQty, 'ratio'=>$remainCut+1, 'shades'=> $cutShades];
                                 }
-                                $cutMarkSet[$key][] = ['qty'=>$cutQty, 'ratio'=>$remainCut+1, 'shades'=> $cutShades];
                             }
                         }else{
                             $cutMarkSet[$key][] = ['qty'=>$cutQty, 'ratio'=>$cut];
                         }
                     }
-                    
+                    // dd($cutMarkSet);
                     foreach ($poData as $pd) {
                         $pd = (object) $pd;
                         $poz = [];
@@ -3545,7 +3547,7 @@ class CutPlanController extends Controller
                 }
                 $cutMarkerSizeIds[] = $marker->cp_marker_id;
             }
-
+            
             if($counter > 0)
             {
                 // CutPlanMarker::whereIn('id',$cutMarkerSizeIds)->update(['bg_lock_status' => 1]);

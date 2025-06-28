@@ -43,24 +43,8 @@
                         <div class="panel">
                             <div class="panel-body">
                                 <div class="row" id="printAreaOdc">
-                                    <div  class="col">
-                                        <div class="row">
-                                            <div class="col">
-                                                <div
-                                                    style="
-                                                        text-align: right !important;
-                                                    "
-                                                >
-                                                    <img
-                                                        class=""
-                                                        :src="image_src"
-                                                        alt="Image Not Found"
-                                                        style="height: 70px"
-                                                    />
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row fixed-a4-height">
+                                    <div class="col-md-12 letter-container" :style="`background-image: url(${url}/assets/images/letterheads/${item.unit?.hr_unit_short_name}.png);background-repeat: no-repeat;background-position: top center;background-size: cover;height: 100vh;padding-top: 150px;margin-top: 0px;`">
+                                        <div class="row fixed-a4-height" style="width:80%;margin: 0 auto;">
                                             <div class="col">
                                                 <div v-if="item.import_master.orig_s_g" style="margin: 0 auto; width: 210px; outline: solid 4px black;">
                                                     <p style="text-align: center;">
@@ -234,52 +218,6 @@
 
                                             </div>
                                         </div>
-                                        <div class="content-footer-part">
-                                            <div
-                                                class="row bb-2"
-                                                style="font-style: italic"
-                                            >
-                                                <p style="font-family: 'Italianno', cursive; color: #d0a446; font-weight: bolder;">
-                                                    {{ item.unit.hr_unit_name }}
-                                                </p>
-                                            </div>
-                                            <div
-                                                class="row footer-address-section"
-                                            >
-                                                <div class="col br-2">
-                                                    <p>
-                                                        <span style="font-weight: 700;">Factory:</span> {{
-                                                            item.unit
-                                                                .hr_unit_address
-                                                        }}
-                                                    </p>
-                                                    <p>
-                                                        {{
-                                                            item.unit
-                                                                .hr_unit_telephone
-                                                        }}
-                                                    </p>
-                                                    <p>
-                                                        Email:mbmcomm@mbmdhaka.com
-                                                    </p>
-                                                </div>
-                                                <div class="col">
-                                                    <p>
-                                                        <span style="font-weight: 700;">Corporate Office:</span> Plot:
-                                                        # 1358, Road # 50
-                                                        (old),9 (new)
-                                                    </p>
-                                                    <p>
-                                                        Avenue # 11, Mirpur
-                                                        DOHS,Dhaka, PABX:
-                                                        +8809611 411 411
-                                                    </p>
-                                                    <p>
-                                                        Email:info@mbmdhaka.com
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
                                     </div>
 
                                 </div>
@@ -314,6 +252,7 @@ export default {
     name: "CFForwardingDocument",
     data() {
         return {
+            url: window.location.origin,
             date: new Date(),
             image_src: "",
             shipping_guarantee_mode: "",
@@ -350,9 +289,11 @@ export default {
             var base_url = window.location.origin;
             var print = new SimplePrint({
                 styles: [
+                    // base_url + "/assets/css/bootstrap-5-2-0.css",
+                    // base_url + "/assets/css/print/commercial/cf_forwarding.css",
+                    // base_url + "/assets/css/print/commercial/footer.css",
                     base_url + "/assets/css/bootstrap-5-2-0.css",
-                    base_url + "/assets/css/print/commercial/cf_forwarding.css",
-                    base_url + "/assets/css/print/commercial/footer.css",
+                    base_url + "/assets/css/print/commercial/letterpad.css",
                 ],
             });
 
@@ -370,6 +311,10 @@ export default {
 
 .fixed-a4-height table.table-bordered > tbody > tr > td {
     border: 1px solid #000;
+}
+
+.fixed-a4-height {
+    margin-top: 150px !important;
 }
 
 .bb-2 {
@@ -391,10 +336,10 @@ export default {
     margin-top: 5px;
 }
 
-.fixed-a4-height {
-    /* height: 800px !important; */
+/* .fixed-a4-height {
+    height: 800px !important;
     min-height: 800px !important;
-}
+} */
 
 .modal-footer {
     position: sticky;

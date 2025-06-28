@@ -298,7 +298,7 @@
       @endif
 
 
-      @if(auth()->user()->canany(['Define Shift Roster','Job Card','Attendance Operation','Employee Shift Assign','Shift Assign','Holiday Roster','Yearly Holiday','Payslip','Salary Sheet','Retirement','Earn Leave Payment','Maternity Payment','Station Card','Salary Generate - HR','Salary Audit - Audit','Salary Verify - Accounts','Salary Confirmation - Management', 'Incentive Bonus Operation', 'Attendance Report']))
+      @if(auth()->user()->canany(['Define Shift Roster','Job Card','Attendance Operation','Employee Shift Assign','Shift Assign','Holiday Roster','Yearly Holiday','Payslip','Salary Sheet','Retirement','Earn Leave Payment','Maternity Payment','Maternity Payment View','Station Card','Salary Generate - HR','Salary Audit - Audit','Salary Verify - Accounts','Salary Confirmation - Management', 'Incentive Bonus Operation', 'Attendance Report', 'End of Job Report']))
       <li class="@if($segment2 == 'operation') active @endif">
          <a href="#operation" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-tools"></i><span>Operation</span><i class="las la-angle-right iq-arrow-right"></i></a>
          <ul id="operation" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
@@ -391,9 +391,19 @@
             {{-- <li class="@if($segment3 == 'fixed-salary-sheet') active @endif">
                <a href="{{ url('hr/operation/fixed-salary-sheet') }}"><i class="las la-file-invoice-dollar"></i>Fixed Salary Sheet</a>
             </li> --}}
-            @if($user->can('Maternity Payment'))
+            @if($user->can('End of Job Report'))
+            <li class="@if($segment3 == 'benefits') active @endif">
+               <a href="{{ url('hr/payroll/given_benefits_list') }}"><i class="las la-gift"></i>End Of Job List</a>
+            </li>
+            @endif
+            @if($user->canany(['Maternity Payment']))
             <li class="@if($segment3 == 'maternity-leave') active @endif">
                <a href="{{ url('hr/operation/maternity-leave') }}"><i class="las la-file-invoice-dollar"></i>Maternity Leave</a>
+            </li>
+            @endif
+            @if($user->canany(['Maternity Payment View']))
+            <li class="@if($segment3 == 'maternity-leave') active @endif">
+               <a href="{{ url('hr/operation/maternity-leave/list') }}"><i class="las la-file-invoice-dollar"></i>Maternity Leave List</a>
             </li>
             @endif
 

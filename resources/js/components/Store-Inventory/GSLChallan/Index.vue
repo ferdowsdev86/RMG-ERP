@@ -91,7 +91,7 @@
                                                                 label="unit_name"
                                                                 :reduce="(ou) => ou.id" id="unit_name"
                                                                 placeholder="Transfer To"
-                                                                style="font-weight: normal;color: #758489;width: 250px;height: 39px;padding: 0;">
+                                                                style="font-weight: normal;color: #758489;width: 120px;height: 39px;padding: 0;">
                                                             </v-select>
 
                                                         </template>

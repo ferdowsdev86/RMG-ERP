@@ -149,7 +149,7 @@
                                         ||(availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible
                                         ||(availableColumn.find(({ name }) => name === 'Remarks')).isVisible
                                         "
-                                >Profit Margin</th>
+                                >Budgeted Profit/ Loss</th>
                             </tr>
                             <tr class="sticky-top sub_header" style="text-align: center;">
                                 <th scope="col" class="t_head" style="width: 50px !important; display: inline-block;">Floor</th>
@@ -169,7 +169,7 @@
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible">Plan Man Hour</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Plan SAH')).isVisible">Plan SAH</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Plan Target Effi %')).isVisible">Plan Target Effi %</th>
-                                <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Product CM ($)')).isVisible">Product CM ($)</th>
+                                <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Product CM ($)')).isVisible">Precost CM ($)</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'MO')).isVisible">MO</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'HP')).isVisible">HP</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'IM')).isVisible">IM</th>

@@ -71,6 +71,7 @@ class AttendanceRepository
 		219	- FINISHING - FINISHING OPERATOR
 		353	- FINISHING - FINISHING OPERATOR
 		378 - FINISHING - LABEL JOIN OPERATOR
+		484 - EMBROIDERY - OPERATOR
 
 		229	- WET PROCESS - WASHING OPERATOR
 		231	- DRY PROCESS. - DRYER OPERATOR
@@ -80,7 +81,8 @@ class AttendanceRepository
 	*/
 	protected function getOperator()
 	{
-		return [138,214,216,219,229,231,306,343,349,351,353,356,378,373,472];
+		// return [138,214,216,219,229,231,306,343,349,351,353,356,378,373,472,484];
+		return [138,214,216,219,306,353,356,378,373,472,484];
 	}
 
 	protected function getDesOperator()
@@ -152,7 +154,7 @@ class AttendanceRepository
 		$presentOp = collect($att)->whereIn('as_subsection_id', $operator)->where('status', 'P')->count();
 		$getSubSection = subSection_by_id();
 		$getSection = section_by_id();
-		$oprWiseCount = collect($att)->whereIn('as_subsection_id', $operator)->where('status', 'P')->groupBy('as_subsection_id', true)->map(function($q, $k)use($getSubSection, $getSection){
+		/*$oprWiseCount = collect($att)->whereIn('as_subsection_id', $operator)->where('status', 'P')->groupBy('as_subsection_id', true)->map(function($q, $k)use($getSubSection, $getSection){
 			$subSection = $getSubSection[$k]??'';
 			if($subSection != ''){
 				$subSectionName = $subSection['hr_subsec_name'];
@@ -164,6 +166,37 @@ class AttendanceRepository
 				];
 			}
 			
+		});*/
+		$filteredAttendance = collect($att)
+		    ->whereIn('as_subsection_id', $operator)
+		    ->where('status', 'P')
+		    ->groupBy('as_subsection_id', true);
+		$oprWiseCount = collect($operator)->map(function ($subSectionId) use ($filteredAttendance, $getSubSection, $getSection) {
+		    $subSection = $getSubSection[$subSectionId] ?? null;
+
+		    if (!$subSection) {
+		        return null;
+		    }
+
+		    $sectionId = $subSection['hr_subsec_section_id'] ?? null;
+		    $sectionName = $getSection[$sectionId]['hr_section_name'] ?? '';
+		    $subSectionName = $subSection['hr_subsec_name'] ?? '';
+		    $label = "{$sectionName}-{$subSectionName}";
+
+		    $count = isset($filteredAttendance[$subSectionId]) ? count($filteredAttendance[$subSectionId]) : 0;
+
+		    return [
+		        'label' => $label,
+		        'count' => $count,
+		    ];
+		})
+		->filter()
+		->groupBy('label')
+		->map(function ($group) {
+		    return [
+		        'label' => $group->first()['label'],
+		        'count' => $group->sum('count'),
+		    ];
 		});
 		
 		// $presentOp = collect($att)->whereIn('as_designation_id', $degOper)->where('status', 'P')->count();
@@ -260,16 +293,14 @@ class AttendanceRepository
 		}		
 
 		$att = $this->getEmployeeCustomizeAttendanceStatus($untraced);
-
 		// get operator
-
 		$operator = $this->getOperator();
 		$degOper = $this->getDesOperator();
 		$presentOp = collect($att)->whereIn('as_subsection_id', $operator)->where('status', 'P')->count();
 		// $presentOp = collect($att)->whereIn('as_designation_id', $degOper)->where('status', 'P')->count();
 		$getSubSection = subSection_by_id();
 		$getSection = section_by_id();
-		$oprWiseCount = collect($att)->whereIn('as_subsection_id', $operator)->where('status', 'P')->groupBy('as_subsection_id', true)->map(function($q, $k)use($getSubSection, $getSection){
+		/*$oprWiseCount = collect($att)->whereIn('as_subsection_id', $operator)->where('status', 'P')->groupBy('as_subsection_id', true)->map(function($q, $k)use($getSubSection, $getSection){
 			$subSection = $getSubSection[$k]??'';
 			if($subSection != ''){
 				$subSectionName = $subSection['hr_subsec_name'];
@@ -280,7 +311,54 @@ class AttendanceRepository
 					'count' => $q->count()
 				];
 			}
-			
+		});*/
+		/*$oprWiseCount = collect($operator)->map(function($q)use($oprWiseAtt,$getSubSection, $getSection){
+			$subSection = $getSubSection[$q]??'';
+			if($subSection != ''){
+				$subSectionName = $subSection['hr_subsec_name'];
+				$sectionId = $subSection['hr_subsec_section_id'];
+				$secName = $getSection[$sectionId]['hr_section_name']??'';
+				return [
+					'label' => $secName.'-'.$subSectionName,
+					'count' => isset($oprWiseAtt[$q])?(collect($oprWiseAtt[$q])->count()??0):0
+				];
+			}
+		})->groupBy('label')->map(function($f){
+			return [
+				'label' => $f->first()['label'],
+				'count' => collect($f)->sum('count')??0
+			];
+		});*/
+		$filteredAttendance = collect($att)
+		    ->whereIn('as_subsection_id', $operator)
+		    ->where('status', 'P')
+		    ->groupBy('as_subsection_id', true);
+		$oprWiseCount = collect($operator)->map(function ($subSectionId) use ($filteredAttendance, $getSubSection, $getSection) {
+		    $subSection = $getSubSection[$subSectionId] ?? null;
+
+		    if (!$subSection) {
+		        return null;
+		    }
+
+		    $sectionId = $subSection['hr_subsec_section_id'] ?? null;
+		    $sectionName = $getSection[$sectionId]['hr_section_name'] ?? '';
+		    $subSectionName = $subSection['hr_subsec_name'] ?? '';
+		    $label = "{$sectionName}-{$subSectionName}";
+
+		    $count = isset($filteredAttendance[$subSectionId]) ? count($filteredAttendance[$subSectionId]) : 0;
+
+		    return [
+		        'label' => $label,
+		        'count' => $count,
+		    ];
+		})
+		->filter()
+		->groupBy('label')
+		->map(function ($group) {
+		    return [
+		        'label' => $group->first()['label'],
+		        'count' => $group->sum('count'),
+		    ];
 		});
 		$empOp = collect($this->employees)->whereIn('as_designation_id', $degOper)->count();
 		// dd($empOp);

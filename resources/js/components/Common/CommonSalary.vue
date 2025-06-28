@@ -958,6 +958,20 @@ export default {
                         },
                         {
                             code:4,
+                            key:'sales_in_unit_own_products',
+                            name:'Sales In Unit Own Products',
+                            type:'qty',
+                            units:[
+                                {unit_id:1,unit_name:'MBM',amount:null},
+                                {unit_id:2,unit_name:'CEIL',amount:null},
+                                {unit_id:3,unit_name:'AQL',amount:null},
+                                {unit_id:-2,unit_name:'CEW',amount:null},
+                                {unit_id:8,unit_name:'CEW-1',amount:null},
+                                {unit_id:17,unit_name:'CEW-2',amount:null},
+                            ]
+                        },
+                        {
+                            code:4,
                             key:'sales_in_unit_sub_con_products',
                             name:'SALES in unit-Sub-Con Products',
                             type:'qty',

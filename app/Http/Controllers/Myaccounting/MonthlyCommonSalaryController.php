@@ -28,7 +28,7 @@ class MonthlyCommonSalaryController extends Controller
     public function dataTable(Request $request)
     {
         $query = DB::table('pms.monthly_common_salaries')
-        ->selectRaw("id,month,year,salary_data,DATE_FORMAT(STR_TO_DATE(CONCAT_WS('-', month, year), '%b-%Y'), '%Y-%m') as month_year")
+        ->selectRaw("id,month,year,salary_data,income_data,DATE_FORMAT(STR_TO_DATE(CONCAT_WS('-', month, year), '%b-%Y'), '%Y-%m') as month_year")
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('month', 'like', "%{$request->search}%")
@@ -67,131 +67,132 @@ class MonthlyCommonSalaryController extends Controller
                     'month' => date('M',strtotime($request->month_year)),
                     'year' => date('Y',strtotime($request->month_year)),
                     'salary_data' => $request->salary_data,
+                    'income_data' => $request->income_data,
                 ]
             );
             if($result){
-                $entries = Entry::where('subject_id',$result->id)->whereIn('subject_type',['doctors_advocates_salary','foreigners_salary'])->get();
-                if(!empty($entries))
-                {
-                    $entryIds = $entries->pluck('id')->all();
-                    EntryItem::whereIn('entry_id',$entryIds)->forceDelete();
-                    Entry::whereIn('id',$entryIds)->delete();
-                }
-                $rate = getExchangeRates(1, date('Y-m-d'), date('H:i:s'));
-                $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
+                // $entries = Entry::where('subject_id',$result->id)->whereIn('subject_type',['doctors_advocates_salary','foreigners_salary'])->get();
+                // if(!empty($entries))
+                // {
+                //     $entryIds = $entries->pluck('id')->all();
+                //     EntryItem::whereIn('entry_id',$entryIds)->update(['amount' => 0]);
+                //     Entry::whereIn('id',$entryIds)->update(['debit' => 0,'credit'=>0]);
+                // }
+                // $rate = getExchangeRates(1, date('Y-m-d'), date('H:i:s'));
+                // $exchangeRateId = isset($rate['rate']->id) ? $rate['rate']->id : false;
 
-                if(count($request->salary_data['doctors_advocates']['units']))
-                {
-                    $doctor_advocates = $request->salary_data['doctors_advocates'];
-                    foreach($request->salary_data['doctors_advocates']['units'] as $unit)
-                    {
-                        $total_amount = collect($unit['types'])->where('amount','>',0)->sum('amount');
-                        if($unit['unit_id'] && $unit['cost_center_id'])
-                        {
-                            $json_data = (object)[
-                                'source_point' => 'DOCTORS & ADVOCATES SALARY',
-                                'show_json_data' => 1,
-                                'details' => [
-                                    ['key'=> 'TYPE','value'=> 'DOCTORS & ADVOCATES SALARY'],
-                                    ['key'=> 'AMOUNT','value'=> $doctor_advocates['currency'].' '.$total_amount],
-                                    ['key'=> 'DATE','value'=> date('d-M-Y',strtotime($doctor_advocates['date']))],
-                                ],
-                                'subject_id' => $result->id,
-                                'subject_type' => 'doctors_advocates_salary',
-                            ];
-                            $items = [
-                                [
-                                    'cost_centre_id' => $unit['cost_center_id'],
-                                    'chart_of_account_id' => $doctor_advocates['debit_acc_id'],
-                                    'debit' => $total_amount,
-                                    'credit' => 0,
-                                    'narration' => 'Doctors & Advocates Salary',
-                                    'type' => 'Cash Payment',
-                                    'source' => $result->id
-                                ],
-                                [
-                                    'cost_centre_id' => $unit['cost_center_id'],
-                                    'chart_of_account_id' => $doctor_advocates['credit_acc_id'],
-                                    'debit' => 0,
-                                    'credit' => $total_amount,
-                                    'narration' => 'Doctors & Advocates Salary',
-                                    'type' => 'Cash Payment',
-                                    'source' => $result->id
-                                ]
-                            ];
+                // if(count($request->salary_data['doctors_advocates']['units']))
+                // {
+                //     $doctor_advocates = $request->salary_data['doctors_advocates'];
+                //     foreach($request->salary_data['doctors_advocates']['units'] as $unit)
+                //     {
+                //         $total_amount = collect($unit['types'])->where('amount','>',0)->sum('amount');
+                //         if($unit['unit_id'] && $unit['cost_center_id'])
+                //         {
+                //             $json_data = (object)[
+                //                 'source_point' => 'DOCTORS & ADVOCATES SALARY',
+                //                 'show_json_data' => 1,
+                //                 'details' => [
+                //                     ['key'=> 'TYPE','value'=> 'DOCTORS & ADVOCATES SALARY'],
+                //                     ['key'=> 'AMOUNT','value'=> $doctor_advocates['currency'].' '.$total_amount],
+                //                     ['key'=> 'DATE','value'=> date('d-M-Y',strtotime($doctor_advocates['date']))],
+                //                 ],
+                //                 'subject_id' => $result->id,
+                //                 'subject_type' => 'doctors_advocates_salary',
+                //             ];
+                //             $items = [
+                //                 [
+                //                     'cost_centre_id' => $unit['cost_center_id'],
+                //                     'chart_of_account_id' => $doctor_advocates['debit_acc_id'],
+                //                     'debit' => $total_amount,
+                //                     'credit' => 0,
+                //                     'narration' => 'Doctors & Advocates Salary',
+                //                     'type' => 'Cash Payment',
+                //                     'source' => $result->id
+                //                 ],
+                //                 [
+                //                     'cost_centre_id' => $unit['cost_center_id'],
+                //                     'chart_of_account_id' => $doctor_advocates['credit_acc_id'],
+                //                     'debit' => 0,
+                //                     'credit' => $total_amount,
+                //                     'narration' => 'Doctors & Advocates Salary',
+                //                     'type' => 'Cash Payment',
+                //                     'source' => $result->id
+                //                 ]
+                //             ];
 
-                            $journal = saveLedgerEntries(5, date('Y-m-d',strtotime($doctor_advocates['date'])), 1, '', 'Doctors & Advocates Salary', $items,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($unit['cost_center_id']),$json_data);
-                            if($journal['success'] == false){
-                                $data['message'] = $journal['message'];
-                                return response()->json($data);
-                            }
-                        }else{
-                            $data['message'] = 'Doctors & Advocates Unit or Cost Center is missing';
-                            return response()->json($data);
-                        }
-                    }
-                }
-                if(count($request->salary_data['foreigners']['units']))
-                {
-                    $foreigners = $request->salary_data['foreigners'];
-                    foreach($request->salary_data['foreigners']['units'] as $unit)
-                    {
-                        foreach ($unit['coas'] as $key => $coa) {
-                            if($coa['debit_acc_id'] && $coa['credit_acc_id'] && count($coa['employees']) > 0){
+                //             $journal = saveLedgerEntries(5, date('Y-m-d',strtotime($doctor_advocates['date'])), 1, '', 'Doctors & Advocates Salary', $items,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($unit['cost_center_id']),$json_data);
+                //             if($journal['success'] == false){
+                //                 $data['message'] = $journal['message'];
+                //                 return response()->json($data);
+                //             }
+                //         }else{
+                //             $data['message'] = 'Doctors & Advocates Unit or Cost Center is missing';
+                //             return response()->json($data);
+                //         }
+                //     }
+                // }
+                // if(count($request->salary_data['foreigners']['units']))
+                // {
+                //     $foreigners = $request->salary_data['foreigners'];
+                //     foreach($request->salary_data['foreigners']['units'] as $unit)
+                //     {
+                //         foreach ($unit['coas'] as $key => $coa) {
+                //             if($coa['debit_acc_id'] && $coa['credit_acc_id'] && count($coa['employees']) > 0){
 
-                                $total_amount_usd = collect($coa['employees'])->where('usd_amount','>',0)->sum('usd_amount');
-                                $total_amount_bdt = collect($coa['employees'])->where('bdt_amount','>',0)->sum('bdt_amount');
-                                $extra_fee_bdt    = collect($coa['employees'])->where('bdt_amount','>',0)->sum('extra_fee_bdt');
-                                $total_amount = $total_amount_bdt + $extra_fee_bdt;
-                                $cost_center_id = collect($coa['employees'])->first()['cost_center_id'];
-                                $json_data = (object)[
-                                    'source_point' => 'FOREIGN EMPLOYEE SALARY',
-                                    'show_json_data' => 1,
-                                    'details' => [
-                                        ['key'=> 'TYPE','value'=> 'FOREIGN EMPLOYEE SALARY'],
-                                        ['key'=> 'EMPLOYEES','value'=> implode(', ',collect($coa['employees'])->pluck('name')->all())],
-                                        ['key'=> 'AMOUNT','value'=> $foreigners['currency'].' '.$total_amount_usd],
-                                        ['key'=> 'DOLLAR RATE','value'=> $foreigners['dollar_rate']],
-                                        ['key'=> 'AMOUNT','value'=> 'BDT '.$total_amount_bdt],
-                                        ['key'=> 'EXTRA FEE','value'=> 'BDT '.$extra_fee_bdt],
-                                        ['key'=> 'DATE','value'=> date('d-M-Y',strtotime($foreigners['date']))],
-                                    ],
-                                    'subject_id' => $result->id,
-                                    'subject_type' => 'foreigners_salary',
-                                ];
+                //                 $total_amount_usd = collect($coa['employees'])->where('usd_amount','>',0)->sum('usd_amount');
+                //                 $total_amount_bdt = collect($coa['employees'])->where('bdt_amount','>',0)->sum('bdt_amount');
+                //                 $extra_fee_bdt    = collect($coa['employees'])->where('bdt_amount','>',0)->sum('extra_fee_bdt');
+                //                 $total_amount = $total_amount_bdt + $extra_fee_bdt;
+                //                 $cost_center_id = collect($coa['employees'])->first()['cost_center_id'];
+                //                 $json_data = (object)[
+                //                     'source_point' => 'FOREIGN EMPLOYEE SALARY',
+                //                     'show_json_data' => 1,
+                //                     'details' => [
+                //                         ['key'=> 'TYPE','value'=> 'FOREIGN EMPLOYEE SALARY'],
+                //                         ['key'=> 'EMPLOYEES','value'=> implode(', ',collect($coa['employees'])->pluck('name')->all())],
+                //                         ['key'=> 'AMOUNT','value'=> $foreigners['currency'].' '.$total_amount_usd],
+                //                         ['key'=> 'DOLLAR RATE','value'=> $foreigners['dollar_rate']],
+                //                         ['key'=> 'AMOUNT','value'=> 'BDT '.$total_amount_bdt],
+                //                         ['key'=> 'EXTRA FEE','value'=> 'BDT '.$extra_fee_bdt],
+                //                         ['key'=> 'DATE','value'=> date('d-M-Y',strtotime($foreigners['date']))],
+                //                     ],
+                //                     'subject_id' => $result->id,
+                //                     'subject_type' => 'foreigners_salary',
+                //                 ];
 
-                                $items = [
-                                    [
-                                        'cost_centre_id' => $cost_center_id,
-                                        'chart_of_account_id' => $coa['debit_acc_id'],
-                                        'debit' => $total_amount,
-                                        'credit' => 0,
-                                        'narration' => 'Foreign Employee Salary',
-                                        'type' => 'Foreign Employee Salary',
-                                        'source' => $result->id
-                                    ],
-                                    [
-                                        'cost_centre_id' => $cost_center_id,
-                                        'chart_of_account_id' => $coa['credit_acc_id'],
-                                        'debit' => 0,
-                                        'credit' => $total_amount,
-                                        'narration' => 'Foreign Employee Salary',
-                                        'type' => 'Foreign Employee Salary',
-                                        'source' => $result->id
-                                    ]
-                                ];
-                                $journal = saveLedgerEntries(5, date('Y-m-d',strtotime($doctor_advocates['date'])), 1, '', 'Foreign Employee Salary', $items,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id),$json_data);
-                                if($journal['success'] == false){
-                                    $data['message'] = $journal['message'];
-                                    return response()->json($data);
-                                }
-                            }else{
-                                $data['message'] = 'Foreign Employee debit or credit head is missing';
-                                return response()->json($data);
-                            }
-                        }
-                    }
-                }
+                //                 $items = [
+                //                     [
+                //                         'cost_centre_id' => $cost_center_id,
+                //                         'chart_of_account_id' => $coa['debit_acc_id'],
+                //                         'debit' => $total_amount,
+                //                         'credit' => 0,
+                //                         'narration' => 'Foreign Employee Salary',
+                //                         'type' => 'Foreign Employee Salary',
+                //                         'source' => $result->id
+                //                     ],
+                //                     [
+                //                         'cost_centre_id' => $cost_center_id,
+                //                         'chart_of_account_id' => $coa['credit_acc_id'],
+                //                         'debit' => 0,
+                //                         'credit' => $total_amount,
+                //                         'narration' => 'Foreign Employee Salary',
+                //                         'type' => 'Foreign Employee Salary',
+                //                         'source' => $result->id
+                //                     ]
+                //                 ];
+                //                 $journal = saveLedgerEntries(5, date('Y-m-d',strtotime($doctor_advocates['date'])), 1, '', 'Foreign Employee Salary', $items,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id),$json_data);
+                //                 if($journal['success'] == false){
+                //                     $data['message'] = $journal['message'];
+                //                     return response()->json($data);
+                //                 }
+                //             }else{
+                //                 $data['message'] = 'Foreign Employee debit or credit head is missing';
+                //                 return response()->json($data);
+                //             }
+                //         }
+                //     }
+                // }
                 $data['status'] = 'success';
                 $data['message'] = 'Data saved successfully';
             }else{

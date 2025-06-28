@@ -506,7 +506,7 @@ export default {
         },
         expenseLedgerRowCalculation(ledger,group)
         {
-            ledger.adjust_amount = parseFloat(ledger.adjust_amount.toString().replace(/,/g, ""));
+            ledger.adjust_amount = ledger.adjust_amount ? parseFloat(ledger.adjust_amount.toString().replace(/,/g, "")) : '';
             if(parseFloat(ledger.adjust_amount) > parseFloat(ledger.total_expense))
             {
                 ledger.adjust_amount = ledger.remaining_amount = ledger.final_amount = null;

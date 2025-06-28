@@ -1039,9 +1039,9 @@ class SalesContractController extends Controller
                     ->where([['sca.cm_sales_contract_id', $request->sc_id],['amend_no',$amend_no]]);
             })
             ->select(
-                'sc.lc_contract_no',
+                DB::raw("COALESCE(sc.ref_contract_no,sc.lc_contract_no) lc_contract_no"),
                 'sc.file_no_id',
-                DB::raw('DATE_FORMAT(sc.contract_issue_date,"%d-%b-%Y") as contract_date'),
+                DB::raw('DATE_FORMAT(COALESCE(sc.apparel_issue_date,sc.contract_issue_date),"%d-%b-%Y") as contract_date'),
                 DB::raw('DATE_FORMAT(sc.lsd,"%d-%b-%Y") as lsd'),
                 DB::raw('DATE_FORMAT(sc.close_date,"%d-%b-%Y") as expiry_date'),
                 'f.file_no',
@@ -1072,7 +1072,6 @@ class SalesContractController extends Controller
             ->where('sc.id', $request->sc_id)
             ->orderBy('sca.amend_no', 'desc')
             ->first();
-
 
             if($sales_contract->mr_buyer_b_id == 44)
             {
@@ -1127,9 +1126,9 @@ class SalesContractController extends Controller
             ->leftJoin('hr_unit AS u', 'f.hr_unit', 'u.hr_unit_id')
             ->select(
                 'sc.id',
-                'sc.lc_contract_no',
+                DB::raw("COALESCE(sc.ref_contract_no,sc.lc_contract_no) lc_contract_no"),
                 'sc.file_no_id',
-                DB::raw('DATE_FORMAT(sc.contract_issue_date,"%d-%b-%Y") as contract_date'),
+                DB::raw('DATE_FORMAT(COALESCE(sc.apparel_issue_date,sc.contract_issue_date),"%d-%b-%Y") as contract_date'),
                 DB::raw('DATE_FORMAT(sc.lsd,"%d-%b-%Y") as lsd'),
                 DB::raw('DATE_FORMAT(sc.close_date,"%d-%b-%Y") as expiry_date'),
                 'f.file_no',
@@ -1215,8 +1214,8 @@ class SalesContractController extends Controller
         })
         ->select(
             'sc.id',
-            'sc.lc_contract_no',
-            DB::raw('DATE_FORMAT(sc.contract_issue_date,"%d-%b-%Y") as contract_date'),
+            DB::raw("COALESCE(sc.ref_contract_no,sc.lc_contract_no) lc_contract_no"),
+            DB::raw('DATE_FORMAT(COALESCE(sc.apparel_issue_date,sc.contract_issue_date),"%d-%b-%Y") as contract_date'),
             DB::raw('DATE_FORMAT(sc.lsd,"%d-%b-%Y") as lsd'),
             DB::raw('DATE_FORMAT(sc.close_date,"%d-%b-%Y") as expiry_date'),
             'b.b_name',

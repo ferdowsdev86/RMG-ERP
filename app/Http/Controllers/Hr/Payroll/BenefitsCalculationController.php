@@ -160,8 +160,10 @@ class BenefitsCalculationController extends Controller
                 'e.as_id',
                 'e.as_name',
                 'e.as_unit_id',
+                'u.hr_unit_short_name as unit_name'
             ])
             ->join('hr_as_basic_info as e', 'b.associate_id', '=', 'e.associate_id')
+            ->leftJoin('hr_unit as u', 'e.as_unit_id', '=', 'u.hr_unit_id')
             ->where('e.as_status', '!=', 0)
             ->whereIn('e.as_unit_id', $authUnit)
             ->orderByDesc('b.id');
@@ -188,6 +190,19 @@ class BenefitsCalculationController extends Controller
             })
             ->editColumn('total_amount', function($data){
                 return number_format($data->total_amount, 2);
+            })
+            ->filter(function ($query) use ($request) {
+                if ($request->has('search') && $request->search['value'] != '') {
+                    $search = strtolower($request->search['value']); // ensure lowercase for regex or LIKE
+
+                    $query->where(function($q) use ($search) {
+                        $q->orWhereRaw('LOWER(b.associate_id) LIKE ?', ["%{$search}%"])
+                          ->orWhereRaw('LOWER(e.as_name) LIKE ?', ["%{$search}%"])
+                          ->orWhereRaw('LOWER(b.benefit_on) LIKE ?', ["%{$search}%"])
+                          ->orWhereRaw('LOWER(b.status_date) LIKE ?', ["%{$search}%"])
+                          ->orWhereRaw('LOWER(u.hr_unit_short_name) LIKE ?', ["%{$search}%"]);
+                    });
+                }
             })
             ->addColumn('status', function($data){
                 return $data->status == 0 ? 'Pending' : 'Approve';

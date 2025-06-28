@@ -22,7 +22,7 @@ class IncomeStatementReportController extends Controller
     {
         if(auth()->user()->canany(['Income Statement Report'])) {
             $data['title'] = 'Income Statement (Variance)';
-            $units = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3,9])->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get()->toArray();
+            $units = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3])->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get()->toArray();
             array_unshift($units, (object) ["hr_unit_id" => -1, "hr_unit_name" => "All", "hr_unit_short_name" => "All"]);
             $newUnit = (object) ["hr_unit_id" => -2, "hr_unit_name" => "CUTTING EDGE WASH", "hr_unit_short_name" => "CEW"];
             array_splice($units, count($units) - 1, 0, [$newUnit]);

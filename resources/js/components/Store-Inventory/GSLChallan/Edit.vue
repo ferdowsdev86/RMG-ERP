@@ -317,8 +317,7 @@
                                                         <td>
                                                             <input type="checkbox"
                                                                 :checked="inputField.rolls.map(roll => roll.roll_no).includes(roll.roll_no) ? true  : false"
-                                                                v-model="inputField.rolls" :value="roll"
-                                                                @change="selectSingleItem()" />
+                                                                v-model="inputField.rolls" :value="roll" />
                                                         </td>
                                                          <td class="text-center">{{ index+1 }}</td>
                                                         <td class="text-center">{{ $parent.buyers[roll.buyer_id] }}</td>
@@ -403,6 +402,19 @@ export default {
 
     },
     methods: {
+        selectAll()
+        {
+            this.checkAll = !this.checkAll;
+            if(this.checkAll === true)
+            {
+                 this.inputField.rolls = [...this.inputField.rolls,...this.roll_list];
+            }else{
+                const rollNumbersToRemove = this.roll_list.map(r => r.roll_no); // adjust key if needed
+                this.inputField.rolls = this.inputField.rolls.filter(r =>
+                    !rollNumbersToRemove.includes(r.roll_no) // or just `!rollNumbersToRemove.includes(r)` if it's array of roll numbers
+                );
+            }
+        },
         rollModal(){
             if(!this.inputField.os_unit_id)
             {

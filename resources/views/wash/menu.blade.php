@@ -31,5 +31,22 @@ $segment4 = request()->segment(4);
                 </li>
             </ul>
         </li>
+        <li class="pi-list">
+            <a href="#wash-pi" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
+                <i class="fa fa-list"></i><span>PI</span><i class="las la-angle-right iq-arrow-right"></i>
+            </a>
+            <ul id="wash-pi" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                <li class="create">
+                    <a href="{{ url('/wash/pi/create') }}" class="iq-waves-effect">
+                        <i class="las la-plus-circle"></i><span>Create New</span>
+                    </a>
+                </li>
+                <li class="list">
+                    <a href="{{ url('/wash/pi') }}" class="iq-waves-effect">
+                        <i class="las la-list"></i><span>View List</span>
+                    </a>
+                </li>
+            </ul>
+        </li>
     </ul>
 </nav>

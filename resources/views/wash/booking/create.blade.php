@@ -1,5 +1,5 @@
 @extends('wash.layout')
-@section('title', 'Wash')
+@section('title', 'Wash Booking Create')
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">

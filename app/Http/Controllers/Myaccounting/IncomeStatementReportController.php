@@ -1,0 +1,1734 @@
+<?php
+
+namespace App\Http\Controllers\Myaccounting;
+
+use PDF;
+use App\Models\Hr\Unit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use App\Models\PmsModels\ProfitLossReport;
+use App\Models\PmsModels\MonthlyCommonSalary;
+
+class IncomeStatementReportController extends Controller
+{
+    public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+        ini_set('max_execution_time', 3000);
+    }
+
+    public function index()
+    {
+        if(auth()->user()->canany(['Income Statement Report'])) {
+            $data['title'] = 'Income Statement (Variance)';
+            $units = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3])->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get()->toArray();
+            array_unshift($units, (object) ["hr_unit_id" => -1, "hr_unit_name" => "All", "hr_unit_short_name" => "All"]);
+            $newUnit = (object) ["hr_unit_id" => -2, "hr_unit_name" => "CUTTING EDGE WASH", "hr_unit_short_name" => "CEW"];
+            array_splice($units, count($units) - 1, 0, [$newUnit]);
+            $data['units']     = $units;
+            $data['exchange_rate_view'] = auth()->user()->hasRole('Super Admin') || auth()->user()->can('Profit Loss Report Exchange Rate') ? true : false;
+            return view('accounting.backend.pages.reports.income-statement.index', $data);
+        }else{
+            return $this->backWithError('Unauthorized');
+        }
+    }
+
+    public function report_data(Request $request)
+    {
+        $default_coa = accountDefaultSettings();
+
+        $unit_id            = $request->unit_id;
+        $sub_unit_id        = isset($request->sub_unit_id) ? $request->sub_unit_id : null;
+        $startDate          = $request->from_date;
+        $endDate            = $request->to_date;
+        #40102=Sales (Local),40103=Deemed Export,40104=Subcontract Income- (Sewing),40105=Subcontract Income- (Wash),40106=Indenting Commission (Income),40107=Lab Test (Income),40108=Printing Income,40109=Embroidery Income,40111=Revenue (Rhinestone Work),40112=Revenue (Printing),40113=Revenue Export (Ex Factory)
+        $revenue_coa_code   = [40113,40102,40103,40104,40105,40106,40107,40108,40109,40111,40112];//40110 will show next
+        #5010101=Direct materials consumed- Fabric,5010104=COGS manual charges,5010105=Direct Materials Consumed- Accessories,5010106=Direct materials consumed- Value Added Cost,5010107=Direct materials consumed- Wash Cost
+        $cost_coa_code      = [5010101,5010104,5010105,5010106,5010107];
+        $wash_unit_ids      = [8,17];//8=CEW1,17=CEW2
+
+        $wash_revenue = [
+            '40105' => [
+                'Jan-25' => [
+                    '8' => 51835,
+                    '17' => 95817,
+                ],
+                'Feb-25' => [
+                    '8' => 33293,
+                    '17' => 85147,
+                ]
+            ],
+            '40111' => [
+                'Jan-25' => [
+                    '8' => 103596,
+                    '17' => 69024,
+                ]
+            ],
+        ];
+
+        $income_library_data = $this->income_data_library($startDate,$endDate);
+
+        $production_data = [
+            'ledgers' => [
+                'production_in_house_own_products' => [
+                    'name' => 'Production In-house - Own Products',
+                    'months' => [],
+                    'total_qty' => 0
+                ],
+                'production_in_house_sub_con_products' => [
+                    'name' => 'Production In-house - Sub-Con Products',
+                    'months' => [],
+                    'total_qty' => 0
+                ],
+                'production_out_side_own_products' => [
+                    'name' => 'Production Out-side - Own Products',
+                    'months' => [],
+                    'total_qty' => 0
+                ],
+            ],
+            'months' => [],
+            'total_qty' => 0
+        ];
+
+        $sales_qty_data = [
+            'ledgers' => [
+                'sales_in_unit_own_products' => [
+                    'name' => 'Sales In Unit Own Products',
+                    'months' => [],
+                    'total_qty' => 0
+                ],
+                'sales_in_unit_sub_con_products' => [
+                    'name' => 'SALES In Unit Sub-Con Products',
+                    'months' => [],
+                    'total_qty' => 0
+                ]
+            ],
+            'months' => [],
+            'total_qty' => 0
+        ];
+        $depreciation_expense_data = [
+            'ledgers' => [
+                'manufacturing_depreciation' => [
+                    'name' => 'Manufacturing Depreciation',
+                    'months' => [],
+                    'total_amount' => 0
+                ],
+                'operating_depreciation' => [
+                    'name' => 'Operating Depreciation',
+                    'months' => [],
+                    'total_amount' => 0
+                ]
+            ],
+            'months' => [],
+            'total_amount' => 0
+        ];
+
+
+
+
+        $export_freight_insurance_charge_unit_ratio = [
+            1=> 0.6,
+            2=> 0.4
+        ];
+
+        $month_year_rates = DB::table('pms.monthly_dollar_rates')
+            ->whereBetween(
+                DB::raw("STR_TO_DATE(CONCAT(year, '-', month, '-01'), '%Y-%b-%d')"),
+                [$startDate, $endDate]
+            )
+            ->orderBy(DB::raw("STR_TO_DATE(CONCAT(year, '-', month, '-01'), '%Y-%b-%d')"))
+            ->pluck('rate', DB::raw("CONCAT(month, '-', year) AS month_year"))
+            ->toArray();
+
+        $months = [];
+        $current_date = $startDate;
+        while (strtotime($current_date) <= strtotime($endDate)) {
+            $start_of_month = date('Y-m-01', strtotime($current_date)); // Start of the month
+            $end_of_month = date('Y-m',strtotime($start_of_month)) == date('Y-m') ? date('Y-m-d') : date('Y-m-t', strtotime($current_date));    // End of the month
+            $month_year = date('M-y',strtotime($start_of_month));
+            $month_name = date('F',strtotime($start_of_month));
+            $months[] = [
+                'start' => $start_of_month,
+                'end' => $end_of_month,
+                'month_year' => $month_year,
+                'month_name' => $month_name,
+                'rate' => $request->currency == 'USD' ? ($month_year_rates[date('M-Y',strtotime($start_of_month))] ?? 0)  : 1
+            ];
+            $current_date = date('Y-m-01', strtotime($current_date . ' +1 month'));
+        }
+
+
+
+        #start :: Other Income Statement Groups Data
+
+        #501010311=Bank Charge Import,501010321=Insurance Premium (Import),501010338=Clearing Expenses,501010349=Courier Charge (Import),501010341=Freight Charge Import,5020204=Bank Charge Export,5020214=Courier Charge (Export),5020215=Forwarding Expenses
+        $other_charges_ledger_codes = [501010311,5020204,501010349,5020214,501010321,501010341,501010338,5020215];
+
+        list($unit_pct_ratio,$unit_mkt_pct_ratio,$foreign_employee_ids,$common_mkt_employee_ids,
+            $commonLocationIds,$excludeEmployeeIds,$hr_common_monthly_salary,$hr_mkt_monthly_salary,
+            $common_transactions,$fcl2_transactions,$foreign_employee_salary,$bank_charge_transaction,$other_charge_transactions,
+            $export_freight_insurance_charge_transactions,$other_charges_unit_ratio,$wash_salary,
+            $marketing_salary_data_from_library,$foreign_cash_payment,$mgmt_salaries,$profit_loss_report_custom_data ) = [
+             [],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]
+        ];
+
+        $common_cost_centers = DB::table('pms.cost_centres')->whereNull('account_group_id')->pluck('id')->toArray();
+
+        $incomeStatementGroups = DB::table('pms.income_statement_groups')->where("status",1)->select('id','name')->orderBy('serial','asc')->get();
+
+        $exceptFinancialGroupChartOfAccounts = DB::table('pms.chart_of_accounts')
+            ->whereIn('inc_st_group_id',$incomeStatementGroups->pluck('id')->all())
+            ->select('id','code','name','inc_st_group_id','account_group_id')
+            ->when(!empty($unit_id) && !in_array($unit_id,[-1,-2]), function ($query) use ($unit_id) {
+                $query->where(function($q) use ($unit_id) {
+                    $q->whereNull('unit_id')
+                    ->orWhere('unit_id', $unit_id);
+                });
+            })
+            ->when(!empty($unit_id) && $unit_id == -2, function ($query) use ($wash_unit_ids) {
+                $query->where(function($q) use ($wash_unit_ids) {
+                    $q->whereNull('unit_id')
+                    ->orWhereIn('unit_id', $wash_unit_ids);
+                });
+            })
+            ->orderBy('code','asc')
+            ->get()
+            ->keyBy('id');
+        $ledgerIds = $exceptFinancialGroupChartOfAccounts->pluck('id')->all();
+
+        $financialGroups = DB::table('pms.account_groups')
+            ->where('parent_id',166)//ID 166 is Financial Expense Group From Account Group Table
+            ->select('id','code','name','inc_st_group_id','parent_id as account_group_id')
+            ->orderBy('code','asc')
+            ->get()
+            ->keyBy('id');
+        $financialGroupIds = $financialGroups->pluck('id')->all();
+
+        $ledgersIncomeStatementGroupWise = collect($exceptFinancialGroupChartOfAccounts)->merge($financialGroups)->values()->groupBy('inc_st_group_id')->toArray();
+
+        $transactions = DB::table('pms.entry_items as ei')
+            ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+            ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
+            ->selectRaw("
+                ei.chart_of_account_id as id,
+                DATE_FORMAT(e.date, '%b-%y') as month,
+               COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
+            ")
+            ->whereIn('ei.chart_of_account_id', $ledgerIds)
+            ->whereBetween('e.date', [$startDate, $endDate])
+            ->when(!empty($unit_id) && !in_array($unit_id,[-1,-2]), function ($query) use ($unit_id,$common_cost_centers) {
+                $query->where('e.unit_id', $unit_id)->whereNotIn('ei.cost_centre_id', $common_cost_centers);
+            })
+            ->when(!empty($unit_id) && $unit_id == -2, function ($query) use ($wash_unit_ids,$common_cost_centers) {
+                $query->whereIn('e.unit_id', $wash_unit_ids)->whereNotIn('ei.cost_centre_id', $common_cost_centers);
+            })
+            ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
+            ->get()
+            ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
+
+        $bank_charge_transaction = DB::table('pms.entry_items as ei')
+        ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+        ->join('pms.chart_of_accounts as c', 'ei.chart_of_account_id', '=', 'c.id')
+        ->selectRaw("
+            DATE_FORMAT(e.date, '%b-%y') as month,c.account_group_id,CONCAT_WS('-',c.account_group_id,DATE_FORMAT(e.date, '%b-%y')) as group_key,
+            COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
+        ")
+        ->whereIn('c.account_group_id', [191,205,219,190,206])
+        ->whereNotIn('c.code',$other_charges_ledger_codes)
+        ->whereBetween('e.date', [$startDate, $endDate])
+        ->groupByRaw("c.account_group_id,DATE_FORMAT(e.date, '%b-%y')")
+        ->get()
+        ->keyBy('group_key');
+
+        $interestIncome = DB::table('pms.entry_items as ei')
+        ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+        ->join('pms.chart_of_accounts as c', 'ei.chart_of_account_id', '=', 'c.id')
+        ->selectRaw("
+            DATE_FORMAT(e.date, '%b-%y') as month,c.account_group_id,CONCAT_WS('-',c.account_group_id,DATE_FORMAT(e.date, '%b-%y')) as group_key,
+            COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
+        ")
+        ->whereIn('c.account_group_id', [214])
+        ->whereNotIn('c.code',$other_charges_ledger_codes)
+        ->whereBetween('e.date', [$startDate, $endDate])
+        ->when(!empty($unit_id) && !in_array($unit_id,[-1,-2]), function ($query) use ($unit_id,$common_cost_centers) {
+            $query->where('e.unit_id', $unit_id)->whereNotIn('ei.cost_centre_id', $common_cost_centers);
+        })
+        ->when(!empty($unit_id) && $unit_id == -2, function ($query) use ($wash_unit_ids,$common_cost_centers) {
+            $query->whereIn('e.unit_id', $wash_unit_ids)->whereNotIn('ei.cost_centre_id', $common_cost_centers);
+        })
+        ->groupByRaw("c.account_group_id,DATE_FORMAT(e.date, '%b-%y')")
+        ->get()
+        ->keyBy('group_key');
+
+        $other_financial_expense_transaction = DB::table('pms.entry_items as ei')
+        ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+        ->join('pms.chart_of_accounts as c', 'ei.chart_of_account_id', '=', 'c.id')
+        ->selectRaw("
+            DATE_FORMAT(e.date, '%b-%y') as month,c.account_group_id,CONCAT_WS('-',c.account_group_id,DATE_FORMAT(e.date, '%b-%y')) as group_key,
+            COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
+        ")
+        ->whereIn('c.account_group_id', array_diff($financialGroupIds,[191,205,219,190,206]))
+        ->whereNotIn('c.code',$other_charges_ledger_codes)
+        ->whereBetween('e.date', [$startDate, $endDate])
+        ->when(!empty($unit_id) && !in_array($unit_id,[-1,-2]), function ($query) use ($unit_id,$common_cost_centers) {
+            $query->where('e.unit_id', $unit_id)->whereNotIn('ei.cost_centre_id', $common_cost_centers);
+        })
+        ->when(!empty($unit_id) && $unit_id == -2, function ($query) use ($wash_unit_ids,$common_cost_centers) {
+            $query->whereIn('e.unit_id', $wash_unit_ids)->whereNotIn('ei.cost_centre_id', $common_cost_centers);
+        })
+        ->groupByRaw("c.account_group_id,DATE_FORMAT(e.date, '%b-%y')")
+        ->get()
+        ->keyBy('group_key');
+
+        if($unit_id != -2)
+        {
+            $other_charge_transactions = DB::table('pms.entry_items as ei')
+            ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+            ->join('pms.chart_of_accounts as c', 'ei.chart_of_account_id', '=', 'c.id')
+            ->selectRaw("
+                ei.chart_of_account_id as id,
+                DATE_FORMAT(e.date, '%b-%y') as month,
+                COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
+            ")
+            ->whereIn('c.code',$other_charges_ledger_codes)
+            ->whereIn('e.unit_id',[1,2,3])
+            ->whereBetween('e.date', [$startDate, $endDate])
+            ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
+            ->get()
+            ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
+        }
+        if(!empty($unit_id) && $unit_id != -1)
+        {
+            $unit_pct_ratio = DB::table('pms.unit_wise_salary_ratio')->selectRaw("ratio_pct/100 as pct, CASE WHEN unit_id IN (8,17) THEN -2 ELSE unit_id END as unit_id")->get()->pluck('pct','unit_id')->toArray();
+            $unit_mkt_pct_ratio = DB::table('pms.unit_wise_mkt_team_salary_ratio')->selectRaw("ratio_pct/100 as pct, unit_id")->get()->pluck('pct','unit_id')->toArray();
+            $foreign_employee_ids = DB::table('hr_as_basic_info')->where('foreign_local', 'F')->pluck('associate_id')->toArray();
+            $common_mkt_employee_ids = DB::table('hr_as_basic_info')->where('mkt_team_common_group', 1)->pluck('associate_id')->toArray();
+            $commonLocationIds = DB::table('hr_location')->where('common_salary_status', 1)->pluck('hr_location_id')->toArray();
+            $excludeEmployeeIds = array_merge($foreign_employee_ids, $common_mkt_employee_ids);
+
+            $hr_common_monthly_salary = $this->common_employee_salary($excludeEmployeeIds,$startDate, $endDate,$commonLocationIds);
+
+            $hr_mkt_monthly_salary = $this->mkt_employee_salary($startDate, $endDate,$common_mkt_employee_ids);
+
+            $marketing_salary_data_from_library = $this->marketing_salary_data_from_library($startDate, $endDate);
+
+            $common_transactions = DB::table('pms.entry_items as ei')
+                ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+                ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
+                ->selectRaw("
+                    ei.chart_of_account_id as id,
+                    DATE_FORMAT(e.date, '%b-%y') as month,
+                    COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
+                ")
+                ->whereIn('ei.chart_of_account_id', $ledgerIds)
+                ->whereIn('ei.cost_centre_id', $common_cost_centers)
+                ->whereBetween('e.date', [$startDate, $endDate])
+                ->where('ei.unit_id', '<>',10)
+                ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
+                ->get()
+                ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
+
+            $fcl2_transactions = DB::table('pms.entry_items as ei')
+                ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+                ->selectRaw("
+                    ei.chart_of_account_id as id,
+                    DATE_FORMAT(e.date, '%b-%y') as month,
+                    COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
+                ")
+                ->whereIn('ei.chart_of_account_id', $ledgerIds)
+                ->whereBetween('e.date', [$startDate, $endDate])
+                ->when(!empty($unit_id) && $unit_id != -1, function ($query) use ($unit_id) {
+                    $query->where('e.unit_id', 10);
+                })
+                ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
+                ->get()
+                ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
+            if($unit_id == -2 && !empty($sub_unit_id))
+            {
+                $wash_salary = $this->wash_salary($excludeEmployeeIds,$startDate, $endDate,$commonLocationIds,$sub_unit_id);
+            }
+
+            $mgmt_salaries = DB::table('pms.monthly_salary_mgmt_pl_report')
+            ->selectRaw("
+                DATE_FORMAT(STR_TO_DATE(CONCAT(year, '-',
+                    CASE month
+                        WHEN 'Jan' THEN '01'
+                        WHEN 'Feb' THEN '02'
+                        WHEN 'Mar' THEN '03'
+                        WHEN 'Apr' THEN '04'
+                        WHEN 'May' THEN '05'
+                        WHEN 'Jun' THEN '06'
+                        WHEN 'Jul' THEN '07'
+                        WHEN 'Aug' THEN '08'
+                        WHEN 'Sep' THEN '09'
+                        WHEN 'Oct' THEN '10'
+                        WHEN 'Nov' THEN '11'
+                        WHEN 'Dec' THEN '12'
+                    END, '-01'
+                ), '%Y-%m-%d'), '%b-%y') as month_year,
+                IFNULL(dmd,0)+IFNULL(ceo,0) as amount
+            ")
+            ->whereRaw("
+                STR_TO_DATE(CONCAT(year, '-',
+                    CASE month
+                        WHEN 'Jan' THEN '01'
+                        WHEN 'Feb' THEN '02'
+                        WHEN 'Mar' THEN '03'
+                        WHEN 'Apr' THEN '04'
+                        WHEN 'May' THEN '05'
+                        WHEN 'Jun' THEN '06'
+                        WHEN 'Jul' THEN '07'
+                        WHEN 'Aug' THEN '08'
+                        WHEN 'Sep' THEN '09'
+                        WHEN 'Oct' THEN '10'
+                        WHEN 'Nov' THEN '11'
+                        WHEN 'Dec' THEN '12'
+                    END, '-01'
+                ), '%Y-%m-%d') BETWEEN ? AND ?", [$startDate, $endDate])
+            ->get()
+            ->keyBy('month_year');
+
+            $profit_loss_report_custom_data = ProfitLossReport::selectRaw("
+                DATE_FORMAT(STR_TO_DATE(CONCAT(year, '-',
+                    CASE month
+                        WHEN 'Jan' THEN '01'
+                        WHEN 'Feb' THEN '02'
+                        WHEN 'Mar' THEN '03'
+                        WHEN 'Apr' THEN '04'
+                        WHEN 'May' THEN '05'
+                        WHEN 'Jun' THEN '06'
+                        WHEN 'Jul' THEN '07'
+                        WHEN 'Aug' THEN '08'
+                        WHEN 'Sep' THEN '09'
+                        WHEN 'Oct' THEN '10'
+                        WHEN 'Nov' THEN '11'
+                        WHEN 'Dec' THEN '12'
+                    END, '-01'
+                ), '%Y-%m-%d'), '%b-%y') as month_year,
+                unit_id,ledger_data
+            ")
+            ->whereRaw("
+                STR_TO_DATE(CONCAT(year, '-',
+                    CASE month
+                        WHEN 'Jan' THEN '01'
+                        WHEN 'Feb' THEN '02'
+                        WHEN 'Mar' THEN '03'
+                        WHEN 'Apr' THEN '04'
+                        WHEN 'May' THEN '05'
+                        WHEN 'Jun' THEN '06'
+                        WHEN 'Jul' THEN '07'
+                        WHEN 'Aug' THEN '08'
+                        WHEN 'Sep' THEN '09'
+                        WHEN 'Oct' THEN '10'
+                        WHEN 'Nov' THEN '11'
+                        WHEN 'Dec' THEN '12'
+                    END, '-01'
+                ), '%Y-%m-%d') BETWEEN ? AND ?", [$startDate, $endDate])
+            ->when(!empty($unit_id) && $unit_id != -1, function ($query) use ($unit_id,$sub_unit_id) {
+                if($unit_id == -2 && !empty($sub_unit_id))
+                {
+                    $query->where('unit_id',$sub_unit_id);
+                }else{
+                    $query->where('unit_id',$unit_id);
+                }
+            })
+            ->get()
+            ->keyBy('month_year');
+        }
+
+        $other_charges_unit_ratio = DB::table('mbmcomm.export_child_po_info as a')
+        ->leftJoin('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
+        ->leftJoin('hr_unit as u','a.production_unit_id','=','u.hr_unit_id')
+        ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
+        ->whereNull('a.hub_export_master_id')
+        ->whereRaw("COALESCE(e.ex_factory_date,e.hub_ex_factory_date) BETWEEN ? AND ?", [$startDate, $endDate])
+        ->selectRaw("DATE_FORMAT(COALESCE(e.ex_factory_date,e.hub_ex_factory_date), '%b-%y') as month_year,a.production_unit_id as unit_id,SUM(a.value) as value,SUM(a.inv_qty) as qty")
+        ->groupByRaw("a.production_unit_id,DATE_FORMAT(COALESCE(e.ex_factory_date,e.hub_ex_factory_date), '%b-%y')")
+        ->get()
+        ->groupBy('month_year')->map(function($m,$key){
+            if($key == 'Jan-25')
+            {
+                return [
+                    'total_value' => 10350666,
+                    'units' => [
+                        1 => [
+                            'total_qty' => 0,
+                            'total_value' => 3042260,
+                            'pct' => 0.2939192511863488
+                        ],
+                        2 => [
+                            'total_qty' => 0,
+                            'total_value' => 6332350,
+                            'pct' => 0.6117818892040377
+                        ],
+                        3 => [
+                            'total_qty' => 0,
+                            'total_value' => 976056,
+                            'pct' => 0.0942988596096135
+                        ],
+                    ]
+                ];
+            }else{
+                $total_qty = $m->sum('qty');
+                $total_value = $m->sum('value');
+                return [
+                    'total_qty' => $total_qty,
+                    'total_value' => $total_value,
+                    'units' => $m->sortBy('unit_id')->groupBy('unit_id')->map(function($u) use ($total_value){
+                        $unit_qty = $u->sum('qty');
+                        $unit_value = $u->sum('value');
+                        return [
+                            'total_qty' => $unit_qty,
+                            'total_value' => $unit_value,
+                            'pct' => $unit_value/$total_value
+                        ];
+                    })->all()
+                ];
+            }
+        })->all();
+
+        $targetStart = '2025-04-06';
+        $targetEnd = '2025-04-30';
+
+        if ($targetStart >= $startDate && $targetEnd <= $endDate) {
+            $april_month_charges_unit_ratio = DB::table('mbmcomm.export_child_po_info as a')
+                ->leftJoin('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
+                ->leftJoin('hr_unit as u','a.production_unit_id','=','u.hr_unit_id')
+                ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
+                ->whereNull('a.hub_export_master_id')
+                ->whereRaw("COALESCE(e.ex_factory_date,e.hub_ex_factory_date) BETWEEN ? AND ?", [$targetStart, $targetEnd])
+                ->selectRaw("DATE_FORMAT(COALESCE(e.ex_factory_date,e.hub_ex_factory_date), '%b-%y') as month_year,a.production_unit_id as unit_id,SUM(a.value) as value,SUM(a.inv_qty) as qty")
+                ->groupByRaw("a.production_unit_id,DATE_FORMAT(COALESCE(e.ex_factory_date,e.hub_ex_factory_date), '%b-%y')")
+                ->get()
+                ->groupBy('month_year')->map(function($m,$key){
+                    $total_qty = $m->sum('qty');
+                    $total_value = $m->sum('value');
+                    return [
+                        'total_qty'   => $total_qty,
+                        'total_value' => $total_value,
+                        'units' => $m->sortBy('unit_id')->groupBy('unit_id')->map(function($u) use ($total_value){
+                            $unit_qty = $u->sum('qty');
+                            $unit_value = $u->sum('value');
+                            return [
+                                'total_qty' => $unit_qty,
+                                'total_value' => $unit_value,
+                                'pct' => $unit_value/$total_value
+                            ];
+                        })->all()
+                    ];
+                })->all();
+                $replace_month = array_key_first($april_month_charges_unit_ratio);
+                $other_charges_unit_ratio[$replace_month] = $april_month_charges_unit_ratio[$replace_month];
+        }
+
+
+
+
+        $incomeGroups = [];
+        foreach ($incomeStatementGroups as $key => $group) {
+            $group_data = [
+                'id' => $group->id,
+                'name' => $group->name,
+                'key' => str_replace(' ','_',strtolower($group->name)),
+                'ledgers' => [],
+                'months' => [],
+                'total_expense' => 0,
+                'expand' => $request->show_ledger == 'true' ? true : false
+            ];
+            $ledgers = $ledgersIncomeStatementGroupWise[$group->id] ?? [];
+            foreach ($months as $month) {
+                $month_expense = 0;
+                if(count($ledgers) > 0)
+                {
+                    foreach ($ledgers as $lkey => $ledger) {
+                        $gkey = "{$ledger->id}-{$month['month_year']}";
+                        $expense_amount = 0;
+                        # Start :: Check if the transaction exists for the ledger and month
+                        if(!empty($unit_id) && $unit_id != -1){
+                            $costomData = isset($profit_loss_report_custom_data[$month['month_year']]) ? collect($profit_loss_report_custom_data[$month['month_year']]->ledger_data['expense_ledger_data'])->keyBy('id') : [];
+                            if($ledger->account_group_id == 166 && in_array($ledger->id,$financialGroupIds))
+                            {
+                                if(in_array($ledger->id,[191,205,219,190,206]))
+                                {
+                                    $lg_exp_amount = isset($costomData[$group_data['id']]['ledgers'][$ledger->id]) && $costomData[$group_data['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ? $costomData[$group_data['id']]['ledgers'][$ledger->id]['final_amount'] : (($bank_charge_transaction[$gkey]->amount ?? 0)  * ($unit_pct_ratio[$unit_id] ?? 0));
+                                }else{
+                                    $lg_exp_amount = $other_financial_expense_transaction[$gkey]->amount ?? 0;
+                                }
+                                $expense_amount = $month['rate'] > 0 ? round($lg_exp_amount / $month['rate']) : 0;
+                            }else{
+                                $dollar_rate = $month_year_rates[date('M-Y',strtotime($month['start']))] ?? 0;
+                                #501010201=Wages,501010301=Salary Production Staff,5020101=Salary & allowances (Admin),5020201=Salary & allowances (S & D)
+                                if(in_array($ledger->code,['501010201','501010301','5020101','5020201'])){
+                                    $common_mkt_salary_amount = $common_salary_amount = $foreign_salary_amount = 0;
+                                    $ledger_amount = $transactions[$gkey]->amount ?? 0;
+                                    $expense_amount = 0;
+                                    $cew_pct = $sub_unit_id == 8 ? 0.55 : 0.45;
+                                    if($ledger_amount > 0)
+                                    {
+                                        if($ledger->code == '501010201')//Wages
+                                        {
+                                            $group_common_wages_amount = $hr_common_monthly_salary[$month['month_year']]['ot_employee'] ?? 0;
+                                            if($unit_id == -2 && !empty($sub_unit_id))
+                                            {
+                                                $ledger_amount = $wash_salary[$month['month_year']]['ot_employee'] ?? 0;
+                                                $ledger_amount += ($group_common_wages_amount * ($unit_pct_ratio[$unit_id] ?? 0)) * $cew_pct;
+                                                // dd($ledger_amount);
+                                            }else{
+                                                $unit_common_wages_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_ot_employee'][$unit_id] ?? 0;
+
+                                                // dd($ledger_amount,$unit_common_wages_amount,$group_common_wages_amount);
+                                                $ledger_amount -= $unit_common_wages_amount;
+                                                $ledger_amount += $group_common_wages_amount * ($unit_pct_ratio[$unit_id] ?? 0);
+                                            }
+
+
+
+                                            // dd($ledger_amount,$group_common_wages_amount * ($unit_pct_ratio[$unit_id] ?? 0),$unit_pct_ratio[$unit_id]);
+
+                                            $expense_amount = $month['rate'] > 0 ? round($ledger_amount / $month['rate']) : 0;
+                                        }
+                                        if($ledger->code == '5020101')//Salary & allowances (Admin)
+                                        {
+                                            $group_common_amount = $hr_common_monthly_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
+                                            if($unit_id == -2 && !empty($sub_unit_id))
+                                            {
+                                                $ledger_amount = $wash_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
+                                                $ledger_amount += (($group_common_amount + ($mgmt_salaries[$month['month_year']]->amount ?? 0)) * ($unit_pct_ratio[$unit_id] ?? 0)) * $cew_pct;
+                                            }else{
+                                                $unit_common_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_non_ot_employee'][$unit_id][$ledger->id] ?? 0;
+                                                // dd($ledger_amount,$unit_common_amount,$group_common_amount,$mgmt_salaries[$month['month_year']]->amount);
+                                                // $ledger_amount -= $unit_common_amount + ($unit_id == 1 ? 850000 : ($unit_id == 2 ? 750000 : 0));
+                                                $ledger_amount -= $unit_common_amount;
+                                                $ledger_amount += ($group_common_amount + ($mgmt_salaries[$month['month_year']]->amount ?? 0)) * ($unit_pct_ratio[$unit_id] ?? 0);
+                                            }
+                                            $expense_amount = $month['rate'] > 0 ? round($ledger_amount / $month['rate']) : 0;
+                                        }
+                                        if($ledger->code == '5020201')//Salary & allowances (S & D)
+                                        {
+                                            $group_common_amount = $hr_common_monthly_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
+                                            $mkt_team_group_salary = isset($marketing_salary_data_from_library[$month['month_year']]['group_total']) && $marketing_salary_data_from_library[$month['month_year']]['group_total'] > 0  ? $marketing_salary_data_from_library[$month['month_year']]['group_total'] : ($hr_mkt_monthly_salary[$month['month_year']]['group_total'] ?? 0);
+                                            if($unit_id == -2 && !empty($sub_unit_id))
+                                            {
+                                                $ledger_amount = $wash_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
+                                                $ledger_amount = $ledger_amount + (($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)) * $cew_pct) + (($mkt_team_group_salary * ($unit_mkt_pct_ratio[$unit_id] ?? 0)) * $cew_pct);
+                                            }else{
+                                                $unit_common_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_non_ot_employee'][$unit_id][$ledger->id] ?? 0;
+                                                $mkt_team_unit_wise_salary = $marketing_salary_data_from_library[$month['month_year']]['unit_wise_total'][$unit_id] ?? ($hr_mkt_monthly_salary[$month['month_year']]['unit_wise_total'][$unit_id] ?? 0);
+                                                // dd('ledger = '.$ledger_amount,'unit common = '.$unit_common_amount,'unit mkt team = '.$mkt_team_unit_wise_salary,'group common = '.$group_common_amount,'ratio = '.$unit_pct_ratio[$unit_id],'mkt group salary'.$mkt_team_group_salary,'unit mkt ratio = '.$unit_mkt_pct_ratio[$unit_id]);
+                                                $ledger_amount -= ($unit_common_amount + $mkt_team_unit_wise_salary);
+                                                $ledger_amount = $ledger_amount + ($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)) + ($mkt_team_group_salary * ($unit_mkt_pct_ratio[$unit_id] ?? 0));
+                                            }
+                                            $expense_amount = $month['rate'] > 0 ? round($ledger_amount / $month['rate']) : 0;
+                                        }
+                                        if($ledger->code == '501010301')//Salary Prod Staff
+                                        {
+
+                                            // $foreign_salary_amount = $foreign_employee_salary[$month['month_year']]['unit_wise_total'][$unit_id][$ledger->id] ?? 0;
+                                            // $foreign_salary_cash_amount = $foreign_cash_payment[$gkey]->amount ?? 0;
+
+                                            $group_common_amount = $hr_common_monthly_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
+                                            if($unit_id == -2 && !empty($sub_unit_id))
+                                            {
+                                                $ledger_amount = $wash_salary[$month['month_year']]['non_ot_employee'][$ledger->id] ?? 0;
+                                                // $ledger_amount -= ($foreign_salary_amount + $foreign_salary_cash_amount);
+                                                $ledger_amount = $ledger_amount + (($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0)) * $cew_pct);
+                                            }else{
+                                                // dd($foreign_salary_amount,$foreign_salary_cash_amount);
+                                                $unit_common_amount = $hr_common_monthly_salary[$month['month_year']]['unit_wise_non_ot_employee'][$unit_id][$ledger->id] ?? 0;
+                                                // $ledger_amount -= ($foreign_salary_amount + $foreign_salary_cash_amount + $unit_common_amount);
+                                                // dd('ledger = '.$ledger_amount,'unit common = '.$unit_common_amount,'group common = '.$group_common_amount);
+                                                $ledger_amount -= $unit_common_amount;
+                                                $ledger_amount = $ledger_amount + ($group_common_amount * ($unit_pct_ratio[$unit_id] ?? 0));
+                                            }
+                                            $expense_amount = $month['rate'] > 0 ? round($ledger_amount / $month['rate']) : 0;
+                                        }
+                                    }
+                                }elseif (in_array($ledger->code,$other_charges_ledger_codes)) {
+                                    $ledger_expense_amount = isset($other_charge_transactions[$gkey]->amount) ? $other_charge_transactions[$gkey]->amount : 0;
+                                    $total_expense_amount = $ledger_expense_amount * ($other_charges_unit_ratio[$month['month_year']]['units'][$unit_id]['pct'] ?? 0);
+                                    $lg_exp_amount = isset($costomData[$group_data['id']]['ledgers'][$ledger->id]) && $costomData[$group_data['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ? $costomData[$group_data['id']]['ledgers'][$ledger->id]['final_amount'] : $total_expense_amount;
+                                    $expense_amount = $month['rate'] > 0 ? round($lg_exp_amount / $month['rate']) : 0;
+                                }else{
+                                    $common_expense           = isset($common_transactions[$gkey]->amount) ? $common_transactions[$gkey]->amount : 0;
+                                    $fcl2_expense             = isset($fcl2_transactions[$gkey]->amount) ? $fcl2_transactions[$gkey]->amount : 0;
+                                    $ledger_expense_amount    = isset($transactions[$gkey]->amount) ? $transactions[$gkey]->amount : 0;
+
+                                    if($ledger->code == '501010375')//Gas Bill
+                                    {
+                                        $amount = 15000 * $dollar_rate;
+                                        if ($unit_id == 2) {
+                                            $ledger_expense_amount += $amount;
+                                        } elseif ($unit_id == -2) {
+                                            if(!empty($sub_unit_id))
+                                            {
+                                                $cew_pct = $sub_unit_id == 8 ? 0.55 : 0.45;
+                                                $ledger_expense_amount -= $amount;
+                                                $ledger_expense_amount = ($ledger_expense_amount * $cew_pct);
+                                            }else{
+                                                $ledger_expense_amount -= $amount;
+                                            }
+                                        }
+                                    }elseif ($unit_id == -2 && !empty($sub_unit_id))
+                                    {
+                                        $ledger_expense_amount = $ledger_expense_amount * ($sub_unit_id == 8 ? 0.55 : 0.45);
+                                    }
+                                    $total_expense_amount = ($common_expense * ($unit_pct_ratio[$unit_id] ?? 0)) + ($fcl2_expense * ($unit_pct_ratio[$unit_id] ?? 0)) + $ledger_expense_amount;
+                                    $lg_exp_amount = isset($costomData[$group_data['id']]['ledgers'][$ledger->id]) && $costomData[$group_data['id']]['ledgers'][$ledger->id]['final_amount'] > 0 ? $costomData[$group_data['id']]['ledgers'][$ledger->id]['final_amount'] : $total_expense_amount;
+                                    $expense_amount = $month['rate'] > 0 ? round($lg_exp_amount / $month['rate']) : 0;
+                                }
+                            }
+                        }else{
+                            if($ledger->account_group_id == 166 && in_array($ledger->id,$financialGroupIds))
+                            {
+                                if(in_array($ledger->id,[191,205,219,190,206]))
+                                {
+                                    $amount = $bank_charge_transaction[$gkey]->amount ?? 0;
+                                }else{
+                                    $amount = $other_financial_expense_transaction[$gkey]->amount ?? 0;
+                                }
+                            }else{
+                                $amount = $transactions[$gkey]->amount ?? 0;
+                            }
+                            // $amount = $ledger->account_group_id == 166 && in_array($ledger->id,$financialGroupIds) ? ($bank_charge_transaction[$gkey]->amount ?? 0) : ($transactions[$gkey]->amount ?? 0);
+                            $expense_amount = $month['rate'] > 0 ? round($amount / $month['rate']) : 0;
+                        }
+
+                        # End :: Check if the transaction exists for the ledger and month
+                        if (!isset($group_data['ledgers'][$ledger->id])) {
+                            $group_data['ledgers'][$ledger->id] = [
+                                'id' => $ledger->id,
+                                'name' => $ledger->name,
+                                'code' => $ledger->code,
+                                'account_group_id' => $ledger->account_group_id,
+                                'months' => [],
+                                'total_expense' => 0,
+                            ];
+                        }
+                        $group_data['ledgers'][$ledger->id]['months'][$month['month_year']] =  ($group_data['ledgers'][$ledger->id]['months'][$month['month_year']] ?? 0) + $expense_amount;
+                        $group_data['ledgers'][$ledger->id]['total_expense'] += $expense_amount;
+                        $month_expense += $expense_amount;
+                    }
+                }
+                $group_data['months'][$month['month_year']] = ($group_data['months'][$month['month_year']] ?? 0) + $month_expense;
+                $group_data['total_expense'] += $month_expense;
+            }
+            $incomeGroups[] = $group_data;
+        }
+
+        $incomeGroups = collect($incomeGroups)->keyBy('key')->all();
+
+
+        // $month_wise_total_expense = array_reduce($incomeGroups, function ($totals, $head) {
+
+        //     foreach ($head['months'] as $month => $amount) {
+        //         $totals[$month] = ($totals[$month] ?? 0) + $amount;
+        //     }
+
+        //     return $totals;
+        // }, []);
+
+        #End :: Other Income Statement Groups Data
+
+        #Start :: Revenue & Cost Data
+        $revenue_ledgers = DB::table('pms.chart_of_accounts')
+        ->selectRaw("id,name,code")
+        ->whereIn('code',$revenue_coa_code)
+        ->get()
+        ->keyBy('code');
+        $cost_ledgers = DB::table('pms.chart_of_accounts')
+        ->selectRaw("id,name,code")
+        ->whereIn('code',$cost_coa_code)
+        ->get()
+        ->keyBy('code');
+
+        $revenue_cost_ledgers = collect($revenue_ledgers)->merge($cost_ledgers)->keyBy('code');
+
+        $revenue_transactions = DB::table('pms.entry_items as ei')
+            ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+            ->selectRaw("
+                ei.chart_of_account_id as id,
+                DATE_FORMAT(e.date, '%b-%y') as month,
+                COALESCE(ROUND(SUM(IF(ei.debit_credit = 'C', ei.amount, -ei.amount)), 0), 0) as amount
+            ")
+            ->whereIn('ei.chart_of_account_id', $revenue_ledgers->pluck('id')->toArray())
+            ->whereBetween('e.date', [$startDate, $endDate])
+            ->when(!empty($unit_id) && !in_array($unit_id,[-1,-2]), function ($query) use ($unit_id) {
+                $query->where('e.unit_id', $unit_id);
+            })
+            ->when(!empty($unit_id) && $unit_id == -2, function ($query) use ($sub_unit_id,$wash_unit_ids){
+                if(!empty($sub_unit_id))
+                {
+                    $query->where('e.unit_id', $sub_unit_id);
+                }else{
+                    $query->whereIn('e.unit_id', $wash_unit_ids);
+                }
+            })
+            ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
+            ->get()
+            ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
+
+        $cost_transactions = DB::table('pms.entry_items as ei')
+            ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+            ->selectRaw("
+                ei.chart_of_account_id as id,
+                DATE_FORMAT(e.date, '%b-%y') as month,
+                COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
+            ")
+            ->whereIn('ei.chart_of_account_id', $cost_ledgers->pluck('id')->toArray())
+            ->whereBetween('e.date', [$startDate, $endDate])
+            ->when(!empty($unit_id) && !in_array($unit_id,[-1,-2]), function ($query) use ($unit_id) {
+                $query->where('e.unit_id', $unit_id);
+            })
+            ->when(!empty($unit_id) && $unit_id == -2, function ($query) use ($sub_unit_id,$wash_unit_ids){
+                if(!empty($sub_unit_id))
+                {
+                    $query->where('e.unit_id', $sub_unit_id);
+                }else{
+                    $query->whereIn('e.unit_id', $wash_unit_ids);
+                }
+            })
+            ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
+            ->get()
+            ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
+
+        $revenue_cost_transactions = collect($revenue_transactions)->merge($cost_transactions);
+
+        $data['shipment_ledger_data'] = [
+            'name' => 'Shipment Value',
+            'total_amount' => 0,
+            'ledgers' => [],
+            'months' => []
+        ];
+        $data['cost_ledger_data'] = [
+            'name' => 'Cost Of Material',
+            'total_amount' => 0,
+            'ledgers' => [],
+            'months' => []
+        ];
+        $month_wise_total_earning = [];
+        $month_wise_total_profit_loss = [];
+
+        foreach ($months as $month) {
+            $custom_shipment_ledger_data = isset($profit_loss_report_custom_data[$month['month_year']]) ?  $profit_loss_report_custom_data[$month['month_year']]->ledger_data['shipment_ledger_data']['ledgers'] : [];
+            $custom_cost_ledger_data = isset($profit_loss_report_custom_data[$month['month_year']]) ?  $profit_loss_report_custom_data[$month['month_year']]->ledger_data['cost_ledger_data']['ledgers'] : [];
+            $dollar_rate = $request->currency == 'BDT' ? ($month_year_rates[date('M-Y',strtotime($month['start']))] ?? 0) : 1;
+            foreach ($revenue_cost_ledgers as $ledger) {
+                if(in_array($ledger->code,$revenue_coa_code))
+                {
+                    $type = 'shipment_ledger_data';
+                    $customData = $custom_shipment_ledger_data;
+                }else{
+                    $type = 'cost_ledger_data';
+                    $customData = $custom_cost_ledger_data;
+                }
+                // $type = in_array($ledger->code,$revenue_coa_code) ? 'shipment_ledger_data' : 'cost_ledger_data';
+
+                if(!isset($data[$type]['ledgers'][$ledger->id]))
+                {
+                    $data[$type]['ledgers'][$ledger->id] = [
+                        'id' => $ledger->id,
+                        'name' => $ledger->name,
+                        'code' => $ledger->code,
+                        'months' => [],
+                        'total_amount' => 0,
+                    ];
+                }
+                if(in_array($ledger->code,['40105','40111']))
+                {
+                    if($unit_id == -2)
+                    {
+                        if(isset($wash_revenue[$ledger->code][$month['month_year']]))
+                        {
+                            $amount = $sub_unit_id ? $wash_revenue[$ledger->code][$month['month_year']][$sub_unit_id] : collect($wash_revenue[$ledger->code][$month['month_year']])->sum();
+                            $amount = round($amount * $dollar_rate);
+                        }else{
+                            $amount = $revenue_cost_transactions[$ledger->id.'-'.$month['month_year']]->amount ?? 0;
+                            $amount = $month['rate'] > 0 ? round($amount/$month['rate']) : 0;
+                        }
+
+                    }elseif ($unit_id == -1) {
+                        if(isset($wash_revenue[$ledger->code][$month['month_year']]))
+                        {
+                            $amount = collect($wash_revenue[$ledger->code][$month['month_year']])->sum();
+                            $amount = round($amount * $dollar_rate);
+                        }else{
+                            $amount = $revenue_cost_transactions[$ledger->id.'-'.$month['month_year']]->amount ?? 0;
+                            $amount = $month['rate'] > 0 ? round($amount/$month['rate']) : 0;
+                        }
+
+
+                    }else{
+                        $amount = $revenue_cost_transactions[$ledger->id.'-'.$month['month_year']]->amount ?? 0;
+                        $lg_final_amount = isset($customData[$ledger->id]) && $customData[$ledger->id]['final_amount'] > 0 ? $customData[$ledger->id]['final_amount'] : $amount;
+                        $amount = $month['rate'] > 0 ? round($lg_final_amount/$month['rate']) : 0;
+                    }
+
+
+                }elseif($ledger->code == '40113')
+                {
+                    if( $unit_id == - 1)
+                    {
+                        $lg_final_amount = $other_charges_unit_ratio[$month['month_year']]['total_value'] ?? 0;
+                        $amount = round($lg_final_amount * $dollar_rate);
+                    }else{
+                        if($unit_id != -2)
+                        {
+                            if(isset($customData[$ledger->id]) && $customData[$ledger->id]['final_amount'] > 0)
+                            {
+                                $lg_final_amount = $customData[$ledger->id]['final_amount'];
+                                $amount = $lg_final_amount;
+                                $amount = $month['rate'] > 0 ? round($amount/$month['rate']) : 0;
+                            }else{
+                                $lg_final_amount = $other_charges_unit_ratio[$month['month_year']]['units'][$unit_id]['total_value'] ?? 0;
+                                $amount = round($lg_final_amount * $dollar_rate);
+                            }
+
+                        }else{
+                            if(!empty($sub_unit_id))
+                            {
+                                if(isset($customData[$ledger->id]) && $customData[$ledger->id]['final_amount'] > 0)
+                                {
+                                    $lg_final_amount = $customData[$ledger->id]['final_amount'];
+                                    $amount = $lg_final_amount;
+                                    $amount = $month['rate'] > 0 ? round($amount/$month['rate']) : 0;
+                                }else{
+                                    $lg_final_amount = $other_charges_unit_ratio[$month['month_year']]['units'][$unit_id]['total_value'] ?? 0;
+                                    $amount = round($lg_final_amount * $dollar_rate);
+                                }
+                            }else{
+                                $lg_final_amount = $other_charges_unit_ratio[$month['month_year']]['units'][$unit_id]['total_value'] ?? 0;
+                                $amount = round($lg_final_amount * $dollar_rate);
+                            }
+                        }
+                    }
+
+
+                }else{
+                    $amount = $revenue_cost_transactions[$ledger->id.'-'.$month['month_year']]->amount ?? 0;
+
+                    if($ledger->code == '40103' && $unit_id == -2)
+                    {
+                        $amount = $amount * 0.98;//40103=Deemed Export  For Cutting Edge Wash show 98%
+                    }else{
+                        if($unit_id != -1)
+                        {
+                            $amount = isset($customData[$ledger->id]) && $customData[$ledger->id]['final_amount'] > 0 ? $customData[$ledger->id]['final_amount'] : $amount;
+                        }
+                    }
+                    $amount = $month['rate'] > 0 ? round($amount/$month['rate']) : 0;
+                }
+
+                $data[$type]['ledgers'][$ledger->id]['months'][$month['month_year']] = isset($data[$type]['ledgers'][$ledger->id]['months'][$month['month_year']]) ?
+                ($data[$type]['ledgers'][$ledger->id]['months'][$month['month_year']] +  $amount) :  $amount;
+
+                $data[$type]['months'][$month['month_year']] = isset($data[$type]['months'][$month['month_year']])
+                ? $data[$type]['months'][$month['month_year']] + $amount
+                : (int) $amount;
+                $data[$type]['ledgers'][$ledger->id]['total_amount']  += $amount;
+                $data[$type]['total_amount'] += $amount;
+            }
+        }
+        #End :: Revenue & Cost Data
+        $materialSoldValue = round(array_sum(array_values($data['cost_ledger_data']['months'])));
+        $cogs_data = [
+            'ledgers' => [
+                'materials_for_sold_products' => [
+                    'name' => 'Materials for sold products',
+                    'months' => $data['cost_ledger_data']['months'],
+                    'total_amount' =>  $materialSoldValue
+                ],
+                'direct_labour' => [
+                    'name' => $incomeGroups['direct_labour']['name'],
+                    'months' => $incomeGroups['direct_labour']['months'],
+                    'total_amount' => $incomeGroups['direct_labour']['total_expense']
+                ],
+                'sub-contract_expenses' => [
+                    'name' => $incomeGroups['sub-contract_expenses']['name'],
+                    'months' => $incomeGroups['sub-contract_expenses']['months'],
+                    'total_amount' => $incomeGroups['sub-contract_expenses']['total_expense']
+                ],
+                'factory_overhead' => [
+                    'name' => $incomeGroups['factory_overhead']['name'],
+                    'months' => $incomeGroups['factory_overhead']['months'],
+                    'total_amount' => $incomeGroups['factory_overhead']['total_expense']
+                ],
+            ],
+            'months' => [],
+            'total_amount' =>  $materialSoldValue  + $incomeGroups['direct_labour']['total_expense'] +
+             $incomeGroups['sub-contract_expenses']['total_expense'] + $incomeGroups['factory_overhead']['total_expense']
+        ];
+        $cogs_data['months'] = array_reduce(
+            array_column($cogs_data['ledgers'], 'months'),
+            function ($carry, $item) {
+                foreach ($item as $month => $amount) {
+                    $carry[$month] = ($carry[$month] ?? 0) + $amount;
+                }
+                return $carry;
+            },
+            []
+        );
+
+        $operating_expense_data = [
+            'ledgers' => [
+                'administrative_expenses' => [
+                    'name' => $incomeGroups['administrative_expenses']['name'],
+                    'months' => $incomeGroups['administrative_expenses']['months'],
+                    'total_amount' => $incomeGroups['administrative_expenses']['total_expense']
+                ],
+                'marketing_&_selling_expenses' => [
+                    'name' => $incomeGroups['marketing_&_selling_expenses']['name'],
+                    'months' => $incomeGroups['marketing_&_selling_expenses']['months'],
+                    'total_amount' => $incomeGroups['marketing_&_selling_expenses']['total_expense']
+                ],
+                'freight_charges' => [
+                    'name' => $incomeGroups['freight_charges']['name'],
+                    'months' => $incomeGroups['freight_charges']['months'],
+                    'total_amount' => $incomeGroups['freight_charges']['total_expense']
+                ],
+                'financial_expenses' => [
+                    'name' => $incomeGroups['financial_expenses']['name'],
+                    'months' => $incomeGroups['financial_expenses']['months'],
+                    'total_amount' => $incomeGroups['financial_expenses']['total_expense']
+                ],
+            ],
+            'months' => [],
+            'total_amount' => $incomeGroups['administrative_expenses']['total_expense'] + $incomeGroups['marketing_&_selling_expenses']['total_expense']
+             + $incomeGroups['freight_charges']['total_expense'] + $incomeGroups['financial_expenses']['total_expense']
+        ];
+        $operating_expense_data['months'] = array_reduce(
+            array_column($operating_expense_data['ledgers'], 'months'),
+            function ($carry, $item) {
+                foreach ($item as $month => $amount) {
+                    $carry[$month] = ($carry[$month] ?? 0) + $amount;
+                }
+                return $carry;
+            },
+            []
+        );
+
+        $other_income_data = [
+            'ledgers' => [
+                'cash_incentive' => [
+                    'name' => $incomeGroups['cash_incentive']['name'],
+                    'months' => $incomeGroups['cash_incentive']['months'],
+                    'total_amount' => $incomeGroups['cash_incentive']['total_expense']
+                ],
+                'interest_income' => [
+                    'name' => 'Interest Income',
+                    'months' => [],
+                    'total_amount' => 0
+                ],
+            ],
+            'months' => [],
+            'total_amount' => $incomeGroups['cash_incentive']['total_expense']
+        ];
+
+
+
+        $other_expense_data = [
+            'ledgers' => [
+                'interest_expenses' => [
+                    'name' => $incomeGroups['interest_expenses']['name'],
+                    'months' => $incomeGroups['interest_expenses']['months'],
+                    'total_amount' => $incomeGroups['interest_expenses']['total_expense']
+                ],
+                'bank_charge_and_fees' => [
+                    'name' => $incomeGroups['bank_charge_and_fees']['name'],
+                    'months' => $incomeGroups['bank_charge_and_fees']['months'],
+                    'total_amount' => $incomeGroups['bank_charge_and_fees']['total_expense']
+                ],
+                'advance_income_tax' => [
+                    'name' => $incomeGroups['advance_income_tax']['name'],
+                    'months' => $incomeGroups['advance_income_tax']['months'],
+                    'total_amount' => $incomeGroups['advance_income_tax']['total_expense']
+                ],
+            ],
+            'months' => [],
+            'total_amount' => $incomeGroups['interest_expenses']['total_expense'] + $incomeGroups['bank_charge_and_fees']['total_expense'] + $incomeGroups['advance_income_tax']['total_expense']
+        ];
+
+        $other_expense_data['months'] = array_reduce(
+            array_column($other_expense_data['ledgers'], 'months'),
+            function ($carry, $item) {
+                foreach ($item as $month => $amount) {
+                    $carry[$month] = ($carry[$month] ?? 0) + $amount;
+                }
+                return $carry;
+            },
+            []
+        );
+
+        $sales_value_data = [
+            'ledgers' => [
+                'sales_in_value_own_products' => [
+                    'name' => 'SALES in value-Own Products',
+                    'months' => $data['shipment_ledger_data']['months'],
+                    'total_amount' => round(array_sum(array_values($data['shipment_ledger_data']['months'])))
+                ],
+                'sales_in_value_sub_con_products' => [
+                    'name' => 'SALES in value-Sub-Con Products',
+                    'months' => [],
+                    'total_amount' => 0
+                ]
+            ],
+            'months' => [],
+            'total_amount' => round(array_sum(array_values($data['shipment_ledger_data']['months'])))
+        ];
+
+
+        foreach ($months as $month) {
+            $month_production_qty = $month_sales_qty = $depreciation_expense_value = 0;
+            foreach ($production_data['ledgers'] as $key => $value) {
+                if($unit_id != -1)
+                {
+                    if($unit_id == -2)
+                    {
+
+                    }else{
+                        if(!isset($production_data['ledgers'][$key]['months'][$month['month_year']]))
+                        {
+                            $production_data['ledgers'][$key]['months'][$month['month_year']] = 0;
+                        }
+                        if(!isset($production_data['months'][$month['month_year']]))
+                        {
+                            $production_data['months'][$month['month_year']] = 0;
+                        }
+                        $production_data['ledgers'][$key]['months'][$month['month_year']] = $income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount'] ?? 0;
+                        $production_data['ledgers'][$key]['total_qty'] += $income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount'] ?? 0;
+                        $production_data['months'][$month['month_year']] += $income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount'] ?? 0;
+                        $month_production_qty += $income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount'] ?? 0;
+                    }
+                }else{
+
+                }
+            }
+            $production_data['total_qty'] += $month_production_qty;
+
+            foreach ($sales_qty_data['ledgers'] as $key => $value) {
+                if($unit_id != -1)
+                {
+                    if($unit_id == -2)
+                    {
+
+                    }else{
+                        if(!isset($sales_qty_data['ledgers'][$key]['months'][$month['month_year']]))
+                        {
+                            $sales_qty_data['ledgers'][$key]['months'][$month['month_year']] = 0;
+                        }
+                        if(!isset($sales_qty_data['months'][$month['month_year']]))
+                        {
+                            $sales_qty_data['months'][$month['month_year']] = 0;
+                        }
+                        if($key == 'sales_in_unit_sub_con_products')
+                        {
+                            $sales_qty_data['ledgers'][$key]['months'][$month['month_year']] = $income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount'] ?? 0;
+                            $sales_qty_data['ledgers'][$key]['total_qty'] += $income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount'] ?? 0;
+                            $sales_qty_data['months'][$month['month_year']] += $income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount'] ?? 0;
+                            $month_sales_qty += $income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount'] ?? 0;
+                        }else{
+                            $sales_qty_data['ledgers'][$key]['months'][$month['month_year']] = $other_charges_unit_ratio[$month['month_year']]['units'][$unit_id]['total_qty'] ?? 0;
+                            $sales_qty_data['ledgers'][$key]['total_qty'] += $other_charges_unit_ratio[$month['month_year']]['units'][$unit_id]['total_qty'] ?? 0;
+                            $sales_qty_data['months'][$month['month_year']] += $other_charges_unit_ratio[$month['month_year']]['units'][$unit_id]['total_qty'] ?? 0;
+                            $month_sales_qty += $other_charges_unit_ratio[$month['month_year']]['units'][$unit_id]['total_qty'] ?? 0;
+                        }
+
+                    }
+                }else{
+
+                }
+            }
+            $sales_qty_data['total_qty'] += $month_sales_qty;
+
+            //Sub Con Sales Value
+            if(!isset($sales_value_data['ledgers']['sales_in_value_sub_con_products']['months'][$month['month_year']]))
+            {
+                $sales_value_data['ledgers']['sales_in_value_sub_con_products']['months'][$month['month_year']] = 0;
+            }
+            if(!isset($sales_value_data['months'][$month['month_year']]))
+            {
+                $sales_value_data['months'][$month['month_year']] = 0;
+            }
+            $lg_exp_amount = $income_library_data[$month['month_year']]['sales_in_value_sub_con_products']['units'][$unit_id]['amount'] ?? 0;
+            $expense_amount =  $month['rate'] > 0 ? round($lg_exp_amount / $month['rate']) : 0;
+            $sales_value_data['ledgers']['sales_in_value_sub_con_products']['months'][$month['month_year']] =  $expense_amount;
+            $sales_value_data['ledgers']['sales_in_value_sub_con_products']['total_amount'] +=  $expense_amount;
+            $sales_value_data['months'][$month['month_year']] +=  $expense_amount;
+            $sales_value_data['total_amount'] +=  $expense_amount;
+
+            //Depreciation Expense
+            foreach ($depreciation_expense_data['ledgers'] as $key => $value) {
+                if($unit_id != -1)
+                {
+                    if($unit_id == -2)
+                    {
+
+                    }else{
+                        if(!isset($depreciation_expense_data['ledgers'][$key]['months'][$month['month_year']]))
+                        {
+                            $depreciation_expense_data['ledgers'][$key]['months'][$month['month_year']] = 0;
+                        }
+                        if(!isset($depreciation_expense_data['months'][$month['month_year']]))
+                        {
+                            $depreciation_expense_data['months'][$month['month_year']] = 0;
+                        }
+                        $lg_exp_amount = $income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount'] ?? 0;
+                        $expense_amount =  $month['rate'] > 0 ? round($lg_exp_amount / $month['rate']) : 0;
+                        $depreciation_expense_data['ledgers'][$key]['months'][$month['month_year']] =$expense_amount;
+                        $depreciation_expense_data['ledgers'][$key]['total_amount'] +=$expense_amount;
+                        $depreciation_expense_data['months'][$month['month_year']] +=$expense_amount;
+                        $depreciation_expense_value +=$expense_amount;
+                    }
+                }else{
+
+                }
+            }
+            $depreciation_expense_data['total_amount'] += $depreciation_expense_value;
+
+            //Interest Income
+            if(!isset($other_income_data['ledgers']['interest_income']['months'][$month['month_year']]))
+            {
+                $other_income_data['ledgers']['interest_income']['months'][$month['month_year']] = 0;
+            }
+            if(!isset($other_income_data['months'][$month['month_year']]))
+            {
+                $other_income_data['months'][$month['month_year']] = 0;
+            }
+            $lg_exp_amount = $interestIncome['214-'.$month['month_year']]->amount ?? 0;
+            $expense_amount =  $month['rate'] > 0 ? round($lg_exp_amount / $month['rate']) : 0;
+            $other_income_data['ledgers']['interest_income']['months'][$month['month_year']] =  $expense_amount;
+            $other_income_data['ledgers']['interest_income']['total_amount'] +=  $expense_amount;
+            $other_income_data['months'][$month['month_year']] +=  $expense_amount;
+            $other_income_data['total_amount'] +=  $expense_amount;
+
+
+        }
+
+        $sales_value_data['months'] = array_reduce(
+            array_column($sales_value_data['ledgers'], 'months'),
+            function ($carry, $item) {
+                foreach ($item as $month => $amount) {
+                    $carry[$month] = ($carry[$month] ?? 0) + $amount;
+                }
+                return $carry;
+            },
+            []
+        );
+
+         $other_income_data['months'] = array_reduce(
+            array_column($other_income_data['ledgers'], 'months'),
+            function ($carry, $item) {
+                foreach ($item as $month => $amount) {
+                    $carry[$month] = ($carry[$month] ?? 0) + $amount;
+                }
+                return $carry;
+            },
+            []
+        );
+
+
+        $data['months']                 = $months;
+        $data['result']                 = compact('production_data','sales_qty_data','sales_value_data','cogs_data','operating_expense_data','other_income_data','other_expense_data','depreciation_expense_data');
+        // dd($data['result']);
+        $data['expense_ledger_data']    = $incomeGroups;
+        $data['unit_id']                = $unit_id;
+        $data['sub_unit_id']            = $sub_unit_id;
+        $data['month_year']             = date('M-y',strtotime($endDate));
+        $data['month']                  = date('M',strtotime($endDate));
+        $data['year']                   = date('Y',strtotime($endDate));
+        $data['generated_at']           = date('d F, Y h:i: A');
+        $data['generated_by']           = auth()->user()->name;
+        $data['currency']           = $request->currency;
+        if(isset($request->pdf) && $request->pdf == 'download')
+        {
+            $filename = 'Income-Statement-Report-' . date('Y-m-d') . '.pdf';
+
+            $data['unit'] = Unit::find(!in_array($unit_id,[-1,-2]) ? $unit_id : ($unit_id == -2 ? 8 : 1));
+            $pdf = PDF::loadView('accounting.backend.pages.reports.monthly-budget.pdf', compact('data'));
+            return $pdf->download($filename);
+        }
+        return response()->json($data);
+    }
+
+
+    private function wash_salary($excludeEmployeeIds,$startDate, $endDate,$locationIds,$sub_unit_id)
+    {
+        $specificAsIds = ['18C000040A','12F500059O','07H000148A','14K000168A','19A000239A',
+        '12J020012C','19J000390A','15H000395A','10M000397A','10L000398A','22J025027D','23K000841A','23K503169O','24A075309L','24G090107M','24H010154B'];
+        $temp_salary =  DB::table("hr_salary_temp as s")
+        ->join('hr_subsection as hss', 's.sub_section_id', 'hss.hr_subsec_id')
+        ->join('hr_section as hs', 'hss.hr_subsec_section_id', 'hs.hr_section_id')
+        ->join('hr_department as hd', 'hss.hr_subsec_department_id', 'hd.hr_department_id')
+        ->join('hr_as_basic_info as hb', 's.as_id', 'hb.associate_id')
+        ->join('hr_unit as u', 's.unit_id', 'u.hr_unit_id')
+        ->join('pms.chart_of_accounts as c', 'hd.coa_id', 'c.id')
+        ->where('s.emp_status', '<>', 5)
+        ->whereBetween(
+            DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
+            [$startDate, $endDate]
+        )
+        ->whereNotIn('s.location_id', $locationIds)
+        ->whereIn('s.unit_id',[8,17])
+        ->whereNotIn('s.as_id', array_merge(config('base.ignore_salary'),$specificAsIds,$excludeEmployeeIds))
+        ->selectRaw("
+            s.unit_id,u.hr_unit_short_name,hb.as_name,s.salary_payable,s.total_payable,hd.hr_department_id,s.ot_status,s.as_id,
+            hd.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hd.hr_department_name,hs.hr_section_name,".($sub_unit_id == 17 ? '1-IFNULL(hs.cew1_salary_ratio,1) as ratio' : 'COALESCE(hs.cew1_salary_ratio,1) as ratio' ).",
+            ".($sub_unit_id == 17 ? '((1-IFNULL(hs.cew1_salary_ratio,1)) * s.salary_payable) as new_salary_payable' : 'COALESCE(hs.cew1_salary_ratio,1) * s.salary_payable as new_salary_payable' ).",
+            ".($sub_unit_id == 17 ? '((1-IFNULL(hs.cew1_salary_ratio,1)) * s.total_payable) as new_total_payable' : 'COALESCE(hs.cew1_salary_ratio,1) * s.total_payable as new_total_payable' ).",
+            DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
+            CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
+        ")
+        ->get();
+
+        $month_salary =  DB::table("hr_monthly_salary as s")
+        ->join('hr_subsection as hss', 's.sub_section_id', 'hss.hr_subsec_id')
+        ->join('hr_section as hs', 'hss.hr_subsec_section_id', 'hs.hr_section_id')
+        ->join('hr_department as hd', 'hss.hr_subsec_department_id', 'hd.hr_department_id')
+        ->join('hr_as_basic_info as hb', 's.as_id', 'hb.associate_id')
+        ->join('hr_unit as u', 's.unit_id', 'u.hr_unit_id')
+        ->join('pms.chart_of_accounts as c', 'hd.coa_id', 'c.id')
+        ->where('s.emp_status', '<>', 5)
+        ->whereBetween(
+            DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
+            [$startDate, $endDate]
+        )
+        ->whereNotIn('s.location_id', $locationIds)
+        ->whereIn('s.unit_id',[8,17])
+        ->whereNotIn('s.as_id', array_merge(config('base.ignore_salary'),$specificAsIds,$excludeEmployeeIds))
+        ->selectRaw("
+            s.unit_id,u.hr_unit_short_name,hb.as_name,s.salary_payable,s.total_payable,hd.hr_department_id,s.ot_status,s.as_id,
+            hd.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hd.hr_department_name,hs.hr_section_name,".($sub_unit_id == 17 ? '1-IFNULL(hs.cew1_salary_ratio,1) as ratio' : 'COALESCE(hs.cew1_salary_ratio,1) as ratio' ).",
+            ".($sub_unit_id == 17 ? '((1-IFNULL(hs.cew1_salary_ratio,1)) * s.salary_payable) as new_salary_payable' : 'COALESCE(hs.cew1_salary_ratio,1) * s.salary_payable as new_salary_payable' ).",
+            ".($sub_unit_id == 17 ? '((1-IFNULL(hs.cew1_salary_ratio,1)) * s.total_payable) as new_total_payable' : 'COALESCE(hs.cew1_salary_ratio,1) * s.total_payable as new_total_payable' ).",
+            DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
+            CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
+        ")
+        ->get();
+        $month_salary = collect($month_salary)->whereNotIn('gkey',collect($temp_salary)->pluck('gkey')->all());
+        $salary = collect($temp_salary)->merge($month_salary);
+
+        $salary = $salary->groupBy('month_year')->map(function($q){
+            $ot_employee = $q->where('ot_status',1)->sum('new_salary_payable');
+            $non_ot_employee = $q->where('ot_status','<>',1)->groupBy('coa_id')->map(function($s){
+                return $s->sum('new_total_payable');
+            })->all();
+            return compact('ot_employee','non_ot_employee');
+        })->all();
+
+        return $salary;
+    }
+
+    private function common_employee_salary($excludeEmployeeIds,$startDate, $endDate,$locationIds)
+    {
+        $specificAsIds = ['18C000040A','12F500059O','07H000148A','14K000168A','19A000239A',
+        '12J020012C','19J000390A','15H000395A','10M000397A','10L000398A','22J025027D','23K000841A','23K503169O','24A075309L','24G090107M','24H010154B','25B010171B'];
+        $temp_salary =  DB::table("hr_salary_temp as s")
+        ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
+        ->join('hr_department as hs', 'hss.hr_subsec_department_id', '=', 'hs.hr_department_id')
+        ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
+        ->join('hr_unit as u', 's.unit_id', '=', 'u.hr_unit_id')
+        ->join('pms.chart_of_accounts as c', 'hs.coa_id', '=', 'c.id')
+        ->where('s.emp_status', '<>', 5)
+        ->whereBetween(
+            DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
+            [$startDate, $endDate]
+        )
+        ->whereIn('s.location_id', $locationIds)
+        ->whereNotIn('s.as_id', array_merge(config('base.ignore_salary'),$specificAsIds,$excludeEmployeeIds))
+        ->selectRaw("
+            s.unit_id,u.hr_unit_short_name,hb.as_name,(s.salary_payable+IFNULL(s.partial_amount,0)) as salary_payable,(s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
+            DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
+            CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
+        ")
+        ->get();
+
+        $month_salary =  DB::table("hr_monthly_salary as s")
+        ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
+        ->join('hr_department as hs', 'hss.hr_subsec_department_id', '=', 'hs.hr_department_id')
+        ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
+        ->join('hr_unit as u', 's.unit_id', '=', 'u.hr_unit_id')
+        ->join('pms.chart_of_accounts as c', 'hs.coa_id', '=', 'c.id')
+        ->where('s.emp_status', '<>', 5)
+        ->whereBetween(
+            DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
+            [$startDate, $endDate]
+        )
+        ->whereIn('s.location_id', $locationIds)
+        ->whereNotIn('s.as_id', array_merge(config('base.ignore_salary'),$specificAsIds,$excludeEmployeeIds))
+        ->selectRaw("
+            s.unit_id,u.hr_unit_short_name,hb.as_name,(s.salary_payable+IFNULL(s.partial_amount,0)) as salary_payable,(s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
+            DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
+            CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
+        ")
+        ->get();
+        $fcl2_temp_salary =  DB::table("hr_salary_temp as s")
+        ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
+        ->join('hr_department as hs', 'hss.hr_subsec_department_id', '=', 'hs.hr_department_id')
+        ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
+        ->join('hr_unit as u', 's.unit_id', '=', 'u.hr_unit_id')
+        ->join('pms.chart_of_accounts as c', 'hs.coa_id', '=', 'c.id')
+        ->where('s.emp_status', '<>', 5)
+        ->whereBetween(
+            DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
+            [$startDate, $endDate]
+        )
+        ->where('s.unit_id',10)
+        ->whereNotIn('s.location_id', $locationIds)
+        ->whereNotIn('s.as_id', array_merge(config('base.ignore_salary'),$specificAsIds,$excludeEmployeeIds))
+        ->selectRaw("
+            s.unit_id,u.hr_unit_short_name,hb.as_name,(s.salary_payable+IFNULL(s.partial_amount,0)) as salary_payable,(s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
+            DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
+            CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
+        ")
+        ->get();
+
+        $fcl2_month_salary =  DB::table("hr_monthly_salary as s")
+        ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
+        ->join('hr_department as hs', 'hss.hr_subsec_department_id', '=', 'hs.hr_department_id')
+        ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
+        ->join('hr_unit as u', 's.unit_id', '=', 'u.hr_unit_id')
+        ->join('pms.chart_of_accounts as c', 'hs.coa_id', '=', 'c.id')
+        ->where('s.emp_status', '<>', 5)
+        ->whereBetween(
+            DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
+            [$startDate, $endDate]
+        )
+        ->where('s.unit_id',10)
+        ->whereNotIn('s.location_id', $locationIds)
+        ->whereNotIn('s.as_id', array_merge(config('base.ignore_salary'),$specificAsIds,$excludeEmployeeIds))
+        ->selectRaw("
+            s.unit_id,u.hr_unit_short_name,hb.as_name,(s.salary_payable+IFNULL(s.partial_amount,0)) as salary_payable,(s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
+            DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
+            CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
+        ")
+        ->get();
+        $month_salary = collect($month_salary)->whereNotIn('gkey',collect($temp_salary)->pluck('gkey')->all());
+        $fcl2_month_salary = collect($fcl2_month_salary)->whereNotIn('gkey',collect($fcl2_temp_salary)->pluck('gkey')->all());
+        $salary = collect($temp_salary)->merge($month_salary);
+        $fcl2_salary = collect($fcl2_temp_salary)->merge($fcl2_month_salary);
+
+        $salary = $salary->merge($fcl2_salary);
+        // $table = "<table border='1'>
+        // <thead>
+        // <tr>
+        // <td>Unit</td>
+        // <td>Department</td>
+        // <td>Name</td>
+        // <td>ID</td>
+        // <td>OT Status</td>
+        // <td>Amount</td>
+        // <td>Ledger</td>
+
+        // </tr>
+        // </thead>
+        // <tbody>";
+
+        // foreach ($salary->groupBy('month_year')['Mar-25'] as $value) {
+        //         $table .= "<tr>
+        //         <td>{$value->hr_unit_short_name}</td>
+        //         <td>{$value->hr_department_name}</td>
+        //         <td>{$value->as_name}</td>
+        //         <td>{$value->as_id}</td>
+        //         <td>".($value->ot_status ? 'OT' : 'NON OT')."</td>
+        //         <td>".($value->ot_status ? $value->salary_payable : $value->total_payable)."</td>
+        //         <td>".($value->ot_status ? 'Wages (501010201)' : $value->coa)."</td>
+        //         </tr>";
+        // }
+        // $table .= "</tbody>
+        // </table>";
+        // echo "<pre>";
+        // echo $table;
+        // exit;
+
+        $salary = $salary->groupBy('month_year')->map(function($q){
+            $ot_employee = $q->where('ot_status',1)->sum('salary_payable');
+            $non_ot_employee = $q->where('ot_status','<>',1)->groupBy('coa_id')->map(function($s){
+                return $s->sum('total_payable');
+            })->all();
+            $unit_wise_ot_employee = $q->where('ot_status',1)->groupBy('unit_id')->map(function($u){
+                return $u->sum('salary_payable');
+            })->all();
+            $unit_wise_non_ot_employee = $q->where('ot_status','<>',1)->groupBy('unit_id')->map(function($u){
+                return $u->groupBy('coa_id')->map(function($s){
+                    return $s->sum('total_payable');
+                })->all();
+            })->all();
+            return compact('ot_employee','non_ot_employee','unit_wise_ot_employee','unit_wise_non_ot_employee');
+        })->all();
+        return $salary;
+    }
+
+    private function mkt_employee_salary($startDate, $endDate, $ids)
+    {
+
+        $temp_salary =  DB::table("hr_salary_temp as s")
+        ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
+        ->join('hr_section as hs', 'hss.hr_subsec_section_id', '=', 'hs.hr_section_id')
+        ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
+        ->where('s.emp_status', '<>', 5)
+        ->whereBetween(
+            DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
+            [$startDate, $endDate]
+        )
+        ->whereIn('s.as_id', $ids)
+        ->selectRaw("
+        (s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) as total_payable,s.unit_id,
+            s.as_id,hb.as_name,
+            DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
+            CONCAT_WS('_', s.as_id, DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
+        ")
+        ->get();
+
+        $month_salary =  DB::table("hr_monthly_salary as s")
+        ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
+        ->join('hr_section as hs', 'hss.hr_subsec_section_id', '=', 'hs.hr_section_id')
+        ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
+        ->where('s.emp_status', '<>', 5)
+        ->whereBetween(
+            DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
+            [$startDate, $endDate]
+        )
+        ->whereIn('s.as_id',$ids)
+        ->selectRaw("
+            (s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) as total_payable,s.unit_id,
+            s.as_id,hb.as_name,
+            DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
+            CONCAT_WS('_', s.as_id, DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
+        ")
+        ->get();
+
+        $month_salary = collect($month_salary)->whereNotIn('gkey',collect($temp_salary)->pluck('gkey')->all());
+
+        $salary = collect($temp_salary)->merge($month_salary)->groupBy('month_year')->map(function($q){
+            return [
+                'group_total' => $q->sum('total_payable'),
+                'unit_wise_total' => $q->groupBy('unit_id')->map(function($u){
+                    return $u->sum('total_payable');
+                })->all()
+            ];
+        })->all();
+        return $salary;
+    }
+
+    private function foreign_employee_salary($unit_id,$startDate, $endDate)
+    {
+        $temp_salary =  DB::table("hr_salary_temp as s")
+        ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
+        ->join('hr_section as hs', 'hss.hr_subsec_section_id', '=', 'hs.hr_section_id')
+        ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
+        ->join('hr_department as hd', 'hss.hr_subsec_department_id', '=', 'hd.hr_department_id')
+        ->where('s.emp_status', '<>', 5)
+        ->whereBetween(
+            DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
+            [$startDate, $endDate]
+        )
+        ->where([['s.unit_id', $unit_id],['hb.foreign_local','F']])
+        ->selectRaw("
+           (s.total_payable+IFNULL(s.stamp,0)) as total_payable,s.unit_id,
+            s.as_id,hb.as_name,hd.coa_id,
+            DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
+            CONCAT_WS('_', s.as_id, DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
+        ")
+        ->get();
+
+        $month_salary =  DB::table("hr_monthly_salary as s")
+        ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
+        ->join('hr_section as hs', 'hss.hr_subsec_section_id', '=', 'hs.hr_section_id')
+        ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
+        ->join('hr_department as hd', 'hss.hr_subsec_department_id', '=', 'hd.hr_department_id')
+        ->where('s.emp_status', '<>', 5)
+        ->whereBetween(
+            DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
+            [$startDate, $endDate]
+        )
+        ->where([['s.unit_id', $unit_id],['hb.foreign_local','F']])
+        ->selectRaw("
+            (s.total_payable+IFNULL(s.stamp,0)) as total_payable,s.unit_id,
+            s.as_id,hb.as_name,hd.coa_id,
+            DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
+            CONCAT_WS('_', s.as_id, DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
+        ")
+        ->get();
+
+        $month_salary = collect($month_salary)->whereNotIn('gkey',collect($temp_salary)->pluck('gkey')->all());
+
+        $salary = collect($temp_salary)->merge($month_salary)->groupBy('month_year')->map(function($q){
+            return [
+                'group_total' => $q->sum('total_payable'),
+                'unit_wise_total' => $q->groupBy('unit_id')->map(function($u){
+                    return $u->groupBy('coa_id')->map(function($s){
+                        return $s->sum('total_payable');
+                    })->all();
+                })->all()
+            ];
+        })->all();
+        return $salary;
+    }
+
+
+    private function marketing_salary_data_from_library($startDate, $endDate)
+    {
+        $data = MonthlyCommonSalary::selectRaw("
+            DATE_FORMAT(STR_TO_DATE(CONCAT(year, '-',
+                CASE month
+                    WHEN 'Jan' THEN '01'
+                    WHEN 'Feb' THEN '02'
+                    WHEN 'Mar' THEN '03'
+                    WHEN 'Apr' THEN '04'
+                    WHEN 'May' THEN '05'
+                    WHEN 'Jun' THEN '06'
+                    WHEN 'Jul' THEN '07'
+                    WHEN 'Aug' THEN '08'
+                    WHEN 'Sep' THEN '09'
+                    WHEN 'Oct' THEN '10'
+                    WHEN 'Nov' THEN '11'
+                    WHEN 'Dec' THEN '12'
+                END, '-01'
+            ), '%Y-%m-%d'), '%b-%y') as month_year,
+            salary_data
+        ")
+        ->whereRaw("
+            STR_TO_DATE(CONCAT(year, '-',
+                CASE month
+                    WHEN 'Jan' THEN '01'
+                    WHEN 'Feb' THEN '02'
+                    WHEN 'Mar' THEN '03'
+                    WHEN 'Apr' THEN '04'
+                    WHEN 'May' THEN '05'
+                    WHEN 'Jun' THEN '06'
+                    WHEN 'Jul' THEN '07'
+                    WHEN 'Aug' THEN '08'
+                    WHEN 'Sep' THEN '09'
+                    WHEN 'Oct' THEN '10'
+                    WHEN 'Nov' THEN '11'
+                    WHEN 'Dec' THEN '12'
+                END, '-01'
+            ), '%Y-%m-%d') BETWEEN ? AND ?", [$startDate, $endDate])
+        ->get()
+        ->keyBy('month_year')->map(function($q){
+            $marketing = $q->salary_data['marketing_team'] ?? [];
+            return [
+                'group_total' => $marketing['total_amount'] ?? 0,
+                'unit_wise_total' => collect($marketing['employees'])->groupBy('as_unit_id')->map(function($e){
+                    return $e->sum('salary');
+                })->all()
+            ];
+        })->all();
+        return $data;
+    }
+
+    private function income_data_library($startDate, $endDate)
+    {
+        $data = MonthlyCommonSalary::selectRaw("
+            DATE_FORMAT(STR_TO_DATE(CONCAT(year, '-',
+                CASE month
+                    WHEN 'Jan' THEN '01'
+                    WHEN 'Feb' THEN '02'
+                    WHEN 'Mar' THEN '03'
+                    WHEN 'Apr' THEN '04'
+                    WHEN 'May' THEN '05'
+                    WHEN 'Jun' THEN '06'
+                    WHEN 'Jul' THEN '07'
+                    WHEN 'Aug' THEN '08'
+                    WHEN 'Sep' THEN '09'
+                    WHEN 'Oct' THEN '10'
+                    WHEN 'Nov' THEN '11'
+                    WHEN 'Dec' THEN '12'
+                END, '-01'
+            ), '%Y-%m-%d'), '%b-%y') as month_year,
+            income_data
+        ")
+        ->whereNotNull('income_data')
+        ->whereRaw("
+            STR_TO_DATE(CONCAT(year, '-',
+                CASE month
+                    WHEN 'Jan' THEN '01'
+                    WHEN 'Feb' THEN '02'
+                    WHEN 'Mar' THEN '03'
+                    WHEN 'Apr' THEN '04'
+                    WHEN 'May' THEN '05'
+                    WHEN 'Jun' THEN '06'
+                    WHEN 'Jul' THEN '07'
+                    WHEN 'Aug' THEN '08'
+                    WHEN 'Sep' THEN '09'
+                    WHEN 'Oct' THEN '10'
+                    WHEN 'Nov' THEN '11'
+                    WHEN 'Dec' THEN '12'
+                END, '-01'
+            ), '%Y-%m-%d') BETWEEN ? AND ?", [$startDate, $endDate])
+        ->get()
+        ->keyBy('month_year')
+        ->map(function($q){
+           return collect($q->income_data)->map(function($q){
+             $q['units'] = collect($q['units'])->keyBy('unit_id');
+             return $q;
+           })->keyBy('key')->all() ?? [];
+        })->filter()->all();
+
+        return $data;
+    }
+
+    public function group_ledgers(Request $request)
+    {
+        $startDate          = $request->months[0]['start'];
+        $endDate            = $request->months[5]['end'];
+        $unit_id            = $request->unit_id;
+        $account_group_id   = $request->coa_id;
+        $months             = $request->months;
+
+        $expense_ledgers = DB::table('pms.chart_of_accounts')
+            ->selectRaw("id,name,code,account_group_id")
+            ->where('account_group_id', $account_group_id)
+            ->where('code','<>','5020159')
+            ->orderBy('code','asc')
+            ->get();
+
+        $bank_charge_transaction = DB::table('pms.entry_items as ei')
+        ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+        ->selectRaw("
+           ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y') as month,CONCAT_WS('-',ei.chart_of_account_id,DATE_FORMAT(e.date, '%b-%y')) as group_key,
+            COALESCE(ROUND(ABS(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount))),0), 0) as amount
+        ")
+        ->whereIn('ei.chart_of_account_id', collect($expense_ledgers)->pluck('id')->all())
+        ->whereBetween('e.date', [$startDate, $endDate])
+        ->groupByRaw("ei.chart_of_account_id,DATE_FORMAT(e.date, '%b-%y')")
+        ->get()
+        ->keyBy('group_key');
+        $ledger_data = [];
+        $month_wise_total = [];
+        foreach ($expense_ledgers as $key => $value) {
+            foreach ($months as $month) {
+                $gkey = "{$value->id}-{$month['month_year']}";
+                if(!isset($ledger_data[$value->id]))
+                {
+                    $ledger_data[$value->id] = [
+                        'id' => $value->id,
+                        'code' => $value->code,
+                        'name' => $value->name,
+                        'account_group_id' => $value->account_group_id,
+                        'months' => [],
+                        'total_amount' => 0,
+                    ];
+                }
+                $ledger_amount =  $month['rate'] > 0 ? round(($bank_charge_transaction[$gkey]->amount ?? 0) / $month['rate']) : 0;
+                if(isset($ledger_data[$value->id]['months'][$month['month_year']]))
+                {
+                    $ledger_data[$value->id]['months'][$month['month_year']] +=  $ledger_amount;
+                }else{
+                    $ledger_data[$value->id]['months'][$month['month_year']] =  $ledger_amount;
+                }
+                if(isset($month_wise_total[$month['month_year']]))
+                {
+                    $month_wise_total[$month['month_year']] += $ledger_amount;
+                }else{
+                    $month_wise_total[$month['month_year']] = $ledger_amount;
+                }
+                $ledger_data[$value->id]['total_amount'] += $ledger_amount;
+            }
+        }
+        return response()->json(compact('ledger_data','month_wise_total'));
+
+    }
+
+
+}

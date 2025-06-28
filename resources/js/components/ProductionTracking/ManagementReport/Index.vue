@@ -95,6 +95,16 @@
                         <small v-if="errors.order_id" class="text-danger">{{errors.order_id[0]}}</small>
                     </div>
                 </div>
+                <div class="col pb-0 " v-if="orderSection && mobileFilterSection">
+                    <div class="form-group mb-0 has-float-label">
+                        <v-select v-model="fields.os_order_id" :filterable="true" :options="os_order_list" label="os_order_code" :reduce="(order) =>order.id" id="os_order_id" @search="onGSLOrderSearch" placeholder="Search order No. ...">
+                            <template slot="no-options">
+                                Type to search Order No. ...
+                            </template>
+                        </v-select>
+                        <label for="order_id">GSL Order No.</label>
+                    </div>
+                </div>
                 <div class="col pb-0 " v-if="poSection && mobileFilterSection">
                     <div class="form-group mb-0 m-0 has-float-label select-search-group">
                         <v-select  v-model="fields.po_ids" :options="poList" multiple label="full_name" :reduce="po=>po.po_id" id="po_id" placeholder="Type to search po ...">
@@ -267,6 +277,7 @@ export default {
                 action:'web',
                 stl_id:'',
                 order_id:'',
+                os_order_id:'',
                 buyer_id:'',
                 po_no:'',
                 from_delivery_date:'',
@@ -279,6 +290,7 @@ export default {
             styleList:[],
             poList:[],
             order_list:[],
+            os_order_list:[],
             tableData: [],
             headerData: [],
             by_qr: [],
@@ -795,6 +807,26 @@ export default {
                     axios.get(`/production/buyer-order-list?search_text=${search}&b_id=`)
                         .then((response) => {
                             this.order_list = response.data;
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                }, 1000);
+            }
+        },
+        onGSLOrderSearch(search, loading) {
+            if (search.length) {
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    loading(true);
+                    this.os_order_list = [];
+                    axios.get(`/production/gsl-order-list?search_text=${search}`)
+                        .then((response) => {
+                            this.os_order_list = response.data;
                         })
                         .catch((error) => {
                             console.log(error);

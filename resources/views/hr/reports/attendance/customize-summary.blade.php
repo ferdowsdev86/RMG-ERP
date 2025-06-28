@@ -205,9 +205,22 @@
 				$tu = $attSummary->sum('u');
 				$ab = $attSummary->sum('a');
 				$otu = $tt - $tu;
-				$tperot = round(($ab/($otu == 0?1:$otu))*100,2);
-				$mmrOld = round($tp/($empOp == 0?1:$presentOp),2);
-				$mmr = round($tt/($empOp == 0?1:$empOp),2);
+				
+				if($ab == 0 && $otu == 0) {
+					$tperot = 0;
+				}else {
+					$tperot = round(($ab/($otu == 0?1:$otu))*100,2);
+				}
+				if($tp == 0 && $presentOp == 0) {
+					$mmrOld = 0;
+				}else {
+					$mmrOld = round($tp/($empOp == 0?1:$presentOp),2);
+				}
+				if($tt == 0 && $empOp == 0) {
+					$mmr = 0;
+				}else {
+					$mmr = round($tt/($empOp == 0?1:$empOp),2);
+				}
 			@endphp
     		@if($date == date('Y-m-d'))
     		<p class="flex"><b class="subhead-left-text">Performing Shift : </b> <span class="subhead-right-text">{{ count($runningShift)}}/{{count($allShift) }} </span> </p>
@@ -424,7 +437,7 @@
 </div>
 <div class="modal fade apps-modal" id="mmr-modal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
     <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content" style="height:320px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 200px;margin-bottom: 50px;">
+        <div class="modal-content" style="height:420px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 200px;margin-bottom: 50px;">
             <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
             <div class="content-area pt-4 pl-4 pb-0">
                 <h4 class="font-weight-bold text-center">MMR Employee Details</h4>

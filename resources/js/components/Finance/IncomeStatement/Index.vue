@@ -22,12 +22,12 @@
                                 <label for="month">Month</label>
                             </div>
                         </div>
-                        <div class="col-md-2">
+                        <!-- <div class="col-md-2">
                             <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
                                 <input type="checkbox" class="custom-control-input" id="show_ledger" v-model="fields.show_ledger" />
                                 <label class="custom-control-label" for="show_ledger" style="padding-left: 15px;font-weight: bold;"> Show With Ledger Details</label>
                             </div>
-                        </div>
+                        </div> -->
                         <div class="col-md-1">
                             <div class="form-group has-float-label">
                                 <label for="month">Currency</label>

@@ -72,10 +72,10 @@
                                                             <input type="text" id="invoice_no" v-model="options.filter.invoice_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
                                                         </template>
                                                         <template v-else-if="index == 8">
-                                                            <input type="text" id="cnt_name" v-model="options.filter.cnt_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <input type="text" id="cnt_name" v-model="options.filter.bank_bill_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
                                                         </template>
 
-                                                        <template v-else-if="index == 9">
+                                                        <template v-else-if="index == 10">
                                                             <div class="btn-group column-hide-show" role="group">
                                                                 <a id="per-page-dropdown" type="button" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                                     {{ column.title }} <i class="fa fa-calendar"></i>
@@ -104,7 +104,7 @@
                                                                 </div>
                                                             </div>
                                                         </template>
-                                                        <template v-else-if="index == 10">
+                                                        <template v-else-if="index == 11">
                                                             <div class="btn-group column-hide-show" role="group">
                                                                 <a id="per-page-dropdown" type="button" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                                     {{ column.title }} <i class="fa fa-calendar"></i>
@@ -133,10 +133,10 @@
                                                                 </div>
                                                             </div>
                                                         </template>
-                                                        <template v-else-if="index == 12">
+                                                        <template v-else-if="index == 13">
                                                             <input type="text" id="bl_no" v-model="options.filter.bl_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
                                                         </template>
-                                                        <template v-else-if="index == 13">
+                                                        <template v-else-if="index == 14">
                                                             <div class="btn-group column-hide-show" role="group">
                                                                 <a id="per-page-dropdown" type="button" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                                     {{ column.title }} <i class="fa fa-calendar"></i>
@@ -165,7 +165,7 @@
                                                                 </div>
                                                             </div>
                                                         </template>
-                                                        <template v-else-if="index == 14">
+                                                        <template v-else-if="index == 15">
                                                             <div class="btn-group column-hide-show" role="group">
                                                                 <a id="per-page-dropdown" type="button" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                                     {{ column.title }} <i class="fa fa-calendar"></i>
@@ -403,6 +403,14 @@ export default {
                         textAlign:'right'
                     },
                     {
+                        title: "Bank Bill No",
+                        type: "text",
+                        key: "bank_bill_no",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'right'
+                    },
+                    {
                         title: "Country",
                         type: "text",
                         key: "cnt_name",
@@ -488,7 +496,7 @@ export default {
                     to_bl_date:'',
                     from_ps_date:'',
                     to_ps_date:'',
-                    cnt_name:'',
+                    bank_bill_no:'',
                     from_vessel_sail_date:'',
                     to_vessel_sail_date:''
                 },
@@ -527,7 +535,7 @@ export default {
         "options.filter.bl_no": function () {
             this.getListData();
         },
-        "options.filter.cnt_name": function () {
+        "options.filter.bank_bill_no": function () {
             this.getListData();
         },
     },

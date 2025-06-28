@@ -554,6 +554,7 @@ class BankAdviceController extends Controller
          'em.file_id',DB::raw("COALESCE(lean_bnk.short_code,leanb.short_code) as short_code"),
          DB::raw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) as bank_id"),'em.buyer_id')
         ->where([['em.bank_bill_no',$bl_no],['pc.dad_status',2]])
+        ->whereNotNull('em.type')
         ->orderBy('em.bank_sub_date','asc')
         ->get();
 
@@ -837,7 +838,8 @@ class BankAdviceController extends Controller
             $journalInfo['item_details'][] = ['key'=> 'TOTAL','value'=> number_format($total_amount,2,'.','')];
             $json_details = $journalInfo['item_details'];
 
-            $invoice_receivable = Entry::with('exchangeRate')->where(['source_point'=>'TRE to RE','subject_id'=>$value['invoice_id']])->orderByDesc('id')->first();
+            $invoice_receivable = Entry::with('exchangeRate')->where(['source_point'=>'TRE to RE','subject_id'=>$value['invoice_id']])->where('debit','>',0)->orderByDesc('id')->first();
+
             if($invoice_receivable)
             {
                 $invoice_receivable_amount = $invoice_receivable ? $invoice_receivable['debit'] : 0;
@@ -898,7 +900,7 @@ class BankAdviceController extends Controller
 
             $debitSum = number_format(collect($item_data)->sum('debit'), 2, '.', '');
             $creditSum = number_format(collect($item_data)->sum('credit'), 2, '.', '');
-
+            // dd($debitSum,$creditSum,$item_data);
             if ($debitSum != $creditSum) {
                 $data['type'] = 'error';
                 $data['message'] = 'Journal debit and credit balance mismatch';

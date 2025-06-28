@@ -204,7 +204,7 @@
     <script src="{{asset('assets/js/all.js')}}"></script>
     <script>
         var count = 0;
-        var refreshIntervalId =setInterval(function(){
+        var refreshIntervalId = setInterval(function(){
             count++;
             jQuery(document).ready(function() {
                 clearInterval(refreshIntervalId);
@@ -246,12 +246,17 @@
         if (exception == 'Unauthorized') {
             $.notify("Your session has expired!", 'error');
             setTimeout(function(){
-            window.location = '{{ url()->full() }}';
+               window.location = '{{ url()->full() }}';
             }, 1000)
         }
     });
     </script>
     <script src="{{ asset('assets/js/custom.js') }}"></script>
     <script src="{{ asset('js/custom.js') }}"></script>
+    <style>
+      .bg-aliceblue{
+         background: aliceblue;
+      }
+    </style>
 </body>
 </html>

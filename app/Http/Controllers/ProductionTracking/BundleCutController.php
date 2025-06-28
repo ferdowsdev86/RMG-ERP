@@ -1069,11 +1069,14 @@ class BundleCutController extends Controller
             $q->buyer_name = $buyers[$q->b_id]??null;
             $q->created_by = $users[$q->created_by]??null;
             $q->order_no = null;
+            $q->stl_no = null;
             $q->clr_name = null;
             if($q->order_data != null) {
                 $ordData = json_decode($q->order_data);
                 $ordColumn = array_column($ordData, 'order_code');
                 $q->order_no = implode(',', $ordColumn);
+                $sltColumn = array_column($ordData, 'stl_no');
+                $q->stl_no = implode(',', $sltColumn);
                 $q->garment_qty = collect($ordData)->sum('order_qty')??0;
             }
             if($q->clr_data != null) {
@@ -1099,7 +1102,7 @@ class BundleCutController extends Controller
             $results = DB::table('mbm_production.bundle_statement as bs')
                 ->select(
                     'bs.id', 'bs.unit_id', 'bs.statement_date', 'bs.total_qty', 'bs.line_id', 'bs.created_by',
-                    'cpm.order_data', 'cpm.clr_data', 'cpm.clr_qty', 'cpm.b_id', 'cpm.excess_cut_prctg', 'cpm.stl_description',
+                    'cpm.order_data', 'cpm.clr_data', 'cpm.clr_qty', 'cpm.b_id', 'cpm.excess_cut_prctg', 'cpm.gsl_style', 'cpm.stl_description',
                     'bcm.cut_no', 'cpms.st_marker_no', 'bs.cpm_id',
                     DB::raw("CONCAT(bcm.cut_no, IFNULL(cpms.st_marker_no, '')) as cut_marker")
                 )
@@ -1128,11 +1131,14 @@ class BundleCutController extends Controller
                 $q->buyer_name = $buyers[$q->b_id]??null;
                 $q->created_by = $users[$q->created_by]??null;
                 $q->order_no = null;
+                $q->stl_no = null;
                 $q->clr_name = null;
                 if($q->order_data != null) {
                     $ordData = json_decode($q->order_data);
                     $ordColumn = array_column($ordData, 'order_code');
                     $q->order_no = implode(',', $ordColumn);
+                    $sltColumn = array_column($ordData, 'stl_no');
+                    $q->stl_no = implode(',', $sltColumn);
                     $q->garment_qty = collect($ordData)->sum('order_qty')??0;
                 }
                 if($q->clr_data != null) {

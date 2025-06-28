@@ -3465,11 +3465,14 @@ class GateIn2InventoryController extends Controller
 
         if ((request()->has('has_incomplete') && request()->has_incomplete == 'true') || (request()->has('has_receive') && request()->has_receive == 'true') || (request()->has('has_claim') && request()->has_claim == 'true')) {
             // performing inprocess
+            DB::enableQueryLog();
             $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
                         ->select(
                             "f.unit_id",
-                            DB::raw("CASE WHEN inv.unit_id = 1 THEN 'MBM' WHEN inv.unit_id = 2 THEN 'CEIL' WHEN inv.unit_id = 3 THEN 'AQL' ELSE '-' END as unit"),
+                            DB::raw("CASE WHEN f.unit_id = 1 THEN 'MBM' WHEN f.unit_id = 2 THEN 'CEIL' WHEN f.unit_id = 3 THEN 'AQL' ELSE '-' END as unit"),
                             DB::raw("COALESCE(f.order_id, f.gi_order_id) as order_id"),
+                            // "f.order_id as f_order_id",
+                            // "f.gi_order_id as gi_order_id",
                             "bu.b_id as mr_buyer_b_id",
                             "bu.b_shortname",
                             "mo.order_code as order_code",
@@ -3520,7 +3523,7 @@ class GateIn2InventoryController extends Controller
                             DB::raw("GROUP_CONCAT(DISTINCT gi.gate_in_code SEPARATOR ', ') as gate_in_code"),
                             DB::raw("GROUP_CONCAT(DISTINCT gi.package SEPARATOR ', ') as package")
                         )
-                        ->join("mbm_store_inventory.gate_in as gi", "gi.id", "f.gi_id")
+                        ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "f.gi_id")
                         ->leftJoin("mbm_store_inventory.gate_in_details as gid", "gid.id", "f.gi_child_id")
                         // ->leftJoin("mr_order_entry as mo", "mo.order_id", DB::raw("COALESCE(f.order_id, f.gi_order_id)"))
                         ->leftJoin("mr_order_entry as mo", DB::raw("COALESCE(f.order_id, f.gi_order_id)"), "=", "mo.order_id")
@@ -3567,7 +3570,7 @@ class GateIn2InventoryController extends Controller
                         })
                         ->when(!is_null($searchableOrders), function ($q) use ($searchableOrders) {
                             // dump($searchableOrders);
-                            $q->whereIn('f.order_id', $searchableOrders);
+                            $q->whereIn('f.order_id', $searchableOrders)->orWhereIn('f.order_id', $searchableOrders);
                         })
                         ->when(!is_null($searchableColors), function ($q) use ($searchableColors) {
                             $q->whereIn('f.aw_clr_id', $searchableColors);
@@ -3584,6 +3587,7 @@ class GateIn2InventoryController extends Controller
                         ->when(!is_null($searchablePis), function ($q) use ($searchablePis) {
                             $q->whereIn('pi.id', $searchablePis);
                         })
+                        // ->where('gi.id', 11752)
                         ->groupBy(
                             DB::raw("COALESCE(f.order_id, f.gi_order_id)"),
                             "bu.b_shortname",
@@ -3602,6 +3606,8 @@ class GateIn2InventoryController extends Controller
                             "f.unit_id"
                         )
                         ->get();
+                        // dd($data);
+            // dd(DB::getQueryLog());D
 
             // $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
             //             ->select(
@@ -3841,6 +3847,7 @@ class GateIn2InventoryController extends Controller
         }
 
         // dump("inprocess count: " . count($groupedData));
+        // $groupedData = [];
 
         if ((request()->has('has_inventory') && request()->has_inventory == 'true') || (request()->has('has_stock') && request()->has_stock == 'true') || (request()->has('has_leftover') && request()->has_leftover == 'true') || (request()->has('has_receive') && request()->has_receive == 'true')) {
             // performing inventory
@@ -4109,6 +4116,8 @@ class GateIn2InventoryController extends Controller
                 
             }
         }
+
+        // dd($groupedData);
 
         $collectionOfGrpData = collect($groupedData);
 

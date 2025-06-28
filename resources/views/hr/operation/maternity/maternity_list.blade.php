@@ -167,15 +167,15 @@ $(document).ready(function(){
                     }
               } 
           ],
-        columns: [ 
-            { data: 'DT_RowIndex', name: 'DT_RowIndex' }, 
-            { data: 'associate_id', name: 'associate_id' }, 
-            { data: 'as_name',  name: 'as_name' }, 
-            { data: 'applied_date',  name: 'applied_date' }, 
-            { data: 'leave_from',  name: 'leave_from' }, 
-            { data: 'edd',  name: 'edd' }, 
-            { data: 'leave_to',  name: 'leave_to' }, 
-            { data: 'status', name: 'status' }, 
+        columns: [
+            { data: 'DT_RowIndex', name: '', searchable: false, orderable: false },
+            { data: 'associate_id', name: 'l.associate_id' },
+            { data: 'as_name', name: 'b.as_name' },
+            { data: 'applied_date', name: 'l.applied_date' },
+            { data: 'leave_from', name: 'l.leave_from' },
+            { data: 'edd', name: 'l.edd' },
+            { data: 'leave_to', name: 'l.leave_to' },
+            { data: 'status', name: 'l.status' },
             { data: 'action', name: 'action', orderable: false, searchable: false }
         ],
         initComplete: function () {   

@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Wash\Booking;
 use App\Models\Wash\BookingDetails;
 use App\Models\Wash\BookingMaster;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use DB, Auth;
 class BookingController extends Controller{
     public function index(){
@@ -17,51 +18,119 @@ class BookingController extends Controller{
         return view ('wash.booking.create');
     }
 
-    public function store(Request $req){        
-        $req = $req->params;
-        $booking_no = uniqid();
-        $stone_types = $req['getStoneTypes'];
-        $stone_data = $req['getStoneData'];
-        $total_booking_qty = collect($stone_types)->sum('qty');
-        $total_booking_value = collect($stone_types)->sum('total');
-        
-        $bmQry = new BookingMaster;
-        $bmQry->booking_no      = $booking_no;
-        $bmQry->created_by       = auth()->user()->id;
-        $bmQry->unit_id         = $req['unit_id'];
-        $bmQry->buyer_id        = $req['buyer_id'];
-        $bmQry->supplier_id     = $req['supplier_id'];
-        $bmQry->booking_qty     = $total_booking_qty;
-        $bmQry->booking_value   = $total_booking_value;
-        if($bmQry->save()){
-            if(count($stone_types) > 0){
-                foreach($stone_types as $stn_type){
-                    $bQry = new Booking;
-                    $bQry->bm_id            = $bmQry->id;
-                    $bQry->booking_no       = $booking_no;
-                    $bQry->created_by       = auth()->user()->id;
-                    $bQry->stone_type_id    = $stn_type['stone_id'];
-                    $bQry->uom_id           = $stn_type['uom_id'];
-                    $bQry->qty              = $stn_type['qty'];
-                    $bQry->unit_price       = $stn_type['price'];
-                    $bQry->save();
-                }
-            }
+    public function getData(Request $req){
+    	$qry = DB::table('wash.booking_masters as bm')
+        ->join('hr_unit as unit', 'unit.hr_unit_id', 'bm.unit_id')
+        ->join('mr_buyer as buyer', 'buyer.b_id', 'bm.buyer_id')
+        ->join('mr_supplier as supplier', 'supplier.sup_id', 'bm.supplier_id')
+        ->select(
+            'bm.id',
+            'bm.booking_no',
+            'bm.booking_qty as qty',
+            'bm.booking_value as value',
+            'unit.hr_unit_short_name as unit',
+            'buyer.b_name as buyer',
+            'supplier.sup_name as supplier',
+        )
+        ->when($req->unit_id, function($q) use($req){
+            $q->where('bm.unit_id', $req->unit_id);
+        })
+        ->when($req->buyer_id, function($q) use($req){
+            $q->where('bm.buyer_id', $req->buyer_id);
+        })
+        ->when($req->supplier_id, function($q) use($req){
+            $q->where('bm.supplier_id', $req->supplier_id);
+        });
 
-            if(count($stone_data) > 0){
-                foreach($stone_data as $stn_dt){
-                    $bdQry = new BookingDetails;
-                    $bdQry->bm_id           = $bmQry->id;
-                    $bdQry->booking_no      = $booking_no;
-                    $bdQry->created_by      = auth()->user()->id;
-                    $bdQry->order_id        = $stn_dt['order_id'];
-                    $bdQry->order_qty       = $stn_dt['order_qty'];
-                    $bdQry->stone_type_id   = $stn_dt['stone_type_id'];
-                    $bdQry->qty             = $stn_dt['qty'];
-                    $bdQry->unit_price      = $stn_dt['unit_price'];
-                    $bdQry->save();
+        if ($req->per_page == 'All' && $qry->count() > 0) {
+            $per_page = $qry->count();
+        } else if ($req->per_page == 'All' && $qry->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $req->per_page;
+        }
+        
+        $query = $qry->paginate($per_page);
+        return new QueryBuilderBaseDataTableCollection($query);
+    }
+
+    public function store(Request $req){
+        DB::beginTransaction();
+        try {
+            $req = $req->params;
+            $booking_no = uniqid();
+            $stone_types = $req['getStoneTypes'];
+            $stone_data = $req['getStoneData'];
+            $total_booking_qty = collect($stone_types)->sum('qty');
+            $total_booking_value = collect($stone_types)->sum('total');
+            
+            $bmQry = new BookingMaster;
+            $bmQry->booking_no      = $booking_no;
+            $bmQry->created_by       = auth()->user()->id;
+            $bmQry->unit_id         = $req['unit_id'];
+            $bmQry->buyer_id        = $req['buyer_id'];
+            $bmQry->supplier_id     = $req['supplier_id'];
+            $bmQry->booking_qty     = $total_booking_qty;
+            $bmQry->booking_value   = $total_booking_value;
+            if($bmQry->save()){
+                if(count($stone_types) > 0){
+                    foreach($stone_types as $stn_type){
+                        $bQry = new Booking;
+                        $bQry->bm_id            = $bmQry->id;
+                        $bQry->booking_no       = $booking_no;
+                        $bQry->created_by       = auth()->user()->id;
+                        $bQry->stone_type_id    = $stn_type['stone_id'];
+                        $bQry->uom_id           = $stn_type['uom_id'];
+                        $bQry->qty              = $stn_type['qty'];
+                        $bQry->unit_price       = $stn_type['price'];
+                        if($bQry->save()){
+
+                        } else {
+                            DB::rollback();
+                            $data['error'] = true;
+                            $data['msg'] = 'Unable to Save Booking Info';
+                            return response()->json($data);
+                        }
+                    }
                 }
+
+                if(count($stone_data) > 0){
+                    foreach($stone_data as $stn_dt){
+                        $bdQry = new BookingDetails;
+                        $bdQry->bm_id           = $bmQry->id;
+                        $bdQry->booking_no      = $booking_no;
+                        $bdQry->created_by      = auth()->user()->id;
+                        $bdQry->order_id        = $stn_dt['order_id'];
+                        $bdQry->order_qty       = $stn_dt['order_qty'];
+                        $bdQry->stone_type_id   = $stn_dt['stone_type_id'];
+                        $bdQry->qty             = $stn_dt['qty'];
+                        $bdQry->unit_price      = $stn_dt['unit_price'];
+                        if($bdQry->save()){
+                            
+                        } else {
+                            DB::rollback();
+                            $data['error'] = true;
+                            $data['msg'] = 'Unable to Save Booking Details';
+                            return response()->json($data);
+                        }
+                    }
+                }
+
+                DB::commit();
+                $data['error'] = false;
+                $data['msg'] = 'Booking Successfully Saved';
+                return response()->json($data);
+            } else {
+                DB::rollback();
+                $data['error'] = true;
+                $data['msg'] = 'Unable to Save Booking Info';
+                return response()->json($data);
             }
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['error'] = true;
+            $data['msg'] = $e->getMessage();
+            return response()->json($data);
         }
     }
 

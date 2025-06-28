@@ -13,9 +13,10 @@ class MonthlyCommonSalary extends Model
         'created_at', 'updated_at'
     ];
 
-    protected $fillable = ['month','year','salary_data','created_by']; // Make sure it's fillable
+    protected $fillable = ['month','year','salary_data','income_data','created_by']; // Make sure it's fillable
 
     protected $casts = [
-        'salary_data' => 'array', // Automatically encodes and decodes JSON
+        'salary_data' => 'array',
+        'income_data' => 'array'
     ];
 }

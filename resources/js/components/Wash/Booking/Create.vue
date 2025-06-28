@@ -1,54 +1,56 @@
 <template>
-    <div>
-        <div v-if="pageLoader" class="panel">
-            <div class="panel-body">
-                <div class="pageload report-section-fixed">
-                    <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
-                </div>
-            </div>
-        </div>
-        <div v-else>
-            <div class="section-content">
-                <div class="panel">
-                    <div class="panel-headline top-nav-btn top-nav-adjust">
-                        <!-- <router-link :to="{ name: 'bookingList' }">
-                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Booking List" class="btn btn-sm btn-primary text-white" ><i class="las la-list"></i> List</a>
-                        </router-link> -->
+    <div>        
+        <div class="section-content">
+            <div class="card card-info">
+                <div class="card-header py-2 d-flex align-items-center justify-content-between">
+                    <h3 class="card-title mb-0"><i class="fa fa-edit"></i> Booking Create</h3>
+                    <div class="card-tool">
+                        <a href="/wash/booking" class="btn btn-primary btn-sm">
+                            <i class="fa fa-list"></i> List
+                        </a>
                     </div>
-                    <div class="panel-body">
-                        <div class="row">
-                            <div class="col-sm-2">
-                                <div class="form-group has-float-label has-required mb-0">
-                                    <v-select v-model="fields.unit_id" :options="attributes.unit" label="hr_unit_short_name" :reduce="hr_unit_short_name=>hr_unit_short_name.hr_unit_id" placeholder="Choose Unit..." id="unit">
-                                        <template slot="option.hr_unit_id" slot-scope="option">
-                                          <div style="display: flex; align-items: baseline">
-                                            <p>{{ option.hr_unit_short_name }}</p>
-                                          </div>
-                                        </template>
-                                    </v-select>
-                                    <label for="unit">Unit </label>
-                                </div>
-                            </div>
-
-                            <div class='col-sm-2 p-0'>
-                                <div class="form-group has-float-label has-required mb-0">
-                                    <v-select v-model="fields.buyer_id" :options="attributes.buyer" label="b_name" :reduce="b_name=>b_name.b_id" placeholder="Choose Buyer..." id="buyer">
-                                        <template slot="option.b_id" slot-scope="option">
-                                          <div style="display: flex; align-items: baseline">
-                                            <p>{{ option.b_name }}</p>
-                                          </div>
-                                        </template>
-                                    </v-select>
-                                    <label for="buyer">Buyer </label>
-                                </div>
-                            </div>
-                            <div class="col-sm-1">
-                                <button type="button" class="btn btn-primary btn-sm" @click="bookingFilter()">
-                                    <i class="fa fa-search"></i> 
-                                </button>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-2">
+                            <div class="form-group has-float-label has-required mb-0">
+                                <v-select v-model="fields.unit_id" :options="attributes.unit" label="hr_unit_short_name" :reduce="hr_unit_short_name=>hr_unit_short_name.hr_unit_id" placeholder="Choose Unit..." id="unit">
+                                    <template slot="option.hr_unit_id" slot-scope="option">
+                                        <div style="display: flex; align-items: baseline">
+                                        <p>{{ option.hr_unit_short_name }}</p>
+                                        </div>
+                                    </template>
+                                </v-select>
+                                <label for="unit">Unit </label>
                             </div>
                         </div>
 
+                        <div class='col-sm-2 p-0'>
+                            <div class="form-group has-float-label has-required mb-0">
+                                <v-select v-model="fields.buyer_id" :options="attributes.buyer" label="b_name" :reduce="b_name=>b_name.b_id" placeholder="Choose Buyer..." id="buyer">
+                                    <template slot="option.b_id" slot-scope="option">
+                                        <div style="display: flex; align-items: baseline">
+                                        <p>{{ option.b_name }}</p>
+                                        </div>
+                                    </template>
+                                </v-select>
+                                <label for="buyer">Buyer </label>
+                            </div>
+                        </div>
+                        <div class="col-sm-1">
+                            <button type="button" class="btn btn-primary btn-sm" @click="bookingFilter()">
+                                <i class="fa fa-search"></i> 
+                            </button>
+                        </div>
+                    </div>
+                    <div v-if="pageLoader" class="panel">
+                        <div class="panel-body">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-else>
                         <div class="row mt-3" v-if="fields.getStoneTypes && parseFloat(fields.getStoneTypes.length) > 0">
                             <div class="col-lg-12">
                                 <table class="table table-bordered">
@@ -84,7 +86,6 @@
                                 </table>
                             </div>
                         </div>
-
                         <div class="row mt-3" v-if="fields.getStoneData && parseFloat(fields.getStoneData.length) > 0">
                             <div class="col-lg-12">
                                 <table class="table table-bordered">
@@ -92,7 +93,7 @@
                                         <tr class="text-center bg-aliceblue">
                                             <th class="py-1" width="100">Sl</th>
                                             <th class="py-1">Style No</th>
-                                            <th class="py-1" width="150">Qty</th>                                            
+                                            <th class="py-1" width="150">Qty</th>
                                             <th class="py-1" width="150">Order No</th>
                                             <th class="py-1" width="150">Item</th>
                                             <th class="py-1" width="150">Qty</th>
@@ -117,20 +118,21 @@
                         </div>
                         <div class="row" v-if="fields.getStoneData && parseFloat(fields.getStoneData.length) > 0">
                             <!-- add supplier before saving --> 
-                            <div class="col-lg-8"></div>                           
-                            <div class='col-lg-2 text-right'>
+                            <div class="col-lg-8"></div>
+                            <div class='col-lg-3 text-right'>
                                 <div class="form-group has-float-label has-required mb-0">
                                     <v-select v-model="fields.supplier_id" :options="attributes.booking_supplier" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="supplier" >
                                     </v-select>
                                     <label for="supplier">Supplier</label>
                                 </div>
                             </div>
-                            <div class="col-lg-2 text-right">
-                                <button class=" btn btn-sm btn-outline-success confirm-disbursed" @click="save">
-                                    <i class="las la-save"></i> Save
+                            <div class="col-lg-1 text-right">
+                                <button class="btn btn-sm btn-primary btn-block" @click="save" :disabled="saveBtnDisable">
+                                    <i class="fa fa-spin fa-spinner" v-if="saveBtnLoader"></i>
+                                    <i class="fa fa-save" v-else></i> Save
                                 </button>
                             </div>
-                        </div>
+                        </div>    
                     </div>
                 </div>
             </div>
@@ -282,9 +284,11 @@
 <script>
 export default {
     name: "BookingCreate",
-    props: ["attrs"],
+    props: [],
     data() {
         return {
+            saveBtnLoader: false,
+            saveBtnDisable: false,
             url: window.location.origin,
             attributes:[],
             pageLoader: false,
@@ -440,19 +444,19 @@ export default {
         bookingFilter(){
             let flag = 0;
             let message = 'Something wrong, please try again!';
-            // if(this.fields.unit_id === ''){
-            //     flag = 1;
-            //     message = 'Unit fields is required';
-            // }else if(this.fields.buyer_id === ''){
-            //     flag = 1;
-            //     message = 'Buyer fields is required';
-            // }
-            // if(flag === 0){
+            if(this.fields.unit_id === ''){
+                flag = 1;
+                message = 'Unit fields is required';
+            }else if(this.fields.buyer_id === ''){
+                flag = 1;
+                message = 'Buyer fields is required';
+            }
+            if(flag === 0){
                 $("#right_modal_common").modal('show');
                 this.filterBookSearch();
-            // }else{
-            //     $.notify(message, 'error');
-            // }
+            }else{
+                $.notify(message, 'error');
+            }
         },
         
         filterBookSearch(){
@@ -550,20 +554,31 @@ export default {
         },
         save(){
             if(this.selectedItems.length > 0){
-                $('.app-loader').show();
                 let baseUrl = this.url+'/wash/booking';
+                this.saveBtnLoader = this.saveBtnDisable = true;
                 axios.post(baseUrl, {
                     params: this.fields
                 })
                 .then(rsp => {
                     console.log(rsp);
-                    $('.app-loader').hide();
-                    this.dataLoading = false;
-                    this.fields.getStoneTypes = [];
-                    this.fields.getStoneData = [];
+                    this.saveBtnLoader = this.saveBtnDisable = false;
+                    if(rsp.data.error == false){                        
+                        this.fields = {
+                            unit_id: '',
+                            buyer_id: '',
+                            supplier_id: '',
+                            all_checked:[],
+                            getStoneTypes: [],
+                            getStoneData: [],
+                        }
+                        window.location = '/wash/booking';
+                        $.notify(rsp.data.msg, 'success');
+                    } else {
+                        $.notify(rsp.data.msg, 'error');
+                    }                    
                 }).catch(error => {
-                    $('.app-loader').hide();
-                    // $.notify("Something wrong, please try again!", 'error');
+                    this.saveBtnLoader = this.saveBtnDisable = false;
+                    $.notify("Something wrong, please try again!", 'error');
                     console.log(error);
                     console.log('error');
                 });

@@ -23,7 +23,7 @@ class IncomeStatementReportController extends Controller
         if(auth()->user()->canany(['Income Statement Report'])) {
             $data['title'] = 'Income Statement (Variance)';
             $units = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3])->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get()->toArray();
-            array_unshift($units, (object) ["hr_unit_id" => -1, "hr_unit_name" => "All", "hr_unit_short_name" => "All"]);
+            // array_unshift($units, (object) ["hr_unit_id" => -1, "hr_unit_name" => "All", "hr_unit_short_name" => "All"]);
             $newUnit = (object) ["hr_unit_id" => -2, "hr_unit_name" => "CUTTING EDGE WASH", "hr_unit_short_name" => "CEW"];
             array_splice($units, count($units) - 1, 0, [$newUnit]);
             $data['units']     = $units;
@@ -123,7 +123,6 @@ class IncomeStatementReportController extends Controller
             'months' => [],
             'total_amount' => 0
         ];
-
 
 
 
@@ -227,6 +226,26 @@ class IncomeStatementReportController extends Controller
             ->get()
             ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
 
+        $cashIncentive = DB::table('pms.entry_items as ei')
+            ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+            ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
+            ->selectRaw("
+                ei.chart_of_account_id as id,
+                DATE_FORMAT(e.date, '%b-%y') as month,
+               COALESCE(ROUND(SUM(IF(ei.debit_credit = 'C', ei.amount, -ei.amount)), 0), 0) as amount
+            ")
+            ->where('ei.chart_of_account_id', 936)
+            ->whereBetween('e.date', [$startDate, $endDate])
+            ->when(!empty($unit_id) && !in_array($unit_id,[-1,-2]), function ($query) use ($unit_id,$common_cost_centers) {
+                $query->where('e.unit_id', $unit_id)->whereNotIn('ei.cost_centre_id', $common_cost_centers);
+            })
+            ->when(!empty($unit_id) && $unit_id == -2, function ($query) use ($wash_unit_ids,$common_cost_centers) {
+                $query->whereIn('e.unit_id', $wash_unit_ids)->whereNotIn('ei.cost_centre_id', $common_cost_centers);
+            })
+            ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
+            ->get()
+            ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
+
         $bank_charge_transaction = DB::table('pms.entry_items as ei')
         ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
         ->join('pms.chart_of_accounts as c', 'ei.chart_of_account_id', '=', 'c.id')
@@ -246,7 +265,7 @@ class IncomeStatementReportController extends Controller
         ->join('pms.chart_of_accounts as c', 'ei.chart_of_account_id', '=', 'c.id')
         ->selectRaw("
             DATE_FORMAT(e.date, '%b-%y') as month,c.account_group_id,CONCAT_WS('-',c.account_group_id,DATE_FORMAT(e.date, '%b-%y')) as group_key,
-            COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
+            COALESCE(ROUND(SUM(IF(ei.debit_credit = 'C', ei.amount, -ei.amount)), 0), 0) as amount
         ")
         ->whereIn('c.account_group_id', [214])
         ->whereNotIn('c.code',$other_charges_ledger_codes)
@@ -583,9 +602,7 @@ class IncomeStatementReportController extends Controller
                                             }
 
 
-
                                             // dd($ledger_amount,$group_common_wages_amount * ($unit_pct_ratio[$unit_id] ?? 0),$unit_pct_ratio[$unit_id]);
-
                                             $expense_amount = $month['rate'] > 0 ? round($ledger_amount / $month['rate']) : 0;
                                         }
                                         if($ledger->code == '5020101')//Salary & allowances (Admin)
@@ -934,7 +951,7 @@ class IncomeStatementReportController extends Controller
         $cogs_data = [
             'ledgers' => [
                 'materials_for_sold_products' => [
-                    'name' => 'Materials for sold products',
+                    'name' => 'Materials'.($unit_id == -2 ? ' (Chemical) ' : ' ').'for sold products',
                     'months' => $data['cost_ledger_data']['months'],
                     'total_amount' =>  $materialSoldValue
                 ],
@@ -1010,9 +1027,9 @@ class IncomeStatementReportController extends Controller
         $other_income_data = [
             'ledgers' => [
                 'cash_incentive' => [
-                    'name' => $incomeGroups['cash_incentive']['name'],
-                    'months' => $incomeGroups['cash_incentive']['months'],
-                    'total_amount' => $incomeGroups['cash_incentive']['total_expense']
+                    'name' => 'Cash Incentive',
+                    'months' => [],
+                    'total_amount' => 0
                 ],
                 'interest_income' => [
                     'name' => 'Interest Income',
@@ -1021,7 +1038,7 @@ class IncomeStatementReportController extends Controller
                 ],
             ],
             'months' => [],
-            'total_amount' => $incomeGroups['cash_incentive']['total_expense']
+            'total_amount' => 0
         ];
 
 
@@ -1077,49 +1094,109 @@ class IncomeStatementReportController extends Controller
         ];
 
 
+        $productions = DB::table('daily_productions')
+        ->selectRaw("mr_operation_type_id,DATE_FORMAT(prod_date, '%b-%y') as month,
+        SUM(CASE WHEN mr_operation_type_id = 9 THEN prod_qty - IFNULL(rewash_qty,0) ELSE prod_qty END) as qty")
+        ->where('status','Out')
+        ->whereBetween('prod_date', [$startDate, $endDate])
+        ->whereIn('mr_operation_type_id',[1,2,9])
+        ->when(!empty($unit_id) && !in_array($unit_id,[-1,-2]), function ($query) use ($unit_id) {
+            $query->where('prod_unit_id', $unit_id);
+        })
+        ->when(!empty($unit_id) && $unit_id == -2, function ($query) use ($wash_unit_ids) {
+            $query->whereIn('prod_unit_id', $wash_unit_ids);
+        })
+        ->groupByRaw("mr_operation_type_id, DATE_FORMAT(prod_date, '%b-%y')")
+        ->get()
+        ->keyBy(fn ($transaction) => "{$transaction->mr_operation_type_id}-{$transaction->month}");
+
         foreach ($months as $month) {
             $month_production_qty = $month_sales_qty = $depreciation_expense_value = 0;
             foreach ($production_data['ledgers'] as $key => $value) {
                 if($unit_id != -1)
                 {
+                    if(!isset($production_data['ledgers'][$key]['months'][$month['month_year']]))
+                    {
+                        $production_data['ledgers'][$key]['months'][$month['month_year']] = 0;
+                    }
+                    if(!isset($production_data['months'][$month['month_year']]))
+                    {
+                        $production_data['months'][$month['month_year']] = 0;
+                    }
                     if($unit_id == -2)
                     {
-
+                        $qty = 0;
+                        if(isset($income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount']) && $income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount'] > 0)
+                        {
+                            $qty = $income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount'];
+                        }elseif ((isset($income_library_data[$month['month_year']][$key]['units'][8]['amount']) && $income_library_data[$month['month_year']][$key]['units'][8]['amount'] > 0) ||
+                        isset($income_library_data[$month['month_year']][$key]['units'][17]['amount']) && $income_library_data[$month['month_year']][$key]['units'][17]['amount'] > 0) {
+                            $qty = ($income_library_data[$month['month_year']][$key]['units'][8]['amount'] ?? 0)+($income_library_data[$month['month_year']][$key]['units'][17]['amount'] ?? 0);
+                        }else{
+                            if($key == 'production_in_house_own_products')
+                            {
+                                $qty = ($productions['9-'.$month['month_year']]->qty ?? 0);
+                            }
+                        }
                     }else{
-                        if(!isset($production_data['ledgers'][$key]['months'][$month['month_year']]))
+                        if($key == 'production_in_house_own_products')
                         {
-                            $production_data['ledgers'][$key]['months'][$month['month_year']] = 0;
+                            $qty = $income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount'] ?? ($productions['2-'.$month['month_year']]->qty ?? 0);
+                        }else{
+                            $qty = $income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount'] ?? 0;
                         }
-                        if(!isset($production_data['months'][$month['month_year']]))
-                        {
-                            $production_data['months'][$month['month_year']] = 0;
-                        }
-                        $production_data['ledgers'][$key]['months'][$month['month_year']] = $income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount'] ?? 0;
-                        $production_data['ledgers'][$key]['total_qty'] += $income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount'] ?? 0;
-                        $production_data['months'][$month['month_year']] += $income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount'] ?? 0;
-                        $month_production_qty += $income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount'] ?? 0;
                     }
+                    $production_data['ledgers'][$key]['months'][$month['month_year']] = $qty;
+                    $production_data['ledgers'][$key]['total_qty'] += $qty;
+                    $production_data['months'][$month['month_year']] += $qty;
+                    $month_production_qty += $qty;
                 }else{
-
+                    //
                 }
             }
             $production_data['total_qty'] += $month_production_qty;
 
+            //Sales Qty
             foreach ($sales_qty_data['ledgers'] as $key => $value) {
                 if($unit_id != -1)
                 {
+                    if(!isset($sales_qty_data['ledgers'][$key]['months'][$month['month_year']]))
+                    {
+                        $sales_qty_data['ledgers'][$key]['months'][$month['month_year']] = 0;
+                    }
+                    if(!isset($sales_qty_data['months'][$month['month_year']]))
+                    {
+                        $sales_qty_data['months'][$month['month_year']] = 0;
+                    }
                     if($unit_id == -2)
                     {
-
+                        // if($key == 'sales_in_unit_sub_con_products')
+                        // {
+                            $qty = 0;
+                            if(isset($income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount']) && $income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount'] > 0)
+                            {
+                                $qty = $income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount'];
+                            }elseif ((isset($income_library_data[$month['month_year']][$key]['units'][8]['amount']) && $income_library_data[$month['month_year']][$key]['units'][8]['amount'] > 0) ||
+                            isset($income_library_data[$month['month_year']][$key]['units'][17]['amount']) && $income_library_data[$month['month_year']][$key]['units'][17]['amount'] > 0) {
+                                $qty = ($income_library_data[$month['month_year']][$key]['units'][8]['amount'] ?? 0)+($income_library_data[$month['month_year']][$key]['units'][17]['amount'] ?? 0);
+                            }else{
+                               if($key == 'sales_in_unit_own_products')
+                                {
+                                    $qty = ($productions['9-'.$month['month_year']]->qty ?? 0);
+                                }
+                            }
+                            $sales_qty_data['ledgers'][$key]['months'][$month['month_year']] = $qty;
+                            $sales_qty_data['ledgers'][$key]['total_qty'] += $qty;
+                            $sales_qty_data['months'][$month['month_year']] += $qty;
+                            $month_sales_qty += $qty;
+                        // }else{
+                        //     $sales_qty_data['ledgers'][$key]['months'][$month['month_year']] = 0;
+                        //     $sales_qty_data['ledgers'][$key]['total_qty'] += 0;
+                        //     $sales_qty_data['months'][$month['month_year']] += 0;
+                        //     $month_sales_qty += 0;
+                        // }
                     }else{
-                        if(!isset($sales_qty_data['ledgers'][$key]['months'][$month['month_year']]))
-                        {
-                            $sales_qty_data['ledgers'][$key]['months'][$month['month_year']] = 0;
-                        }
-                        if(!isset($sales_qty_data['months'][$month['month_year']]))
-                        {
-                            $sales_qty_data['months'][$month['month_year']] = 0;
-                        }
+
                         if($key == 'sales_in_unit_sub_con_products')
                         {
                             $sales_qty_data['ledgers'][$key]['months'][$month['month_year']] = $income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount'] ?? 0;
@@ -1149,7 +1226,24 @@ class IncomeStatementReportController extends Controller
             {
                 $sales_value_data['months'][$month['month_year']] = 0;
             }
-            $lg_exp_amount = $income_library_data[$month['month_year']]['sales_in_value_sub_con_products']['units'][$unit_id]['amount'] ?? 0;
+            $lg_exp_amount = 0;
+            if($unit_id != -1)
+            {
+                if($unit_id == -2)
+                {
+                    if(isset($income_library_data[$month['month_year']]['sales_in_value_sub_con_products']['units'][$unit_id]['amount']) && $income_library_data[$month['month_year']]['sales_in_value_sub_con_products']['units'][$unit_id]['amount'] > 0)
+                    {
+                        $lg_exp_amount = $income_library_data[$month['month_year']]['sales_in_value_sub_con_products']['units'][$unit_id]['amount'] ?? 0;
+                    }else{
+                        $lg_exp_amount = ($income_library_data[$month['month_year']]['sales_in_value_sub_con_products']['units'][8]['amount'] ?? 0)+($income_library_data[$month['month_year']]['sales_in_value_sub_con_products']['units'][17]['amount'] ?? 0);
+                    }
+                }else{
+                    $lg_exp_amount = $income_library_data[$month['month_year']]['sales_in_value_sub_con_products']['units'][$unit_id]['amount'] ?? 0;
+                }
+            }else{
+
+            }
+
             $expense_amount =  $month['rate'] > 0 ? round($lg_exp_amount / $month['rate']) : 0;
             $sales_value_data['ledgers']['sales_in_value_sub_con_products']['months'][$month['month_year']] =  $expense_amount;
             $sales_value_data['ledgers']['sales_in_value_sub_con_products']['total_amount'] +=  $expense_amount;
@@ -1160,48 +1254,62 @@ class IncomeStatementReportController extends Controller
             foreach ($depreciation_expense_data['ledgers'] as $key => $value) {
                 if($unit_id != -1)
                 {
+                    if(!isset($depreciation_expense_data['ledgers'][$key]['months'][$month['month_year']]))
+                    {
+                        $depreciation_expense_data['ledgers'][$key]['months'][$month['month_year']] = 0;
+                    }
+                    if(!isset($depreciation_expense_data['months'][$month['month_year']]))
+                    {
+                        $depreciation_expense_data['months'][$month['month_year']] = 0;
+                    }
                     if($unit_id == -2)
                     {
-
+                         if(isset($income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount']) && $income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount'] > 0)
+                        {
+                            $dep_exp_amount = $income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount'] ?? 0;
+                        }else{
+                            $dep_exp_amount = ($income_library_data[$month['month_year']][$key]['units'][8]['amount'] ?? 0)+($income_library_data[$month['month_year']][$key]['units'][17]['amount'] ?? 0);
+                        }
                     }else{
-                        if(!isset($depreciation_expense_data['ledgers'][$key]['months'][$month['month_year']]))
-                        {
-                            $depreciation_expense_data['ledgers'][$key]['months'][$month['month_year']] = 0;
-                        }
-                        if(!isset($depreciation_expense_data['months'][$month['month_year']]))
-                        {
-                            $depreciation_expense_data['months'][$month['month_year']] = 0;
-                        }
-                        $lg_exp_amount = $income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount'] ?? 0;
-                        $expense_amount =  $month['rate'] > 0 ? round($lg_exp_amount / $month['rate']) : 0;
-                        $depreciation_expense_data['ledgers'][$key]['months'][$month['month_year']] =$expense_amount;
-                        $depreciation_expense_data['ledgers'][$key]['total_amount'] +=$expense_amount;
-                        $depreciation_expense_data['months'][$month['month_year']] +=$expense_amount;
-                        $depreciation_expense_value +=$expense_amount;
+                        $dep_exp_amount = $income_library_data[$month['month_year']][$key]['units'][$unit_id]['amount'] ?? 0;
                     }
+                    $expense_amount =  $month['rate'] > 0 ? round($dep_exp_amount / $month['rate']) : 0;
+                    $depreciation_expense_data['ledgers'][$key]['months'][$month['month_year']] =$expense_amount;
+                    $depreciation_expense_data['ledgers'][$key]['total_amount'] +=$expense_amount;
+                    $depreciation_expense_data['months'][$month['month_year']] +=$expense_amount;
+                    $depreciation_expense_value +=$expense_amount;
                 }else{
 
                 }
             }
             $depreciation_expense_data['total_amount'] += $depreciation_expense_value;
 
-            //Interest Income
-            if(!isset($other_income_data['ledgers']['interest_income']['months'][$month['month_year']]))
-            {
-                $other_income_data['ledgers']['interest_income']['months'][$month['month_year']] = 0;
-            }
-            if(!isset($other_income_data['months'][$month['month_year']]))
-            {
-                $other_income_data['months'][$month['month_year']] = 0;
-            }
-            $lg_exp_amount = $interestIncome['214-'.$month['month_year']]->amount ?? 0;
-            $expense_amount =  $month['rate'] > 0 ? round($lg_exp_amount / $month['rate']) : 0;
-            $other_income_data['ledgers']['interest_income']['months'][$month['month_year']] =  $expense_amount;
-            $other_income_data['ledgers']['interest_income']['total_amount'] +=  $expense_amount;
-            $other_income_data['months'][$month['month_year']] +=  $expense_amount;
-            $other_income_data['total_amount'] +=  $expense_amount;
+            //Interest Income & Cash Incentive
+            foreach ($other_income_data['ledgers'] as $key => $value) {
+                if($unit_id != -1)
+                {
+                    if(!isset($other_income_data['ledgers'][$key]['months'][$month['month_year']]))
+                    {
+                        $other_income_data['ledgers'][$key]['months'][$month['month_year']] = 0;
+                    }
+                    if(!isset($other_income_data['months'][$month['month_year']]))
+                    {
+                        $other_income_data['months'][$month['month_year']] = 0;
+                    }
+                    if($key == 'interest_income'){
+                        $other_income_amount = $interestIncome['214-'.$month['month_year']]->amount ?? 0;
+                    }else{
+                        $other_income_amount = $cashIncentive['936-'.$month['month_year']]->amount ?? 0;
+                    }
+                    $expense_amount =  $month['rate'] > 0 ? round($other_income_amount / $month['rate']) : 0;
+                    $other_income_data['ledgers'][$key]['months'][$month['month_year']] =  $expense_amount;
+                    $other_income_data['ledgers'][$key]['total_amount'] +=  $expense_amount;
+                    $other_income_data['months'][$month['month_year']] +=  $expense_amount;
+                    $other_income_data['total_amount'] +=  $expense_amount;
+                }else{
 
-
+                }
+            }
         }
 
         $sales_value_data['months'] = array_reduce(
@@ -1215,7 +1323,7 @@ class IncomeStatementReportController extends Controller
             []
         );
 
-         $other_income_data['months'] = array_reduce(
+        $other_income_data['months'] = array_reduce(
             array_column($other_income_data['ledgers'], 'months'),
             function ($carry, $item) {
                 foreach ($item as $month => $amount) {

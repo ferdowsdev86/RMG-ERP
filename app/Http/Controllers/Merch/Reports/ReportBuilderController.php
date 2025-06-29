@@ -5980,7 +5980,6 @@ class ReportBuilderController extends Controller
 
     public function capacity_utilization_order_details_report_data(Request $request)
     {
-        // dd($request->all());
         $data = new stdClass;
         $data->type = 'success';
 
@@ -6444,7 +6443,7 @@ class ReportBuilderController extends Controller
                 ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
                 ->leftJoin('mr_material_color as mc', 'a.clr_id', '=', 'mc.clr_id')
                 ->leftJoin('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
-                ->leftJoin('mr_stl_bom_other_costing as g', 'c.stl_id', '=', 'g.mr_style_stl_id')
+                ->leftJoin('mr_order_bom_other_costing as g', 'b.order_id', '=', 'g.mr_order_entry_order_id')
                 ->leftJoin('mr_buyer as d', 'b.mr_buyer_b_id', '=', 'd.b_id')
                 ->leftJoin('mr_brand as f', 'b.mr_brand_br_id', '=', 'f.br_id')
                 ->leftJoin('hr_unit as e', 'b.unit_id', '=', 'e.hr_unit_id')

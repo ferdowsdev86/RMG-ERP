@@ -76,8 +76,16 @@
                                                 <table class="table table-borderless table-sm" style="width:100%;">
                                                     <tbody>
                                                         <tr>
-                                                            <td style="width: 28%;text-align: left;">
-                                                                <button type="button"
+                                                            <!-- <td style="width: 28%;text-align: left;"> -->
+
+                                                                <!-- <a :href="`/accounting/profit-loss-report-data?${url()}&pdf=download`" target="_blank"
+                                                                    class="btn btn-sm btn-danger mr-2 hidden-print"><i
+                                                                        class="fa fa-file-pdf-o"></i></a> -->
+                                                            <!-- </td> -->
+                                                            <td colspan="7"
+                                                                style="text-align: center;padding: 0;width: 50%;position: relative;">
+                                                                <div style="position: absolute;top: 0;left: 0;">
+                                                                    <button type="button"
                                                                     class="btn btn-sm btn-warning mr-2 hidden-print"
                                                                     @click="printReport"><i
                                                                         class="fa fa-print"></i></button>
@@ -85,12 +93,7 @@
                                                                     class="btn btn-sm btn-success mr-2 hidden-print"
                                                                     @click="excelDownload"><i
                                                                         class="fa fa-file-excel-o"></i></button>
-                                                                <!-- <a :href="`/accounting/profit-loss-report-data?${url()}&pdf=download`" target="_blank"
-                                                                    class="btn btn-sm btn-danger mr-2 hidden-print"><i
-                                                                        class="fa fa-file-pdf-o"></i></a> -->
-                                                            </td>
-                                                            <td colspan="7"
-                                                                style="text-align: center;padding: 0;width: 50%;">
+                                                                </div>
                                                                 <template v-if="report_data.unit_id">
                                                                     <h4 class="unit_name"
                                                                         style="font-weight:bold;margin: 0;"
@@ -108,7 +111,7 @@
                                                                 </template>
 
                                                             </td>
-                                                            <td style="width: 22%;">
+                                                            <!-- <td style="width: 22%;">
                                                                 <template v-if="report_data.unit_id === '-2'">
                                                                     <div class="hidden-print d-flex justify-content-end">
                                                                         <label v-for="option in options" :key="option.id" class="checkbox-container mr-3">
@@ -122,30 +125,30 @@
                                                                         </label>
                                                                     </div>
                                                                 </template>
-                                                            </td>
+                                                            </td> -->
                                                         </tr>
                                                         <tr>
-                                                            <td></td>
+                                                            <!-- <td></td> -->
                                                             <td colspan="7" style="text-align: center;padding: 0;">
                                                                 <h5 class="report_name"
                                                                     style="font-weight:bold;margin: 0;">Income Statement (Variance)
                                                                 </h5>
                                                             </td>
-                                                            <td></td>
+                                                            <!-- <td></td> -->
                                                         </tr>
                                                         <tr>
-                                                            <td></td>
+                                                            <!-- <td></td> -->
                                                             <td colspan="7" style="text-align: center;padding: 0;">
                                                                 <h6 class="date_range"
                                                                     style="font-weight:bold;margin: 0 0 5px 0;">Month:
                                                                     {{ report_data.month_year }}</h6>
                                                             </td>
-                                                            <td></td>
+                                                            <!-- <td></td> -->
                                                         </tr>
                                                         <tr>
                                                             <td colspan="3" style="padding: 0;text-align: left;"><h6 class="date_time" style="font-weight:bold;margin: 0 0 5px 0;">Generated At: {{ report_data.generated_at }}</h6></td>
 
-                                                            <td colspan="6" style="padding: 0;text-align: right;"><h6 class="date_time" style="font-weight:bold;margin: 0 0 5px 0;text-transform: capitalize !important;">Generated By: {{ report_data.generated_by }}</h6></td>
+                                                            <td colspan="4" style="padding: 0;text-align: right;"><h6 class="date_time" style="font-weight:bold;margin: 0 0 5px 0;text-transform: capitalize !important;">Generated By: {{ report_data.generated_by }}</h6></td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
@@ -1147,7 +1150,7 @@ export default {
             var a = document.createElement("a");
             document.body.appendChild(a);
             a.href = url;
-            a.download = (this.report_data.unit_id ? this.units.find(item => item.hr_unit_id == this.report_data.unit_id).hr_unit_short_name.replace(/\s+/g, '-') : '')+"-Income-Statement-Variance-Report-"+this.report_data.month+".xls";
+            a.download = (this.report_data.unit_id ? this.units.find(item => item.hr_unit_id == this.report_data.unit_id).hr_unit_short_name.replace(/\s+/g, '-') : '')+"-Income-Statement-Variance-Report-"+this.report_data.month_year+".xls";
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },

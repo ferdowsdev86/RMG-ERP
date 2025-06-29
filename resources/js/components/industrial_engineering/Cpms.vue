@@ -20,7 +20,7 @@
                             
                             <div class="col-sm-2 col-xx-6 p-1">
                                 <a class="btn btn-sm btn-primary" @click="searchCPMs"><i class="fa fa-search"></i></a>&nbsp;
-                                <button v-if="can('CPM Create')" type="button" @click="newForm" class="btn btn-info btn-sm pull-right" style="position: absolute; top: 4px; right: -50px;">Create New</button>
+                                <button v-if="canAny('CPM Create')" type="button" @click="newForm" class="btn btn-info btn-sm pull-right" style="position: absolute; top: 4px; right: -50px;">Create New</button>
                             </div>
                         </div>
                     </div>

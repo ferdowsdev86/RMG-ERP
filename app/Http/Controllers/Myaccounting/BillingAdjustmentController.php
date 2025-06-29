@@ -466,6 +466,12 @@ class BillingAdjustmentController extends BaseController
                         return response()->json($data);
                     }
 
+                    foreach($bill_list as $bill_list_ftc){
+                        $qry = BillingMaster::find($bill_list_ftc['bill_id']);
+                        $qry->payment_entry_ids = json_encode($data['journals']);
+                        $qry->save();
+                    }
+
                     BillAdjustment::find($bill_adjustment->id)->update([ "bills" => json_encode($bill_list)]);
                 }else{
                     if(isset($request->iou) && count($request->iou) > 0 && $request->type == 2)
@@ -839,6 +845,13 @@ class BillingAdjustmentController extends BaseController
                                         return response()->json($data);
                                     }
                                 }
+
+                                foreach($bill_list as $bill_list_ftc2){
+                                    $qry = BillingMaster::find($bill_list_ftc2['bill_id']);
+                                    $qry->payment_entry_ids = json_encode($data['journals']);
+                                    $qry->save();
+                                }
+
                                 BillAdjustment::find($bill_adjustment->id)->update([ "bills" => json_encode($bill_list)]);
                             }
                         }else{

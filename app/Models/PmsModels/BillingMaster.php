@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\PmsModels\Suppliers;
 use App\Models\PmsModels\Grn\GoodsReceivedNote;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
-
+use App\Models\PmsModels\Accounts\Entry;
 class BillingMaster extends BaseModel
 {
 	protected $table = 'pms.billing_master';
@@ -22,6 +22,10 @@ class BillingMaster extends BaseModel
     public function purchase_order()
     {
         return $this->belongsTo(PurchaseOrder::class,'po_id','id');
+    }
+    public function entry()
+    {
+        return $this->belongsTo(Entry::class,'subject_id','id');
     }
     public function po_amend()
     {

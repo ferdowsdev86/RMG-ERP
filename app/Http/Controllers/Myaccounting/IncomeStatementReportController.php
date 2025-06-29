@@ -1337,7 +1337,6 @@ class IncomeStatementReportController extends Controller
 
         $data['months']                 = $months;
         $data['result']                 = compact('production_data','sales_qty_data','sales_value_data','cogs_data','operating_expense_data','other_income_data','other_expense_data','depreciation_expense_data');
-        // dd($data['result']);
         $data['expense_ledger_data']    = $incomeGroups;
         $data['unit_id']                = $unit_id;
         $data['sub_unit_id']            = $sub_unit_id;

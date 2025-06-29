@@ -1005,9 +1005,10 @@ class BundleCutController extends Controller
         $query = DB::table('mbm_production.bundle_statement as bs')
             ->select(
                 'bs.id', 'bs.unit_id', 'bs.statement_date', 'bs.total_qty', 'bs.line_id', 'bs.created_by',
-                'cpm.order_data', 'cpm.clr_data', 'cpm.clr_qty', 'cpm.b_id', 'cpm.excess_cut_prctg', 'cpm.stl_description',
+                'cpm.order_data', 'cpm.clr_data', 'cpm.clr_qty', 'cpm.b_id', 'cpm.stl_id', 'cpm.excess_cut_prctg', 'cpm.stl_description',
                 'bcm.cut_no', 'cpms.st_marker_no', 'bs.cpm_id',
-                DB::raw("CONCAT(bcm.cut_no, IFNULL(cpms.st_marker_no, '')) as cut_marker")
+                'bcm.cut_no as cut_marker',
+                // DB::raw("CONCAT(bcm.cut_no, IFNULL(cpms.st_marker_no, '')) as cut_marker")
             )
             ->leftJoin('mbm_production.cut_plan_master as cpm', 'bs.cpm_id', '=', 'cpm.id')
             ->leftJoin('mbm_production.cut_plan_marker_statement as cpms', 'bs.cpms_id', '=', 'cpms.id')
@@ -1055,6 +1056,14 @@ class BundleCutController extends Controller
         $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
 
         $lineIds = collect($results->items())->pluck('line_id')->unique()->toArray();
+        $stlIds = collect($results->items())->pluck('stl_id')->unique()->values()->toArray();
+        $getStl = [];
+        if(!empty($stlIds)) {
+            $getStl = DB::table('mr_style')
+                ->select('stl_no', 'stl_id')
+                ->whereIn('stl_id', $stlIds)
+                ->pluck('stl_no', 'stl_id');
+        }
         $unitIds = collect($results->items())->pluck('unit_id')->unique()->toArray();
         $userIds = collect($results->items())->pluck('created_by')->unique()->toArray();
         $byrIds = collect($results->items())->pluck('b_id')->unique()->toArray();
@@ -1062,21 +1071,23 @@ class BundleCutController extends Controller
         $buyers = collect(buyer_by_id())->whereIn('b_id', $byrIds)->pluck('b_shortname', 'b_id');
         $lines = DB::table('hr_line')->whereIn('hr_line_id', $lineIds)->pluck('hr_line_name', 'hr_line_id');
         $users = DB::table('users')->whereIn('id', $userIds)->pluck('name', 'id');
-        $results->getCollection()->transform(function ($q) use ($units, $lines, $users, $buyers) {
+        $results->getCollection()->transform(function ($q) use ($units, $lines, $users, $buyers, $getStl) {
             $q->code = 'ST-'.$q->id;
             $q->line_name = 'Line-'.($lines[$q->line_id]??null);
             $q->unit_name = $units[$q->unit_id]??null;
             $q->buyer_name = $buyers[$q->b_id]??null;
             $q->created_by = $users[$q->created_by]??null;
             $q->order_no = null;
-            $q->stl_no = null;
+            $q->stl_no = $getStl[$q->stl_id]??null;
             $q->clr_name = null;
             if($q->order_data != null) {
                 $ordData = json_decode($q->order_data);
                 $ordColumn = array_column($ordData, 'order_code');
                 $q->order_no = implode(',', $ordColumn);
-                $sltColumn = array_column($ordData, 'stl_no');
-                $q->stl_no = implode(',', $sltColumn);
+                $sltColumn = array_filter(array_column($ordData, 'stl_no'));
+                if(count($sltColumn) > 0) {
+                    $q->stl_no = implode(',', $sltColumn);
+                }
                 $q->garment_qty = collect($ordData)->sum('order_qty')??0;
             }
             if($q->clr_data != null) {
@@ -1102,7 +1113,7 @@ class BundleCutController extends Controller
             $results = DB::table('mbm_production.bundle_statement as bs')
                 ->select(
                     'bs.id', 'bs.unit_id', 'bs.statement_date', 'bs.total_qty', 'bs.line_id', 'bs.created_by',
-                    'cpm.order_data', 'cpm.clr_data', 'cpm.clr_qty', 'cpm.b_id', 'cpm.excess_cut_prctg', 'cpm.gsl_style', 'cpm.stl_description',
+                    'cpm.order_data', 'cpm.clr_data', 'cpm.clr_qty', 'cpm.b_id', 'cpm.stl_id', 'cpm.excess_cut_prctg', 'cpm.gsl_style', 'cpm.stl_description',
                     'bcm.cut_no', 'cpms.st_marker_no', 'bs.cpm_id',
                     DB::raw("CONCAT(bcm.cut_no, IFNULL(cpms.st_marker_no, '')) as cut_marker")
                 )
@@ -1117,6 +1128,15 @@ class BundleCutController extends Controller
                 return response()->json($data);
             }
             $lineIds = collect($results)->pluck('line_id')->unique()->toArray();
+            $stlIds = collect($results)->pluck('stl_id')->unique()->values()->toArray();
+            $getStl = [];
+            if(!empty($stlIds)) {
+                $getStl = DB::table('mr_style')
+                    ->select('stl_no', 'stl_id')
+                    ->whereIn('stl_id', $stlIds)
+                    ->pluck('stl_no', 'stl_id');
+            }
+
             $unitIds = collect($results)->pluck('unit_id')->unique()->toArray();
             $userIds = collect($results)->pluck('created_by')->unique()->toArray();
             $byrIds = collect($results)->pluck('b_id')->unique()->toArray();
@@ -1124,21 +1144,23 @@ class BundleCutController extends Controller
             $buyers = collect(buyer_by_id())->whereIn('b_id', $byrIds)->pluck('b_shortname', 'b_id');
             $lines = DB::table('hr_line')->whereIn('hr_line_id', $lineIds)->pluck('hr_line_name', 'hr_line_id');
             $users = DB::table('users')->whereIn('id', $userIds)->pluck('name', 'id');
-            $results->map(function ($q) use ($units, $lines, $users, $buyers) {
+            $results->map(function ($q) use ($units, $lines, $users, $buyers, $getStl) {
                 $q->code = 'ST-'.$q->id;
                 $q->line_name = 'Line-'.($lines[$q->line_id]??null);
                 $q->unit_name = $units[$q->unit_id]??null;
                 $q->buyer_name = $buyers[$q->b_id]??null;
                 $q->created_by = $users[$q->created_by]??null;
                 $q->order_no = null;
-                $q->stl_no = null;
+                $q->stl_no = $getStl[$q->stl_id]??null;
                 $q->clr_name = null;
                 if($q->order_data != null) {
                     $ordData = json_decode($q->order_data);
                     $ordColumn = array_column($ordData, 'order_code');
                     $q->order_no = implode(',', $ordColumn);
-                    $sltColumn = array_column($ordData, 'stl_no');
-                    $q->stl_no = implode(',', $sltColumn);
+                    $sltColumn = array_filter(array_column($ordData, 'stl_no'));
+                    if(count($sltColumn) > 0) {
+                        $q->stl_no = implode(',', $sltColumn);
+                    }
                     $q->garment_qty = collect($ordData)->sum('order_qty')??0;
                 }
                 if($q->clr_data != null) {

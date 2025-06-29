@@ -215,7 +215,7 @@
                             @if(in_array($emp->as_unit_id, [1,4,5]) || $emp->iftar_adjust>0)
                             <p>টিফিন / নাইট @if($emp->dinner_adjust>0) / ডিনার @endif @if($emp->iftar_adjust>0) / ইফতার @endif</p>
                             @endif
-                            @if(in_array($emp->as_unit_id, [2]))
+                            @if(in_array($emp->as_unit_id, [2,3]))
                             <p>টিফিন / নাইট / নৈশ</p>
                             @endif
                             <p>মজুরি সমন্বয়&nbsp;&nbsp;&nbsp;
@@ -261,7 +261,7 @@
                                 @endphp
                                 &nbsp;&nbsp;&nbsp;{{ eng_to_bn($prodBonus) }} =/টঃ
                             </p>
-                            @if(in_array($emp->as_unit_id, [1,2,4,5]) || $emp->iftar_adjust>0)
+                            @if(in_array($emp->as_unit_id, [1,2,3,4,5]) || $emp->iftar_adjust>0)
                             <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->tiffin_adjust + $emp->night_adjust + $emp->dinner_adjust+$emp->iftar_adjust) }} =/টঃ</p>
                             @endif
                             <p>&nbsp;&nbsp;&nbsp;

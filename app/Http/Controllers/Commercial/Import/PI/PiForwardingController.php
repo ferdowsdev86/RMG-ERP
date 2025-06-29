@@ -342,7 +342,7 @@ class PiForwardingController extends Controller
         // 'btba.amend_no',
         DB::raw("DATE_FORMAT(a.last_shipment_date,'%d-%b-%y') as last_shipment_date"),
         // 'sc.lc_contract_no',
-        DB::raw("CASE WHEN a.file_id THEN '' ELSE COALESCE(sc.lc_contract_no,elc.elc_no) END as lc_contract_no"),
+        DB::raw("CASE WHEN a.file_id THEN '' ELSE COALESCE(sc.ref_contract_no,sc.lc_contract_no,elc.elc_no) END as lc_contract_no"),
         DB::raw("COALESCE(fi.file_no,f.file_no,efile.file_no) as file_no"),
         DB::raw("(SELECT COUNT(id) FROM mr_file WHERE subject_type IN ('PI','PI-REVISED') AND subject_id = a.id)  as total_file"),
         DB::raw("(SELECT GROUP_CONCAT(m.transp_doc_no1 SEPARATOR ', ')

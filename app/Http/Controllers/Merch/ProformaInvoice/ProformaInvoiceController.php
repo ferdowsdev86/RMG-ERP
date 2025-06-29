@@ -2781,7 +2781,7 @@ class ProformaInvoiceController extends Controller
         //         $supplierTerms,
         //         $carton_type,
         //         $block_child_pi);
-        
+
         return view(
             "merch.pi.pi_report",
             compact(
@@ -2817,7 +2817,7 @@ class ProformaInvoiceController extends Controller
                 "d.hr_unit_address",
                 "d.hr_unit_telephone",
                 "d.hr_unit_logo",
-                DB::raw("COALESCE(f.lc_contract_no,elc.elc_no) as lc_contract_no"),
+                DB::raw("COALESCE(f.ref_contract_no,f.lc_contract_no,elc.elc_no) as lc_contract_no"),
                 DB::raw("COALESCE(g.file_no,efile.file_no) as file_no"),
             ])
             ->leftJoin("mr_supplier as b", "a.mr_supplier_sup_id", "b.sup_id")
@@ -2981,13 +2981,13 @@ class ProformaInvoiceController extends Controller
         }
         $delivery_date = isset($piDetails->first()->delivery_date) ?
             date("d-M-y", strtotime($piDetails->first()->delivery_date)) : "";
-        
+
         if($pIMaster->first()->pi_type == 5){
             $supplier_data = PmsSupplier::findOrFail($supplier_id);
         } else {
             $supplier_data = Supplier::findOrFail($supplier_id);
         }
-        
+
         $supplier_bank = DB::table("supplier_bank_accounts as sb")
             ->select(
                 "sb.*",

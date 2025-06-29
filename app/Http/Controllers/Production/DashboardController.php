@@ -220,7 +220,7 @@ class DashboardController extends Controller
     private function productionAchieved($units,$date)
     {
         return collect(DB::table('daily_productions as p')
-            ->select('p.prod_unit_id', 'p.prod_qty','p.rewash_qty', 'p.mr_operation_type_id', 'p.prod_date', 'o.mr_buyer_b_id as buyer_id')
+            ->select('p.prod_unit_id', 'p.prod_qty','p.rewash_qty', 'p.mr_operation_type_id', 'p.prod_date',DB::raw("(CASE WHEN p.os_order_id IS NOT NULL THEN 186 ELSE o.mr_buyer_b_id END) as buyer_id"))
             ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')
             ->where('p.status', 'Out')
             ->whereIn('p.prod_unit_id', $units)
@@ -764,9 +764,11 @@ class DashboardController extends Controller
         } else {
 
             $query = DB::table('daily_productions as dp')
-                ->select('po.po_no', 'po.po_qty', 'po.po_ex_fty', 'o.order_code',
-                DB::raw("(dp.prod_qty - IFNULL(dp.rewash_qty,0)) as qty"), 'hl.hr_line_name', 'stl.stl_no', 'mmc.clr_name', 'byr.b_shortname')
+                ->select('po.po_no', 'po.po_qty', 'po.po_ex_fty', DB::raw("COALESCE(os.os_order_code,o.order_code) as order_code"),
+                DB::raw("(dp.prod_qty - IFNULL(dp.rewash_qty,0)) as qty"), 'hl.hr_line_name',DB::raw("COALESCE(os.style,stl.stl_no) as stl_no"), 'mmc.clr_name',
+                DB::raw("(CASE WHEN dp.os_order_id IS NOT NULL THEN 'GSL' ELSE byr.b_shortname END) as b_shortname") )
                 ->leftJoin('mr_order_entry as o', 'dp.order_id', 'o.order_id')
+                ->leftJoin('mbm_os.os_orders as os', 'dp.os_order_id', 'os.id')
                 ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', '=', 'dp.pt_daily_line_target_id')
                 ->leftJoin('mr_purchase_order as po', 'dp.po_id', '=', 'po.po_id')
                 ->leftJoin('hr_line as hl', 'pt.hr_line_id', '=', 'hl.hr_line_id')
@@ -786,7 +788,13 @@ class DashboardController extends Controller
             // }
 
             if ($request->b_id != 0) {
-                $query = $query->where('o.mr_buyer_b_id', $request->b_id);
+                if($request->b_id == 186)
+                {
+                    $query = $query->where('os.buyer_id', 16)->whereNotNull('dp.os_order_id');
+                }else{
+                    $query = $query->where('o.mr_buyer_b_id', $request->b_id)->whereNull('dp.os_order_id');
+                }
+
             }
 
             $query = $query->get();
@@ -3464,16 +3472,17 @@ class DashboardController extends Controller
         if($type == 1)
         {
             $getProduction = DB::table('daily_productions as dp')
-            ->selectRaw("SUM(dp.prod_qty) as total_prod_qty, o.mr_buyer_b_id,dp.po_id,
-             CONCAT_WS('_', o.mr_buyer_b_id, dp.mr_operation_type_id) as buyer_opr")
+            ->selectRaw("SUM(dp.prod_qty) as total_prod_qty, (CASE WHEN dp.os_order_id IS NOT NULL THEN 186 ELSE o.mr_buyer_b_id END) as mr_buyer_b_id,dp.po_id,
+             CONCAT_WS('_', (CASE WHEN dp.os_order_id IS NOT NULL THEN 186 ELSE o.mr_buyer_b_id END), dp.mr_operation_type_id) as buyer_opr")
             ->leftJoin('mr_order_entry as o', 'dp.order_id', 'o.order_id')
+            ->leftJoin('mbm_os.os_orders as os', 'dp.os_order_id', 'os.id')
             ->whereBetween('dp.prod_date', [$from_date, $to_date])
             ->where('dp.status', 'Out')
             ->where('dp.prod_unit_id', $unit_id)
-            // ->whereIn('dp.po_id',$poIds)
-            ->groupBy('o.mr_buyer_b_id', 'dp.mr_operation_type_id')
+            ->groupBy(DB::raw("CASE WHEN dp.os_order_id IS NOT NULL THEN 186 ELSE o.mr_buyer_b_id END"), 'dp.mr_operation_type_id')
             ->get()
             ->keyBy('buyer_opr');
+
             $planData = DB::table('line_loading_plan as llp')
             ->join('mr_order_entry as o','llp.order_no','o.order_code')
             ->join('line_loading_target as llt','llp.id','llt.line_loading_id')
@@ -3511,14 +3520,14 @@ class DashboardController extends Controller
             });
         }else{
             $getProduction = DB::table('daily_productions as dp')
-            ->selectRaw("SUM(dp.prod_qty) as total_prod_qty, o.mr_buyer_b_id,dp.po_id,
-             CONCAT_WS('_', o.mr_buyer_b_id, dp.mr_operation_type_id) as buyer_opr")
+            ->selectRaw("SUM(dp.prod_qty) as total_prod_qty, (CASE WHEN dp.os_order_id IS NOT NULL THEN 186 ELSE o.mr_buyer_b_id END) as mr_buyer_b_id,dp.po_id,
+             CONCAT_WS('_',(CASE WHEN dp.os_order_id IS NOT NULL THEN 186 ELSE o.mr_buyer_b_id END), dp.mr_operation_type_id) as buyer_opr")
             ->leftJoin('mr_order_entry as o', 'dp.order_id', 'o.order_id')
             // ->whereBetween('dp.prod_date', [$from_date, $to_date])
             ->where('dp.status', 'Out')
             ->where('dp.prod_unit_id', $unit_id)
             ->whereIn('dp.po_id',$poIds)
-            ->groupBy('o.mr_buyer_b_id', 'dp.mr_operation_type_id')
+            ->groupBy(DB::raw("CASE WHEN dp.os_order_id IS NOT NULL THEN 186 ELSE o.mr_buyer_b_id END"), 'dp.mr_operation_type_id')
             ->get()
             ->keyBy('buyer_opr');
         }
@@ -3885,9 +3894,11 @@ class DashboardController extends Controller
             ];
         }else {
             $query = DB::table('daily_productions as dp')
-                ->select('po.po_no', 'po.po_qty', 'po.po_ex_fty', 'o.order_code', 'dp.prod_qty as qty', 'hl.hr_line_name',
-                'stl.stl_no', 'mmc.clr_name', 'byr.b_shortname')
+                ->select('po.po_no', 'po.po_qty', 'po.po_ex_fty',DB::raw("COALESCE(os.os_order_code,o.order_code) as order_code"),
+                 'dp.prod_qty as qty', 'hl.hr_line_name',DB::raw("COALESCE(os.style,stl.stl_no) as stl_no"),
+                 'mmc.clr_name', DB::raw("(CASE WHEN dp.os_order_id IS NOT NULL THEN 'GSL' ELSE byr.b_shortname END) as b_shortname"))
                 ->leftJoin('mr_order_entry as o', 'dp.order_id', 'o.order_id')
+                ->leftJoin('mbm_os.os_orders as os', 'dp.os_order_id', 'os.id')
                 ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', '=', 'dp.pt_daily_line_target_id')
                 ->leftJoin('mr_purchase_order as po', 'dp.po_id', '=', 'po.po_id')
                 ->leftJoin('hr_line as hl', 'pt.hr_line_id', '=', 'hl.hr_line_id')
@@ -3900,7 +3911,13 @@ class DashboardController extends Controller
                 ->where('dp.mr_operation_type_id', $request->opr_id)
 
                 ->when($buyer_id != 0,function($q) use ($buyer_id){
-                    $q->where('o.mr_buyer_b_id',$buyer_id);
+                    if($buyer_id == 186)
+                    {
+                        $q->where('os.buyer_id', 16)->whereNotNull('dp.os_order_id');
+                    }else{
+                        $q->where('o.mr_buyer_b_id', $buyer_id)->whereNull('dp.os_order_id');
+                    }
+                    // $q->where('o.mr_buyer_b_id',$buyer_id);
                 })
                 ->when($type == 1,function($q) use ($from_date, $to_date){
                     $q->whereBetween('dp.prod_date', [$from_date, $to_date]);

@@ -489,12 +489,14 @@ class SalaryRepository implements SalaryInterface
                     }
                 }   
             }
-            $incentiveBonus = DB::table('hr_incentive_bonus')
-                ->select('amount')
-                ->where('as_id', $value['as_id'])
-                ->whereBetween('date', [$value['firstDayMonth'], $value['lastDayMonth']])
-                ->where('pay_status', 0)
-                ->sum('amount')??0;
+            if(!in_array($value['as_unit_id'], [3])
+                $incentiveBonus = DB::table('hr_incentive_bonus')
+                    ->select('amount')
+                    ->where('as_id', $value['as_id'])
+                    ->whereBetween('date', [$value['firstDayMonth'], $value['lastDayMonth']])
+                    ->where('pay_status', 0)
+                    ->sum('amount')??0;
+            }
         }
         return [
             'leaveAdjust' => ((float) $leaveAdjust),

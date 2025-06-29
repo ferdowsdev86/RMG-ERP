@@ -148,7 +148,7 @@ class SupplierLedgerController extends Controller
                     'date' => $q->date,
                     'debit' => $q->debit,
                     'credit' => $q->credit,
-                    'unit' => $q->entry && $q->entry->unit ? $q->entry->unit->hr_unit_short_name : '',
+                    'unit' => $q->entry && isset($q->entry->unit) ? $q->entry->unit->hr_unit_short_name : '',
                     'entry_id' => $q->entry_id,
                     'notes' => $q->notes,
                     'code' => $q->entry ? $q->entry->code : '',
@@ -264,7 +264,7 @@ class SupplierLedgerController extends Controller
                     'date' => $ledger->date,
                     'debit' => $ledger->debit,
                     'credit' => $ledger->credit,
-                    'unit' => $ledger->entry->unit->hr_unit_short_name,
+                    'unit' => $ledger->entry && isset($ledger->entry->unit) ? $ledger->entry->unit->hr_unit_short_name : '',
                     'entry_id' => $ledger->entry_id,
                     'notes' => $ledger->notes,
                     'code' => $ledger->entry ? $ledger->entry->code : '',
@@ -301,7 +301,7 @@ class SupplierLedgerController extends Controller
                 'get_units' => $get_units,
                 'unit_ids' => $unit_ids
             ];
-
+            // return $data;
             return view('pms.backend.pages.accounts.supplier-ledger-list', $data);
         } catch (\Throwable $th) {
             return $this->backWithError($th->getMessage());

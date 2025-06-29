@@ -84,6 +84,12 @@
                         <label for="ind_style_id">Style</label>
                     </div>
                 </div>
+                <div class="col pb-0 " v-if="indStyleInputSection && mobileFilterSection">
+                    <div class="form-group mb-0 has-float-label">
+                        <input type="text" v-model="fields.stl_no" class="form-control" id="input_style_no" placeholder="Search Style No" autocomplete="off" />
+                        <label for="input_style_no">Style</label>
+                    </div>
+                </div>
                 <div class="col pb-0 " v-if="orderSection && mobileFilterSection">
                     <div class="form-group mb-0 has-float-label">
                         <v-select v-model="fields.order_id" :filterable="true" :options="order_list" label="order_code" :reduce="(order) =>order.order_id" id="order_id" @search="onOrderSearch" placeholder="Search order No. ...">
@@ -276,6 +282,7 @@ export default {
                 po_ids:[],
                 action:'web',
                 stl_id:'',
+                stl_no:'',
                 order_id:'',
                 os_order_id:'',
                 buyer_id:'',
@@ -311,6 +318,7 @@ export default {
             floorSection:true,
             styleSection:false,
             indStyleSection:false,
+            indStyleInputSection:false,
             orderSection:false,
             poInputSection:false,
             poSection:false,
@@ -624,6 +632,7 @@ export default {
             this.floorSection=true;
             this.styleSection=false;
             this.indStyleSection=false;
+            this.indStyleInputSection=false;
             this.poSection=false;
             this.poInputSection=false;
             this.orderSection=false;
@@ -654,7 +663,8 @@ export default {
             {
                 this.ship_flag = true;
                 this.floorSection=false;
-                this.indStyleSection=true;
+                this.indStyleSection=false;
+                this.indStyleInputSection=true;
                 this.poInputSection=true;
                 this.orderSection=true;
                 // this.fields.production_date = this.attributes.today;

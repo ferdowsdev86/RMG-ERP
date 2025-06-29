@@ -79,7 +79,7 @@
                                                 <td><b>Buyer</b></td>
                                                 <td><b>:</b> {{ item.b_name }}</td>
                                                 <td><b>Style</b></td>
-                                                <td><b>:</b> {{ item.stl_no }}</td>
+                                                <td><b>:</b> {{ (item.gsl_style && item.gsl_style != null)?item.gsl_style:item.stl_no }}</td>
                                                 <td><b>Order</b></td>
                                                 <td><b>:</b> {{ item.order_code }}</td>
                                                 <td><b>Description</b></td>

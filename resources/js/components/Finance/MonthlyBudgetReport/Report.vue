@@ -527,7 +527,13 @@ export default {
     mounted() {
         this.fields.unit_id = -1;
     },
-
+    watch: {
+        'fields.show_ledger': function(newVal, oldVal) {
+            this.report_data.expense_ledger_data.forEach(group=>{
+                group.expand = newVal;
+            });
+        }
+    },
     methods: {
         selectOption(optionId) {
             this.fields.sub_unit_id = this.fields.sub_unit_id === optionId ? null : optionId;

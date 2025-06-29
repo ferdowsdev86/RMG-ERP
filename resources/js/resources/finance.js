@@ -38,3 +38,4 @@ Vue.component('finance-monthly-common-salary', require('./../components/Finance/
 Vue.component('monthly-update-pf-report-ledger', require('./../components/Finance/MonthlyBudgetReport/ProfitLossLedgerUpdate.vue').default);
 Vue.component('cost-of-material-report', require('./../components/Finance/CostOfMaterial/Index.vue').default);
 Vue.component('get-data-backup', require('./../components/Finance/GetDataBackup.vue').default);
+Vue.component('income-statement', require('./../components/Finance/IncomeStatement/Index.vue').default);

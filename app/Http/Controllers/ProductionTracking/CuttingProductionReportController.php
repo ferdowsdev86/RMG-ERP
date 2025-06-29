@@ -87,24 +87,39 @@ class CuttingProductionReportController extends Controller
                                         // ->leftJoin('mr_operation as op','p.mr_operation_type_id', 'op.opr_id')
                                         ->leftJoin('mr_style as s','p.stl_id', 's.stl_id')
                                         ->leftJoin('mr_order_entry as oe','p.order_id', 'oe.order_id')
+                                        ->leftJoin('mbm_os.os_orders as os','p.os_order_id', 'os.id')
                                         ->leftJoin('mr_purchase_order as po','p.po_id', 'po.po_id')
                                         ->leftJoin('mr_material_color as mc','p.clr_id', 'mc.clr_id')
                                         ->leftJoin('mr_buyer as b','oe.mr_buyer_b_id', 'b.b_id')
-                                        ->select('p.*','b.b_shortname','oe.mr_buyer_b_id','s.stl_no','oe.order_code','mc.clr_name',
+                                        ->select('p.*',
+                                        DB::raw("(CASE WHEN p.os_order_id IS NOT NULL THEN 'GSL' ELSE b.b_shortname END) as b_shortname"),
+                                        DB::raw("(CASE WHEN p.os_order_id IS NOT NULL THEN 186 ELSE oe.mr_buyer_b_id END) as mr_buyer_b_id"),
+                                        DB::raw("COALESCE(os.style,s.stl_no) as stl_no"),
+                                        DB::raw("COALESCE(os.os_order_code,oe.order_code) as order_code"),'mc.clr_name',
                                         // 'op.opr_name',
+                                        DB::raw("COALESCE(os.id,p.stl_id) as stl_id"),
+                                        DB::raw("COALESCE(p.os_order_id,p.order_id) as order_id"),
                                         'po.po_no','po.po_ex_fty',
-                                        DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,p.clr_qty) as group_key"))
+                                        DB::raw("CONCAT_WS('-',COALESCE(os.id,p.stl_id),COALESCE(p.os_order_id,p.order_id),p.po_id,p.clr_id,p.clr_qty) as group_key"))
                                         ->when($request->unit_id, function($q) use ($request){
                                             $q->where('p.prod_unit_id',$request->unit_id);
                                         })
                                         ->when($request->buyer_id, function($q) use ($request){
-                                            $q->where('oe.mr_buyer_b_id',$request->buyer_id);
+                                            if($request->buyer_id == 186)
+                                            {
+                                                $q->where('os.buyer_id',16)->whereNotNull('p.os_order_id');
+                                            }else{
+                                                $q->where('oe.mr_buyer_b_id',$request->buyer_id)->whereNull('p.os_order_id');
+                                            }
                                         })
                                         ->when($request->stl_id, function($q) use ($request){
                                             $q->where('p.stl_id',$request->stl_id);
                                         })
                                         ->when($request->order_id, function($q) use ($request){
                                             $q->where('p.order_id',$request->order_id);
+                                        })
+                                        ->when($request->os_order_id, function($q) use ($request){
+                                            $q->where('p.os_order_id',$request->os_order_id);
                                         })
                                         ->when($request->po_no, function($q) use ($request){
                                             $q->where('po.po_no','LIKE',"%{$request->po_no}%");
@@ -139,24 +154,37 @@ class CuttingProductionReportController extends Controller
                                                 // ->leftJoin('mr_operation as op','p.mr_operation_type_id', 'op.opr_id')
                                                 ->leftJoin('mr_style as s','p.stl_id', 's.stl_id')
                                                 ->leftJoin('mr_order_entry as oe','p.order_id', 'oe.order_id')
+                                                ->leftJoin('mbm_os.os_orders as os','p.os_order_id', 'os.id')
                                                 ->leftJoin('mr_purchase_order as po','p.po_id', 'po.po_id')
                                                 ->leftJoin('mr_material_color as mc','p.clr_id', 'mc.clr_id')
                                                 ->leftJoin('mr_buyer as b','oe.mr_buyer_b_id', 'b.b_id')
-                                                ->select('p.*','b.b_shortname','oe.mr_buyer_b_id','s.stl_no','oe.order_code','mc.clr_name',
+                                                ->select('p.*',DB::raw("(CASE WHEN p.os_order_id IS NOT NULL THEN 'GSL' ELSE b.b_shortname END) as b_shortname"),
+                                        DB::raw("(CASE WHEN p.os_order_id IS NOT NULL THEN 186 ELSE oe.mr_buyer_b_id END) as mr_buyer_b_id"),DB::raw("COALESCE(os.style,s.stl_no) as stl_no"),
+                                                DB::raw("COALESCE(os.os_order_code,oe.order_code) as order_code"),'mc.clr_name',
+                                                DB::raw("COALESCE(os.id,p.stl_id) as stl_id"),
+                                                DB::raw("COALESCE(p.os_order_id,p.order_id) as order_id"),
                                                 // 'op.opr_name',
                                                 'po.po_no','po.po_ex_fty',
-                                                DB::raw("CONCAT_WS('-',p.stl_id,p.order_id,p.po_id,p.clr_id,p.clr_qty) as group_key"))
+                                                DB::raw("CONCAT_WS('-',COALESCE(os.id,p.stl_id),COALESCE(p.os_order_id,p.order_id),p.po_id,p.clr_id,p.clr_qty) as group_key"))
                                                 ->when($request->unit_id, function($q) use ($request){
                                                     $q->where('p.prod_unit_id',$request->unit_id);
                                                 })
                                                 ->when($request->buyer_id, function($q) use ($request){
-                                                    $q->where('oe.mr_buyer_b_id',$request->buyer_id);
+                                                     if($request->buyer_id == 186)
+                                                    {
+                                                        $q->where('os.buyer_id',16)->whereNotNull('p.os_order_id');
+                                                    }else{
+                                                        $q->where('oe.mr_buyer_b_id',$request->buyer_id)->whereNull('p.os_order_id');
+                                                    }
                                                 })
                                                 ->when($request->stl_id, function($q) use ($request){
                                                     $q->where('p.stl_id',$request->stl_id);
                                                 })
                                                 ->when($request->order_id, function($q) use ($request){
                                                     $q->where('p.order_id',$request->order_id);
+                                                })
+                                                ->when($request->os_order_id, function($q) use ($request){
+                                                    $q->where('p.os_order_id',$request->os_order_id);
                                                 })
                                                 ->when($request->po_no, function($q) use ($request){
                                                     $q->where('po.po_no','LIKE',"%{$request->po_no}%");
@@ -183,7 +211,7 @@ class CuttingProductionReportController extends Controller
                                                 ->groupBy('group_key');
 
             $dailyProductionAllData = DB::table('daily_productions as d')
-                                            ->select("d.*", DB::raw("CONCAT_WS('-', hr_unit_id, stl_id, order_id, po_id, clr_id, mr_operation_type_id, status) as grp_key"))
+                                            ->select("d.*", DB::raw("CONCAT_WS('-', hr_unit_id, COALESCE(d.os_order_id,d.stl_id), COALESCE(d.os_order_id,d.order_id), po_id, clr_id, mr_operation_type_id, status) as grp_key"))
                                             ->where('prod_unit_id', $request->unit_id)
                                             ->whereIn('mr_operation_type_id', [1 , 2])
                                             // ->whereIn('d.po_id', [44486, 44487, 44820, 44822, 44823, 44824, 44825, 44826])

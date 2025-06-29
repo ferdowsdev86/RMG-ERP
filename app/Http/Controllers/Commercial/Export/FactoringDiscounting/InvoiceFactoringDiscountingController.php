@@ -34,7 +34,7 @@ class InvoiceFactoringDiscountingController extends Controller
         ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
         ->select('e.id','e.buyer_id','f.hr_unit as unit_id','e.invoice_no','e.bl_no','e.bl_date','e.vessel_sail',
         DB::raw(" DATEDIFF(CURDATE(), e.vessel_sail) AS total_days"),
-        'e.ex_factory_date','e.payment_inv_sd_date',
+        'e.ex_factory_date','e.payment_inv_sd_date','bank_bill_no',
         DB::raw("REPLACE(FORMAT(IFNULL(e.total_invoice_value,0),2),',','') as total_invoice_value"),
         'f.file_no', DB::raw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) as bank_id"),'c.cnt_name',
         'e.total_invoice_qty')
@@ -44,6 +44,7 @@ class InvoiceFactoringDiscountingController extends Controller
             $q->where(function ($o) use ($request) {
                 $o->where('e.invoice_no', 'like', "%{$request->search}%")
                 ->orWhere('f.file_no', 'like', "%{$request->search}%")
+                ->orWhere('e.bank_bill_no', 'like', "%{$request->search}%")
                 ->orWhere('c.cnt_name', 'like', "%{$request->search}%");
             });
         })
@@ -65,8 +66,8 @@ class InvoiceFactoringDiscountingController extends Controller
         ->when(!empty($request->bl_no),function($q) use ($request){
             $q->where('e.bl_no','LIKE',"%".$request->bl_no."%");
         })
-        ->when(!empty($request->cnt_name),function($q) use ($request){
-            $q->where('c.cnt_name','LIKE',"%".$request->cnt_name."%");
+        ->when(!empty($request->bank_bill_no),function($q) use ($request){
+            $q->where('e.bank_bill_no','LIKE',"%".$request->bank_bill_no."%");
         })
         ->when(!empty($request->from_exfty_date) && !empty($request->to_exfty_date),function($s) use ($request){
             $s->whereBetween('e.ex_factory_date',[$request->from_exfty_date,$request->to_exfty_date]);

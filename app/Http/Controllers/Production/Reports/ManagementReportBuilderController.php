@@ -38,6 +38,15 @@ class ManagementReportBuilderController extends Controller
         return view('production.management.index', compact('data'));
     }
 
+    public function gslOrderList(Request $request)
+    {
+        $orders = DB::table('mbm_os.os_orders')
+        ->where('os_order_code','LIKE',"%{$request->search_text}%")
+        ->selectRaw("id,os_order_code")
+        ->get();
+        return response()->json($orders);
+    }
+
     public function report_data(Request $request)
     {
         $result['type'] = 'success';

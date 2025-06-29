@@ -97,7 +97,9 @@
                                 
                                 <tr>
                                     <td>MMR</td>
-                                    <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">{{ resultData[unit].mmr }}</td>
+                                    <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">
+                                        <a class="text-success" @click="onClickMmrDetails(resultData[unit], unit)">{{ resultData[unit].mmr }}</a>
+                                    </td>
                                     <td colspan="2" class="text-center"><b>{{ summary.mmr }}</b></td>
                                 </tr>
                                 <tr>
@@ -1223,6 +1225,39 @@
             </div>
           </div>
         </div>
+        <div class="modal fade apps-modal" id="mmr-modal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:450px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 200px;margin-bottom: 50px;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area pt-4 pl-4 pb-0">
+                        <h4 class="font-weight-bold text-center">{{ mmr_info.unit }} - MMR Employee Details</h4>
+                    </div>
+                    <div id="po-priority" class="pb-1" style="overflow:auto">
+                        <div class="panel">
+                            <div class="panel-body">
+                                <table class="table table-bordered table-hover" style="width:100%">
+                                    <tr>
+                                        <th class="text-center">SL</th>
+                                        <th class="text-center">Label</th>
+                                        <th class="text-center">Employee</th>
+                                    </tr>
+
+                                    <tr v-for="(opr, i) in mmr_info.values">
+                                        <td class="text-center">{{ ++i }}</td>
+                                        <td class="text-left">{{ opr.label }}</td>
+                                        <td class="text-center">{{ opr.count }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" class="text-center">Total</td>
+                                        <td class="text-center">{{ mmr_info.total_opr }}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>  
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -1264,6 +1299,11 @@ export default {
             loader: true,
             name:'All',
             total_emp:0,
+            values:[]
+        },
+        mmr_info:{
+            unit:'',
+            total_opr:0,
             values:[]
         }
     };
@@ -1555,6 +1595,12 @@ export default {
             'total_emp': details_data.summary.total_emp,
             'values': details_data.values,
         };
+    },
+    onClickMmrDetails(summary, unitName) {
+        this.mmr_info.unit = unitName;
+        this.mmr_info.total_opr = summary.total_opr;
+        this.mmr_info.values = summary.mmr_details;
+        $('#mmr-modal').modal('show');
     }
   },
   mounted(){

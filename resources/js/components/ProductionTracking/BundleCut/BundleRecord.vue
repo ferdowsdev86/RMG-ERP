@@ -39,8 +39,8 @@
                     <div class="modal-body">
                         <div class="statement_list mb-2" v-if="statement_list.length > 0">
                             <span class="" v-for="(statement, i) in statement_list" :key="i">
-                                <a @click="st_view(statement)" class="nav-year nav-year-active nowrap" data-toggle="tooltip" data-placement="top" title="" :data-original-title="'ST - '+statement.code">
-                                   {{ statement.code }}
+                                <a @click="st_view(statement)" class="nav-year nav-year-active nowrap" data-toggle="tooltip" data-placement="top" :title="'ST - '+statement.code" :data-original-title="'ST - '+statement.code">
+                                   Statement - {{ ++i }}
                                 </a>
                             </span>
                         </div>

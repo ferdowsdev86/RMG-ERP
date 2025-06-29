@@ -9,7 +9,7 @@
             </div>
             <div class="card-body">
                 <div class="row">
-                    <div class="col-lg-2">
+                    <div class="col-lg-3">
                         <div class="form-group has-float-label">
                             <input type="text" class="form-control" placeholder="Enter PO Number..." v-model="fields.po_no" autocomplete="off">
                             <label>PO No</label>
@@ -53,7 +53,7 @@
                                     <td class="py-1 text-right">{{ po_info?.vat }}</td>
                                     <td class="py-1 text-right">{{ po_info?.gross_price }}</td>
                                 </tr>
-                                <tr>
+                                <tr v-else>
                                     <td colspan="4">No PO Data Found</td>
                                 </tr>
                             </tbody>

@@ -9,6 +9,14 @@ class BookingMaster extends Model{
     protected $table= 'wash.booking_masters';
     public $timestamps= true;
 
+    public function bookings(){
+        return $this->hasMany(Booking::class,'bm_id','id');
+    }
+
+    public function booking_details(){
+        return $this->hasMany(BookingDetails::class,'bm_id','id');
+    }
+
     protected static function boot() {
         parent::boot();
         static::creating(function ($model) {

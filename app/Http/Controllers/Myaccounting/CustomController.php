@@ -13,6 +13,9 @@ use DB;
 use Maatwebsite\Excel\Facades\Excel;
 use Rap2hpoutre\FastExcel\FastExcel;
 use App\Models\FixedAssets\DataImport;
+use App\Models\Merch\PurchaseOrder;
+use App\Models\PmsModels\Purchase\PurchaseOrder as PO;
+use App\Models\PmsModels\BillingMaster;
 
 class CustomController extends Controller{
     protected $financeService;
@@ -44,6 +47,42 @@ class CustomController extends Controller{
     public function import(Request $req){
         Excel::import(new DataImport, $req->file('file'));
         return back()->with('success', 'Users imported successfully.');
+    }
+
+    public function getDataBackup(){
+        return view('accounting.backend.pages.get-data-backup');
+    }
+
+    public function getDataBackupInfo(Request $req){
+        $po_no = $req->po_no;
+        $bill_no = $req->bill_no;
+        $code = $req->code;
+        $j_one = $po_info = $j_log = $j_27 = $j_old = '';
+        if($po_no){
+            $po_info = PO::with(['bills'])->where('reference_no', $po_no)->first();
+            if($po_info && $po_info->bills){
+                foreach($po_info->bills as $bill){
+                    $j_one = Entry::where('subject_id', $bill->id)->where('subject_type', 'po-bill')->first();
+                    if(!isset($j_one)){
+                        $j_log = DB::table('pms.entries_logs')->where('subject_id', $bill->id)->where('subject_type', 'po-bill')->first();
+                        if(!isset($j_log)){
+                            $j_27 = DB::table('pms_27.entries')->where('subject_id', $bill->id)->where('subject_type', 'po-bill')->first();
+                            if(!isset($j_27)){
+                                $j_old = DB::table('pms_old.entries')->where('subject_id', $bill->id)->where('subject_type', 'po-bill')->first();
+                            }
+                        }
+                    }
+                }
+            }            
+        }
+        $arr['po_info'] = $po_info;
+        $arr['j_one'] = $j_one;
+        $arr['j_log'] = $j_log;
+        $arr['j_27'] = $j_27;
+        $arr['j_old'] = $j_old;
+        return $arr;
+        $qry = BillingMaster::where('bill_no', $req->bill_no)->first();
+        dd($qry);
     }
 
     public function index(){

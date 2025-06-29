@@ -70,13 +70,13 @@
                                 <thead>
                                     <tr>
                                         <th>{{ statement.cut_marker }}</th>
-                                        <th>PO</th>
-                                        <th v-for="size in statement_data.sizes" :key="size.size_no">
+                                        <th style="text-align: center;">PO</th>
+                                        <th style="text-align: center;" v-for="size in statement_data.sizes" :key="size.size_no">
                                             {{ size.size_no }}
                                         </th>
-                                        <th>Total</th>
-                                        <th>Delivery Date</th>
-                                        <th>Country</th>
+                                        <th style="text-align: center;">Total</th>
+                                        <th style="text-align: center;">Delivery Date</th>
+                                        <th style="text-align: center;">Country</th>
                                     </tr>
                                 </thead>
                                 <tbody>

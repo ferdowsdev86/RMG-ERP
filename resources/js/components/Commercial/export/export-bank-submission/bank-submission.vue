@@ -60,6 +60,7 @@
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
                                                             <template v-if="column.key === 'type'">
+                                                                <button type="button" class="btn btn-sm btn-primary" v-if="parseInt(row.type) === 0">Regular</button>
                                                                 <button type="button" class="btn btn-sm btn-success" v-if="parseInt(row.type) === 1">Factoring</button>
                                                                 <button type="button" class="btn btn-sm btn-warning" v-if="parseInt(row.type) === 2">Discounting</button>
                                                             </template>

@@ -2339,7 +2339,8 @@ class DashboardController extends Controller
             return $q->count();
         });
         //$opr = [138,214,216,219,229,231,306,343,349,351,353,356,378,373, 472];
-        $opr = ($groupSub[138] ?? 0) + ($groupSub[214] ?? 0) + ($groupSub[216] ?? 0) + ($groupSub[219] ?? 0) + ($groupSub[229] ?? 0) + ($groupSub[231] ?? 0) + ($groupSub[306] ?? 0) + ($groupSub[343] ?? 0) + ($groupSub[349] ?? 0) + ($groupSub[351] ?? 0) + ($groupSub[353] ?? 0) + ($groupSub[356] ?? 0) + ($groupSub[378] ?? 0) + ($groupSub[373] ?? 0) + ($groupSub[472] ?? 0);
+        $operator = [138,214,216,219,306,353,356,378,373,472,484];
+        $opr = ($groupSub[138] ?? 0) + ($groupSub[214] ?? 0) + ($groupSub[216] ?? 0) + ($groupSub[219] ?? 0) + ($groupSub[306] ?? 0) + ($groupSub[353] ?? 0) + ($groupSub[356] ?? 0) + ($groupSub[378] ?? 0) + ($groupSub[373] ?? 0) + ($groupSub[472] ?? 0) + ($groupSub[484] ?? 0);
         /*$groupDeg = collect($proData)->groupBy('as_designation_id', true)->map(function($q){
             return $q->count();
         });
@@ -2356,6 +2357,36 @@ class DashboardController extends Controller
         $otEmp = collect($proData)->where('as_emp_type_id', 3)->count();
         $avgOt = numberToTimeClockFormat(round($ot / ($otEmp == 0 ? 1 : $otEmp), 2));
         $avgWorkingHour = numberToTimeClockFormat(round($cumulaWorkingHour / ($present == 0 ? 1 : $present), 2));
+        
+        $getSubSection = subSection_by_id();
+        $getSection = section_by_id();
+        $oprWiseCount = collect($operator)->map(function ($subSectionId) use ($groupSub, $getSubSection, $getSection) {
+            $subSection = $getSubSection[$subSectionId] ?? null;
+
+            if (!$subSection) {
+                return null;
+            }
+
+            $sectionId = $subSection['hr_subsec_section_id'] ?? null;
+            $sectionName = $getSection[$sectionId]['hr_section_name'] ?? '';
+            $subSectionName = $subSection['hr_subsec_name'] ?? '';
+            $label = "{$sectionName}-{$subSectionName}";
+
+            $count = isset($groupSub[$subSectionId]) ? $groupSub[$subSectionId] : 0;
+
+            return [
+                'label' => $label,
+                'count' => $count,
+            ];
+        })
+        ->filter()
+        ->groupBy('label')
+        ->map(function ($group) {
+            return [
+                'label' => $group->first()['label'],
+                'count' => $group->sum('count'),
+            ];
+        })->values();
 
         return [
             'worker' => $otEmp,
@@ -2372,6 +2403,8 @@ class DashboardController extends Controller
             'cumulaOtHour' => str_replace(':', '.', $cumulaOt),
             'absentPer' => $absCount > 0 && $totalEmp > 0 ? round(($absCount / $totalEmp) * 100, 2) : 0,
             'mmr' => round(($present / ($opr < 1 ? 1 : $opr)), 2),
+            'mmr_details' => $oprWiseCount,
+            'total_opr' => $opr??0,
             'total_emp' => $totalEmp,
             'total_vari' => round($totalEmp - $present),
             'more_than_ot' => $moreThan

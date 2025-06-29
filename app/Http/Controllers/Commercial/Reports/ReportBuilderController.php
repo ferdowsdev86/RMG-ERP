@@ -4049,7 +4049,7 @@ class ReportBuilderController extends Controller
             'e.bl_date as bl_date','h.hub_name as hub',
             'e.etd_hub_date as etd_hub',
             'e.eta_destination_date as eta_dest',
-            'e.bank_sub_date as bank_sub_date',
+            'e.bank_sub_date as bank_sub_date','e.feeder_mode as freight_mode',
             'e.cus_noting as cus_noting',
             'e.vessel_berth','e.shipping_bill_no as ship_bill_no',
             'e.shipping_bill_date as ship_bill_date',

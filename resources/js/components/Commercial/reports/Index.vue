@@ -239,7 +239,7 @@
                                                 fields.report_type === 'fcy_transaction'
                                                 || fields.report_type === 'po_wise_ex_fty'
                                                 || fields.report_type === 'import_history'
-                                                || fields.report_type === 'po_wise_ex_bd' 
+                                                || fields.report_type === 'po_wise_ex_bd'
                                                 || fields.report_type === 'consignment_import_monitoring'"
                                             v-model="fields.bank"
                                             :options="attributes.erp_banks"
@@ -1024,8 +1024,8 @@
                             fields.report_type === 'export_history' ||
                             fields.report_type === 'export_epp_charge' ||
                             fields.report_type === 'export_outstanding' ||
-                            fields.report_type === 'export_apparel_history' || 
-                            fields.report_type === 'erp_oracle_export_monitoring' || 
+                            fields.report_type === 'export_apparel_history' ||
+                            fields.report_type === 'erp_oracle_export_monitoring' ||
                             fields.report_type === 'export_sms_and_photo_sample_history'">
                                 <template v-for="(dates,i) in fields.export_search_dates">
                                     <div class="col-md-12" :key="i">
@@ -2432,7 +2432,7 @@ export default {
                         { sl: 35, name: "assessment_date" },
                         { sl: 36, name: "bl_no" },
                         { sl: 37, name: "bl_date" },
-                        { sl: 38, name: "feeder_mode" },
+                        { sl: 38, name: "freight_mode" },
                         { sl: 39, name: "hub" },
                         { sl: 40, name: "etd_hub" },
                         { sl: 41, name: "eta_dest" },
@@ -2469,7 +2469,7 @@ export default {
                         { sl: 72, name: "ex_rate" },
                         { sl: 73, name: "rdt" },
                     ];
-                this.fields.columns = this.availableColumn.filter(column => [1,2,3,4,5,6,14,18,19,20,21,22,23,35,36,40,49,50,51,52,63,64,65,66,67,68,69,70,71,72,73].includes(column.sl));
+                this.fields.columns = this.availableColumn.filter(column => [1,2,3,4,5,6,14,18,19,20,21,22,23,35,36,37,40,49,50,51,52,63,64,65,66,67,68,69,70,71,72,73].includes(column.sl));
             }
             if(this.fields.report_type === 'export_history')
             {

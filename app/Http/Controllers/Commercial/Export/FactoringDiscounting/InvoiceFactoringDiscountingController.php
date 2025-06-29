@@ -20,6 +20,7 @@ class InvoiceFactoringDiscountingController extends Controller
             'units' => DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->get()->keyBy('hr_unit_id'),
             'buyers' => DB::table('mr_buyer')->select('b_id','b_name')->get()->keyBy('b_id'),
             'banks' => DB::table('bank')->select('id','short_code')->whereNotIn('id',[1,2])->get()->keyBy('id'),
+            'countries' => DB::table('mr_country')->select('cnt_id','cnt_name')->get(),
             'permission' => auth()->user()->can('Factoring & Discounting')
         ];
         return view('commercial.export.discounting-factoring.index',compact('data'));
@@ -53,6 +54,9 @@ class InvoiceFactoringDiscountingController extends Controller
         })
         ->when(!empty($request->buyer_id),function($q) use ($request){
             $q->where('e.buyer_id',$request->buyer_id);
+        })
+        ->when(!empty($request->cnt_id),function($q) use ($request){
+            $q->where('e.country_id',$request->cnt_id);
         })
         ->when(!empty($request->bank_id),function($q) use ($request){
             $q->whereRaw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) = ?",[$request->bank_id]);

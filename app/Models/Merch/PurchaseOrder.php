@@ -6,7 +6,6 @@ use App\Models\Merch\PoFile;
 use DB;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
-
 class PurchaseOrder extends Model
 {
     use LogsActivity;

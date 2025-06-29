@@ -93,9 +93,22 @@
                                             <td class="text-center">{{ dt.qty }}</td>
                                             <td class="text-right">{{ dt.value }}</td>
                                             <td class="text-center">
-                                                <a class="btn btn-primary btn-sm" @click="editBooking(dt)">
-                                                    <i class="fa fa-edit"></i>
-                                                </a>
+                                                <div class="btn-group" role="group" aria-label="Button group with nested dropdown">
+                                                    <div class="btn-group" role="group">
+                                                        <button id="btnGroupDrop1" type="button" class="btn btn-primary btn-sm px-3 dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                            
+                                                        </button>
+                                                        <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+                                                            <a class="dropdown-item" @click="editBooking(dt)">
+                                                                <i class="fa fa-edit"></i> Edit
+                                                            </a>
+                                                            <a class="dropdown-item" :href="`/wash/booking-pi/create/${dt.id}`">
+                                                                <i class="fa fa-plus-circle"></i> PI Create
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
                                             </td>
                                         </tr>
                                     </tbody>

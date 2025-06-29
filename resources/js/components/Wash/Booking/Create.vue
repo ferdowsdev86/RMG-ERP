@@ -15,11 +15,6 @@
                         <div class="col-sm-2">
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.unit_id" :options="attributes.unit" label="hr_unit_short_name" :reduce="hr_unit_short_name=>hr_unit_short_name.hr_unit_id" placeholder="Choose Unit..." id="unit">
-                                    <template slot="option.hr_unit_id" slot-scope="option">
-                                        <div style="display: flex; align-items: baseline">
-                                        <p>{{ option.hr_unit_short_name }}</p>
-                                        </div>
-                                    </template>
                                 </v-select>
                                 <label for="unit">Unit </label>
                             </div>
@@ -28,11 +23,6 @@
                         <div class='col-sm-2 p-0'>
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.buyer_id" :options="attributes.buyer" label="b_name" :reduce="b_name=>b_name.b_id" placeholder="Choose Buyer..." id="buyer">
-                                    <template slot="option.b_id" slot-scope="option">
-                                        <div style="display: flex; align-items: baseline">
-                                        <p>{{ option.b_name }}</p>
-                                        </div>
-                                    </template>
                                 </v-select>
                                 <label for="buyer">Buyer </label>
                             </div>
@@ -661,7 +651,7 @@ export default {
             let total = dt.qty * dt.price;
             dt.total = total ?? 0;
 
-            this.fields.getStoneData.forEach(el => {                
+            this.fields.getStoneData.forEach(el => {
                 if(el.stone_id == dt.stone_id){
                     const stone_qty = dt.total_order_qty > 0 ? (dt.qty / dt.total_order_qty) * el.order_qty : 0;
                     el.qty = parseFloat(stone_qty).toFixed(0),

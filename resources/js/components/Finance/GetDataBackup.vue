@@ -254,10 +254,6 @@ export default {
                 this.sup2 = rsp.data.sup2;
                 this.sup3 = rsp.data.sup3;
                 this.sup4 = rsp.data.sup4;
-                // console.log(this.sup1);
-                // console.log(this.sup2);
-                // console.log(this.sup3);
-                // console.log(this.sup4);
 
                 this.btnLoader = this.btnDisable = false;
             })

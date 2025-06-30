@@ -527,13 +527,31 @@ class IncrementController extends Controller
         $effective_date = Carbon::parse(date('Y-m-01'));
 
         $un = 'Employee wise Increment';
-        $last_increment = DB::table('hr_increment')
+        /*$last_increment = DB::table('hr_increment')
             ->select('associate_id',DB::raw('max(effective_date) as effective_date'),'increment_amount')
             ->whereIn('associate_id', $request->associate_id)
             ->where('status',1)
             ->groupBy('associate_id')
             ->get()
+            ->keyBy('associate_id');*/
+        $subInc = DB::table('hr_increment')
+            ->select(
+                'associate_id',
+                'effective_date',
+                'increment_amount',
+                DB::raw('ROW_NUMBER() OVER (PARTITION BY associate_id ORDER BY effective_date DESC) as row_num')
+            )
+            ->whereIn('associate_id', [$request->associate_id])
+            ->where('status', 1);
+
+        $last_increment = DB::table(DB::raw("({$subInc->toSql()}) as ranked"))
+            ->mergeBindings($subInc)
+            ->where('row_num', 1)
+            
+            ->select('associate_id', 'effective_date', 'increment_amount')
+            ->get()
             ->keyBy('associate_id');
+
         $designations = DB::table('hr_designation')
             ->where('hr_designation_status',1)
             ->get();

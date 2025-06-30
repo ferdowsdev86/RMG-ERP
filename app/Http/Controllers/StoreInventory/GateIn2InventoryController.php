@@ -3858,14 +3858,15 @@ class GateIn2InventoryController extends Controller
                     'pi'                        => $row->pi,
                     'pi_id'                     => $row->pi_id,
                     'pi_no'                     => $row->pi_no,
-                    'checked_rolls'             => $row->checked_rolls,
-                    'incomplete_stock_qty'      => (float) $row->inprocess_qty,
-                    'inprocess_rolls'           => (float) $row->inprocess_rolls,
-                    'total_claimed_yds'         => (float) $row->claimed_qty,
+                    'checked_rolls'             => (int) $row->checked_rolls,
+                    'incomplete_stock_qty'      => round((float) $row->inprocess_qty, 2),
+                    'inprocess_rolls'           => (int) $row->inprocess_rolls,
+                    'total_claimed_yds'         => round((float) $row->claimed_qty, 2),
                     'total_claimed_rolls'       => (int) $row->claimed_rolls,
-                    'deleted_qty'               => (float) $row->deleted_qty,
+                    'deleted_qty'               => round((float) $row->deleted_qty, 2),
                     'deleted_rolls'             => (int) $row->deleted_rolls,
                     'inventory_qty'             => (float) 0,
+                    'inventory_rolls'           => (int) 0,
                     'stock_qty'                 => (float) 0,
                     'stock_rolls'               => (int) 0,
                     'leftover'                  => (float) 0,
@@ -3939,6 +3940,7 @@ class GateIn2InventoryController extends Controller
 
                             // Inprocess qty
                             DB::raw("SUM(CASE WHEN inv.roll_stage = 1 THEN inv.remaining_qty ELSE 0 END) as inventory_qty"),
+                            DB::raw("COUNT(CASE WHEN inv.roll_stage = 1 THEN 1 END) as inventory_rolls"),
 
                             // Claimed qty and roll count
                             DB::raw("SUM(CASE WHEN inv.roll_stage = 2 THEN inv.remaining_qty ELSE 0 END) as stock_qty"),
@@ -4134,7 +4136,7 @@ class GateIn2InventoryController extends Controller
                         'pi_no'                 => $row->pi_no,
                         'checked_rolls'         => $row->checked_rolls,
                         'incomplete_stock_qty'  => (float) 0,
-                        'inprocess_rolls'       => (float) 0,
+                        'inprocess_rolls'       => (int) 0,
                         'total_claimed_yds'     => (float) 0,
                         'total_claimed_rolls'   => (int) 0,
                         'deleted_qty'           => (float) 0,
@@ -4145,11 +4147,12 @@ class GateIn2InventoryController extends Controller
                 }
 
                 if (isset($groupedData[$key])) {
-                    $groupedData[$key]['inventory_qty']     = (float)$row->inventory_qty;
-                    $groupedData[$key]['stock_qty']         = (float)$row->stock_qty;
-                    $groupedData[$key]['stock_rolls']       = (float)$row->stock_rolls;
-                    $groupedData[$key]['leftover']          = (float)$row->leftover;
-                    $groupedData[$key]['leftover_rolls']    = (float)$row->leftover_rolls;
+                    $groupedData[$key]['inventory_qty']     = round((float)$row->inventory_qty, 2);
+                    $groupedData[$key]['inventory_rolls']   = (int)$row->inventory_rolls;
+                    $groupedData[$key]['stock_qty']         = round((float)$row->stock_qty, 2);
+                    $groupedData[$key]['stock_rolls']       = (int)$row->stock_rolls;
+                    $groupedData[$key]['leftover']          = round((float)$row->leftover, 2);
+                    $groupedData[$key]['leftover_rolls']    = (int)$row->leftover_rolls;
                     $groupedData[$key]['receive']           += (float)$row->receive;
                 }
                 

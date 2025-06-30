@@ -83,7 +83,7 @@
                                 </tr>
                                 <template v-for="(floor,f) in result['Sewing'].floors">
                                     <tr v-for="(line,l) in floor.lines"  :key="`${i}_${f}_${l}_one`" v-show="floor.expand">
-                                        <td style="text-align: center;white-space: nowrap;" :rowspan="floor.lines.length+1" v-if="l===0">{{ floor.name }}</td>
+                                        <td style="text-align: center;white-space: nowrap;vertical-align: top;" :rowspan="floor.lines.length+1" v-if="l===0">{{ floor.name }}</td>
                                         <td style="text-align: center;" class="line-name">{{ line.line_name }}</td>
                                         <td style="text-align: center;" class="leave">{{ line.total_leave }}</td>
 
@@ -229,7 +229,7 @@
                                 </tr>
                                 <template v-for="(floor,f) in result['Finishing'].floors">
                                     <tr v-for="(line,l) in floor.lines"  :key="`${i}_${f}_${l}_three`"  v-show="floor.expand">
-                                        <td style="text-align: center;white-space: nowrap;" :rowspan="floor.lines.length+1" v-if="l===0">{{ floor.name }}</td>
+                                        <td style="text-align: center;white-space: nowrap;vertical-align: top;" :rowspan="floor.lines.length+1" v-if="l===0">{{ floor.name }}</td>
                                         <td style="text-align: center;">{{ line.line_name }}</td>
                                         <td style="text-align: center;">{{ line.total_leave }}</td>
                                         <td style="text-align: center;">{{ line.onroll_mp['hp'] }}</td>

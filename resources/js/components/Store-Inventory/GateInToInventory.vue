@@ -992,9 +992,9 @@
                                                                                     Number((availableColumn.find(({ name }) => name === 'UOM')).isVisible) +
                                                                                     Number((availableColumn.find(({ name }) => name === 'Aging')).isVisible)">&nbsp;</td>
                                                                         <th class="text-right" v-if="(availableColumn.find(({ name }) => name === 'In Process')).isVisible">
-                                                                            <template v-if="prev_request && prev_request.has_incomplete == 'true'">{{ numberFormat(summary.incomplete_stock_qty, 0, '.', ',') }}</template>
+                                                                            <template v-if="prev_request && prev_request.has_incomplete == 'true'" :data-inprocess-rolls-count="summary.inprocess_rolls" :data-checked-rolls-count="summary.checked_rolls">{{ numberFormat(summary.incomplete_stock_qty, 0, '.', ',') }}</template>
                                                                         </th>
-                                                                        <th class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Inventory')).isVisible">
+                                                                        <th class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Inventory')).isVisible" :data-checked-rolls-count="summary.checked_rolls">
                                                                             <template v-if="prev_request && prev_request.has_inventory == 'true'">{{ numberFormat(summary.inventory_qty, 0, '.', ',') }}</template>
                                                                         </th>
                                                                         <!-- <th class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Booking')).isVisible">
@@ -1056,13 +1056,13 @@
                                                                         <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Item')).isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.item_name">{{ data.item_name }}</td>
                                                                         <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'UOM')).isVisible">{{ data.uom ?? 'Yard' }}</td>
                                                                         <td class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Aging')).isVisible" :data-max-date="data.receive_date??'-'" :title="`Gate In Receive Date: ${data.receive_date}`??'-'" ref="tooltipButton">{{ data.aging }}</td>
-                                                                        <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'In Process')).isVisible">
+                                                                        <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'In Process')).isVisible" :data-inprocess-rolls-count="data.inprocess_rolls??0" :data-checked-rolls-count="data.checked_rolls??0">
                                                                             <template v-if="fields.categories == 2">
                                                                                 {{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}
                                                                             </template>
                                                                             <span v-else class="hover-text-primary" style="cursor: pointer;" @click="openTimeLine(data)">{{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}</span>
                                                                         </td>
-                                                                        <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Inventory')).isVisible">
+                                                                        <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Inventory')).isVisible" :data-checked-rolls-count="data.checked_rolls??0">
                                                                             <a @click="getRollInfo(data, '1', 'inventory')" class="hover-text-primary">
                                                                                 {{ numberFormat(data.inventory_qty, 2, '.', ',') }}
                                                                             </a>
@@ -1309,7 +1309,7 @@
             <FabricInspectionDetails v-if="fabricInspectionModal" :item="fabricInspectionData"
                 @hideModal="fabricInspectionModal = false; modalClose(); getReport('web', 1, true)" :unit="fields.unit" />
 
-            <!-- roll modal -->
+            <!-- roll modal: inventory|stock|leftover -->
             <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common" data-backdrop="false"  aria-hidden="true">
               <div class="modal-dialog modal-lg right-modal-width" role="document" >
                 <div class="modal-content">
@@ -1830,21 +1830,25 @@
                 if (this.tab_active == 'inventory') {
                     // console.log(Object.values(this.roll_info.data['inventory']));
                     return this.viewType == 'edit' && this.roll_info.fields.inventory_qty != Object.values(this.roll_info.data['inventory']).reduce(
-                    (a, b) => a + parseFloat(b.remaining_qty),
+                    (a, b) => a + parseFloat(b.remaining_qty||0),
                     0,
                     )
                 }
                 if (this.tab_active == 'stock') {
                     // console.log(Object.values(this.roll_info.data['stock']));
+                    // console.log(this.roll_info.fields.stock_qty, Object.values(this.roll_info.data['stock']).reduce(
+                    // (a, b) => a + parseFloat(b.remaining_qty||0),
+                    // 0,
+                    // ));
                     return this.viewType == 'edit' && this.roll_info.fields.stock_qty != Object.values(this.roll_info.data['stock']).reduce(
-                    (a, b) => a + parseFloat(b.remaining_qty),
+                    (a, b) => a + parseFloat(b.remaining_qty||0),
                     0,
                     )
                 }
                 if (this.tab_active == 'leftover') {
                     // console.log(Object.values(this.roll_info.data['leftover']));
                     return this.viewType == 'edit' && this.roll_info.fields.leftover != Object.values(this.roll_info.data['leftover']).reduce(
-                    (a, b) => a + parseFloat(b.remaining_qty),
+                    (a, b) => a + parseFloat(b.remaining_qty||0),
                     0,
                     )
                 }
@@ -2357,7 +2361,7 @@
             },
 
             async openTimeLine(data) {
-
+                console.log("opening timeline");
                 console.log(data);
                 if (data.incomplete_stock_qty) {
                     this.dialogOpenFor = data;
@@ -2365,7 +2369,8 @@
                     let _data = {
                         "unit_id": data.roll_unit_id ?? data.receiver_unit_id,
                         "order_id": data.order_id,
-                        "gi_id": data.gi_id ?? data.gate_in_id,
+                        // "gi_id": data.gi_id ?? data.gate_in_id,
+                        "gi_id": data.gi_ids,
                         "clr_id": data.aw_clr_id ?? data.clr_id,
                         "art_id": data.art_id ?? data.art_id,
                         'category':this.fields.category,
@@ -2405,15 +2410,17 @@
                 this.dialog = false;
             },
             async details(data) {
+                // console.log("inprocess modal data");
                 // console.log(data);
                 if (data.aw_clr_id == null || data.aw_clr_id.length == 0) {
                     $.notify('Color not yet defined by Fabric Inspection Team.', 'warning');
                 } else {
-                    await http.get("/store_inventory/details-from-inspection", { params: data }).then(res => {
-                        this.fabricInspectionData = res.data.tableData[0];
+                    // await http.get("/store_inventory/details-from-inspection", { params: data }).then(res => {
+                        // this.fabricInspectionData = res.data.tableData[0];
+                        this.fabricInspectionData = data;
                         this.fabricInspectionModal = true;
                         // console.log(this.fabricInspectionData);
-                    });
+                    // });
                 }
 
             },

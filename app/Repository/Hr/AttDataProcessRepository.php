@@ -332,7 +332,7 @@ class AttDataProcessRepository
                             }
                         }
 
-                        $nextShiftStart = date('Y-m-d H:i:s', strtotime($check_time->format('Y-m-d').' '.$getShift->time->hr_shift_start_time));
+                        $nextShiftStart = date('Y-m-d H:i:s', strtotime($check_time->format('Y-m-d').' '.$shift->hr_shift_start_time));
                         $getShift = $this->shiftRepository->getEmployeeShiftByDate($as_info->associate_id, $punch_date);
                         $shift = $getShift->time;
                         $shift_name         = $shift->hr_shift_name;
@@ -376,7 +376,7 @@ class AttDataProcessRepository
                         }
                         // check hour 
                         $checkHour = $shift_start_begin_new->diffInHours($nextShiftStart);
-                        if($checkHour > 25) {
+                        if($checkHour > 28) {
                             $shift_end_end_new = $shift_end_end_new->copy()->addHours(3);
                         }
                         // else {

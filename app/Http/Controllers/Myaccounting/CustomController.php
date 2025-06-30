@@ -53,22 +53,206 @@ class CustomController extends Controller{
         return view('accounting.backend.pages.get-data-backup');
     }
 
+    public function supplierLedgerBackupRestore(Request $req){
+        $req = $req->params;
+        $qry = DB::table($req['backup_table'])->where('entry_id', $req['entry_id'])->get();
+        foreach($qry as $ftc){
+            $coa_id = '';
+            $entry_id = $ftc->entry_id;
+            if($entry_id){
+                $items = EntryItem::whereEntryId($entry_id);
+                if($ftc->debit > 0){
+                    $items = $items->where('amount', $ftc->debit)->where('debit_credit', 'D');
+                }
+
+                if($ftc->credit > 0){
+                    $items = $items->where('amount', $ftc->credit)->where('debit_credit', 'C');
+                }
+
+                $items = $items->first();
+                $coa_id = $items ? $items->chart_of_account_id : '';
+            }
+
+            DB::table('pms.supplier_ledgers')->insert([
+                'supplier_id'        => $ftc->supplier_id,
+                'supplier_payment_id'=> $ftc->supplier_payment_id,
+                'date'               => $ftc->date > '2024-10-31' ? $ftc->date : '2024-10-31',
+                'exchange_rate_id'   => $ftc->exchange_rate_id,
+                'opening_balance'    => $ftc->opening_balance,
+                'debit'              => $ftc->debit,
+                'credit'             => $ftc->credit,
+                'closing_balance'    => $ftc->closing_balance,
+                'payment_type'       => $ftc->payment_type,
+                'bank_account_id'    => $ftc->bank_account_id,
+                'payment_details'    => $ftc->payment_details,
+                'notes'              => $ftc->notes,
+                'created_by'         => $ftc->created_by,
+                'updated_by'         => $ftc->updated_by,
+                'created_at'         => $ftc->created_at,
+                'updated_at'         => $ftc->updated_at,
+                'deleted_at'         => $ftc->deleted_at,
+                'supplier_type'      => $ftc->supplier_type,
+                'entry_id'           => $ftc->entry_id,
+                'coa_id'             => $coa_id
+            ]);
+        }
+    }
+
+    public function dataBackupRestore(Request $req){
+        $req = $req->params;
+        // dd($req['backup_table']);
+        // dd($req);
+        if($req['entries'] == 'pms.entries_logs'){
+            $qry = DB::table('pms.entries_logs')->where('entry_id', $req['id'])->where('Fix', 'INSERT')->orderBy('id', 'asc')->first();
+            $qry->id = $qry->entry_id;
+        } else {
+            $qry = DB::table($req['entries'])->find($req['id']);
+        }
+        DB::table('pms.entries')->insert([
+            'id'                 => $qry->id,
+            'code'               => $qry->code,
+            'fiscal_year_id'     => $qry->fiscal_year_id,
+            'entry_type_id'      => $qry->entry_type_id,
+            'tag_id'             => $qry->tag_id,
+            'number'             => $qry->number,
+            'date'               => $qry->date > '2024-10-31' ? $qry->date : '2024-10-31',
+            'time'               => $qry->time,
+            'exchange_rate_id'   => $qry->exchange_rate_id,
+            'debit'              => $qry->debit,
+            'credit'             => $qry->credit,
+            'is_advance'         => $qry->is_advance,
+            'advance_category_id'=> $qry->advance_category_id,
+            'notes'              => $qry->notes,
+            'is_manual'          => $qry->is_manual,
+            'is_reversed'        => $qry->is_reversed,
+            'prepared_by'        => $qry->prepared_by,
+            'is_reviewed'        => $qry->is_reviewed,
+            'reviewed_by'        => $qry->reviewed_by,
+            'is_assessed'        => $qry->is_assessed,
+            'assessed_by'        => $qry->assessed_by,
+            'is_approved'        => $qry->is_approved,
+            'approved_by'        => $qry->approved_by,
+            'created_by'         => $qry->created_by,
+            'updated_by'         => $qry->updated_by,
+            'deleted_at'         => $qry->deleted_at,
+            'created_at'         => $qry->created_at,
+            'updated_at'         => $qry->updated_at,
+            'json_details'       => json_encode($qry->json_details),
+            'source_point'       => $qry->source_point,
+            'show_json_data'     => $qry->show_json_data,
+            'subject_id'         => $qry->subject_id,
+            'subject_type'       => $qry->subject_type,
+            'meta'               => $qry->meta,
+        ]);
+
+        $project_coa_id = '';
+        if($qry->subject_type == 'po-bill'){
+            $prj = BillingMaster::with(['PurchaseOrder'])->find($qry->subject_id);
+            if($prj->purchase_order->project_id > 0){
+                $project_coa_id = 182;
+            }
+        }
+
+        $e_items = DB::table($req['entry_items'])->where('entry_id', $req['id'])->get();
+        foreach($e_items as $e_item){
+            DB::table('pms.entry_items')->insert([
+                'id'                 => $e_item->id,
+                'cost_centre_id'     => $e_item->cost_centre_id,
+                'entry_id'           => $e_item->entry_id,
+                'chart_of_account_id'=> $project_coa_id ? $project_coa_id : $e_item->chart_of_account_id,
+                'amount'             => $e_item->amount,
+                'debit_credit'       => $e_item->debit_credit,
+                'reconciliation_date'=> $e_item->reconciliation_date,
+                'narration'          => $e_item->narration,
+                'type'               => $e_item->type,
+                'source'             => $e_item->source,
+                'created_by'         => $e_item->created_by,
+                'updated_by'         => $e_item->updated_by,
+                'deleted_at'         => $e_item->deleted_at,
+                'created_at'         => $e_item->created_at,
+                'updated_at'         => $e_item->updated_at,
+                'sub_cost_center_id' => $e_item->sub_cost_center_id,
+                'unit_id'            => $e_item->unit_id,
+            ]);
+
+            DB::table('pms.entries')->where('id', $e_item->entry_id)->update([
+                'unit_id' => $e_item->unit_id
+            ]);
+        }
+    }
+
     public function getDataBackupInfo(Request $req){
         $po_no = $req->po_no;
         $bill_no = $req->bill_no;
         $code = $req->code;
         $j_one = $po_info = $j_log = $j_27 = $j_old = '';
+        $sup1 = [];
+        $sup2 = [];
+        $sup3 = [];
+        $sup4 = [];
         if($po_no){
             $po_info = PO::with(['bills'])->where('reference_no', $po_no)->first();
             if($po_info && $po_info->bills){
                 foreach($po_info->bills as $bill){
                     $j_one = Entry::where('subject_id', $bill->id)->where('subject_type', 'po-bill')->first();
+
+                    if($j_one){
+                        $sup1 = DB::table('pms.supplier_ledgers')->where('entry_id', $j_one->id)->get();
+                        if(count($sup1) == 0){
+                            $sup2 = DB::table('pms.supplier_ledgers_180525')->where('entry_id', $j_one->id)->get();
+                            if(count($sup2) == 0){
+                                $sup3 = DB::table('pms_27.supplier_ledgers')->where('entry_id', $j_one->id)->get();
+                                if(count($sup3) == 0){
+                                    $sup4 = DB::table('pms_old.supplier_ledgers')->where('entry_id', $j_one->id)->get();
+                                }
+                            }
+                        }
+                    }
+
                     if(!isset($j_one)){
                         $j_log = DB::table('pms.entries_logs')->where('subject_id', $bill->id)->where('subject_type', 'po-bill')->first();
+                        if($j_log && (count($sup1) == 0 && count($sup2) == 0 && count($sup3) == 0 && count($sup4) == 0)){
+                            $sup1 = DB::table('pms.supplier_ledgers')->where('entry_id', $j_log->entry_id)->get();
+                            if(count($sup1) == 0){
+                                $sup2 = DB::table('pms.supplier_ledgers_180525')->where('entry_id', $j_log->entry_id)->get();
+                                if(count($sup2) == 0){
+                                    $sup3 = DB::table('pms_27.supplier_ledgers')->where('entry_id', $j_log->entry_id)->get();
+                                    if(count($sup3) == 0){
+                                        $sup4 = DB::table('pms_old.supplier_ledgers')->where('entry_id', $j_log->entry_id)->get();
+                                    }
+                                }
+                            }
+                        }
+
                         if(!isset($j_log)){
                             $j_27 = DB::table('pms_27.entries')->where('subject_id', $bill->id)->where('subject_type', 'po-bill')->first();
+                            if($j_27 && (count($sup1) == 0 && count($sup2) == 0 && count($sup3) == 0 && count($sup4) == 0)){
+                                $sup1 = DB::table('pms.supplier_ledgers')->where('entry_id', $j_27->id)->get();
+                                if(count($sup1) == 0){
+                                    $sup2 = DB::table('pms.supplier_ledgers_180525')->where('entry_id', $j_27->id)->get();
+                                    if(count($sup2) == 0){
+                                        $sup3 = DB::table('pms_27.supplier_ledgers')->where('entry_id', $j_27->id)->get();
+                                        if(count($sup3) == 0){
+                                            $sup4 = DB::table('pms_old.supplier_ledgers')->where('entry_id', $j_27->id)->get();
+                                        }
+                                    }
+                                }
+                            }
+                            
                             if(!isset($j_27)){
                                 $j_old = DB::table('pms_old.entries')->where('subject_id', $bill->id)->where('subject_type', 'po-bill')->first();
+                                if($j_old && (count($sup1) == 0 && count($sup2) == 0 && count($sup3) == 0 && count($sup4) == 0)){
+                                    $sup1 = DB::table('pms.supplier_ledgers')->where('entry_id', $j_old->id)->get();
+                                    if(count($sup1) == 0){
+                                        $sup2 = DB::table('pms.supplier_ledgers_180525')->where('entry_id', $j_old->id)->get();
+                                        if(count($sup2) == 0){
+                                            $sup3 = DB::table('pms_27.supplier_ledgers')->where('entry_id', $j_old->id)->get();
+                                            if(count($sup3) == 0){
+                                                $sup4 = DB::table('pms_old.supplier_ledgers')->where('entry_id', $j_old->id)->get();
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -80,6 +264,10 @@ class CustomController extends Controller{
         $arr['j_log'] = $j_log;
         $arr['j_27'] = $j_27;
         $arr['j_old'] = $j_old;
+        $arr['sup1'] = $sup1 && count($sup1) > 0 ? $sup1 : [];
+        $arr['sup2'] = $sup2 && count($sup2) > 0 ? $sup2 : [];
+        $arr['sup3'] = $sup3 && count($sup3) > 0 ? $sup3 : [];
+        $arr['sup4'] = $sup4 && count($sup4) > 0 ? $sup4 : [];
         return $arr;
         $qry = BillingMaster::where('bill_no', $req->bill_no)->first();
         dd($qry);

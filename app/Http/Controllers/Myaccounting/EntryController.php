@@ -231,6 +231,9 @@ class EntryController extends Controller
                 ->orWhere('number', 'like', '%'.$e->code.'%');
             });
         })
+        ->when($e->usd, function($q) use ($e){
+            $q->where('json_details', 'like', '%usd '.$e->usd.'%');
+        })
         ->when($e->amount, function($q) use ($e){
             $q->where('debit', $e->amount)->orWhere('credit', $e->amount);
         })

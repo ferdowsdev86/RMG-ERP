@@ -37,6 +37,12 @@
                         </div>
                         <div class="col-md-2">
                             <div class="form-group has-float-label">
+                                <label>USD</label>
+                                <input class="form-control" type="text" placeholder="Amount" v-model.lazy="options.filter.usd">
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group has-float-label">
                                 <label>Narration</label>
                                 <input class="form-control" type="text" placeholder="Narration" v-model.lazy="options.filter.narration">
                             </div>
@@ -207,6 +213,9 @@ export default {
             this.getEntryList();
         },
         "options.filter.amount": function () {
+            this.getEntryList();
+        },
+        "options.filter.usd": function () {
             this.getEntryList();
         },
         "options.filter.narration": function () {

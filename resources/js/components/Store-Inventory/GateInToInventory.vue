@@ -1828,29 +1828,22 @@
             },
             syncable() {
                 if (this.tab_active == 'inventory') {
-                    // console.log(Object.values(this.roll_info.data['inventory']));
-                    return this.viewType == 'edit' && this.roll_info.fields.inventory_qty != Object.values(this.roll_info.data['inventory']).reduce(
+                    return this.viewType == 'edit' && this.roll_info.fields.inventory_qty != parseFloat(Object.values(this.roll_info.data['inventory']).reduce(
                     (a, b) => a + parseFloat(b.remaining_qty||0),
                     0,
-                    )
+                    ).toFixed(2))
                 }
                 if (this.tab_active == 'stock') {
-                    // console.log(Object.values(this.roll_info.data['stock']));
-                    // console.log(this.roll_info.fields.stock_qty, Object.values(this.roll_info.data['stock']).reduce(
-                    // (a, b) => a + parseFloat(b.remaining_qty||0),
-                    // 0,
-                    // ));
-                    return this.viewType == 'edit' && this.roll_info.fields.stock_qty != Object.values(this.roll_info.data['stock']).reduce(
+                    return this.viewType == 'edit' && this.roll_info.fields.stock_qty != parseFloat(Object.values(this.roll_info.data['stock']).reduce(
                     (a, b) => a + parseFloat(b.remaining_qty||0),
                     0,
-                    )
+                    ).toFixed(2))
                 }
                 if (this.tab_active == 'leftover') {
-                    // console.log(Object.values(this.roll_info.data['leftover']));
-                    return this.viewType == 'edit' && this.roll_info.fields.leftover != Object.values(this.roll_info.data['leftover']).reduce(
+                    return this.viewType == 'edit' && this.roll_info.fields.leftover != parseFloat(Object.values(this.roll_info.data['leftover']).reduce(
                     (a, b) => a + parseFloat(b.remaining_qty||0),
                     0,
-                    )
+                    ).toFixed(2))
                 }
                 return false;
             }

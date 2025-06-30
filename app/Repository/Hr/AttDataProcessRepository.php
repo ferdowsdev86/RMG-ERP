@@ -207,6 +207,7 @@ class AttDataProcessRepository
 
                         }
                     }
+
                     if($shift_start_begin <= $check_time && $check_time <= $shift_start_end  && $checkHolidayFlag == 0){
                         // $checkInTimeFlag = 0;
                         if(empty($last_punch)){
@@ -330,6 +331,8 @@ class AttDataProcessRepository
                                 $punch_date = $check_time->copy()->subDays(1)->format('Y-m-d');
                             }
                         }
+
+                        $nextShiftStart = date('Y-m-d H:i:s', strtotime($check_time->format('Y-m-d').' '.$getShift->time->hr_shift_start_time));
                         $getShift = $this->shiftRepository->getEmployeeShiftByDate($as_info->associate_id, $punch_date);
                         $shift = $getShift->time;
                         $shift_name         = $shift->hr_shift_name;
@@ -370,14 +373,19 @@ class AttDataProcessRepository
                         $shift_end_end_new = $shift_out_time_new->copy()->addSeconds($otAllow);
                         if($checkHolidayFlag == 1){
                             $shift_end_end_new = $shift_end_end_new->copy()->addHours(6);
-                        } 
+                        }
+                        // check hour 
+                        $checkHour = $shift_start_begin_new->diffInHours($nextShiftStart);
+                        if($checkHour > 25) {
+                            $shift_end_end_new = $shift_end_end_new->copy()->addHours(3);
+                        }
                         // else {
                         //     $shift_end_end_new = $shift_end_end_new->copy()->addHours(3);
                         // }
                         
                         //check time
                         $check_time = Carbon::createFromFormat('Y-m-d H:i:s', $checktime);
-
+                        // dd($check_time, $last_punch);
                         if($last_punch){
                             if((($shift_start_begin_new >= $last_punch->in_time || $last_punch->in_time >= $shift_start_end_new)  && $last_punch->in_time != null) || $last_punch->remarks == 'DSI'){
                                 if($last_punch->out_time != null){ 
@@ -414,8 +422,6 @@ class AttDataProcessRepository
                                         'out_time' => $checktime,
                                         'out_unit' => $unit
                                     ]);
-
-
                                     // $checkOutTimeFlag = 1;
                                 }else{
                                     $lastOutTime = $last_punch->out_time;
@@ -458,7 +464,6 @@ class AttDataProcessRepository
                                 'out_unit' => $unit
                             ]);
                         }
-
                     }
                 }
             }
@@ -471,6 +476,7 @@ class AttDataProcessRepository
                 // ->first();
                 ->whereBetween('in_date', [$recordDate, $tomorrow])
                 ->get();
+
                 foreach ($getAttData as $getAtt) {
                     /*if(count($getAttendance) == 0 && $getAtt != null){
                         $checktime = $recordDate;

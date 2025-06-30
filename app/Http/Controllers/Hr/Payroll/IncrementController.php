@@ -541,13 +541,12 @@ class IncrementController extends Controller
                 'increment_amount',
                 DB::raw('ROW_NUMBER() OVER (PARTITION BY associate_id ORDER BY effective_date DESC) as row_num')
             )
-            ->whereIn('associate_id', [$request->associate_id])
+            ->whereIn('associate_id', (array) $request->associate_id)
             ->where('status', 1);
 
         $last_increment = DB::table(DB::raw("({$subInc->toSql()}) as ranked"))
             ->mergeBindings($subInc)
             ->where('row_num', 1)
-            
             ->select('associate_id', 'effective_date', 'increment_amount')
             ->get()
             ->keyBy('associate_id');

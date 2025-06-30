@@ -263,6 +263,7 @@ export default {
             })
             .catch((error) => {
                 console.log(error);
+                this.btnLoader = this.btnDisable = false;
             });
         },
         entry_restore(id, entries, entry_items){

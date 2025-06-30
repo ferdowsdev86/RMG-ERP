@@ -1,5 +1,5 @@
 @extends('hr.layout')
-@section('title', 'Employees')
+@section('title', 'Report')
 
 @section('main-content')
 @push('css')
@@ -9,7 +9,7 @@
     }
     .view:hover, .view:hover{
       color: #ccc !important;
-      
+
     }
     .view i{
       font-size: 25px;
@@ -89,7 +89,7 @@
             </ul>
         </div>
 
-        <div class="page-content"> 
+        <div class="page-content">
             <div class="row">
                 <div class="col-12">
                     <hr-adv-report :attributes="{{ json_encode($data) }}"></hr-adv-report>

@@ -227,6 +227,10 @@ class SupplierLedgerController extends Controller
                 $ledgers = $ledgers->where('coa_id', $coa);
             }
 
+            if($from_date <= '2024-10-31'){
+                $from_date = '2024-10-31';
+            }
+
             $ledgers = $ledgers->whereBetween('date', [$from_date, $to_date])
             ->orderBy('date', 'asc')
             ->get();
@@ -241,7 +245,8 @@ class SupplierLedgerController extends Controller
             })
             ->where('supplier_id', $supplier_id)
             ->where('supplier_type', $supplier_type)
-            ->whereDate('date', '<', $from_date);
+            ->whereDate('date', '<', $from_date)
+            ->where('date', '>=', '2024-10-31');
 
             if($coa){
                 $ledger_balance = $ledger_balance->where('coa_id', $coa);
@@ -874,6 +879,7 @@ class SupplierLedgerController extends Controller
                 $q->where('coa_id', $coa);
             })
             ->where('date', '<', $fdt)
+            ->where('date', '>=', '2024-10-31')
             // ->where('date', '>', '2024-10-30')
             ->where('supplier_type', '<>', 7)
             ->where('supplier_id', '>', 0)
@@ -883,6 +889,10 @@ class SupplierLedgerController extends Controller
             ->pluck('opening', 'gkey')
             ->toArray() : [];
         // return $openingBalance;
+
+        if($fdt <= '2024-10-31'){
+            $fdt = '2024-10-31';
+        }
 
         $supplierBalance = SupplierLedgers::with(['entry.unit'])
             ->when($unit, function($q) use ($unit){
@@ -917,29 +927,12 @@ class SupplierLedgerController extends Controller
             
             $arr[] = [
                 'id' => $ftc['id'],
-                'name' => $ftc['name'],
+                'name' => $ftc['name'],//.' - ['.$ftc['id'].']',
                 'ob' => $op_bal,
                 'dr' => $tr_dr,
                 'cr' => $tr_cr,
                 'cb' => $cl_bal
             ];
-            
-            // $bt = $ftc->balance_type;
-            // $ob = ($ftc->opening_balance ?? 0)+($openingBalance[$ftc->id]??0);
-            // $dr = $supplierBalance[$ftc->id]->debit ?? 0;
-            // $cr = $supplierBalance[$ftc->id]->credit ?? 0;
-            // $cb = $bt == 'D' ? $ob + $dr - $cr : -$ob + $dr - $cr;
-
-            // if($ob != 0 || $dr != 0 || $cr != 0 || $cb != 0){
-            //     $data['qry'][] = (object) [
-            //         'sl' => $sl++,
-            //         'name' => $ftc->name,
-            //         'ob' => $ob,
-            //         'dr' => $dr,
-            //         'cr' => $cr,
-            //         'cb' => $cb
-            //     ];
-            // }
         }
 
         // Sort by 'name' alphabetically
@@ -951,6 +944,22 @@ class SupplierLedgerController extends Controller
         return view('accounting.backend.pages.reports.supplier-summary-report', $data);
     }
 
+    //1=Merchandise Supplier,
+    //2=PMS Supplier,
+    //3=Transport Supplier,
+    //4=Shipping Company,
+    //5=Export Forwarder,
+    //6=Insurance Company,
+    //7=Transport Vehicle,
+    //8=CnfAgent,
+    //9=Buyer,
+    //10=Sub Contract,
+    //11=FCL Supplier,
+    //12=Utilities,
+    //13=Office & Factory Rent Suppliers,
+    //14=Receivable Local Supplier,
+    //15=License Renewal Suppliers,
+    //16=MCon Trading Suppliers
     public function getSuppliers2(){
         $sup1 = DB::table('mr_supplier as s')
             ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.sup_id')
@@ -965,6 +974,7 @@ class SupplierLedgerController extends Controller
             ->select('s.id', 's.name', DB::raw("CONCAT_WS('_',sl.supplier_id,2) as sup_group"))
             ->selectRaw("'2' AS stype")
             ->where('sl.supplier_type', 2)
+            ->where('s.id', '<>', 12)
             ->groupBy('sl.supplier_id')
             ->get()
             ->toArray();
@@ -976,9 +986,9 @@ class SupplierLedgerController extends Controller
             ->groupBy('sl.supplier_id')
             ->get()
             ->toArray();
-        $sup4 = DB::table('mbm_transport.tr_suppliers as s')
+        $sup4 = DB::table('mbmcomm.setup_shipping_company_name as s')
             ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
-            ->select('s.id', 's.name as name', DB::raw("CONCAT_WS('_',sl.supplier_id,4) as sup_group"))
+            ->select('s.id', 's.ship_company_name as name', DB::raw("CONCAT_WS('_',sl.supplier_id,4) as sup_group"))
             ->selectRaw("'4' AS stype")
             ->where('sl.supplier_type', 4)
             ->groupBy('sl.supplier_id')
@@ -1005,6 +1015,7 @@ class SupplierLedgerController extends Controller
             ->select('s.id', 's.agent_name as name', DB::raw("CONCAT_WS('_',sl.supplier_id,8) as sup_group"))
             ->selectRaw("'8' AS stype")
             ->where('sl.supplier_type', 8)
+            ->whereNotIn('s.id', [2, 7, 8])
             ->groupBy('sl.supplier_id')
             ->get()
             ->toArray();

@@ -106,46 +106,38 @@
                                     <td>{{ j_one?.credit }}</td>
                                     <td><i class="fa fa-check"></i></td>
                                 </tr>
-                                <tr class="text-center bg-danger" v-else>
-                                    <td>Original</td>
-                                    <td>{{ j_one?.date }}</td>
-                                    <td>{{ j_one?.code }}</td>
-                                    <td>{{ j_one?.debit }}</td>
-                                    <td>{{ j_one?.credit }}</td>
-                                    <td><i class="fa fa-times text-white font-weight-bold"></i></td>
-                                </tr>
                                 <tr class="text-center" v-if="j_log?.date">
-                                    <td>Log</td>
+                                    <td>Backup-0(log)</td>
                                     <td>{{ j_log?.date }}</td>
                                     <td>{{ j_log?.code }}</td>
                                     <td>{{ j_log?.debit }}</td>
                                     <td>{{ j_log?.credit }}</td>
                                     <td>
-                                        <a class="btn btn-sm btn-primary" @click="restore(j_log, 'log')">
+                                        <a class="btn btn-sm btn-primary" @click="entry_restore(j_log.entry_id, 'pms.entries_logs', 'pms.entry_items_logs')">
                                             <i class="fa fa-reply"></i>
                                         </a>
                                     </td>
                                 </tr>
                                 <tr class="text-center" v-if="j_27?.date">
-                                    <td>Backup-1</td>
+                                    <td>Backup-1(27)</td>
                                     <td>{{ j_27?.date }}</td>
                                     <td>{{ j_27?.code }}</td>
                                     <td>{{ j_27?.debit }}</td>
                                     <td>{{ j_27?.credit }}</td>
                                     <td>
-                                        <a class="btn btn-sm btn-primary" @click="restore(j_27, '27')">
+                                        <a class="btn btn-sm btn-primary" @click="entry_restore(j_27.id, 'pms_27.entries', 'pms_27.entry_items')">
                                             <i class="fa fa-reply"></i>
                                         </a>
                                     </td>
                                 </tr>
                                 <tr class="text-center" v-if="j_old?.date">
-                                    <td>Backup-2</td>
+                                    <td>Backup-2(old)</td>
                                     <td>{{ j_old?.date }}</td>
                                     <td>{{ j_old?.code }}</td>
                                     <td>{{ j_old?.debit }}</td>
                                     <td>{{ j_old?.credit }}</td>
                                     <td>
-                                        <a class="btn btn-sm btn-primary" @click="restore(j_old, 'old')">
+                                        <a class="btn btn-sm btn-primary" @click="entry_restore(j_old.id, 'pms_old.entries', 'pms_old.entry_items')">
                                             <i class="fa fa-reply"></i>
                                         </a>
                                     </td>
@@ -165,54 +157,42 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr class="text-center bg-success" v-if="j_one?.date">
+                                <tr class="text-center bg-success" v-for="(s1, i1) in sup1" :key="i1">
                                     <td>Original</td>
-                                    <td>{{ j_one?.date }}</td>
-                                    <td>{{ j_one?.code }}</td>
-                                    <td>{{ j_one?.debit }}</td>
-                                    <td>{{ j_one?.credit }}</td>
+                                    <td>{{ s1?.date }}</td>
+                                    <td>{{ s1?.debit }}</td>
+                                    <td>{{ s1?.credit }}</td>
                                     <td><i class="fa fa-check"></i></td>
                                 </tr>
-                                <tr class="text-center bg-danger" v-else>
-                                    <td>Original</td>
-                                    <td>{{ j_one?.date }}</td>
-                                    <td>{{ j_one?.code }}</td>
-                                    <td>{{ j_one?.debit }}</td>
-                                    <td>{{ j_one?.credit }}</td>
-                                    <td><i class="fa fa-times text-white font-weight-bold"></i></td>
-                                </tr>
-                                <tr class="text-center" v-if="j_log?.date">
-                                    <td>Log</td>
-                                    <td>{{ j_log?.date }}</td>
-                                    <td>{{ j_log?.code }}</td>
-                                    <td>{{ j_log?.debit }}</td>
-                                    <td>{{ j_log?.credit }}</td>
+                                <tr class="text-center" v-for="(s2, i2) in sup2" :key="i2">
+                                    <td>Backup-0(log)</td>
+                                    <td>{{ s2?.date }}</td>
+                                    <td>{{ s2?.debit }}</td>
+                                    <td>{{ s2?.credit }}</td>
                                     <td>
-                                        <a class="btn btn-sm btn-primary" @click="restore(j_log, 'log')">
+                                        <a class="btn btn-sm btn-primary" @click="ledger_restore(s2, 'pms.supplier_ledgers_180525')">
                                             <i class="fa fa-reply"></i>
                                         </a>
                                     </td>
                                 </tr>
-                                <tr class="text-center" v-if="j_27?.date">
-                                    <td>Backup-1</td>
-                                    <td>{{ j_27?.date }}</td>
-                                    <td>{{ j_27?.code }}</td>
-                                    <td>{{ j_27?.debit }}</td>
-                                    <td>{{ j_27?.credit }}</td>
+                                <tr class="text-center" v-for="(s3, i3) in sup3" :key="i3">
+                                    <td>Backup-1(27)</td>
+                                    <td>{{ s3?.date }}</td>
+                                    <td>{{ s3?.debit }}</td>
+                                    <td>{{ s3?.credit }}</td>
                                     <td>
-                                        <a class="btn btn-sm btn-primary" @click="restore(j_27, '27')">
+                                        <a class="btn btn-sm btn-primary" @click="ledger_restore(s3, 'pms_27.supplier_ledgers')">
                                             <i class="fa fa-reply"></i>
                                         </a>
                                     </td>
                                 </tr>
-                                <tr class="text-center" v-if="j_old?.date">
-                                    <td>Backup-2</td>
-                                    <td>{{ j_old?.date }}</td>
-                                    <td>{{ j_old?.code }}</td>
-                                    <td>{{ j_old?.debit }}</td>
-                                    <td>{{ j_old?.credit }}</td>
+                                <tr class="text-center" v-for="(s4, i4) in sup4" :key="i4">
+                                    <td>Backup-1(old)</td>
+                                    <td>{{ s4?.date }}</td>
+                                    <td>{{ s4?.debit }}</td>
+                                    <td>{{ s4?.credit }}</td>
                                     <td>
-                                        <a class="btn btn-sm btn-primary" @click="restore(j_old, 'old')">
+                                        <a class="btn btn-sm btn-primary" @click="ledger_restore(s4, 'pms_old.supplier_ledgers')">
                                             <i class="fa fa-reply"></i>
                                         </a>
                                     </td>
@@ -236,10 +216,14 @@ export default {
             btnDisable: false,
             pageLoader: true,
             po_info: {},
-            j_one: {},
-            j_log: {},
-            j_27: {},
-            j_old: {},
+            j_one: '',
+            j_log: '',
+            j_27: '',
+            j_old: '',
+            sup1: [],
+            sup2: [],
+            sup3: [],
+            sup4: [],
             supplier_ledger: [],
             fields: {
                 po_no: '',
@@ -259,14 +243,53 @@ export default {
                 }
             })
             .then(rsp => {
-                // console.log(rsp);
+                console.log(rsp);
                 this.po_info = rsp.data.po_info;
                 this.j_one = rsp.data.j_one;
                 this.j_log = rsp.data.j_log;
                 this.j_27 = rsp.data.j_27;
                 this.j_old = rsp.data.j_old;
 
+                this.sup1 = rsp.data.sup1;
+                this.sup2 = rsp.data.sup2;
+                this.sup3 = rsp.data.sup3;
+                this.sup4 = rsp.data.sup4;
+
                 this.btnLoader = this.btnDisable = false;
+            })
+            .catch((error) => {
+                console.log(error);
+                this.btnLoader = this.btnDisable = false;
+            });
+        },
+        entry_restore(id, entries, entry_items){
+            console.log(id, entries, entry_items);
+            axios.post('/accounting/data-backup-restore', {
+                params: {
+                    id: id,
+                    entries: entries,
+                    entry_items: entry_items
+                }
+            })
+            .then(rsp => {
+                console.log(rsp);
+                this.getData();
+            })
+            .catch((error) => {
+                console.log(error);
+            });
+        },
+        ledger_restore(dt, backup_table){
+            // console.log(dt.id, entries);
+            axios.post('/accounting/supplier-ledger-backup-restore', {
+                params: {
+                    entry_id: dt.entry_id,
+                    backup_table: backup_table
+                }
+            })
+            .then(rsp => {
+                console.log(rsp);
+                this.getData();
             })
             .catch((error) => {
                 console.log(error);

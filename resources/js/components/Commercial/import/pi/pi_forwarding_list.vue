@@ -91,6 +91,7 @@
                                                                 <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 3"  class="badge badge-info w-100"  style="background:chocolate !important;">MACHINARIS PI</span>
                                                                 <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 4"  class="badge badge-secondary w-100"  style="background:grey !important;">OTHERS PI</span>
                                                                 <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 5"  class="badge badge-secondary w-100"  style="background:grey !important;">TRADING PI</span>
+                                                                <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 6"  class="badge badge-secondary w-100"  style="background:grey !important;">WASH PI</span>
                                                             </template>
                                                         </template>
                                                         <template v-else-if="column.key === 'tt_approval_status'">
@@ -155,7 +156,7 @@
                                                                 <i class="fa fa-arrow-circle-left" :class="parseInt(row.status) == 1 || parseInt(row.status) == 6 ? '' : 'text-muted'"></i>
                                                                 <span class="text-black">Return</span>
                                                             </a>
-                                                            <a v-if="row.btb_status=='0'&&(row.pi_type == '1' || row.pi_type == '2' || row.pi_type == '3' || row.pi_type == '4' || row.pi_type == '5')" @click="add_file(row)"
+                                                            <a v-if="row.btb_status=='0'&&(row.pi_type == '1' || row.pi_type == '2' || row.pi_type == '3' || row.pi_type == '4' || row.pi_type == '5' || row.pi_type == '6')" @click="add_file(row)"
                                                                 class="dropdown-item btn btn-sm btn-secondary hidden-print">
                                                                 <i class="fa fa-file"></i>
                                                                 <span class="text-black">File</span>
@@ -755,6 +756,7 @@ export default {
             await axios
                 .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter, this.search_fields) })
                 .then((res) => {
+                    console.log(res);
                     this.options.responseData = res.data.data;
                     this.options.links = res.data.links;
                     this.options.meta = res.data.meta;
@@ -872,7 +874,7 @@ export default {
         },
         add_file(row) {
             if (row.btb_status == '0') {
-                if (row.pi_type == '1' || row.pi_type == '2' || row.pi_type == '3' || row.pi_type == '4' || row.pi_type == '5') {
+                if (row.pi_type == '1' || row.pi_type == '2' || row.pi_type == '3' || row.pi_type == '4' || row.pi_type == '5' || row.pi_type == '6') {
                     this.file_dialog_title = row.pi_no;
                     this.inputFile.pi_master_id = row.id;
                     this.onSearchFile(row.file_no);

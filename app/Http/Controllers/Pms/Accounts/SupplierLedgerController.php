@@ -927,7 +927,7 @@ class SupplierLedgerController extends Controller
             
             $arr[] = [
                 'id' => $ftc['id'],
-                'name' => $ftc['name'],
+                'name' => $ftc['name'],//.' - ['.$ftc['id'].']',
                 'ob' => $op_bal,
                 'dr' => $tr_dr,
                 'cr' => $tr_cr,
@@ -944,6 +944,22 @@ class SupplierLedgerController extends Controller
         return view('accounting.backend.pages.reports.supplier-summary-report', $data);
     }
 
+    //1=Merchandise Supplier,
+    //2=PMS Supplier,
+    //3=Transport Supplier,
+    //4=Shipping Company,
+    //5=Export Forwarder,
+    //6=Insurance Company,
+    //7=Transport Vehicle,
+    //8=CnfAgent,
+    //9=Buyer,
+    //10=Sub Contract,
+    //11=FCL Supplier,
+    //12=Utilities,
+    //13=Office & Factory Rent Suppliers,
+    //14=Receivable Local Supplier,
+    //15=License Renewal Suppliers,
+    //16=MCon Trading Suppliers
     public function getSuppliers2(){
         $sup1 = DB::table('mr_supplier as s')
             ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.sup_id')
@@ -970,9 +986,9 @@ class SupplierLedgerController extends Controller
             ->groupBy('sl.supplier_id')
             ->get()
             ->toArray();
-        $sup4 = DB::table('mbm_transport.tr_suppliers as s')
+        $sup4 = DB::table('mbmcomm.setup_shipping_company_name as s')
             ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
-            ->select('s.id', 's.name as name', DB::raw("CONCAT_WS('_',sl.supplier_id,4) as sup_group"))
+            ->select('s.id', 's.ship_company_name as name', DB::raw("CONCAT_WS('_',sl.supplier_id,4) as sup_group"))
             ->selectRaw("'4' AS stype")
             ->where('sl.supplier_type', 4)
             ->groupBy('sl.supplier_id')

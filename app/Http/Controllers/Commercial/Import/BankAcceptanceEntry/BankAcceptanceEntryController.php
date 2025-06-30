@@ -766,6 +766,16 @@ class BankAcceptanceEntryController extends Controller
                         if(!$entry_items->isEmpty())
                         {
                             $reverse_items  = [];
+                            $entry_items = $entry_items->groupBy('chart_of_account_id')->map(function($q,$coa_id){
+                                $entry_item_data = $q->first();
+                                return (Object)[
+                                    'cost_centre_id' => $entry_item_data->cost_centre_id,
+                                    'chart_of_account_id' => $entry_item_data->chart_of_account_id,
+                                    'narration' => $entry_item_data->narration,
+                                    'amount' => abs($q->where('debit_credit','D')->sum('amount') - $q->where('debit_credit','C')->sum('amount')),
+                                    'debit_credit' => $entry_item_data->debit_credit
+                                ];
+                            })->where('amount','>',0)->all();
                             $reverse_json_data = (object)[
                                 'source_point' => $entry->source_point,
                                 'show_json_data' => 1,

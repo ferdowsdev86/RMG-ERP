@@ -12,12 +12,17 @@
                                         data-placement="top" title="" data-original-title="Back to BTB List">
                                         <i class="las la-chevron-right"></i>
                                     </a>
-                                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{ invoice_no }}
-                                        - {{ clr_name }} -
-                                        <span style="font-size: 1.2em;" v-if="(typeof pi_list[0]) !== 'undefined'">
-                                            {{ pi_list[0].art_name }}
-                                        </span>
-                                    </h5>                                    
+                                    <!-- <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{ invoice_no ?? challans }}
+                                        {{ order != null ? '- <code>' + order + '</code> - ': '' }}
+                                        - {{ clr_name }} - {{ item.art_name != null ? ' - ' + item.art_name : '' }}
+                                       
+                                    </h5>                                     -->
+                                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
+                                        {{ invoice_no || challans }}
+                                        - {{ clr_name }}
+                                        <code v-if="item.art_name" style="font-size: 16px;"> - {{ item.art_name }} </code>
+                                    </h5>
+
                                 </div>
                             </div>
                         </div>
@@ -64,8 +69,10 @@
                                     <thead class="sticky-top">
                                         <tr>
                                             <th scope="col" rowspan="2" class="text-center bg-primary" style="width:20px;">
-                                                Sl&nbsp;NO
+                                                Sl&nbsp;No.
                                             </th>
+                                            <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;" nowrap>
+                                                Challan No.
                                             <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                                 Roll&nbsp;No.
                                             </th>
@@ -102,6 +109,9 @@
                                             <tr v-for="(row, index) in filteredInspectionData" :key="index">
                                                 <td class="text-center">
                                                     {{ index + 1 }}
+                                                </td>
+                                                <td class="text-center" nowrap>
+                                                    {{ row.challan_no ?? '' }}
                                                 </td>
                                                 <td class="text-center">
                                                     {{ row.roll_no ?? '' }}
@@ -258,6 +268,8 @@ export default {
             inspection_data: null,
             invoice_no: null,
             clr_name: null,
+            challans: null,
+            order: null,
             color: [],
             order_list: [],
             po_list: [],
@@ -340,7 +352,10 @@ export default {
     },
     created() {
         this.invoice_no = this.item.inv_no;
-        this.clr_name = this.item.ref_clr_name;
+        this.challans = this.item.challan_no;
+        this.order = this.item.order_code;
+        this.clr_name = this.item.color;
+        // this.clr_name = this.item.ref_clr_name;
         this.item.shrinkage_sheet = this.item.shrinkage_sheet == ''?'0':this.item.shrinkage_sheet;
         this.getFabricRollData();
     },
@@ -496,7 +511,7 @@ export default {
                         params: {
                             order_id: this.item.order_id,
                             // challan_no: this.item.challan_no,
-                            gi_id: this.item.gi_id,
+                            gi_id: this.item.gi_ids,
                             aw_clr_id: this.item.aw_clr_id,
                             art_id: this.item.art_id,
                             unit_id: this.item.unit_id,

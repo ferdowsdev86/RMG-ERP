@@ -74,7 +74,15 @@
                                                         <template v-else-if="index == 8">
                                                             <input type="text" id="cnt_name" v-model="options.filter.bank_bill_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
                                                         </template>
-
+                                                        <template v-else-if="index == 9">
+                                                            <v-select v-model="options.filter.cnt_id"
+                                                                :options="Object.values(attributes.countries)"
+                                                                label="cnt_name"
+                                                                :reduce="(b) => b.cnt_id" id="cnt_id"
+                                                                placeholder="Country"
+                                                                style="font-weight: normal;width: 150px;color: #758489;height: 39px;padding: 0;">
+                                                            </v-select>
+                                                        </template>
                                                         <template v-else-if="index == 10">
                                                             <div class="btn-group column-hide-show" role="group">
                                                                 <a id="per-page-dropdown" type="button" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -497,6 +505,7 @@ export default {
                     from_ps_date:'',
                     to_ps_date:'',
                     bank_bill_no:'',
+                    cnt_id:'',
                     from_vessel_sail_date:'',
                     to_vessel_sail_date:''
                 },
@@ -536,6 +545,9 @@ export default {
             this.getListData();
         },
         "options.filter.bank_bill_no": function () {
+            this.getListData();
+        },
+        "options.filter.cnt_id": function () {
             this.getListData();
         },
     },

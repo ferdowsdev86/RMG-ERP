@@ -3,7 +3,7 @@
 namespace App\Models\Wash;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Merch\StoneType;
+use App\Models\Merch\McatItem;
 use App\Models\UOM;
 use DB;
 
@@ -12,7 +12,7 @@ class Booking extends Model{
     public $timestamps= true;
 
     public function item(){
-        return $this->belongsTo(StoneType::class,'stone_type_id','id');
+        return $this->belongsTo(McatItem::class,'stone_type_id','id');
     }
 
     public function uom(){

@@ -6,11 +6,11 @@
                     <div class="col-sm-9 report-top-section">
                         <div class="row">
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p" :class="fields.unit.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('unit', 'click')" @mouseover="openNav('unit', 'mouseover')" @mouseleave="openNav('unit', 'mouseleave')">Unit</button> 
+                                <button class="btn btn-sm w-100p" :class="fields.unit.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('unit', 'click')" @mouseover="openNav('unit', 'mouseover')" @mouseleave="openNav('unit', 'mouseleave')">Unit</button>
                             </div>
                             <div class="col-sm-9 input-col">
                                 <div id="unitShow" class="sidepanel">
-                                  
+
                                     <div class="row">
                                         <div class="col p-0 pr-1" v-for="(unit, key) in attributes.unitList" v-if="showAttributes.unit.show">
                                           <div class="custom-control custom-checkbox custom-checkbox-color-check text-left">
@@ -18,19 +18,19 @@
                                             <label class="custom-control-label" :for="'unit-'+key"> <p>{{ unit }}</p></label>
                                           </div>
                                         </div>
-                                        
+
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
-                        <div class="row pt-3">
+                        <div class="row pt-3" v-if="fields.report_type !== 'head_count'">
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p" :class="fields.location.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('location', 'click')" @mouseover="openNav('location', 'mouseover')" @mouseleave="openNav('location', 'mouseleave')">location</button> 
+                                <button class="btn btn-sm w-100p" :class="fields.location.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('location', 'click')" @mouseover="openNav('location', 'mouseover')" @mouseleave="openNav('location', 'mouseleave')">location</button>
                             </div>
                             <div class="col-sm-9 input-col">
                                 <div id="locationShow" class="sidepanel">
-                                  
+
                                     <div class="row">
                                         <div class="col p-0 pr-1" v-for="(location, key) in attributes.locationList" v-if="showAttributes.location.show">
                                           <div class="custom-control custom-checkbox custom-checkbox-color-check text-left">
@@ -38,15 +38,15 @@
                                             <label class="custom-control-label" :for="'location-'+key"> <p>{{ location }}</p></label>
                                           </div>
                                         </div>
-                                        
+
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
-                        <div class="row pt-3">
+                        <div class="row pt-3" v-if="fields.report_type !== 'head_count'">
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p" :class="fields.otnonot.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('ot', 'click')" @mouseover="openNav('ot', 'mouseover')" @mouseleave="openNav('ot', 'mouseleave')">OT Status</button> 
+                                <button class="btn btn-sm w-100p" :class="fields.otnonot.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('ot', 'click')" @mouseover="openNav('ot', 'mouseover')" @mouseleave="openNav('ot', 'mouseleave')">OT Status</button>
                             </div>
                             <div class="col-sm-9 input-col">
                                 <div id="otShow" class="sidepanel" v-if="showAttributes.ot.show">
@@ -66,12 +66,12 @@
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
-                        
-                        <div class="row pt-3">
+
+                        <div class="row pt-3" v-if="fields.report_type !== 'head_count'">
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p" :class="fields.emp_type.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('empType', 'click')" @mouseover="openNav('empType', 'mouseover')" @mouseleave="openNav('empType', 'mouseleave')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Employee Type">Emp. Type</button> 
+                                <button class="btn btn-sm w-100p" :class="fields.emp_type.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('empType', 'click')" @mouseover="openNav('empType', 'mouseover')" @mouseleave="openNav('empType', 'mouseleave')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Employee Type">Emp. Type</button>
                             </div>
                             <div class="col-sm-9 input-col">
                                 <div id="empTypeShow" class="sidepanel" v-if="showAttributes.empType.show">
@@ -82,15 +82,15 @@
                                             <label class="custom-control-label" :for="'emptype-'+key"> {{ emptype }}</label>
                                           </div>
                                         </div>
-                                        
+
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
-                        <div class="row pt-3">
+                        <div class="row pt-3" v-if="fields.report_type !== 'head_count'">
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p" :class="fields.emp_status.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('empSta', 'click')" @mouseover="openNav('empSta', 'mouseover')" @mouseleave="openNav('empSta', 'mouseleave')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Employee Status">Emp. Status</button> 
+                                <button class="btn btn-sm w-100p" :class="fields.emp_status.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('empSta', 'click')" @mouseover="openNav('empSta', 'mouseover')" @mouseleave="openNav('empSta', 'mouseleave')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Employee Status">Emp. Status</button>
                             </div>
                             <div class="col-sm-9 input-col">
                                 <div id="empStaShow" class="sidepanel" v-if="showAttributes.empSta.show">
@@ -101,16 +101,16 @@
                                             <label class="custom-control-label" :for="'empstatus-'+key"> {{ empstatus }}</label>
                                           </div>
                                         </div>
-                                        
+
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
-                        
-                        <div class="row pt-3">
+
+                        <div class="row pt-3" v-if="fields.report_type !== 'head_count'">
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p" :class="fields.department.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('depart', 'click')" @mouseover="openNav('depart', 'mouseover')" @mouseleave="openNav('depart', 'mouseleave')">Department</button> 
+                                <button class="btn btn-sm w-100p" :class="fields.department.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('depart', 'click')" @mouseover="openNav('depart', 'mouseover')" @mouseleave="openNav('depart', 'mouseleave')">Department</button>
                             </div>
                             <div class="col-sm-9">
                                 <div class="row w-100">
@@ -130,11 +130,11 @@
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
-                        <div class="row pt-3">
+                        <div class="row pt-3" v-if="fields.report_type !== 'head_count'">
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p" :class="fields.section.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('section', 'click')" @mouseover="openNav('section', 'mouseover')" @mouseleave="openNav('section', 'mouseleave')">Section</button> 
+                                <button class="btn btn-sm w-100p" :class="fields.section.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('section', 'click')" @mouseover="openNav('section', 'mouseover')" @mouseleave="openNav('section', 'mouseleave')">Section</button>
                             </div>
                             <div class="col-sm-9">
                                 <div class="row w-100">
@@ -154,11 +154,11 @@
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
-                        <div class="row pt-3">
+                        <div class="row pt-3" v-if="fields.report_type !== 'head_count'">
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p" :class="fields.designation.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('designation', 'click')" @mouseover="openNav('designation', 'mouseover')" @mouseleave="openNav('designation', 'mouseleave')">Designation</button> 
+                                <button class="btn btn-sm w-100p" :class="fields.designation.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('designation', 'click')" @mouseover="openNav('designation', 'mouseover')" @mouseleave="openNav('designation', 'mouseleave')">Designation</button>
                             </div>
                             <div class="col-sm-9">
                                 <div id="designationShow" class="sidepanel z-index-1 w-100" v-if="showAttributes.designation.show">
@@ -175,7 +175,7 @@
                                                 <label for="designation"> Designation </label>
                                             </div>
                                         </div>
-                                    
+
                                         <div class="col" v-if="showAttributes.desigConShow">
                                             <div class="row">
                                                 <div class="col-sm-4 p-0" >
@@ -207,11 +207,11 @@
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
-                        <div class="row pt-3">
+                        <div class="row pt-3" v-if="fields.report_type !== 'head_count'">
                             <div class="col-sm-3">
-                                <button class="btn btn-sm btn-outline-success w-100p" @click="openNav('salary', 'click')" @mouseover="openNav('salary', 'mouseover')" @mouseleave="openNav('salary', 'mouseleave')">Salary</button> 
+                                <button class="btn btn-sm btn-outline-success w-100p" @click="openNav('salary', 'click')" @mouseover="openNav('salary', 'mouseover')" @mouseleave="openNav('salary', 'mouseleave')">Salary</button>
                             </div>
                             <div class="col-sm-9 input-col">
                                 <div id="salaryShow" class="sidepanel" v-if="showAttributes.salary.show">
@@ -221,10 +221,10 @@
                                                 <input type="number" id="min_sal" v-model="fields.min_sal" placeholder="Min Salary" required="required" :min="attributes.salaryMin" :max="attributes.salaryMax" autocomplete="off" class="report_date min_sal form-control">
                                                 <label for="min_sal">Min</label>
                                             </div>
-                                        </div> 
+                                        </div>
                                         <div class="col-1 p-0" style="line-height: 35px;">
                                             <div class="c1DHiF text-center">-</div>
-                                        </div> 
+                                        </div>
                                         <div class="col-6 pl-0">
                                             <div class="form-group has-float-label has-required">
                                                 <input type="number" id="max_sal" v-model="fields.max_sal" placeholder="Max Salary" required="required"  :min="attributes.salaryMin" :max="attributes.salaryMax" autocomplete="off" class="report_date max_sal form-control">
@@ -234,11 +234,11 @@
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
-                        <div class="row pt-3">
+                        <div class="row pt-3" v-if="fields.report_type !== 'head_count'">
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p" :class="fields.max_len !== null?'btn-outline-success':'btn-outline-primary'" @click="openNav('sol', 'click')" @mouseover="openNav('sol', 'mouseover')" @mouseleave="openNav('sol', 'mouseleave')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Employee Service Length">Service Len.</button> 
+                                <button class="btn btn-sm w-100p" :class="fields.max_len !== null?'btn-outline-success':'btn-outline-primary'" @click="openNav('sol', 'click')" @mouseover="openNav('sol', 'mouseover')" @mouseleave="openNav('sol', 'mouseleave')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Employee Service Length">Service Len.</button>
                             </div>
                             <div class="col-sm-9 input-col">
                                 <div id="solShow" class="sidepanel" v-if="showAttributes.sol.show">
@@ -248,10 +248,10 @@
                                                 <input type="number" id="min_len" v-model="fields.min_len" placeholder="Min Service Length" min="0" autocomplete="off" class="min_len form-control">
                                                 <label for="min_len">Min</label>
                                             </div>
-                                        </div> 
+                                        </div>
                                         <div class="col-1 p-0" style="line-height: 35px;">
                                             <div class="c1DHiF text-center">-</div>
-                                        </div> 
+                                        </div>
                                         <div class="col-6 pl-0">
                                             <div class="form-group has-float-label">
                                                 <input type="number" id="max_len" v-model="fields.max_len" placeholder="Max Service Length" min="0" autocomplete="off" class="report_date max_len form-control">
@@ -261,25 +261,25 @@
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
-                        <div class="row pt-3">
+                        <div class="row pt-3" v-if="fields.report_type !== 'head_count'">
                             <div class="col-sm-3">
-                                <button class="btn btn-sm btn-outline-primary w-100p" @click="openNav('doj', 'click')" @mouseover="openNav('doj', 'mouseover')" @mouseleave="openNav('doj', 'mouseleave')">Date Of Join</button> 
+                                <button class="btn btn-sm btn-outline-primary w-100p" @click="openNav('doj', 'click')" @mouseover="openNav('doj', 'mouseover')" @mouseleave="openNav('doj', 'mouseleave')">Date Of Join</button>
                             </div>
                             <div class="col-sm-9 input-col">
                                 <div id="dojShow" class="sidepanel" v-if="showAttributes.doj.show">
                                     <div class="row">
                                         <div class="col-5 pr-0">
                                             <div class="form-group has-float-label">
-                                                <input type="month" id="from_doj" v-model="fields.from_doj" 
+                                                <input type="month" id="from_doj" v-model="fields.from_doj"
                                                 :max="attributes.yearMonth" placeholder="From DOJ" required="required"  autocomplete="off" class="report_date from_doj form-control">
                                                 <label for="from_doj">From</label>
                                             </div>
-                                        </div> 
+                                        </div>
                                         <div class="col-1 p-0" style="line-height: 35px;">
                                             <div class="c1DHiF text-center">-</div>
-                                        </div> 
+                                        </div>
                                         <div class="col-6 pl-0">
                                             <div class="form-group has-float-label">
                                                 <input type="month" id="to_doj" v-model="fields.to_doj" placeholder="Max Salary" required="required"  :max="attributes.yearMonth" autocomplete="off" class="report_date to_doj form-control">
@@ -289,26 +289,26 @@
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
 
-                        <div class="row pt-3" v-if="eojSection">
+                        <div class="row pt-3" v-if="eojSection && fields.report_type !== 'head_count'">
                             <div class="col-sm-3">
-                                <button class="btn btn-sm btn-outline-primary w-100p" @click="openNav('eoj', 'click')" @mouseover="openNav('eoj', 'mouseover')" @mouseleave="openNav('eoj', 'mouseleave')">End Of Job</button> 
+                                <button class="btn btn-sm btn-outline-primary w-100p" @click="openNav('eoj', 'click')" @mouseover="openNav('eoj', 'mouseover')" @mouseleave="openNav('eoj', 'mouseleave')">End Of Job</button>
                             </div>
                             <div class="col-sm-9 input-col">
                                 <div id="eojShow" class="sidepanel" v-if="showAttributes.eoj.show">
                                     <div class="row">
                                         <div class="col-5 pr-0">
                                             <div class="form-group has-float-label">
-                                                <input type="month" id="from_eoj" v-model="fields.from_eoj" 
+                                                <input type="month" id="from_eoj" v-model="fields.from_eoj"
                                                 :max="attributes.yearMonth" placeholder="From eoj" required="required"  autocomplete="off" class="report_date from_eoj form-control">
                                                 <label for="from_eoj">From</label>
                                             </div>
-                                        </div> 
+                                        </div>
                                         <div class="col-1 p-0" style="line-height: 35px;">
                                             <div class="c1DHiF text-center">-</div>
-                                        </div> 
+                                        </div>
                                         <div class="col-6 pl-0">
                                             <div class="form-group has-float-label">
                                                 <input type="month" id="to_eoj" v-model="fields.to_eoj" placeholder="Max Salary" required="required"  :max="attributes.yearMonth" autocomplete="off" class="report_date to_eoj form-control">
@@ -318,7 +318,7 @@
                                     </div>
                                 </div>
                             </div>
-                                 
+
                         </div>
                     </div>
                     <div class="col-sm-3">
@@ -341,7 +341,7 @@
                                     </div>
                                 </div>
                                 <div class="form-group has-float-label" v-if="fields.date_type === 'month'">
-                                    <input type="month" id="month" v-model="fields.year_month" 
+                                    <input type="month" id="month" v-model="fields.year_month"
                                     :max="attributes.yearMonth" placeholder="Select month" required="required" autocomplete="off" class="report_date month form-control">
                                     <label for="month">Month</label>
                                 </div>
@@ -364,11 +364,11 @@
                                         <input type="time" v-model="fields.default_late" class="report_date late form-control" id="default_late" placeholder="H:i:s" autocomplete="off" />
                                         <label for="default_late">Late Time</label>
                                     </div>
-                                </div> 
+                                </div>
                             </div>
-                            <div class="column_section" v-if="columnSection">
+                            <div class="column_section" v-if="columnSection && fields.report_type !== 'head_count'">
                                 <div class="accordion form-group mb-2" id="accordionExample">
-                                  
+
                                   <div class="card border-1">
                                     <div class="card-header p-0 bg-white" id="avilCard">
                                       <h5 class="mb-0">
@@ -381,31 +381,31 @@
                                       <div class="card-body">
                                         <div :class="fields.report_type === 'attendance' || fields.report_type === 'absenteeism' || fields.report_type === 'management_late'?'scolumn_section_content':'column_section_content'" id="column-section">
                                             <div class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column in columnSlSequence">
-                                                <input type="checkbox" v-model="fields.columns" :value="column" :id="'top-'+column.sl" checked="checked" class="custom-control-input bg-primary sta"> 
+                                                <input type="checkbox" v-model="fields.columns" :value="column" :id="'top-'+column.sl" checked="checked" class="custom-control-input bg-primary sta">
                                                 <label :for="'top-'+column.sl" class="custom-control-label capitalize" v-html="columnName(column)"></label>
                                             </div>
                                         </div>
                                       </div>
                                     </div>
                                   </div>
-                                  
+
                                 </div>
                                 <!-- <div class="form-group mb-2">
-                                    <label for="" class="m-0 fwb"><h5>Available Column </h5></label> 
-                                    <hr class="mt-2"> 
+                                    <label for="" class="m-0 fwb"><h5>Available Column </h5></label>
+                                    <hr class="mt-2">
                                     <div :class="fields.report_type === 'attendance' || fields.report_type === 'absenteeism' || fields.report_type === 'management_late'?'scolumn_section_content':'column_section_content'" id="column-section">
                                         <div class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column in columnSlSequence">
-                                            <input type="checkbox" v-model="fields.columns" :value="column" :id="'top-'+column.sl" checked="checked" class="custom-control-input bg-primary sta"> 
+                                            <input type="checkbox" v-model="fields.columns" :value="column" :id="'top-'+column.sl" checked="checked" class="custom-control-input bg-primary sta">
                                             <label :for="'top-'+column.sl" class="custom-control-label capitalize" v-html="columnName(column)"></label>
                                         </div>
                                     </div>
                                 </div> -->
                             </div>
                         </div>
-                        
+
                     </div>
                 </div>
-                
+
                 <div class="row ">
                     <div class="col">
                         <div class="form-group text-center pull-right">
@@ -413,7 +413,7 @@
                         </div>
                     </div>
                 </div>
-                
+
             </div>
         </div>
         <div class="report-section" id="report-section-container">
@@ -464,7 +464,7 @@
                     sol:{'show':false},
                     doj:{'show':false},
                     eoj:{'show':false},
-                    
+
                     desigConShow: true,
                     designationToShow: false,
                 },
@@ -498,7 +498,7 @@
 
                 availableColumn:[],
                 // availableColumn:[{'sl':1,'name':'unit'},{'sl':2,'name':'location'},{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':5,'name':'employee_type'},{'sl':6,'name':'gender'},{'sl':7,'name':'phone'},{'sl':8,'name':'designation'},{'sl':9,'name':'department'},{'sl':10,'name':'section'},{'sl':11,'name':'sub_section'},{'sl':12,'name':'doj'},{'sl':13,'name':'ot_nonot'},{'sl':14,'name':'service_length'},{'sl':15,'name':'grade_name'},{'sl':16,'name':'salary'},{'sl':17,'name':'floor'},{'sl':18,'name':'line'},{'sl':19,'name':'nid'},{'sl':20,'name':'blood_group'},{'sl':21,'name':'shift'},{'sl':22,'name':'last_education'},{'sl':23,'name':'father_name'},{'sl':24,'name':'mother_name'},{'sl':25,'name':'present_address'},{'sl':26,'name':'permanent_address'},{'sl':27,'name':'permanent_district'},{'sl':28,'name':'permanent_upazila'},{'sl':29,'name':'spouse_name'},{'sl':30,'name':'religion'},{'sl':31,'name':'rfid'},{'sl':32,'name':'as_status_date'}],
-                
+
                 desigCondition:[{'label':'=', 'name':'='},{'label':'<', 'name':'<'},{'label':'>', 'name':'>'},{'label':'<=', 'name':'<='},{'label':'>=', 'name':'>='},{'label':'-', 'name':'To'}],
                 getType:['employee', 'attendance', 'absenteeism'],
             }
@@ -600,7 +600,7 @@
                 }else{
                     this.getDesignation = this.attributes.designation;
                 }
-                
+
             },
             desigCondiChange(){
                 this.showAttributes.designationToShow = false;
@@ -611,6 +611,20 @@
             },
             filter(){
                 let data = $.param(this.fields);
+                if(this.fields.report_type === 'head_count')
+                {
+                    if(this.fields.unit.length === 0)
+                    {
+
+                        $.notify("Please select a unit","error");
+                        return;
+                    }else if(this.fields.unit.length > 1)
+                    {
+
+                        $.notify("You can\'t select multiple unit","error");
+                        return;
+                    }
+                }
                 this.$router.push({ name: 'report', params: { report_type: data } });
             },
             reportChange(){
@@ -620,7 +634,7 @@
                 if(type === 'employee'){
                     this.fields.columns =[{'sl':1,'name':'unit'},{'sl':2,'name':'location'},{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':8,'name':'designation'},{'sl':9,'name':'department'},{'sl':10,'name':'section'}];
                     // this.columnSection = true;
-                }else if(type === 'attendance' || type === 'absenteeism'){
+                }else if(type === 'attendance' || type === 'absenteeism' || type === 'head_count'){
                     this.monthSection = true;
                     this.fields.columns =[{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':8,'name':'designation'}];
                 }else if(type === 'late' || type === 'management_late'){
@@ -628,7 +642,7 @@
                     this.fields.columns =[{'sl':1,'name':'unit'},{'sl':2,'name':'location'},{'sl':3,'name':'id'},{'sl':4,'name':'name'},{'sl':8,'name':'designation'},{'sl':9,'name':'department'}];
                     this.fields.emp_type = ['1'];
                 }
-                
+
             },
             employeeType(){
                 if(this.fields.emp_status.includes('2') || this.fields.emp_status.includes('5')){

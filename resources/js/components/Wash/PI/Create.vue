@@ -137,7 +137,7 @@
                                 <tbody>
                                     <tr v-for="(dt, i) in fields.bookings" :key="i">
                                         <td width="100" class="text-center">{{ i+1 }}</td>
-                                        <td>{{ dt.item?.stone_name }}</td>
+                                        <td>{{ dt.item?.item_name }}</td>
                                         <td width="150" class="text-center">{{ dt.qty }}</td>
                                         <td width="150" class="text-right">{{ dt.unit_price }}</td>
                                         <td width="150" class="text-right">{{ dt.qty * dt.unit_price }}</td>
@@ -188,7 +188,7 @@
                                         <td>{{ dt.order?.style?.stl_no }}</td>
                                         <td class="text-center">{{ dt.order_qty }}</td>
                                         <td>{{ dt.order?.order_code }}</td>
-                                        <td>{{ dt.item?.stone_name }}</td>
+                                        <td>{{ dt.item?.item_name }}</td>
                                         <td width="100" class="text-center">{{ dt.qty }}</td>
                                         <td width="100" class="text-right">{{ dt.unit_price }}</td>
                                         <td width="150" class="text-right">{{ dt.qty * dt.unit_price }}</td>

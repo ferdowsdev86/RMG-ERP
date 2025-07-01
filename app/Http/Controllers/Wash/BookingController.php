@@ -170,12 +170,12 @@ class BookingController extends Controller{
         // dd(collect($req->items)->pluck('stl_id'));
         $stl_ids = collect($req->items)->pluck('stl_id');
         $qry = DB::table('mr_stl_stone_type as msst')
-        ->join('mr_stone_type as mst', 'mst.id', 'msst.mr_stone_type_id')
+        ->join('mr_cat_item as mst', 'mst.id', 'msst.mr_cat_item_id')
         ->select(
-            'mst.stone_name', 
+            'mst.item_name as stone_name', 
             'msst.mr_style_stl_id',
             'mst.id', 
-            'msst.mr_stone_type_id'
+            'msst.mr_cat_item_id'
         )
         ->whereIn('msst.mr_style_stl_id', $stl_ids)
         ->get();
@@ -199,7 +199,7 @@ class BookingController extends Controller{
                             "opr_name" => $item['opr_name'],
                             "stone_name" => $ftc->stone_name,
                             "stone_id" => $ftc->id,
-                            "stone_type_id" => $ftc->mr_stone_type_id,
+                            "stone_type_id" => $ftc->mr_cat_item_id,
                         ];     
                     }
                 }

@@ -404,7 +404,19 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('stock-check-report-data', 'GateIn2InventoryController@stockCheckData');
     Route::get('get-warehouse-n-bins', 'GateIn2InventoryController@getWarehouseNBins');
     Route::get('gate-in-to-inventory-attributes', 'GateIn2InventoryController@attributes');
-    Route::get('gate-in-to-inventory-report', 'GateIn2InventoryController@getReportOptimized');
+    // Route::get('gate-in-to-inventory-report', 'GateIn2InventoryController@getReportOptimized');
+    Route::get('gate-in-to-inventory-report', function () {
+        $category = request()->query('category');
+
+        if ($category == 1) {
+            return app()->call('App\Http\Controllers\StoreInventory\GateIn2InventoryController@getReportOptimized');
+        } elseif ($category == 2) {
+            return app()->call('App\Http\Controllers\StoreInventory\GateIn2InventoryController@getReport');
+        } else {
+            abort(404, 'Invalid category');
+        }
+    });
+
     Route::get('gate-in-to-inventory-stocks-report', 'GateIn2InventoryController@getStocksReport');
 
     Route::get('fix-order-stock', 'GateIn2InventoryController@fixNow');

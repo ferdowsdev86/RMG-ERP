@@ -175,7 +175,7 @@ class GateIn2InventoryController extends Controller
                 'reportTypes' => [
                     ['label' => 'All', 'value' => 1],
                     ['label' => 'Bulk', 'value' => 2],
-                    ['label' => 'Replenishment', 'value' => 3],
+                    // ['label' => 'Replenishment', 'value' => 3],
                     ['label' => 'Sample', 'value' => 4],
                 ],
                 'inventory_modify' => auth()->user()->can('Store Inventory Modify'),
@@ -3628,24 +3628,24 @@ class GateIn2InventoryController extends Controller
             //     $data->where('pi.foc_type', $reportType);
             // }
 
-            if (in_array(request()->report_type, [3, 4]) && isset($reportType)) {
-                $data->where('pi.foc_type', $reportType);
-            }
-            if ((int) request()->report_type == 2) {
-                $data->whereNotIn('pid.order_id', $orderIds);
-            }
-
-            // if (request()->report_type == FabricColorRoll::REPORT_TYPE_SAMPLE) {
-            //     $data->where('pi.foc_type', 2);
+            // if (in_array(request()->report_type, [3, 4]) && isset($reportType)) {
+            //     $data->where('pi.foc_type', $reportType);
             // }
+            // if ((int) request()->report_type == 2) {
+            //     $data->whereNotIn('pid.order_id', $orderIds);
+            // }
+
+            if (request()->report_type == FabricColorRoll::REPORT_TYPE_SAMPLE) {
+                $data->where('gi.pi_type', 1);
+            }
 
             // if (request()->report_type == FabricColorRoll::REPORT_TYPE_REPLENISHMENT) {
             //     $data->where('pi.foc_type', 1);
             // }
 
-            // if (request()->report_type == FabricColorRoll::REPORT_TYPE_BULK) {
-            //     $data->whereNotIn('pi.foc_type', [1, 2]);
-            // }
+            if (request()->report_type == FabricColorRoll::REPORT_TYPE_BULK) {
+                $data->whereNotIn('gi.pi_type', [1]);
+            }
 
             $data = $data->groupBy(
                             DB::raw("COALESCE(f.order_id, f.gi_order_id)"),
@@ -4089,11 +4089,22 @@ class GateIn2InventoryController extends Controller
                         //     }
                         // );
 
-                        if (in_array(request()->report_type, [3, 4]) && isset($reportType)) {
-                            $invQuery->where('pi.foc_type', $reportType);
+                        // if (in_array(request()->report_type, [3, 4]) && isset($reportType)) {
+                        //     $invQuery->where('pi.foc_type', $reportType);
+                        // }
+                        // if ((int) request()->report_type == 2) {
+                        //     $invQuery->whereNotIn('pid.order_id', $orderIds);
+                        // }
+                        if (request()->report_type == FabricColorRoll::REPORT_TYPE_SAMPLE) {
+                            $invQuery->where('gi.pi_type', 1);
                         }
-                        if ((int) request()->report_type == 2) {
-                            $invQuery->whereNotIn('pid.order_id', $orderIds);
+
+                        // if (request()->report_type == FabricColorRoll::REPORT_TYPE_REPLENISHMENT) {
+                        //     $data->where('pi.foc_type', 1);
+                        // }
+
+                        if (request()->report_type == FabricColorRoll::REPORT_TYPE_BULK) {
+                            $invQuery->whereNotIn('gi.pi_type', [1]);
                         }
                         // if (request()->report_type == FabricColorRoll::REPORT_TYPE_SAMPLE) {
                         //     $data->where('pi.foc_type', 2);

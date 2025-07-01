@@ -3428,6 +3428,14 @@ class GateIn2InventoryController extends Controller
         $itemId = null;
         if (!empty($search['item_id'])) {
             $itemId = (int) $search['item_id'];
+
+            if ($itemId == 23) {
+                $itemId = [23, 227, 739];
+            } else if ($itemId == 58) {
+                $itemId = [58, 620];
+            } else {
+                $itemId = [$itemId];
+            }
         }
 
         $searchablePis = null;
@@ -3610,7 +3618,7 @@ class GateIn2InventoryController extends Controller
                             $q->whereIn('f.item_id', $searchableItems);
                         })
                         ->when(!is_null($itemId), function ($q) use ($itemId) {
-                            $q->where('f.item_id', $itemId);
+                            $q->whereIn('f.item_id', $itemId);
                         })
                         ->when(!empty($search['ex_fty_date']), function ($q) use ($search) {
                             $q->where('mo.order_delivery_date', $search['ex_fty_date']);
@@ -4065,7 +4073,7 @@ class GateIn2InventoryController extends Controller
                             $q->whereIn('f.item_id', $searchableItems);
                         })
                         ->when(!is_null($itemId), function ($q) use ($itemId) {
-                            $q->where('f.item_id', $itemId);
+                            $q->whereIn('f.item_id', $itemId);
                         })
                         ->when(!empty($search['ex_fty_date']), function ($q) use ($search) {
                             $q->where('mo.order_delivery_date', $search['ex_fty_date']);
@@ -4265,7 +4273,7 @@ class GateIn2InventoryController extends Controller
             $collectionOfGrpData = collect($groupedData);
         }
 
-        $itemIds = $collectionOfGrpData->pluck('item_id')->unique()->values()->toArray();
+        $itemIds = $collectionOfGrpData->whereNotIn("item_id", [227, 739, 620])->pluck('item_id')->unique()->values()->toArray();
         $items = DB::table("mr_cat_item")->select("id as value", "item_name as label")->whereIn("id", $itemIds)->get();
         // dd($items);
         // dd($unitsFromGrpData);

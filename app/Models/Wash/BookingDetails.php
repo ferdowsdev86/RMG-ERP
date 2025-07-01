@@ -5,6 +5,7 @@ namespace App\Models\Wash;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Merch\StoneType;
 use App\Models\Merch\OrderEntry;
+use App\Models\Merch\McatItem;
 use DB;
 
 class BookingDetails extends Model{
@@ -12,7 +13,7 @@ class BookingDetails extends Model{
     public $timestamps= true;
 
     public function item(){
-        return $this->belongsTo(StoneType::class,'stone_type_id','id');
+        return $this->belongsTo(McatItem::class,'stone_type_id','id');
     }
 
     public function order(){

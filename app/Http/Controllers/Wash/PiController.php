@@ -33,7 +33,6 @@ class PiController extends Controller{
         });
         $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
-        // return $data['supplier'];
         $unit = unit_by_id();
         unset($unit[4], $unit[5]);
         $data['unit'] = $unit->values();

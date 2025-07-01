@@ -558,7 +558,7 @@
                                         <h4 class="border-bottom mb-2"> List of Stone Type </h4>
                                         <div class='row'>
                                         @foreach($selectedStones as $selectedStone)
-                                            <div class="col-lg-6 stone-type-remove"><div class="d-flex align-items-center justify-content-between border-1 px-2 py-1">{{ $selectedStone->stone_name }}<input type="hidden" name="stone[]" class="stoneType" value="{{ $selectedStone->mr_stone_type_id }}"><i class="fa fa-times-circle remove-stone-type float-right fa-2x"></i></div></div>
+                                            <div class="col-lg-6 stone-type-remove"><div class="d-flex align-items-center justify-content-between border-1 px-2 py-1">{{ $selectedStone->stone_name }}<input type="hidden" name="stone[]" class="stoneType" value="{{ $selectedStone->mr_cat_item_id }}"><i class="fa fa-times-circle remove-stone-type float-right fa-2x"></i></div></div>
                                         @endforeach
                                         </div>
                                     </div>
@@ -820,21 +820,21 @@
         <div class="row">
             @foreach($stone_types as $stone_type)
             <div class="col-lg-4">
-                <h4 class="mb-2 px-2 bg-aliceblue">{{ $stone_type->category_name }}</h4>
+                <h4 class="mb-2 px-2 bg-aliceblue">{{ $stone_type['sub_cat'] }}</h4>
                 <ul style="list-style: none; padding-left: 15px;">
-                    @if($stone_type->mr_stone_type)
-                        @foreach($stone_type->mr_stone_type as $mr_stone_type)
+                    @if($stone_type['items'])
+                        @foreach($stone_type['items'] as $item)
                             @php $selectedStoneType = "";@endphp
                             @if($selectedStones)
                                 @foreach($selectedStones as $selectedStone)
-                                    @if($selectedStone->mr_stone_type_id == $mr_stone_type->id)
+                                    @if($selectedStone->mr_cat_item_id == $item['id'])
                                         @php $selectedStoneType = "checked";@endphp
                                     @endif
                                 @endforeach
                             @endif
                         <li>
                             <label class="mb-0">
-                                <input type="checkbox" name="stone_types[]" class="stone_types stone_types_{{ $mr_stone_type->id }}" value="{{ $mr_stone_type->id }}" label="{{ $mr_stone_type->stone_name }}" {{ $selectedStoneType }}> {{ $mr_stone_type->stone_name }}
+                                <input type="checkbox" name="stone_types[]" class="stone_types stone_types_{{ $item['id'] }}" value="{{ $item['id'] }}" label="{{ $item['name'] }}" {{ $selectedStoneType }}> {{ $item['name'] }}
                             </label>
                         </li>
                         @endforeach

@@ -254,7 +254,7 @@ class StyleService
                 if (!empty($sstone)) {
                     $ins[] = [
                         "mr_style_stl_id" => $stlId,
-                        "mr_stone_type_id" => $sstone,
+                        "mr_cat_item_id" => $sstone,
                     ];
                 }
             }

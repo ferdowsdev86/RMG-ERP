@@ -1879,7 +1879,27 @@
         watch: {
             'fields.unit': function (n, p) {
                 this.items = null;
-            }
+                this.search.item_id = null;
+
+                
+                //     this.tableData = [];
+                //     this.summary = null;
+                //     this.summary_by_buyer = [];
+                //     this.prev_request = null;
+                // }
+                // this.attributes.buyers = res.data.buyers;
+                // this.attributes.suppliers = res.data.suppliers;
+                // this.tableData = Object.values(this.tableData);
+                // this.links = res.data.data.links;
+                // this.meta = res.data.data.meta;
+
+
+            },
+            'fields.report_type': function (n, p) {
+                this.items = null;
+                this.search.item_id = null;
+
+            },
         },
         methods: {
 

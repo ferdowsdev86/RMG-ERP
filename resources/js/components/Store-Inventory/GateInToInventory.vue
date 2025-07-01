@@ -209,7 +209,7 @@
                                                 <div class="form-group text-center pull-right">
                                                     <button type="button" class="btn btn-sm btn-success" @click="getReport('web', 1, true);" ref="generate"><i class="fa fa-cogs" aria-hidden="true"></i>Generate</button>
                                                     &nbsp;&nbsp; &nbsp;&nbsp;
-                                                    <button type="button" class="btn btn-sm btn-success" @click="getStockReport('web', 1, true);" ref="generate"><i class="fa fa-cogs" aria-hidden="true"></i>Stock Summary</button>
+                                                    <button v-if="false" type="button" class="btn btn-sm btn-success" @click="getStockReport('web', 1, true);" ref="generate"><i class="fa fa-cogs" aria-hidden="true"></i>Stock Summary</button>
                                                     &nbsp;&nbsp; &nbsp;&nbsp;
 
                                                     <button v-if="stockReportData"  @click="getStockReport('excel')" target="_blank" class="btn btn-sm btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">

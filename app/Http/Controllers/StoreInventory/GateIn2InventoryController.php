@@ -3915,6 +3915,7 @@ class GateIn2InventoryController extends Controller
                     'pi'                        => $row->pi,
                     'pi_id'                     => $row->pi_id,
                     'pi_no'                     => $row->pi_no,
+                    'store_in_hand'             => round((float) $row->inprocess_qty,  2),
                     'checked_rolls'             => (int) $row->checked_rolls,
                     'incomplete_stock_qty'      => round((float) $row->inprocess_qty, 2),
                     'inprocess_rolls'           => (int) $row->inprocess_rolls,
@@ -4218,6 +4219,7 @@ class GateIn2InventoryController extends Controller
                         'pi'                    => $row->pi,
                         'pi_id'                 => $row->pi_id,
                         'pi_no'                 => $row->pi_no,
+                        'store_in_hand'         => (float) 0,
                         'checked_rolls'         => $row->checked_rolls,
                         'incomplete_stock_qty'  => (float) 0,
                         'inprocess_rolls'       => (int) 0,
@@ -4231,13 +4233,17 @@ class GateIn2InventoryController extends Controller
                 }
 
                 if (isset($groupedData[$key])) {
-                    $groupedData[$key]['inventory_qty']     = round((float)$row->inventory_qty, 2);
-                    $groupedData[$key]['inventory_rolls']   = (int)$row->inventory_rolls;
-                    $groupedData[$key]['stock_qty']         = round((float)$row->stock_qty, 2);
-                    $groupedData[$key]['stock_rolls']       = (int)$row->stock_rolls;
-                    $groupedData[$key]['leftover']          = round((float)$row->leftover, 2);
-                    $groupedData[$key]['leftover_rolls']    = (int)$row->leftover_rolls;
-                    $groupedData[$key]['receive']           = $groupedData[$key]['receive'] + (float)$row->receive;
+                    $groupedData[$key]['inventory_qty']         = round((float)$row->inventory_qty, 2);
+                    $groupedData[$key]['inventory_rolls']       = (int)$row->inventory_rolls;
+                    $groupedData[$key]['stock_qty']             = round((float)$row->stock_qty, 2);
+                    $groupedData[$key]['stock_rolls']           = (int)$row->stock_rolls;
+                    $groupedData[$key]['leftover']              = round((float)$row->leftover, 2);
+                    $groupedData[$key]['leftover_rolls']        = (int)$row->leftover_rolls;
+                    $groupedData[$key]['receive']               = $groupedData[$key]['receive'] + (float)$row->receive;
+                    $groupedData[$key]['store_in_hand']  = $groupedData[$key]['store_in_hand'] 
+                                                                    + (float)$groupedData[$key]['inventory_qty'] 
+                                                                    + $groupedData[$key]['stock_qty'] 
+                                                                    + $groupedData[$key]['leftover'];
                 }
                 
             }
@@ -4299,6 +4305,7 @@ class GateIn2InventoryController extends Controller
         $summary = [
             'serial'                => '-1',
             'order_qty'             => number_format($collectionOfGrpData->sum('order_qty'), 2, '.', ','),
+            'store_in_hand'         => number_format($collectionOfGrpData->sum('store_in_hand'), 2, '.', ','),
             'checked_rolls'         => number_format($collectionOfGrpData->sum('checked_rolls'), 2, '.', ','),
             'incomplete_stock_qty'  => number_format($collectionOfGrpData->sum('incomplete_stock_qty'), 2, '.', ','),
             'inprocess_rolls'       => number_format($collectionOfGrpData->sum('inprocess_rolls'), 2, '.', ','),

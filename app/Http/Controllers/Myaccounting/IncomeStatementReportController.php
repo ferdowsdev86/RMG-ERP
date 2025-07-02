@@ -302,18 +302,41 @@ class IncomeStatementReportController extends Controller
 
         if($unit_id != -2)
         {
+            // $other_charge_transactions = DB::table('pms.entry_items as ei')
+            // ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+            // ->join('pms.chart_of_accounts as c', 'ei.chart_of_account_id', '=', 'c.id')
+            // ->selectRaw("
+            //     ei.chart_of_account_id as id,
+            //     DATE_FORMAT(e.date, '%b-%y') as month,
+            //     COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
+            // ")
+            // ->whereIn('c.code',$other_charges_ledger_codes)
+            // ->whereIn('e.unit_id',[1,2,3])
+            // ->whereBetween('e.date', [$startDate, $endDate])
+            // ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
+            // ->get()
+            // ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
+
             $other_charge_transactions = DB::table('pms.entry_items as ei')
             ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
-            ->join('pms.chart_of_accounts as c', 'ei.chart_of_account_id', '=', 'c.id')
             ->selectRaw("
-                ei.chart_of_account_id as id,
+                CASE
+                    WHEN ei.chart_of_account_id = 530 AND e.date >= '2025-05-01' THEN 317
+                    ELSE ei.chart_of_account_id
+                END as id,
                 DATE_FORMAT(e.date, '%b-%y') as month,
                 COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
             ")
-            ->whereIn('c.code',$other_charges_ledger_codes)
-            ->whereIn('e.unit_id',[1,2,3])
+            ->whereIn('c.code',array_merge($other_charges_ledger_codes,['102010103']))//530=L/C commission & charges merge with 317=Bank Charge Import
+            ->whereIn('e.unit_id', [1, 2, 3])
             ->whereBetween('e.date', [$startDate, $endDate])
-            ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
+            ->groupByRaw("
+                CASE
+                    WHEN ei.chart_of_account_id = 530 AND e.date >= '2025-05-01' THEN 317
+                    ELSE ei.chart_of_account_id
+                END,
+                DATE_FORMAT(e.date, '%b-%y')
+            ")
             ->get()
             ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
         }

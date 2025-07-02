@@ -2414,7 +2414,7 @@ class SupportController extends Controller
                 ->where(function ($query) {
                     // Employees with as_emp_type_id = 3
                     $query->where('b.as_emp_type_id', 3)
-                        ->whereNotIn('b.as_designation_id', [408, 397, 218, 229, 204, 211, 356, 470, 407, 221, 293, 375, 449, 196, 454, 402, 463]);
+                        ->whereNotIn('b.as_designation_id', [408, 397, 218, 229, 204, 211, 356, 470, 407, 221, 293, 375, 449, 196, 454, 402, 463, 428]);
 
                     // Employees with as_emp_type_id != 3
                     $query->orWhere(function ($q) {

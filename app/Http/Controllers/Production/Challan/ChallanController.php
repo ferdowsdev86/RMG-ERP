@@ -33,7 +33,7 @@ class ChallanController extends Controller
      * @return \Illuminate\View\View|\Illuminate\Contracts\View\Factory
      */
     public function index()
-    {
+    {        
         $data['unit'] = Unit::where('hr_unit_id','<>',5)->get();
         $data['buyer'] = buyer_4_select();
         $data['country'] = country_4_select();
@@ -107,6 +107,17 @@ class ChallanController extends Controller
             ->when($request->filled('from_date') && $request->filled('to_date'), function ($q) use ($request) {
                 $q->whereBetween('pcm.challan_date', [$request->from_date,$request->to_date]);
             })
+            ->when($request->filled('po_no'), function ($q) use ($request) {
+                $matchingMasterIds = DB::table('mbm_production.pr_challan_child as pcc')
+                    ->leftJoin('pms.purchase_orders as po', 'pcc.po_id', '=', 'po.id')
+                    ->where('po.reference_no', 'like', "%{$request->po_no}%")
+                    ->pluck('pcc.pr_challan_master_id')
+                    ->unique()
+                    ->toArray();                
+                $q->whereIn('pcm.id', $matchingMasterIds);
+
+                // $q->where('pcm.challan_type', $request->challan_type_name);
+            })
             ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('pcm.challan_no', 'like', "%{$request->search}%")
@@ -123,31 +134,65 @@ class ChallanController extends Controller
             })->get();
 
 
-        $pr_challan_child = DB::table('mbm_production.pr_challan_child')->groupBy('pr_challan_master_id')->select(['pr_challan_master_id', DB::raw("SUM(shift_qty) as total_shift_qty"), DB::raw("SUM(carton_qty) as total_carton_qty")])->get()->keyBy('pr_challan_master_id');
+        // $pr_challan_child = DB::table('mbm_production.pr_challan_child')
+        //     ->groupBy('pr_challan_master_id')
+        //     ->select([
+        //         'pr_challan_master_id', 
+        //         'po_id', 
+        //         DB::raw("SUM(shift_qty) as total_shift_qty"), 
+        //         DB::raw("SUM(carton_qty) as total_carton_qty")
+        //     ])
+        //     ->get()
+        //     ->keyBy('pr_challan_master_id');
+        $pr_challan_child = DB::table('mbm_production.pr_challan_child as pcc')
+        ->leftJoin('pms.purchase_orders as po', 'pcc.po_id', '=', 'po.id')
+        ->groupBy('pcc.pr_challan_master_id')
+        ->select([
+            'pcc.pr_challan_master_id',
+            DB::raw('GROUP_CONCAT(DISTINCT pcc.po_id) as po_ids'),
+            DB::raw("GROUP_CONCAT(DISTINCT po.reference_no SEPARATOR ', ') as reference_nos"),
+            DB::raw('SUM(pcc.shift_qty) as total_shift_qty'),
+            DB::raw('SUM(pcc.carton_qty) as total_carton_qty'),
+        ])
+        ->when($request->po_no, function ($q) use ($request) {
+            $q->where('po.reference_no', 'like', "%{$request->po_no}%");
+        })
+        ->get()
+        ->keyBy('pr_challan_master_id');
         $pr_challan_child_general = DB::table('mbm_production.pr_challan_child_general')->groupBy('pr_challan_master_id')->select(['pr_challan_master_id', DB::raw("SUM(shift_qty) as total_shift_qty"), DB::raw("SUM(carton_qty) as total_carton_qty")])->get()->keyBy('pr_challan_master_id');
 
-        $query = collect($pr_challan_master)->map(function ($q, $k) use ($pr_challan_child, $pr_challan_child_general) {
+        $query = collect($pr_challan_master)->map(function ($q, $k) use ($pr_challan_child, $pr_challan_child_general, $request) {
             $q->challan_type_name = null;
             if ($q->challan_type == "0") {
                 $q->total_shift_qty = $pr_challan_child[$q->id]->total_shift_qty ?? null;
                 $q->total_carton_qty = $pr_challan_child[$q->id]->total_carton_qty ?? null;
                 $q->challan_type_name = 'Export';
+                $q->po_numbers = $pr_challan_child[$q->id]->reference_nos ?? null;
+                $q->create_time = date('Y-m-d H:i', strtotime($q->created_at));
             } elseif ($q->challan_type == "1") {
                 $q->total_shift_qty = $pr_challan_child_general[$q->id]->total_shift_qty ?? null;
                 $q->total_carton_qty = $pr_challan_child_general[$q->id]->total_carton_qty ?? null;
                 $q->challan_type_name = 'General';
+                $q->po_numbers = $pr_challan_child[$q->id]->reference_nos ?? null;
+                $q->create_time = date('Y-m-d H:i', strtotime($q->created_at));
             } elseif ($q->challan_type == "2") {
                 $q->total_shift_qty = $pr_challan_child_general[$q->id]->total_shift_qty ?? null;
                 $q->total_carton_qty = 0;
                 $q->challan_type_name = 'Wash';
+                $q->po_numbers = $pr_challan_child[$q->id]->reference_nos ?? null;
+                $q->create_time = date('Y-m-d H:i', strtotime($q->created_at));
             } elseif ($q->challan_type == "4") {
                 $q->total_shift_qty = $pr_challan_child_general[$q->id]->total_shift_qty ?? null;
                 $q->total_carton_qty = 0;
                 $q->challan_type_name = 'Rewash';
+                $q->po_numbers = $pr_challan_child[$q->id]->reference_nos ?? null;
+                $q->create_time = date('Y-m-d H:i', strtotime($q->created_at));
             } elseif ($q->challan_type == "5") {
                 $q->total_shift_qty = $pr_challan_child_general[$q->id]->total_shift_qty ?? null;
                 $q->total_carton_qty = 0;
                 $q->challan_type_name = 'GSL production';
+                $q->po_numbers = $pr_challan_child[$q->id]->reference_nos ?? null;
+                $q->create_time = date('Y-m-d H:i', strtotime($q->created_at));
             }
             return $q;
         });
@@ -167,7 +212,10 @@ class ChallanController extends Controller
                     'Challan Type' => $row->challan_type_name,
                     'Destination' => $row->destination,
                     'Total Shipped Qty' => $row->total_shift_qty,
-                    'Total Carton Qty' => $row->total_carton_qty
+                    'Total Carton Qty' => $row->total_carton_qty,
+                    'Challan Date' => $row->challan_date,
+                    'Input Date' => $row->create_time,
+                    'PO Numbers' => $row->po_numbers
                 ];
             });
             $explodedPath = explode('/', $exportedFilePath);

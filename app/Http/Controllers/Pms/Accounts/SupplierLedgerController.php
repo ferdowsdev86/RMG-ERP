@@ -222,6 +222,8 @@ class SupplierLedgerController extends Controller
                 });
             })
             ->where('supplier_id', $supplier_id)
+            ->where('date', '>=', '2024-10-31')
+            ->where('entry_id', '>', 0)
             ->where('supplier_type', $supplier_type);
             if($coa){
                 $ledgers = $ledgers->where('coa_id', $coa);
@@ -246,6 +248,7 @@ class SupplierLedgerController extends Controller
             ->where('supplier_id', $supplier_id)
             ->where('supplier_type', $supplier_type)
             ->whereDate('date', '<', $from_date)
+            ->where('entry_id', '>', 0)
             ->where('date', '>=', '2024-10-31');
 
             if($coa){
@@ -865,6 +868,7 @@ class SupplierLedgerController extends Controller
         // return $data['coas'];
 
         $suppliers = $this->getSuppliers2(); //FCLCustomer::orderBy('name', 'asc')->get();
+        // return $suppliers;
         // $suppliers = Suppliers::orderBy('name', 'asc')->get();
         $customer_ids = collect($suppliers)->pluck('id')->all();
         // return $suppliers;
@@ -883,7 +887,7 @@ class SupplierLedgerController extends Controller
             // ->where('date', '>', '2024-10-30')
             ->where('supplier_type', '<>', 7)
             ->where('supplier_id', '>', 0)
-            // ->where('entry_id', '>', 0)
+            ->where('entry_id', '>', 0)
             ->selectRaw("SUM(debit)-SUM(credit) as opening, supplier_id, supplier_type,CONCAT(supplier_id, '_',supplier_type) as gkey")
             ->groupBy('gkey')
             ->pluck('opening', 'gkey')
@@ -909,6 +913,7 @@ class SupplierLedgerController extends Controller
                 $q->whereBetween('date',[$fdt,$tdt]);
             })
             // ->where('date', '>', '2024-10-30')
+            ->where('date', '>=', '2024-10-31')
             ->where('supplier_type', '<>', 7)
             ->where('supplier_id', '>', 0)
             ->where('entry_id', '>', 0)
@@ -921,13 +926,14 @@ class SupplierLedgerController extends Controller
         $arr = [];
         foreach($suppliers as $k => $ftc){
             $op_bal = isset($openingBalance[$k]) ? (int) $openingBalance[$k] : 0;
+            $op_bal = $ftc['op_bal'] > 0 ? $op_bal + $ftc['op_bal'] : $op_bal - $ftc['op_bal'];
             $tr_dr = isset($supplierBalance[$k]) ? (int) $supplierBalance[$k]['debit'] : 0;
             $tr_cr = isset($supplierBalance[$k]) ? (int) $supplierBalance[$k]['credit'] : 0;
             $cl_bal = $op_bal + $tr_dr - $tr_cr;
             
             $arr[] = [
                 'id' => $ftc['id'],
-                'name' => $ftc['name'],//.' - ['.$ftc['id'].']',
+                'name' => $ftc['name'].' - ['.$ftc['id'].']',
                 'ob' => $op_bal,
                 'dr' => $tr_dr,
                 'cr' => $tr_cr,
@@ -1037,7 +1043,7 @@ class SupplierLedgerController extends Controller
             ->toArray();
         $sup11 = DB::table('pythondb.contact_customer as s')
             ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
-            ->select('s.id', 's.name', DB::raw("CONCAT_WS('_',sl.supplier_id,11) as sup_group"))
+            ->select('s.id', 's.name', 's.opening_balance', DB::raw("CONCAT_WS('_',sl.supplier_id,11) as sup_group"))
             ->selectRaw("'11' AS stype")
             ->where('sl.supplier_type', 11)
             ->groupBy('sl.supplier_id')
@@ -1049,6 +1055,7 @@ class SupplierLedgerController extends Controller
             $arr[$f->sup_group] = [
                 'id' => $f->sup_group,
                 'name' => ltrim(rtrim($f->name, ' '), ' '),
+                'op_bal' => isset($f->opening_balance) ? $f->opening_balance : 0
             ];
         }
 

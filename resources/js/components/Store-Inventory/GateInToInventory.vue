@@ -32,7 +32,7 @@
                                                     </h6>
                                                 </div>
                                                 <hr>
-                                                <div class="dropdown-item scroll">
+                                                <div class="dropdown-item scroll" style="height: 300px;">
                                                     <div class="row pt-2">
                                                         <div class="col-12 d-flex justify-content-between" v-for="(column, column_index) in availableColumn" :key="column_index" style="padding-bottom: 0px; padding-top: 3px">
                                                             <h6 :style="column.isDisabled ? 'text-decoration: line-through;' : ''">{{ column.name }}</h6>
@@ -960,7 +960,7 @@
                                                                 <!-- + Number((availableColumn.find(({ name }) => name === 'Booking')).isVisible) -->
                                                                 <th :colspan="Number((availableColumn.find(({ name }) => name === 'In Process')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Inventory')).isVisible) " class="text-center" v-if="(availableColumn.find(({ name }) => name === 'In Process')).isVisible || (availableColumn.find(({ name }) => name === 'Inventory')).isVisible">Inventory</th>
                                                                 <th :colspan="Number((availableColumn.find(({ name }) => name === 'Stock')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Leftover')).isVisible)" class="text-center" v-if="(availableColumn.find(({ name }) => name === 'Stock')).isVisible || (availableColumn.find(({ name }) => name === 'Leftover')).isVisible">Stock</th>
-
+                                                                <th rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Store In Hand')).isVisible">Store In Hand</th>
                                                                 <th rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Receive')).isVisible">Receive</th>
                                                                 <th rowspan="2" class="text-center" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Issue')).isVisible">Issue</th>
                                                                 <th rowspan="2" class="text-center" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Receive Date')).isVisible">Receive Date</th>
@@ -1031,6 +1031,9 @@
                                                                         </th>
                                                                         <th class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Leftover')).isVisible">
                                                                             <template v-if="prev_request && prev_request.has_leftover == 'true'">{{ numberFormat(summary.leftover, 0, '.', ',') }}</template>
+                                                                        </th>
+                                                                        <th class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Store In Hand')).isVisible">
+                                                                            <template>{{ numberFormat(summary.store_in_hand, 0, '.', ',') }}</template>
                                                                         </th>
                                                                         <th class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Receive')).isVisible">
                                                                             <template v-if="prev_request && prev_request.has_receive == 'true'">{{ numberFormat(summary.receive, 0, '.', ',') }}</template>
@@ -1108,6 +1111,9 @@
                                                                             <p v-else>
                                                                                 {{ numberFormat(data.leftover, 2, '.', ',') }}
                                                                             </p>
+                                                                        </td>
+                                                                        <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Store In Hand')).isVisible">
+                                                                            {{ numberFormat(data.store_in_hand, 2, '.', ',') }}
                                                                         </td>
                                                                         <td class="text-right" v-if="(availableColumn.find(({ name }) => name === 'Receive')).isVisible">
                                                                             <!-- <a v-if="data.receive.length > 0" class="hover-text-primary">
@@ -1818,12 +1824,13 @@
                     { sl: 21, name: "Inventory", isVisible: true, isDisabled: false },
                     { sl: 22, name: "Stock", isVisible: true, isDisabled: false },
                     { sl: 23, name: "Leftover", isVisible: true, isDisabled: false },
-                    { sl: 24, name: "Receive", isVisible: true, isDisabled: false },
-                    { sl: 25, name: "Issue", isVisible: true, isDisabled: false },
-                    { sl: 26, name: "Receive Date", isVisible: true, isDisabled: false },
-                    { sl: 26, name: "Claimed Yds.", isVisible: true, isDisabled: false },
-                    { sl: 26, name: "Claimed Roll Count", isVisible: true, isDisabled: false },
-                    { sl: 28, name: "Booking", isVisible: true, isDisabled: false },
+                    { sl: 24, name: "Store In Hand", isVisible: false, isDisabled: false },
+                    { sl: 25, name: "Receive", isVisible: true, isDisabled: false },
+                    { sl: 26, name: "Issue", isVisible: true, isDisabled: false },
+                    { sl: 27, name: "Receive Date", isVisible: true, isDisabled: false },
+                    { sl: 28, name: "Claimed Yds.", isVisible: true, isDisabled: false },
+                    { sl: 29, name: "Claimed Roll Count", isVisible: true, isDisabled: false },
+                    { sl: 30, name: "Booking", isVisible: true, isDisabled: false },
                 ],
                 inprocessingRolls: {},
                 displayFixNow: false,
@@ -1922,7 +1929,7 @@
                 w => parseInt(w.unit_id) === parseInt(this.fields.unit)
                 );
             },
-           warehouseChange() {
+            warehouseChange() {
                 if (!this.fields.warehouse_id) return [];
                 this.binLists = this.attributes.binLists.filter(
                 b => parseInt(b.warehouse_id) === parseInt(this.fields.warehouse_id)
@@ -2141,10 +2148,10 @@
                 this.toggling(this.fields.has_leftover, 22);
             },
             receiveToggle() {
-                this.toggling(this.fields.has_receive, 23);
+                this.toggling(this.fields.has_receive, 24);
             },
             issueToggle() {
-                this.toggling(this.fields.has_issue, 24);
+                this.toggling(this.fields.has_issue, 25);
             },
             bookingToggle() {
                 this.toggling(this.fields.has_booking, 28);

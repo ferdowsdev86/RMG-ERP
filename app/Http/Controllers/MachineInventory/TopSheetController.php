@@ -212,7 +212,7 @@ class TopSheetController extends Controller
             ->where('year_month', Carbon::parse($fields->production_date)->format('Y-m'))
             ->where("unit_id", $fields->unit_id)->first();
 
-        $cpm = (float) $cpm->cpm??0;
+        $cpm = !is_null($cpm) ? (float) $cpm->cpm : 0;
 
         $planEdge = DB::table('line_loading_plan_edge as llpe')
             ->select('llpe.line_id', 'llpe.allocated_qty', 'llpe.manpower', 'llpe.plan_eff', 'llpe.cm', 'llte.plan_target', 'llte.plan_date', 'l.hr_line_floor_id as floor_id', 'llpe.style_no')

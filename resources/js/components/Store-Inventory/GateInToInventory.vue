@@ -640,7 +640,20 @@
                                                                  -->
                                                                 <!-- <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Item')).isVisible">Item</th> -->
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" >
-                                                                    <input type="text" v-model="search.item_name" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Item" />
+                                                                    <template v-if="items != null">
+                                                                        <v-select
+                                                                            v-model="search.item_id"
+                                                                            class="custom-select"
+                                                                            :options="items"
+                                                                            label="label"
+                                                                            :reduce="item => item.value"
+                                                                            id="item"
+                                                                            placeholder="Select an Item"
+                                                                            @input="getReport('web', 1, true)"
+                                                                        ></v-select>
+                                                                    </template>
+                                                                    
+                                                                    <input v-else type="text" v-model="search.item_name" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Item" />
                                                                     Item</th>
 
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">

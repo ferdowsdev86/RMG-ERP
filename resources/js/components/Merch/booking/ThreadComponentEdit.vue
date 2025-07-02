@@ -85,7 +85,7 @@
                                 :colspan="singleBom.orderDetails[0].orderPo[0].totalTexCount">
                                 <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title=""
                                 data-original-title="Unit Consumption">
-                                    {{ parseFloat(singleBom.consumption) + parseFloat(singleBom.extra_qty) }}</a>
+                                    {{ (parseFloat(singleBom.consumption) + parseFloat(singleBom.extra_qty)).toFixed(2) }}</a>
                             </td>
                             <td class="text-center sticky-heading"></td>
 
@@ -166,7 +166,7 @@
                                             <td v-for="(t, tIndx) in s.tex" :key="tIndx+'_'+mIndx+'_'+sIndx+'_'+dIndx"
                                                 class="tax-input text-center tooltip-wrapper"
                                                 :id="`style-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`"
-                                                style="position:relative;cursor:pointer;" :style="(allStockData?.[s.shade_id + '_' + t.id + '_' + t.brand] ?? 0) > 0 ? { background: '#b7ff81' } : {}">
+                                                style="position:relative;cursor:pointer;" :style="(allStockData?.[s.shade_id + '_' + t.id + '_' + t.brand]?.stock_qty ?? 0) > 0 ? { background: '#b7ff81' } : {}">
                                                 <!-- <button type="button" hidden=""
                                                         :id="`modal-btn-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`"
                                                         class="btn btn-primary" data-toggle="modal"
@@ -431,19 +431,20 @@ export default {
         this.bookingInfo.shipment_date = this.fields.shipment_date;
         this.bookingInfo.remarks = this.fields.remarks;
         this.bookingInfo.notify_unit_id = this.booking_master.notify_unit_id ? parseInt(this.booking_master.notify_unit_id) : null;
-
+        this.fetchAllStockData();
         // this.totalGarmentsQty();
-        this.onLoadTotalCalculation();
-        setTimeout(() => {
-            this.fields.total_booking_value = 0
-        }, 1000)
+
         // if (this.fields.buyer_id === '68') {
         //     this.singleBoms.forEach((singleBom, index) => this.addMoreRow(singleBom, index))
         // }
-        this.fetchAllStockData();
+
     },
     mounted() {
         this.bookingInfo.notify_unit_id = this.booking_master.notify_unit_id ? parseInt(this.booking_master.notify_unit_id) : null;
+        this.onLoadTotalCalculation();
+        setTimeout(() => {
+            this.fields.total_booking_value = 0
+        }, 1000);
     },
     methods: {
         submitForm() {
@@ -537,6 +538,9 @@ export default {
                     shade.total_booking_qty = 0;
                     shade.total_value = 0;
                     Object.values(shade.tex).forEach((tex) => {
+                        tex.stock_data = [];
+                        tex.stock_qty = 0;
+                        tex.stock_booking_qty = 0;
                         tex.req_qty = 0;
                         tex.total_value = 0;
                     });
@@ -574,6 +578,9 @@ export default {
                     t.unit_consumption = 0;
                     t.req_qty = 0;
                     t.total_value = 0;
+                    t.stock_data = [];
+                    t.stock_qty = 0;
+                    t.stock_booking_qty = 0;
                 });
                 const tex_list = JSON.parse(JSON.stringify(texData));
                 new_row = {
@@ -650,6 +657,8 @@ export default {
                     txData.req_qty = 0;
                     txData.total_value = 0;
                     txData.stock_data = [];
+                    txData.stock_qty = 0;
+                    txData.stock_booking_qty = 0;
                     //     }
                     // });
                 });
@@ -688,65 +697,80 @@ export default {
         },
         async fetchTexStockData(d,s,t)
         {
-            // if(parseFloat(t.stock_qty||0) <= 0)
-            // {
-                if(s.shade_id && t.id && t.brand && this.fields.buyer_id)
+
+            if(s.shade_id && t.id && t.brand)
+            {
+                const key = `${s.shade_id}_${t.id}_${t.brand}`;
+                if(this.allStockData[key])
                 {
-                    await axios.post(`/merch/thread-stock-data`,{
-                        // clr_id: d.clr_id,
-                        shade_id: s.shade_id,
-                        tex_id: t.id,
-                        thread_brand_id: t.brand,
-                        buyer_id: this.fields.buyer_id,
-                        unit_id: this.fields.unit_id,
-                        booking_supplier_id: this.fields.booking_supplier_id
-                    })
-                    .then(response => {
-                        if(response.data.stock_data.length > 0)
-                        {
-                            if(t.stock_data.length > 0)
-                            {
-                                t.stock_data.forEach(item => {
-                                    const st_item = response.data.stock_data.find(st => parseInt(st.id) === parseInt(item.id));
-                                    if(st_item)
-                                    {
-                                        item.stock = parseFloat(st_item.stock||0) + parseFloat(item.booking_qty||0);
-                                    }
-                                });
-                                const missingStockData = response.data.stock_data.filter(st =>
-                                    !t.stock_data.some(item => parseInt(item.id) === parseInt(st.id))
-                                );
-                                t.stock_data.push(...missingStockData);
-                                t.stock_qty = t.stock_data.reduce((total,{stock}) => parseFloat(total)  +parseFloat(stock||0),0);
-                            }else{
-                                t.stock_data = response.data.stock_data;
-                                t.stock_qty = response.data.stock_qty;
-                            }
-
-                        }
-
-                    })
-                    .catch(error => {
-                        console.error('Error fetching tex data:', error);
-                    });
+                    const stock = this.allStockData[key];
+                    const stock_qty = parseFloat(stock.stock_qty || 0);
+                    const used_qty = parseFloat(stock.used_qty || 0);
+                    const stock_booking_qty = parseFloat(t.stock_booking_qty||0);
+                    t.stock_qty = parseFloat(stock_qty - used_qty + stock_booking_qty);
+                    t.stock_data = stock.stock_data;
                 }
-            // }
+            }
 
         },
         async fetchAllStockData()
         {
             this.allStockData = [];
-            await axios.post(`/merch/thread-all-stock-data`,{
-                        buyer_id: this.fields.buyer_id,
-                        unit_id: this.fields.unit_id,
-                        booking_supplier_id: this.fields.booking_supplier_id
-                    })
-                    .then(response => {
-                        this.allStockData = response.data;
-                    })
-                    .catch(error => {
-                        console.error('Error fetching tex data:', error);
+            await axios.post(`/merch/thread-details-stock-data`,{
+                    buyer_id: this.fields.buyer_id,
+                    unit_id: this.fields.unit_id,
+                    booking_supplier_id: this.fields.booking_supplier_id
+                })
+                .then(response => {
+                    this.allStockData = response.data;
+                    this.singleBoms.map((singleBom, index) => {
+                        Object.values(singleBom.orderDetails[0].orderPo).forEach((po) => {
+                            Object.values(po.shades).forEach((shade) => {
+                                Object.values(shade.tex).forEach((tex) => {
+                                    if(parseFloat(tex.stock_booking_qty) > 0)
+                                    {
+                                        const key = `${shade.shade_id}_${tex.id}_${tex.brand}`;
+                                        const bookingQty = parseFloat(tex.stock_booking_qty || 0);
+                                        if (this.allStockData[key]) {
+
+                                            this.allStockData[key].stock_qty = (parseFloat(this.allStockData[key].stock_qty || 0) + bookingQty) || 0;
+                                            this.allStockData[key].used_qty = (parseFloat(this.allStockData[key].used_qty || 0) + bookingQty) || 0;
+                                        }else{
+                                            this.$set(this.allStockData, key, {
+                                                stock_qty: bookingQty,
+                                                used_qty: bookingQty,
+                                                stock_data: tex.stock_data
+                                            });
+                                        }
+                                    }
+                                });
+                            });
+                        });
+
                     });
+                })
+                .catch(error => {
+                    console.error('Error fetching tex data:', error);
+                });
+        },
+        updateStock()
+        {
+            Object.keys(this.allStockData).forEach(key => {
+                this.allStockData[key].used_qty = 0;
+            });
+            this.singleBoms.map((singleBom, index) => {
+                Object.values(singleBom.orderDetails[0].orderPo).forEach((po) => {
+                    Object.values(po.shades).forEach((s) => {
+                        Object.values(s.tex).forEach((t) => {
+                            const key = `${s.shade_id}_${t.id}_${t.brand}`;
+                            if (this.allStockData[key]) {
+                                const bookingQty = parseFloat(t.stock_booking_qty || 0);
+                                this.allStockData[key].used_qty = (parseFloat(this.allStockData[key].used_qty || 0) + bookingQty) || 0;
+                            }
+                        });
+                    });
+                });
+            });
         },
         threadGarmentQty(singleBom, d, orderDeta) {
             if (isNaN(d.qty) || parseFloat(d.qty) < 0) {
@@ -962,12 +986,6 @@ export default {
             let total_item = 0;
             Object.values(s.tex).forEach((tex) => {
                 if (parseFloat(tex.unit_consumption) > 0) {
-                    // if(parseFloat(tex.price) > 0)
-                    // {
-                    //     shade_booking_price += parseFloat(tex.booking_price);
-                    // }else{
-                    //     shade_booking_price += 0;
-                    // }
                     if (parseFloat(tex.total_value) > 0) {
                         shade_total_value += parseFloat(tex.total_value);
                     } else {
@@ -979,21 +997,6 @@ export default {
             s.total_price = shade_booking_price ? parseFloat(shade_booking_price).toFixed(2) : 0;
             s.total_value = shade_total_value ? parseFloat(shade_total_value).toFixed(2) : 0;
             this.onLoadTotalCalculation();
-            // Object.values(orderDeta.orderPo).forEach((po) => {
-            //     Object.values(po.shades).forEach((shade) => {
-            //         Object.values(shade.tex).forEach((tex) => {
-            //             if(parseFloat(tex.unit_consumption) > 0){
-            //                 if(parseFloat(tex.booking_price) > 0)
-            //                 {
-            //                     total_booking_price += parseFloat(tex.booking_price);
-            //                 }else{
-            //                     total_booking_price += 0;
-            //                 }
-            //             }
-            //         });
-            //     });
-            // });
-            // orderDeta.orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
             setTimeout(() => {
                 $('.tax-input').removeClass('bg-yellow')
                 $('.modal-close').click()
@@ -1004,7 +1007,6 @@ export default {
         confirmTexData(singleBom,t, s, d, orderDeta) {
             if (t.brand) {
                 if (t.unit_consumption || parseFloat(t.unit_consumption) == 0) {
-
                     let shade_booking_price = 0;
                     let shade_total_value = 0;
                     let shade_booking_qty = 0;
@@ -1016,12 +1018,6 @@ export default {
                     //Shade
                     Object.values(s.tex).forEach((tex) => {
                         if (parseFloat(tex.unit_consumption) > 0) {
-                            // if(parseFloat(tex.booking_price) > 0)
-                            // {
-                            //     shade_booking_price += parseFloat(tex.booking_price);
-                            // }else{
-                            //     shade_booking_price += 0;
-                            // }
                             if (parseFloat(tex.total_value) > 0) {
                                 shade_total_value += parseFloat(tex.total_value);
                             } else {
@@ -1037,24 +1033,8 @@ export default {
 
                     s.total_price = shade_booking_price ? parseFloat(shade_booking_price).toFixed(2) : 0;
                     s.total_value = shade_total_value ? parseFloat(shade_total_value).toFixed(2) : 0;
-                    // if(parseFloat(t.unit_consumption) !== 0)
-                    // {
-                    //     this.setSameTexValue(t,d,orderDeta);
-                    // }
 
-
-                    // s.total_booking_qty = shade_booking_qty ? shade_booking_qty : 0;
-
-
-                    // orderDeta.orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
-                    // orderDeta.orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
-                    // orderDeta.orderBom.total_booking_value = (parseFloat(orderDeta.orderBom.total_booking_price) * parseFloat(orderDeta.orderBom.total_booking_qty)).toFixed(4);
-                    // if(parseFloat(total_booking_price) > parseFloat(total_order_price))
-                    // {
-                    //     this.priceFlag = true;
-                    //     $.notify("Order total booking price must be less than or equal to order total price!", 'error');
-                    // }else{
-                    //     this.priceFlag = false;
+                    this.updateStock();
                     setTimeout(() => {
                         this.onLoadTotalCalculation();
                         $('.modal-close').click()
@@ -1079,8 +1059,6 @@ export default {
                 let total_booking_value = 0;
                 let total_garments_qty = 0;
                 Object.values(singleBom.orderDetails[0].orderPo).forEach((po) => {
-                    console.log(po.checked);
-
                     if (po.checked) {
                         if (parseFloat(po.qty) > 0 && po.color_name) {
                             total_garments_qty += parseFloat(po.qty);
@@ -1088,14 +1066,6 @@ export default {
                         Object.values(po.shades).forEach((shade) => {
                             let shade_total_value = 0;
                             Object.values(shade.tex).forEach((tex) => {
-                                // if(parseFloat(tex.unit_consumption) > 0){
-                                //     if(parseFloat(tex.booking_price) > 0)
-                                //     {
-                                //         total_booking_price += parseFloat(tex.booking_price);
-                                //     }else{
-                                //         total_booking_price += 0;
-                                //     }
-                                // }
                                 if (parseFloat(tex.req_qty) > 0) {
                                     total_booking_qty += parseFloat(tex.req_qty);
                                 } else {
@@ -1117,7 +1087,6 @@ export default {
                             }
                         });
                     }
-                    console.log(`total_garments_qty: ${total_garments_qty}`);
                 });
                 if (parseFloat(total_garments_qty) > parseFloat(singleBom.garments_qty)) {
                     $.notify("Booking garments quantity must less than or equal order garments quantity!", 'error');
@@ -1126,7 +1095,6 @@ export default {
                 singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
                 singleBom.orderDetails[0].orderBom.total_booking_value = parseFloat(total_booking_value);
                 this.totalGarmentQty += parseFloat(total_garments_qty||0);
-                console.log(`totalGarmentQty: ${this.totalGarmentQty}`);
 
             });
         },

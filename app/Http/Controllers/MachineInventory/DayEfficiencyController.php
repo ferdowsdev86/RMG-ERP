@@ -143,15 +143,10 @@ class DayEfficiencyController extends Controller
             ->where('year_month', Carbon::parse($fields->production_date)->format('Y-m'))
             ->where("unit_id", $fields->unit_id)->first();
 
-        $cpm = (float) $cpm->cpm??0;
+        $cpm = !is_null($cpm) ? (float) $cpm->cpm : 0;
 
-        // dd($cmByStyles);
-
-        // dd($styleIds, $lineNDateWiseSMVs);
         $requestDate = $fields->production_date;
 
-            // dd($query);
-        // dd(DB::getQueryLog());
         $lineWiseGrp = $query->groupBy('hr_line_name');
 
         $avg_production_smv = [];

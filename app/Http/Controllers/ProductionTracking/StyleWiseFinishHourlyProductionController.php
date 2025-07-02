@@ -809,6 +809,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 )
                 ->leftJoin("pt_sewing_daily_line_targets as pt", "pt.id", "dp.pt_daily_line_target_id")
                 ->leftJoin("mr_purchase_order as po", "po.po_id", "dp.po_id")
+                ->leftJoin("po_operation_closes as pcls", "pcls.po_id", "dp.po_id")
                 ->whereNotIn("dp.po_id", $poIds) //closed po
                 ->where([
                     ['pt.hr_line_id', $request->line_id],
@@ -818,6 +819,18 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 ])
                 ->when($colorCondition, function ($query) use ($request) {
                     $query->where('dp.clr_id', $request->clr_id);
+                })
+                ->when($request->opr_id == 2, function ($query) {
+                    $query->where(function ($sub) {
+                        $sub->whereNull('pcls.is_sewing_close')
+                            ->orWhere('pcls.is_sewing_close', '!=', true);
+                    });
+                })
+                ->when($request->opr_id == 3, function ($query) {
+                    $query->where(function ($sub) {
+                        $sub->whereNull('pcls.is_finishing_close')
+                            ->orWhere('pcls.is_finishing_close', '!=', true);
+                    });
                 })
                 ->groupBy('pt.hr_line_id', 'dp.po_id', 'dp.status', 'dp.stl_id', 'po.po_ex_fty')
                 ->orderBy('po.po_ex_fty')

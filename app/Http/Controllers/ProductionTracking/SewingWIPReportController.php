@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\ProductionTracking;
 
+use DateTime;
+use DatePeriod;
+use DateInterval;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -11,27 +14,27 @@ use Barryvdh\DomPDF\Facade as PDF;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\Cache;
 use App\Services\Common\CommonService;
 use Illuminate\Support\Facades\Storage;
 use App\Exceptions\UserDisplayableException;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Exports\DailyProduction\SewingWIPReportExcel;
+
 use App\Models\ProductionTracking\Sewing\DailyProduction;
 use App\Exports\DailyProduction\DailyProductionStatusExcel;
 use App\Exports\DailyProduction\SewingWIPProjectionReportExcel;
 use App\Services\ProductionTracking\DailyProductionListService;
 
-use DateTime;
-use DatePeriod;
-use DateInterval;
-
 class SewingWIPReportController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+    private const OPR_TYPE = 2;
+     public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+        ini_set('max_execution_time', 1500);
+    }
+
     public function index()
     {
         //
@@ -52,70 +55,167 @@ class SewingWIPReportController extends Controller
         }
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
+    public function sewingReport(Request $request)
     {
-        //
-    }
+        $productionDate = $request->production_date;
+        $unitId = intval($request->unit_id);
+        $action = $request->action;
+        // $buyers = DB::table('mr_buyer')->pluck('b_name','b_id')->toArray();
+        // $floors = DB::table('hr_floor')->where('hr_floor_unit_id',$unitId)->pluck('hr_floor_name','hr_floor_id')->toArray();
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
+        $buyers = Cache::remember("buyers_unit_{$unitId}", now()->addHours(24), function () {
+            return DB::table('mr_buyer')->pluck('b_name', 'b_id')->toArray();
+        });
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
+        $floors = Cache::remember("floors_unit_{$unitId}", now()->addHours(24), function () use ($unitId) {
+            return DB::table('hr_floor')
+                ->where('hr_floor_unit_id', $unitId)
+                ->pluck('hr_floor_name', 'hr_floor_id')
+                ->toArray();
+        });
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
+        $productionData = DB::table('daily_productions as dp')
+                                ->select('pt.id as pt_id', 'dp.prod_date',
+                                'h.hr_line_name', 'h.hr_line_id', 'h.serial','h.hr_line_floor_id',
+                                'o.mr_buyer_b_id as b_id','dp.order_id','o.order_code', 'p.po_id', 'p.po_no', 'p.po_qty',
+                                'p.po_ex_fty','dp.clr_id','dp.stl_id', 'dp.prod_qty', 'dp.status','sc.is_sewing_close',
+                                DB::raw("DATE_FORMAT(sc.sewing_close_at,'%Y-%m-%d') as close_date"))
+                                ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                                ->leftJoin('hr_line as h', 'h.hr_line_id', 'pt.hr_line_id')
+                                ->leftJoin('mr_order_entry as o', 'o.order_id', 'dp.order_id')
+                                ->leftJoin('mr_purchase_order as p', 'p.po_id', 'dp.po_id')
+                                ->leftJoin('po_operation_closes as sc', 'p.po_id', 'sc.po_id')
+                                ->where('dp.prod_date', '<=', $productionDate)
+                                ->where('dp.mr_operation_type_id', self::OPR_TYPE)
+                                ->where('dp.prod_unit_id', $unitId)
+                                ->where(function ($query) use ($productionDate) {
+                                    $query->whereNull('sc.is_sewing_close') // include rows where no close info
+                                    ->orWhere('sc.is_sewing_close', '<>', 1)
+                                    ->orWhere(function ($q) use ($productionDate) {
+                                        $q->where('sc.is_sewing_close', '=', 1)
+                                            ->whereDate('sc.sewing_close_at', '>=', $productionDate);
+                                    });
+                                })
+                                ->when($request->buyer_id, function($q) use ($request){
+                                    $q->where('o.mr_buyer_b_id',$request->buyer_id);
+                                })
+                                ->when($request->stl_id, function($q) use ($request){
+                                    $q->where('dp.stl_id',$request->stl_id);
+                                })
+                                ->when($request->order_id, function($q) use ($request){
+                                    $q->where('dp.order_id',$request->order_id);
+                                })
+                                ->when($request->po_no, function($q) use ($request){
+                                    $q->where('p.po_no','LIKE',"%{$request->po_no}%");
+                                })
+                                ->when($request->floor_id, function($q) use ($request){
+                                    $q->where('pt.hr_floor_id', $request->floor_id);
+                                })
+                                ->when($request->from_delivery_date && $request->to_delivery_date, function($q) use ($request){
+                                    $q->whereBetween('p.po_ex_fty',[$request->from_delivery_date,$request->to_delivery_date]);
+                                })
+                                ->orderBy('h.serial','asc')
+                                ->get();
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
+        $stlIds = $productionData->pluck('stl_id')->unique()->filter()->all();
+        $styles = DB::table('mr_style')->whereIn('stl_id',$stlIds)->pluck('stl_no','stl_id')->toArray();
+
+        $clrIds = $productionData->pluck('clr_id')->unique()->filter()->all();
+        $colors = DB::table('mr_material_color')->whereIn('clr_id',$clrIds)->pluck(DB::raw("(CASE WHEN clr_addt_name IS NOT NULL THEN CONCAT(clr_name,' (',clr_addt_name,')') ELSE clr_name END) as clr_name"),"clr_id")->toArray();
+
+        $floor_wise_data = $productionData->groupBy('hr_line_floor_id')->map(function($f,$floor_id) use ($buyers,$floors,$styles,$colors,$productionDate){
+            $floor = [
+                'id' => $floor_id,
+                'name' => $floors[$floor_id] ?? null,
+                'lines' => [],
+                'total_po_qty' => 0,
+                'total_sewing_day_in' => 0,
+                'total_sewing_day_out' => 0,
+                'total_sewing_in' => 0,
+                'total_sewing_out' => 0,
+                'total_wip' => 0
+            ];
+            $lines = $f->groupBy('hr_line_id')->map(function($l,$line_id) use ($buyers,$styles,$colors,$productionDate){
+                $line = [];
+                $line['id'] = $line_id;
+                $line['name'] = $l->first()->hr_line_name;
+                $line['po_list'] = $l->groupBy('po_id')->map(function($p,$po_id) use ($buyers,$styles,$colors,$productionDate){
+                    $po_data = $p->first();
+                    $day_in = $p->where('prod_date',$productionDate)->where('status','In')->sum('prod_qty');
+                    $day_out =  $p->where('prod_date',$productionDate)->where('status','Out')->sum('prod_qty');
+                    $total_in = $p->where('status','In')->sum('prod_qty');
+                    $total_out = $p->where('status','Out')->sum('prod_qty');
+                    $wip = $total_in - $total_out;
+                    if($po_data->is_sewing_close == 1 && $po_data->close_date == $productionDate && $day_in == 0 && $day_out == 0)
+                    {
+                        return null;
+                    }
+
+                    $po = [];
+                    $po['id'] = $po_id;
+                    $po['po_no'] = $po_data->po_no;
+                    $po['b_id'] = $po_data->b_id;
+                    $po['b_name'] = $buyers[$po_data->b_id] ?? null;
+                    $po['stl_id'] = $po_data->stl_id;
+                    $po['stl_no'] = $styles[$po_data->stl_id] ?? null;
+                    $po['order_id'] = $po_data->order_id;
+                    $po['order_no'] = $po_data->order_code;
+                    $po['clr_id'] = $po_data->clr_id;
+                    $po['clr_name'] = $colors[$po_data->clr_id] ?? null;
+                    $po['po_qty'] = $po_data->po_qty;
+                    $po['po_ex_fty'] = $po_data->po_ex_fty;
+                    $po['day_in'] = $day_in;
+                    $po['day_out'] = $day_out;
+                    $po['total_in'] = $total_in;
+                    $po['total_out'] = $total_out;
+                    $po['wip'] = $wip;
+                    if($day_in > 0 || $day_out > 0 || $wip > 0)
+                    {
+                        return $po;
+                    }
+                    return null;
+                })->filter()->values()->all();
+                $line['total_buyer'] = collect($line['po_list'])->pluck('b_id')->unique()->filter()->count();
+                $line['total_style'] =  collect($line['po_list'])->pluck('stl_id')->unique()->filter()->count();
+                $line['total_order'] =  collect($line['po_list'])->pluck('order_id')->unique()->filter()->count();
+                $line['total_po'] =  collect($line['po_list'])->pluck('id')->unique()->filter()->count();
+                $line['total_clr'] =  collect($line['po_list'])->pluck('clr_id')->unique()->filter()->count();
+                $line['total_po_qty'] =  collect($line['po_list'])->sum('po_qty');
+                $line['total_sewing_day_in'] =  collect($line['po_list'])->sum('day_in');
+                $line['total_sewing_day_out'] =  collect($line['po_list'])->sum('day_out');
+                $line['total_sewing_in'] =  collect($line['po_list'])->sum('total_in');
+                $line['total_sewing_out'] =  collect($line['po_list'])->sum('total_out');
+                $line['total_wip'] =  $line['total_sewing_in']-$line['total_sewing_out'];
+                $line['expand'] = false;
+                return $line;
+            })->values()->all();
+            $floor['lines'] = $lines;
+            $floor['total_po_qty'] =  collect($lines)->sum('total_po_qty');
+            $floor['total_sewing_day_in'] =  collect($lines)->sum('total_sewing_day_in');
+            $floor['total_sewing_day_out'] =  collect($lines)->sum('total_sewing_day_out');
+            $floor['total_sewing_in'] =  collect($lines)->sum('total_sewing_in');
+            $floor['total_sewing_out'] =  collect($lines)->sum('total_sewing_out');
+            $floor['total_wip'] =  $floor['total_sewing_in']-$floor['total_sewing_out'];
+            return $floor;
+        })->values()->all();
+
+        $data['report_data'] = $floor_wise_data;
+        $data['total_po_qty'] =  collect($floor_wise_data)->sum('total_po_qty');
+        $data['total_sewing_day_in'] =  collect($floor_wise_data)->sum('total_sewing_day_in');
+        $data['total_sewing_day_out'] =  collect($floor_wise_data)->sum('total_sewing_day_out');
+        $data['total_sewing_in'] =  collect($floor_wise_data)->sum('total_sewing_in');
+        $data['total_sewing_out'] =  collect($floor_wise_data)->sum('total_sewing_out');
+        $data['total_wip'] =  $data['total_sewing_in']-$data['total_sewing_out'];
+        $data['date'] = date('d-M-Y',strtotime($productionDate));
+        $data['unit'] = DB::table('hr_unit')
+            ->where('hr_unit_id',$unitId)
+            ->first()->hr_unit_name;
+        if (isset($action) && $action == 'excel') {
+            return Excel::download(new SewingWIPReportExcel($data,[]), 'sewing-wip-report.xlsx');
+        }
+
+        return response()->json($data);
     }
 
     public function getDailyProductionDataNew(Request $request)
@@ -138,6 +238,8 @@ class SewingWIPReportController extends Controller
         $unitId = intval($request->unit_id);
         $floorId = intval($request->floor_id);
         $action = $request->action;
+
+        dd($this->sewingReport($request));
         // $purchase_orders = DB::table('mr_purchase_order')
         // ->where('po_ex_fty','>=',date('Y-m-d',strtotime($request->production_date. ' -7 days')))
         // ->select('po_id','po_ex_fty','po_no')
@@ -171,10 +273,10 @@ class SewingWIPReportController extends Controller
                                     $q->where('dp.order_id',$request->order_id);
                                 })
                                 ->when($request->po_no, function($q) use ($request){
-                                    $q->where('po.po_no','LIKE',"%{$request->po_no}%");
+                                    $q->where('p.po_no','LIKE',"%{$request->po_no}%");
                                 })
                                 ->when($request->from_delivery_date && $request->to_delivery_date, function($q) use ($request){
-                                    $q->where('po.po_ex_fty',[$request->from_delivery_date,$request->to_delivery_date]);
+                                    $q->where('p.po_ex_fty',[$request->from_delivery_date,$request->to_delivery_date]);
                                 });
                                 // ->whereIn('dp.po_id',$po_ids);
 
@@ -221,10 +323,10 @@ class SewingWIPReportController extends Controller
                                         $q->where('dp.order_id',$request->order_id);
                                     })
                                     ->when($request->po_no, function($q) use ($request){
-                                        $q->where('po.po_no','LIKE',"%{$request->po_no}%");
+                                        $q->where('p.po_no','LIKE',"%{$request->po_no}%");
                                     })
                                     ->when($request->from_delivery_date && $request->to_delivery_date, function($q) use ($request){
-                                        $q->where('po.po_ex_fty',[$request->from_delivery_date,$request->to_delivery_date]);
+                                        $q->where('p.po_ex_fty',[$request->from_delivery_date,$request->to_delivery_date]);
                                     });
                                     // ->where('p.po_ex_fty','>=',date('Y-m-d',strtotime($productionDate.' -7 days')));
 

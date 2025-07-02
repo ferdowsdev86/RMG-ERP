@@ -16,6 +16,55 @@ class PiController extends Controller{
     	return view('wash.pi.index');
     }
 
+    public function getData(Request $req){
+        $qry = DB::table('cm_pi_master as pm')
+        ->join('hr_unit as unit', 'unit.hr_unit_id', 'pm.unit_id')
+        ->join('mr_buyer as buyer', 'buyer.b_id', 'pm.mr_buyer_b_id')
+        ->join('mr_supplier as supplier', 'supplier.sup_id', 'pm.mr_supplier_sup_id')
+        ->join('users as u', 'u.id', 'pm.created_by')
+        ->join('users as aud', 'aud.id', 'pm.audited_by')
+        ->join('wash.booking_masters as bm', 'bm.cm_pi_master_id', 'pm.id')
+        ->leftJoin('mbmcomm.import_child as ic', 'ic.cm_pi_master_id', 'pm.id')
+        ->select(
+            'pm.id',
+            'pm.pi_no',
+            'pm.total_pi_qty as pi_qty',
+            'pm.total_pi_value as pi_value',
+            'pm.pi_category',
+            'pm.pi_date',
+            'pm.btb_status',
+            'pm.pi_type',
+            'bm.booking_no',
+            'u.name as created_by',
+            'aud.name as audited_by',
+            'ic.cm_pi_master_id as cons',
+            'unit.hr_unit_short_name as unit',
+            'buyer.b_name as buyer',
+            'supplier.sup_name as supplier',
+        )
+        ->where('pm.pi_type', 6)
+        ->when($req->unit_id, function($q) use($req){
+            $q->where('pm.unit_id', $req->unit_id);
+        })
+        ->when($req->buyer_id, function($q) use($req){
+            $q->where('pm.buyer_id', $req->buyer_id);
+        })
+        ->when($req->supplier_id, function($q) use($req){
+            $q->where('pm.supplier_id', $req->supplier_id);
+        });
+
+        if ($req->per_page == 'All' && $qry->count() > 0) {
+            $per_page = $qry->count();
+        } else if ($req->per_page == 'All' && $qry->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $req->per_page;
+        }
+        
+        $query = $qry->paginate($per_page);
+        return new QueryBuilderBaseDataTableCollection($query);
+    }
+
     public function create($id = null){
         $data['qry'] = $id ? BookingMaster::with(['bookings.item', 'bookings.uom', 'booking_details.order.style', 'booking_details.item'])->find($id) : null;
         // return $data['qry'];
@@ -41,7 +90,6 @@ class PiController extends Controller{
     }
 
     public function store(Request $req){
-        // dd($req);
         //order_id
         DB::beginTransaction();
         try {
@@ -49,7 +97,9 @@ class PiController extends Controller{
             $bookings           = $req['bookings'];
             $booking_details    = $req['booking_details'];
             $total_pi_qty       = collect($bookings)->sum('pi_qty');
-            $total_pi_value     = collect($bookings)->sum('pi_total_value');
+            $total_pi_value = collect($bookings)->sum(function ($item) {
+                return (float) $item['pi_qty'] * (float) $item['pi_unit_price'];
+            });
             
             $bmQry = BookingMaster::find($bookings[0]['bm_id']);
             $bmQry->pi_no               = trim($req['pi_no']);            
@@ -83,6 +133,10 @@ class PiController extends Controller{
                 $pim->created_by            = auth()->user()->id;
                 $pim->pi_type               = 6;
                 $pim->save();
+
+                BookingMaster::where('id', $bmQry->id)->update([
+                    'cm_pi_master_id' => $pim->id
+                ]);
 
                 if(count($bookings) > 0){
                     foreach($bookings as $stn_type){
@@ -121,6 +175,7 @@ class PiController extends Controller{
                             $pid->mr_cat_item_id = $stn_dt['stone_type_id'];
                             $pid->req_qty       = $stn_dt['qty'];
                             $pid->booking_qty   = $stn_dt['qty'];
+                            $pid->garments_qty  = $stn_dt['order_qty'];
                             $pid->pi_qty        = $stn_dt['pi_qty'];
                             $pid->pi_unit_price = $stn_dt['pi_unit_price'];
                             $pid->bk_unit_price = $stn_dt['unit_price'];

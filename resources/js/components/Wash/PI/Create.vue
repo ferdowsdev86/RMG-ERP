@@ -151,9 +151,7 @@
                                         <td width="150">
                                             <input type="number" class="form-control text-right" v-model="dt.pi_unit_price" @input="getCalc(dt)" placeholder="Unit Price">
                                         </td>
-                                        <td width="150">
-                                            <input type="number" class="form-control text-right" v-model="dt.pi_total_value" disabled>
-                                        </td>
+                                        <td width="150" class="text-right">{{ dt.pi_qty * dt.pi_unit_price}}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -194,7 +192,7 @@
                                         <td width="150" class="text-right">{{ dt.qty * dt.unit_price }}</td>
                                         <td width="100" class="text-center">{{ dt.pi_qty }}</td>
                                         <td width="100" class="text-right">{{ dt.pi_unit_price }}</td>
-                                        <td width="150" class="text-right">{{ dt.pi_total_value }}</td>
+                                        <td width="150" class="text-right">{{ dt.pi_qty * dt.pi_unit_price }}</td>
                                     </tr>
                                 </tbody>
                             </table>

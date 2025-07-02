@@ -84,7 +84,7 @@
                                 :colspan="singleBom.orderDetails[0].orderPo[0].totalTexCount">
                                 <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title=""
                                 data-original-title="Unit Consumption">
-                                    {{ parseFloat(singleBom.consumption) + parseFloat(singleBom.extra_qty) }}</a>
+                                    {{ (parseFloat(singleBom.consumption) + parseFloat(singleBom.extra_qty)).toFixed(4) }}</a>
                             </td>
                             <td class="text-center sticky-heading"></td>
 
@@ -165,7 +165,7 @@
                                             <td v-for="(t, tIndx) in s.tex"
                                                 class="tax-input text-center tooltip-wrapper"
                                                 :id="`style-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`"
-                                                style="position:relative;cursor:pointer;" :style="(allStockData?.[s.shade_id + '_' + t.id + '_' + t.brand] ?? 0) > 0 ? { background: '#b7ff81' } : {}">
+                                                style="position:relative;cursor:pointer;" :style="(allStockData?.[s.shade_id + '_' + t.id + '_' + t.brand]?.stock_qty ?? 0) > 0 ? { background: '#b7ff81' } : {}">
                                                 <!-- <button type="button" hidden=""
                                                         :id="`modal-btn-${index}-${k}-${dIndx}-${sIndx}-${tIndx}`"
                                                         class="btn btn-primary" data-toggle="modal"
@@ -232,7 +232,8 @@
                                                                                 <td class="text-center"
                                                                                     :class="t.brand ? 'table-warning' : 'table-danger'">
                                                                                     <v-select v-model="t.brand" style="width: 150px;"
-                                                                                            :options="thread_brands"  @open="fetchBrands(d,s,t)" @input="fetchTexStockData(d,s,t)"
+                                                                                            :options="thread_brands"  @open="fetchBrands(d,s,t)"
+                                                                                            @input="fetchTexStockData(d,s,t)"
                                                                                             label="name"
                                                                                             :reduce="(_brand) => _brand.id"
                                                                                             placeholder="Choose Brand..."
@@ -273,12 +274,9 @@
                                                                                     <input type="text"
                                                                                         :id="`stock_booking_qty-${sIndx+tIndx}`"
                                                                                         v-model="t.stock_booking_qty"
-                                                                                        @input="stockBookingQty(singleBom,t,d.qty)"
+                                                                                        @input="stockBookingQty(singleBom,s,t,d.qty)"
                                                                                         class="form-control text-right bg-white">
                                                                                 </td>
-
-
-
                                                                                 <td class="text-right"
                                                                                     :class="t.req_qty ? 'table-warning' : 'table-danger'">
                                                                                     <input type="text"
@@ -648,6 +646,9 @@ export default {
                             shade.total_booking_qty = 0;
                             shade.total_value = 0;
                             Object.values(shade.tex).forEach((tex) => {
+                                tex.stock_data = [];
+                                tex.stock_qty = 0;
+                                tex.stock_booking_qty = 0;
                                 tex.req_qty = 0;
                                 tex.total_value = 0;
                             });
@@ -691,6 +692,9 @@ export default {
                         shade.total_booking_qty = 0;
                         shade.total_value = 0;
                         Object.values(shade.tex).forEach((tex) => {
+                            tex.stock_data = [];
+                            tex.stock_qty = 0;
+                            tex.stock_booking_qty = 0;
                             tex.req_qty = 0;
                             tex.total_value = 0;
                         });
@@ -732,6 +736,9 @@ export default {
                     t.unit_consumption = 0;
                     t.req_qty = 0;
                     t.total_value = 0;
+                    t.stock_data = [];
+                    t.stock_qty = 0;
+                    t.stock_booking_qty = 0;
                 });
                 const tex_list = JSON.parse(JSON.stringify(texData));
                 let new_row = {
@@ -796,6 +803,9 @@ export default {
                     let bk_qty = 0;
                     txData.req_qty = 0;
                     txData.total_value = 0;
+                    txData.stock_data = [];
+                    txData.stock_qty = 0;
+                    txData.stock_booking_qty = 0;
                 });
             }
 
@@ -842,27 +852,17 @@ export default {
 
         async fetchTexStockData(d,s,t)
         {
-            if(parseFloat(t.stock_qty||0) <= 0)
+            if(s.shade_id && t.id && t.brand)
             {
-                if(s.shade_id && t.id && t.brand && this.fields.buyer_id)
+                const key = `${s.shade_id}_${t.id}_${t.brand}`;
+                if(this.allStockData[key])
                 {
-                    await axios.post(`/merch/thread-stock-data`,{
-                        // clr_id: d.clr_id,
-                        shade_id: s.shade_id,
-                        tex_id: t.id,
-                        thread_brand_id: t.brand,
-                        buyer_id: this.fields.buyer_id,
-                        unit_id: this.fields.unit_id,
-                        booking_supplier_id: this.fields.booking_supplier_id
-                    })
-                    .then(response => {
-                        // t.order_code = response.data.order_code;
-                        t.stock_data = response.data.stock_data;
-                        t.stock_qty = response.data.stock_qty;
-                    })
-                    .catch(error => {
-                        console.error('Error fetching tex data:', error);
-                    });
+                    const stock = this.allStockData[key];
+                    const stock_qty = parseFloat(stock.stock_qty || 0);
+                    const used_qty = parseFloat(stock.used_qty || 0);
+                    const stock_booking_qty = parseFloat(t.stock_booking_qty||0);
+                    t.stock_qty = parseFloat(stock_qty - used_qty + stock_booking_qty);
+                    t.stock_data = stock.stock_data;
                 }
             }
         },
@@ -870,7 +870,7 @@ export default {
         async fetchAllStockData()
         {
             this.allStockData = [];
-            await axios.post(`/merch/thread-all-stock-data`,{
+            await axios.post(`/merch/thread-details-stock-data`,{
                         buyer_id: this.fields.buyer_id,
                         unit_id: this.fields.unit_id,
                         booking_supplier_id: this.fields.booking_supplier_id
@@ -1035,7 +1035,7 @@ export default {
         {
             t.total_value = (parseFloat(t.req_qty||0) * parseFloat(t.price)).toFixed(2);
         },
-        stockBookingQty(singleBom,t,qty)
+        stockBookingQty(singleBom,s,t,qty)
         {
             if(parseFloat(t.stock_booking_qty||0) > parseFloat(t.stock_qty))
             {
@@ -1049,6 +1049,25 @@ export default {
                 t.req_qty = parseFloat(t.booking_req_qty) - parseFloat(t.stock_booking_qty);
             }
             t.total_value = (parseFloat(t.req_qty||0) * parseFloat(t.price)).toFixed(2);
+        },
+        updateStock()
+        {
+            Object.keys(this.allStockData).forEach(key => {
+                this.allStockData[key].used_qty = 0;
+            });
+            this.singleBoms.map((singleBom, index) => {
+                Object.values(singleBom.orderDetails[0].orderPo).forEach((po) => {
+                    Object.values(po.shades).forEach((s) => {
+                        Object.values(s.tex).forEach((t) => {
+                            const key = `${s.shade_id}_${t.id}_${t.brand}`;
+                            if (this.allStockData[key]) {
+                                const bookingQty = parseFloat(t.stock_booking_qty || 0);
+                                this.allStockData[key].used_qty = (parseFloat(this.allStockData[key].used_qty || 0) + bookingQty) || 0;
+                            }
+                        });
+                    });
+                });
+            });
         },
         closeTexModal(t, s, orderDeta) {
 
@@ -1130,7 +1149,7 @@ export default {
 
                     s.total_price = shade_booking_price ? parseFloat(shade_booking_price).toFixed(2) : 0;
                     s.total_value = shade_total_value ? parseFloat(shade_total_value).toFixed(2) : 0;
-
+                    this.updateStock();
                     setTimeout(() => {
                         this.onLoadTotalCalculation();
                         $('.modal-close').click();

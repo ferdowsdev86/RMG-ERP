@@ -90,11 +90,12 @@ class SewingWIPReportController extends Controller
                                 ->where('dp.mr_operation_type_id', self::OPR_TYPE)
                                 ->where('dp.prod_unit_id', $unitId)
                                 ->where(function ($query) use ($productionDate) {
-                                    $query->where('sc.is_sewing_close', '<>', 1)
-                                        ->orWhere(function ($q) use ($productionDate) {
-                                            $q->where('sc.is_sewing_close', '=', 1)
-                                                ->whereDate('sc.sewing_close_at', '>=', $productionDate);
-                                        });
+                                    $query->whereNull('sc.is_sewing_close') // include rows where no close info
+                                    ->orWhere('sc.is_sewing_close', '<>', 1)
+                                    ->orWhere(function ($q) use ($productionDate) {
+                                        $q->where('sc.is_sewing_close', '=', 1)
+                                            ->whereDate('sc.sewing_close_at', '>=', $productionDate);
+                                    });
                                 })
                                 ->when($request->buyer_id, function($q) use ($request){
                                     $q->where('o.mr_buyer_b_id',$request->buyer_id);
@@ -116,7 +117,6 @@ class SewingWIPReportController extends Controller
                                 })
                                 ->orderBy('h.serial','asc')
                                 ->get();
-
 
         $stlIds = $productionData->pluck('stl_id')->unique()->filter()->all();
         $styles = DB::table('mr_style')->whereIn('stl_id',$stlIds)->pluck('stl_no','stl_id')->toArray();

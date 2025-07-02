@@ -90,8 +90,8 @@
                                     <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;">{{ po.clr_name }}</td>
                                     <td style="text-align: center;">{{ po.po_qty }}</td>
                                     <td style="text-align: center;">{{ po.day_in }}</td>
-                                    <td style="text-align: center;">{{ po.day_out }}</td>
                                     <td style="text-align: center;">{{ po.total_in }}</td>
+                                    <td style="text-align: center;">{{ po.day_out }}</td>
                                     <td style="text-align: center;">{{ po.total_out }}</td>
                                     <td style="text-align: center;">{{ po.wip }}</td>
                                 </tr>
@@ -107,8 +107,9 @@
                                     <td :style="line.expand ? 'background:#d5ffc2;' : ''" style="text-align: center;"><b>{{ line.total_clr }}</b></td>
                                     <td :style="line.expand ? 'background:#d5ffc2;' : ''" style="text-align: center;"><b>{{ line.total_po_qty }}</b></td>
                                     <td :style="line.expand ? 'background:#d5ffc2;' : ''" style="text-align: center;"><b>{{ line.total_sewing_day_in }}</b></td>
-                                    <td :style="line.expand ? 'background:#d5ffc2;' : ''" style="text-align: center;"><b>{{ line.total_sewing_day_out }}</b></td>
+
                                     <td :style="line.expand ? 'background:#d5ffc2;' : ''" style="text-align: center;"><b>{{ line.total_sewing_in }}</b></td>
+                                    <td :style="line.expand ? 'background:#d5ffc2;' : ''" style="text-align: center;"><b>{{ line.total_sewing_day_out }}</b></td>
                                     <td :style="line.expand ? 'background:#d5ffc2;' : ''" style="text-align: center;"><b>{{ line.total_sewing_out }}</b></td>
                                     <td :style="line.expand ? 'background:#d5ffc2;' : ''" style="text-align: center;"><b>{{ line.total_wip }}</b></td>
                                 </tr>
@@ -123,8 +124,9 @@
                                 <td style="text-align: center;background:#d7f9ff;"></td>
                                 <td style="text-align: center;background:#d7f9ff;"><b>{{ floor.total_po_qty }}</b></td>
                                 <td style="text-align: center;background:#d7f9ff;"><b>{{ floor.total_sewing_day_in }}</b></td>
-                                <td style="text-align: center;background:#d7f9ff;"><b>{{ floor.total_sewing_day_out }}</b></td>
                                 <td style="text-align: center;background:#d7f9ff;"><b>{{ floor.total_sewing_in }}</b></td>
+                                <td style="text-align: center;background:#d7f9ff;"><b>{{ floor.total_sewing_day_out }}</b></td>
+
                                 <td style="text-align: center;background:#d7f9ff;"><b>{{ floor.total_sewing_out }}</b></td>
                                 <td style="text-align: center;background:#d7f9ff;"><b>{{ floor.total_wip }}</b></td>
                             </tr>
@@ -139,8 +141,9 @@
                             <td style="text-align: center;background:#fffbd7;"></td>
                             <td style="text-align: center;background:#fffbd7;"><b>{{ tableData.total_po_qty }}</b></td>
                             <td style="text-align: center;background:#fffbd7;"><b>{{ tableData.total_sewing_day_in }}</b></td>
+                             <td style="text-align: center;background:#fffbd7;"><b>{{ tableData.total_sewing_in }}</b></td>
                             <td style="text-align: center;background:#fffbd7;"><b>{{ tableData.total_sewing_day_out }}</b></td>
-                            <td style="text-align: center;background:#fffbd7;"><b>{{ tableData.total_sewing_in }}</b></td>
+
                             <td style="text-align: center;background:#fffbd7;"><b>{{ tableData.total_sewing_out }}</b></td>
                             <td style="text-align: center;background:#fffbd7;"><b>{{ tableData.total_wip }}</b></td>
                         </tr>

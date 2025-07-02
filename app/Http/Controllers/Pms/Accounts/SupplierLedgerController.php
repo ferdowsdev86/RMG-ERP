@@ -186,7 +186,7 @@ class SupplierLedgerController extends Controller
             } elseif ($supplier_type == "10") {
                 $selected_supplier = SubContractSupplier::select('sup_name as name')->find($supplier_id);
             } elseif ($supplier_type == "11") {
-                $selected_supplier = FCLCustomer::select('name')->find($supplier_id);
+                $selected_supplier = FCLCustomer::select('name', 'opening_balance')->find($supplier_id);
                 $supplier_ob = $selected_supplier ? $selected_supplier->opening_balance : 0;
             } elseif ($supplier_type == "12") {
                 $selected_supplier = Utilities::select('name')->find($supplier_id);

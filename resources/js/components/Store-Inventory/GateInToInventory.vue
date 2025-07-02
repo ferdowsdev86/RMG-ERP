@@ -209,7 +209,7 @@
                                                 <div class="form-group text-center pull-right">
                                                     <button type="button" class="btn btn-sm btn-success" @click="getReport('web', 1, true);" ref="generate"><i class="fa fa-cogs" aria-hidden="true"></i>Generate</button>
                                                     &nbsp;&nbsp; &nbsp;&nbsp;
-                                                    <button type="button" class="btn btn-sm btn-success" @click="getStockReport('web', 1, true);" ref="generate"><i class="fa fa-cogs" aria-hidden="true"></i>Stock Summary</button>
+                                                    <button v-if="false" type="button" class="btn btn-sm btn-success" @click="getStockReport('web', 1, true);" ref="generate"><i class="fa fa-cogs" aria-hidden="true"></i>Stock Summary</button>
                                                     &nbsp;&nbsp; &nbsp;&nbsp;
 
                                                     <button v-if="stockReportData"  @click="getStockReport('excel')" target="_blank" class="btn btn-sm btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
@@ -640,7 +640,20 @@
                                                                  -->
                                                                 <!-- <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Item')).isVisible">Item</th> -->
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" >
-                                                                    <input type="text" v-model="search.item_name" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Item" />
+                                                                    <template v-if="items != null">
+                                                                        <v-select
+                                                                            v-model="search.item_id"
+                                                                            class="custom-select"
+                                                                            :options="items"
+                                                                            label="label"
+                                                                            :reduce="item => item.value"
+                                                                            id="item"
+                                                                            placeholder="Select an Item"
+                                                                            @input="getReport('web', 1, true)"
+                                                                        ></v-select>
+                                                                    </template>
+                                                                    
+                                                                    <input v-else type="text" v-model="search.item_name" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Item" />
                                                                     Item</th>
 
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)">
@@ -888,7 +901,7 @@
                                                                     <!-- <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" v-if="search.order_code && search.order_code.length > 0" @click="search.order_code = null; getReport('web', 1, true)" class="las la-times-circle"></i> -->
                                                                 </th>
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); min-width: 70px;" v-if="(availableColumn.find(({ name }) => name === 'Garment Ex-Factory')).isVisible">
-                                                                    <input type="date" @input="getReport('web', 1, true)" v-model="search.ex_fty_date" class="form-control" id="ex_fty_date-date">
+                                                                    <input type="date" v-model="search.ex_fty_date" class="form-control" id="ex_fty_date-date">
                                                                     Garment Ex-factory
                                                                 </th>
 
@@ -927,7 +940,20 @@
                                                                 </th>
                                                                 <!-- <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Item')).isVisible">Item</th> -->
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" >
-                                                                    <input type="text" v-model="search.item_name" style="width: 69px;" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Item" />
+                                                                    
+                                                                    <template v-if="items != null">
+                                                                        <v-select
+                                                                            v-model="search.item_id"
+                                                                            class="custom-select"
+                                                                            :options="items"
+                                                                            label="label"
+                                                                            :reduce="item => item.value"
+                                                                            id="item"
+                                                                            placeholder="Select an Item"
+                                                                            @input="getReport('web', 1, true)"
+                                                                        ></v-select>
+                                                                    </template>
+                                                                    <input v-else type="text" v-model="search.item_name" style="width: 69px;" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="Item" />
                                                                     Item</th>
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'UOM')).isVisible">UOM</th>
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Aging')).isVisible">Aging</th>
@@ -1811,6 +1837,8 @@
                 loadingFixNowModal: false,
                 loadingFixNowPost: false,
                 enablePrintStyle: false,
+                items: null
+                // items: [{'value': 23, 'label': 'Shell'}]
             };
         },
         // props: ["attributes"],
@@ -1860,6 +1888,31 @@
                 placement: 'top',
                 trigger: 'hover focus',
             });
+        },
+        watch: {
+            'fields.unit': function (n, p) {
+                this.items = null;
+                this.search.item_id = null;
+
+                
+                //     this.tableData = [];
+                //     this.summary = null;
+                //     this.summary_by_buyer = [];
+                //     this.prev_request = null;
+                // }
+                // this.attributes.buyers = res.data.buyers;
+                // this.attributes.suppliers = res.data.suppliers;
+                // this.tableData = Object.values(this.tableData);
+                // this.links = res.data.data.links;
+                // this.meta = res.data.data.meta;
+
+
+            },
+            'fields.report_type': function (n, p) {
+                this.items = null;
+                this.search.item_id = null;
+
+            },
         },
         methods: {
 
@@ -2217,6 +2270,24 @@
                                         this.tableData = Object.values(this.tableData);
                                         this.links = res.data.data.links;
                                         this.meta = res.data.data.meta;
+
+                                        // the current item
+                                        // if (this.items.length == 1) {
+                                        //     let idx = this.items.findIndex(item => item.id == 23)
+                                        //     if (idx != -1) {
+                                                
+                                        //     }
+                                        // }
+                                        if (this.items == null) {
+                                            if (res.data.items && res.data.items.length > 0) {
+                                                this.items = res.data.items;
+                                            } 
+                                        }
+                                        
+                                        // else {
+                                        //     this.items = [{'value': 23, 'label' : 'Shell'}];
+                                        // }
+
                                         this.stockReportData = false;
 
                                         this.loading = false;

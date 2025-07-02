@@ -117,7 +117,7 @@
                             <h4 class="card-title" style="margin-bottom: 0px;">Production Plan</h4>
                         </div>
                         <div class="card-body">
-                            <!-- @if (Auth::user()->hasRole('Super Admin') || Auth::user()->hasPermissionTo('Display Production Plan')) -->
+                            
                                 <div id="planDataTable">
                                     @if (request()->has('pattern') && request()->pattern == 'simple')
                                         @include('production.line-loading.partials.plan-data')
@@ -126,16 +126,7 @@
                                         @include('production.line-loading.partials.extended-plan')
                                     @endif
                                 </div>
-                            <!-- @else
-                            <div class="alert alert-warning d-flex align-items-center" role="alert">
-                                <svg class="bi flex-shrink-0 me-2" width="24" height="24">
-                                    <use xlink:href="#exclamation-triangle-fill01"></use>
-                                </svg>
-                                <div>
-                                    You don't have permission to see the Plan Data.
-                                </div>
-                            </div>
-                            @endif -->
+                            
                         </div>
                     </div>
                     

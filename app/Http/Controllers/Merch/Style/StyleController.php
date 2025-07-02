@@ -32,6 +32,7 @@ use App\Models\Merch\StyleSpecialMachine;
 use App\Models\Merch\WashCategory;
 use App\Models\Merch\WashType;
 use App\Services\Merch\StyleService;
+use App\Models\Merch\McatItem;
 use App\User;
 use Auth;
 use DB;
@@ -115,7 +116,30 @@ class StyleController extends Controller
         $data['unit'] = unit_by_id()->whereIn('hr_unit_id', [1,2,3]);
         $data['user'] = auth()->user()->employee;
 
-        $data['stone_types'] = StoneCategory::with(['mr_stone_type'])->get();
+        $mr_cat_items = McatItem::with(['mr_material_sub_category.items'])->where('mcat_id', 6)->get(); 
+        //StoneCategory::with(['mr_stone_type'])->get();
+        $arr = [];
+        foreach($mr_cat_items as $mr_cat_item){
+            $items = [];
+            if($mr_cat_item->mr_material_sub_category){
+                if($mr_cat_item->mr_material_sub_category->items){
+                    foreach($mr_cat_item->mr_material_sub_category->items as $item){
+                        $items[] = [
+                            'id' => $item->id,
+                            'name' => $item->item_name,
+                        ];
+                    }
+                }
+                
+                $arr[] = [
+                    'sub_cat_id' => $mr_cat_item->mr_material_sub_category->msubcat_id,
+                    'sub_cat' => $mr_cat_item->mr_material_sub_category->msubcat_name,
+                    'items' => $items
+                ];
+            }
+        }
+
+        $data['stone_types'] = $arr;
         return view("merch.style.style-create", $data);
     }
 
@@ -542,17 +566,40 @@ class StyleController extends Controller
         $style_id = $id;
 
         $selectedStones = DB::table("mr_stl_stone_type AS s")
-            ->leftJoin("mr_stone_type AS w", "w.id", "s.mr_stone_type_id")
+            ->leftJoin("mr_cat_item AS w", "w.id", "s.mr_cat_item_id")
             ->where("s.mr_style_stl_id", $id)
             ->select([
                 "s.id",
-                "s.mr_stone_type_id",
-                "w.stone_name",
+                "s.mr_cat_item_id",
+                "w.item_name as stone_name",
                 "w.id as stone_id",
             ])
             ->get();
-            
-        $stone_types = StoneCategory::with(['mr_stone_type'])->get();
+
+        $mr_cat_items = McatItem::with(['mr_material_sub_category.items'])->where('mcat_id', 6)->get(); 
+        //StoneCategory::with(['mr_stone_type'])->get();
+        $arr = [];
+        foreach($mr_cat_items as $mr_cat_item){
+            $items = [];
+            if($mr_cat_item->mr_material_sub_category){
+                if($mr_cat_item->mr_material_sub_category->items){
+                    foreach($mr_cat_item->mr_material_sub_category->items as $item){
+                        $items[] = [
+                            'id' => $item->id,
+                            'name' => $item->item_name,
+                        ];
+                    }
+                }
+                
+                $arr[] = [
+                    'sub_cat_id' => $mr_cat_item->mr_material_sub_category->msubcat_id,
+                    'sub_cat' => $mr_cat_item->mr_material_sub_category->msubcat_name,
+                    'items' => $items
+                ];
+            }
+        }
+
+        $stone_types = $arr;
         return view(
             "merch.style.style-edit",
             compact(
@@ -2510,7 +2557,7 @@ class StyleController extends Controller
                     if (!empty($sstone)) {
                         StlStoneType::insert([
                             "mr_style_stl_id" => $request->style_id,
-                            "mr_stone_type_id" => $sstone,
+                            "mr_cat_item_id" => $sstone,
                         ]);
                     }
                 }
@@ -4643,7 +4690,7 @@ class StyleController extends Controller
                         if (!empty($sstone)) {
                             StlStoneType::insert([
                                 "mr_style_stl_id" => $stl_id,
-                                "mr_stone_type_id" => $sstone,
+                                "mr_cat_item_id" => $sstone,
                             ]);
                         }
 
@@ -5328,16 +5375,39 @@ class StyleController extends Controller
             
             //stone types
             $selectedStones = DB::table("mr_stl_stone_type AS s")
-            ->leftJoin("mr_stone_type AS w", "w.id", "s.mr_stone_type_id")
+            ->leftJoin("mr_cat_item AS w", "w.id", "s.mr_cat_item_id")
             ->where("s.mr_style_stl_id", $id)
             ->select([
                 "s.id",
-                "s.mr_stone_type_id",
-                "w.stone_name",
+                "s.mr_cat_item_id",
+                "w.item_name as stone_name",
                 "w.id as stone_id",
             ])
-            ->get();            
-            $stone_types = StoneCategory::with(['mr_stone_type'])->get();
+            ->get();  
+
+            $mr_cat_items = McatItem::with(['mr_material_sub_category.items'])->where('mcat_id', 6)->get(); 
+            $arr = [];
+            foreach($mr_cat_items as $mr_cat_item){
+                $items = [];
+                if($mr_cat_item->mr_material_sub_category){
+                    if($mr_cat_item->mr_material_sub_category->items){
+                        foreach($mr_cat_item->mr_material_sub_category->items as $item){
+                            $items[] = [
+                                'id' => $item->id,
+                                'name' => $item->item_name,
+                            ];
+                        }
+                    }
+                    
+                    $arr[] = [
+                        'sub_cat_id' => $mr_cat_item->mr_material_sub_category->msubcat_id,
+                        'sub_cat' => $mr_cat_item->mr_material_sub_category->msubcat_name,
+                        'items' => $items
+                    ];
+                }
+            }
+
+            $stone_types = $arr;
 
             return view(
                 "merch/style/style_new_copy_form",

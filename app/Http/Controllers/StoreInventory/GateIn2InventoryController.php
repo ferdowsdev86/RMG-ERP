@@ -175,7 +175,7 @@ class GateIn2InventoryController extends Controller
                 'reportTypes' => [
                     ['label' => 'All', 'value' => 1],
                     ['label' => 'Bulk', 'value' => 2],
-                    ['label' => 'Replenishment', 'value' => 3],
+                    // ['label' => 'Replenishment', 'value' => 3],
                     ['label' => 'Sample', 'value' => 4],
                 ],
                 'inventory_modify' => auth()->user()->can('Store Inventory Modify'),
@@ -2628,6 +2628,9 @@ class GateIn2InventoryController extends Controller
                     ->when($request->buyer, function ($query, $buyer) {
                         return $query->where('o.mr_buyer_b_id', $buyer);
                     })
+                    ->when(!empty($searchParams['item_id']), function ($q) use ($searchParams) {
+                        $q->where('sad.mr_cat_item_id', (int)$searchParams['item_id']);
+                    })
                     //   ->where('sad.order_id',17474)
                     //   ->where('mr_cat_item_id',167)
                     //   ->where('sti.inspection_type', 'Accessories')
@@ -2647,6 +2650,9 @@ class GateIn2InventoryController extends Controller
                     ->whereDate('gi.receive_date', '<', $request->start_date)
                     ->when($request->buyer, function ($query, $buyer) {
                         return $query->where('o.mr_buyer_b_id', $buyer);
+                    })
+                    ->when(!empty($searchParams['item_id']), function ($q) use ($searchParams) {
+                        $q->where('sad.mr_cat_item_id', (int)$searchParams['item_id']);
                     })
                     ->groupBy('grp_key')
                     ->get()
@@ -2678,6 +2684,9 @@ class GateIn2InventoryController extends Controller
                             DB::raw("SUM(si.remaining_qty) as remaining_qty")
                         )
                         ->where('si.unit_id', $request->unit)
+                        ->when(!empty($searchParams['item_id']), function ($q) use ($searchParams) {
+                            $q->where('si.item_id', (int)$searchParams['item_id']);
+                        })
                         // ->where('si.id',263407)
                         ->where('si.inspection_type', 'Accessories')
                         ->groupBy(DB::raw("CONCAT_WS('-', 'po:', si.po_id,'i:', si.item_id, 'o:', si.order_id, 'a:', si.art_id, 'sz:', si.size_id, 'szl:', si.size_length, 'tp:', si.tape_id, 's:', si.shade_id, 'tx:', si.tex_id, 'tb:', si.thread_brand)"))
@@ -2916,6 +2925,7 @@ class GateIn2InventoryController extends Controller
 
                     // Item
                     $d->item_name = isset($items[$d->mr_cat_item_id]) ? $items[$d->mr_cat_item_id]->item_name : 'n/a';
+                    $d->_item_id = isset($items[$d->mr_cat_item_id]) ? $items[$d->mr_cat_item_id]->id : $d->mr_cat_item_id;
 
                     // Unit
                     $d->unit = isset($units[$d->unit_id]) ? $units[$d->unit_id]['hr_unit_short_name'] : 'n/a';
@@ -3305,6 +3315,12 @@ class GateIn2InventoryController extends Controller
                     ];
                 }
 
+                $_itemIds = $request->nuk == 1 ? 
+                                        collect($n2data)->pluck('mr_cat_item_id')->unique()->values()->toArray() : 
+                                        collect($finalData)->pluck('_item_id')->unique()->values()->toArray();
+                
+                $_items = DB::table("mr_cat_item")->select("id as value", "item_name as label")->whereIn("id", $_itemIds)->get();
+                
                 $data = [
                     'data' => $request->nuk == 1 ? $n2data : $nData,
                     'data2' => $nData,
@@ -3312,6 +3328,7 @@ class GateIn2InventoryController extends Controller
                     'buyers' => $buyers,
                     'suppliers' => $suppliers,
                     'summary_by_buyer' => $summary_by_buyer,
+                    'items' => $_items,
                     'prev_request' => $request->all()
                 ];
 
@@ -3380,7 +3397,7 @@ class GateIn2InventoryController extends Controller
 
 
         $searchableOrders = null;
-        if (!empty($search['order_code']) > 0) {
+        if (!empty($search['order_code'])) {
             $search['order_code'] = trim($search['order_code']);
             $searchableOrders = null_clean_array(DB::table("mr_order_entry")->select("order_id")->where('order_code', 'LIKE', '%'.$search['order_code'].'%')->get()->pluck('order_id')->unique()->toArray());
 
@@ -3390,7 +3407,7 @@ class GateIn2InventoryController extends Controller
         }
 
         $searchableColors = null;
-        if (!empty($search['color']) > 0) {
+        if (!empty($search['color'])) {
             $search['color'] = trim($search['color']);
 
             $searchableColors = null_clean_array(DB::table("mr_material_color")->select("clr_id")->where(function ($query) use ($search) {
@@ -3405,7 +3422,7 @@ class GateIn2InventoryController extends Controller
         }
 
         $searchableArticles = null;
-        if (!empty($search['article']) > 0) {
+        if (!empty($search['article'])) {
             $search['article'] = trim($search['article']);
 
             $searchableArticles = null_clean_array(DB::table("mr_article")->select("id")->where('art_name', 'LIKE', '%'.$search['article'].'%')->get()->pluck('id')->unique()->toArray());
@@ -3416,7 +3433,7 @@ class GateIn2InventoryController extends Controller
         }
 
         $searchableItems = null;
-        if (!empty($search['item_name']) > 0) {
+        if (!empty($search['item_name'])) {
             $search['item_name'] = trim($search['item_name']);
             $searchableItems = null_clean_array(DB::table("mr_cat_item")->select("id")->where('item_name', 'LIKE', '%'.$search['item_name'].'%')->get()->pluck('id')->unique()->toArray());
 
@@ -3425,8 +3442,21 @@ class GateIn2InventoryController extends Controller
             }
         }
 
+        $itemId = null;
+        if (!empty($search['item_id'])) {
+            $itemId = (int) $search['item_id'];
+
+            if ($itemId == 23) {
+                $itemId = [23, 227, 739];
+            } else if ($itemId == 58) {
+                $itemId = [58, 620];
+            } else {
+                $itemId = [$itemId];
+            }
+        }
+
         $searchablePis = null;
-        if (!empty($search['pi']) > 0) {
+        if (!empty($search['pi'])) {
             $search['pi'] = trim($search['pi']);
             $searchablePis = null_clean_array(DB::table("cm_pi_master")->select("id")->where('pi_no', 'LIKE', '%'.$search['pi'].'%')->get()->pluck('id')->unique()->toArray());
 
@@ -3437,7 +3467,7 @@ class GateIn2InventoryController extends Controller
 
         $reportType = '';
         $orderIds = [];
-        if (request()->report_type == FabricColorRoll::REPORT_TYPE_REPLENISHMENT) {
+        if (request()->report_type == FabricColorRoll::REPORT_TYPE_REPLENISHMENT) { // 3
             $reportType = 1;
             $orderIds = null_clean_array(DB::table("cm_pi_master as pi")
                         ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
@@ -3449,7 +3479,7 @@ class GateIn2InventoryController extends Controller
                         ->pluck('order_id')->unique()
                         ->toArray());
 
-        } else if (request()->report_type == FabricColorRoll::REPORT_TYPE_SAMPLE) {
+        } else if (request()->report_type == FabricColorRoll::REPORT_TYPE_SAMPLE) { // 4
             $reportType = 2;
             $orderIds = null_clean_array(DB::table("cm_pi_master as pi")
                 ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
@@ -3459,7 +3489,7 @@ class GateIn2InventoryController extends Controller
                     return $query->where('pi.mr_buyer_b_id', $buyer);
                 })
                 ->pluck('order_id')->unique()->toArray());
-        } else if (request()->report_type == FabricColorRoll::REPORT_TYPE_BULK) {
+        } else if (request()->report_type == FabricColorRoll::REPORT_TYPE_BULK) { // 2
             if(!isset(request()->nuk)){
                 $reportType = 0;
                 $orderIds = null_clean_array(DB::table("cm_pi_master as pi")
@@ -3604,6 +3634,9 @@ class GateIn2InventoryController extends Controller
                         ->when(!is_null($searchableItems), function ($q) use ($searchableItems) {
                             $q->whereIn('f.item_id', $searchableItems);
                         })
+                        ->when(!is_null($itemId), function ($q) use ($itemId) {
+                            $q->whereIn('f.item_id', $itemId);
+                        })
                         ->when(!empty($search['ex_fty_date']), function ($q) use ($search) {
                             $q->where('mo.order_delivery_date', $search['ex_fty_date']);
                         })
@@ -3614,8 +3647,32 @@ class GateIn2InventoryController extends Controller
                             $q->whereIn('pi.id', $searchablePis);
                         })
                         ->where('gi.packing_status', 2)
-                        ->where('f.inv_yds', '>', 0)
-                        ->groupBy(
+                        ->where('f.inv_yds', '>', 0);
+
+            // if (in_array(request()->report_type, [FabricColorRoll::REPORT_TYPE_REPLENISHMENT, FabricColorRoll::REPORT_TYPE_SAMPLE]) && isset($reportType)) {
+            //     $data->where('pi.foc_type', $reportType);
+            // }
+
+            // if (in_array(request()->report_type, [3, 4]) && isset($reportType)) {
+            //     $data->where('pi.foc_type', $reportType);
+            // }
+            // if ((int) request()->report_type == 2) {
+            //     $data->whereNotIn('pid.order_id', $orderIds);
+            // }
+
+            if (request()->report_type == FabricColorRoll::REPORT_TYPE_SAMPLE) {
+                $data->where('gi.pi_type', 1);
+            }
+
+            // if (request()->report_type == FabricColorRoll::REPORT_TYPE_REPLENISHMENT) {
+            //     $data->where('pi.foc_type', 1);
+            // }
+
+            if (request()->report_type == FabricColorRoll::REPORT_TYPE_BULK) {
+                $data->whereNotIn('gi.pi_type', [1]);
+            }
+
+            $data = $data->groupBy(
                             DB::raw("COALESCE(f.order_id, f.gi_order_id)"),
                             "bu.b_shortname",
                             "mo.order_code",
@@ -3633,7 +3690,7 @@ class GateIn2InventoryController extends Controller
                             "f.unit_id"
                         )
                         ->get();
-                        // dd($data);
+                        // dd($data->pluck('po_no')->unique()->toArray());
             // dd(DB::getQueryLog());
 
             // $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
@@ -3955,6 +4012,7 @@ class GateIn2InventoryController extends Controller
                             DB::raw("GROUP_CONCAT(DISTINCT gi.challan_no SEPARATOR ', ') as challan_no"),
                             DB::raw("GROUP_CONCAT(DISTINCT gi.gate_in_code SEPARATOR ', ') as gate_in_code"),
                             DB::raw("GROUP_CONCAT(DISTINCT gi.package SEPARATOR ', ') as package")
+                            // "pi.foc_type"
                             )
                         // ->join("mbm_store_inventory.st_inventory AS si", "fcr.roll_no", "si.roll")
                         ->join("mbm_store_inventory.st_inventory as inv", "inv.roll", "f.roll_no")
@@ -3993,7 +4051,7 @@ class GateIn2InventoryController extends Controller
                             "), '=', 'pid.id');
                         })
                         ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
-                        ->whereIn('f.roll_type', [1, 2, 3])
+                        ->whereIn('f.roll_type', [1, 3])
                         ->whereIn("inv.roll_stage", [1,2,3])// [inventory, stock, leftover]
                         // ->where("inv.unit_id", request()->unit)
                         ->where("f.unit_id", request()->unit)
@@ -4031,6 +4089,9 @@ class GateIn2InventoryController extends Controller
                             // dd($searchableItems);
                             $q->whereIn('f.item_id', $searchableItems);
                         })
+                        ->when(!is_null($itemId), function ($q) use ($itemId) {
+                            $q->whereIn('f.item_id', $itemId);
+                        })
                         ->when(!empty($search['ex_fty_date']), function ($q) use ($search) {
                             $q->where('mo.order_delivery_date', $search['ex_fty_date']);
                         })
@@ -4040,6 +4101,7 @@ class GateIn2InventoryController extends Controller
                         ->when(!is_null($searchablePis), function ($q) use ($searchablePis) {
                             $q->whereIn('pi.id', $searchablePis);
                         })
+                        ->where("inv.inspection_type", 'Fabric')
                         ->where('gi.packing_status', 2);
                         // ->when(!empty(request()->report_type) && in_array(request()->report_type, [3, 4]) && isset($reportType),
                         //     function ($q) use ($reportType) {
@@ -4053,12 +4115,34 @@ class GateIn2InventoryController extends Controller
                         //     }
                         // );
 
-                        if (in_array(request()->report_type, [3, 4]) && isset($reportType)) {
-                            $invQuery->where('pi.foc_type', $reportType);
+                        // if (in_array(request()->report_type, [3, 4]) && isset($reportType)) {
+                        //     $invQuery->where('pi.foc_type', $reportType);
+                        // }
+                        // if ((int) request()->report_type == 2) {
+                        //     $invQuery->whereNotIn('pid.order_id', $orderIds);
+                        // }
+                        if (request()->report_type == FabricColorRoll::REPORT_TYPE_SAMPLE) {
+                            $invQuery->where('gi.pi_type', 1);
                         }
-                        if ((int) request()->report_type == 2) {
-                            $invQuery->whereNotIn('pid.order_id', $orderIds);
+
+                        // if (request()->report_type == FabricColorRoll::REPORT_TYPE_REPLENISHMENT) {
+                        //     $data->where('pi.foc_type', 1);
+                        // }
+
+                        if (request()->report_type == FabricColorRoll::REPORT_TYPE_BULK) {
+                            $invQuery->whereNotIn('gi.pi_type', [1]);
                         }
+                        // if (request()->report_type == FabricColorRoll::REPORT_TYPE_SAMPLE) {
+                        //     $data->where('pi.foc_type', 2);
+                        // }
+
+                        // if (request()->report_type == FabricColorRoll::REPORT_TYPE_REPLENISHMENT) {
+                        //     $data->where('pi.foc_type', 1);
+                        // }
+
+                        // if (request()->report_type == FabricColorRoll::REPORT_TYPE_BULK) {
+                        //     $data->whereNotIn('pi.foc_type', [1, 2]);
+                        // }
                         $invQuery = $invQuery->groupBy(
                             "inv.order_id",
                             "bu.b_shortname",
@@ -4083,7 +4167,7 @@ class GateIn2InventoryController extends Controller
 
             // dd(DB::getQueryLog());
 
-            // dd($invQuery);
+            // dd($invQuery->pluck('foc_type')->unique()->toArray());
 
             foreach ($invQuery as $row) {
                 $key = implode('-', [
@@ -4153,7 +4237,7 @@ class GateIn2InventoryController extends Controller
                     $groupedData[$key]['stock_rolls']       = (int)$row->stock_rolls;
                     $groupedData[$key]['leftover']          = round((float)$row->leftover, 2);
                     $groupedData[$key]['leftover_rolls']    = (int)$row->leftover_rolls;
-                    $groupedData[$key]['receive']           += (float)$row->receive;
+                    $groupedData[$key]['receive']           = $groupedData[$key]['receive'] + (float)$row->receive;
                 }
                 
             }
@@ -4173,18 +4257,33 @@ class GateIn2InventoryController extends Controller
             // finding issues from stocks
             $stocks = DB::table("mbm_store_inventory.st_stocks as s")
                 ->select(
-                    DB::raw("s.issued_qty+s.issued_stock as issue"), 
-                    DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_id, s.unit_id) as grp_key")
+                    // DB::raw("s.issued_qty+s.issued_stock as issue"), 
+                    DB::raw("s.receive_qty+s.receive_stock as inv_rcv_qty"),
+                    DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_id, s.unit_id) as grp_key"),
+                    // DB::raw("SUM(d.qty) as issue")
                 )
+                // ->leftJoin("mbm_store_inventory.st_issue_details as d", "d.stock_id", "s.id")
                 ->whereIn("s.order_id", $ordersFromGrpData)
                 ->whereIn("s.clr_id", $colorsFromGrpData)
                 ->whereIn("s.art_id", $articlesFromGrpData)
                 ->whereIn("s.item_id", $itemsFromGrpData)
-                ->whereIn("s.unit_id", $unitsFromGrpData)->get()->keyBy('grp_key');
+                ->whereIn("s.unit_id", $unitsFromGrpData)->groupBy('s.order_id', 's.clr_id', 's.art_id', 's.item_id', 's.unit_id')->get()->keyBy('grp_key');
+
+            // dd($stocks);
 
             foreach ($stocks as $key => $row) {
                 if (isset($groupedData[$key])) {
-                    $groupedData[$key]['issue'] = $row->issue;
+                    // dd($groupedData[$key]);
+                    // $groupedData[$key]['receive'] = (float) $row->inv_rcv_qty + 
+                    //                                 $groupedData[$key]['incomplete_stock_qty']??0;
+                    $groupedData[$key]['issue'] = $groupedData[$key]['receive'] - ($groupedData[$key]['incomplete_stock_qty']+$groupedData[$key]['inventory_qty']+$groupedData[$key]['stock_qty']+$groupedData[$key]['leftover']);
+
+                    // dd();
+
+                    // if ($groupedData[$key]['issue'] < 0) {
+                    //     $groupedData[$key]['issue'] = 0;
+                    // }
+                    // $groupedData[$key]['issue'] = $row->issue;
                 }
                 // dd($key, $row);
             }
@@ -4192,6 +4291,9 @@ class GateIn2InventoryController extends Controller
             $collectionOfGrpData = collect($groupedData);
         }
 
+        $itemIds = $collectionOfGrpData->whereNotIn("item_id", [227, 739, 620])->pluck('item_id')->unique()->values()->toArray();
+        $items = DB::table("mr_cat_item")->select("id as value", "item_name as label")->whereIn("id", $itemIds)->get();
+        // dd($items);
         // dd($unitsFromGrpData);
 
         $summary = [
@@ -4333,7 +4435,8 @@ class GateIn2InventoryController extends Controller
             'suppliers'         => $suppliers,
             'summary_by_buyer'  => $summary_by_buyer,
             'prev_request'      => request()->all(),
-            'execution_time'    => "Execution time: " . round($executionTime, 4) . " seconds"
+            'execution_time'    => "Execution time: " . round($executionTime, 4) . " seconds",
+            'items'             => $items
         ];
        
         return response()->json($result, 200);

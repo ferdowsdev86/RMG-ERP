@@ -809,6 +809,7 @@
                                                     <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 3"  class="label label-primary" style="background:chocolate !important;">MACHINARIS PI</span>
                                                     <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 4"  class="label label-primary" style="background:grey !important;">OTHERS PI</span>
                                                     <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 5"  class="label label-primary" style="background:grey !important;">Trading PI</span>
+                                                    <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 6"  class="label label-primary" style="background:grey !important;">Stone Attachment PI</span>
                                                 </template>
                                             </td>
                                             <td class="text-center">

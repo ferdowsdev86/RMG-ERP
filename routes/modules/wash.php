@@ -10,5 +10,6 @@ Route::prefix('/wash')->as('wash.')->group(function (){
     Route::post('get-selected-style-stone-types', 'Wash\BookingController@getSelectedStyleStoneTypes');
 
     Route::resource('/pi', 'Wash\PiController');
+    Route::get('/get-pi-data', 'Wash\PiController@getData');
     Route::get('/booking-pi/create/{booking_id}', 'Wash\PiController@create');
 });

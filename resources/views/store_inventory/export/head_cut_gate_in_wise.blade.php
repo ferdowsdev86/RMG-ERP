@@ -56,6 +56,12 @@
             <th style="border:solid;background: #92CFFF;">
                 <b>Width</b>
             </th>
+            <th style="border:solid;background: #92CFFF;">
+                <b>Warehouse</b>
+            </th>
+            <th style="border:solid;background: #92CFFF;">
+                <b>Bin</b>
+            </th>
         </tr>
 
     </thead>
@@ -111,6 +117,12 @@
                 </td>
                 <td style="border:solid;">
                     <b>{{ $item->act_width }}</b>
+                </td>
+                <td style="border:solid;">
+                    <b>{{ $item->warehouse??'' }}</b>
+                </td>
+                <td style="border:solid;">
+                    <b>{{ $item->bin??'' }}</b>
                 </td>
             </tr>
             @endforeach

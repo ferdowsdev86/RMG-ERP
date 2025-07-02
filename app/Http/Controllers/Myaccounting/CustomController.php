@@ -182,6 +182,7 @@ class CustomController extends Controller{
     }
 
     public function getDataBackupInfo(Request $req){
+        $bill_type = $req->bill_type; //po/sb = purchase order || service bill
         $po_no = $req->po_no;
         $bill_no = $req->bill_no;
         $code = $req->code;
@@ -190,8 +191,16 @@ class CustomController extends Controller{
         $sup2 = [];
         $sup3 = [];
         $sup4 = [];
-        if($po_no){
-            $po_info = PO::with(['bills'])->where('reference_no', $po_no)->first();
+        if($po_no || $bill_no){
+            $po_info = PO::with(['bills'])
+            ->when($bill_no, function($q) use($bill_no){
+                $q->whereHas('bills', function($q) use ($bill_no){
+                    $q->where('bill_no', $bill_no);
+                });
+            })
+            ->where('reference_no', $po_no)
+            ->first();
+
             if($po_info && $po_info->bills){
                 foreach($po_info->bills as $bill){
                     $j_one = Entry::where('subject_id', $bill->id)->where('subject_type', 'po-bill')->first();

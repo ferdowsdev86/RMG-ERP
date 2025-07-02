@@ -2628,6 +2628,9 @@ class GateIn2InventoryController extends Controller
                     ->when($request->buyer, function ($query, $buyer) {
                         return $query->where('o.mr_buyer_b_id', $buyer);
                     })
+                    ->when(!empty($searchParams['item_id']), function ($q) use ($searchParams) {
+                        $q->where('sad.mr_cat_item_id', (int)$searchParams['item_id']);
+                    })
                     //   ->where('sad.order_id',17474)
                     //   ->where('mr_cat_item_id',167)
                     //   ->where('sti.inspection_type', 'Accessories')
@@ -2647,6 +2650,9 @@ class GateIn2InventoryController extends Controller
                     ->whereDate('gi.receive_date', '<', $request->start_date)
                     ->when($request->buyer, function ($query, $buyer) {
                         return $query->where('o.mr_buyer_b_id', $buyer);
+                    })
+                    ->when(!empty($searchParams['item_id']), function ($q) use ($searchParams) {
+                        $q->where('sad.mr_cat_item_id', (int)$searchParams['item_id']);
                     })
                     ->groupBy('grp_key')
                     ->get()
@@ -2678,6 +2684,9 @@ class GateIn2InventoryController extends Controller
                             DB::raw("SUM(si.remaining_qty) as remaining_qty")
                         )
                         ->where('si.unit_id', $request->unit)
+                        ->when(!empty($searchParams['item_id']), function ($q) use ($searchParams) {
+                            $q->where('si.item_id', (int)$searchParams['item_id']);
+                        })
                         // ->where('si.id',263407)
                         ->where('si.inspection_type', 'Accessories')
                         ->groupBy(DB::raw("CONCAT_WS('-', 'po:', si.po_id,'i:', si.item_id, 'o:', si.order_id, 'a:', si.art_id, 'sz:', si.size_id, 'szl:', si.size_length, 'tp:', si.tape_id, 's:', si.shade_id, 'tx:', si.tex_id, 'tb:', si.thread_brand)"))
@@ -2916,6 +2925,7 @@ class GateIn2InventoryController extends Controller
 
                     // Item
                     $d->item_name = isset($items[$d->mr_cat_item_id]) ? $items[$d->mr_cat_item_id]->item_name : 'n/a';
+                    $d->_item_id = isset($items[$d->mr_cat_item_id]) ? $items[$d->mr_cat_item_id]->id : $d->mr_cat_item_id;
 
                     // Unit
                     $d->unit = isset($units[$d->unit_id]) ? $units[$d->unit_id]['hr_unit_short_name'] : 'n/a';
@@ -3305,6 +3315,12 @@ class GateIn2InventoryController extends Controller
                     ];
                 }
 
+                $_itemIds = $request->nuk == 1 ? 
+                                        collect($n2data)->pluck('mr_cat_item_id')->unique()->values()->toArray() : 
+                                        collect($finalData)->pluck('_item_id')->unique()->values()->toArray();
+                
+                $_items = DB::table("mr_cat_item")->select("id as value", "item_name as label")->whereIn("id", $_itemIds)->get();
+                
                 $data = [
                     'data' => $request->nuk == 1 ? $n2data : $nData,
                     'data2' => $nData,
@@ -3312,6 +3328,7 @@ class GateIn2InventoryController extends Controller
                     'buyers' => $buyers,
                     'suppliers' => $suppliers,
                     'summary_by_buyer' => $summary_by_buyer,
+                    'items' => $_items,
                     'prev_request' => $request->all()
                 ];
 
@@ -4084,6 +4101,7 @@ class GateIn2InventoryController extends Controller
                         ->when(!is_null($searchablePis), function ($q) use ($searchablePis) {
                             $q->whereIn('pi.id', $searchablePis);
                         })
+                        ->where("inv.inspection_type", 'Fabric')
                         ->where('gi.packing_status', 2);
                         // ->when(!empty(request()->report_type) && in_array(request()->report_type, [3, 4]) && isset($reportType),
                         //     function ($q) use ($reportType) {

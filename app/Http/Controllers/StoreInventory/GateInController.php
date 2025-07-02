@@ -108,6 +108,7 @@ class GateInController extends Controller
             ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
                 $q->orderBy($request->orderBy, $request->orderDir);
             })
+            ->latest()
             ->get();
 
         $gate_in_data = DB::table('mbm_store_inventory.gate_in')

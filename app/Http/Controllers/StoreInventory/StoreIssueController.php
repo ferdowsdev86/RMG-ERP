@@ -1186,18 +1186,28 @@ class StoreIssueController extends Controller
                 $issueExSeg = json_decode('[' . $issueData->qty_seg_issue . ']', true);
                 foreach ($issueExSeg as $key => $segItem) {
                     foreach ($segItem as $key => $value) {
+                        // dd($value);
                         $issueSegData[$value['roll']] = [
                             'roll' => $value['roll'],
                             'qty' => $value['remaining_qty'],
+                            'issuing_qty' => $value['issuing_qty']??0,
                         ];
                     }
                 }
             }
             if($q->requisition_type == 2){
-                $q->issue_qty = round(collect($issueSegData)->sum('qty'))??0;
+                $sumIssuingQty = round(collect($issueSegData)->sum('issuing_qty')) ?? 0;
+                // dump($sumIssuingQty);
+                $sumQty = round(collect($issueSegData)->sum('qty')) ?? 0;
+
+                $q->issue_qty = ($sumIssuingQty > 0) ? $sumIssuingQty : $sumQty;
+
+                // $q->issue_qty = round(collect($issueSegData)->sum('issuing_qty'))??0;
             }else{
                 $q->issue_qty = collect($issueSegData)->count()??0;
             }
+
+            // $q->issue_qty = 100;
             $clrName = $colors[$q->clr_id]->clr_name ?? '';
             $clrAddtName = $colors[$q->clr_id]->clr_addt_name ?? '';
             $q->clr_name = Str::limit($clrAddtName != ''?$clrAddtName:$clrName, 15);
@@ -2425,7 +2435,6 @@ class StoreIssueController extends Controller
 
     public function issueOrdPendingSave(Request $request)
     {
-        // dd($request->all());
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -2435,7 +2444,7 @@ class StoreIssueController extends Controller
                 $data['message'] = 'Something wrong, please reload the page and try again';
                 return $data;
             }
-            $issueRolls = collect($request->rolls)->where('remaining_qty', '>', 0)->whereIn('roll_no', $request->selected_roll_ids);
+            $issueRolls = collect($request->rolls)->where('issuing_qty', '>', 0)->whereIn('roll_no', $request->selected_roll_ids);
             // dd($issueRolls);
             if(count($issueRolls) == 0){
                 $data['message'] = 'Issue Quantity can not be 0';
@@ -2459,94 +2468,6 @@ class StoreIssueController extends Controller
 
             $reqShrinkageGroup = collect($requisitions)->groupBy('shrinkage_width', true);
 
-            // Initialize an empty array for issue data
-            /*$issueData = [];
-            $rollsData = [];
-            foreach ($issueShrinkageGroup as $issueGrpkey => $issueShrink) {
-                // Check if the requisition group exists in the requisition shrinkage group
-                if (isset($reqShrinkageGroup[$issueGrpkey])) {
-                    $requisitionData = $reqShrinkageGroup[$issueGrpkey];
-
-                    // Iterate through each row in the requisition data
-                    foreach ($requisitionData as $key => $reqRow) {
-                        // Initialize the total issue quantity
-                        $tIssueQty = $reqRow->total_issue_qty;
-                        $iQty = 0;
-                        $rCount = 0;
-                        $iRollInfo = [];
-                        $totalIssCount = array_key_last($issueShrink->toArray()); // Get the last key index of issueShrink collection
-                        // Iterate through each issue roll in the issue group
-                        foreach ($issueShrink as $issuekey => $issueRoll) {
-                            // Check if the remaining quantity is greater than 0
-                            if ($issueRoll['remaining_qty'] > 0) {
-                                // Add the remaining quantity to total issue quantity
-                                $tIssueQty = $tIssueQty + $issueRoll['remaining_qty'];
-                                $iQty = $iQty + $issueRoll['remaining_qty'];
-                                $rCount += 1;
-                                if($ordClrExp[5] != 2){
-                                    $tIssueQty = $rCount;
-                                }
-                                // Set remaining quantity to 0 (use map to update the collection)
-                                // $issueShrink = $issueShrink->map(function ($item, $ikey) use ($issuekey) {
-                                //     if ($ikey === $issuekey) {
-                                //         $item['remaining_qty'] = 0;  // Set remaining quantity to 0
-                                //     }
-                                //     return $item;
-                                // });
-                                $issueShrink[$issuekey]['remaining_qty'] = 0;
-
-                                // Prepare roll information
-                                $rData = [
-                                    'gate_in_id' => $issueRoll['gi_id'],
-                                    'id' => $issueRoll['inv_id'],
-                                    'roll' => $issueRoll['roll_no'],
-                                    'remaining_qty' => $issueRoll['remaining_qty'],
-                                    'qty' => $issueRoll['qty'],
-                                    'shade' => $issueRoll['shade'],
-                                    'shrinkage_group' => $issueRoll['shrinkage_group'],
-                                    'fab_width' => $issueRoll['width'],
-                                    'roll_stage' => $issueRoll['roll_stage'],
-                                ];
-                                $iRollInfo[] = $rData;
-                                $rData['total_roll_count'] = $rCount;
-                                $rData['stock_key'] = $reqRow->unit_id.'-'.$reqRow->order_id.'-'.$issueRoll['clr_id'].'-'.$issueRoll['art_id'];
-                                if($ordClrExp[5] == 3){
-                                    $rData['shrinkage_width'] = $issueRoll['shrinkage_group'].'-'.$issueRoll['width'];
-                                }else{
-                                    $rData['shrinkage_width'] = $issueRoll['shrinkage_group'].'-'.$issueRoll['width'].'-'.$issueRoll['shade'];
-                                }
-                                $rollsData[] = $rData;
-
-                                if ($tIssueQty >= $reqRow->qty || $totalIssCount == $issuekey) {
-                                    $issueData[] = [
-                                        'unit_id' => $reqRow->unit_id,
-                                        'buyer_id' => $reqRow->buyer_id,
-                                        'item_type' => $reqRow->item_type,
-                                        'item_id' => $reqRow->item_id,
-                                        'order_id' => $reqRow->order_id,
-                                        'clr_id' => $reqRow->clr_id,
-                                        'uom_id' => $reqRow->uom_id,
-                                        'art_id' => $reqRow->art_id,
-                                        'shrinkage' => $reqRow->shrinkage,
-                                        'width' => $reqRow->width,
-                                        'shade' => $reqRow->shade,
-                                        'requisition_id' => $reqRow->id,
-                                        'requisition_details_id' => $reqRow->requisition_details_id,
-                                        'approved_consumption' => $reqRow->approved_consumption,
-                                        'requisition_qty' => $reqRow->requisition_qty,
-                                        'total_issue_qty' => $tIssueQty,
-                                        'total_req_qty' => $reqRow->qty,
-                                        'issue_qty' => $iQty,
-                                        'req_issue_qty' => $reqRow->req_issue_qty,
-                                        'total_roll_count' => $rCount,
-                                        'qty_seg' => ($iRollInfo) ?? [],
-                                    ];
-                                }
-                            }
-                        }
-                    }
-                }
-            }*/
             $issueData = [];
             $rollsData = [];
             // dd($reqShrinkageGroup, $issueShrinkageGroup);
@@ -2557,6 +2478,7 @@ class StoreIssueController extends Controller
 
                     // Iterate through each row in the requisition data
                     foreach ($requisitionData as $key => $reqRow) {
+                        
                         // Initialize variables
                         $tIssueQty = $reqRow->total_issue_qty;
                         $iQty = 0;
@@ -2565,10 +2487,11 @@ class StoreIssueController extends Controller
                         $totalIssCount = array_key_last($issueShrink->toArray()); // Get the last key index of issueShrink collection
                         // Iterate through each issue roll in the issue group
                         foreach ($issueShrink as $issuekey => $issueRoll) {
-                            if ($issueRoll['remaining_qty'] > 0) {
+                            // dd($issueRoll);
+                            if ($issueRoll['issuing_qty'] > 0 && !isset($rollsData[$issueRoll['roll_no']])) {
                                 // Add the remaining quantity to total issue quantity
-                                $tIssueQty += $issueRoll['remaining_qty'];
-                                $iQty += $issueRoll['remaining_qty'];
+                                $tIssueQty += $issueRoll['issuing_qty'];
+                                $iQty += $issueRoll['issuing_qty'];
                                 $rCount += 1;
 
                                 // Optional: If $ordClrExp[5] is not equal to 2, adjust $tIssueQty
@@ -2579,19 +2502,23 @@ class StoreIssueController extends Controller
                                         return $data;
                                     }
                                 }
+                                // dd($issueRoll);
 
                                 // Prepare roll information
                                 $rData = [
                                     'gate_in_id' => $issueRoll['gi_id'],
                                     'id' => $issueRoll['inv_id'],
                                     'roll' => $issueRoll['roll_no'],
-                                    'remaining_qty' => $issueRoll['remaining_qty'],
+                                    'remaining_qty' => $issueRoll['remaining_qty'] - $issueRoll['issuing_qty'],
+                                    'issuing_qty' => $issueRoll['issuing_qty'],
+                                    'issued_qty' => $issueRoll['issued_qty'],
                                     'qty' => $issueRoll['qty'],
                                     'shade' => $issueRoll['shade'],
                                     'shrinkage_group' => $issueRoll['shrinkage_group'],
                                     'fab_width' => $issueRoll['width'],
                                     'roll_stage' => $issueRoll['roll_stage'],
                                 ];
+                                // dd($rData);
 
                                 // Add roll data to rollsData
                                 $iRollInfo[] = $rData;
@@ -2599,7 +2526,7 @@ class StoreIssueController extends Controller
                                 $rData['stock_key'] = $reqRow->unit_id . '-' . $reqRow->order_id . '-' . $issueRoll['clr_id'] . '-' . $issueRoll['art_id'];
 
                                 // Add to roll data array
-                                $rollsData[] = $rData;
+                                $rollsData[$issueRoll['roll_no']] = $rData;
 
                                 // Update the collection's remaining_qty to 0 using map
                                 $issueShrink = $issueShrink->map(function ($item, $ikey) use ($issuekey) {
@@ -2765,6 +2692,7 @@ class StoreIssueController extends Controller
                 }
 
                 DB::table('mbm_store_inventory.st_requisition')->where('id', $value['requisition_id'])->update(['issue_qty'=>$reqTotalQty, 'delivery_status' => $deliveryStatus]);
+                // dd($value['requisition_id']);
             }
             // dd($issueDe, $details_roll);
             // update requisition details
@@ -2791,8 +2719,10 @@ class StoreIssueController extends Controller
             foreach ($groupRoll as $key => $gpRoll) {
                 $stData = $stockData[$key]??null;
                 $rollStageWise = collect($gpRoll)->groupBy('roll_stage')->map(function($q){
-                    return $q->sum('qty');
+                    // dd($q->keyBy('roll')->values());
+                    return $q->keyBy('roll')->values()->sum('issuing_qty');
                 });
+                // dd($rollStageWise);
                 if($stData != null){
                     DB::table('mbm_store_inventory.st_stocks')->where('id', $stData->id)
                         ->update([
@@ -2808,10 +2738,20 @@ class StoreIssueController extends Controller
                     return $data;
                 }
             }
+
+            // dd($rollsData);
+            foreach($rollsData as $roll) {
+                $invRoll = StInventory::findOrFail($roll['id']);
+                $invRoll->remaining_qty = $roll['remaining_qty'];
+                $invRoll->issued_qty = $invRoll->issued_qty + $roll['issuing_qty'];
+                $invRoll->save();
+
+                // dd($invRoll);
+            }
             // inventory update
-            DB::table('mbm_store_inventory.st_inventory')
-                ->whereIn('roll', $rollsNo)
-                ->update(['remaining_qty'=>0]);
+            // DB::table('mbm_store_inventory.st_inventory')
+            //     ->whereIn('roll', $rollsNo)
+            //     ->update(['remaining_qty'=>0]);
             // re check and update requisition delivery status
             $totalIssueQty = $request->total_issue_qty+$masterIssueQty;
             if($totalIssueQty >= $request->total_req_qty){

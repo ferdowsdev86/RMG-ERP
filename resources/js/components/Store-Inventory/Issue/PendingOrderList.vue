@@ -186,6 +186,7 @@
                                                                         Sup&nbsp;Roll
                                                                     </th>
                                                                     <th nowrap class="vertical-align" width="50">Remaining</th>
+                                                                    <th nowrap class="vertical-align" width="50">Issuing</th>
                                                                     <th nowrap class="vertical-align" width="50">Yds</th>
                                                                     <th nowrap class="vertical-align" width="50">Mtr</th>
                                                                     <th nowrap class="vertical-align" width="70">
@@ -243,6 +244,14 @@
                                                                         <td class="text-center">{{ roll.roll_no }}</td>
                                                                         <td class="text-center">{{ roll.sup_roll_no }}</td>
                                                                         <td class="text-center">{{ roll.remaining_qty }}</td>
+                                                                        <td class="text-center">
+                                                                            <template v-if="roll.checked">
+                                                                                <input type="text" v-model="base_result.rolls[r].issuing_qty" class="form-control highlight-bg height-30" :id="`issuing_${roll.roll_no}`">
+                                                                            </template>
+                                                                            <template v-else>
+                                                                                {{ base_result.rolls[r].issuing_qty }}
+                                                                            </template>
+                                                                        </td>
                                                                         <td class="text-center">{{ roll.qty }}</td>
                                                                         <td class="text-center">{{ roll.inv_mtr }}</td>
                                                                         <td class="text-center">{{ roll.shrinkage_group }}</td>
@@ -575,8 +584,9 @@ export default {
         total_selected_yds() {
             return this.base_result.rolls.reduce((yds, val) => {
                 if (this.roll_ids.includes(val.roll_no)) {
-                    yds += parseFloat(val.remaining_qty);
+                    yds += parseFloat(val.issuing_qty);
                 }
+                console.log(yds);
                 return yds;
             }, 0).toFixed(2);
 
@@ -1043,6 +1053,12 @@ export default {
 input[type="checkbox"] {
     accent-color: #673ab7;
     filter: sepia(100%) brightness(80%) hue-rotate(170deg) saturate(70%) contrast(300%);
+}
+input.highlight-bg {
+    background-color: #fff8ca;
+}
+input.height-30 {
+    height: 30px;
 }
 
 </style>

@@ -62,38 +62,23 @@
                         <template v-if="addStoneType">
                             <div class="form-group row">
                                 <div class="col-lg-4">
-                                    <v-select v-model="stoneTypeFields.mr_stone_category_id" :options="stoneCategoryData" :reduce="(m) => m.id" label="category_name" placeholder="Select Please..."></v-select>
+                                    <v-select v-model="stoneTypeFields.msubcat_id" :options="stoneCategoryData" :reduce="(m) => m.msubcat_id" label="category_name" placeholder="Select Please..."></v-select>
                                     <label class="custom-label">Category</label>
                                 </div>
                                 <div class="col-lg-4">
-                                    <input type="text" v-model="stoneTypeFields.stone_name" class="form-control" placeholder="Stone Name">
+                                    <input type="text" v-model="stoneTypeFields.item_name" class="form-control" placeholder="Stone Name">
                                     <label class="custom-label">Stone Name</label>
                                 </div>
                                 <div class="col-lg-4">
                                     <button type="button" class="btn btn-primary" @click="stoneTypeSave" :disabled="stoneTypeBtnDisable"><i v-if="stoneTypeBtnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="fa fa-save"></i></button>
                                     <button class="btn btn-danger" @click="addStoneType = false"><i class="fa fa-times-circle"></i></button>
                                 </div>
-                                <!-- <div class="col-lg-4">
-                                    <input type="text" v-model="stoneTypeFields.process_time" class="form-control" placeholder="Process Time">
-                                    <label class="custom-label">Process Time</label>
-                                </div> -->
                             </div>
-                            <!-- 
-                            <div class="form-group row">                                
-                                <div class="col-lg-4">
-                                    <input type="text" v-model="stoneTypeFields.chemical" class="form-control" placeholder="Chemical">
-                                    <label class="custom-label">Chemical</label>
-                                </div>
-                                <div class="col-lg-4">
-                                    <input type="text" v-model="stoneTypeFields.consumption_rate" class="form-control" placeholder="Consumption">
-                                    <label class="custom-label">Consumption</label>
-                                </div>
-                            </div> -->
                         </template>
 
                         <div class="form-group row mb-0">
                             <div class="col-lg-4 mb-2">
-                                <v-select v-model="dataFilter.mr_stone_category_id" :options="stoneCategoryData" :reduce="(m) => m.id" label="category_name" placeholder="Select Please..."></v-select>
+                                <v-select v-model="dataFilter.msubcat_id" :options="stoneCategoryData" :reduce="(m) => m.id" label="category_name" placeholder="Select Please..."></v-select>
                                 <label class="custom-label">Category Filter</label>
                             </div>
                             <div class="col-lg-12">
@@ -103,20 +88,14 @@
                                             <th class="py-1">Sl</th>
                                             <th class="py-1">Category</th>
                                             <th class="py-1">Type Name</th>
-                                            <!-- <th>Process Time</th>
-                                            <th>Chemical</th>
-                                            <th>Consumption Rate</th> -->
                                             <th class="py-1">#</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr v-for="(dt, k) in stoneTypeList" :key="k">
                                             <td class="text-center">{{ k+1 }}</td>
-                                            <td>{{ dt.mr_stone_category?.category_name }}</td>
-                                            <td>{{ dt.stone_name }}</td>
-                                            <!-- <td class="text-right">{{ dt.process_time }}</td>
-                                            <td>{{ dt.chemical }}</td>
-                                            <td class="text-right">{{ dt.consumption_rate }}</td> -->
+                                            <td>{{ dt.mr_material_sub_category?.msubcat_name }}</td>
+                                            <td>{{ dt.item_name }}</td>
                                             <td class="text-center">
                                                 <a class="btn btn-xs btn-primary" @click="editStoneType(dt)"><i class="fa fa-edit"></i></a>
                                             </td>
@@ -156,14 +135,11 @@ export default {
 
             stoneTypeFields:{
                 id: null,
-                mr_stone_category_id: null,
-                stone_name: null,
-                process_time: null,
-                chemical: null,
-                consumption_rate: null
+                msubcat_id: null,
+                item_name: null,            
             },
             dataFilter:{
-                mr_stone_category_id: null,
+                msubcat_id: null,
             }
         };
     },
@@ -175,7 +151,7 @@ export default {
 
     },
     watch: {
-        "dataFilter.mr_stone_category_id": function () {
+        "dataFilter.msubcat_id": function () {
             this.getStoneTypeList();
         },
     },
@@ -191,9 +167,10 @@ export default {
         editCategory(data){
             this.addStoneCategory = true;
             this.stoneCategoryFields = {
-                id: data.id,
+                id: data.msubcat_id,
                 category_name: data.category_name
             }
+            console.log(this.stoneCategoryFields);
         },
         async stoneCategorySave(){
             this.stoneCatBtnDisable = this.stoneCatBtnLoader = true;
@@ -225,7 +202,6 @@ export default {
             this.stoneCategoryData = [];
             await axios.get(`/merch/setup/stone/category-list`)
             .then((rsp) => {
-                console.log(rsp);
                 this.stoneCategoryData = rsp.data;
             })
             .catch((err) => {
@@ -251,11 +227,8 @@ export default {
             this.addStoneType = true;
             this.stoneTypeFields = {
                 id: null,
-                mr_stone_category_id: null,
-                stone_name: null,
-                process_time: null,
-                chemical: null,
-                consumption_rate: null
+                msubcat_id: null,
+                item_name: null,
             };
         },
         
@@ -263,11 +236,8 @@ export default {
             this.addStoneType = true;
             this.stoneTypeFields = {
                 id: parseInt(data.id),
-                mr_stone_category_id: parseInt(data.mr_stone_category_id),
-                stone_name: data.stone_name,
-                process_time: data.process_time,
-                chemical: data.chemical,
-                consumption_rate: data.consumption_rate
+                msubcat_id: parseInt(data.mr_material_sub_cat_id),
+                item_name: data.item_name
             }
 
             console.log(this.stoneTypeFields);
@@ -275,6 +245,7 @@ export default {
         
         async stoneTypeSave(){
             this.stoneTypeBtnDisable = this.stoneTypeBtnLoader = true;
+            console.log(this.stoneTypeFields);
             await axios.post('/merch/setup/stone/type-save', {params: this.stoneTypeFields})
                 .then((rsp) => {
                     console.log(rsp);
@@ -284,11 +255,8 @@ export default {
                         this.getStoneTypeList();
                         this.stoneTypeFields = {
                             id: null,
-                            mr_stone_category_id: null,
-                            stone_name: null,
-                            process_time: null,
-                            chemical: null,
-                            consumption_rate: null
+                            msubcat_id: null,
+                            item_name: null,
                         },
                         this.addStoneType = false;
                     }

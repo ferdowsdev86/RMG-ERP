@@ -863,6 +863,7 @@ class SupplierLedgerController extends Controller
         $unit = $data['unit'] = request()->has('unit') ? request()->unit : '';
         $coa = $data['coa'] = request()->has('coa') ? request()->coa : '';
         $data['units'] = Unit::where('hr_unit_id', '<>', 5)->orderBy('hr_unit_name', 'asc')->get();
+        $data['unit_names'] = $unit ? Unit::whereIn('hr_unit_id', $unit)->pluck('hr_unit_short_name')->implode(', ') : '';
         $data['coas'] = ChartOfAccount::whereIn('id', [181,182,225,226,227,228,229,289,931])->get();
         //SupplierLedgers::with('coa')->whereNotNull('coa_id')->where('coa_id', '!=', '')->groupBy('coa_id')->get();
         // return $data['coas'];
@@ -879,7 +880,7 @@ class SupplierLedgerController extends Controller
         $openingBalance = $fdt ? SupplierLedgers::with(['entry.unit'])
             ->when($unit, function($q) use ($unit){
                 $q->whereHas('entry.unit', function($r) use ($unit){
-                    $r->where('unit_id', $unit);
+                    $r->whereIn('unit_id', $unit);
                 });
             })
             ->when($coa, function($q) use ($coa){
@@ -904,7 +905,7 @@ class SupplierLedgerController extends Controller
         $supplierBalance = SupplierLedgers::with(['entry.unit'])
             ->when($unit, function($q) use ($unit){
                 $q->whereHas('entry.unit', function($r) use ($unit){
-                    $r->where('unit_id', $unit);
+                    $r->whereIn('unit_id', $unit);
                 });
             })
             ->when($coa, function($q) use ($coa){
@@ -936,7 +937,7 @@ class SupplierLedgerController extends Controller
             if($op_bal <> 0 || $tr_dr <> 0 || $tr_cr <> 0 || $cl_bal <> 0){
                 $arr[] = [
                     'id' => $ftc['id'],
-                    'name' => $ftc['name'].' - ['.$ftc['id'].']',
+                    'name' => '['.str_replace('_', '-', $ftc['id']).'] '.$ftc['name'],
                     'ob' => $op_bal,
                     'dr' => $tr_dr,
                     'cr' => $tr_cr,

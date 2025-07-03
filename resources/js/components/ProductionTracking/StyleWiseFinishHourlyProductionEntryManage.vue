@@ -378,7 +378,8 @@
                                                                     <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'TOTAL PROD.')).isVisible">{{ styleData.total_out }}</td>
                                                                     <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible">
                                                                         {{ styleData.wip }}
-                                                                        <button type="button" class="btn btn-danger btn-sm pull-right" @click="poClosingModal(styleData)">Close PO</button>
+                                                                        <button type="button" class="btn btn-danger btn-sm pull-right" @click="poClosingModal(styleData)"><i class="fa fa-times"></i></button>
+                                                                        <button type="button" class="btn btn-primary btn-sm pull-right mr-2" @click="poModifyModal(styleData)"><i class="fa fa-edit"></i></button>
                                                                     </td>
                                                                 </tr>
                                                             </template>
@@ -406,6 +407,7 @@
         </div>
         <StyleWiseFinishHrsModal v-if="finishHrsData" :data="finishHrsData" @closeModal="finishHrsData = null" @saveSuccess="saveSuccess"></StyleWiseFinishHrsModal>
         <PoClosingModal v-if="poClosingData" :data="poClosingData" :opr_id="fields.opr_id" @closeModal="poClosingData = null" @checkAll="checkAll"></PoClosingModal>
+        <PoModifyModal v-if="poModifyData" :data="poModifyData" @closeModal="poModifyData = null"></PoModifyModal>
     </div>
 </template>
 <!-- <script>
@@ -417,11 +419,12 @@ $(function () {
 <script>
 import StyleWiseFinishHrsModal from './StyleWiseFinishHrsModal.vue';
 import PoClosingModal from './PoClosingModal.vue';
+import PoModifyModal from './PoModifyModal.vue';
 
 export default {
     name: "StyleWiseFinishHourlyProductionEntryManage",
     props: ['attributes'],
-    components: { StyleWiseFinishHrsModal, PoClosingModal },
+    components: { StyleWiseFinishHrsModal, PoClosingModal, PoModifyModal},
     data() {
         return {
             displayNoDataFound: false,
@@ -542,6 +545,7 @@ export default {
             },
             isAllFloorActive: true,
             poClosingData: null,
+            poModifyData: null,
         }
     },
     computed: {
@@ -647,6 +651,23 @@ export default {
             }).then(res => {
                 this.poClosingData = res.data.data;
                 // console.log(res)
+            }).catch(err => {
+                console.log(err, err.response)
+            });
+        },
+        poModifyModal(data, fk, lk, sk, unit, date){
+            console.log(data);
+            axios.get('/production-tracking/get-po-modify-records', {
+                params: {
+                    stl_id: data.values.stl_id,
+                    clr_id: data.values.clr_id,
+                    order_id: data.values.order_id,
+                    hr_line_id: data.values.hr_line_id,
+                    prod_date: this.fields.production_date
+                }
+            }).then(res => {
+                this.poModifyData = res.data.data;
+                console.log(this.poModifyData);
             }).catch(err => {
                 console.log(err, err.response)
             });

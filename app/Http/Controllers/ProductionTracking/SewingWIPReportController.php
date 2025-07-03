@@ -29,11 +29,6 @@ use App\Services\ProductionTracking\DailyProductionListService;
 class SewingWIPReportController extends Controller
 {
     private const OPR_TYPE = 2;
-     public function __construct()
-    {
-        ini_set('zlib.output_compression', 1);
-        ini_set('max_execution_time', 1500);
-    }
 
     public function index()
     {
@@ -188,8 +183,12 @@ class SewingWIPReportController extends Controller
                 $line['total_sewing_out'] =  collect($line['po_list'])->sum('total_out');
                 $line['total_wip'] =  $line['total_sewing_in']-$line['total_sewing_out'];
                 $line['expand'] = false;
-                return $line;
-            })->values()->all();
+                if($line['total_sewing_day_in'] > 0 || $line['total_sewing_day_out'] > 0 || $line['total_wip'] > 0)
+                {
+                    return $line;
+                }
+                return null;
+            })->filter()->values()->all();
             $floor['lines'] = $lines;
             $floor['total_po_qty'] =  collect($lines)->sum('total_po_qty');
             $floor['total_sewing_day_in'] =  collect($lines)->sum('total_sewing_day_in');
@@ -197,8 +196,12 @@ class SewingWIPReportController extends Controller
             $floor['total_sewing_in'] =  collect($lines)->sum('total_sewing_in');
             $floor['total_sewing_out'] =  collect($lines)->sum('total_sewing_out');
             $floor['total_wip'] =  $floor['total_sewing_in']-$floor['total_sewing_out'];
-            return $floor;
-        })->values()->all();
+            if($floor['total_sewing_day_in'] > 0 || $floor['total_sewing_day_out'] > 0 || $floor['total_wip'] > 0)
+            {
+                return $floor;
+            }
+            return null;
+        })->filter()->values()->all();
 
         $data['report_data'] = $floor_wise_data;
         $data['total_po_qty'] =  collect($floor_wise_data)->sum('total_po_qty');
@@ -211,9 +214,9 @@ class SewingWIPReportController extends Controller
         $data['unit'] = DB::table('hr_unit')
             ->where('hr_unit_id',$unitId)
             ->first()->hr_unit_name;
-        if (isset($action) && $action == 'excel') {
-            return Excel::download(new SewingWIPReportExcel($data,[]), 'sewing-wip-report.xlsx');
-        }
+        // if (isset($action) && $action == 'excel') {
+        //     return Excel::download(new SewingWIPReportExcel($data,[]), 'sewing-wip-report.xlsx');
+        // }
 
         return response()->json($data);
     }

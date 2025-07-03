@@ -4,6 +4,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('/accounting')->as('accounting.')->group(function (){
     //custom query
+    Route::get('get-data-backup', 'Myaccounting\CustomController@getDataBackup');
+    Route::get('get-data-backup-info', 'Myaccounting\CustomController@getDataBackupInfo');
+    Route::post('data-backup-restore', 'Myaccounting\CustomController@dataBackupRestore');
+    Route::post('supplier-ledger-backup-restore', 'Myaccounting\CustomController@supplierLedgerBackupRestore');
+    Route::post('custom-excel-upload', 'Myaccounting\CustomController@import');
     Route::get('custom-query', 'Myaccounting\CustomController@index');
     Route::get('journal/item/delete/{id}', 'Myaccounting\EntryController@itemDelete');
     //daily trasaction summary
@@ -369,6 +374,11 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('cash-requisition-send-to-approve/{id}','Myaccounting\CashRequisitionController@sendToApprove');
     Route::post('cash-requisition-store','Myaccounting\CashRequisitionController@store');
     Route::post('cash-requisition-withdraw','Myaccounting\CashRequisitionController@cashWithdraw');
+
+    //Profit Loss Report
+    Route::get('income-statement-report','Myaccounting\IncomeStatementReportController@index');
+    Route::get('income-statement-report-data','Myaccounting\IncomeStatementReportController@report_data');
+
 
     //Profit Loss Report
     Route::get('profit-loss-report','Myaccounting\ProfitLossReportController@index');

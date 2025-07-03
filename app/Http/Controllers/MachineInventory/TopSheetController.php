@@ -94,7 +94,9 @@ class TopSheetController extends Controller
             ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
             ->select(
                 'a.*',
-                'b.hr_floor_name',
+                'b.hr_floor_name',DB::raw("(CASE WHEN b.hr_floor_unit_id = 1 AND  b.hr_floor_id IN (56,100) THEN 'SRT'
+                WHEN b.hr_floor_unit_id = 1 AND  b.hr_floor_id NOT IN (56,100) THEN 'MBM'
+                 ELSE NULL END) as floor_buidling"),
                 'c.hr_line_name',
                 'e.stl_no',
                 'e.mr_buyer_b_id',
@@ -143,7 +145,9 @@ class TopSheetController extends Controller
             ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
             ->select(
                 'a.*',
-                'b.hr_floor_name',
+                'b.hr_floor_name',DB::raw("(CASE WHEN b.hr_floor_unit_id = 1 AND  b.hr_floor_id IN (56,100) THEN 'SRT'
+                WHEN b.hr_floor_unit_id = 1 AND  b.hr_floor_id NOT IN (56,100) THEN 'MBM'
+                 ELSE NULL END) as floor_buidling"),
                 'c.hr_line_name',
                 'e.stl_no',
                 'e.mr_buyer_b_id',
@@ -401,7 +405,7 @@ class TopSheetController extends Controller
             foreach ($style_wise_item as $s_item) {
                 $stl_smv += $s_item[0]->stl_smv;
             }
-            
+
             $d['plan_day_sah'] = ($stl_smv / $style_wise_item->count()) * $plan_target / 60;
             $d['plan_day_sah_count'] = $style_wise_item->count();
             $d['plan_day_sah'] = number_format((float) ($d['plan_day_sah']), 2, '.', '');
@@ -470,7 +474,7 @@ class TopSheetController extends Controller
             // dd($d['cost']);
 
             $monthly_line_item = $monthly_data->groupBy('id');
-            
+
             $monthly_present_mp = 0;
             $monthly_man_hrs = 0;
             $monthly_plan_target = 0;
@@ -538,13 +542,24 @@ class TopSheetController extends Controller
         $data['total_earn_mtd'] = number_format(collect($line_target_data)->sum('earn_mtd'),2,'.','');
         $data['total_cost_mtd'] = number_format(collect($line_target_data)->sum('cost_mtd'),2,'.','');
         $data['total_day_avg_eff'] = round(collect($line_target_data)->avg('eff_day'));
-        $data['bar_chart'] = collect($line_target_data)->map(function($q){
-            return [
-                'floor'=>$q['hr_floor_name'],
-                'target'=>$q['plan_target'],
-                'achieved'=>$q['output_qty'],
-            ];
-        })->values()->all();
+        if($fields->unit_id == 1)
+        {
+            $data['bar_chart'] = collect($line_target_data)->groupBy('floor_buidling')->map(function($q,$building){
+                return [
+                    'floor'=>$building,
+                    'target'=>collect($q)->sum('plan_target'),
+                    'achieved'=>collect($q)->sum('output_qty')
+                ];
+            })->values()->all();
+        }else{
+            $data['bar_chart'] = collect($line_target_data)->map(function($q){
+                return [
+                    'floor'=>$q['hr_floor_name'],
+                    'target'=>$q['plan_target'],
+                    'achieved'=>$q['output_qty'],
+                ];
+            })->values()->all();
+        }
         return $data;
     }
 

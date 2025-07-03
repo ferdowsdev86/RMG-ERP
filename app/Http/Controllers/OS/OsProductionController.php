@@ -110,16 +110,18 @@ class OsProductionController extends Controller
     public function dailyEntry(Request $request)
     {
         try {
+
             $orders = DB::table('mbm_os.os_order_color as oc')
                 ->join('mbm_os.os_orders as o', 'oc.os_order_id', '=', 'o.id')
-                ->where([
-                    ['oc.os_unit_id', '=', $request->unit_id],
-                    ['o.order_status', '=', 'Active'],
-                ])
+                // ->leftJoin('mr_purchase_order as po', 'oc.po_id', '=', 'po.po_id')
+                ->where('oc.os_unit_id', $request->unit_id)
+                ->where('o.order_status', 'Active')
                 ->where('oc.status', 1)
-                ->select(
-                    'o.mr_order_code', 'o.os_order_code', 'o.type', 'o.style', 'o.order_qty','o.os_unit_id', 'o.id as os_order_id', 'o.mr_order_id',
-                    'oc.clr_id', 'oc.clr_qty',
+                ->select([
+                    'o.mr_order_code', 'o.os_order_code', 'o.type', 'o.style', 'o.order_qty',
+                    'o.os_unit_id', 'o.id as os_order_id', 'o.mr_order_id',
+                    'oc.clr_id', 'oc.po_id', 'oc.clr_qty',
+                    'oc.po_no',
                     'oc.id as ord_clr_id',
                     'oc.cutting_qty as total_cutting',
                     'oc.sewing_qty as total_sewing',
@@ -128,20 +130,21 @@ class OsProductionController extends Controller
                     'oc.finish_qty as total_finish',
                     'oc.packing_qty as total_packing',
                     'oc.ship_qty as total_ship',
-                    DB::raw("CONCAT_WS('-', oc.os_order_id, oc.clr_id) as ord_clr")
-                )
+                    DB::raw("CONCAT(oc.os_order_id, '-', oc.clr_id, '-', oc.po_id) as ord_clr")
+                ])
                 ->get();
 
             $daily = DB::table('mbm_os.os_daily_productions')
                 ->whereDate('prod_date', $request->production_date)
                 ->where('os_unit_id', $request->unit_id)
-                ->select(
+                ->select([
                     'id', 'cutting_qty', 'sewing_qty', 'wash_send',
                     'wash_qty', 'finish_qty', 'packing_qty', 'ship_qty',
-                    DB::raw("CONCAT_WS('-', os_order_id, clr_id) as ord_clr")
-                )
+                    DB::raw("CONCAT(os_order_id, '-', clr_id, '-', po_id) as ord_clr")
+                ])
                 ->get()
                 ->keyBy('ord_clr');
+
 
             $results = $orders->map(function ($item) use ($daily) {
                 $prod = $daily[$item->ord_clr] ?? null;
@@ -321,7 +324,8 @@ class OsProductionController extends Controller
                     'ord_clr' => $value['ord_clr'],
                     'order_code' => $value['mr_order_code'],
                     'type' => $value['type'],
-                    'clr_name' => $colorList[$value['clr_id']] ?? null
+                    'clr_name' => $colorList[$value['clr_id']] ?? null,
+                    'po_no' => $value['po_no']
                 ];
 
                 $common = [
@@ -329,6 +333,8 @@ class OsProductionController extends Controller
                     'os_unit_id' => $value['os_unit_id'],
                     'os_order_id' => $value['os_order_id'],
                     'mr_order_id' => $value['mr_order_id'],
+                    'po_id' => $value['po_id'],
+                    'po_no' => $value['po_no'],
                     'clr_id' => $value['clr_id'],
                     'clr_qty' => $value['clr_qty'],
                     'created_by' => auth()->id(),
@@ -360,8 +366,9 @@ class OsProductionController extends Controller
             }
 
             $getOrdClr = collect();
-            $ordClrIds = collect($ordClrData)->pluck('ord_clr')->unique();
-            foreach ($ordClrIds->chunk(100) as $chunk) {
+            $ordClrIds = collect($ordClrData)->pluck('ord_clr')->unique()->values();
+
+            /*foreach ($ordClrIds->chunk(100) as $chunk) {
                 $getOrdClr = $getOrdClr->merge(
                     DB::table('mbm_os.os_daily_productions')
                         ->selectRaw('
@@ -372,12 +379,32 @@ class OsProductionController extends Controller
                             SUM(finish_qty) as total_finish,
                             SUM(packing_qty) as total_packing,
                             SUM(ship_qty) as total_ship,
-                            CONCAT_WS("-", os_order_id, clr_id) as ord_clr
+                            CONCAT(os_order_id, "-", clr_id, "-", po_id) as ord_clr
                         ')
-                        ->whereIn(DB::raw("CONCAT_WS('-', os_order_id, clr_id)"), $chunk)
+                        ->whereIn(DB::raw("CONCAT(os_order_id, "-", clr_id, "-", po_id)"), $chunk)
                         ->groupBy('os_order_id', 'clr_id')
                         ->get()
                 );
+            }*/
+            foreach ($ordClrIds->chunk(100) as $chunk) {
+                $chunkArray = $chunk->toArray();
+
+                $results = DB::table('mbm_os.os_daily_productions')
+                    ->selectRaw('
+                        SUM(cutting_qty) as total_cutting,
+                        SUM(sewing_qty) as total_sewing,
+                        SUM(wash_send) as total_wash_send,
+                        SUM(wash_qty) as total_wash,
+                        SUM(finish_qty) as total_finish,
+                        SUM(packing_qty) as total_packing,
+                        SUM(ship_qty) as total_ship,
+                        CONCAT(os_order_id, "-", clr_id, "-", po_id) as ord_clr
+                    ')
+                    ->whereRaw("CONCAT(os_order_id, '-', clr_id, '-', po_id) IN (" . implode(',', array_fill(0, count($chunkArray), '?')) . ")", $chunkArray)
+                    ->groupBy('os_order_id', 'clr_id', 'po_id')
+                    ->get();
+
+                $getOrdClr = $getOrdClr->merge($results);
             }
             $getOrdClr = $getOrdClr->keyBy('ord_clr');
 
@@ -449,7 +476,7 @@ class OsProductionController extends Controller
             if (!($toQty <= $fromQty)) {
                 return [
                     'error' => true,
-                    'message' => "Order {$value['order_code']} Color - {$value['clr_name']} {$to} qty {$toQty} cannot exceed {$from} qty {$fromQty}"
+                    'message' => "Order {$value['order_code']}, Color - {$value['clr_name']}, PO - {$value['po_no']} {$to} qty {$toQty} cannot exceed {$from} qty {$fromQty}"
                 ];
             }
         }
@@ -501,10 +528,11 @@ class OsProductionController extends Controller
                     ['prod.os_unit_id', '=', $request->unit_id]
                 ])
                 ->leftJoin('mbm_os.os_orders as ord', 'prod.os_order_id', '=', 'ord.id')
+                // ->leftJoin('mr_purchase_order as po', 'prod.po_id', 'po.po_id')
                 ->select(
                     'ord.mr_order_code', 'ord.style', 'ord.order_qty',
-                    'prod.id', 'prod.clr_id', 'prod.clr_qty', 'prod.prod_date', 'prod.cutting_qty', 'prod.sewing_qty', 'prod.wash_send', 'prod.wash_qty', 'prod.finish_qty', 'prod.packing_qty', 'prod.ship_qty', 'prod.os_unit_id', 'prod.os_order_id', 'prod.mr_order_id',
-                    DB::raw("CONCAT_WS('-', prod.os_order_id, prod.clr_id) as ord_clr")
+                    'prod.id', 'prod.clr_id', 'prod.po_id', 'prod.clr_qty', 'prod.prod_date', 'prod.cutting_qty', 'prod.sewing_qty', 'prod.wash_send', 'prod.wash_qty', 'prod.finish_qty', 'prod.packing_qty', 'prod.ship_qty', 'prod.os_unit_id', 'prod.os_order_id', 'prod.mr_order_id','prod.po_no',
+                    DB::raw("CONCAT(prod.os_order_id, '-', prod.clr_id, '-', prod.po_id) as ord_clr")
                 )
                 ->orderBy('prod_date', 'asc')
                 ->get();    

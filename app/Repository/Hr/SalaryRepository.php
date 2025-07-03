@@ -447,8 +447,7 @@ class SalaryRepository implements SalaryInterface
             
         }
         
-        // only mbm, ceil unit bill adjustment like tiffin, night, dinner, incentive
-        if(in_array($value['as_unit_id'], [1,2,4,5,9,10]) || in_array($value['as_location'], [12,13])){
+        if(in_array($value['as_unit_id'], [1,2,3,4,5,9,10]) || in_array($value['as_location'], [12,13])){
             $getBill = DB::table('hr_bill')
                 ->select('bill_type', 'amount')
                 ->where('as_id', $value['as_id'])
@@ -490,12 +489,14 @@ class SalaryRepository implements SalaryInterface
                     }
                 }   
             }
-            $incentiveBonus = DB::table('hr_incentive_bonus')
-                ->select('amount')
-                ->where('as_id', $value['as_id'])
-                ->whereBetween('date', [$value['firstDayMonth'], $value['lastDayMonth']])
-                ->where('pay_status', 0)
-                ->sum('amount')??0;
+            if(!in_array($value['as_unit_id'], [3])) {
+                $incentiveBonus = DB::table('hr_incentive_bonus')
+                    ->select('amount')
+                    ->where('as_id', $value['as_id'])
+                    ->whereBetween('date', [$value['firstDayMonth'], $value['lastDayMonth']])
+                    ->where('pay_status', 0)
+                    ->sum('amount')??0;
+            }
         }
         return [
             'leaveAdjust' => ((float) $leaveAdjust),

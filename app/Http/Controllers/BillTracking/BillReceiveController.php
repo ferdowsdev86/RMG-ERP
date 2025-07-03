@@ -71,7 +71,21 @@ class BillReceiveController extends Controller
         ini_set('zlib.output_compression', 1);
     }
 
-    // 1=Merchandise Supplier,2=PMS Supplier,3=Transport Supplier,4=Shipping Company,5=Export Forwarder,6=Insurance Company,7=Transport Vehicle,8=CnfAgent,9=Buyer,10=Sub Contract,11=FCL Supplier,12=Utilities,13=Office & Factory Rent Suppliers,14=Receivable Local Supplier,15=License Renewal Suppliers,16=MCon Trading Suppliers
+    // 1=Merchandise Supplier,
+    // 2=PMS Supplier,
+    // 3=Transport Supplier,
+    // 4=Shipping Company,
+    // 5=Export Forwarder,
+    // 6=Insurance Company,
+    // 7=Transport Vehicle,
+    // 8=CnfAgent,9=Buyer,
+    // 10=Sub Contract,
+    // 11=FCL Supplier,
+    // 12=Utilities,
+    // 13=Office & Factory Rent Suppliers,
+    // 14=Receivable Local Supplier,
+    // 15=License Renewal Suppliers,
+    // 16=MCon Trading Suppliers
     protected const SUPPLIER_TYPE = [
         1 => 'App\Models\Merch\Supplier',
         2 => 'App\Models\Transport\TrSupplier',

@@ -2,6 +2,7 @@
 
 Route::group(['prefix' => 'hr','namespace' => 'Hr'], function(){
 	Route::get('/', 'DashboardController@index');
+	Route::get('/dashboard-data', 'DashboardController@dashboard_data');
 	Route::get('/attendance-sync', 'DashboardController@attSync');
 
 	// Administrator
@@ -571,14 +572,14 @@ Route::get('hr/payroll/benefit_edit/{ben_as_id}', 'Hr\Recruitment\BenefitControl
 Route::post('hr/payroll/benefit_edit', 'Hr\Recruitment\BenefitController@benefitUpdate');
 
 //new routes for benefits
-Route::get('hr/payroll/benefits', 'Hr\Payroll\BenefitsCalculationController@index')->middleware(['permission:End of Job Benefits']);
+Route::get('hr/payroll/benefits', 'Hr\Payroll\BenefitsCalculationController@index')->middleware(['permission:End of Job Benefits|End of Job Report']);
 Route::get('hr/payroll/benefits/get_employee_details', 'Hr\Payroll\BenefitsCalculationController@getEmployeeDetails');
 Route::get('hr/associate-search-only-active', 'Hr\Payroll\BenefitsCalculationController@associtaeSearch');
 Route::get('hr/payroll/preview_benefit_data', 'Hr\Payroll\BenefitsCalculationController@previewEOJBenefits')->middleware(['permission:End of Job Benefits']);
 Route::post('hr/payroll/store_benefit_data', 'Hr\Payroll\BenefitsCalculationController@storeEOJBenefits')->middleware(['permission:End of Job Benefits']);
 Route::get('hr/payroll/save_benefit_data', 'Hr\Payroll\BenefitsCalculationController@saveBenefits')->middleware(['permission:End of Job Benefits']);
-Route::get('hr/payroll/given_benefits_list', 'Hr\Payroll\BenefitsCalculationController@givenBenefitList')->middleware(['permission:End of Job Benefits']);
-Route::post('hr/payroll/get_given_benefit_data_list', 'Hr\Payroll\BenefitsCalculationController@getGivenBenefitData')->middleware(['permission:End of Job Benefits']);
+Route::get('hr/payroll/given_benefits_list', 'Hr\Payroll\BenefitsCalculationController@givenBenefitList')->middleware(['permission:End of Job Benefits|End of Job Report']);
+Route::post('hr/payroll/get_given_benefit_data_list', 'Hr\Payroll\BenefitsCalculationController@getGivenBenefitData')->middleware(['permission:End of Job Benefits|End of Job Report']);
 
 // benefits-approval
 Route::group(['prefix' => 'hr/payroll', 'namespace' => 'Hr\Payroll'], function(){

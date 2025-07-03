@@ -569,6 +569,13 @@ Route::group(['prefix' => 'merch/setup', 'namespace' => 'Merch\Setup'], function
     Route::get('wash_type_delete/{id}', 'WashTypeController@deleteWash');
     Route::post('wash_category_add', 'WashTypeController@saveWashCategory');
 
+    //stone setup
+    Route::resource('stone_setup', 'StoneSetupController');
+    Route::get('stone/category-list', 'StoneSetupController@getCategoryList');
+    Route::post('stone/category-save', 'StoneSetupController@categorySave');
+    Route::get('stone/type-list', 'StoneSetupController@getTypeList');
+    Route::post('stone/type-save', 'StoneSetupController@typeSave');
+
     //Booking Terms
     Route::get('booking_terms', 'MrBookingTermsController@index');
     Route::post('booking_terms_store', 'MrBookingTermsController@bookingTermsStore');

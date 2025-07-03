@@ -107,10 +107,10 @@
                                                                 &#8593; &#8595;
                                                             </span>
                                                         </template>
-                                                        <template v-else-if="column.orderable && index == 3">
+                                                        <template v-else-if="column.orderable && index == 4">
                                                             <!-- <input type="text" name="filter" id="filter_category" v-model="options.filter.challan_date" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" /> -->
-                                                            <div class="btn-group column-hide-show" role="group">
-                                                                <a id="per-page-dropdown" type="button" class="dropdown-toggle bg-white text-custom" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                            <div class="btn-group column-hide-show bg-transparent" role="group">
+                                                                <a id="per-page-dropdown" type="button" class="dropdown-toggle text-custom" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                                     {{ column.title }} <i class="fa fa-calendar"></i>
                                                                 </a>
                                                                 <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px;width:250px;">
@@ -146,7 +146,7 @@
                                                                 &#8593; &#8595;
                                                             </span>
                                                         </template>
-                                                        <template v-else-if="column.orderable && index == 4">
+                                                        <template v-else-if="column.orderable && index == 5">
                                                             <input type="text" name="filter" id="filter_category" v-model="options.filter.buyer_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
                                                             <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
@@ -158,7 +158,7 @@
                                                                 &#8593; &#8595;
                                                             </span>
                                                         </template>
-                                                        <template v-else-if="column.orderable && index == 5">
+                                                        <template v-else-if="column.orderable && index == 6">
                                                             <input type="text" name="filter" id="filter_category" v-model="options.filter.shipping_mode_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
                                                             <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
@@ -170,7 +170,7 @@
                                                                 &#8593; &#8595;
                                                             </span>
                                                         </template>
-                                                        <template v-else-if="column.orderable && index == 6">
+                                                        <template v-else-if="column.orderable && index == 7">
                                                             <v-select v-model="options.filter.challan_type_name"
                                                                 :options="challan_types"
                                                                 label="key"
@@ -189,8 +189,20 @@
                                                                 &#8593; &#8595;
                                                             </span>
                                                         </template>
-                                                        <template v-else-if="column.orderable && index == 7">
+                                                        <template v-else-if="column.orderable && index == 8">
                                                             <input type="text" name="filter" id="filter_category" v-model="options.filter.destination"  @input="challanTypeChange()" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
+                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8595;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8593;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                                &#8593; &#8595;
+                                                            </span>
+                                                        </template>
+                                                        <template v-else-if="column.orderable && index == 11">
+                                                            <input type="text" name="filter" id="po_no_search" v-model="options.filter.po_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white; width: 150px">
                                                             <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
@@ -232,6 +244,21 @@
                                                             </template>
                                                             <template v-if="column.key === 'dispatch_by'">
                                                                 {{ row.dispatch_by }} <br> {{ dateTime(row.dispatch_datetime) }}
+                                                            </template>
+                                                            <template v-if="column.key === 'po_numbers'">
+                                                                <span v-for="(val, i) in getVisibleValues(row, row_index)" :key="i">
+                                                                    {{ val }}<span v-if="i !== getVisibleValues(row, row_index).length - 1">, </span>
+                                                                </span>
+
+                                                                <!-- Show "..." if not expanded and there's more -->
+                                                                <span v-if="!expandedRows[row_index] && row.po_numbers.length > 2">
+                                                                    <a href="#" @click="toggleRow(row)"> ...</a>
+                                                                </span>
+
+                                                                <!-- Show "show less" if expanded -->
+                                                                <!-- <span v-if="expandedRows[row_index] && row.po_numbers.length > 2">
+                                                                    <a href="#" @click.prevent="toggleRow(row_index)"> show less</a>
+                                                                </span> -->
                                                             </template>
                                                            <template v-else>
                                                                 {{ row[column.key] }}
@@ -332,6 +359,39 @@
             </div>
         </div>
         <!-- /.page-content -->
+        <!-- <div class="modal fade" v-if="poNumbersModal" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true"> -->
+        <div id="po_number_modal" v-if="poNumbersModal" role="dialog" aria-labelledby="po_number_modal" class="modal fade show"
+        aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="po_number_modal_title">PO Numbers</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close" @click="poModalClose">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <table class="table table-bordered">
+                            <tr>
+                                <th class="py-1">Challan No</th>
+                                <td class="py-1">{{ poInfo?.challan_no }}</td>
+                            </tr>
+                            <tr>
+                                <th class="py-1">Challan Date</th>
+                                <td class="py-1">{{ poInfo?.challan_date }}</td>
+                            </tr>
+                            <tr>
+                                <th class="py-1">Unit</th>
+                                <td class="py-1">{{ poInfo?.hr_unit_short_name }}</td>
+                            </tr>
+                        </table>
+                        <ul style="column-count: 3; padding-left: 20px;">
+                            <li v-for="(po, i) in poNumbers" :key="i">{{ po }}</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -356,7 +416,11 @@ import moment from "moment-timezone";
                 viewChallanId: null,
                 editChallanId: null,
                 cloneChallanId: null,
+                expandedRows: {},
                 viewModal: false,
+                poNumbersModal: false,
+                poNumbers: "",
+                poInfo: {},
                 viewData: {},
                 createModal: false,
                 createData: {},
@@ -413,6 +477,14 @@ import moment from "moment-timezone";
                             textAlign: "center",
                         },
                         {
+                            title: "Input Time",
+                            type: "text",
+                            key: "create_time",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
                             title: "Buyer",
                             type: "text",
                             key: "b_name",
@@ -462,6 +534,14 @@ import moment from "moment-timezone";
                             textAlign: "center",
                         },
                         {
+                            title: "PO Numbers",
+                            type: "text",
+                            key: "po_numbers",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
                             title: "Dispatch By",
                             type: "text",
                             key: "dispatch_by",
@@ -501,7 +581,8 @@ import moment from "moment-timezone";
                         shipping_mode_name: "",
                         challan_type_name: "",
                         from_date:'',
-                        to_date:''
+                        to_date:'',
+                        po_no: '',
                     },
                 },
                 tableData: [],
@@ -530,6 +611,9 @@ import moment from "moment-timezone";
             "options.filter.challan_no": function () {
                 this.getListData();
             },
+            "options.filter.po_no": function () {
+                this.getListData();
+            },
             "options.filter.unit_name": function () {
                 this.getListData();
             },
@@ -542,7 +626,16 @@ import moment from "moment-timezone";
         },
 
         created() {},
-        computed: {},
+        computed: {
+            // visibleValues(values) {
+            //     let val = [values];
+            //     return this.showAllPOs ? val : val.slice(0, 2);
+            // },
+            // remainingValues(values) {
+            //     let val = [values];
+            //     return val.slice(2);
+            // }
+        },
         methods: {
             dateTime(value)
             {
@@ -705,6 +798,22 @@ import moment from "moment-timezone";
 
                 this.viewModal = true;
             },
+            toggleRow(row) {
+                this.poNumbersModal = true;
+                this.poNumbers = row.po_numbers;
+                this.poInfo = row;
+                console.log(this.poInfo);
+                // this.$set(this.expandedRows, index, !this.expandedRows[index]);
+            },
+            getVisibleValues(row, index) {                
+                if (this.expandedRows[index]) {                    
+                    return row.po_numbers;
+                }
+                return row.po_numbers.slice(0, 2);
+            },
+            poModalClose(){
+                this.poNumbersModal = false;
+            }
         },
     };
 </script>

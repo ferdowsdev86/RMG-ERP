@@ -45,7 +45,7 @@
                                         <td><b>Color</b></td>
                                         <td><b>:</b> {{ statement.clr_name }}</td>
                                         <td><b>Color Qty</b></td>
-                                        <td><b>:</b> {{ statement.clr_qty }}</td>
+                                        <td><b>:</b> {{ statement.clr_qty }}, <b>Excess Cut -{{ statement.excess_cut_prctg }}%</b></td>
                                         
                                     </tr>
                                     <tr>
@@ -55,8 +55,8 @@
                                         <td><b>:</b> {{ statement.line_name }}</td>
                                         <td><b>Input Date</b></td>
                                         <td><b>:</b> {{ statement.statement_date }}</td>
-                                        <td><b>Excess Cut %</b></td>
-                                        <td><b>:</b> {{ statement.excess_cut_prctg }}%</td>
+                                        <td><b>Style</b></td>
+                                        <td><b>:</b> {{ statement.stl_no }}</td>
                                     </tr>
                                 </tbody>
                             </table>    
@@ -70,13 +70,13 @@
                                 <thead>
                                     <tr>
                                         <th>{{ statement.cut_marker }}</th>
-                                        <th>PO</th>
-                                        <th v-for="size in statement_data.sizes" :key="size.size_no">
+                                        <th style="text-align: center;">PO</th>
+                                        <th style="text-align: center;" v-for="size in statement_data.sizes" :key="size.size_no">
                                             {{ size.size_no }}
                                         </th>
-                                        <th>Total</th>
-                                        <th>Delivery Date</th>
-                                        <th>Country</th>
+                                        <th style="text-align: center;">Total</th>
+                                        <th style="text-align: center;">Delivery Date</th>
+                                        <th style="text-align: center;">Country</th>
                                     </tr>
                                 </thead>
                                 <tbody>

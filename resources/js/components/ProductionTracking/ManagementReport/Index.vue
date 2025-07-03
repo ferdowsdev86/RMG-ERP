@@ -84,6 +84,12 @@
                         <label for="ind_style_id">Style</label>
                     </div>
                 </div>
+                <div class="col pb-0 " v-if="indStyleInputSection && mobileFilterSection">
+                    <div class="form-group mb-0 has-float-label">
+                        <input type="text" v-model="fields.stl_no" class="form-control" id="input_style_no" placeholder="Search Style No" autocomplete="off" />
+                        <label for="input_style_no">Style</label>
+                    </div>
+                </div>
                 <div class="col pb-0 " v-if="orderSection && mobileFilterSection">
                     <div class="form-group mb-0 has-float-label">
                         <v-select v-model="fields.order_id" :filterable="true" :options="order_list" label="order_code" :reduce="(order) =>order.order_id" id="order_id" @search="onOrderSearch" placeholder="Search order No. ...">
@@ -93,6 +99,16 @@
                         </v-select>
                         <label for="order_id">Order No.</label>
                         <small v-if="errors.order_id" class="text-danger">{{errors.order_id[0]}}</small>
+                    </div>
+                </div>
+                <div class="col pb-0 " v-if="orderSection && mobileFilterSection">
+                    <div class="form-group mb-0 has-float-label">
+                        <v-select v-model="fields.os_order_id" :filterable="true" :options="os_order_list" label="os_order_code" :reduce="(order) =>order.id" id="os_order_id" @search="onGSLOrderSearch" placeholder="Search order No. ...">
+                            <template slot="no-options">
+                                Type to search Order No. ...
+                            </template>
+                        </v-select>
+                        <label for="order_id">GSL Order No.</label>
                     </div>
                 </div>
                 <div class="col pb-0 " v-if="poSection && mobileFilterSection">
@@ -187,10 +203,10 @@
                     </div>
                 </template>
                 <template v-else-if="fields.report_type === 'sewing_line_wise'">
-                    <SewingWIPReport :tableData="tableData" :headerData="headerData" :by_qr="by_qr" :fields="fields" />
+                    <SewingWIPReport :tableData="tableData" :fields="fields" />
                 </template>
                 <template v-else-if="fields.report_type === 'finishing_line_wise'">
-                    <FinishingWIPReport :tableData="tableData" :headerData="headerData" :by_qr="by_qr" :fields="fields" />
+                    <FinishingWIPReport :tableData="tableData" :fields="fields" />
                 </template>
                 <template v-else-if="fields.report_type === 'shipment_status'">
                     <ShipmentStatus :tableData="tableData" :headerData="headerData" :by_qr="by_qr" :fields="fields" />
@@ -266,7 +282,9 @@ export default {
                 po_ids:[],
                 action:'web',
                 stl_id:'',
+                stl_no:'',
                 order_id:'',
+                os_order_id:'',
                 buyer_id:'',
                 po_no:'',
                 from_delivery_date:'',
@@ -279,6 +297,7 @@ export default {
             styleList:[],
             poList:[],
             order_list:[],
+            os_order_list:[],
             tableData: [],
             headerData: [],
             by_qr: [],
@@ -299,6 +318,7 @@ export default {
             floorSection:true,
             styleSection:false,
             indStyleSection:false,
+            indStyleInputSection:false,
             orderSection:false,
             poInputSection:false,
             poSection:false,
@@ -490,18 +510,18 @@ export default {
                 axios
                     .post("/production-tracking/sewing_wip_report_new", this.fields)
                     .then((response) => {
-                        if (response.data.type === "success") {
-                            this.tableData = response.data.value;
-                            this.headerData = response.data.heading;
-                            this.by_qr = response.data.by_qr;
+                        // if (response.data.type === "success") {
+                            this.tableData = response.data;
+                            // this.headerData = response.data.heading;
+                            // this.by_qr = response.data.by_qr;
                             this.loading = false;
                             window.scrollTo({
                                 top: 300,
                                 behavior: 'smooth'
                             });
-                        } else {
-                            $.notify(response.data.message, response.data.type);
-                        }
+                        // } else {
+                        //     $.notify(response.data.message, response.data.type);
+                        // }
                     })
                     .catch((error) => {
                         console.log(error);
@@ -565,14 +585,15 @@ export default {
                 axios
                     .post("/production-tracking/finishing_wip_report", this.fields)
                     .then((response) => {
-                        if (response.data.type === "success") {
-                            this.tableData = response.data.value;
-                            this.headerData = response.data.heading;
-                            this.by_qr = response.data.by_qr;
-                            this.loading = false;
-                        } else {
-                            $.notify(response.data.message, response.data.type);
-                        }
+                        this.loading = false;
+                        // if (response.data.type === "success") {
+                            this.tableData = response.data;
+                            // this.headerData = response.data.heading;
+                            // this.by_qr = response.data.by_qr;
+
+                        // } else {
+                        //     $.notify(response.data.message, response.data.type);
+                        // }
                     })
                     .catch((error) => {
                         console.log(error);
@@ -612,6 +633,7 @@ export default {
             this.floorSection=true;
             this.styleSection=false;
             this.indStyleSection=false;
+            this.indStyleInputSection=false;
             this.poSection=false;
             this.poInputSection=false;
             this.orderSection=false;
@@ -642,7 +664,8 @@ export default {
             {
                 this.ship_flag = true;
                 this.floorSection=false;
-                this.indStyleSection=true;
+                this.indStyleSection=false;
+                this.indStyleInputSection=true;
                 this.poInputSection=true;
                 this.orderSection=true;
                 // this.fields.production_date = this.attributes.today;
@@ -795,6 +818,26 @@ export default {
                     axios.get(`/production/buyer-order-list?search_text=${search}&b_id=`)
                         .then((response) => {
                             this.order_list = response.data;
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                }, 1000);
+            }
+        },
+        onGSLOrderSearch(search, loading) {
+            if (search.length) {
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    loading(true);
+                    this.os_order_list = [];
+                    axios.get(`/production/gsl-order-list?search_text=${search}`)
+                        .then((response) => {
+                            this.os_order_list = response.data;
                         })
                         .catch((error) => {
                             console.log(error);

@@ -64,7 +64,26 @@ $(items).each(function(key){
         height : 100
     });
 
-    var cont = this.name +'\nAsset Code: '+this.asset_code;
+    var cont = this.name;
+    if(this.invoice_number){
+        cont += '\nInv: '+this.invoice_number;
+    }
+    if(this.vendor){
+        cont += '\nVendor: '+ this.vendor;
+    }
+    if(this.purchase_date){
+        cont += '\nPurc: '+this.purchase_date;
+    }
+    if(this.assign_date){
+        cont += '\nAssigned: '+this.assign_date;
+    }
+    if(this.serial_number){
+        cont += '\nSl: '+ this.serial_number;
+    }
+    if(this.assign_to){
+        cont += '\nAssign to '+ (this.version ? '('+this.version+')' : '') +': '+this.assign_to;
+    }
+    //  + +'\nVendor: '+ (this.vendor ? this.vendor : 'N/A') +'\nPurc: '+this.purchase_date +'\nAssigned: '+this.assign_date +'\nSl: '+ (this.serial_number ? this.serial_number : 'N/A') +'\nAssign to '+ (this.version ? '('+this.version+')' : '') +': '+this.assign_to;
     qrcode.makeCode(cont);
 });
 </script>

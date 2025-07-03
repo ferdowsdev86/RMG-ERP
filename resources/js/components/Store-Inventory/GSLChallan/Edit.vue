@@ -111,7 +111,7 @@
                                 <div class="form-group has-float-label  mb-0">
                                     <input type="text" id="licence_no" v-model="inputField.licence_no"
                                         class="form-control" />
-                                    <label for="licence_no">Licence Number</label>
+                                    <label for="licence_no">Lock No</label>
                                 </div>
                             </div>
                             <div class="col-md-2">
@@ -134,12 +134,15 @@
                                             <th class="bg-primary sticky-head text-center"><i
                                                     class="fa fa-trash text-white"></i></th>
                                             <th class="bg-primary sticky-head text-center">Sl</th>
+                                            <th class="bg-primary sticky-head text-center">Challan No.</th>
                                             <th class="bg-primary sticky-head text-center">Roll No.</th>
                                             <th class="bg-primary sticky-head text-center">Supplier Roll No.</th>
                                             <th class="bg-primary sticky-head text-center">Order</th>
                                             <th class="bg-primary sticky-head text-center">Style</th>
                                             <th class="bg-primary sticky-head text-center">Season</th>
                                             <th class="bg-primary sticky-head text-center">Color</th>
+                                            <th class="bg-primary sticky-head text-center">Article</th>
+                                            <th class="bg-primary sticky-head text-center">Pkg</th>
                                             <th class="bg-primary sticky-head text-center">Qty (Yds)</th>
                                             <th class="bg-primary sticky-head text-center">Shade</th>
                                             <th class="bg-primary sticky-head text-center">Pattern</th>
@@ -156,12 +159,15 @@
                                                 <td class="text-center"><button type="button" class="btn btn-sm btn-danger"  @click="removeRoll(i)"><i class="fa fa-trash"
                                                        ></i></button></td>
                                                 <td class="text-center">{{ i+1 }}</td>
+                                                <td class="text-center">{{ roll.challan_no }}</td>
                                                 <td class="text-center">{{ roll.roll_no }}</td>
                                                 <td class="text-center">{{ roll.sup_roll_no }}</td>
                                                 <td class="text-center">{{ roll.os_order_code }}</td>
                                                 <td class="text-center">{{ roll.style }}</td>
                                                 <td class="text-center">{{ roll.season }}</td>
                                                 <td class="text-center">{{ roll.clr_name }}</td>
+                                                <td class="text-center">{{ roll.art_name }}</td>
+                                                <td class="text-center">{{ roll.package }}</td>
                                                 <td class="text-center">{{ roll.inv_yds }}</td>
                                                 <td class="text-center">{{ roll.shade }}</td>
                                                 <td class="text-center">{{ roll.shrinkage_group }}</td>
@@ -178,7 +184,7 @@
                                         </template>
                                         <template v-else>
                                             <tr>
-                                                <td colspan="14" class="text-center text-danger font-weight-bold">No
+                                                <td colspan="17" class="text-center text-danger font-weight-bold">No
                                                     Data Available</td>
                                             </tr>
                                         </template>
@@ -213,25 +219,25 @@
                                 <div class="row">
                                     <div class="col-md-2">
                                         <div class="form-group mb-0 has-float-label select-search-group">
-                                            <input type="text" v-model="search_params.challan_no" class="form-control">
+                                            <input type="text" v-model="search_params.challan_no" @keydown.enter="getRollList()" class="form-control">
                                             <label>Challan No</label>
                                         </div>
                                     </div>
                                     <div class="col-md-2">
                                         <div class="form-group mb-0 has-float-label select-search-group">
-                                            <input type="text" v-model="search_params.package" class="form-control">
+                                            <input type="text" v-model="search_params.package" @keydown.enter="getRollList()" class="form-control">
                                             <label>Package</label>
                                         </div>
                                     </div>
                                     <div class="col-md-2">
                                         <div class="form-group mb-0 has-float-label select-search-group">
-                                            <input type="text" v-model="search_params.roll_no" class="form-control">
+                                            <input type="text" v-model="search_params.roll_no" @keydown.enter="getRollList()" class="form-control">
                                             <label>Roll No</label>
                                         </div>
                                     </div>
                                     <div class="col-md-2">
                                         <div class="form-group mb-0 has-float-label select-search-group">
-                                            <input type="text" v-model="search_params.sup_roll_no"
+                                            <input type="text" v-model="search_params.sup_roll_no" @keydown.enter="getRollList()"
                                                 class="form-control">
                                             <label>Supplier Roll No</label>
                                         </div>
@@ -253,7 +259,7 @@
                                         <div class="form-group mb-0 has-float-label">
                                             <v-select v-model="search_params.os_order_code" :filterable="true"
                                                 :options="orders" label="order_code" :reduce="(order) =>order.os_order_code"
-                                                id="order_id" @search="onOrderSearch"
+                                                id="order_id" @search="onOrderSearch" @input="getRollList()"
                                                 placeholder="Search order No. ...">
                                                 <template slot="no-options">
                                                     Type to search Order No. ...
@@ -262,12 +268,12 @@
                                             <label for="order_id">Order No.</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2 pb-0 ">
+                                    <div class="col-md-1 pb-0 ">
                                         <div class="form-group mb-0 has-float-label">
-                                            <button type="button" class="btn btn-sm btn-outline-success"
-                                                @click="getRollList()"><i class="fa fa-search"></i> Search</button>
+                                            <!-- <button type="button" class="btn btn-sm btn-outline-success"
+                                                @click="getRollList()"><i class="fa fa-search"></i> Search</button> -->
                                             <button type="button" class="btn btn-sm btn-outline-danger ml-3"
-                                                @click="resetData()"><i class="fa fa-undo"></i> Reset</button>
+                                                @click="resetData()"><i class="fa fa-undo"></i></button>
                                         </div>
                                     </div>
                                 </div>
@@ -284,12 +290,15 @@
                                                 </th>
                                                 <th class="text-center sticky-head" scope="col">SL</th>
                                                 <th class="text-center sticky-head" scope="col">Buyer</th>
+                                                <th class="text-center sticky-head" scope="col">Challan</th>
                                                 <th class="text-center sticky-head" scope="col">Roll No</th>
                                                 <th class="text-center sticky-head" scope="col">Supplier Roll No</th>
                                                 <th class="text-center sticky-head" scope="col">Order Code</th>
                                                 <th class="text-center sticky-head" scope="col">Style</th>
                                                 <th class="text-center sticky-head" scope="col">Season</th>
                                                 <th class="text-center sticky-head" scope="col">Color</th>
+                                                <th class="text-center sticky-head" scope="col">Article</th>
+                                                <th class="text-center sticky-head" scope="col">Pkg</th>
                                                 <th class="text-center sticky-head" scope="col">Shade</th>
                                                 <th class="text-center sticky-head" scope="col">Pattern</th>
                                                 <th class="text-center sticky-head" scope="col">Qty (Yds)</th>
@@ -298,7 +307,7 @@
                                         <tbody>
                                             <template v-if="rollLoader">
                                                 <tr>
-                                                    <td colspan="12" class="text-center"><i
+                                                    <td colspan="15" class="text-center"><i
                                                             class="fa fa-spinner fa-spin fa-2x text-primary"></i></td>
                                                 </tr>
                                             </template>
@@ -308,17 +317,19 @@
                                                         <td>
                                                             <input type="checkbox"
                                                                 :checked="inputField.rolls.map(roll => roll.roll_no).includes(roll.roll_no) ? true  : false"
-                                                                v-model="inputField.rolls" :value="roll"
-                                                                @change="selectSingleItem()" />
+                                                                v-model="inputField.rolls" :value="roll" />
                                                         </td>
                                                          <td class="text-center">{{ index+1 }}</td>
                                                         <td class="text-center">{{ $parent.buyers[roll.buyer_id] }}</td>
+                                                        <td class="text-center">{{ roll.challan_no }}</td>
                                                         <td class="text-center">{{ roll.roll_no }}</td>
                                                         <td class="text-center">{{ roll.sup_roll_no }}</td>
                                                         <td class="text-center">{{ roll.os_order_code }}</td>
                                                         <td class="text-center">{{ roll.style }}</td>
                                                         <td class="text-center">{{ roll.season }}</td>
                                                         <td class="text-center">{{ roll.clr_name }}</td>
+                                                        <td class="text-center">{{ roll.art_name }}</td>
+                                                        <td class="text-center">{{ roll.package }}</td>
                                                         <td class="text-center">{{ roll.shade }}</td>
                                                         <td class="text-center">{{ roll.shrinkage_group }}</td>
                                                         <td class="text-center">{{ roll.inv_yds }}</td>
@@ -326,7 +337,7 @@
                                                 </template>
                                                 <template v-else>
                                                     <tr>
-                                                        <td colspan="12" class="text-center text-danger"><b>No Data
+                                                        <td colspan="15" class="text-center text-danger"><b>No Data
                                                                 Available</b></td>
                                                     </tr>
                                                 </template>
@@ -391,6 +402,19 @@ export default {
 
     },
     methods: {
+        selectAll()
+        {
+            this.checkAll = !this.checkAll;
+            if(this.checkAll === true)
+            {
+                 this.inputField.rolls = [...this.inputField.rolls,...this.roll_list];
+            }else{
+                const rollNumbersToRemove = this.roll_list.map(r => r.roll_no); // adjust key if needed
+                this.inputField.rolls = this.inputField.rolls.filter(r =>
+                    !rollNumbersToRemove.includes(r.roll_no) // or just `!rollNumbersToRemove.includes(r)` if it's array of roll numbers
+                );
+            }
+        },
         rollModal(){
             if(!this.inputField.os_unit_id)
             {

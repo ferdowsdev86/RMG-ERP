@@ -576,6 +576,27 @@
                                 <div id="show_selected_wash_type">
                                     {!! $selectedWahsData !!}
                                 </div>
+
+                                <!-- selected stone data start -->
+                                 <div class="form-group has-float-label stone-types">
+                                    <button type="button" class="btn btn-primary btn-sm" id="stoneTypeModalId" style="border-radius: 5px;">Select Stone Type</button>
+                                    @hasanyrole('Super Admin|Merch Admin')
+                                    <a href="{{ url('merch/setup/stone_setup') }}" class="btn btn-sm btn-info" target="_blank">
+                                        <i class="fa fa-plus"></i>
+                                    </a>
+                                    @endhasanyrole
+                                </div>
+
+                                 <div id="show_selected_stone_type" class="mb-3">
+                                    <h4 class="border-bottom mb-2"> List of Stone Type </h4>
+                                    <div class='row'>
+                                    @foreach($selectedStones as $selectedStone)
+                                        <div class="col-lg-6 stone-type-remove"><div class="d-flex align-items-center justify-content-between border-1 px-2 py-1">{{ $selectedStone->stone_name }}<input type="hidden" name="stone[]" class="stoneType" value="{{ $selectedStone->mr_cat_item_id }}"><i class="fa fa-times-circle remove-stone-type float-right fa-2x"></i></div></div>
+                                    @endforeach
+                                    </div>
+                                 </div>
+                                <!-- selected stone data end -->
+                                 
                                 <div class="form-group ">
                                     @if($style->costing_status != 1)
                                     <button type="button" class="btn btn-primary btn-sm" id="specialMachineModalId"
@@ -819,7 +840,52 @@
         </div>
     </div>
 </div>
-
+<!-- stone type modal start -->
+<div class="modal fade" id="stoneTypeModal" tabindex="-1" role="dialog" aria-labelledby="stoneTypeModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header py-2 align-items-center">
+        <h3 class="modal-title font-weight-bold" id="stoneTypeModalLabel">Stone Types</h3>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+            @foreach($stone_types as $stone_type)
+            <div class="col-lg-4">
+                <h4 class="mb-2 px-2 bg-aliceblue">{{ $stone_type['sub_cat'] }}</h4>
+                <ul style="list-style: none; padding-left: 15px;">
+                    @if($stone_type['items'])
+                        @foreach($stone_type['items'] as $item)
+                            @php $selectedStoneType = "";@endphp
+                            @if($selectedStones)
+                                @foreach($selectedStones as $selectedStone)
+                                    @if($selectedStone->mr_cat_item_id == $item['id'])
+                                        @php $selectedStoneType = "checked";@endphp
+                                    @endif
+                                @endforeach
+                            @endif
+                        <li>
+                            <label class="mb-0">
+                                <input type="checkbox" name="stone_types[]" class="stone_types stone_types_{{ $item['id'] }}" value="{{ $item['id'] }}" label="{{ $item['name'] }}" {{ $selectedStoneType }}> {{ $item['name'] }}
+                            </label>
+                        </li>
+                        @endforeach
+                    @endif    
+                </ul>                
+            </div>
+            @endforeach    
+        </div>        
+      </div>
+      <div class="modal-footer">
+        <!-- <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal">Close</button> -->
+        <button type="button" class="btn btn-primary btn-sm" id="stoneTypeSelections">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- stone type modal end -->
 @include('merch.modals.add_garment_type')
 @include('merch.modals.add_season')
 @include('merch.modals.add_size_group')
@@ -828,6 +894,29 @@
 <script src="{{ asset('assets/js/bootstrap4-toggle.min.js') }}"></script>
 <script type="text/javascript">
     var url = "{{ url('/') }}";
+
+    //stone type section start
+    $(document).on("click", "#stoneTypeSelections", function(){
+        var cont = "";
+        $(".stone_types:checked").each(function(){
+            cont += '<div class="col-lg-6 stone-type-remove"><div class="d-flex align-items-center justify-content-between border-1 px-2 py-1">'+$(this).attr('label')+'<input type="hidden" name="stone[]" class="stoneType" value="'+$(this).val()+'"><i class="fa fa-times-circle remove-stone-type float-right fa-2x"></i></div></div>';
+        });
+        
+        $("#stoneTypeModal").modal("hide");
+        $("#show_selected_stone_type").html("<div class='row'>"+cont+"</div>");
+    });
+
+    $(document).on("click", ".remove-stone-type", function(){
+        var tsId = $(this).parents('.stone-type-remove').find('.stoneType').val();
+        $(this).parents('.stone-type-remove').remove();
+        $(".stone_types_"+tsId).prop('checked', false);
+    });
+
+    $(document).on("click", "#stoneTypeModalId", function(){
+        $("#stoneTypeModal").modal();
+    });
+    //stone type section end
+
             //autocomplete placement script
             var smvOperation = @json($operationTypeWiseSmv);
             var smv = @json($operationSmv);
@@ -1302,6 +1391,11 @@
                         if ($(this).prop("checked") == true) {
                             if ($(this).data('name').toLowerCase() == 'wash') {
                                 $(".wash").show();
+                                $("#stoneTypeModal").modal("hide");
+                            } else if(name == 'Stone Attachment'){
+                                $(".wash").addClass('d-none');
+                                $("#stoneTypeModal").modal();
+                                $(".stone-types").removeClass('d-none');
                             }
                             data +=
                                 '<div class="col-sm-2 text-center pr-2 pl-0"><div class="opr-item"><img style="width:45px;" src="' +

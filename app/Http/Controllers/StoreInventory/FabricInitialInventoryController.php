@@ -220,7 +220,7 @@ class FabricInitialInventoryController extends Controller
         $colors = collect(DB::table('mbm_store_inventory.fabric_colors')
             ->selectRaw("id,pm_clr_id as clr_id,pm_clr_name as clr_name,pm_clr_addt_name as clr_addt_name,
         CONCAT_WS(' | ',pm_clr_name,pm_clr_addt_name) as clr_combine_name,art_id,null as width,total_roll,order_color, dispo_no")
-            ->where('gi_id', $id)
+            // ->whereIn('gi_id', $id)
             ->whereIn('id', array_keys(collect($rolls)->all()))
             ->orderBy('id', 'asc')
             ->get())->map(function ($q) use ($rolls) {
@@ -309,7 +309,7 @@ class FabricInitialInventoryController extends Controller
                     'a.art_name',
                     DB::raw("CASE WHEN pid.uom = 3 THEN 'Mtr' WHEN pid.uom = 6 THEN 'Yds' WHEN pid.uom = 11 THEN 'Kg' END as uom_name"),
                     DB::raw("CASE WHEN pid.uom = 3 THEN ROUND(icp.qty * 1.09361, 2) WHEN pid.uom = 6 THEN icp.qty WHEN pid.uom = 11 THEN ROUND(((icp.qty * 1000)/pid.gsm) * (1/(COALESCE(pid.cw, 0) * 0.0254)) * 1.196, 2) END as pi_qty_in_yds"),
-                    'pid.uom', 'pid.cw', 'pid.gsm', 
+                    'pid.uom', 'pid.cw', 'pid.gsm',
                     DB::raw("ROUND(COALESCE(pid.cw, 0) * 0.0254, 2) as cw_mtr, 0 as cw_edit_mode, 0 as gsm_edit_mode")
                 )
                 ->get();
@@ -340,7 +340,7 @@ class FabricInitialInventoryController extends Controller
                     DB::raw("CONCAT_WS('_',dgi.pi_id,pd.order_id) as order_pi"),
                     DB::raw("CASE WHEN pd.uom = 3 THEN 'Mtr' WHEN pd.uom = 6 THEN 'Yds' WHEN pd.uom = 12 THEN 'Kg' END as uom_name"),
                     DB::raw("CASE WHEN pd.uom = 3 THEN ROUND(pd.pi_qty * 1.09361, 2) WHEN pd.uom = 6 THEN pd.pi_qty WHEN pd.uom = 11 THEN ROUND(((pd.pi_qty * 1000)/pd.gsm) * (1/(COALESCE(pd.cw, 0) * 0.0254)) * 1.196, 2) END as pi_qty_in_yds"),
-                    "pd.uom", "pd.cw", "pd.gsm", 
+                    "pd.uom", "pd.cw", "pd.gsm",
                     DB::raw("ROUND(COALESCE(pd.cw, 0) * 0.0254, 2) as cw_mtr, 0 as cw_edit_mode, 0 as gsm_edit_mode")
                 )->get();
         }
@@ -448,7 +448,7 @@ class FabricInitialInventoryController extends Controller
 
                 return $item;
             }
-            
+
         });
 
         // dd($warehouses, $bins);
@@ -551,7 +551,7 @@ class FabricInitialInventoryController extends Controller
                     $order->pi_qty_in_yds = $piOrder->pi_qty_in_yds;
                     $order->cw = $piOrder->cw;
                     $order->gsm = $piOrder->gsm;
-                    
+
                     return $order;
                 });
                 $clr->import_qty = collect($clr->orders)->sum('import_qty');
@@ -641,7 +641,7 @@ class FabricInitialInventoryController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            
+
             $total_color        = count($request->colors);
             $count_color        = 0;
             $gateIn             = GateIn::find($request->gi_id);
@@ -1523,7 +1523,7 @@ class FabricInitialInventoryController extends Controller
 
     /**
      * Save bin no in roll
-     * 
+     *
      * @param \Illuminate\Http\Request $request
      * @throws \App\Exceptions\UserDisplayableException
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response

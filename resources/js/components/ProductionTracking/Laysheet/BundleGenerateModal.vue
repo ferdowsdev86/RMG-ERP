@@ -98,7 +98,7 @@
                                         </tr>
                                         <tr>
                                             <td><b>STYLE</b></td>
-                                            <td colspan="3"><b>:</b> {{ item.stl_no }} {{ item.se_name }}</td>
+                                            <td colspan="3"><b>:</b> {{ item.gsl_style ? item.gsl_style :  item.stl_no+' '+item.se_name }}</td>
                                             <td><b>STYLE DESCRIPTION</b></td>
                                             <td colspan="3"><b>:</b> {{ item.stl_description }}</td>
 
@@ -260,7 +260,11 @@
                                                         <a v-else>-</a>
                                                     </td>
                                                     <td class="text-center">
-                                                        <a v-if="marker_statements.lock_status === 1 && typeof marker_statements.bundle_id !== 'undefined' && marker_statements.bundle_id !== ''" @click="bundleSlip(marker_statements)" data-toggle="tooltip" data-placement="top" title="Bundle Slip" data-original-title="Bundle Slip" class="btn btn-sm btn-outline-success p-0"><i class="las la-file-contract row_icon"></i></a>
+                                                        <!-- <a v-if="marker_statements.lock_status === 1 && typeof marker_statements.bundle_id !== 'undefined' && marker_statements.bundle_id !== ''" @click="bundleSlip(marker_statements)" data-toggle="tooltip" data-placement="top" title="Bundle Slip" data-original-title="Bundle Slip" class="btn btn-sm btn-outline-success p-0"><i class="las la-file-contract row_icon"></i></a> -->
+                                                        <template v-if="marker_statements.lock_status === 1 && typeof marker_statements.bundle_id !== 'undefined' && marker_statements.bundle_id !== ''">
+                                                            <a v-if="marker_statements.laysheet_status == 2" @click="bundleSlip(marker_statements)" data-toggle="tooltip" data-placement="top" title="Bundle Slip" data-original-title="Bundle Slip" class="btn btn-sm btn-outline-success p-0"><i class="las la-file-contract row_icon"></i></a>
+                                                            <span v-else class="badge badge-danger">Laysheet Approval Pending</span>
+                                                        </template>
                                                         <a v-else>-</a>
                                                     </td>
                                                 </tr>

@@ -72,6 +72,9 @@
                                                                 <!-- {{ row.clr_id > 0 ? row.clr_code_name : (JSON.parse(row.clr_data).length > 0 ? JSON.parse(row.clr_data).map(item => item.clr_name+' | '+item.clr_addt_name).join(', ') : '') }} -->
                                                                 {{ getClrCode(row) }}
                                                             </template>
+                                                            <template v-else-if="column.key == 'stl_no'">
+                                                                {{ row.gsl_style ? row.gsl_style : row.stl_no }}
+                                                            </template>
 
                                                             <template v-else>
                                                                 {{ row[column.key] }}
@@ -193,6 +196,18 @@
                                         <div class="col-md-2 pr-0 pt-0">
 
                                             <div class="form-group has-float-label has-required">
+                                                <v-select v-model="fields.unit_id" :options="data.units" label="hr_unit_short_name"
+                                                    :reduce="(b) =>b.hr_unit_id" id="hr_unit_id" placeholder="Search Unit ...">
+                                                    <template slot="no-options">
+                                                        Type to search unit ...
+                                                    </template>
+                                                </v-select>
+                                                <label for="hr_unit_id">Unit</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2 pr-0 pt-0">
+
+                                            <div class="form-group has-float-label has-required">
                                                 <v-select v-model="fields.b_id" @input="getStyleList" :options="data.buyers" label="b_name"
                                                     :reduce="(b) =>b.b_id" id="b_id" placeholder="Search Buyer No. ...">
                                                     <template slot="no-options">
@@ -218,12 +233,18 @@
                                         </div>
                                         <div class="col-md-2 pr-0 pt-0 pl-1">
                                             <div class="form-group has-float-label has-required">
-                                                <v-select v-model="fields.stl_id"  :options="style_list" label="stl_no"
-                                                    :reduce="(stl) =>stl.stl_id" id="stl_id" placeholder="Search Style No. ...">
-                                                    <template slot="no-options">
-                                                        Type to search style ...
-                                                    </template>
-                                                </v-select>
+                                                <template v-if="parseInt(fields.b_id) === 186">
+                                                    <input type="text" class="form-control" id="gsl_style" readonly v-model="fields.gsl_style" autocomplete="off" />
+                                                </template>
+                                                <template v-else>
+                                                    <v-select v-model="fields.stl_id"  :options="style_list" label="stl_no"
+                                                        :reduce="(stl) =>stl.stl_id" id="stl_id" placeholder="Search Style No. ...">
+                                                        <template slot="no-options">
+                                                            Type to search style ...
+                                                        </template>
+                                                    </v-select>
+                                                </template>
+
                                                 <label for="stl_id">Style</label>
                                                 <small v-if="errors.stl_id" class="text-danger">{{errors.stl_id[0]}}</small>
                                             </div>
@@ -1225,7 +1246,15 @@ export default {
                         title: "SL",
                         type: "sl",
                         isVisible: true,
-                        orderable: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "CPM",
+                        type: "text",
+                        key: "id",
+                        isVisible: true,
+                        orderable: false,
                         textAlign:'center'
                     },
                     {
@@ -1387,13 +1416,16 @@ export default {
             disableDraggable: true,
             order_po_data: [],
             draggedIndex: null,
+            style_text:null
         };
     },
     created(){
 
     },
     mounted() {
+        this.fields.unit_id = this.data.user_unit_id;
         this.getListData();
+
     },
     computed: {
         filteredOptions() {
@@ -2009,12 +2041,15 @@ export default {
             this.loading = false;
             this.po_expand = false;
             this.sendToCadBtnDisable = this.sendToCadBtnLoader = false;
+            this.style_text = null;
             this.fields = {
                 id:"",
+                unit_id:this.data.user_unit_id,
                 b_id:"",
                 stl_id:"",
                 stl_description:"",
                 order_id:[],
+                order_data:[],
                 order_qty:"",
                 clr_id:[],
                 clr_qty:"",
@@ -2046,7 +2081,8 @@ export default {
                 sizes:[],
                 po_sizes:[],
                 markers:[],
-                remove_marker:[]
+                remove_marker:[],
+                gsl_style:null
 
             };
             this.shrinkages = [];
@@ -2274,51 +2310,56 @@ export default {
             this.statementViewModal = true;
         },
         save(){
-            if(this.fields.b_id)
+            if(this.fields.unit_id)
             {
-                if(this.fields.stl_id)
+                if(this.fields.b_id)
                 {
-                    if(this.fields.order_id)
+                    if(this.fields.stl_id)
                     {
-                        if(this.fields.clr_id)
+                        if(this.fields.order_id)
                         {
-                            if(parseFloat(this.fields.excess_cut_prctg) > 0)
+                            if(this.fields.clr_id)
                             {
                                 if(parseFloat(this.fields.excess_cut_prctg) > 0)
                                 {
-                                        this.btnLoader = true;
-                                        axios.post('/production/cut-plan',this.fields)
-                                        .then(res => {
-                                            this.btnLoader = false;
-                                            $.notify(res.data.message,res.data.status);
-                                            if(res.data.status === 'success')
-                                            {
-                                                this.dialog=false;
-                                                this.getListData();
-                                            }
+                                    if(parseFloat(this.fields.excess_cut_prctg) > 0)
+                                    {
+                                            this.btnLoader = true;
+                                            axios.post('/production/cut-plan',this.fields)
+                                            .then(res => {
+                                                this.btnLoader = false;
+                                                $.notify(res.data.message,res.data.status);
+                                                if(res.data.status === 'success')
+                                                {
+                                                    this.dialog=false;
+                                                    this.getListData();
+                                                }
 
-                                        })
-                                        .catch(err=>{
-                                            console.log(err);
-                                        });
+                                            })
+                                            .catch(err=>{
+                                                console.log(err);
+                                            });
 
+                                    }else{
+                                        $.notify('The sizes is required','error');
+                                    }
                                 }else{
-                                    $.notify('The sizes is required','error');
+                                    $.notify('The excess cut percentage is required','error');
                                 }
                             }else{
-                                $.notify('The excess cut percentage is required','error');
+                                $.notify('The color is required','error');
                             }
                         }else{
-                            $.notify('The color is required','error');
+                            $.notify('The order no is required','error');
                         }
                     }else{
-                        $.notify('The order no is required','error');
+                        $.notify('The style no required','error');
                     }
                 }else{
-                    $.notify('The style no required','error');
+                    $.notify('The buyer is required','error');
                 }
             }else{
-                $.notify('The buyer is required','error');
+                $.notify('The unit is required','error');
             }
         },
         addMoreMarker()
@@ -2379,9 +2420,10 @@ export default {
                                     return this.fields.order_id.includes(order.order_id);
                                 });
                     // console.log(order);
+                    this.fields.order_data = JSON.stringify(order);
                     this.fields.stl_id = order[0].stl_id;
                     this.fields.order_qty = order.reduce((total,item) => parseInt(total) + parseInt(item.order_qty||0),0);
-                    this.cutting_tables = Object.values(this.data.tables).length > 0 ? this.data.tables[parseInt(order[0].unit_id)] : [];
+                    this.cutting_tables = Object.values(this.data.tables).length > 0 ? this.data.tables[parseInt(this.fields.unit_id)] : [];
                     const cp_table = Object.values(this.cutting_tables).filter(item => item.type === 'Auto')[0];
                     this.fields.cp_table_id = cp_table ? cp_table.id : '';
                     this.fields.cp_table_width = cp_table ? cp_table.width : '';
@@ -2399,6 +2441,15 @@ export default {
                         this.getOrderList();
                     }
 
+                }
+
+                if(this.style_list.length === 0 && this.fields.stl_id){
+                    let order = this.order_list.filter((order) => {
+                        return this.fields.order_id.includes(order.order_id);
+                    });
+                    this.fields.gsl_style = order[0].stl_no;
+                    this.fields.stl_description = order[0].stl_description;
+                    this.fields.se_name = order[0].season;
                 }
                 if(this.clr_list.length > 0 && this.fields.clr_id.length > 0)
                 {
@@ -2476,9 +2527,10 @@ export default {
         },
         async getColorList() {
             if (this.fields.order_id.length > 0) {
+                this.setData();
                 this.clr_list = [];
                 await axios
-                    .post(`/production/order-wise-po-color-list`,{order_id:this.fields.order_id})
+                    .post(`/production/order-wise-po-color-list`,{order_id:this.fields.order_id,order_data:this.fields.order_data})
                     .then((response) => {
                         this.clr_list = response.data;
                     })
@@ -2486,7 +2538,7 @@ export default {
                         console.log(error);
                         this.errors = true;
                     });
-                this.setData();
+
             }
         },
         async getShrinkage(){
@@ -2532,7 +2584,8 @@ export default {
                         order_id:this.fields.order_id,
                         clr_id:this.fields.clr_id,
                         size_category_flag: size_category,
-                        buyer_id: this.fields.b_id
+                        buyer_id: this.fields.b_id,
+                        order_data:this.fields.order_data
                     })
                     .then((response) => {
                         this.fields.inseams = response.data.inseams;

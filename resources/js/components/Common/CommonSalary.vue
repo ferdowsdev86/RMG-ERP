@@ -95,6 +95,14 @@
                                                         <span style="font-weight: 600;">{{ k === 'doctors_advocates' ? 'Dcotors & Advocates' : stringUnderscoreReplace(k) }}</span>
                                                     </a>
                                                 </li>
+                                                <li>
+                                                    <a @click="active_index = 'income_data'" data-toggle="tab" class="amend-active-tav nav-link" role="tab"
+                                                    aria-controls="home" aria-selected="true"
+                                                        :href="`#tab_income_data`" :class="active_index === 'income_data' ? 'active' : ''">
+                                                        <i class="green ace-icon fa fa-file bigger-120"></i>
+                                                        <span style="font-weight: 600;">Income Statement Group</span>
+                                                    </a>
+                                                </li>
                                             </ul>
                                         </div>
                                         <hr />
@@ -364,6 +372,31 @@
                                                                         </table>
                                                                     </div>
                                                                 </template>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div :id="`#tab_income_data`" class="tab-pane" :class="active_index === 'income_data' ? ' in active' : ''">
+                                                        <div class="panel-body py-0">
+                                                            <div class="row">
+                                                                <table class="table table-sm table-bordered">
+                                                                    <thead>
+                                                                        <tr class="text-center">
+                                                                            <th rowspan="2">Group Name</th>
+                                                                            <th rowspan="2">Type</th>
+                                                                            <th colspan="6">Units</th>
+                                                                        </tr>
+                                                                        <th v-for="(unit,i) in fields.income_data[0].units" :key="i" class="text-center">{{ unit.unit_name }}</th>
+                                                                    </thead>
+                                                                    <tbody>
+                                                                        <tr v-for="(inc,i) in fields.income_data" :key="i">
+                                                                            <td>{{ inc.name }}</td>
+                                                                            <td class="text-center">{{ stringUnderscoreReplace(inc.type) }}</td>
+                                                                            <td v-for="(unit,j) in inc.units" :key="`${i}_${j}`">
+                                                                                <input type="text" :id="`${i}_${j}_amount`" v-model="unit.amount" class="form-control text-right" />
+                                                                            </td>
+                                                                        </tr>
+                                                                    </tbody>
+                                                                </table>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -874,9 +907,126 @@ export default {
                         total_amount_bdt:0,
                         total_extra_fee_bdt:0
                     },
-                }
+                },
+                income_data: this.incomeObjectData()
             }
             this.active_index = 'marketing_team';
+        },
+        incomeObjectData(){
+            return [
+                        {
+                            code:1,
+                            key:'production_in_house_own_products',
+                            name:'Production In-house - Own Products',
+                            type:'qty',
+                            units:[
+                                {unit_id:1,unit_name:'MBM',amount:null},
+                                {unit_id:2,unit_name:'CEIL',amount:null},
+                                {unit_id:3,unit_name:'AQL',amount:null},
+                                {unit_id:-2,unit_name:'CEW',amount:null},
+                                {unit_id:8,unit_name:'CEW-1',amount:null},
+                                {unit_id:17,unit_name:'CEW-2',amount:null},
+                            ]
+                        },
+                        {
+                            code:2,
+                            key:'production_in_house_sub_con_products',
+                            name:'Production In-house - Sub-Con Products',
+                            type:'qty',
+                            units:[
+                                {unit_id:1,unit_name:'MBM',amount:null},
+                                {unit_id:2,unit_name:'CEIL',amount:null},
+                                {unit_id:3,unit_name:'AQL',amount:null},
+                                {unit_id:-2,unit_name:'CEW',amount:null},
+                                {unit_id:8,unit_name:'CEW-1',amount:null},
+                                {unit_id:17,unit_name:'CEW-2',amount:null},
+                            ]
+                        },
+                        {
+                            code:3,
+                            key:'production_out_side_own_products',
+                            name:'Production Out-side - Own Products',
+                            type:'qty',
+                            units:[
+                                {unit_id:1,unit_name:'MBM',amount:null},
+                                {unit_id:2,unit_name:'CEIL',amount:null},
+                                {unit_id:3,unit_name:'AQL',amount:null},
+                                {unit_id:-2,unit_name:'CEW',amount:null},
+                                {unit_id:8,unit_name:'CEW-1',amount:null},
+                                {unit_id:17,unit_name:'CEW-2',amount:null},
+                            ]
+                        },
+                        {
+                            code:4,
+                            key:'sales_in_unit_own_products',
+                            name:'Sales In Unit Own Products',
+                            type:'qty',
+                            units:[
+                                {unit_id:1,unit_name:'MBM',amount:null},
+                                {unit_id:2,unit_name:'CEIL',amount:null},
+                                {unit_id:3,unit_name:'AQL',amount:null},
+                                {unit_id:-2,unit_name:'CEW',amount:null},
+                                {unit_id:8,unit_name:'CEW-1',amount:null},
+                                {unit_id:17,unit_name:'CEW-2',amount:null},
+                            ]
+                        },
+                        {
+                            code:4,
+                            key:'sales_in_unit_sub_con_products',
+                            name:'SALES in unit-Sub-Con Products',
+                            type:'qty',
+                            units:[
+                                {unit_id:1,unit_name:'MBM',amount:null},
+                                {unit_id:2,unit_name:'CEIL',amount:null},
+                                {unit_id:3,unit_name:'AQL',amount:null},
+                                {unit_id:-2,unit_name:'CEW',amount:null},
+                                {unit_id:8,unit_name:'CEW-1',amount:null},
+                                {unit_id:17,unit_name:'CEW-2',amount:null},
+                            ]
+                        },
+                        {
+                            code:5,
+                            key:'sales_in_value_sub_con_products',
+                            name:'SALES in value-Sub-Con Products',
+                            type:'value',
+                            units:[
+                                {unit_id:1,unit_name:'MBM',amount:null},
+                                {unit_id:2,unit_name:'CEIL',amount:null},
+                                {unit_id:3,unit_name:'AQL',amount:null},
+                                {unit_id:-2,unit_name:'CEW',amount:null},
+                                {unit_id:8,unit_name:'CEW-1',amount:null},
+                                {unit_id:17,unit_name:'CEW-2',amount:null},
+                            ]
+                        },
+                        {
+                            code:6,
+                            key:'manufacturing_depreciation',
+                            name:'Manufacturing Depreciation',
+                            type:'value',
+                            units:[
+                                {unit_id:1,unit_name:'MBM',amount:null},
+                                {unit_id:2,unit_name:'CEIL',amount:null},
+                                {unit_id:3,unit_name:'AQL',amount:null},
+                                {unit_id:-2,unit_name:'CEW',amount:null},
+                                {unit_id:8,unit_name:'CEW-1',amount:null},
+                                {unit_id:17,unit_name:'CEW-2',amount:null},
+                            ]
+                        },
+                        {
+                            code:7,
+                            key:'operating_depreciation',
+                            name:'Operating Depreciation',
+                            type:'value',
+                            units:[
+                                {unit_id:1,unit_name:'MBM',amount:null},
+                                {unit_id:2,unit_name:'CEIL',amount:null},
+                                {unit_id:3,unit_name:'AQL',amount:null},
+                                {unit_id:-2,unit_name:'CEW',amount:null},
+                                {unit_id:8,unit_name:'CEW-1',amount:null},
+                                {unit_id:17,unit_name:'CEW-2',amount:null},
+                            ]
+                        },
+                    ];
         },
         addMoreDoctorsAdvocates()
         {
@@ -920,7 +1070,7 @@ export default {
         editItem(row)
         {
             this.resetForm();
-            this.fields = {id:row.id,month_year:row.month_year,salary_data:JSON.parse(row.salary_data)};
+            this.fields = {id:row.id,month_year:row.month_year,salary_data:JSON.parse(row.salary_data),income_data: row.income_data ? JSON.parse(row.income_data) : this.incomeObjectData()};
             this.marketing_employee_list();
             this.dialog = true;
             this.modalType = 'Edit';

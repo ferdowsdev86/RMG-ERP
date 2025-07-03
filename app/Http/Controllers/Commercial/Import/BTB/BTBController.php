@@ -630,11 +630,22 @@ class BTBController extends Controller
                                  //L/C Charge Journal Update If Previous Value Mismatched
                                 if( $old_lc_charge != $value['lc_charge'])
                                 {
-                                    $entry_items = EntryItem::with('entry')->where(['type' => 'git_lc_charge','source' => $value['id']])->get();
+                                    $entry_items = EntryItem::with('entry')->where(['type' => 'git_lc_charge','source' => $value['id']])->orderBy('id','asc')->get();
                                     if(!$entry_items->isEmpty())
                                     {
-                                        $reverse_items  = [];
                                         $entry = collect($entry_items)->first()->entry;
+                                        $entry_items = $entry_items->groupBy('chart_of_account_id')->map(function($q,$coa_id){
+                                            $entry_item_data = $q->first();
+                                            return (Object)[
+                                                'cost_centre_id' => $entry_item_data->cost_centre_id,
+                                                'chart_of_account_id' => $entry_item_data->chart_of_account_id,
+                                                'narration' => $entry_item_data->narration,
+                                                'amount' => abs($q->where('debit_credit','D')->sum('amount') - $q->where('debit_credit','C')->sum('amount')),
+                                                'debit_credit' => $entry_item_data->debit_credit
+                                            ];
+                                        })->where('amount','>',0)->all();
+                                        $reverse_items  = [];
+
                                         $reverse_json_data = (object)[
                                             'source_point' => $entry->source_point,
                                             'show_json_data' => 1,
@@ -643,6 +654,7 @@ class BTBController extends Controller
                                             'subject_type' => 'lc_charge_reverse',
                                             'is_reversed' => 1
                                         ];
+
                                         foreach ($entry_items as $entry_item) {
                                             array_push($reverse_items, [
                                                 'cost_centre_id' => $entry_item->cost_centre_id,
@@ -654,7 +666,7 @@ class BTBController extends Controller
                                                 'source' => $value['id'],
                                             ]);
                                         }
-                                        $this->financeService->saveLedgerEntries(5,date('Y-m-d H:i:s'), 1, '', 'GIT', $reverse_items, $entry->exchange_rate_id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $reverse_json_data);
+                                        $this->financeService->saveLedgerEntries(5,date('Y-m-d H:i:s',strtotime($entry->date)), 1, '', 'GIT', $reverse_items, $entry->exchange_rate_id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $reverse_json_data);
                                     }
 
                                     if($lc_charge > 0  && $bank_coa->lc_charge_acc_id && !empty($default_coa['lc_com_cha_acc_id']))
@@ -1067,6 +1079,9 @@ class BTBController extends Controller
     public function file_information(int $file_id, int $lc_type)
     {
         // dd($file_id, $lc_type);
+        $cq_pi_type = CmPiMaster::where('file_id', $file_id)->get()->last();
+        $get_pi_type = $cq_pi_type ? $cq_pi_type->pi_type : '';
+        // dd($get_pi_type, $file_id, $lc_type);
         //LC Type 0=Regular,1=TT,2=FOC TT,3=Chemical,4=Machinaris,5=Others
         $pi_data = DB::table("cm_pi_master as pim")
         ->leftJoin('cm_sales_contract as sc','pim.contract_id','=','sc.id')
@@ -1108,9 +1123,9 @@ class BTBController extends Controller
                 $p->where('pim.tt_approval_status',1);
             });
         })
-        ->when($lc_type == 0, function($q) use ($file_id){
+        ->when($lc_type == 0, function($q) use ($file_id, $get_pi_type){
             $q->where([['pim.tt_foc_type',0],['pim.btb_status','<>',1]])
-            ->whereIn('pim.pi_type',[0,1])
+            ->whereIn('pim.pi_type', ($get_pi_type ? [$get_pi_type] : [0,1]))
             ->where(function($f) use ($file_id){
                 $f->where('pim.file_id',$file_id)->orWhere('sc.file_no_id',$file_id);
             });//0=Regular,1= Direct Pi
@@ -1134,9 +1149,8 @@ class BTBController extends Controller
         ->when($lc_type == 6, function($q) use ($file_id){
             $q->where('pim.tt_foc_type',0)->where('pim.pi_type',4)->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]]);//Others PI
         })
-        ->when($lc_type == 7, function($q) use ($file_id){
-            // dd(3);
-            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',5)->where([['pim.btb_status','<>',1]]);//MCon Trading PI
+        ->when($lc_type == 7, function($q){
+            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',5)->where([['pim.btb_status','<>',1]]);
         })
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',

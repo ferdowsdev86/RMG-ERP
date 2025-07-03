@@ -490,7 +490,7 @@
             <!-- order split -->
             <div class="modal fade apps-modal apps-data-modal" id="orderClrModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
                 <div class="modal-dialog modal-dialog-centered" role="document">
-                    <div class="modal-content" style="height:auto;left:18%;width: 55%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+                    <div class="modal-content" style="height:auto;left:5%;width: 75%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                         <div class="content-area p-4">
                             <h4 class="font-weight-bold text-center"> Order Split - {{ order_clr.title }}</h4>
@@ -506,17 +506,21 @@
                                     </div>
                                     <table v-else class="table table-bordered table-hover table-fixed modal-table" id="itemList">
                                         <thead>
-                                            <tr>
-                                                <th>Color Name</th>
-                                                <th>Color Qty</th>
-                                                <th>Already Transfer</th>
-                                                <th>Available Qty</th>
-                                                <th>Transfer Qty</th>
+                                            <tr class="sticky-top table-success">
+                                                <th class="vertical-align" nowrap>PO No</th>
+                                                <th class="vertical-align" nowrap>Delivery Date</th>
+                                                <th class="vertical-align" nowrap>Color Name</th>
+                                                <th class="vertical-align">Qty</th>
+                                                <th class="vertical-align" nowrap>Already Transfer</th>
+                                                <th class="vertical-align" nowrap>Available Qty</th>
+                                                <th class="vertical-align" nowrap>Transfer Qty</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <template v-if="typeof order_clr.item.data !== 'undefined' && order_clr.item.data.length > 0">
                                                 <tr v-for="clr in order_clr.item.data">
+                                                    <td nowrap="">{{ clr.po_no }}</td>
+                                                    <td nowrap="">{{ clr.po_ex_fty }}</td>
                                                     <td nowrap="">{{ clr.clr_name }}</td>
                                                     <td>{{ clr.po_clr_qty }}</td>
                                                     <td>{{ clr.already_transfer }}</td>
@@ -525,8 +529,8 @@
                                                         <input type="number" v-model="clr.clr_qty" @input="onChangeTransQty(order_clr.item)" :disabled="clr.max_transfer_qty > 0 ? false : true" class="form-control" />
                                                     </td>
                                                 </tr>
-                                                <tr>
-                                                    <td><h4 class="text-center">Total</h4></td>
+                                                <tr class="tsticky-bottom">
+                                                    <td colspan="3"><h4 class="text-center">Total</h4></td>
                                                     <td><h4>{{ order_clr.item.summary.clr_qty }}</h4></td>
                                                     <td><h4>{{ order_clr.item.summary.already_transfer }}</h4></td>
                                                     <td><h4></h4></td>
@@ -534,7 +538,7 @@
                                                 </tr>
                                             </template>
                                             <tr v-else>
-                                                <td colspan="5" class="text-center">No PO/Color found!</td>
+                                                <td colspan="7" class="text-center">No PO found!</td>
                                             </tr>
                                         </tbody>
                                     </table>

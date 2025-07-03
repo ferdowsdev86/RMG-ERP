@@ -23,7 +23,7 @@
                 class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5);">
                 <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 100% !important;">
                     <div class="modal-content" style="position: relative;">
-                        
+
                         <div class="modal-header" style="z-index: 3000;">
                             <div class="col-md-5 d-flex p-0">
                                 <a class="view prev_btn-job" @click="dialog = false; closeModal()" data-toggle="tooltip"
@@ -162,11 +162,11 @@
                                                                         <th>Article</th>
                                                                         <th>Gmt Qty</th>
                                                                         <th>Cons.</th>
-                                                                        <th>PI Qty (<span style="color: red;">{{ pi_info[0].uom_name }}</span>)</th>
-                                                                        <th>Challan Qty (<span style="color: red;">{{ pi_info[0].uom_name }}</span>)</th>
-                                                                        <th v-if="pi_info[0].uom_name != 'Yds'"><span style="color: green;">PI Quantity In Yds</span></th>
-                                                                        <th v-if="pi_info[0].uom_name == 'Kg'"><span style="color: green;">C/W</span></th>
-                                                                        <th v-if="pi_info[0].uom_name == 'Kg'"><span style="color: green;">GSM</span></th>
+                                                                        <th>PI Qty (<span style="color: red;">{{ pi_info[0]?.uom_name }}</span>)</th>
+                                                                        <th>Challan Qty (<span style="color: red;">{{ pi_info[0]?.uom_name }}</span>)</th>
+                                                                        <th v-if="pi_info[0]?.uom_name != 'Yds'"><span style="color: green;">PI Quantity In Yds</span></th>
+                                                                        <th v-if="pi_info[0]?.uom_name == 'Kg'"><span style="color: green;">C/W</span></th>
+                                                                        <th v-if="pi_info[0]?.uom_name == 'Kg'"><span style="color: green;">GSM</span></th>
                                                                     </tr>
                                                                 </thead>
                                                                 <tbody>
@@ -181,8 +181,8 @@
                                                                             <td>{{ pi.consumption }}</td>
                                                                             <td>{{ pi.pi_qty }}</td>
                                                                             <td>{{ pi.qty }}</td>
-                                                                            <td class="text-right" v-if="pi_info[0].uom_name != 'Yds'"><span style="color: green; font-weight: 700;">{{ numberFormat(pi.pi_qty_in_yds, 2, '.', '') }}</span></td>
-                                                                            <template v-if="pi.uom_name == 'Kg'">
+                                                                            <td class="text-right" v-if="pi_info[0]?.uom_name != 'Yds'"><span style="color: green; font-weight: 700;">{{ numberFormat(pi.pi_qty_in_yds, 2, '.', '') }}</span></td>
+                                                                            <template v-if="pi?.uom_name == 'Kg'">
                                                                                 <td style="vertical-align: top; font-weight: 700; color: green;" class="text-center">
                                                                                     <template v-if="pi.cw_edit_mode == 0">
                                                                                         {{ pi.cw ?? 0 }}
@@ -205,15 +205,15 @@
                                                                                 </td>
                                                                             </template>
                                                                         </tr>
-                                                                        <tr v-if="pi_info[0].uom_name != 'Yds'">
+                                                                        <tr v-if="pi_info[0]?.uom_name != 'Yds'">
                                                                             <td colspan="9">&nbsp;</td>
                                                                             <td class="text-right" style="color: green; font-weight: 700;">{{ numberFormat(totalYds, 2, '.', '') }}</td>
                                                                         </tr>
                                                                     </template>
                                                                 </tbody>
                                                             </table>
-                                                            <img 
-                                                                v-if="pi_info[0].uom_name != 'Yds'"
+                                                            <img
+                                                                v-if="pi_info[0]?.uom_name != 'Yds'"
                                                                 @click="openFormula()"
                                                                 style="cursor: pointer; width: 350px; position: absolute; top: 0; right: 0;"
                                                                 src="/assets/images/kg-to-yds-formula.png"
@@ -253,13 +253,13 @@
                                                     <template v-if="canAny(['Add Dispo No'])">
                                                         <div class="col-sm-2 p-1" style="position: absolute; top: 150px; right: 750px; z-index: 2000;">
                                                             <div class="form-group has-float-label">
-                                                                <input 
-                                                                    type="text" 
+                                                                <input
+                                                                    type="text"
                                                                     class="form-control"
                                                                     v-model="colors[color_index].dispo_no"
-                                                                    style="padding: 5px 10px; height: 30px; border-radius: 4px;" 
-                                                                    name="dispo_no" 
-                                                                    id="dispo_no" 
+                                                                    style="padding: 5px 10px; height: 30px; border-radius: 4px;"
+                                                                    name="dispo_no"
+                                                                    id="dispo_no"
                                                                     placeholder="Dispo no.">
                                                             </div>
                                                         </div>
@@ -431,8 +431,8 @@
                                                                                                         <td>Check</td>
                                                                                                         <td>Import Qty</td>
                                                                                                         <td>Prev. Rcvd. Qty</td>
-                                                                                                        <td>Remaining Qty <span v-if="pi_info[0].uom_name != 'Yds'" style="color: red;">({{ pi_info[0].uom_name }})</span></td>
-                                                                                                        <td v-if="pi_info[0].uom_name != 'Yds'"><span style="color: green;">Remaining Quantity In Yds</span></td>
+                                                                                                        <td>Remaining Qty <span v-if="pi_info[0]?.uom_name != 'Yds'" style="color: red;">({{ pi_info[0]?.uom_name }})</span></td>
+                                                                                                        <td v-if="pi_info[0]?.uom_name != 'Yds'"><span style="color: green;">Remaining Quantity In Yds</span></td>
                                                                                                         <td>Color</td>
                                                                                                         <td>PI No</td>
                                                                                                         <td>Style</td>
@@ -440,10 +440,10 @@
                                                                                                         <td>PI Qty</td>
                                                                                                         <td>Import Qty</td>
                                                                                                         <td>Prev. Rcvd. Qty</td>
-                                                                                                        <td>Remaining Qty <span v-if="pi_info[0].uom_name != 'Yds'" style="color: red;">({{ pi_info[0].uom_name }})</span></td>
-                                                                                                        <td v-if="pi_info[0].uom_name != 'Yds'"><span style="color: green;">Remaining Quantity In Yds</span></td>
-                                                                                                        <td v-if="pi_info[0].uom_name == 'Kg'"><span style="color: green;">Size</span></td>
-                                                                                                        <td v-if="pi_info[0].uom_name == 'Kg'"><span style="color: green;">GSM</span></td>
+                                                                                                        <td>Remaining Qty <span v-if="pi_info[0]?.uom_name != 'Yds'" style="color: red;">({{ pi_info[0]?.uom_name }})</span></td>
+                                                                                                        <td v-if="pi_info[0]?.uom_name != 'Yds'"><span style="color: green;">Remaining Quantity In Yds</span></td>
+                                                                                                        <td v-if="pi_info[0]?.uom_name == 'Kg'"><span style="color: green;">Size</span></td>
+                                                                                                        <td v-if="pi_info[0]?.uom_name == 'Kg'"><span style="color: green;">GSM</span></td>
                                                                                                     </tr>
                                                                                                 </thead>
                                                                                                 <tbody>
@@ -458,7 +458,7 @@
                                                                                                                 <td style="vertical-align: top;" v-if="j === 0" :rowspan="Object.values(pi_clr.orders).length">{{ pi_clr.import_qty }}</td>
                                                                                                                 <td style="vertical-align: top;" v-if="j === 0" :rowspan="Object.values(pi_clr.orders).length">{{ pi_clr.received_qty }}</td>
                                                                                                                 <td style="vertical-align: top;" v-if="j === 0" :rowspan="Object.values(pi_clr.orders).length">{{ pi_clr.remaining_qty }}</td>
-                                                                                                                <template v-if="pi_info[0].uom_name != 'Yds'">
+                                                                                                                <template v-if="pi_info[0]?.uom_name != 'Yds'">
                                                                                                                     <td style="vertical-align: top; font-weight: 700; color: green;" v-if="j === 0" :rowspan="Object.values(pi_clr.orders).length">{{ numberFormat(pi_clr.pi_qty_in_yds, 2, '.', '') }}</td>
                                                                                                                 </template>
                                                                                                                 <td style="vertical-align: top;" v-if="j === 0" :rowspan="Object.values(pi_clr.orders).length">{{ pi_clr.clr_name }}</td>
@@ -469,12 +469,12 @@
                                                                                                                 <td style="vertical-align: top;" class="text-center">{{ order.import_qty }}</td>
                                                                                                                 <td style="vertical-align: top;" class="text-center">{{ order.received_qty }}</td>
                                                                                                                 <td style="vertical-align: top;" class="text-center">{{ order.remaining_qty }}</td>
-                                                                                                                <template v-if="pi_info[0].uom_name != 'Yds'">
-                                                                                                                    <td style="vertical-align: top; font-weight: 700; color: green;" v-if="pi_info[0].uom_name != 'Yds'" class="text-center">{{ order.pi_qty_in_yds }}</td>
+                                                                                                                <template v-if="pi_info[0]?.uom_name != 'Yds'">
+                                                                                                                    <td style="vertical-align: top; font-weight: 700; color: green;" v-if="pi_info[0]?.uom_name != 'Yds'" class="text-center">{{ order.pi_qty_in_yds }}</td>
                                                                                                                 </template>
-                                                                                                                <template v-if="pi_info[0].uom_name == 'Kg'">
-                                                                                                                    <td style="vertical-align: top; font-weight: 700; color: green;" v-if="pi_info[0].uom_name != 'Yds'" class="text-center">{{ order.size }}</td>
-                                                                                                                    <td style="vertical-align: top; font-weight: 700; color: green;" v-if="pi_info[0].uom_name != 'Yds'" class="text-center">{{ order.gsm }}</td>
+                                                                                                                <template v-if="pi_info[0]?.uom_name == 'Kg'">
+                                                                                                                    <td style="vertical-align: top; font-weight: 700; color: green;" v-if="pi_info[0]?.uom_name != 'Yds'" class="text-center">{{ order.size }}</td>
+                                                                                                                    <td style="vertical-align: top; font-weight: 700; color: green;" v-if="pi_info[0]?.uom_name != 'Yds'" class="text-center">{{ order.gsm }}</td>
                                                                                                                 </template>
                                                                                                             </tr>
                                                                                                         </template>
@@ -1166,7 +1166,7 @@ export default {
         totalYds() {
             let total = 0;
             total = this.pi_info.length > 0 ? this.pi_info.reduce((sum, item) => sum + parseFloat(item.pi_qty_in_yds), 0) : 0
-            
+
             return total;
         },
 
@@ -1251,7 +1251,7 @@ export default {
                 })
                 .catch(err => {
                     this.dispoBtnLoader = false;
-                    
+
                     if (err && err.response && err.response.status == 400) {
                         $.notify(err.response.data.message, 'error');
                     }
@@ -1561,7 +1561,7 @@ export default {
                     //     flag = true;
 
                     //     $.notify('You must select warehouse and bin','error');
-                    // } 
+                    // }
                 }
                 if (!flag) {
                     this.btnDisable = true;

@@ -10,6 +10,7 @@ use App\Models\Commercial\Export\StuffingLocation;
 use App\Models\Commercial\ExportChildPOInfo;
 use App\Models\Commercial\FreightAuthorization;
 use App\Models\Commercial\Setup\ExportForwarder;
+use App\Models\PmsModels\Accounts\Entry;
 use App\Services\Finance\FinanceService;
 use DB;
 use Illuminate\Http\Request;
@@ -52,6 +53,16 @@ class ShippingController extends Controller
     }
 
     public function get_vessel_sail_date_approval_list(Request $request){
+        $qry = DB::table('mbmcomm.export_master')->where(function($q){
+            $q->whereNull('vessel_sail_approve_status')->orWhere('vessel_sail_approve_status', '');
+        })->where(function($q){
+            $q->where('vessel_sail', '!=', '')->whereNotNull('vessel_sail');
+        })->where('dad_status', '<>', 1)->update([
+            'vessel_sail_approve_status' => 'pending'
+        ]);
+        //get(['vessel_sail_approve_status', 'vessel_sail', 'dad_status']);
+        
+
         $data['permission'] = auth()->user()->hasRole('C&F Admin');
         $data['ex_fty_unlock'] = auth()->user()->hasRole('Super Admin') || auth()->user()->canany(['Unlock Ex Factory Date']) ? true : false;
         $data['files']= DB::table('cm_file')->where('status',1)->get();
@@ -343,23 +354,26 @@ class ShippingController extends Controller
         try {
             $export_masters = ExportMaster::whereIn('id', $e->ids)->get();
             foreach($export_masters as $export_master_info){
-                $export_master = ExportMaster::find($export_master_info->id);
-                $export_master->vessel_sail_approve_status = 'approved';
-                $export_master->vessel_sail_approved_by = auth()->user()->id;
-                $export_master->vessel_sail_approved_at = now();
-                $export_master->save();
+                $expm = ExportMaster::find($export_master_info->id);
+                $expm->vessel_sail_approve_status = 'approved';
+                $expm->vessel_sail_approved_by = auth()->user()->id;
+                $expm->vessel_sail_approved_at = now();
+                $expm->save();
 
-                $default_coa = accountDefaultSettings();
-                $accountInfo = [];
-                $accountInfo['debit_account_id'] = $default_coa['dmc_acc_id'];//Direct materials consumed 292
-                $accountInfo['credit_account_id'] = $default_coa['gite_acc_id'];//Goods in transit-Export 288
-                $accountInfo['des'] = 'GITE to COGS';
-                $journal = $this->createChallanJournal($export_master, $accountInfo);
-                if($journal['status'] == 'error'){
-                    DB::rollback();
-                    $data['type'] = 'error';
-                    $data['message'] = $journal['message'];
-                    return $data;
+                $jcq = Entry::whereSubjectId($expm->id)->whereSubjectType('export_receivable')->exists();
+                if(!$jcq){
+                    $default_coa = accountDefaultSettings();
+                    $accountInfo = [];
+                    $accountInfo['debit_account_id'] = $default_coa['dmc_acc_id'];//Direct materials consumed 292
+                    $accountInfo['credit_account_id'] = $default_coa['gite_acc_id'];//Goods in transit-Export 288
+                    $accountInfo['des'] = 'GITE to COGS';
+                    $journal = $this->createChallanJournal($expm, $accountInfo);
+                    if($journal['status'] == 'error'){
+                        DB::rollback();
+                        $data['type'] = 'error';
+                        $data['message'] = $journal['message'];
+                        return $data;
+                    }    
                 }
             }
 
@@ -378,32 +392,38 @@ class ShippingController extends Controller
     public function approve_vessel_sail_date($id){
         DB::beginTransaction();
         try {
-            $export_master = ExportMaster::find($id);
-            if($export_master->vessel_sail == null){
+            $expm = ExportMaster::find($id);
+            if($expm->vessel_sail == null){
                 $data['type'] = 'error';
                 $data['message'] = 'Ship on board (Vessel Sail) is missing, please check date is already available or not!';
                 return $data;
             }
 
-            $default_coa = accountDefaultSettings();
-            $accountInfo = [];
-            $accountInfo['debit_account_id'] = $default_coa['dmc_acc_id'];//Direct materials consumed 292
-            $accountInfo['credit_account_id'] = $default_coa['gite_acc_id'];//Goods in transit-Export 288
-            $accountInfo['des'] = 'GITE to COGS';
-            $journal = $this->createChallanJournal($export_master, $accountInfo);
-            // dd($journal);
-            if($journal['status'] == 'error'){
-                DB::rollback();
-                $data['type'] = 'error';
-                $data['message'] = $journal['message'];
-                return $data;
-            }
+            $expm->vessel_sail_approve_status = 'approved';
+            $expm->vessel_sail_approved_by = auth()->user()->id;
+            $expm->vessel_sail_approved_at = now();
+            $expm->save();
 
-            $export_master->fill([
-                'vessel_sail_approve_status' => 'approved',
-                'vessel_sail_approved_by' => auth()->user()->id,
-                'vessel_sail_approved_at' => now()
-            ]);
+            $jcq = Entry::whereSubjectId($expm->id)->whereSubjectType('export_receivable')->exists();
+            if(!$jcq){
+                $default_coa = accountDefaultSettings();
+                $accountInfo = [];
+                $accountInfo['debit_account_id'] = $default_coa['dmc_acc_id'];//Direct materials consumed 292
+                $accountInfo['credit_account_id'] = $default_coa['gite_acc_id'];//Goods in transit-Export 288
+                $accountInfo['des'] = 'GITE to COGS';
+                $journal = $this->createChallanJournal($expm, $accountInfo);
+                // dd($journal);
+                if($journal['status'] == 'error'){
+                    DB::rollback();
+                    $data['type'] = 'error';
+                    $data['message'] = $journal['message'];
+                    return $data;
+                }
+            }
+            
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Vessel Sail Date has been approved.';
         } catch (\Exception $e) {
             DB::rollback();
             $data['type'] = 'error';
@@ -415,6 +435,15 @@ class ShippingController extends Controller
 
     public function update(Request $request, $id)
     {
+        if($request->bl_no){
+            $cq = ExportMaster::where('id', '<>', $id)->where('bl_no', $request->bl_no);
+            if($cq->exists()){
+                $data['type'] = 'error';
+                $data['message'] = $request->bl_no.' already exists!';
+                return $data;
+            }
+        }
+
         if(!empty($request->shipping_bill_no) && empty($request->shipping_bill_date))
         {
             $data['type'] = 'error';
@@ -432,16 +461,22 @@ class ShippingController extends Controller
             $journalFlag = 0;
             $export_master = ExportMaster::find($id);
             $vessel_sail_approve_status = null;
-            if($export_master->vessel_sail == null){
-                if($request->vessel_sail != null){
+
+            // if($request->vessel_sail == null){
+            //     $data['type'] = 'error';
+            //     $data['message'] = 'Vessel Sail is required!';
+            //     return $data;
+            // }
+            
+            if(isset($request->vessel_sail) && ($request->vessel_sail != '' || $request->vessel_sail != null)){
+                if($export_master->vessel_sail == null || $export_master->vessel_sail == ''){
                     // $journalFlag = 1;
                     $vessel_sail_approve_status = 'pending';
+                } else {
+                    $vessel_sail_approve_status = $export_master->vessel_sail_approve_status;
                 }
-            }elseif($request->vessel_sail == null){
-                $data['type'] = 'error';
-                $data['message'] = 'Vessel Sail is required!';
-                return $data;
             }
+                
             // $ex_fty_dt_status = 0;
             // if($export_master->ex_factory_date || $request->ex_factory_date)
             // {
@@ -688,7 +723,7 @@ class ShippingController extends Controller
         ->where('a.id',$data->id)
         ->first();
 
-        $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
+        $systemExchangeRates = $this->financeService->current_exchange_rate('USD', ($data->vessel_sail ? $data->vessel_sail : ""));
         $exchangeRateId = $systemExchangeRates->id;
         $exchangeRate = $systemExchangeRates->selling_rate;
         // dd($exchangeRate);

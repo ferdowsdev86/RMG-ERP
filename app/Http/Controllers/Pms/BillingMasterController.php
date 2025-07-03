@@ -935,6 +935,11 @@ class BillingMasterController extends BaseController
 
                     $entry = saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Approval', $entry_data, $exchange_rate, 0, 0, 0, getCostCentreCompany($po->cost_centre_id),$json_data);
                     if ($entry['success']) {
+                        
+                        $bm = BillingMaster::find($bill->id);
+                        $bm->audit_entry_id = $entry['entry']->id;
+                        $bm->save();
+
                         PurchaseOrderEntry::create([
                             'supplier_id' => $bill->supplier_id,
                             'purchase_order_id' => $po->id,

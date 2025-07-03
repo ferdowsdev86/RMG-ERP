@@ -185,7 +185,7 @@
                                                                 {{ attributes.buyers[row.mr_buyer_b_id]?.b_shortname }}
                                                             </template>
                                                             <template v-else-if="column.key == 'stl_no'">
-                                                                {{ row.stl_no+' '+row.se_name }}
+                                                                {{ row.gsl_style ?  row.gsl_style :  (row.stl_no+' '+row.se_name) }}
                                                             </template>
                                                             <template v-else-if="column.key == 'id'">
                                                                 LS-{{ row.id }}
@@ -897,7 +897,7 @@
                                                             <td class="text-center">{{ roll.shade }}</td>
                                                             <td class="text-center">{{ roll.shrinkage_group }}</td>
                                                             <td class="text-center">{{ roll.qty }}</td>
-                                                            <td class="text-center">{{ roll.order_code }}</td>
+                                                            <td class="text-center">{{ roll.os_order_code ? roll.os_order_code : roll.order_code }}</td>
                                                         </tr>
                                                     </template>
                                                     <template v-else>
@@ -1547,7 +1547,7 @@ export default {
                     {
                         roll.lay = parseFloat(this.fields.lay_length) > 0 ? Math.floor(parseFloat(roll.qty)/parseFloat(this.fields.lay_length)) : null;
                         roll.used_qty = (parseFloat(this.fields.lay_length||0) * parseFloat(roll.lay||0)).toFixed(2);
-                        roll.remaining_qty = parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0);
+                        roll.remaining_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)).toFixed(2);
                         const short_qty = parseFloat(roll.qty||0) - (parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0));
                         roll.short_qty = parseFloat(short_qty) > 0 ? -short_qty : Math.abs(short_qty);
                     }
@@ -1754,7 +1754,7 @@ export default {
                     this.selectedOrderRolls = [];
                     this.checkAll = false;
                     const order = this.order_list.find(o => parseInt(o.cpm_id) === parseInt(this.fields.cpm_id));
-                    axios.post(`/production/order-color-issued-rolls`, {order_ids:order.order_ids,clr_id:order.clr_id})
+                    axios.post(`/production/order-color-issued-rolls`, {order_ids:order.order_ids,os_order_ids:order.os_order_ids,clr_id:order.clr_id})
                                 .then((response) => {
                                     this.orderRolls = response.data;
                                     resolve();
@@ -2108,7 +2108,7 @@ export default {
                         });
 
                         const order = this.order_list.find(o => parseInt(o.cpm_id) === parseInt(this.fields.cpm_id));
-                        axios.post(`/production/order-color-issued-rolls`, {order_ids:[...new Set(JSON.parse(row.order_data).map(order => order.order_id))],clr_id:[...new Set(JSON.parse(row.clr_data).map(clr => clr.clr_id))]})
+                        axios.post(`/production/order-color-issued-rolls`, {order_ids:[...new Set(JSON.parse(row.order_data).map(order => order.order_id))],os_order_ids:[...new Set(JSON.parse(row.order_data).map(order => order.os_order_id))],clr_id:[...new Set(JSON.parse(row.clr_data).map(clr => clr.clr_id))]})
                                 .then((response) => {
                                     this.orderRolls = response.data;
                                 })

@@ -104,62 +104,80 @@ class MaternityPaymentController extends Controller
 		return view('hr.operation.maternity.maternity_report', compact('appoxleave','month','appoxbacklist'));
 	}
 
-	public function listData()
+	public function listData(Request $request)
 	{
 		$unit = unit_authorization_by_id()->toArray();
-		$data = DB::table('hr_maternity_leave as l')
-				->select('l.*','b.as_name','b.as_id', 'b.as_unit_id','m.id as medical')
-				->whereIn('b.as_unit_id', array_keys($unit))
-				->leftJoin('hr_as_basic_info AS b','l.associate_id', 'b.associate_id')
-				->leftJoin('hr_maternity_medical AS m','l.id', 'm.hr_maternity_leave_id')
-				->orderBy('l.id','DESC')
-				->get();
+	    $unitIds = array_keys($unit);
+	    $canAcc = auth()->user()->can('Maternity Payment');
 
-		return DataTables::of($data)->addIndexColumn()
-	            ->editColumn('associate_id', function ($data) {
-		                return HtmlFacade::link("hr/recruitment/employee/show/{$data->associate_id}",$data->associate_id,['class' => 'employee-att-details']);
-	            })
-	            ->editColumn('status', function($data){
-	            	if($data->complete_status == 1){
-	            		return 'Approved';
-	            	}elseif($data->complete_status == 2){
-	            		return "<a data-toggle='tooltip' title='".$data->comment."' >Rejected</a>";
-	            	}else{
-	            		return 'Pending';
-	            	}
-	            })
-	            ->addColumn('action', function($data){
-	            	$buttons = '<div class="center">';
-	            		$buttons .= '<a class="btn btn-sm btn-primary" data-toggle="tooltip" data-placement="top" title="View" href="'.url('hr/operation/maternity-leave/'.$data->id).'"><i class="las la-eye"></i></a>';
-	            	
-	            		$buttons .= ' <a class="btn btn-sm btn-primary" data-toggle="tooltip" data-placement="top" title="Medical Process" href="'.url('hr/operation/maternity-medical-process/'.$data->id).'"><i class="las la-stethoscope"></i></a>';
-	            	
-	            	if($data->status == 'Approved'){
-	            		if($data->complete_status == 0){
-	            			$buttons .= ' <a class="btn btn-sm btn-warning text-white" data-toggle="tooltip" title="" data-original-title="Pending for approval"><i class="fa fa-ban"></i></a>';
-	            			
-	            		}else{
-	            			if($data->complete_status == 2){
+	    $data = DB::table('hr_maternity_leave as l')
+	        ->select([
+	            'l.id', 'l.associate_id', 'l.status', 'l.complete_status',
+	            'l.leave_from', 'l.doctors_clearence', 'l.applied_date', 'l.edd', 'l.leave_to',
+	            'b.as_name', 'b.as_id', 'b.as_unit_id',
+	            'm.id as medical',
+	        ])
+	        ->join('hr_as_basic_info as b', 'l.associate_id', '=', 'b.associate_id')
+	        ->leftJoin('hr_maternity_medical as m', 'l.id', '=', 'm.hr_maternity_leave_id')
+	        ->whereIn('b.as_unit_id', $unitIds)
+	        ->orderByDesc('l.id');
 
-	                            $buttons .= " <a class='btn btn-sm btn-danger reprocess text-white' data-associate='".$data->associate_id."' data-as_id='".$data->as_id."' data-id='".$data->id."' data-name='".$data->as_name."' data-salary-date='".$data->leave_from."' data-toggle='tooltip' title='Re-process for approval' ><i class='fa fa-undo'></i></a> ";
-	                        }else{
+	    return DataTables::of($data)
+	        ->filter(function ($query) use ($request) {
+	            if ($search = $request->get('search')['value']) {
+	                $search = strtolower($search);
+	                $query->where(function($q) use ($search) {
+	                    $q->whereRaw('LOWER(l.associate_id) like ?', ["%{$search}%"])
+	                      ->orWhereRaw('LOWER(b.as_name) like ?', ["%{$search}%"])
+	                      ->orWhereRaw('LOWER(CAST(l.status AS CHAR)) like ?', ["%{$search}%"])
+	                      ->orWhereRaw('LOWER(CAST(l.applied_date AS CHAR)) like ?', ["%{$search}%"])
+	                      ->orWhereRaw('LOWER(CAST(l.leave_from AS CHAR)) like ?', ["%{$search}%"])
+	                      ->orWhereRaw('LOWER(CAST(l.edd AS CHAR)) like ?', ["%{$search}%"])
+	                      ->orWhereRaw('LOWER(CAST(l.leave_to AS CHAR)) like ?', ["%{$search}%"]);
+	                });
+	            }
+	        })
+	        ->addIndexColumn()
+	        ->editColumn('associate_id', function ($row) {
+	            return '<a href="'.url("hr/recruitment/employee/show/{$row->associate_id}").'" class="employee-att-details">'.$row->associate_id.'</a>';
+	        })
+	        ->editColumn('status', function ($row) {
+	            if ($row->complete_status == 1) {
+	                return 'Approved';
+	            } elseif ($row->complete_status == 2) {
+	                return "<a data-toggle='tooltip'>Rejected</a>";
+	            } else {
+	                return 'Pending';
+	            }
+	        })
+	        ->addColumn('action', function ($row) use ($canAcc) {
+	            $buttons = '<div class="center">';
+	            $buttons .= '<a class="btn btn-sm btn-primary" data-toggle="tooltip" title="View" href="' . url('hr/operation/maternity-leave/' . $row->id) . '"><i class="las la-eye"></i></a>';
 
-	            				$buttons .= ' <a class="btn btn-sm btn-danger" href="'.url('hr/operation/maternity-leave/'.$data->id).'">Pay</a> <a class="btn btn-sm btn-warning" href=""><i class="las la-file-invoice-dollar"></i></a>';
-	                        }
-	            		}
-	            	}else{
-	            		if($data->doctors_clearence){
-	            			$buttons .= ' <a class="btn btn-sm btn-danger" href="'.url('hr/operation/maternity-leave/'.$data->id).'">Approve</a>';
-	            		}
-	            	}
+	            if ($canAcc) {
+	                $buttons .= '<a class="btn btn-sm btn-primary" data-toggle="tooltip" title="Medical Process" href="' . url('hr/operation/maternity-medical-process/' . $row->id) . '"><i class="las la-stethoscope"></i></a>';
 
-	            	$buttons .= '</div>';
-	            	return $buttons;
-	            })
-	            ->rawColumns(['associate_id','status','action'])
-	            ->make(true);
+	                if ($row->status == 'Approved') {
+	                    if ($row->complete_status == 0) {
+	                        $buttons .= '<a class="btn btn-sm btn-warning text-white" data-toggle="tooltip" title="Pending for approval"><i class="fa fa-ban"></i></a>';
+	                    } elseif ($row->complete_status == 2) {
+	                        $buttons .= "<a class='btn btn-sm btn-danger reprocess text-white' data-associate='{$row->associate_id}' data-as_id='{$row->as_id}' data-id='{$row->id}' data-name='{$row->as_name}' data-salary-date='{$row->leave_from}' data-toggle='tooltip' title='Re-process for approval'><i class='fa fa-undo'></i></a>";
+	                    } else {
+	                        $buttons .= '<a class="btn btn-sm btn-danger" href="' . url('hr/operation/maternity-leave/' . $row->id) . '">Pay</a>';
+	                        $buttons .= '<a class="btn btn-sm btn-warning" href="#"><i class="las la-file-invoice-dollar"></i></a>';
+	                    }
+	                } else {
+	                    if ($row->doctors_clearence) {
+	                        $buttons .= '<a class="btn btn-sm btn-danger" href="' . url('hr/operation/maternity-leave/' . $row->id) . '">Approve</a>';
+	                    }
+	                }
+	            }
 
-		return [];
+	            $buttons .= '</div>';
+	            return $buttons;
+	        })
+	        ->rawColumns(['associate_id', 'status', 'action'])
+	        ->make(true);
 	}
 
 	public function previewBenefits($id)

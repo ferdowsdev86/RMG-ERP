@@ -655,6 +655,7 @@ class AttendanceFileProcessController extends Controller
                         $punch_date = $check_time->copy()->subDays(1)->format('Y-m-d');
                     }
                 }
+                $nextShiftStart = date('Y-m-d H:i:s', strtotime($check_time->format('Y-m-d').' '.$shift->hr_shift_start_time));
 
                 $getShift = $this->shiftRepository->getEmployeeShiftByDate($as_info->associate_id, $punch_date);
                 $shift = $getShift->time;
@@ -701,6 +702,10 @@ class AttendanceFileProcessController extends Controller
                 $shift_end_end_new = $shift_out_time_new->copy()->addSeconds($otAllow);
                 if($checkHolidayFlag == 1){
                     $shift_end_end_new = $shift_end_end_new->copy()->addHours(6);
+                }
+                $checkHour = $shift_start_begin_new->diffInHours($nextShiftStart);
+                if($checkHour > 25) {
+                    $shift_end_end_new = $shift_end_end_new->copy()->addHours(3);
                 }
                 
                 //check time

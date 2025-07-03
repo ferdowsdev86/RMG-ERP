@@ -67,7 +67,8 @@ export default {
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
-                    textAlign: 'center'
+                    textAlign: 'center',
+                    render: row => row.os_style_no ? row.os_style_no : row.stl_no
                 },
                 {
                     title: "Color",
@@ -94,7 +95,8 @@ export default {
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
-                    textAlign: 'center'
+                    textAlign: 'center',
+                    render: row => row.os_order_no ? row.os_order_no : row.order_code
                 },
                 {
                     title: "Buyer",

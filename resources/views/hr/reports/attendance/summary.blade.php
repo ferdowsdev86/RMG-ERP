@@ -435,7 +435,7 @@
 </div>
 <div class="modal fade apps-modal" id="mmr-modal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
     <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content" style="height:320px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 200px;margin-bottom: 50px;">
+        <div class="modal-content" style="height:420px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 200px;margin-bottom: 50px;">
             <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
             <div class="content-area pt-4 pl-4 pb-0">
                 <h4 class="font-weight-bold text-center">MMR Employee Details</h4>

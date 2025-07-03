@@ -38,6 +38,15 @@ class ManagementReportBuilderController extends Controller
         return view('production.management.index', compact('data'));
     }
 
+    public function gslOrderList(Request $request)
+    {
+        $orders = DB::table('mbm_os.os_orders')
+        ->where('os_order_code','LIKE',"%{$request->search_text}%")
+        ->selectRaw("id,os_order_code")
+        ->get();
+        return response()->json($orders);
+    }
+
     public function report_data(Request $request)
     {
         $result['type'] = 'success';
@@ -77,6 +86,7 @@ class ManagementReportBuilderController extends Controller
 
     public function cuttingToShipReport($input)
     {
+        // dd(!empty($input['stl_no']),$input);
         $from_date = '';
         $to_date = '';
         if(isset($input['shipment_flag']) && $input['shipment_flag'] == 'true'){
@@ -156,6 +166,9 @@ class ManagementReportBuilderController extends Controller
             })
             ->when(isset($input['order_id']) && $input['order_id'] != '', function ($q) use ($input) {
                 $q->where('a.mr_order_entry_order_id', $input['order_id']);
+            })
+            ->when(isset($input['stl_no']) && !empty($input['stl_no']), function ($q) use ($input) {
+                $q->where('c.stl_no', 'like', '%'.$input['stl_no'].'%');
             })
             ->when(isset($input['po_no']) && $input['po_no'] != '', function ($q) use ($input) {
                 $q->where('a.po_no', 'like', '%'.$input['po_no'].'%');
@@ -238,6 +251,9 @@ class ManagementReportBuilderController extends Controller
             })
             ->when(isset($input['order_id']) && $input['order_id'] != '', function ($q) use ($input) {
                 $q->where('a.mr_order_entry_order_id', $input['order_id']);
+            })
+            ->when(isset($input['stl_no']) && !empty($input['stl_no']), function ($q) use ($input) {
+                $q->where('dp.e_stl_no', 'like', '%'.$input['stl_no'].'%');
             })
             ->when(isset($input['po_no']) && $input['po_no'] != '', function ($q) use ($input) {
                 $q->where('a.po_no', 'like', '%'.$input['po_no'].'%');

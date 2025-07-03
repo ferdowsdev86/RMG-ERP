@@ -24,9 +24,9 @@
                                 </a>
                                 <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common">
                                     <span>
-                                        Unit: {{ issueInfo.info.unit_name }}, Style: {{ issueInfo.info.stl_full_name }}, Order: {{ issueInfo.info.order_code }}, Color: {{ issueInfo.info.full_clr_name }}
+                                        Unit: {{ issueInfo.info.unit_name }}, Style: {{ issueInfo.info.os_stl_no ? issueInfo.info.os_stl_no : issueInfo.info.stl_full_name }}, Order: {{ issueInfo.info.os_order_code ? issueInfo.info.os_order_code : issueInfo.info.order_code }}, Color: {{ issueInfo.info.full_clr_name }}
                                     </span>
-                                    
+
                                 </h5>
                             </div>
                             <div class="col-2 p-0 text-center">
@@ -57,8 +57,8 @@
                                                 <div class="row mb-0 w-100">
                                                     <div class="col-3 pt-0 pb-0" style="width:24%; float:left;background-color: #eeeeee; font-size: 10px;padding-left:5px;">
                                                         <p><b>BUYER NAME :</b>&nbsp;{{ issueInfo.info.buyer_name}}</p>
-                                                        <p><b>STYLE : </b> &nbsp;{{ issueInfo.info.stl_full_name}}</p>
-                                                        <p><b>ORDER NO : </b> &nbsp;{{ issueInfo.info.order_code}}</p>
+                                                        <p><b>STYLE : </b> &nbsp;{{issueInfo.info.os_stl_no ? issueInfo.info.os_stl_no : issueInfo.info.stl_full_name}}</p>
+                                                        <p><b>ORDER NO : </b> &nbsp;{{ issueInfo.info.os_order_code ? issueInfo.info.os_order_code : issueInfo.info.order_code }}</p>
                                                         <p><b>GMT. DATE : </b> &nbsp;{{ issueInfo.info.order_delivery_date}}</p>
                                                         <p><b>GROUP QTY : </b> &nbsp;{{  issueInfo.info.order_qty }}</p>
                                                     </div>
@@ -88,7 +88,7 @@
                                                     <div class="panel-heading p-1">
                                                         <div class="row">
                                                             <div class="col">
-                                                                <b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="summary_expand = !summary_expand" :class="summary_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Requisition for <b>{{ issueInfo.info.requisition_category }}, Requisition Qty: {{ issueInfo.data.top_summary.requisition_base_qty }}, 
+                                                                <b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="summary_expand = !summary_expand" :class="summary_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Requisition for <b>{{ issueInfo.info.requisition_category }}, Requisition Qty: {{ issueInfo.data.top_summary.requisition_base_qty }},
                                                                 Issue Qty: {{ issueInfo.data.top_summary.requisition_base_issue }}, Remaining Qty: {{ (issueInfo.data.top_summary.requisition_base_qty - issueInfo.data.top_summary.requisition_base_issue).toFixed(2) }}</b>
                                                                 </b>
                                                             </div>
@@ -100,7 +100,7 @@
                                                                 </ul>
                                                             </div>
                                                         </div>
-                                                        
+
                                                     </div>
                                                     <div class="panel-body p-0" v-if="summary_expand">
                                                         <table class="table table-bordered table-sm mb-0" id="app-table" >
@@ -124,7 +124,7 @@
                                                             </tr>
                                                         </table>
                                                     </div>
-                                                </div> 
+                                                </div>
                                             </div>
                                         </div>
                                         <div class="panel panel-info border-panel mb-0">
@@ -137,7 +137,7 @@
                                                         <b class="text-success" style="font-size:10.5px;">Total Rolls: {{ issueInfo.data.rolls.length }}, Total yds: {{ total_filter_yds }}, </b>
                                                         <b class="text-red" style="font-size:10.5px;">Selected Rolls: {{ roll_ids.length }}, Total selected yds: {{ total_selected_yds }}</b>
                                                     </div>
-                                                    
+
                                                     <!-- <div class='col-sm-3 pr-0'>
                                                         <div class="form-group has-float-label mb-0">
                                                             <textarea v-model="fields.remarks" id="remarks" class="form-control" rows="1"></textarea>
@@ -154,7 +154,7 @@
                                                             <label for="employee_id">Employee ID</label>
                                                         </div>
                                                     </div>
-                                                    
+
                                                     <div class="col-sm-2 pr-0 pb-0 hidden-print">
                                                         <div v-if="roll_ids.length > 0" class="form-group has-float-label has-required">
                                                             <input type="date" class="form-control" id="issueDate" placeholder="Issue Date" v-model="fields.issue_date" required>
@@ -166,7 +166,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="panel-body pa-5"> 
+                                            <div class="panel-body pa-5">
                                                 <div class="table-container" style="position: relative;">
                                                     <div class="fixed_making">
                                                         <table class="table table-bordered table-hover table-fixed table-head table-fiexed-section " id="itemList">
@@ -175,7 +175,7 @@
                                                                     <th class="capitalize cursor-pointer text-center" width="50">
                                                                         <input type="checkbox" id="check_all" v-model="isCheckAll" style="width:20px; height: 20px;" @click="checkAll($event)">
                                                                     </th>
-                                                                    
+
                                                                     <th nowrap class="vertical-align" width="120">
                                                                         <b :class="search.rolls != null && search.rolls.length > 0?'text-success':'text-default'">
                                                                             Roll
@@ -233,7 +233,7 @@
                                                                       Bin
                                                                     </th>
                                                                 </tr>
-                                                                
+
                                                             </thead>
                                                             <tbody class="xyz-body">
                                                                 <template v-if="issueInfo.data.rolls && issueInfo.data.rolls.length > 0" v-for="(roll, r) in issueInfo.data.rolls">
@@ -258,7 +258,7 @@
                                                                         <td class="text-center">{{ roll.width }}</td>
                                                                         <td class="text-center">{{ roll.shade }}</td>
                                                                         <td class="text-center">{{ roll.package }}</td>
-                                                                        
+
                                                                         <td class="text-center">{{ roll.issue_status }}</td>
                                                                         <td class="text-center">{{ roll.req_status }}</td>
                                                                         <td nowrap class="text-left">
@@ -277,8 +277,8 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            
-                                        </div> 
+
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -416,6 +416,7 @@ export default {
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
+                     render: row => row.os_stl_no ? row.os_stl_no : row.stl_no
                 },
                 {
                     title: "Color",
@@ -434,6 +435,7 @@ export default {
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
+                    render: row => row.os_order_code ? row.os_order_code : row.order_code
                 },
                 {
                     title: "Group Qty",
@@ -445,7 +447,7 @@ export default {
                     textAlign: 'center',
                     width: '45px'
                 },
-                
+
                 // {
                 //     title: "Item",
                 //     type: "select",
@@ -562,7 +564,7 @@ export default {
                 print: false,
             },
             headers: [
-                
+
             ],
             base_result:[],
             roll_ids: []
@@ -616,7 +618,7 @@ export default {
             }else{
                 return null;
             }
-            
+
         },
         renderCategory(row) {
             if (row.requisition_type == 4) {
@@ -639,7 +641,7 @@ export default {
         },
         renderReqData(row) {
             if (!row.reqs_requisition_date || typeof row.reqs_requisition_date !== 'string') {
-                return ''; 
+                return '';
             }
             const dates = row.reqs_requisition_date.split(',');
 
@@ -692,6 +694,7 @@ export default {
             let data = {
                 ord_clr: row.ord_clr,
                 reqs_id: row.reqs_id,
+                os_order_id: row.os_order_id,
                 // req_rolls: row.rolls_no,
             };
             await axios.post(this.url+'/store_inventory/raw-material/issue-pending-group-data',data)
@@ -706,7 +709,7 @@ export default {
                 }
             })
             .finally(error => {
-                // 
+                //
             })
         },
         async onChangeSearch(){
@@ -738,7 +741,7 @@ export default {
                     // console.log(this.search)
                     if(response.data.type === 'success'){
                         this.issueInfo.data.rolls = response.data.values.rolls;
-                        this.checkStatus();                
+                        this.checkStatus();
                         if(this.search.approved == null || this.search.approved.length == 0){
                             this.issueInfo.data.approvalList = response.data.values.approvalList
                         }
@@ -771,7 +774,7 @@ export default {
                     // this.disableGetRollBtn = false;
                 })
             }
-            
+
         },
         onSearch(search, loading){
             if (search.length && search.length > 3) {
@@ -807,21 +810,21 @@ export default {
                 let msg = '';
                 if(parseFloat(this.total_selected_yds) < 0.1){
                     msg = 'Issue qty can not be null!';
-                    count++; 
+                    count++;
                 }
                 if(this.fields.employee_id == null || this.fields.employee_id == ''){
                     msg = 'Please select employee';
-                    count++; 
+                    count++;
                 }
                 if(this.fields.issue_date == null || this.fields.issue_date == ''){
                     msg = 'Please choose issue date';
-                    count++; 
+                    count++;
                 }
-                
+
                 if(count === 0)
                 {
                     $('.app-loader').show();
-                    
+
                     let data = {
                         issue_date: this.fields.issue_date,
                         employee_id: this.fields.employee_id,
@@ -829,8 +832,11 @@ export default {
                         rolls: this.base_result.rolls,
                         ord_clr: this.issueInfo.info.ord_clr,
                         reqs_id: this.issueInfo.info.reqs_id,
+                        os_order_id: this.issueInfo.info.os_order_id,
                         order_no: this.issueInfo.info.order_code,
+                        os_order_no: this.issueInfo.info.os_order_code,
                         style_no: this.issueInfo.info.stl_full_name,
+                        os_style_no: this.issueInfo.info.os_stl_no,
                         total_req_qty: this.issueInfo.data.top_summary.requisition_qty,
                         total_issue_qty: this.issueInfo.data.top_summary.total_issue,
                     };
@@ -905,7 +911,7 @@ export default {
                 const search_column = Array.isArray(this.search[column]) ? this.search[column] : [];
 
                 // Check if itemData is a valid array, map values accordingly
-                const itemList = Array.isArray(itemData) 
+                const itemList = Array.isArray(itemData)
                     ? itemData.map(val => ({
                         item: val,
                         checked: search_column.includes(val),
@@ -928,7 +934,7 @@ export default {
                     // let left = rect.left + window.scrollX;
                     // left = left - 170;
                     let left = rect.left + window.scrollX;
-                    
+
                     if ((rect.left + modalWidth + modalOffsetX) > window.innerWidth) {
                         left = left - modalWidth - modalOffsetX - 30; // Align modal to the right edge
                     }else{
@@ -937,7 +943,7 @@ export default {
                     if (left < 0) {
                         left = modalOffsetX; // Push modal away from the left edge
                     }
-                    
+
                     this.modalPosition = {
                         top: rect.bottom + window.scrollY - 105,  // Accurate Y position
                         // left: rect.left + modalOffsetX + window.scrollX - 180,  // Accurate X position

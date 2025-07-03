@@ -1,0 +1,231 @@
+<?php
+
+namespace App\Http\Controllers\Wash;
+
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use App\Models\Wash\Booking;
+use App\Models\Wash\BookingDetails;
+use App\Models\Wash\BookingMaster;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use DB, Auth;
+class BookingController extends Controller{
+    public function index(){
+    	return view('wash.booking.index');
+    }
+
+    public function create(){
+        return view ('wash.booking.create');
+    }
+
+    public function getData(Request $req){
+    	$qry = DB::table('wash.booking_masters as bm')
+        ->join('hr_unit as unit', 'unit.hr_unit_id', 'bm.unit_id')
+        ->join('mr_buyer as buyer', 'buyer.b_id', 'bm.buyer_id')
+        ->join('mr_supplier as supplier', 'supplier.sup_id', 'bm.supplier_id')
+        ->select(
+            'bm.id',
+            'bm.booking_no',
+            'bm.booking_qty as qty',
+            'bm.booking_value as value',
+            'unit.hr_unit_short_name as unit',
+            'buyer.b_name as buyer',
+            'supplier.sup_name as supplier',
+        )
+        ->when($req->unit_id, function($q) use($req){
+            $q->where('bm.unit_id', $req->unit_id);
+        })
+        ->when($req->buyer_id, function($q) use($req){
+            $q->where('bm.buyer_id', $req->buyer_id);
+        })
+        ->when($req->supplier_id, function($q) use($req){
+            $q->where('bm.supplier_id', $req->supplier_id);
+        });
+
+        if ($req->per_page == 'All' && $qry->count() > 0) {
+            $per_page = $qry->count();
+        } else if ($req->per_page == 'All' && $qry->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $req->per_page;
+        }
+        
+        $query = $qry->paginate($per_page);
+        return new QueryBuilderBaseDataTableCollection($query);
+    }
+
+    public function store(Request $req){
+        DB::beginTransaction();
+        try {
+            $req = $req->params;
+            $booking_no = uniqid();
+            $stone_types = $req['getStoneTypes'];
+            $stone_data = $req['getStoneData'];
+            $total_booking_qty = collect($stone_types)->sum('qty');
+            $total_booking_value = collect($stone_types)->sum('total');
+            
+            $bmQry = new BookingMaster;
+            $bmQry->booking_no      = $booking_no;
+            $bmQry->created_by       = auth()->user()->id;
+            $bmQry->unit_id         = $req['unit_id'];
+            $bmQry->buyer_id        = $req['buyer_id'];
+            $bmQry->supplier_id     = $req['supplier_id'];
+            $bmQry->booking_qty     = $total_booking_qty;
+            $bmQry->booking_value   = $total_booking_value;
+            if($bmQry->save()){
+                if(count($stone_types) > 0){
+                    foreach($stone_types as $stn_type){
+                        $bQry = new Booking;
+                        $bQry->bm_id            = $bmQry->id;
+                        $bQry->booking_no       = $booking_no;
+                        $bQry->created_by       = auth()->user()->id;
+                        $bQry->stone_type_id    = $stn_type['stone_id'];
+                        $bQry->uom_id           = $stn_type['uom_id'];
+                        $bQry->qty              = $stn_type['qty'];
+                        $bQry->unit_price       = $stn_type['price'];
+                        if($bQry->save()){
+
+                        } else {
+                            DB::rollback();
+                            $data['error'] = true;
+                            $data['msg'] = 'Unable to Save Booking Info';
+                            return response()->json($data);
+                        }
+                    }
+                }
+
+                if(count($stone_data) > 0){
+                    foreach($stone_data as $stn_dt){
+                        $bdQry = new BookingDetails;
+                        $bdQry->bm_id           = $bmQry->id;
+                        $bdQry->booking_no      = $booking_no;
+                        $bdQry->created_by      = auth()->user()->id;
+                        $bdQry->order_id        = $stn_dt['order_id'];
+                        $bdQry->order_qty       = $stn_dt['order_qty'];
+                        $bdQry->stone_type_id   = $stn_dt['stone_type_id'];
+                        $bdQry->qty             = $stn_dt['qty'];
+                        $bdQry->unit_price      = $stn_dt['unit_price'];
+                        if($bdQry->save()){
+                            
+                        } else {
+                            DB::rollback();
+                            $data['error'] = true;
+                            $data['msg'] = 'Unable to Save Booking Details';
+                            return response()->json($data);
+                        }
+                    }
+                }
+
+                DB::commit();
+                $data['error'] = false;
+                $data['msg'] = 'Booking Successfully Saved';
+                return response()->json($data);
+            } else {
+                DB::rollback();
+                $data['error'] = true;
+                $data['msg'] = 'Unable to Save Booking Info';
+                return response()->json($data);
+            }
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['error'] = true;
+            $data['msg'] = $e->getMessage();
+            return response()->json($data);
+        }
+    }
+
+    public function getOrderBookingItems(Request $req){
+        // dd($req->unit_id, $req->buyer_id);
+        $qry = DB::table('mr_order_operation_n_cost as moc')
+        ->join('mr_order_entry as moe', 'moe.order_id', 'moc.mr_order_entry_order_id')
+        ->join('mr_style as stl', 'stl.stl_id', 'moc.mr_style_stl_id')
+        ->join('mr_operation as opr', 'opr.opr_id', 'moc.mr_operation_opr_id')
+        ->join('mr_season as szn', 'szn.se_id', 'moe.mr_season_se_id')
+        ->select(
+            'moc.order_op_id as id',
+            'moc.unit_price',
+            'moe.order_code',
+            'moe.order_delivery_date as dlv_date',
+            'moe.order_type',
+            'moe.order_qty',
+            'moe.order_id',
+            'stl.stl_no as style',
+            'stl.stl_id',
+            'szn.se_name as season',
+            'opr.opr_name'
+        )
+        ->where('moc.mr_operation_opr_id', 16)
+        ->when($req->unit_id, function($q) use($req){
+            $q->where('moe.unit_id', $req->unit_id);
+        })
+        ->when($req->buyer_id, function($q) use($req){
+            $q->where('moe.mr_buyer_b_id', $req->buyer_id);
+        })
+        ->get();
+        return $qry;
+    }
+
+    public function getSelectedStyleStoneTypes(Request $req){
+        // dd($req->items);
+        // dd(collect($req->items)->pluck('stl_id'));
+        $stl_ids = collect($req->items)->pluck('stl_id');
+        $qry = DB::table('mr_stl_stone_type as msst')
+        ->join('mr_cat_item as mst', 'mst.id', 'msst.mr_cat_item_id')
+        ->select(
+            'mst.item_name as stone_name', 
+            'msst.mr_style_stl_id',
+            'mst.id', 
+            'msst.mr_cat_item_id'
+        )
+        ->whereIn('msst.mr_style_stl_id', $stl_ids)
+        ->get();
+        $arr = [];
+        if(count($req->items) > 0){
+            $items = $req->items;
+            foreach($items as $item){
+                foreach($qry as $ftc){
+                    if($ftc->mr_style_stl_id == $item['stl_id']){
+                        $arr[] = [
+                            "id" => $item['id'],
+                            "unit_price" => $item['unit_price'],
+                            "order_code" => $item['order_code'],
+                            "dlv_date" => $item['dlv_date'],
+                            "order_type" => $item['order_type'],
+                            "order_qty" => $item['order_qty'],
+                            "order_id" => $item['order_id'],
+                            "style" => $item['style'],
+                            "stl_id" =>$item['stl_id'],
+                            "season" => $item['season'],
+                            "opr_name" => $item['opr_name'],
+                            "stone_name" => $ftc->stone_name,
+                            "stone_id" => $ftc->id,
+                            "stone_type_id" => $ftc->mr_cat_item_id,
+                        ];     
+                    }
+                }
+            }
+        }
+
+        $result = [];
+        foreach ($arr as $item) {
+            $key = $item['stone_id'] . '|' . $item['stone_name'];
+            $orderQty = (int)$item['order_qty'];
+
+            if (isset($result[$key])) {
+                $result[$key]['total_order_qty'] += $orderQty;
+            } else {
+                $result[$key] = [
+                    'stone_id' => $item['stone_id'],
+                    'stone_name' => $item['stone_name'],
+                    'total_order_qty' => $orderQty
+                ];
+            }
+        }
+
+        // Re-index to plain array
+        $stone_types = array_values($result);
+        $data['stone_types'] = $stone_types;
+        $data['data'] = $arr;
+        return $data;
+    }
+}

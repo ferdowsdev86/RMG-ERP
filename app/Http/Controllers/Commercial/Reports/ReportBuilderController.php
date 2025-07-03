@@ -4045,7 +4045,7 @@ class ReportBuilderController extends Controller
             'e.staffing_date',
             'e.eta_feeder as eta_bd',
             'e.etd_feeder as etd_bd',
-            'e.mother_vessel','e.feeder_vessel','e.forwarder_name','e.bl_no','e.feeder_mode',
+            'e.mother_vessel','e.feeder_vessel','e.forwarder_name','e.bl_no','e.feeder_mode as freight_mode',
             'e.bl_date as bl_date','h.hub_name as hub',
             'e.etd_hub_date as etd_hub',
             'e.eta_destination_date as eta_dest',

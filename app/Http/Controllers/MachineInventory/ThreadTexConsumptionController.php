@@ -93,7 +93,7 @@ class ThreadTexConsumptionController extends Controller
         ->groupBy('c.clr_id')
         ->get();
 
-        $colors = collect($po_color)->merge($style_colors)->unique('clr_id')->filter()->all();
+        $colors = collect($po_color)->merge($style_colors)->unique('clr_id')->filter()->values()->toArray();
         return response()->json($colors);
 
     }

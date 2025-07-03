@@ -863,9 +863,12 @@ class SupplierLedgerController extends Controller
         $unit = $data['unit'] = request()->has('unit') ? request()->unit : '';
         $coa = $data['coa'] = request()->has('coa') ? request()->coa : '';
         $data['units'] = Unit::where('hr_unit_id', '<>', 5)->orderBy('hr_unit_name', 'asc')->get();
-        $data['coas'] = ChartOfAccount::whereIn('id', [181,182,225,226,227,228,229])->get();
-        // SupplierLedgers::with('coa')->whereNotNull('coa_id')->where('coa_id', '!=', '')->groupBy('coa_id')->get();
+        $data['coas'] = ChartOfAccount::whereIn('id', [181,182,225,226,227,228,229,289,931])->get();
+        //SupplierLedgers::with('coa')->whereNotNull('coa_id')->where('coa_id', '!=', '')->groupBy('coa_id')->get();
         // return $data['coas'];
+        //ChartOfAccount::whereIn('id', [181,182,225,226,227,228,229,289,931])->get();
+        //SupplierLedgers::with('coa')->whereNotNull('coa_id')->where('coa_id', '!=', '')->groupBy('coa_id')->get();
+        //return $data['coas'];
 
         $suppliers = $this->getSuppliers2(); //FCLCustomer::orderBy('name', 'asc')->get();
         // return $suppliers;
@@ -930,15 +933,16 @@ class SupplierLedgerController extends Controller
             $tr_dr = isset($supplierBalance[$k]) ? (int) $supplierBalance[$k]['debit'] : 0;
             $tr_cr = isset($supplierBalance[$k]) ? (int) $supplierBalance[$k]['credit'] : 0;
             $cl_bal = $op_bal + $tr_dr - $tr_cr;
-            
-            $arr[] = [
-                'id' => $ftc['id'],
-                'name' => $ftc['name'].' - ['.$ftc['id'].']',
-                'ob' => $op_bal,
-                'dr' => $tr_dr,
-                'cr' => $tr_cr,
-                'cb' => $cl_bal
-            ];
+            if($op_bal <> 0 || $tr_dr <> 0 || $tr_cr <> 0 || $cl_bal <> 0){
+                $arr[] = [
+                    'id' => $ftc['id'],
+                    'name' => $ftc['name'].' - ['.$ftc['id'].']',
+                    'ob' => $op_bal,
+                    'dr' => $tr_dr,
+                    'cr' => $tr_cr,
+                    'cb' => $cl_bal
+                ];
+            }
         }
 
         // Sort by 'name' alphabetically

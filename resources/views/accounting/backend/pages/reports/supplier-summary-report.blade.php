@@ -64,9 +64,9 @@
                                     <label class="custom-input-label">To Date</label>
                                     <input type="date" name="tdt" class="form-control" value="{{ $tdt }}">                                    
                                 </div>
-                                <div class="col-md-2">
+                                <div class="col-md-3">
                                     <label class="custom-input-label">Unit</label>
-                                    <select class="form-control" name="unit">
+                                    <select class="form-control" multiple name="unit[]">
                                         <option value="">Select Unit</option>
                                         @foreach($units as $unit_ftc)
                                         <option value="{{ $unit_ftc->hr_unit_id }}" @if($unit == $unit_ftc->hr_unit_id) selected @endif>
@@ -106,6 +106,11 @@
                         <div class="table-responsive">
                             <table class="table table-bordered" id="dataTable">
                                 <thead>
+                                    @if($unit_names)
+                                    <tr class="text-center">
+                                        <th class="py-0" colspan="8"><h3>{{ $unit_names }}</h3></th>
+                                    </tr>
+                                    @endif
                                     <tr class="text-center">
                                         <th class="py-0" rowspan="2">Sl</th>
                                         <th class="py-0" rowspan="2">Supplier</th>

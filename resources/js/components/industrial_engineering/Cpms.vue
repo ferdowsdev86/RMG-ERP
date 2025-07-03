@@ -204,6 +204,7 @@
                                 this.data[idx].mode = 'display'
                                 // this.data[0].mode = display,
                                 this.data[idx].id = res.data.id
+                                this.data[idx].unit = cpm.unit_id == 1 ? 'MBM' : cpm.unit_id == 2 ? 'CEIL' : cpm.unit_id == 3 ? 'AQL' : '-';
                                 // cpm.mode = display;
                                 $.notify("Created successfully!", "success")
                             })

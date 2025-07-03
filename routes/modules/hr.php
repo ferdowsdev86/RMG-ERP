@@ -2,6 +2,7 @@
 
 Route::group(['prefix' => 'hr','namespace' => 'Hr'], function(){
 	Route::get('/', 'DashboardController@index');
+	Route::get('/dashboard-data', 'DashboardController@dashboard_data');
 	Route::get('/attendance-sync', 'DashboardController@attSync');
 
 	// Administrator

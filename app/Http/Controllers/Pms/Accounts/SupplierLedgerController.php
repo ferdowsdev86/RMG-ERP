@@ -937,7 +937,7 @@ class SupplierLedgerController extends Controller
             if($op_bal <> 0 || $tr_dr <> 0 || $tr_cr <> 0 || $cl_bal <> 0){
                 $arr[] = [
                     'id' => $ftc['id'],
-                    'name' => '['.str_replace('_', '-', $ftc['id']).'] '.$ftc['name'],
+                    'name' => $ftc['name'].' ['.str_replace('_', '-', $ftc['id']).'] ',
                     'ob' => $op_bal,
                     'dr' => $tr_dr,
                     'cr' => $tr_cr,

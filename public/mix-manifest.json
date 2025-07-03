@@ -5,12 +5,14 @@
     "/js/finance_app.js": "/js/finance_app.js",
     "/js/hr_app.js": "/js/hr_app.js",
     "/js/merchandising_app.js": "/js/merchandising_app.js",
+    "/js/os_app.js": "/js/os_app.js",
     "/js/others_app.js": "/js/others_app.js",
     "/js/production_app.js": "/js/production_app.js",
     "/js/purchase_app.js": "/js/purchase_app.js",
     "/js/socket.js": "/js/socket.js",
     "/js/store_app.js": "/js/store_app.js",
     "/js/transport_app.js": "/js/transport_app.js",
+    "/js/wash.js": "/js/wash.js",
     "/assets/css/all.css": "/assets/css/all.css",
     "/assets/js/all.js": "/assets/js/all.js"
 }

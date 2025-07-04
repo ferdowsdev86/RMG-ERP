@@ -22,6 +22,7 @@ mix
     .js('resources/js/app.js', 'public/js')
     .js('resources/js/hr_app.js', 'public/js')
     .js('resources/js/os_app.js', 'public/js')
+    .js('resources/js/report_app.js', 'public/js')
     .js('resources/js/merchandising_app.js', 'public/js')
     .js('resources/js/commercial_app.js', 'public/js')
     .js('resources/js/store_app.js', 'public/js')

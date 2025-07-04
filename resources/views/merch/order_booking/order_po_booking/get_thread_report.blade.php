@@ -26,6 +26,10 @@
                                     <tr class="text-left">
                                         <td><b>Style:</b></td>
                                         <td>{{ $booking->stl_no??'' }}</td>
+                                        @if($supply_send == 0)
+                                        <td><b>ODD:</b></td>
+                                        <td>{{ $booking->order_delivery_date??'' }}</td>
+                                        @endif
                                         <td><b>Season:</b></td>
                                         <td>{{ isset($booking->mr_season_se_id) ? $getSeason[$booking->mr_season_se_id]->se_name : '' }}{{ '-'.$booking->stl_year??''}}</td>
                                         {{-- @if ($buyer_id == 68) --}}

@@ -3,33 +3,34 @@
         <div id="modify_modal" class="modal fade show" tabindex="-1" aria-modal="true" role="dialog" style="display: block; background-color: #00000090;">
             <div class="modal-dialog modal-lg modal-dialog-scrollable" style="background-color: white;">
                 <div class="modal-content">
-                    <div class="modal-header">
-                        <h2 class="modal-title">PO Modifying...</h2>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    <div class="modal-header py-2 bg-azure d-flex align-items-center">
+                        <h2 class="modal-title"><i class="fa fa-edit"></i> PO Modification</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="$emit('closeModal')">
+                            <i class="fa fa-times-circle text-danger fa-2x"></i>
                         </button>
                     </div>
                     <div class="modal-body">
                         <table class="table table-bordered">
                             <tbody>
                                 <tr>
-                                    <th class="py-1">Style</th>
-                                    <td nowrap colspan="2" class="py-1">: {{ data.style_no }}</td>
+                                    <th class="py-1 bg-aliceblue">Style</th>
+                                    <td class="py-1">{{ info.e_stl_no }}</td>
                                 </tr>
                                 <tr>
-                                    <th class="py-1">Order Code</th>
-                                    <td nowrap colspan="2" class="py-1">: {{ data.order_code }}</td>
+                                    <th class="py-1 bg-aliceblue">Color</th>
+                                    <td class="py-1">{{ info.e_clr_name }}</td>
                                 </tr>
                                 <tr>
-                                    <th class="py-1">Color</th>
-                                    <td nowrap colspan="2" class="py-1">: {{ data.order_code }}</td>
+                                    <th class="py-1 bg-aliceblue">Production Qty</th>
+                                    <td class="py-1">{{ total_prod_qty }}</td>
                                 </tr>
                                 <tr>
-                                    <th class="py-1">Prod Date</th>
-                                    <td nowrap colspan="2" class="py-1">:</td>
+                                    <th class="py-1 bg-aliceblue">Production Date</th>
+                                    <td class="py-1">{{ info.prod_date }}</td>
                                 </tr>
                                 <tr>
-                                    <th class="py-1">Line</th>
-                                    <td nowrap colspan="2" class="py-1">:</td>
+                                    <th class="py-1 bg-aliceblue">Line</th>
+                                    <td class="py-1">{{ info.hr_line_name }}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -76,7 +77,7 @@
 
 export default {
     'name': 'PoModifyModal',
-    props: ['data'],
+    props: ['data', 'info'],
     data() {
         return {
             checkedAll: false,
@@ -115,6 +116,9 @@ export default {
         this.total_prod_qty = this.data.reduce((sum, item) => {
             return sum + Number(item.prod_qty || 0);
         }, 0);
+    },
+    created(){
+        console.log(this.info);
     },
     methods: {
         async savePoModifyRecord() {
@@ -250,5 +254,11 @@ th {
   line-height: 21px;
   top: 10px;
   right: 10px;
+}
+.bg-aliceblue{
+    background: aliceblue;
+}
+.bg-azure{
+    background: azure;
 }
 </style>

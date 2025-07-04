@@ -278,17 +278,13 @@ class GroupStatusController extends Controller
             ->get()
             ->keyBy('unit_id');
 
-        foreach ($planTarget as $q) {
-            $mtd = $q->mtd_sewing_plan;
+        foreach ($planTarget as $unitId => $q) {
+            $cuttingPercent = $unitId == 1 ? 0.05 : 0.03;
 
-            $cuttingPercent = $q->unit_id == 1 ? 0.05 : 0.03;
-            $cutting = round($mtd * (1 + $cuttingPercent));
-            $finishing = round($mtd * 1.03);
-
-            $q->daily_cutting_plan = $cutting;
-            $q->mtd_cutting_plan = $cutting;
-            $q->daily_finishing_plan = $finishing;
-            $q->mtd_finishing_plan = $finishing;
+            $q->daily_cutting_plan = round($q->daily_sewing_plan * (1 + $cuttingPercent));
+            $q->mtd_cutting_plan = round($q->mtd_sewing_plan * (1 + $cuttingPercent));
+            $q->daily_finishing_plan = round($q->daily_sewing_plan * 1.03);
+            $q->mtd_finishing_plan = round($q->mtd_sewing_plan * 1.03);
         }
 
         $productionData = DB::table('daily_productions')

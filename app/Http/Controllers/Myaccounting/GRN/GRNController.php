@@ -343,14 +343,14 @@ class GRNController extends Controller{
                     $items[] = (object) [
                         'good_rcv_item_id'  => $item->id,
                         'item_id'           => $item->product_id,
-                        'item_name'         => $item->relProduct->name,
+                        'item_name'         => $item->relProduct->name ?? '',
                         'price'             => $item->total_amount,
                         'coa'               => $item->itemStockIn->entry_item->chartOfAccount->name,
                         'coa_code'          => $item->itemStockIn->entry_item->chartOfAccount->code,
                         'coa_id'            => $item->itemStockIn->entry_item->chartOfAccount->id,
                         'stock_in_id'       => $item->itemStockIn->id,
-                        'inventory_account_id'   => $item->relProduct->inventory_account_id,
-                        'expense_head_id'   => $item->relProduct->expense_account_id,
+                        'inventory_account_id'   => $item->relProduct->inventory_account_id ?? 0,
+                        'expense_head_id'   => $item->relProduct->expense_account_id ?? 0,
                         'warehouse'         => $item->itemStockIn->relWarehouse->name
                     ];
                 }

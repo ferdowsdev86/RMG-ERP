@@ -96,6 +96,56 @@ class StyleWiseFinishHourlyProductionController extends Controller
         return view('production.hourly-production.style-wise', compact('data'));
     }
 
+    public function getPoModifyRecord(Request $req){
+        // return $req;
+        $qry['data'] = DB::table('daily_productions as dp')
+        ->join('mr_style as s', 'dp.stl_id', 's.stl_id')
+        ->join('mr_order_entry as o', 'dp.order_id', 'o.order_id')
+        ->join('mr_style_color as c', 'dp.clr_id', 'c.clr_id')
+        ->join('hr_line as l', 'dp.hr_line_id', 'l.hr_line_id')
+        ->join('mr_purchase_order as po', 'po.po_id', 'dp.po_id')
+        ->where('dp.stl_id', (int) $req->stl_id)
+        ->where('dp.order_id', (int) $req->order_id)
+        ->where('dp.clr_id', (int) $req->clr_id)
+        ->where('dp.hr_line_id', (int) $req->hr_line_id)
+        ->where('dp.prod_date', $req->prod_date)
+        ->select(
+            'dp.*',
+            'po.po_no'
+        )
+        ->groupBy('dp.id')
+        ->get();
+        return $qry;
+    }
+
+    public function savePoModifyingRecord(Request $req){
+        if(count($req->data) > 0){
+            foreach($req->data as $ftc){
+                $qry = DailyProduction::find($ftc['id']);
+                $log = json_decode($qry->log);
+                $log[] = [
+                    'old_qty' => $qry->prod_qty,
+                    'new_qty' => $ftc['prod_qty'],
+                    'user' => auth()->user()->name.' ['. auth()->user()->associate_id.']',
+                    'time' => now()
+                ];
+                $qry->prod_qty = $ftc['prod_qty'];
+                $qry->log = json_encode($log);
+                if(!$qry->save()){
+                    return response()->json([
+                        'error' => true,
+                        'msg' => 'Unable to update id: '.$ftc['id'],
+                    ]);
+                }
+            }
+        }
+
+        return response()->json([
+            'error' => false,
+            'msg' => 'Production Qty successfully updated',
+        ]);
+    }
+
     public function getPoClosingRecord(Request $request)
     {
         try {

@@ -724,12 +724,24 @@
                                           </a>
                                         </div>
                                         <div class="col-sm-25  ml-4 mr-0">
+                                          <a href="{{ url('production/overall-group-status') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
+                                                <div class="feature-i-small iq-bg-success d-block mauto custom-menu-item-mobile">
+                                                  <i class="las la-signal"></i>
+                                                </div>
+                                                <div class="feature-icon-small">
+                                                    <h5>Group Status</h5>
+                                                </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        <div class="col-sm-25  ml-4 mr-0">
                                             @php
                                             $url = "merch/reports/builder?report_type=order_consumption_monitoring&cutting_to_ship_type=1&from_date=".date('Y-m-01')."&to_date=".date('Y-m-t')."&range_type=order&export=";
                                             @endphp
                                           <a href="{{ url($url) }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                              <div class="feature-i-small iq-bg-success d-block mauto custom-menu-item-mobile">
+                                              <div class="feature-i-small iq-bg-primary d-block mauto custom-menu-item-mobile">
                                                 <i class="las la-balance-scale"></i>
                                               </div>
                                                 <div class="feature-icon-small">
@@ -753,7 +765,7 @@
                                         <div class="col-sm-25  ml-4 mr-0">
                                           <a href="{{ url('/cutting-reconciliation-report') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                              <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
+                                              <div class="feature-i-small iq-bg-danger d-block mauto custom-menu-item-mobile">
                                                 <i class="las la-file-invoice"></i>
                                               </div>
                                                 <div class="feature-icon-small">

@@ -704,7 +704,7 @@ class AttendanceFileProcessController extends Controller
                     $shift_end_end_new = $shift_end_end_new->copy()->addHours(6);
                 }
                 $checkHour = $shift_start_begin_new->diffInHours($nextShiftStart);
-                if($checkHour > 25) {
+                if($checkHour > 28) {
                     $shift_end_end_new = $shift_end_end_new->copy()->addHours(3);
                 }
                 

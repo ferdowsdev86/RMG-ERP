@@ -27,10 +27,10 @@
                     </div>
                 </li>
                 <li>
-                    <div class="panel-body text-center p-2 ml-5">
-                        <a data-toggle="tooltip" data-placement="top" title="" data-original-title="OverView" class="nav-year bg-primary text-white">
+                    <div class="panel-body text-center">
+                        <!-- <a data-toggle="tooltip" data-placement="top" title="" data-original-title="OverView" class="nav-year bg-primary text-white">
                             <i class="las la-binoculars f-16"></i> OverView
-                        </a> 
+                        </a>  -->
                         <!-- <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Production Status" class="nav-year">
                             <i class="lab la-product-hunt f-16"></i> Production Status
                         </a>  -->
@@ -51,7 +51,7 @@
             </div>
             <div class="top_section mb-3">
                 <div class="row">
-                    <div class="col-3 pr-0">
+                    <div class="col-sm-3 p-2">
                         <div class="panel">
                             <div class="panel-heading"><h4 class="">Human Resource </h4></div>
                             <div class="panel-body table-responsive">
@@ -140,7 +140,7 @@
                             
                         </div>
                     </div>
-                    <div class="col-4 pr-0 pl-2">
+                    <div class="col-sm-4 p-2">
                         <div class="panel">
                             <div class="panel-heading"><h4 class="">Production </h4></div>
                             <div class="panel-body table-responsive">
@@ -188,7 +188,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-5 pl-2">
+                    <div class="col-sm-5 p-2">
                         <div class="panel">
                             <div class="panel-heading"><h4 class="">Efficiency </h4></div>
                             <div class="panel-body table-responsive">
@@ -544,7 +544,7 @@ export default {
         right: 0px;
         margin: 0 auto;
         right: 25px;
-        margin-top: -55px;
+        margin-top: -43px;
     }
     .bg-primary-subtle {
         background-color: #ceebee !important;
@@ -598,9 +598,20 @@ export default {
         .right-modal-width {
             width: 93% !important;
         }
+        .top-search-month {
+            width: 150px;
+            position: absolute;
+            right: 0px;
+            margin: 0 auto;
+            right: 2px;
+            margin-top: 5.7px;
+            z-index: 1;
+        }
     }
     .breadcrumb {
-      padding: 0.2rem 0.7rem;
+        padding: 0.2rem 0.7rem;
+        margin-bottom: 0px;
+
     }
    .breadcrumb>li+li:before {
       display: none;

@@ -171,7 +171,7 @@ class PiController extends Controller{
                             $pid->order_id = $stn_dt['order_id'];
                             $pid->mr_supplier_sup_id = $req['supplier_id'];
                             $pid->mr_order_bom_costing_booking_id = 0;
-                            $pid->mr_cat_item_mcat_id = true;
+                            $pid->mr_cat_item_mcat_id = 6;
                             $pid->mr_cat_item_id = $stn_dt['stone_type_id'];
                             $pid->req_qty       = $stn_dt['qty'];
                             $pid->booking_qty   = $stn_dt['qty'];

@@ -67,7 +67,9 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->post('sws-finish-hourly-productions', 'StyleWiseFinishHourlyProductionController@saveHroulyProductions'); // saving
 
     $router->get('get-po-closing-records', 'StyleWiseFinishHourlyProductionController@getPoClosingRecord');
+    $router->get('get-po-modify-records', 'StyleWiseFinishHourlyProductionController@getPoModifyRecord');
     $router->post('save-po-closeing-record', 'StyleWiseFinishHourlyProductionController@savePoClosingRecord');
+    $router->post('save-po-modifying-record', 'StyleWiseFinishHourlyProductionController@savePoModifyingRecord');
 
     $router->get('/get-po-operation-list', 'PoOperationCloseController@index');
 
@@ -111,7 +113,8 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->get('sewing_wip_report', 'SewingWIPReportController@index');
     $router->post('sewing_wip_report', 'SewingWIPReportController@getDailyProductionData');
     $router->get('sewing_wip_report_new', 'SewingWIPReportController@getDailyProductionDataNew');
-    $router->post('sewing_wip_report_new', 'SewingWIPReportController@getDailyProductionDataNew');
+    // $router->post('sewing_wip_report_new', 'SewingWIPReportController@getDailyProductionDataNew');
+    $router->post('sewing_wip_report_new', 'SewingWIPReportController@sewingReport');
     $router->get('sewing_wip_projection_report_excel', 'SewingWIPReportController@projectionReport');
     $router->get('sewing_wip_report_download', 'SewingWIPReportController@download');
     $router->get('sewing_wip_report/report-data-excel', 'SewingWIPReportController@sewingWIPReportExcel');

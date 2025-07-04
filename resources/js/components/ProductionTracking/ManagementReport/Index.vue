@@ -203,10 +203,10 @@
                     </div>
                 </template>
                 <template v-else-if="fields.report_type === 'sewing_line_wise'">
-                    <SewingWIPReport :tableData="tableData" :headerData="headerData" :by_qr="by_qr" :fields="fields" />
+                    <SewingWIPReport :tableData="tableData" :fields="fields" />
                 </template>
                 <template v-else-if="fields.report_type === 'finishing_line_wise'">
-                    <FinishingWIPReport :tableData="tableData" :headerData="headerData" :by_qr="by_qr" :fields="fields" />
+                    <FinishingWIPReport :tableData="tableData" :fields="fields" />
                 </template>
                 <template v-else-if="fields.report_type === 'shipment_status'">
                     <ShipmentStatus :tableData="tableData" :headerData="headerData" :by_qr="by_qr" :fields="fields" />
@@ -510,18 +510,18 @@ export default {
                 axios
                     .post("/production-tracking/sewing_wip_report_new", this.fields)
                     .then((response) => {
-                        if (response.data.type === "success") {
-                            this.tableData = response.data.value;
-                            this.headerData = response.data.heading;
-                            this.by_qr = response.data.by_qr;
+                        // if (response.data.type === "success") {
+                            this.tableData = response.data;
+                            // this.headerData = response.data.heading;
+                            // this.by_qr = response.data.by_qr;
                             this.loading = false;
                             window.scrollTo({
                                 top: 300,
                                 behavior: 'smooth'
                             });
-                        } else {
-                            $.notify(response.data.message, response.data.type);
-                        }
+                        // } else {
+                        //     $.notify(response.data.message, response.data.type);
+                        // }
                     })
                     .catch((error) => {
                         console.log(error);
@@ -585,14 +585,15 @@ export default {
                 axios
                     .post("/production-tracking/finishing_wip_report", this.fields)
                     .then((response) => {
-                        if (response.data.type === "success") {
-                            this.tableData = response.data.value;
-                            this.headerData = response.data.heading;
-                            this.by_qr = response.data.by_qr;
-                            this.loading = false;
-                        } else {
-                            $.notify(response.data.message, response.data.type);
-                        }
+                        this.loading = false;
+                        // if (response.data.type === "success") {
+                            this.tableData = response.data;
+                            // this.headerData = response.data.heading;
+                            // this.by_qr = response.data.by_qr;
+
+                        // } else {
+                        //     $.notify(response.data.message, response.data.type);
+                        // }
                     })
                     .catch((error) => {
                         console.log(error);

@@ -10,7 +10,7 @@ use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\Merch\MrMaterialSubCategory;
 use DB;
 
-class McatItem extends Model
+class McatItem extends Model 
 {
 	use LogsActivity;
 	// public $with = ['item_placement', 'mr_material_category'];

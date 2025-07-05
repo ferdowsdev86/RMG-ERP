@@ -2207,6 +2207,7 @@ class ProformaInvoiceController extends Controller
     {
         // return $pi_id;
         $data = $this->pIReportData($pi_id);
+        dd($data);
 
         $piOrders = $data['pi_order'];
         $view_type = $request["view_type"];

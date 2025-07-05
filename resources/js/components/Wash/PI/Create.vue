@@ -306,6 +306,7 @@ export default {
             });
         },
         getCalc(dt){
+            console.log(dt);
             let total = dt.pi_qty * dt.pi_unit_price;
             dt.pi_total_value = total ?? 0;
             let stone_id = parseFloat(dt.stone_type_id);
@@ -316,7 +317,9 @@ export default {
                     const stone_qty = total_order_qty > 0 ? (dt.pi_qty / total_order_qty) * el.order_qty : 0;
                     el.pi_qty = parseFloat(stone_qty).toFixed(0),
                     el.pi_unit_price = dt.pi_unit_price ?? 0,
-                    el.pi_total_value = parseFloat(el.pi_qty * el.pi_unit_price).toFixed(2)
+                    el.pi_total_value = parseFloat(el.pi_qty * el.pi_unit_price).toFixed(2),
+                    el.uom_id = dt.uom_id
+                    console.log(el.uom_id);
                 }
             });
         }

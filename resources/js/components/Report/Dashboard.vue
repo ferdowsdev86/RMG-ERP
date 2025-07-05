@@ -205,7 +205,9 @@
                                             <th nowrap class="text-center bg-custom text-white">Achieve</th>
                                             <th nowrap class="text-center bg-custom text-white">Man Hours</th>
                                             <!-- <th nowrap class="text-center bg-custom text-white">Avg SMV</th> -->
-                                            <th nowrap class="text-center bg-custom text-white">Efficiency(%)</th>
+                                            <th nowrap class="text-center bg-custom text-white">
+                                                <a data-toggle="tooltip" data-placement="top" title="Achieve Efficiency (%)" data-original-title="Achieve Efficiency (%)">Ach. Eff.(%)</a>
+                                            </th>
                                             
                                         </tr>
                                     </thead>
@@ -217,7 +219,7 @@
                                             <td class="text-center">{{ load_data.summary.prod.sewing.daily_plan_target }}</td>
                                             <td class="text-center">{{ load_data.summary.prod.sewing.daily_prod_qty }}</td>
                                             <td class="text-center">{{ eff_data.summary.daily_man_hrs }}</td>
-                                            <td class="text-center">{{ eff_data.summary.daily_actual_eff }}%</td>
+                                            <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_eff).toFixed(2) }}%</td>
                                         </tr>
                                         <tr>
                                             <td class="text-center table-active">MTD</td>
@@ -226,7 +228,7 @@
                                             <td class="text-center">{{ load_data.summary.prod.sewing.mtd_plan_target }}</td>
                                             <td class="text-center">{{ load_data.summary.prod.sewing.mtd_prod_qty }}</td>
                                             <td class="text-center">{{ eff_data.summary.mtd_man_hrs }}</td>
-                                            <td class="text-center">{{ eff_data.summary.mtd_actual_eff }}%</td>
+                                            <td class="text-center">{{ parseFloat(eff_data.summary.mtd_actual_eff).toFixed(2) }}%</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -490,14 +492,14 @@ export default {
                             this.eff_data.summary[key] = 0;
                         }
 
-                        this.eff_data.summary[key] += Math.round(unitData[key]);
+                        this.eff_data.summary[key] += (unitData[key]);
                     });
                 });
                 if(this.eff_data.summary.daily_actual_eff > 0 && this.fields.unit.length > 1) {
-                    this.eff_data.summary.daily_actual_eff = parseFloat(this.eff_data.summary.daily_actual_eff/this.fields.unit.length).toFixed(2);
+                    this.eff_data.summary.daily_actual_eff = (this.eff_data.summary.daily_actual_eff/this.fields.unit.length);
                 }
                 if(this.eff_data.summary.mtd_actual_eff > 0 && this.fields.unit.length > 1) {
-                    this.eff_data.summary.mtd_actual_eff = parseFloat(this.eff_data.summary.mtd_actual_eff/this.fields.unit.length).toFixed(2);
+                    this.eff_data.summary.mtd_actual_eff = (this.eff_data.summary.mtd_actual_eff/this.fields.unit.length);
                 }
                 if(this.eff_data.summary.daily_avg_man_hrs > 0 && this.fields.unit.length > 1) {
                     this.eff_data.summary.daily_avg_man_hrs = parseFloat(this.eff_data.summary.daily_avg_man_hrs/this.fields.unit.length).toFixed(2);

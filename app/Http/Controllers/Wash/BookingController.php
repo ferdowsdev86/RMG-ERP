@@ -96,6 +96,12 @@ class BookingController extends Controller{
 
                 if(count($stone_data) > 0){
                     foreach($stone_data as $stn_dt){
+                        $uom_id = NULL;
+                        foreach($stone_types as $stn_type1){
+                            if($stn_dt['stone_type_id'] == $stn_type1['stone_id']){
+                                $uom_id = $stn_type1['uom_id'];
+                            }
+                        }
                         $bdQry = new BookingDetails;
                         $bdQry->bm_id           = $bmQry->id;
                         $bdQry->booking_no      = $booking_no;
@@ -103,6 +109,7 @@ class BookingController extends Controller{
                         $bdQry->order_id        = $stn_dt['order_id'];
                         $bdQry->order_qty       = $stn_dt['order_qty'];
                         $bdQry->stone_type_id   = $stn_dt['stone_type_id'];
+                        $bdQry->uom_id          = $uom_id;
                         $bdQry->qty             = $stn_dt['qty'];
                         $bdQry->unit_price      = $stn_dt['unit_price'];
                         if($bdQry->save()){

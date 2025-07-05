@@ -39,9 +39,9 @@
     <tr>
         <td colspan="2" style="font-size: 11px; border: 1px solid black;"><b>From:</b></td>
         <td colspan="3" style="font-size: 11px; border: 1px solid black;">{{ ucfirst($userName) }}</td>
-        <td colspan="2" style="font-size: 11px; border: 1px solid black;"><b>Ref No:</b></td>
+        <td colspan="2" style="font-size: 11px; border: 1px solid black;"><b>Ref No</b></td>
         <td colspan="3"
-            style="font-size: 11px; border: 1px solid black;">{{ $bookingMaster[0]->mr_booking_id??'' }}</td>
+            style="font-size: 11px; border: 1px solid black;">:{{ $bookingMaster[0]->mr_booking_id??'' }}</td>
     </tr>
     <tr>
         <td colspan="2" style="font-size: 11px; border: 1px solid black;"><b>Subject:</b></td>
@@ -92,6 +92,10 @@
             <tr class="text-left">
                 <td style="font-size: 11px; border: 1px solid black;" colspan="2"><b>Order Ref No:</b></td>
                 <td style="font-size: 11px; border: 1px solid black;" colspan="2">{{ $booking->order_code??'' }}</td>
+                @if($supply_send == 0)
+                <td style="font-size: 11px; border: 1px solid black;"><b>ODD:</b></td>
+                <td style="font-size: 11px; border: 1px solid black;">{{ $booking->order_delivery_date??'' }}</td>
+                @endif
                 <td style="font-size: 11px; border: 1px solid black;" colspan="2"><b>Style:</b></td>
                 <td style="font-size: 11px; border: 1px solid black;" colspan="2">{{ $booking->stl_no??'' }}</td>
                 <td style="font-size: 11px; border: 1px solid black;" colspan="2"><b>Season:</b></td>

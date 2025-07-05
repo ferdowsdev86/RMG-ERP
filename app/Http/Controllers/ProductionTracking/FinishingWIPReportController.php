@@ -155,8 +155,7 @@ class FinishingWIPReportController extends Controller
                     $po['os_style'] = $po_data->style;
                     $po['clr_id'] = $po_data->clr_id;
                     $po['clr_name'] = $colors[$po_data->clr_id] ?? null;
-                    $po['po_qty'] = $po_data->po_qty;
-                    $po['clr_qty'] = $po_data->clr_qty;
+                    $po['po_qty'] = $po_data->os_order_code ? $po_data->clr_qty : $po_data->po_qty;
                     $po['po_ex_fty'] = $po_data->po_ex_fty;
                     $po['day_in'] = $day_in;
                     $po['day_out'] = $day_out;

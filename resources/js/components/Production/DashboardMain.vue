@@ -49,7 +49,7 @@
                                     </div>
                                 </div>
 
-                                <div ref="barChart" class="border" style="width: 100%; height: 290px;"></div>
+                                <div ref="barChart" class="border" style="width: 100%; height: 325px;"></div>
                                 <div v-if="secondLoading">
                                     <center>
                                         <div class="spinner-border text-primary" role="status">
@@ -553,7 +553,7 @@
                     <div class="panel-body">
                         <div class="row">
 
-                            <div class="col-md-2">
+                            <!-- <div class="col-md-2">
 
                                 <div class="d-block justify-content-between align-items-center ml-3 my-2">
                                     <div class="text-center">
@@ -576,10 +576,10 @@
 
                                 <div ref="EfficiencyPieChart" style="width: 100%; height: 257px;"></div>
 
-                            </div>
-                            <div class="col-md-10">
+                            </div> -->
+                            <div class="col-md-12">
 
-                                <div class="d-block justify-content-center align-items-center ml-3 my-2">
+                                <div class="d-flex justify-content-between align-items-center ml-3 my-2">
                                     <div class="text-center">
                                         <strong>Plan vs Achieved Effi. Monthly</strong>
                                     </div>
@@ -598,7 +598,7 @@
                                     </center>
                                 </div>
 
-                                <div class= "m-1" ref="lineChartMonthlyEffi" style="width: 100%; height: 257px;"></div>
+                                <div class= "m-0" ref="lineChartMonthlyEffi" style="width: 100%; height: 257px;"></div>
 
                             </div>
                         </div>
@@ -1518,7 +1518,7 @@ export default {
         // this.getBasedOnShipmentDateData();
         this.loadEffData();
         // this.getMonthlyData();
-        this.getDailyEfficiency();
+        // this.getDailyEfficiency();
         this.getMonthlyEfficiency();
         this.getManpowerData();
         this.getDeptAttnData();
@@ -1784,12 +1784,14 @@ export default {
         },
         handleUnitChange(e) {
             e.preventDefault();
+            this.dailyProductionReport();
             this.getBasedOnProductionMonthData();
-            this.getBasedOnShipmentDateData();
+             this.loadEffData();
+            // this.getBasedOnShipmentDateData();
             this.getDailyProductionTargets();
             this.getWeeklyData();
-            this.getMonthlyData();
-            this.getDailyEfficiency();
+            // this.getMonthlyData();
+            // this.getDailyEfficiency();
             this.getMonthlyEfficiency();
             this.getManpowerData();
             this.getDeptAttnData();
@@ -1956,6 +1958,7 @@ export default {
             });
         },
         lineChartMonthlyEffi(line_chart_data_effi) {
+            const lineChartDataEffi = line_chart_data_effi.filter(item => parseFloat(item.target) > 0);
             const chartContainer = this.$refs.lineChartMonthlyEffi;
             const chart = echarts.init(chartContainer);
             const options = {
@@ -1964,12 +1967,16 @@ export default {
                 },
                 xAxis: {
                     type: 'category',
-                    data: line_chart_data_effi.map(item => item.floor),
+                    data: lineChartDataEffi.map(item => item.floor),
                     axisLabel: {
                         interval: 0,
                         rotate: 0,
                         hideOverlap: true
                     },
+                     splitLine: { show: false },
+                    // axisLabel: { show: false },
+                    axisTick: { show: false },
+                    axisLine: { show: false }
                 },
                 yAxis: {
                     type: 'value',
@@ -1978,7 +1985,9 @@ export default {
                         formatter: function (value) {
                             return value.toFixed(0);
                         }
-                    }
+                    },
+                     splitLine: { show: false },
+                     axisLabel: { show: false },
                 },
                 legend: {
                     data: ['Plan', 'Achieved'],
@@ -1989,14 +1998,14 @@ export default {
                     {
                         name: 'Plan',
                         type: 'line',
-                        data: line_chart_data_effi.map(item => item.target),
+                        data: lineChartDataEffi.map(item => item.target),
                         itemStyle: {
-                            color: '#1e78b4',
+                            color: '#0796a6',
                         },
                         label: {
                             show: true,
                             position: 'top',
-                            color: '#1e78b4',
+                            color: '#0796a6',
                             // backgroundColor: '#fff',
                             rotate: 90,
                             align: 'top',
@@ -2007,18 +2016,19 @@ export default {
                     {
                         name: 'Achieved',
                         type: 'bar',
-                        data: line_chart_data_effi.map(item => item.achieved),
+                        data: lineChartDataEffi.map(item => item.achieved),
                         itemStyle: {
-                            color: '#eb9f5b',
+                            color: '#f27e53',
                         },
                         label: {
                             show: true,
-                            position: 'right',
+                             position: 'inside',
                             color: '#fff',
-                            // backgroundColor: '#fff',
-                            rotate: 90,
-                            align: 'center',
-                            offset: [0, -14],
+                            rotate: 90,             // rotate text 90 degrees
+                            align: 'center',        // horizontal center
+                            verticalAlign: 'middle',// vertical center
+                            fontSize: 12,
+                            // offset: [0, -14],
                         },
                     },
                 ],
@@ -2054,7 +2064,7 @@ export default {
             };
             chart.off('click').on('click', params => {
                 this.fourthLoading = true;
-                const dataIndex = line_chart_data_effi[params.dataIndex].floor - 1;
+                const dataIndex = lineChartDataEffi[params.dataIndex].floor - 1;
                 const selectedDate = this.monthlyEffidata[dataIndex].date;
                 this.getSummaryData(selectedDate, params.seriesName, 'efficiency');
             });
@@ -2166,6 +2176,7 @@ export default {
             chart.setOption(options);
         },
         barChart(bar_chart_data) {
+            const barChartData = bar_chart_data.filter(item => parseFloat(item.plan) > 0);
             const chartContainer = this.$refs.barChart;
             const chart = echarts.init(chartContainer);
             const options = {
@@ -2177,7 +2188,7 @@ export default {
                 },
                 xAxis: {
                     type: 'category',
-                    data: bar_chart_data.map(item => item.floor),
+                    data: barChartData.map(item => item.floor),
                     axisLabel: {
                         interval: 0,
                         rotate: 0,
@@ -2205,7 +2216,7 @@ export default {
                     {
                         name: 'Plan',
                         type: 'bar',
-                        data: bar_chart_data.map(item => item.plan),
+                        data: barChartData.map(item => item.plan),
                         itemStyle: {
                             color: this.colorPlan,
                         },
@@ -2221,7 +2232,7 @@ export default {
                     {
                         name: 'Target',
                         type: 'bar',
-                        data: bar_chart_data.map(item => item.target),
+                        data: barChartData.map(item => item.target),
                         itemStyle: {
                             color: this.colorTarget,
                         },
@@ -2661,7 +2672,7 @@ export default {
         handleDateChange(e) {
             e.preventDefault();
             this.getDailyProductionTargets();
-            this.getDailyEfficiency();
+            // this.getDailyEfficiency();
             this.getManpowerData();
         },
         getDailyProductionTargets() {

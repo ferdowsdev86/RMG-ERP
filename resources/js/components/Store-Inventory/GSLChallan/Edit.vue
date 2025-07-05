@@ -162,7 +162,7 @@
                                                 <td class="text-center">{{ roll.challan_no }}</td>
                                                 <td class="text-center">{{ roll.roll_no }}</td>
                                                 <td class="text-center">{{ roll.sup_roll_no }}</td>
-                                                <td class="text-center">{{ roll.os_order_code }}</td>
+                                                <td class="text-center">{{ roll.order_code+' ('+roll.os_order_code+')' }}</td>
                                                 <td class="text-center">{{ roll.style }}</td>
                                                 <td class="text-center">{{ roll.season }}</td>
                                                 <td class="text-center">{{ roll.clr_name }}</td>
@@ -324,7 +324,7 @@
                                                         <td class="text-center">{{ roll.challan_no }}</td>
                                                         <td class="text-center">{{ roll.roll_no }}</td>
                                                         <td class="text-center">{{ roll.sup_roll_no }}</td>
-                                                        <td class="text-center">{{ roll.os_order_code }}</td>
+                                                        <td class="text-center">{{ roll.order_code+' ('+roll.os_order_code+')' }}</td>
                                                         <td class="text-center">{{ roll.style }}</td>
                                                         <td class="text-center">{{ roll.season }}</td>
                                                         <td class="text-center">{{ roll.clr_name }}</td>

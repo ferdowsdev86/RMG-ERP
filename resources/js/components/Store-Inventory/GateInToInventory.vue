@@ -198,6 +198,12 @@
                                                     <label for="has_issue" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">Issue</span></label>
                                                 </div>
                                             </div>
+                                            <div class="col-md-1">
+                                                <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative; margin-top: -8px;">
+                                                    <input type="checkbox" id="with_remaining" class="custom-control-input bg-primary unit" v-model="fields.with_remaining" value="1">
+                                                    <label for="with_remaining" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">With Zero Remaining</span></label>
+                                                </div>
+                                            </div>
 
                                             <!-- <div class="col-md-1"><button type="button" class="btn btn-primary btn-sm" v-if="displayFixNow" @click="fixNow">
                                                 <i class="las la-spinner" v-if="loadingFixNowModal"></i>
@@ -1745,6 +1751,7 @@
                     has_receive: true,
                     has_issue: true,
                     has_booking: true,
+                    with_remaining: false,
                 },
                 w_fields: {
                     warehouse_id: null,
@@ -1844,7 +1851,8 @@
                 loadingFixNowModal: false,
                 loadingFixNowPost: false,
                 enablePrintStyle: false,
-                items: null
+                items: null,
+                // display_with_remaining_checkbox: false,
                 // items: [{'value': 23, 'label': 'Shell'}]
             };
         },
@@ -1895,8 +1903,18 @@
                 placement: 'top',
                 trigger: 'hover focus',
             });
+
+            // window.addEventListener('keydown', this.handleShortcut);
         },
+        // beforeUnmount() {
+        //     window.removeEventListener('keydown', this.handleShortcut);
+        // },
         watch: {
+            // 'display_with_remaining_checkbox': function (n, p) {
+            //     if (this.display_with_remaining_checkbox == false) {
+            //         this.with_remaining = false;
+            //     }
+            // },
             'fields.unit': function (n, p) {
                 this.items = null;
                 this.search.item_id = null;
@@ -1922,7 +1940,17 @@
             },
         },
         methods: {
-
+            // handleShortcut(event) {
+            //     // event.key gives uppercase 'D' when Shift is pressed
+            //     if (event.shiftKey && event.key.toLowerCase() === 'd') {
+            //         event.preventDefault();  // Optional: Prevent default behavior
+            //         this.doSomething();
+            //     }
+            // },
+            // displayWithRemainingCheckBox() {
+            //     this.display_with_remaining_checkbox = !this.display_with_remaining_checkbox;
+            // // Your action here
+            // },
             unitChange() {
                 if (!this.fields.unit) return [];
                 this.warehouses = this.attributes.warehouses.filter(
@@ -2248,6 +2276,7 @@
                     data.has_leftover = this.fields.has_leftover;
                     data.has_receive = this.fields.has_receive;
                     data.has_issue = this.fields.has_issue;
+                    data.with_remaining = this.fields.with_remaining;
 
                    // data.has_booking = this.fields.has_booking;
 

@@ -845,7 +845,10 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 ->where('dp.out_status', 1)->get()->values("po_id")->map(function($item) {
                     return $item->po_id;
                 })->toArray();
+            
+            // dump(implode(', ', $poIds));
 
+            // DB::enableQueryLog();
             // 🔄 Get available PO-wise productionable quantity (In - Out)
             $availablePoData = DB::table("daily_productions as dp")
                 ->select(
@@ -868,7 +871,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
                     ['dp.mr_operation_type_id', $request->opr_id],
                 ])
                 ->when($colorCondition, function ($query) use ($request) {
-                    $query->where('dp.clr_id', $request->clr_id);
+                    $query->where('po.clr_id', $request->clr_id);
                 })
                 ->when($request->opr_id == 2, function ($query) {
                     $query->where(function ($sub) {
@@ -886,6 +889,8 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 ->orderBy('po.po_ex_fty')
                 ->get()
                 ->keyBy('lps_key');
+                // dd($availablePoData);
+            // dd(DB::getQueryLog());
 
             if ($availablePoData->count() == 0) {
                 throw new UserDisplayableException("No available PO for production.");
@@ -909,6 +914,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
                     }
                 }
             }
+            // dd($availablePOs);
 
             // 🧠 Distribute totalHourQty among POs
             $hourlyQtyLeft = $totalHourQty;
@@ -1041,6 +1047,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
             ];
 
             DB::commit();
+            // DB::rollback();
             // Start : Event Firing Area
             collect($insertedDaily)->pluck('daily_production_id')->map(function ($_dpId) use ($request) {
                 // Start: Event Firing Area

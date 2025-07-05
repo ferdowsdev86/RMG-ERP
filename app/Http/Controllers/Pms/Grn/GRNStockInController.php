@@ -183,6 +183,7 @@ class GRNStockInController extends Controller
             ['received_status', 'received_status', 'text-center'],
             ['slip', 'slip','text-center'],
             ['challan_file', 'challan_file','text-center'],
+            ['received_by', 'received_by','text-center'],
             // ['journal', 'journal','text-center'],
             ['action', 'action', 'text-center']
         ];
@@ -281,6 +282,14 @@ class GRNStockInController extends Controller
                         }else{
                             return '<a class="btn btn-dark btn-xs">'.ucwords($grn->received_status).'</a>';
                         }
+                    })
+                    ->addColumn('received_by', function($grn){
+                        return $grn->relUsersList->name;
+                    })
+                    ->filterColumn('received_by', function ($query, $keyword) {
+                        $query->whereHas('relUsersList', function ($query) use($keyword) {
+                            $query->where('name', 'LIKE', '%'.$keyword.'%');
+                        });
                     })
                     ->addColumn('slip', function($grn){
                         return '<a class="btn btn-success btn-xs" href="'.url('pms/grn-slip/'.$grn->id).'" target="_blank"><i class="la la-print"></i></a>';

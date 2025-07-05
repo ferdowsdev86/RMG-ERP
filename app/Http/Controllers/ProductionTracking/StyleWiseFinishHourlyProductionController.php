@@ -156,8 +156,25 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 ->where('o.mr_style_stl_id', $request->stl_id)
                 ->where('po.clr_id', $request->clr_id)->get()->keyBy("po_id");
 
+            $po_ids = $poLists->pluck('po_id')->unique()->filter()->toArray();
+            $daily_prods = DB::table('daily_productions as dp')
+            ->join('pt_sewing_daily_line_targets as sdlt', 'sdlt.id', 'dp.pt_daily_line_target_id')
+            ->select(
+                'dp.po_id',
+                'dp.status',
+                DB::raw("sum(clr_qty) as total_clr_qty"),
+                DB::raw("sum(prod_qty) as total_prod_qty"),
+                DB::raw("sum(reject_qty) as total_reject_qty"),
+                DB::raw("sum(clr_qty - prod_qty - reject_qty) as total_wip"),
+            )
+            ->whereIn('dp.po_id', $po_ids)
+            ->where('dp.mr_operation_type_id', 2)
+            ->groupBy(['po_id', 'status'])
+            ->get()
+            ->keyBy('po_id');
+
             $poClose = new PoClose();
-            $closingStatus = $poClose->getPoClosingRecords($poLists->pluck('po_id')->unique()->filter()->toArray(), 'po_id');
+            $closingStatus = $poClose->getPoClosingRecords($po_ids, 'po_id');
 
             $oprId = $request->opr_id;
 
@@ -181,9 +198,10 @@ class StyleWiseFinishHourlyProductionController extends Controller
             }
 
             $data = [];
-            $poLists->map(function($po) use (&$data, $closingStatus, $oprName) {
+            $poLists->map(function($po) use (&$data, $closingStatus, $oprName, $daily_prods) {
                 $data['style_no'] = !isset($data['style_no']) ? $po->stl_no : $data['style_no'];
                 $data['order_code'] = !isset($data['order_code']) ? $po->order_code : $data['order_code'];
+                $data['groupedByPo'] = $daily_prods;
 
                 if (!isset($data['values'])) {
                     $data['values'] = [];
@@ -216,6 +234,47 @@ class StyleWiseFinishHourlyProductionController extends Controller
     public function savePoClosingRecord(Request $request)
     {
         try {
+            
+            $reject_qty = collect($request->values)->where('reject_qty', '>', 0);
+            $fields = $request->fields;
+            $sr = $fields['selected_row'];
+            $pt = DB::table('pt_sewing_daily_line_targets')
+            ->where('hr_unit_id', $fields['unit_id'])
+            ->where('hr_line_id', $request->fields['hr_line_id'])
+            ->where('opr_id', $request->opr_id)
+            ->where('production_date', $request->prod_date)->first();
+            
+            if($pt){
+                foreach($reject_qty as $reject_ftc){
+                    $cq = DailyProduction::where('pt_daily_line_target_id', $pt->id)->where('po_id', $reject_ftc['po_id'])->where('mr_operation_type_id', $request->opr_id)->where('status', 'Out')->first();
+                    $dp = $cq ? DailyProduction::find($cq->id) : new DailyProduction;
+                    if($cq){
+                        $dp->reject_qty = $dp->reject_qty + $reject_ftc['reject_qty'];
+                    } else {
+                        $dp->pt_daily_line_target_id = $pt->id;
+                        $dp->hr_unit_id = $fields['unit_id'];
+                        $dp->stl_id = $fields['stl_id'];
+                        $dp->order_id = $fields['order_id'];
+                        $dp->mr_operation_type_id = $request->opr_id;
+                        $dp->clr_id = $fields['clr_id'];
+                        $dp->po_id = $reject_ftc['po_id'];
+                        $dp->created_by = auth()->user()->id;
+                        $dp->prod_unit_id = $sr['prod_unit_id'];
+                        $dp->prod_date = $request->prod_date;
+                        $dp->hr_line_id = $fields['hr_line_id'];
+                        $dp->clr_qty = $sr['clr_qty'];
+                        $dp->e_stl_no = $sr['e_stl_no'];
+                        $dp->e_order_code = $sr['e_order_code'];
+                        $dp->e_po_no = $reject_ftc['po_no'];
+                        $dp->out_status = $sr['out_status'];
+                        $dp->e_clr_name = $sr['e_clr_name'];
+                        $dp->reject_qty = $reject_ftc['reject_qty'];
+                        $dp->status = 'Out';
+                    }
+                    $dp->save();
+                }
+            }
+
             $poClose = new PoClose();
             if ($request->opr_id == 2) {
                 $poClose->closeSewing($request->data['values']);

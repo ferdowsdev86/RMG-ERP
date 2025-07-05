@@ -18,12 +18,12 @@ class PiController extends Controller{
 
     public function getData(Request $req){
         $qry = DB::table('cm_pi_master as pm')
-        ->join('hr_unit as unit', 'unit.hr_unit_id', 'pm.unit_id')
-        ->join('mr_buyer as buyer', 'buyer.b_id', 'pm.mr_buyer_b_id')
-        ->join('mr_supplier as supplier', 'supplier.sup_id', 'pm.mr_supplier_sup_id')
-        ->join('users as u', 'u.id', 'pm.created_by')
-        ->join('users as aud', 'aud.id', 'pm.audited_by')
-        ->join('wash.booking_masters as bm', 'bm.cm_pi_master_id', 'pm.id')
+        ->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'pm.unit_id')
+        ->leftJoin('mr_buyer as buyer', 'buyer.b_id', 'pm.mr_buyer_b_id')
+        ->leftJoin('mr_supplier as supplier', 'supplier.sup_id', 'pm.mr_supplier_sup_id')
+        ->leftJoin('users as u', 'u.id', 'pm.created_by')
+        ->leftJoin('users as aud', 'aud.id', 'pm.audited_by')
+        ->leftJoin('wash.booking_masters as bm', 'bm.cm_pi_master_id', 'pm.id')
         ->leftJoin('mbmcomm.import_child as ic', 'ic.cm_pi_master_id', 'pm.id')
         ->select(
             'pm.id',
@@ -94,6 +94,7 @@ class PiController extends Controller{
         DB::beginTransaction();
         try {
             $req                = $req->params;
+            // dd($req);
             $bookings           = $req['bookings'];
             $booking_details    = $req['booking_details'];
             $total_pi_qty       = collect($bookings)->sum('pi_qty');
@@ -182,6 +183,7 @@ class PiController extends Controller{
                             $pid->bk_value      = $stn_dt['qty'] * $stn_dt['unit_price'];
                             $pid->pi_value      = $stn_dt['pi_qty'] * $stn_dt['pi_unit_price'];
                             $pid->bom_type      = 'wash-stone-type';
+                            $pid->uom           = $stn_dt['uom_id'];
                             $pid->save();
                         } else {
                             DB::rollback();

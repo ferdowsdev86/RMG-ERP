@@ -575,7 +575,9 @@ export default {
         },
         async orderRolls()
         {
-            await axios.post(`/production/order-color-issued-rolls`, {order_ids:[...new Set(JSON.parse(this.item.order_data).map(order => order.order_id))],clr_id:[...new Set(JSON.parse(this.item.clr_data).map(clr => clr.clr_id))]})
+            await axios.post(`/production/order-color-issued-rolls`, {order_ids:[...new Set(JSON.parse(this.item.order_data).map(order => order.order_id))],
+            os_order_ids:[...new Set(JSON.parse(this.item.order_data).map(order => order.os_order_id))],
+            clr_id:[...new Set(JSON.parse(this.item.clr_data).map(clr => clr.clr_id))]})
                     .then((response) => {
                         this.orderExtraRolls = response.data;
                     })

@@ -81,9 +81,9 @@
                             <template v-for="(line, j) in floor.lines">
                                 <tr v-for="(po,k) in line.po_list" :key="`${i}_${j}_${k}`" v-show="line.expand">
                                     <td>{{ line.name }}</td>
-                                    <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;">{{ po.b_name }}</td>
-                                    <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;">{{ po.stl_no }}</td>
-                                    <td style="text-align: center;">{{ po.order_no }}</td>
+                                    <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;">{{ po.os_order_no ? 'GSL' : po.b_name }}</td>
+                                    <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;">{{ po.os_style ? po.os_style : po.stl_no }}</td>
+                                    <td style="text-align: center;">{{ po.os_order_no ? po.os_order_no : po.order_no }}</td>
                                     <td style="text-align: center;white-space: nowrap;">{{ po.po_no }}</td>
                                     <td style="text-align: center;white-space: nowrap;">{{ po.po_ex_fty }}</td>
                                     <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;">{{ po.clr_name }}</td>

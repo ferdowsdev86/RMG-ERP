@@ -64,7 +64,7 @@ class FinishingWIPReportController extends Controller
 
         $productionData = DB::table('daily_productions as dp')
                                 ->select('pt.id as pt_id', 'dp.prod_date',
-                                'h.hr_line_name', 'h.hr_line_id', 'h.serial','h.hr_line_floor_id',
+                                'h.hr_line_name', 'h.hr_line_id', 'h.serial','h.hr_line_floor_id','dp.clr_qty',
                                 'o.mr_buyer_b_id as b_id','dp.order_id','o.order_code', 'p.po_id', 'p.po_no', 'p.po_qty',
                                 'dp.os_order_id','os.os_order_code','os.style',
                                 'p.po_ex_fty','dp.clr_id','dp.stl_id', 'dp.prod_qty', 'dp.status','sc.is_finishing_close',
@@ -156,6 +156,7 @@ class FinishingWIPReportController extends Controller
                     $po['clr_id'] = $po_data->clr_id;
                     $po['clr_name'] = $colors[$po_data->clr_id] ?? null;
                     $po['po_qty'] = $po_data->po_qty;
+                    $po['clr_qty'] = $po_data->clr_qty;
                     $po['po_ex_fty'] = $po_data->po_ex_fty;
                     $po['day_in'] = $day_in;
                     $po['day_out'] = $day_out;

@@ -24,6 +24,7 @@ class GSLChallanController extends Controller
         $data['os_units'] = DB::table('mbm_os.os_units')->select('id','shortcode as unit_name','address')->get()->keyBy('id');
         $data['buyers'] = DB::table('mr_buyer')->pluck('b_name','b_id')->toArray();
         $data['user_unit_id'] = auth()->user()->employee->as_unit_id;
+        $data['units'] = DB::table("hr_unit")->whereIn('hr_unit_id',[1,2,3])->select("hr_unit_id","hr_unit_short_name")->get();
         $data['approve_permission'] = auth()->user()->can('GSL Challan Approve') || auth()->user()->hasRole('Super Admin') ? true : false;
         $data['user_id'] = auth()->user()->id;
         return response()->json($data);
@@ -300,7 +301,6 @@ class GSLChallanController extends Controller
             });
         })
 
-
         ->when(!empty($request->challan_no),function($q) use ($request){
             $q->where('g.challan_no','LIKE',"%".$request->challan_no."%");
         })
@@ -316,9 +316,10 @@ class GSLChallanController extends Controller
         ->when(!auth()->user()->hasRole('Super Admin'),function($q) use ($request){
             $q->where('fcr.unit_id',$request->unit_id);
         })
-        ->whereRaw("COALESCE(gio.os_unit_id,o.os_unit_id) = ? ",[$request->os_unit_id])
-        ->whereRaw("COALESCE(gio.type, o.type) LIKE ?", ['C%'])
+        ->whereRaw("COALESCE(o.os_unit_id,gio.os_unit_id) = ? ",[$request->os_unit_id])
+        ->whereRaw("COALESCE(o.type, gio.type) LIKE ?", ['C%'])
         ->get();
+
 
         $articleIds = $rolls->pluck('art_id')->unique()->all();
         $colorIds = $rolls->pluck('final_clr_id')->unique()->all();

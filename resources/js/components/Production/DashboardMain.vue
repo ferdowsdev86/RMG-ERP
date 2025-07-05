@@ -134,7 +134,58 @@
                                     </div>
                                 </div>
                                 <div class="panel-body table-responsive p-0">
-                                    <table class="table table-sm table-bordered w-100 mb-1">
+                                     <table class="table table-sm table-bordered w-100 mb-1">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center bg-custom text-white"></th>
+                                            <th class="text-center bg-custom text-white">Plan</th>
+                                            <th nowrap class="text-center bg-custom text-white">Achieve</th>
+                                            <th nowrap class="text-center bg-custom text-white">Short/Access</th>
+                                            <th nowrap class="text-center bg-custom text-white">Achieve(%)</th>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template  v-if="load_data.loader">
+                                                <tr>
+                                                    <td colspan="5" class="text-center">Loading...</td>
+                                                </tr>
+                                            </template>
+                                            <template v-else>
+                                                <template v-for="(prod, opr) in load_data.summary.prod">
+                                                    <tr>
+                                                        <td :class="opr == 'cutting'?'table-indigo':opr == 'sewing'?'table-success':'table-warning'" class="text-left" colspan="5" style="border: 1px solid #ccc;"><h5 class="capitalize fwb">{{ opr }}</h5></td>
+                                                    </tr>
+                                                    <tr class="middle-tr">
+                                                        <td class="text-center table-active">Day</td>
+                                                        <td class="text-center">{{ prod.daily_plan_target }}</td>
+                                                        <td class="text-center">{{ prod.daily_prod_qty }}</td>
+                                                        <td class="text-center">
+                                                            <b :class="getShortfallClass(prod.daily_short)">
+                                                                {{ Math.abs(prod.daily_short) }}
+                                                            </b>
+                                                        </td>
+                                                        <td class="text-center">{{ calcAchievePercentage(prod.daily_plan_target, prod.daily_prod_qty) }}%</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td nowrap class="text-center table-active">MTD</td>
+                                                        <td class="text-center">{{ prod.mtd_plan_target }}</td>
+                                                        <td class="text-center">{{ prod.mtd_prod_qty }}</td>
+                                                        <td class="text-center">
+                                                            <b :class="getShortfallClass(prod.mtd_short)">
+                                                                {{ Math.abs(prod.mtd_short) }}
+                                                            </b>
+                                                        </td>
+                                                        <td class="text-center">{{ calcAchievePercentage(prod.mtd_plan_target, prod.mtd_prod_qty) }}%</td>
+                                                    </tr>
+                                                    <tr v-if="opr != 'finishing'">
+                                                        <td colspan="5" style="padding: 5.5px; border: 0px;"></td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                    </tbody>
+                                </table>
+                                    <!-- <table class="table table-sm table-bordered w-100 mb-1">
                                         <thead>
                                             <tr>
                                                 <th class="text-center bg-custom text-white"></th>
@@ -180,7 +231,7 @@
                                                 </template>
                                             </template>
                                         </tbody>
-                                    </table>
+                                    </table> -->
                                 </div>
                             </div>
                             <!--End :: Buyer Wise Daily Production -->
@@ -3181,7 +3232,14 @@ div#floor-wise-modal .sticky-head {
     z-index: 999;
     background: white;
 }
-
+.table-indigo {
+        background-color: #b792ff;
+        color: #fff;
+    }
+    .middle-tr td {
+        padding-top: 5px;
+        padding-bottom: 5px;
+    }
 @media (max-width: 768px) {
     .sticky-header2{
         position: sticky;

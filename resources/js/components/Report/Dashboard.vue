@@ -158,9 +158,9 @@
                                     <tbody>
                                         <template v-for="(prod, opr) in load_data.summary.prod">
                                             <tr>
-                                                <td class="text-left table-active" colspan="5"><h5 class="table-head-menu capitalize">{{ opr }}</h5></td>
+                                                <td :class="opr == 'cutting'?'table-indigo':opr == 'sewing'?'table-success':'table-warning'" class="text-left" colspan="5" style="border: 1px solid #ccc;"><h5 class="capitalize fwb">{{ opr }}</h5></td>
                                             </tr>
-                                            <tr>
+                                            <tr class="middle-tr">
                                                 <td class="text-center table-active">Day</td>
                                                 <td class="text-center">{{ prod.daily_plan_target }}</td>
                                                 <td class="text-center">{{ prod.daily_prod_qty }}</td>
@@ -181,6 +181,9 @@
                                                     </b>
                                                 </td>
                                                 <td class="text-center">{{ calcAchievePercentage(prod.mtd_plan_target, prod.mtd_prod_qty) }}%</td>
+                                            </tr>
+                                            <tr v-if="opr != 'finishing'">
+                                                <td colspan="5" style="padding: 5.5px; border: 0px;"></td>
                                             </tr>
                                         </template>
                                     </tbody>
@@ -625,5 +628,13 @@ export default {
     }
     .panel {
         border-radius: 7px;
+    }
+    .table-indigo {
+        background-color: #b792ff;
+        color: #fff;
+    }
+    .middle-tr td {
+        padding-top: 5px;
+        padding-bottom: 5px;
     }
 </style>

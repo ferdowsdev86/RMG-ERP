@@ -33,6 +33,7 @@ use App\Models\Merch\WashCategory;
 use App\Models\Merch\WashType;
 use App\Services\Merch\StyleService;
 use App\Models\Merch\McatItem;
+use App\Models\Merch\MrMaterialSubCategory;
 use App\User;
 use Auth;
 use DB;
@@ -116,24 +117,20 @@ class StyleController extends Controller
         $data['unit'] = unit_by_id()->whereIn('hr_unit_id', [1,2,3]);
         $data['user'] = auth()->user()->employee;
 
-        $mr_cat_items = McatItem::with(['mr_material_sub_category.items'])->where('mcat_id', 6)->get(); 
-        //StoneCategory::with(['mr_stone_type'])->get();
+        $mr_cat_items = MrMaterialSubCategory::with(['items'])->where('mcat_id', 6)->get();
         $arr = [];
         foreach($mr_cat_items as $mr_cat_item){
             $items = [];
-            if($mr_cat_item->mr_material_sub_category){
-                if($mr_cat_item->mr_material_sub_category->items){
-                    foreach($mr_cat_item->mr_material_sub_category->items as $item){
-                        $items[] = [
-                            'id' => $item->id,
-                            'name' => $item->item_name,
-                        ];
-                    }
+            if(count($mr_cat_item->items) > 0){
+                foreach($mr_cat_item->items as $item){
+                    $items[] = [
+                        'id' => $item->id,
+                        'name' => $item->item_name,
+                    ];
                 }
-                
                 $arr[] = [
-                    'sub_cat_id' => $mr_cat_item->mr_material_sub_category->msubcat_id,
-                    'sub_cat' => $mr_cat_item->mr_material_sub_category->msubcat_name,
+                    'sub_cat_id' => $mr_cat_item->msubcat_id,
+                    'sub_cat' => $mr_cat_item->msubcat_name,
                     'items' => $items
                 ];
             }
@@ -576,24 +573,20 @@ class StyleController extends Controller
             ])
             ->get();
 
-        $mr_cat_items = McatItem::with(['mr_material_sub_category.items'])->where('mcat_id', 6)->get(); 
-        //StoneCategory::with(['mr_stone_type'])->get();
+        $mr_cat_items = MrMaterialSubCategory::with(['items'])->where('mcat_id', 6)->get();
         $arr = [];
         foreach($mr_cat_items as $mr_cat_item){
             $items = [];
-            if($mr_cat_item->mr_material_sub_category){
-                if($mr_cat_item->mr_material_sub_category->items){
-                    foreach($mr_cat_item->mr_material_sub_category->items as $item){
-                        $items[] = [
-                            'id' => $item->id,
-                            'name' => $item->item_name,
-                        ];
-                    }
+            if(count($mr_cat_item->items) > 0){
+                foreach($mr_cat_item->items as $item){
+                    $items[] = [
+                        'id' => $item->id,
+                        'name' => $item->item_name,
+                    ];
                 }
-                
                 $arr[] = [
-                    'sub_cat_id' => $mr_cat_item->mr_material_sub_category->msubcat_id,
-                    'sub_cat' => $mr_cat_item->mr_material_sub_category->msubcat_name,
+                    'sub_cat_id' => $mr_cat_item->msubcat_id,
+                    'sub_cat' => $mr_cat_item->msubcat_name,
                     'items' => $items
                 ];
             }
@@ -5385,23 +5378,20 @@ class StyleController extends Controller
             ])
             ->get();  
 
-            $mr_cat_items = McatItem::with(['mr_material_sub_category.items'])->where('mcat_id', 6)->get(); 
+            $mr_cat_items = MrMaterialSubCategory::with(['items'])->where('mcat_id', 6)->get();
             $arr = [];
             foreach($mr_cat_items as $mr_cat_item){
                 $items = [];
-                if($mr_cat_item->mr_material_sub_category){
-                    if($mr_cat_item->mr_material_sub_category->items){
-                        foreach($mr_cat_item->mr_material_sub_category->items as $item){
-                            $items[] = [
-                                'id' => $item->id,
-                                'name' => $item->item_name,
-                            ];
-                        }
+                if(count($mr_cat_item->items) > 0){
+                    foreach($mr_cat_item->items as $item){
+                        $items[] = [
+                            'id' => $item->id,
+                            'name' => $item->item_name,
+                        ];
                     }
-                    
                     $arr[] = [
-                        'sub_cat_id' => $mr_cat_item->mr_material_sub_category->msubcat_id,
-                        'sub_cat' => $mr_cat_item->mr_material_sub_category->msubcat_name,
+                        'sub_cat_id' => $mr_cat_item->msubcat_id,
+                        'sub_cat' => $mr_cat_item->msubcat_name,
                         'items' => $items
                     ];
                 }

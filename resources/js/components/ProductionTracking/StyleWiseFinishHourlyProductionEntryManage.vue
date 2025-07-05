@@ -645,6 +645,7 @@ export default {
         },
         poClosingModal(data, fk, lk, sk, unit, date)
         {
+            console.log(data);
             axios.get('/production-tracking/get-po-closing-records', {
                 params: {
                     stl_id: data.values.stl_id,

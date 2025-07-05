@@ -533,7 +533,7 @@ export default {
                     this.dataLoading = false;
                     this.fields.getStoneTypes = rsp.data.stone_types;
                     this.fields.getStoneData = rsp.data.data;
-                    console.log(this.fields.getStoneData.length);
+                    console.log(this.fields.getStoneData);
                 }).catch(error => {
                     $('.app-loader').hide();
                     // $.notify("Something wrong, please try again!", 'error');

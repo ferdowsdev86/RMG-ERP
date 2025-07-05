@@ -51,10 +51,13 @@ class PurchaseController extends BaseController
             ['supplier', 'supplier', 'text-left'],
             ['project', 'project', 'text-left'],
             ['quotation_ref_no', 'quotation_ref_no', 'text-center'],
+            ['requisition_no', 'requisition_no', 'text-center'],
             ['total_price', 'total_price', 'text-right'],
             ['vat', 'vat', 'text-right'],
             ['gross_price', 'gross_price', 'text-right'],
             ['amend_no', 'amend_no', 'text-right'],
+            ['delivery_date', 'delivery_date', 'text-center'],
+            ['created_by', 'created_by', 'text-center'],
             ['actions', 'actions', 'text-center','width:15%']
         );
     }
@@ -72,6 +75,9 @@ class PurchaseController extends BaseController
                 'relPurchaseOrderItems',
                 'project',
                 'amends',
+                'purchaseOrderRequisitions',
+                'purchaseOrderRequisitions.requisition',
+                'relUsersList'
             ])
             ->whereHas('relQuotation', function($query){
                 return $query->whereNotIn('type',['direct-purchase']);
@@ -133,10 +139,20 @@ class PurchaseController extends BaseController
                 ->addColumn('quotation_ref_no', function($values){
                     return isset($values->relQuotation->reference_no)?$values->relQuotation->reference_no:'';
                 })
-
                 ->filterColumn('quotation_ref_no', function ($query, $keyword) {
                     return $query->whereHas('relQuotation', function ($query) use($keyword) {
                         $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
+                    });
+                })
+                // multiple requisition 
+                ->addColumn('requisition_no', function($values){
+                    return collect($values->purchaseOrderRequisitions)->pluck('requisition.reference_no')->implode(', ');
+                })
+                ->filterColumn('requisition_no', function ($query, $keyword) {
+                    return $query->whereHas('purchaseOrderRequisitions', function ($query) use($keyword) {
+                        $query->whereHas('requisition', function ($query) use($keyword) {
+                            $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
+                        });
                     });
                 })
                 ->addColumn('amend_no', function($values){
@@ -162,6 +178,29 @@ class PurchaseController extends BaseController
                 })
                 ->editColumn('gross_price', function($values){
                     return ((isset($values->relQuotation->exchangeRate->currency->symbol)?$values->relQuotation->exchangeRate->currency->symbol:'') .' '.systemMoneyFormat($values->gross_price));
+                })
+                ->addColumn('delivery_date', function($values){
+                    return isset($values->relQuotation->reference_no)?$values->relQuotation->delivery_date:'';
+                })
+                ->filterColumn('delivery_date', function ($query, $keyword) {
+                    return $query->whereHas('relQuotation', function ($query) use($keyword) {
+                        $query->where('delivery_date', 'LIKE', '%'.$keyword.'%');
+                    });
+                })
+                ->orderColumn('delivery_date', function ($query, $order) {
+                    return pleaseSortMe($query, $order, Quotations::select('quotations.delivery_date')
+                        ->whereColumn('quotations.id', 'purchase_orders.quotation_id')
+                        ->take(1)
+                    );
+                })
+                // create_by -> name
+                ->addColumn('created_by', function($values){
+                    return optional($values->relUsersList)->name ?? '';
+                })
+                ->filterColumn('created_by', function ($query, $keyword) {
+                    return $query->whereHas('relUsersList', function ($query) use($keyword) {
+                        $query->where('name', 'LIKE', '%'.$keyword.'%');
+                    });
                 })
                 ->addColumn('actions', function($values) use($options){
                     $actions = '';

@@ -398,6 +398,7 @@ class ChalanController extends Controller
                 'doc_recv_date' => $inputField->doc_recv_date ??  null,
                 'comments' => $inputField->comments ??  null,
                 'delivery' => isset($inputField->delivery) && $inputField->delivery != "0000-00-00" && $inputField->delivery != "" ? $inputField->delivery : null,
+                'packing_status' => isset($inputField->delivery) && $inputField->delivery != "0000-00-00" && $inputField->delivery != "" ? 2 : null,
                 'status' => $inputField->status ??  null,
                 'created_by' => auth()->user()->id,
             ]);
@@ -2100,6 +2101,7 @@ class ChalanController extends Controller
                 'doc_recv_date' => $inputField->doc_recv_date ??  null,
                 'comments' => $inputField->comments ??  null,
                 'delivery' => isset($inputField->delivery) && $inputField->delivery != "0000-00-00" && $inputField->delivery != "" ? $inputField->delivery : null,
+                'packing_status' => isset($inputField->delivery) && $inputField->delivery != "0000-00-00" && $inputField->delivery != "" ? 2 : null,
                 'status' => $inputField->status ??  null,
             ]);
 

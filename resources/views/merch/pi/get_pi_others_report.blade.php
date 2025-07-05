@@ -67,8 +67,8 @@
                             {{ $pi->qty ?? 0 }}
                         </td>
                         <td>
-                            @if (isset($uom[$pi->pi_uom]->measurement_name))
-                                {{ $uom[$pi->pi_uom]->measurement_name }}
+                            @if (isset($uom[$pi->pi_uom]->measurement_short_name))
+                                {{ $uom[$pi->pi_uom]->measurement_short_name }}
                             @endif
                         </td>
                         <td>
@@ -209,8 +209,8 @@
                                 @endif
                             </td>
                             <td>
-                                @if (isset($uom[$pi->pi_uom]->measurement_name))
-                                    {{ $uom[$pi->pi_uom]->measurement_name }}
+                                @if (isset($uom[$pi->pi_uom]->measurement_short_name))
+                                    {{ $uom[$pi->pi_uom]->measurement_short_name }}
                                 @else
                                     {{ '' }}
                                 @endif
@@ -309,8 +309,8 @@
                             @endif
                         </td>
                         <td>
-                            @if (isset($uom[$pi->pi_uom]->measurement_name))
-                                {{ $uom[$pi->pi_uom]->measurement_name }}
+                            @if (isset($uom[$pi->pi_uom]->measurement_short_name))
+                                {{ $uom[$pi->pi_uom]->measurement_short_name }}
                             @else
                                 {{ '' }}
                             @endif

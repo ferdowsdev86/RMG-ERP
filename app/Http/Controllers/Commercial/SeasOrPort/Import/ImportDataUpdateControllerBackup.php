@@ -463,6 +463,7 @@ class ImportDataUpdateController extends Controller
                 'assessment' => $request->assessment,
                 'examine' => $request->examine,
                 'delivery' => $request->delivery,
+                'packing_status' => $request->delivery ? 2 : null,
                 'factory_arrival' => $request->factory_arrival,
                 'vessel_id_1' => $request->feeder_vessel,
                 'port_id' => $request->loading_port,

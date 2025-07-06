@@ -859,19 +859,21 @@ class SupplierLedgerController extends Controller
         $get_suppliers = $this->getSuppliers2();
         // return $get_suppliers;
         $fdt = $data['fdt'] = request()->has('fdt') ? request()->fdt : date('Y-m-01');
+        $fcl = $data['fcl'] = request()->has('fcl') && request()->fcl == 'on' ? request()->fcl : '';
         $tdt = $data['tdt'] = request()->has('tdt') ? request()->tdt : date('Y-m-d');
         $unit = $data['unit'] = request()->has('unit') ? request()->unit : '';
         $coa = $data['coa'] = request()->has('coa') ? request()->coa : '';
         $data['units'] = Unit::where('hr_unit_id', '<>', 5)->orderBy('hr_unit_name', 'asc')->get();
         $data['unit_names'] = $unit ? Unit::whereIn('hr_unit_id', $unit)->pluck('hr_unit_short_name')->implode(', ') : '';
         $data['coas'] = ChartOfAccount::whereIn('id', [181,182,225,226,227,228,229,289,931])->get();
+
         //SupplierLedgers::with('coa')->whereNotNull('coa_id')->where('coa_id', '!=', '')->groupBy('coa_id')->get();
         // return $data['coas'];
         //ChartOfAccount::whereIn('id', [181,182,225,226,227,228,229,289,931])->get();
         //SupplierLedgers::with('coa')->whereNotNull('coa_id')->where('coa_id', '!=', '')->groupBy('coa_id')->get();
         //return $data['coas'];
 
-        $suppliers = $this->getSuppliers2(); //FCLCustomer::orderBy('name', 'asc')->get();
+        $suppliers = $this->getSuppliers2($fcl); //FCLCustomer::orderBy('name', 'asc')->get();
         // return $suppliers;
         // $suppliers = Suppliers::orderBy('name', 'asc')->get();
         $customer_ids = collect($suppliers)->pluck('id')->all();
@@ -885,6 +887,9 @@ class SupplierLedgerController extends Controller
             })
             ->when($coa, function($q) use ($coa){
                 $q->where('coa_id', $coa);
+            })
+            ->when($fcl, function($q){
+                $q->where('supplier_type', 11);
             })
             ->where('date', '<', $fdt)
             ->where('date', '>=', '2024-10-31')
@@ -911,8 +916,9 @@ class SupplierLedgerController extends Controller
             ->when($coa, function($q) use ($coa){
                 $q->where('coa_id', $coa);
             })
-            // ->where('supplier_type', 11)
-            // ->whereIn('supplier_id',  $customer_ids)
+            ->when($fcl, function($q){
+                $q->where('supplier_type', 11);
+            })
             ->when($fdt && $tdt, function($q) use ($fdt,$tdt){
                 $q->whereBetween('date',[$fdt,$tdt]);
             })
@@ -971,7 +977,7 @@ class SupplierLedgerController extends Controller
     //14=Receivable Local Supplier,
     //15=License Renewal Suppliers,
     //16=MCon Trading Suppliers
-    public function getSuppliers2(){
+    public function getSuppliers2($fcl = null){
         $sup1 = DB::table('mr_supplier as s')
             ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.sup_id')
             ->select('s.sup_id as id', 's.sup_name as name', DB::raw("CONCAT_WS('_',sl.supplier_id,1) as sup_group"))
@@ -979,7 +985,7 @@ class SupplierLedgerController extends Controller
             ->where('sl.supplier_type', 1)
             ->groupBy('sl.supplier_id')
             ->get()
-            ->toArray();        
+            ->toArray();
         $sup2 = DB::table('pms.suppliers as s')
             ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
             ->select('s.id', 's.name', DB::raw("CONCAT_WS('_',sl.supplier_id,2) as sup_group"))
@@ -1046,21 +1052,26 @@ class SupplierLedgerController extends Controller
             ->groupBy('sl.supplier_id')
             ->get()
             ->toArray();
-        $sup11 = DB::table('pythondb.contact_customer as s')
-            ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
-            ->select('s.id', 's.name', 's.opening_balance', DB::raw("CONCAT_WS('_',sl.supplier_id,11) as sup_group"))
-            ->selectRaw("'11' AS stype")
-            ->where('sl.supplier_type', 11)
-            ->groupBy('sl.supplier_id')
-            ->get()
-            ->toArray();
-        $rslt = array_merge($sup1,$sup2,$sup3,$sup4,$sup5,$sup6,$sup8+$sup9,$sup10,$sup11);
+        if($fcl){
+            $sup11 = DB::table('pythondb.contact_customer as s')
+                ->leftJoin('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
+                ->select('s.id', 's.name', 's.opening_balance', DB::raw("CONCAT_WS('_',sl.supplier_id,11) as sup_group"))
+                ->selectRaw("'11' AS stype")
+                // ->where('sl.supplier_type', 11)
+                ->groupBy('sl.supplier_id')
+                ->get()
+                ->toArray();
+            $rslt = $sup11; 
+        } else {
+            $rslt = array_merge($sup1,$sup2,$sup3,$sup4,$sup5,$sup6,$sup8+$sup9,$sup10);
+        }
+        
         $arr = [];
         foreach($rslt as $k => $f){
             $arr[$f->sup_group] = [
                 'id' => $f->sup_group,
                 'name' => ltrim(rtrim($f->name, ' '), ' '),
-                'op_bal' => isset($f->opening_balance) ? $f->opening_balance : 0
+                'op_bal' => isset($f->opening_balance) && $f->opening_balance <> 0 ? $f->opening_balance : 0
             ];
         }
 

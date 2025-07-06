@@ -1,57 +1,5 @@
 @extends('accounting.backend.layouts.master-layout')
 @section('title', config('app.name', 'laravel'). ' | '.$title)
-@section('page-css')
-<style type="text/css">
-.col-form-label{
-    font-size: 14px;
-    font-weight: 600;
-}
-.select2-container--default .select2-results__option[aria-disabled=true] {
-    color: #000 !important;
-    font-weight:  bold !important;
-}
-.select2-container{
-    width:  100% !important;
-}
-tr td{
-    padding: 10px 3px 10px 3px !important;
-}
-
-.with-po, .d-none{
-    display: none;
-}
-.p-rel{
-    position: relative;
-}
-.p-abs{
-    position: absolute;
-}
-.t--10{
-    top: -10px;
-}
-.l-12{
-    left: 12px;
-}
-.get-po-lists{
-    position: absolute;
-    top: 35px;
-    background: #FFF !important;
-    z-index: 99;
-    width: 100%;
-    border: 1px solid #CCC;
-}
-.get-po-lists ul{
-    list-style: none;
-    padding: 10px 15px;
-    margin-bottom: 0;
-}
-.get-po-lists ul li{
-    padding: 3px 0;
-    cursor: pointer;
-    border-bottom: 1px solid #CCC;
-}
-</style>
-@endsection
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
@@ -184,9 +132,10 @@ tr td{
                                 </div>
                             </div>
                             <div class="col-md-3">
-                                <label for="datetime"><strong>{{ __('Date & Time') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                <label for="datetime"><strong>{{ __('Date') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
-                                    <input type="datetime-local" name="datetime" id="datetime" value="{{ old('datetime', date('Y-m-d H:i:s')) }}" max="{{ now() }}" class="form-control rounded">
+                                    <input type="date" name="date" id="date" value="{{ old('datetime', date('Y-m-d')) }}" max="{{ date('Y-m-d') }}" class="form-control rounded">
+                                    <!-- <input type="datetime-local" name="datetime" id="datetime" value="{{ old('datetime', date('Y-m-d H:i:s')) }}" max="{{ now() }}" class="form-control rounded"> -->
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -975,4 +924,57 @@ $(document).ready(function(){
     $('body').addClass('sidebar-main');
 });
 </script>
+@endsection
+
+@section('page-css')
+<style type="text/css">
+.col-form-label{
+    font-size: 14px;
+    font-weight: 600;
+}
+.select2-container--default .select2-results__option[aria-disabled=true] {
+    color: #000 !important;
+    font-weight:  bold !important;
+}
+.select2-container{
+    width:  100% !important;
+}
+tr td{
+    padding: 10px 3px 10px 3px !important;
+}
+
+.with-po, .d-none{
+    display: none;
+}
+.p-rel{
+    position: relative;
+}
+.p-abs{
+    position: absolute;
+}
+.t--10{
+    top: -10px;
+}
+.l-12{
+    left: 12px;
+}
+.get-po-lists{
+    position: absolute;
+    top: 35px;
+    background: #FFF !important;
+    z-index: 99;
+    width: 100%;
+    border: 1px solid #CCC;
+}
+.get-po-lists ul{
+    list-style: none;
+    padding: 10px 15px;
+    margin-bottom: 0;
+}
+.get-po-lists ul li{
+    padding: 3px 0;
+    cursor: pointer;
+    border-bottom: 1px solid #CCC;
+}
+</style>
 @endsection

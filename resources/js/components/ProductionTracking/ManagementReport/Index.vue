@@ -203,10 +203,10 @@
                     </div>
                 </template>
                 <template v-else-if="fields.report_type === 'sewing_line_wise'">
-                    <SewingWIPReport :tableData="tableData" :fields="fields" />
+                    <SewingWIPReport :tableData="tableData" :fields="fields" ref="sewing" />
                 </template>
                 <template v-else-if="fields.report_type === 'finishing_line_wise'">
-                    <FinishingWIPReport :tableData="tableData" :fields="fields" />
+                    <FinishingWIPReport :tableData="tableData" :fields="fields" ref="finishing" />
                 </template>
                 <template v-else-if="fields.report_type === 'shipment_status'">
                     <ShipmentStatus :tableData="tableData" :headerData="headerData" :by_qr="by_qr" :fields="fields" />
@@ -511,6 +511,7 @@ export default {
                     .post("/production-tracking/sewing_wip_report_new", this.fields)
                     .then((response) => {
                         // if (response.data.type === "success") {
+                        this.$refs.sewing.summary = false;
                             this.tableData = response.data;
                             // this.headerData = response.data.heading;
                             // this.by_qr = response.data.by_qr;
@@ -587,6 +588,7 @@ export default {
                     .then((response) => {
                         this.loading = false;
                         // if (response.data.type === "success") {
+                        this.$refs.finishing.summary = false;
                             this.tableData = response.data;
                             // this.headerData = response.data.heading;
                             // this.by_qr = response.data.by_qr;

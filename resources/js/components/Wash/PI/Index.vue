@@ -5,9 +5,9 @@
                 <div class="card-header py-2 d-flex align-items-center justify-content-between">
                     <h3 class="card-title mb-0"><i class="fa fa-list"></i> PI List</h3>
                     <div class="card-tool">
-                        <a href="/wash/pi/create" class="btn btn-primary btn-sm">
+                        <!-- <a href="/wash/pi/create" class="btn btn-primary btn-sm">
                             <i class="fa fa-plus-circle"></i> Create New
-                        </a>
+                        </a> -->
                     </div>
                 </div>
                 <div class="card-body">
@@ -113,8 +113,7 @@
                                                             </a>
                                                         </div>
                                                     </div>
-                                                </div>
-                                                
+                                                </div>                                                
                                             </td>
                                         </tr>
                                     </tbody>

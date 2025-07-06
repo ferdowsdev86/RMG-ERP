@@ -20,7 +20,7 @@
                                     <label for="unit"> Unit</label>
                                 </div>
                             </div>
-                           
+
                            <div class="col-md-2 col-sm-4 pb-0 pr-0">
                                <div class="form-group has-float-label">
                                    <v-select
@@ -32,7 +32,7 @@
                                    ></v-select>
                                </div>
                            </div>
-                           
+
                            <div class="col-md-2 col-sm-4 pb-0 pr-0">
                                <div class="form-group has-float-label">
                                    <v-select
@@ -45,7 +45,7 @@
                                    ></v-select>
                                </div>
                            </div>
-                           
+
                            <!-- <div class="col-md-2 col-sm-4 pb-0 pr-0">
                                <div class="form-group has-float-label">
                                    <v-select
@@ -57,7 +57,7 @@
                                    ></v-select>
                                </div>
                            </div> -->
-                            
+
                             <div class="col-md-2 col-sm-3 pb-0 pr-0">
                                 <div class="form-group has-float-label has-required">
                                     <input type="date" @input="onSearchDate" v-model="fields.production_date"
@@ -73,17 +73,17 @@
                             </div>
                             <div class="col-md-2 col-sm-1 pb-0 pl-0">
                                 <div class="form-group has-float-label has-required select-search-group" style="position: relative;">
-                                    <input 
-                                        style="padding-right: 27px;" 
-                                        type="text" 
-                                        class="form-control pull-right" 
-                                        placeholder="search by style, order, po" 
-                                        v-model="search" 
+                                    <input
+                                        style="padding-right: 27px;"
+                                        type="text"
+                                        class="form-control pull-right"
+                                        placeholder="search by style, order, po"
+                                        v-model="search"
                                         @keyup.enter="filter(search)">
-                                    <i 
+                                    <i
                                         style="font-size: 22px; position: absolute; top: 6px; right: 6px; background-color: white; cursor: pointer;"
-                                        class="las la-times-circle" 
-                                        v-if="search && search.length > 0" 
+                                        class="las la-times-circle"
+                                        v-if="search && search.length > 0"
                                         @click="search = ''" ></i>
                                 </div>
                             </div>
@@ -121,7 +121,7 @@
                                 </div>
                             </div> -->
                             <!-- <div class="col-md-2 pb-0">
-                                
+
                             </div> -->
                         </div>
                     </div>
@@ -171,13 +171,14 @@
                                                     <div class="tab-pane fade" :class="isAllFloorActive ? 'active show' : ''" id="#data-all" role="tabpanel" aria-labelledby="tab-all">
                                                         <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
                                                             <thead>
-                                                                <tr>
+                                                                <tr class="text-center">
                                                                     <th v-if="(availableColumn.find(({ name }) => name === 'LINE')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">LINE</th>
                                                                     <th v-if="(availableColumn.find(({ name }) => name === 'STYLE')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">STYLE</th>
                                                                     <th v-if="(availableColumn.find(({ name }) => name === 'COLOR')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">COLOR</th>
                                                                     <th v-if="(availableColumn.find(({ name }) => name === 'TOTAL IN')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">TOTAL IN</th>
                                                                     <th v-if="(availableColumn.find(({ name }) => name === 'PROD.')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">PROD.</th>
                                                                     <th v-if="(availableColumn.find(({ name }) => name === 'TOTAL PROD.')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">TOTAL PROD.</th>
+                                                                    <th v-if="(availableColumn.find(({ name }) => name === 'REJECT')).isVisible" style="vertical-align: middle; z-index: 2;" width="8%">TOTAL REJECT</th>
                                                                     <th v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible" style="vertical-align: middle; z-index: 2;" width="8%">WIP</th>
                                                                 </tr>
                                                             </thead>
@@ -203,16 +204,16 @@
                                                                                 <tr v-for="(styleData, sk) in lineData.values" :key="`${fk}_${lk}_${sk}`" :style="`background-color: ${styleData.background_color};`">
                                                                                     <!-- <td>{{ styleData.values }}</td> -->
                                                                                     <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'LINE')).isVisible">{{ lineData.name }}</td>
-                                                                                    <td 
-                                                                                        :data-po-list="styleData.po_list" 
-                                                                                        style="font-size: 22px; position: relative;" 
-                                                                                        v-if="(availableColumn.find(({ name }) => name === 'STYLE')).isVisible" 
+                                                                                    <td
+                                                                                        :data-po-list="styleData.po_list"
+                                                                                        style="font-size: 22px; position: relative;"
+                                                                                        v-if="(availableColumn.find(({ name }) => name === 'STYLE')).isVisible"
                                                                                         v-html="highlight(styleData.values.e_stl_no)"></td>
-                                                                                    <td 
+                                                                                    <td
                                                                                         style="font-size: 22px;"
-                                                                                        v-if="(availableColumn.find(({ name }) => name === 'COLOR')).isVisible" 
+                                                                                        v-if="(availableColumn.find(({ name }) => name === 'COLOR')).isVisible"
                                                                                         v-html="highlight(styleData.values.e_clr_name)"></td>
-                                                                                    
+
                                                                                     <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'TOTAL IN')).isVisible">{{ styleData.total_in }}</td>
                                                                                     <td style="font-size: 22px; padding: 10px;" v-if="(availableColumn.find(({ name }) => name === 'PROD.')).isVisible">
                                                                                         {{ styleData.production }}
@@ -221,9 +222,11 @@
                                                                                         </button>
                                                                                     </td>
                                                                                     <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'TOTAL PROD.')).isVisible">{{ styleData.total_out }}</td>
+                                                                                    <td style="font-size: 22px;text-align: center;" v-if="(availableColumn.find(({ name }) => name === 'REJECT')).isVisible">{{ styleData.total_reject }}</td>
                                                                                     <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible">
                                                                                         {{ styleData.wip }}
-                                                                                        <button type="button" class="btn btn-danger btn-sm pull-right" @click="poClosingModal(styleData)">Close Po</button>
+                                                                                        <button type="button" class="btn btn-danger btn-sm pull-right" @click="poClosingModal(styleData)"><i class="fa fa-times"></i></button>
+                                                                                        <button type="button" class="btn btn-primary btn-sm pull-right mr-2" @click="poModifyModal(styleData)"><i class="fa fa-edit"></i></button>
                                                                                     </td>
                                                                                 </tr>
                                                                             </template>
@@ -234,7 +237,7 @@
                                                             <template v-if="displayNoDataFound">
                                                                 <tbody>
                                                                     <tr>
-                                                                        <td colspan="7" class="text-center">{{ noDataFoundMessage }}</td>
+                                                                        <td colspan="8" class="text-center">{{ noDataFoundMessage }}</td>
                                                                     </tr>
                                                                 </tbody>
                                                             </template>
@@ -244,12 +247,13 @@
                                                     <div v-for="(lineData, lk) in result_data" class="tab-pane fade" :class="lineData.tab_content_class" :id="`#data-${lk}`" role="tabpanel" :aria-labelledby="`tab-${lk}`">
                                                         <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
                                                             <thead>
-                                                                <tr>
+                                                                <tr class="text-center">
                                                                     <th v-if="(availableColumn.find(({ name }) => name === 'STYLE')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">STYLE</th>
                                                                     <th v-if="(availableColumn.find(({ name }) => name === 'COLOR')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">COLOR</th>
                                                                     <th v-if="(availableColumn.find(({ name }) => name === 'TOTAL IN')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">TOTAL IN</th>
                                                                     <th v-if="(availableColumn.find(({ name }) => name === 'PROD.')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">PROD.</th>
                                                                     <th v-if="(availableColumn.find(({ name }) => name === 'TOTAL PROD.')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">TOTAL PROD.</th>
+                                                                    <th v-if="(availableColumn.find(({ name }) => name === 'REJECT')).isVisible" style="vertical-align: middle; z-index: 2;" width="8%">TOTAL REJECT</th>
                                                                     <th v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible" style="vertical-align: middle; z-index: 2;" width="8%">WIP</th>
                                                                 </tr>
                                                             </thead>
@@ -262,16 +266,16 @@
                                                                     </tr>
                                                                     <tr v-for="(styleData, sk) in lineData.values" :key="`${lk}_${sk}`" :style="`background-color: ${styleData.background_color};`">
 
-                                                                        <td 
-                                                                            :data-po-list="styleData.po_list" 
-                                                                            style="font-size: 22px; position: relative;" 
+                                                                        <td
+                                                                            :data-po-list="styleData.po_list"
+                                                                            style="font-size: 22px; position: relative;"
                                                                             v-if="(availableColumn.find(({ name }) => name === 'STYLE')).isVisible"
                                                                             v-html="highlight(styleData.values.e_stl_no)"></td>
-                                                                        <td 
-                                                                            style="font-size: 22px;" 
-                                                                            v-if="(availableColumn.find(({ name }) => name === 'COLOR')).isVisible" 
+                                                                        <td
+                                                                            style="font-size: 22px;"
+                                                                            v-if="(availableColumn.find(({ name }) => name === 'COLOR')).isVisible"
                                                                             v-html="highlight(styleData.values.e_clr_name)"></td>
-                                                                        
+
                                                                         <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'TOTAL IN')).isVisible">{{ styleData.total_in }}</td>
                                                                         <td style="font-size: 22px; padding: 10px;" v-if="(availableColumn.find(({ name }) => name === 'PROD.')).isVisible">
                                                                             {{ styleData.production }}
@@ -280,9 +284,11 @@
                                                                             </button>
                                                                         </td>
                                                                         <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'TOTAL PROD.')).isVisible">{{ styleData.total_out }}</td>
+                                                                        <td style="font-size: 22px;text-align: center;" v-if="(availableColumn.find(({ name }) => name === 'REJECT')).isVisible">{{ styleData.total_reject }}</td>
                                                                         <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible">
                                                                             {{ styleData.wip }}
-                                                                            <button type="button" class="btn btn-danger btn-sm pull-right" @click="poClosingModal(styleData)">Close PO</button>
+                                                                            <button type="button" class="btn btn-danger btn-sm pull-right" @click="poClosingModal(styleData)"><i class="fa fa-times"></i></button>
+                                                                            <button type="button" class="btn btn-primary btn-sm pull-right mr-2" @click="poModifyModal(styleData)"><i class="fa fa-edit"></i></button>
                                                                         </td>
                                                                     </tr>
                                                                 </template>
@@ -291,7 +297,7 @@
                                                             <template v-if="displayNoDataFound">
                                                                 <tbody>
                                                                     <tr>
-                                                                        <td colspan="7" class="text-center">{{ noDataFoundMessage }}</td>
+                                                                        <td colspan="8" class="text-center">{{ noDataFoundMessage }}</td>
                                                                     </tr>
                                                                 </tbody>
                                                             </template>
@@ -310,29 +316,31 @@
                                                             <th v-if="(availableColumn.find(({ name }) => name === 'TOTAL IN')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">TOTAL IN</th>
                                                             <th v-if="(availableColumn.find(({ name }) => name === 'PROD.')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">PROD.</th>
                                                             <th v-if="(availableColumn.find(({ name }) => name === 'TOTAL PROD.')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">TOTAL PROD.</th>
+                                                            <th v-if="(availableColumn.find(({ name }) => name === 'REJECT')).isVisible" style="vertical-align: middle; z-index: 2;" width="8%">TOTAL REJECT</th>
                                                             <th v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible" style="vertical-align: middle; z-index: 2;" width="8%">WIP</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
                                                         <tr>
-                                                            <td colspan="7" class="text-center">{{ noDataFoundMessage }}</td>
+                                                            <td colspan="8" class="text-center">{{ noDataFoundMessage }}</td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
                                             </template>
-                                            
+
                                         </template>
-                                        
+
 
                                         <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick"  v-if="fields.grp_by[0] == 'hr_line_floor_id'">
                                             <thead>
-                                                <tr>
+                                                <tr class="text-center">
                                                     <th v-if="(availableColumn.find(({ name }) => name === 'LINE')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">LINE</th>
                                                     <th v-if="(availableColumn.find(({ name }) => name === 'STYLE')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">STYLE</th>
                                                     <th v-if="(availableColumn.find(({ name }) => name === 'COLOR')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">COLOR</th>
                                                     <th v-if="(availableColumn.find(({ name }) => name === 'TOTAL IN')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">TOTAL IN</th>
                                                     <th v-if="(availableColumn.find(({ name }) => name === 'PROD.')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">PROD.</th>
                                                     <th v-if="(availableColumn.find(({ name }) => name === 'TOTAL PROD.')).isVisible" style="vertical-align: middle; z-index: 2;" width="5%">TOTAL PROD.</th>
+                                                    <th v-if="(availableColumn.find(({ name }) => name === 'REJECT')).isVisible" style="vertical-align: middle; z-index: 2;" width="8%">TOTAL REJECT</th>
                                                     <th v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible" style="vertical-align: middle; z-index: 2;" width="8%">WIP</th>
                                                 </tr>
                                             </thead>
@@ -358,16 +366,16 @@
                                                                 <tr v-for="(styleData, sk) in lineData.values" :key="`${fk}_${lk}_${sk}`" :style="`background-color: ${styleData.background_color};`">
                                                                     <!-- <td>{{ styleData.values }}</td> -->
                                                                     <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'LINE')).isVisible">{{ lineData.name }}</td>
-                                                                    <td 
-                                                                        :data-po-list="styleData.po_list" 
-                                                                        style="font-size: 22px; position: relative;" 
-                                                                        v-if="(availableColumn.find(({ name }) => name === 'STYLE')).isVisible" 
+                                                                    <td
+                                                                        :data-po-list="styleData.po_list"
+                                                                        style="font-size: 22px; position: relative;"
+                                                                        v-if="(availableColumn.find(({ name }) => name === 'STYLE')).isVisible"
                                                                         v-html="highlight(styleData.values.e_stl_no)"></td>
-                                                                    <td 
+                                                                    <td
                                                                         style="font-size: 22px;"
-                                                                        v-if="(availableColumn.find(({ name }) => name === 'COLOR')).isVisible" 
+                                                                        v-if="(availableColumn.find(({ name }) => name === 'COLOR')).isVisible"
                                                                         v-html="highlight(styleData.values.e_clr_name)"></td>
-                                                                    
+
                                                                     <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'TOTAL IN')).isVisible">{{ styleData.total_in }}</td>
                                                                     <td style="font-size: 22px; padding: 10px;" v-if="(availableColumn.find(({ name }) => name === 'PROD.')).isVisible">
                                                                         {{ styleData.production }}
@@ -376,9 +384,11 @@
                                                                         </button>
                                                                     </td>
                                                                     <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'TOTAL PROD.')).isVisible">{{ styleData.total_out }}</td>
+                                                                    <td style="font-size: 22px;text-align: center;" v-if="(availableColumn.find(({ name }) => name === 'REJECT')).isVisible">{{ styleData.total_reject }}</td>
                                                                     <td style="font-size: 22px;" v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible">
                                                                         {{ styleData.wip }}
-                                                                        <button type="button" class="btn btn-danger btn-sm pull-right" @click="poClosingModal(styleData)">Close PO</button>
+                                                                        <button type="button" class="btn btn-danger btn-sm pull-right" @click="poClosingModal(styleData)"><i class="fa fa-times"></i></button>
+                                                                        <button type="button" class="btn btn-primary btn-sm pull-right mr-2" @click="poModifyModal(styleData)"><i class="fa fa-edit"></i></button>
                                                                     </td>
                                                                 </tr>
                                                             </template>
@@ -390,7 +400,7 @@
                                             <template v-if="displayNoDataFound">
                                                 <tbody>
                                                     <tr>
-                                                        <td colspan="7" class="text-center">{{ noDataFoundMessage }}</td>
+                                                        <td colspan="8" class="text-center">{{ noDataFoundMessage }}</td>
                                                     </tr>
                                                 </tbody>
                                             </template>
@@ -405,7 +415,8 @@
             </div>
         </div>
         <StyleWiseFinishHrsModal v-if="finishHrsData" :data="finishHrsData" @closeModal="finishHrsData = null" @saveSuccess="saveSuccess"></StyleWiseFinishHrsModal>
-        <PoClosingModal v-if="poClosingData" :data="poClosingData" :opr_id="fields.opr_id" @closeModal="poClosingData = null" @checkAll="checkAll"></PoClosingModal>
+        <PoClosingModal v-if="poClosingData" :fields="fields" :data="poClosingData" :opr_id="fields.opr_id" @closeModal="poClosingData = null" @checkAll="checkAll"></PoClosingModal>
+        <PoModifyModal v-if="poModifyData" :info="getInfo" :data="poModifyData" @closeModal="poModifyData = null"></PoModifyModal>
     </div>
 </template>
 <!-- <script>
@@ -417,11 +428,12 @@ $(function () {
 <script>
 import StyleWiseFinishHrsModal from './StyleWiseFinishHrsModal.vue';
 import PoClosingModal from './PoClosingModal.vue';
+import PoModifyModal from './PoModifyModal.vue';
 
 export default {
     name: "StyleWiseFinishHourlyProductionEntryManage",
     props: ['attributes'],
-    components: { StyleWiseFinishHrsModal, PoClosingModal },
+    components: { StyleWiseFinishHrsModal, PoClosingModal, PoModifyModal},
     data() {
         return {
             displayNoDataFound: false,
@@ -430,6 +442,7 @@ export default {
             original_result_data: null,
             original_result_data_all: null,
             finishHrsData: null,
+            getInfo: {},
 
             availableColumn: [
                 { sl: 1, name: "LINE", isVisible: true, isDisabled: true },
@@ -441,7 +454,8 @@ export default {
                 { sl: 3, name: "TOTAL IN", isVisible: true, isDisabled: false },
                 { sl: 4, name: "PROD.", isVisible: true, isDisabled: false },
                 { sl: 5, name: "TOTAL PROD.", isVisible: true, isDisabled: false },
-                { sl: 6, name: "WIP", isVisible: true, isDisabled: false },
+                { sl: 6, name: "REJECT", isVisible: true, isDisabled: false },
+                { sl: 7, name: "WIP", isVisible: true, isDisabled: false },
             ],
 
             url: window.location.origin,
@@ -462,7 +476,11 @@ export default {
                 with_color: true,
                 grp_by: ['hr_line_floor_id', 'hr_line_id', 'lsc_key'],
                 // grp_by: ['hr_line_id', 'lsc_key'],
-                mode: 'all_mode'
+                mode: 'all_mode',
+                hr_line_id: '',
+                stl_id: '',
+                clr_id: '',
+                selected_row: ''
             },
             hours: [
                 {'label': '1st', 'value': 1},
@@ -542,6 +560,7 @@ export default {
             },
             isAllFloorActive: true,
             poClosingData: null,
+            poModifyData: null,
         }
     },
     computed: {
@@ -626,7 +645,7 @@ export default {
                 this.search = this.search.trim();
             }
         }
-    }, 
+    },
 
     methods: {
         checkAll(data) {
@@ -636,17 +655,44 @@ export default {
                 return item;
             })
         },
-        poClosingModal(data, fk, lk, sk, unit, date)
+        poClosingModal(dt, fk, lk, sk, unit, date)
         {
+            // console.log(dt);
+            this.fields.hr_line_id = dt.values.hr_line_id;
+            this.fields.clr_id = dt.values.clr_id;
+            this.fields.stl_id = dt.values.stl_id;
+            this.fields.order_id = dt.values.order_id;
+            this.fields.selected_row = dt.values;
             axios.get('/production-tracking/get-po-closing-records', {
                 params: {
-                    stl_id: data.values.stl_id,
-                    clr_id: data.values.clr_id,
+                    stl_id: dt.values.stl_id,
+                    clr_id: dt.values.clr_id,
                     opr_id: this.fields.opr_id,
+                    order_id: dt.values.order_id,
+                    hr_line_id: dt.values.hr_line_id,
+                    prod_date: this.fields.production_date
                 }
             }).then(res => {
                 this.poClosingData = res.data.data;
-                // console.log(res)
+                console.log(this.poClosingData);
+            }).catch(err => {
+                console.log(err, err.response)
+            });
+        },
+        poModifyModal(data, fk, lk, sk, unit, date){
+            console.log(data);
+            this.getInfo = data.values;
+            axios.get('/production-tracking/get-po-modify-records', {
+                params: {
+                    stl_id: data.values.stl_id,
+                    clr_id: data.values.clr_id,
+                    order_id: data.values.order_id,
+                    hr_line_id: data.values.hr_line_id,
+                    prod_date: this.fields.production_date
+                }
+            }).then(res => {
+                this.poModifyData = res.data.data;
+                console.log(this.poModifyData);
             }).catch(err => {
                 console.log(err, err.response)
             });
@@ -663,18 +709,18 @@ export default {
             this.result_data = this.result_data.map(data => { // reset all tab
                 data.tab_button_class = ''
                 data.tab_content_class = ''
-                
+
                 return data;
             });
 
             this.isAllFloorActive = true; // activate all floor tab
-        }, 
+        },
         activateTab(key) {
             this.isAllFloorActive = false; // deactivate all floor tab
             this.result_data = this.result_data.map(data => {
                 data.tab_button_class = ''
                 data.tab_content_class = ''
-                
+
                 return data;
             });
 
@@ -705,7 +751,7 @@ export default {
                     this.result_data_all = this.original_result_data_all;
                 }
             }
-            
+
 
             if (search.trim() === '') {
                 return;
@@ -769,7 +815,7 @@ export default {
             if (confirm("Are you sure you want to complete the production of " + data.values.e_po_no + " having Qty: " + data.values.clr_qty + " on line no: " + data.values.hr_line_name + "?")) {
                 axios.post('/production-tracking/complete-finish-productions', {
                     params: {
-                        po_data: data.values, 
+                        po_data: data.values,
                         unit: unit,
                         date: date
                     }
@@ -793,9 +839,9 @@ export default {
                     this.result_data[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.sk].production = data.today_prod
 
                     this.result_data[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.sk].total_out = data.total_out
-                    
+
                     this.result_data[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.sk].total_in = data.total_in
-                                                                                                                                    
+
                     this.result_data[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.sk].wip = data.total_in - data.total_out
 
                     this.finishHrsData = null;
@@ -807,9 +853,9 @@ export default {
                         this.result_data_all[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.sk].production = data.today_prod
 
                         this.result_data_all[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.sk].total_out = data.total_out
-                        
+
                         this.result_data_all[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.sk].total_in = data.total_in
-                                                                                                                                        
+
                         this.result_data_all[this.finishHrsData.fk].values[this.finishHrsData.lk].values[this.finishHrsData.sk].wip = data.total_in - data.total_out
 
                         this.finishHrsData = null;
@@ -820,17 +866,17 @@ export default {
                         this.result_data[this.finishHrsData.lk].values[this.finishHrsData.sk].production = data.today_prod
 
                         this.result_data[this.finishHrsData.lk].values[this.finishHrsData.sk].total_out = data.total_out
-                        
+
                         this.result_data[this.finishHrsData.lk].values[this.finishHrsData.sk].total_in = data.total_in
-                                                                                                                                        
+
                         this.result_data[this.finishHrsData.lk].values[this.finishHrsData.sk].wip = data.total_in - data.total_out
 
                         this.finishHrsData = null;
                     }
                 }
-                
+
             }
-            
+
         },
         openHrModal(styleData, fk, lk, sk, unit, date, mode = '') {
             if (this.fields.grp_by[0] == 'hr_line_floor_id') {
@@ -838,7 +884,7 @@ export default {
 
                 axios.get(`${this.url}/production-tracking/swg-finish-hourly-productions`, {
                     params: {
-                        style_data: styleData.values, 
+                        style_data: styleData.values,
                         unit: unit,
                         date: date,
                         opr_id: this.fields.opr_id
@@ -868,7 +914,7 @@ export default {
 
                 axios.get(`${this.url}/production-tracking/swg-finish-hourly-productions`, {
                     params: {
-                        style_data: styleData.values, 
+                        style_data: styleData.values,
                         unit: unit,
                         date: date,
                         opr_id: this.fields.opr_id
@@ -898,7 +944,7 @@ export default {
 
                 axios.get(`${this.url}/production-tracking/swg-finish-hourly-productions`, {
                     params: {
-                        style_data: styleData.values, 
+                        style_data: styleData.values,
                         unit: unit,
                         date: date,
                         opr_id: this.fields.opr_id
@@ -988,7 +1034,7 @@ export default {
                 this.outside_production = [];
                 this.loading = true;
                 let result_data_all = null;
-                
+
                 axios
                     .get(this.url + '/production-tracking/style-wise-finish-hourly-production/create', {
                         params: self.fields
@@ -996,7 +1042,7 @@ export default {
                     .then(response => {
                         // if (response.data.type === 'success') {
                         if (response.data.length > 0) {
-                            let result_data = Object.values(response.data);    
+                            let result_data = Object.values(response.data);
 
                             let lines = Array.from(result_data.map(item => item.line_id));
 
@@ -1044,7 +1090,7 @@ export default {
                                         // this.result_data_all = result_data_all;
                                         // this.result_data_all = Object.values(response.data);
                                         // this.result_data = Object.values(response.data);
-                                        
+
                                         // console.log(response.data.value);
                                         this.loading = false;
                                         this.loadDisable();
@@ -1073,7 +1119,7 @@ export default {
                             this.displayNoDataFound = true;
                             this.noDataFoundMessage = "No target and/or production found.";
                         }
-                            
+
                             // console.log(response.data.value);
                             // this.loading = false;
                             // this.loadDisable();
@@ -1094,7 +1140,7 @@ export default {
                     //     if (result_data_all != null) {
                     //         this.result_data_all = result_data_all
                     //     }
-                            
+
                     // });
             } else {
                 $.notify('Please select required fields', 'error');
@@ -1209,16 +1255,16 @@ td {
 }
 
 a.nav-link {
-    border: 2px solid #089bab; 
-    min-width: 100px; 
-    text-align: center; 
-    border-radius: 24px; 
+    border: 2px solid #089bab;
+    min-width: 100px;
+    text-align: center;
+    border-radius: 24px;
     margin: 0 10px 10px;
     padding: 0.1rem 1rem !important;
 }
 
 a.nav-link.active {
-    border: 2px solid #089bab !important; 
+    border: 2px solid #089bab !important;
     background-color: #089bab;
     color: white;
     font-weight: 700;

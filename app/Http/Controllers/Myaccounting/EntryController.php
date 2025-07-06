@@ -832,6 +832,7 @@ class EntryController extends Controller
         try{
             $items = [];
             $json_data = [];
+            $cost_center = "";
             if(isset($request->chart_of_account_id[0])){
                 foreach($request->chart_of_account_id as $key => $chart_of_account_id){
                     $uInfo = "";
@@ -875,6 +876,8 @@ class EntryController extends Controller
                         'narration' => $uInfo ? $uInfo->name : '',
                         'unit_id' => $request->unit_id
                     ]);
+
+                    $cost_center = $request->cost_centre_id[$key];
                 }
             }
 
@@ -897,9 +900,9 @@ class EntryController extends Controller
                     'message' => "Debit & Credit amount must be same"
                 ]);
             }
-            
-            $exc_rate = getExchangeRates($request->currency_id, date('Y-m-d', strtotime($request->datetime)), date('H:i:s', strtotime($request->datetime)))['rate']->id;
-            $entry = saveLedgerEntries($entryType->id, $request->datetime, 1, $request->number, $request->notes, $items, $exc_rate, 1, $request->advance_category_id, $is_manual, $company->id,$optional_data);
+            $v_date = $request->date.' '.date('H:i:s');
+            $exc_rate = getExchangeRates($request->currency_id, $request->date, date('H:i:s'))['rate']->id;
+            $entry = saveLedgerEntries($entryType->id, $v_date, 1, $request->number, $request->notes, $items, $exc_rate, 1, $request->advance_category_id, $is_manual, $company->id,$optional_data);
             // dd($entry);
 
             if(isset($entry['success']) && $entry['success']){
@@ -908,25 +911,25 @@ class EntryController extends Controller
                     $payment = SupplierPayment::create([
                         'supplier_id' => $request->supplier_id,
                         'purchase_order_id' => $request->purchase_order_id,
-                        'transection_date' => date('Y-m-d', strtotime($request->datetime)),
+                        'transection_date' => $request->date,
                         'transection_type' => 'purchase',
                         'exchange_rate_id' => $purchaseOrder->relQuotation->exchange_rate_id,
                         'bill_number' => $purchaseOrder->reference_no,
                         'bill_amount' => 0,
                         'pay_amount' => $this->amount($request)['debit'],
-                        'pay_date' => date('Y-m-d', strtotime($request->datetime)),
+                        'pay_date' => $request->date,
                         /*'bill_type' => ($request->is_advance == 1 ? 'po-advance' : 'po'),*/
                         'bill_type' => 'po-advance',
                         'status' => 'pending'
                     ]);
 
                     $paymentInfo = $this->checkPaymentType($request);
-                    $supplierLedger = saveSupplierLedger($request->supplier_id, date('Y-m-d', strtotime($request->datetime)), $this->amount($request)['debit'], 0, $paymentInfo['payment_type'], $request->notes, $request->notes, $paymentInfo['bank_account_id'], $payment->id, $purchaseOrder->relQuotation->exchange_rate_id);
+                    $supplierLedger = saveSupplierLedger($request->supplier_id, $request->date, $this->amount($request)['debit'], 0, $paymentInfo['payment_type'], $request->notes, $request->notes, $paymentInfo['bank_account_id'], $payment->id, $purchaseOrder->relQuotation->exchange_rate_id);
                     /*savePOEntry($entry, $request->supplier_id, $request->purchase_order_id, ($request->is_advance == 1 ? 'advance' : 'supplier-payment'));*/
                     savePOEntry($entry, $request->supplier_id, $request->purchase_order_id, 'advance');
 
                     if($paymentInfo['payment_type'] == 'cheque'){
-                        saveCheque($paymentInfo['bank_account_id'], $entry['entry']->id, $supplierLedger->id, $request->datetime, 'supplier-payment', $paymentInfo['payment_type'], $entry['entry']->number, 'C', $this->amount($request)['debit']);
+                        saveCheque($paymentInfo['bank_account_id'], $entry['entry']->id, $supplierLedger->id, $request->date, 'supplier-payment', $paymentInfo['payment_type'], $entry['entry']->number, 'C', $this->amount($request)['debit']);
                     }
                 }elseif(isset($request->form_type) && $request->form_type == 'without_po'){
                     /*
@@ -944,69 +947,107 @@ class EntryController extends Controller
                 if(count($request->employee_id) > 0){
                     for($empp = 0; $empp < count($request->employee_id); $empp++) {
                         if($request->employee_id[$empp]){
+                            $iou_txt = 'IOU';
+                            $iou_txt2 = 'Adjustment';
                             if($request->credit[$empp] && $request->credit[$empp] > 0){
                                 //cash amount receive against LOAN
                                 $iou_category = 0;
-                                $iou_txt = 'IOU';
                                 if($request->journal_type == 'receipt'){
                                     $iou_category = 1;
                                     $iou_txt = 'LOAN';
-                                }
 
-                                $iou_list = IOUAdjustment::with('debit_coa','employee')
-                                ->where('iou_category', $iou_category)
-                                ->where([['employee_id', $request->employee_id[$empp]],['aj_status','<>',2]])
-                                ->whereNotNull('paid_by')
-                                ->orderBy('id','asc')
-                                ->get();
+                                    $iou_list = IOUAdjustment::with('debit_coa','employee')
+                                    ->where('iou_category', $iou_category)
+                                    ->where([['employee_id', $request->employee_id[$empp]],['aj_status','<>',2]])
+                                    ->whereNotNull('paid_by')
+                                    ->orderBy('id','asc')
+                                    ->get();
 
-                                if(!$iou_list->isEmpty()){
-                                    $iouAmount = collect($iou_list)->map(function($i){
-                                        return $i->total_amount - ($i->total_rcvd_amount ?? 0);
-                                    })->sum();
+                                    if(!$iou_list->isEmpty()){
+                                        $iouAmount = collect($iou_list)->map(function($i){
+                                            return $i->total_amount - ($i->total_rcvd_amount ?? 0);
+                                        })->sum();
 
-                                    if(($iouAmount) >= $billAmount)
-                                    {
-                                        $total_aj_amount = 0;
-                                        foreach ($iou_list as $key => $iou) {
-                                            if($billAmount > 0){
-                                                $iou_data = IOUAdjustment::find($iou->id);
-                                                $iou_total_aj_amount = 0;
-                                                $iou_due_amount = $iou_data->total_amount - ($iou_data->total_rcvd_amount ?? 0);
-                                                $adjusted_amount = $iou_due_amount == $billAmount ? $billAmount : ($iou_due_amount > $billAmount ? $billAmount : $iou_due_amount);
-                                                $billAmount -= $adjusted_amount;
-                                                $iou_data->total_rcvd_amount += $adjusted_amount;
-                                                $iou_total_aj_amount += $adjusted_amount;
-                                                $total_aj_amount += $adjusted_amount;
-                                                $iou_data->aj_status = $iou_data->total_rcvd_amount == $iou_data->total_amount ? 2 : 1;//1=Partial,2=Full
-                                                $iou_data->update();
-                                                $iouData .= $iou_data->iou_code.', ';
+                                        if(($iouAmount) >= $billAmount)
+                                        {
+                                            $total_aj_amount = 0;
+                                            foreach ($iou_list as $key => $iou) {
+                                                if($billAmount > 0){
+                                                    $iou_data = IOUAdjustment::find($iou->id);
+                                                    $iou_total_aj_amount = 0;
+                                                    $iou_due_amount = $iou_data->total_amount - ($iou_data->total_rcvd_amount ?? 0);
+                                                    $adjusted_amount = $iou_due_amount == $billAmount ? $billAmount : ($iou_due_amount > $billAmount ? $billAmount : $iou_due_amount);
+                                                    $billAmount -= $adjusted_amount;
+                                                    $iou_data->total_rcvd_amount += $adjusted_amount;
+                                                    $iou_total_aj_amount += $adjusted_amount;
+                                                    $total_aj_amount += $adjusted_amount;
+                                                    $iou_data->aj_status = $iou_data->total_rcvd_amount == $iou_data->total_amount ? 2 : 1;//1=Partial,2=Full
+                                                    $iou_data->update();
+                                                    $iouData .= $iou_data->iou_code.', ';
+                                                }
                                             }
+                                        }else{
+                                            $data['message'] = $iou_txt." amount $iouAmount not enough to adjust bill!";
+                                            return $data;
                                         }
-                                    }else{
-                                        $data['message'] = $iou_txt." amount $iouAmount not enough to adjust bill!";
+                                    } else {
+                                        $data['message'] = 'No '.$iou_txt.' Data Found to Adjust!';
                                         return $data;
                                     }
-                                } else {
-                                    $data['message'] = 'No '.$iou_txt.' Data Found to Adjust!';
-                                    return $data;
-                                }
-                            }
 
-                            if($iouData){
+                                    if($iouData){
+                                        $d = Entry::find($entry['entry']->id);
+                                        $d->notes = $d->notes ? $d->notes.", ".$iou_txt." :: $iouData Adjustment" : $d->notes;
+                                        $d->save();
+                                    }
+                                }
+                            } else if($request->debit[$empp] && $request->debit[$empp] > 0){
+                                if($request->journal_type == 'payment'){
+                                    $iou_txt = 'ADV';
+                                }
+
+                                $iou_qry = new IOU;
+                                $iou_qry->hr_unit_id = $request->unit_id;
+                                $iou_qry->iou_date = $request->date;
+                                $iou_qry->cost_center_id = $cost_center;
+                                $iou_qry->created_by = auth()->user()->id;
+                                $iou_qry->employee_id = $request->employee_id[$empp];
+                                $iou_qry->iou_category = 0;
+                                $iou_qry->status = 1;
+                                $iou_qry->finance_sent_dt = now();
+                                $iou_qry->iou_approval_status = 1;
+                                $iou_qry->iou_approved_by = auth()->user()->id;
+                                $iou_qry->approval_status = 1;
+                                $iou_qry->approved_date = date('Y-m-d');
+                                $iou_qry->total_amount = $request->debit[$empp] ?? 0;
+                                $iou_qry->paid_amount = $request->debit[$empp] ?? 0;
+                                $iou_qry->paid_status = 2;
+                                $iou_qry->is_service = 0;
+                                $iou_qry->paid_by = auth()->user()->id;
+                                $iou_qry->paid_date = $request->date;
+                                $iou_qry->remarks = 'Manual Journal Entry';
+                                $iou_qry->entry_id = $entry['entry']->id;
+                                $iou_qry->save();
+
+                                IOU::where('id', $iou_qry->id)->update([
+                                    'iou_code' => 'adv-'.date('y').'-'.$iou_qry->id
+                                ]);
+
                                 $d = Entry::find($entry['entry']->id);
-                                $d->notes = $d->notes ? $d->notes.", ".$iou_txt." :: $iouData Adjustment" : $d->notes;
+                                $d->notes = $d->notes ? $d->notes.", ".$iou_txt." :: $iouData Advance" : $d->notes;
                                 $d->save();
+
+                                $iou_txt2 = 'Advance';
                             }
 
                             EmployeeLedger::create([
                                 'employee_id' => $request->employee_id[$empp],
-                                'date' => date('Y-m-d', strtotime($request->datetime)),
+                                'date' => $request->date,
                                 'debit' => $request->debit[$empp] ?? 0,
                                 'credit' => $request->credit[$empp] ?? 0,
                                 'payment_type' => 'cash',
-                                'payment_details' => $iou_txt.' Adjustment',
-                                'notes' => $iou_txt." :: $iouData Adjustment",
+                                'payment_details' => $iou_txt.' '.$iou_txt2,
+                                'notes' => $iou_txt." :: $iouData ".$iou_txt2,
                                 'bank_account_id' => 0,
                                 'exchange_rate_id' => 194,
                                 'subject_type' => 'App\Models\PmsModels\Accounts\Entry',
@@ -1029,7 +1070,7 @@ class EntryController extends Controller
                             $qry = new SupplierLedgers;
                             $qry->supplier_id = (int) $request->combine_supplier_id[$fccc];
                             $qry->supplier_payment_id = 0;
-                            $qry->date = date('Y-m-d', strtotime($request->datetime));
+                            $qry->date = $request->date;
                             $qry->exchange_rate_id = 3;
                             $qry->payment_type = 'cash';
                             $qry->payment_details = '';
@@ -1058,7 +1099,7 @@ class EntryController extends Controller
                             $qry = new SupplierLedgers;
                             $qry->supplier_id = (int) $request->office_factory_rent_supplier_id[$ofrs];
                             $qry->supplier_payment_id = 0;
-                            $qry->date = date('Y-m-d', strtotime($request->datetime));
+                            $qry->date = $request->date;
                             $qry->exchange_rate_id = 3;
                             $qry->payment_type = 'cash';
                             $qry->payment_details = '';
@@ -1087,7 +1128,7 @@ class EntryController extends Controller
                             $qry = new SupplierLedgers;
                             $qry->supplier_id = (int) $request->sub_contract_supplier_id[$scs];
                             $qry->supplier_payment_id = 0;
-                            $qry->date = date('Y-m-d', strtotime($request->datetime));
+                            $qry->date = $request->date;
                             $qry->exchange_rate_id = 3;
                             $qry->payment_type = 'cash';
                             $qry->payment_details = '';
@@ -1129,7 +1170,7 @@ class EntryController extends Controller
                             $qry = new SupplierLedgers;
                             $qry->supplier_id = (int) $request->general_supplier_id[$gsi];
                             $qry->supplier_payment_id = 0;
-                            $qry->date = date('Y-m-d', strtotime($request->datetime));
+                            $qry->date = $request->date;
                             $qry->exchange_rate_id = 3;
                             $qry->payment_type = 'cash';
                             $qry->payment_details = '';
@@ -1212,7 +1253,7 @@ class EntryController extends Controller
                             $qry = new SupplierLedgers;
                             $qry->supplier_id = (int) $request->utilities_supplier_id[$utid];
                             $qry->supplier_payment_id = 0;
-                            $qry->date = date('Y-m-d', strtotime($request->datetime));
+                            $qry->date = $request->date;
                             $qry->exchange_rate_id = 3;
                             $qry->payment_type = 'cash';
                             $qry->payment_details = '';
@@ -1240,7 +1281,7 @@ class EntryController extends Controller
                             $qry = new SupplierLedgers;
                             $qry->supplier_id = (int) $request->vehicle_id[$vi];
                             $qry->supplier_payment_id = 0;
-                            $qry->date = date('Y-m-d', strtotime($request->datetime));
+                            $qry->date = $request->date;
                             $qry->exchange_rate_id = 3;
                             $qry->payment_type = 'cash';
                             $qry->payment_details = '';
@@ -1391,8 +1432,8 @@ class EntryController extends Controller
     public function update(Request $request, $id)
     {
         //dd($request->all());
-        if(request()->has('reverse')){
-            $entry = Entry::findOrFail($id);
+        $entry = Entry::find($id);
+        if(request()->has('reverse')){            
             if($entry->is_manual == 0 || $entry->is_reversed == 1){
                 return response()->json([
                     'success' => false,
@@ -1467,7 +1508,6 @@ class EntryController extends Controller
         DB::beginTransaction();
         try{
             $entry_logs = [];
-            $entry = Entry::find($id);
             if($entry->number != $request->number){
                 $entry_logs[] = [
                     'Number' => $entry->number.' to '.$request->number
@@ -1640,7 +1680,62 @@ class EntryController extends Controller
                                     ];
                                 }
                             } else { //employee iou/loan
+                                $ex_lgr_cq = EmployeeLedger::where('entry_id', $item->entry_id);
+                                $v_debit = $request->debit[$rii] ?? 0;
+                                $v_credit = $request->credit[$rii] ?? 0;
+                                if($ex_lgr_cq->exists()){
+                                    $ex_lgr_cq->update([
+                                        "date" => $request->date,
+                                        "debit" => $v_debit,
+                                        "credit" => $v_credit,
+                                        "employee_id" => $sup_id
+                                    ]);
 
+                                    $iou_upd = IOU::where('entry_id', $item->entry_id);
+                                    if($iou_upd->exists()){
+                                        $iou_upd->update([
+                                            "iou_date" => $request->date,
+                                            "total_amount" => $v_debit,
+                                            "paid_amount" => $v_debit
+                                        ]);
+                                    }
+
+                                    $entry_logs[] = [
+                                        ["Employee Ledger Date" => $request->date],
+                                        ["Employee Ledger Debit" => $v_debit],
+                                        ["Employee Ledger Credit" => $v_credit],
+                                        ["IOU Amount" => $v_debit],
+                                        ["IOU Date" => $request->date],
+                                    ];
+                                } else {
+                                    $iou_qry = new IOU;
+                                    $iou_qry->employee_id = $sup_id;
+                                    $iou_qry->iou_category = 0;
+                                    $iou_qry->status = 1;
+                                    $iou_qry->created_by = auth()->user()->id;
+                                    $iou_qry->finance_sent_dt = now();
+                                    $iou_qry->iou_approval_status = 1;
+                                    $iou_qry->iou_approved_by = auth()->user()->id;
+                                    $iou_qry->approval_status = 1;
+                                    $iou_qry->approved_date = date('Y-m-d');
+                                    $iou_qry->paid_status = 2;
+                                    $iou_qry->is_service = 0;
+                                    $iou_qry->paid_by = auth()->user()->id;
+                                    $iou_qry->remarks = 'Manual Journal Entry';
+                                    $iou_qry->entry_id = $item->entry_id;
+                                    $iou_qry->hr_unit_id = $item->unit_id;
+                                    $iou_qry->iou_date = $request->date;
+                                    $iou_qry->cost_center_id = $item->cost_center;
+                                    $iou_qry->paid_date = $request->date;
+
+                                    $iou_qry->total_amount = $v_debit ?? 0;
+                                    $iou_qry->paid_amount = $v_debit ?? 0;
+                                    $iou_qry->save();
+
+                                    IOU::where('id', $iou_qry->id)->update([
+                                        'iou_code' => 'adv-'.date('y').'-'.$iou_qry->id
+                                    ]);
+                                }
                             }
                         }
                     }

@@ -22,10 +22,10 @@
       </div>
       <div class="row" v-else>
          <div class="col-md-12 px-3" id="printarea" v-if="Object.keys(tableData).length > 0">
-            <div class="headline">
+            <div class="headline mb-2">
                 <div class="row">
                     <div class="col-sm-3" style="width: 25%; float: left;">
-                        <button type="button" class="btn btn-sm btn-primary ml-3 mt-3"  @click="$parent.filterSectionToggle()"><i class="fa" :class="!$parent.filterSection ? 'fa-filter' : 'fa-times'" aria-hidden="true"></i></button>
+                        <button type="button" class="btn btn-sm btn-primary ml-3 mt-3 hidden-print"  @click="$parent.filterSectionToggle()"><i class="fa" :class="!$parent.filterSection ? 'fa-filter' : 'fa-times'" aria-hidden="true"></i></button>
                         <button type="button" class="btn btn-sm btn-warning hidden-print mt-3"
                             @click="printFunction()" data-toggle="tooltip" data-placement="top" title=""
                             data-original-title="Print Report" style="font-size: 14px">
@@ -56,7 +56,7 @@
                 </div>
             </div>
             <br />
-            <div class="cost_making mt-2" style="height: calc(100vh - 185px);overflow: scroll;">
+            <div class="report-section-fixed pb-0">
                 <table class="table table-bordered table-fixed table-head table-sm" id="reportTable" border="1">
                     <thead>
                         <tr class="sticky-head">
@@ -72,7 +72,9 @@
                             <th class="bg-primary text-white" style="vertical-align: middle; text-align: center;">T/INPUT</th>
                             <th class="bg-primary text-white" style="vertical-align: middle; text-align: center;">D/OUTPUT</th>
                             <th class="bg-primary text-white" style="vertical-align: middle; text-align: center;">T/OUTPUT</th>
+                            <th class="bg-primary text-white" style="vertical-align: middle; text-align: center;">T/REJECT</th>
                             <th class="bg-primary text-white" style="vertical-align: middle; text-align: center;">WIP</th>
+
                         </tr>
                     </thead>
 
@@ -92,7 +94,9 @@
                                     <td style="text-align: center;">{{ po.total_in }}</td>
                                     <td style="text-align: center;">{{ po.day_out }}</td>
                                     <td style="text-align: center;">{{ po.total_out }}</td>
+                                    <td style="text-align: center;">{{ po.total_reject }}</td>
                                     <td style="text-align: center;">{{ po.wip }}</td>
+
                                 </tr>
                                 <tr :key="`${i}_${j}`">
                                     <td :style="line.expand ? 'background:#d5ffc2;' : ''" style="white-space: nowrap;"><b><i class="fa hidden-print cursor-pointer fs-18 mr-3"
@@ -109,7 +113,9 @@
                                     <td :style="line.expand ? 'background:#d5ffc2;' : ''" style="text-align: center;"><b>{{ line.total_finishing_in }}</b></td>
                                     <td :style="line.expand ? 'background:#d5ffc2;' : ''" style="text-align: center;"><b>{{ line.total_finishing_day_out }}</b></td>
                                     <td :style="line.expand ? 'background:#d5ffc2;' : ''" style="text-align: center;"><b>{{ line.total_finishing_out }}</b></td>
+                                    <td :style="line.expand ? 'background:#d5ffc2;' : ''" style="text-align: center;"><b>{{ line.total_reject }}</b></td>
                                     <td :style="line.expand ? 'background:#d5ffc2;' : ''" style="text-align: center;"><b>{{ line.total_wip }}</b></td>
+
                                 </tr>
                             </template>
                             <tr :key="`${i}`">
@@ -125,7 +131,9 @@
                                 <td style="text-align: center;background:#d7f9ff;"><b>{{ floor.total_finishing_in }}</b></td>
                                 <td style="text-align: center;background:#d7f9ff;"><b>{{ floor.total_finishing_day_out }}</b></td>
                                 <td style="text-align: center;background:#d7f9ff;"><b>{{ floor.total_finishing_out }}</b></td>
+                                <td style="text-align: center;background:#d7f9ff;"><b>{{ floor.total_reject }}</b></td>
                                 <td style="text-align: center;background:#d7f9ff;"><b>{{ floor.total_wip }}</b></td>
+
                             </tr>
                         </template>
                          <tr class="sticky-footer">
@@ -138,10 +146,12 @@
                             <td style="text-align: center;background:#fffbd7;"></td>
                             <td style="text-align: center;background:#fffbd7;"><b>{{ tableData.total_po_qty }}</b></td>
                             <td style="text-align: center;background:#fffbd7;"><b>{{ tableData.total_finishing_day_in }}</b></td>
-                             <td style="text-align: center;background:#fffbd7;"><b>{{ tableData.total_finishing_in }}</b></td>
+                            <td style="text-align: center;background:#fffbd7;"><b>{{ tableData.total_finishing_in }}</b></td>
                             <td style="text-align: center;background:#fffbd7;"><b>{{ tableData.total_finishing_day_out }}</b></td>
                             <td style="text-align: center;background:#fffbd7;"><b>{{ tableData.total_finishing_out }}</b></td>
+                            <td style="text-align: center;background:#fffbd7;"><b>{{ tableData.total_reject }}</b></td>
                             <td style="text-align: center;background:#fffbd7;"><b>{{ tableData.total_wip }}</b></td>
+
                         </tr>
 
                     </tbody>
@@ -211,5 +221,11 @@
     position: sticky;
     bottom: 0;
     background: rgb(255, 251, 215);
+}
+.report-section-fixed {
+    height: calc(100vh - 185px);
+    padding-bottom: 10px;
+    overflow: auto;
+    top: 0;
 }
 </style>

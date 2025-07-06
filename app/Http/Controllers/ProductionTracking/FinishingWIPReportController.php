@@ -138,7 +138,7 @@ class FinishingWIPReportController extends Controller
                     $total_in       = $p->where('status','In')->sum('prod_qty');
                     $total_out      = $p->where('status','Out')->sum('prod_qty');
                     $total_reject   = $p->where('status','Out')->sum('reject_qty');
-                    $wip            = $total_in - ($total_out - $total_reject);
+                    $wip            = $total_in - ($total_out + $total_reject);
                     if($po_data->is_finishing_close == 1 && $po_data->close_date == $productionDate && $day_in == 0 && $day_out == 0)
                     {
                         return null;
@@ -181,7 +181,7 @@ class FinishingWIPReportController extends Controller
                 $line['total_finishing_in']       = collect($line['po_list'])->sum('total_in');
                 $line['total_finishing_out']      = collect($line['po_list'])->sum('total_out');
                 $line['total_reject']             = collect($line['po_list'])->sum('total_reject');
-                $line['total_wip']                = $line['total_finishing_in']-($line['total_finishing_out']- $line['total_reject']);
+                $line['total_wip']                = $line['total_finishing_in']-($line['total_finishing_out']+ $line['total_reject']);
                 $line['expand']                   = false;
                 if($line['total_finishing_day_in'] > 0 || $line['total_finishing_day_out'] > 0 || $line['total_wip'] > 0)
                 {
@@ -196,7 +196,7 @@ class FinishingWIPReportController extends Controller
             $floor['total_finishing_in']        = collect($lines)->sum('total_finishing_in');
             $floor['total_finishing_out']       = collect($lines)->sum('total_finishing_out');
             $floor['total_reject']              = collect($lines)->sum('total_reject');
-            $floor['total_wip']                 = $floor['total_finishing_in']-($floor['total_finishing_out']-$floor['total_reject']);
+            $floor['total_wip']                 = $floor['total_finishing_in']-($floor['total_finishing_out']+$floor['total_reject']);
              if($floor['total_finishing_day_in'] > 0 || $floor['total_finishing_day_out'] > 0 || $floor['total_wip'] > 0)
             {
                 return $floor;
@@ -210,7 +210,7 @@ class FinishingWIPReportController extends Controller
         $data['total_finishing_in']       = collect($floor_wise_data)->sum('total_finishing_in');
         $data['total_finishing_out']      = collect($floor_wise_data)->sum('total_finishing_out');
         $data['total_reject']             = collect($floor_wise_data)->sum('total_reject');
-        $data['total_wip']                = $data['total_finishing_in']-($data['total_finishing_out']-$data['total_reject']);
+        $data['total_wip']                = $data['total_finishing_in']-($data['total_finishing_out']+$data['total_reject']);
         $data['date']                     = date('d-M-Y',strtotime($productionDate));
         $data['unit']                     = DB::table('hr_unit')->where('hr_unit_id',$unitId)->first()->hr_unit_name;
 

@@ -1,38 +1,5 @@
 @extends('accounting.backend.layouts.master-layout')
 @section('title', config('app.name', 'laravel'). ' | '.$title)
-@section('page-css')
-<style type="text/css">
-.col-form-label{
-    font-size: 14px;
-    font-weight: 600;
-}
-.select2-container--default .select2-results__option[aria-disabled=true] {
-    color: #000 !important;
-    font-weight:  bold !important;
-}
-.select2-container{
-    width:  100% !important;
-}
-tr td{
-    padding: 10px 3px 10px 3px !important;
-}
-.with-po, .d-none{
-    display: none;
-}
-.p-rel{
-    position: relative;
-}
-.p-abs{
-    position: absolute;
-}
-.t--10{
-    top: -10px;
-}
-.l-12{
-    left: 12px;
-}
-</style>
-@endsection
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
@@ -86,7 +53,7 @@ tr td{
                             <div class="col-md-2">
                                 <label for="date"><strong>{{ __('Date') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
-                                    <input type="date" name="date" id="date" value="{{ old('date', $entry->date) }}" min="{{ $fiscalYear->start }}" max="{{ $fiscalYear->end }}" class="form-control rounded">
+                                    <input type="date" name="date" id="date" value="{{ old('date', $entry->date) }}" max="{{ date('Y-m-d') }}" class="form-control rounded">
                                 </div>
                             </div>
                             {{-- <div class="col-md-2">
@@ -615,4 +582,37 @@ tr td{
         window.location = "<?=url('accounting/entries/'.$entry->id.'/edit');?>?type=manual&unit="+unit_id;
     });
 </script>
+@endsection
+@section('page-css')
+<style type="text/css">
+.col-form-label{
+    font-size: 14px;
+    font-weight: 600;
+}
+.select2-container--default .select2-results__option[aria-disabled=true] {
+    color: #000 !important;
+    font-weight:  bold !important;
+}
+.select2-container{
+    width:  100% !important;
+}
+tr td{
+    padding: 10px 3px 10px 3px !important;
+}
+.with-po, .d-none{
+    display: none;
+}
+.p-rel{
+    position: relative;
+}
+.p-abs{
+    position: absolute;
+}
+.t--10{
+    top: -10px;
+}
+.l-12{
+    left: 12px;
+}
+</style>
 @endsection

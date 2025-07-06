@@ -408,7 +408,7 @@
             </div>
         </div>
         <StyleWiseFinishHrsModal v-if="finishHrsData" :data="finishHrsData" @closeModal="finishHrsData = null" @saveSuccess="saveSuccess"></StyleWiseFinishHrsModal>
-        <PoClosingModal v-if="poClosingData" :data="poClosingData" :opr_id="fields.opr_id" @closeModal="poClosingData = null" @checkAll="checkAll"></PoClosingModal>
+        <PoClosingModal v-if="poClosingData" :fields="fields" :data="poClosingData" :opr_id="fields.opr_id" @closeModal="poClosingData = null" @checkAll="checkAll"></PoClosingModal>
         <PoModifyModal v-if="poModifyData" :info="getInfo" :data="poModifyData" @closeModal="poModifyData = null"></PoModifyModal>
     </div>
 </template>
@@ -468,7 +468,11 @@ export default {
                 with_color: true,
                 grp_by: ['hr_line_floor_id', 'hr_line_id', 'lsc_key'],
                 // grp_by: ['hr_line_id', 'lsc_key'],
-                mode: 'all_mode'
+                mode: 'all_mode',
+                hr_line_id: '',
+                stl_id: '',
+                clr_id: '',
+                selected_row: ''
             },
             hours: [
                 {'label': '1st', 'value': 1},
@@ -643,18 +647,26 @@ export default {
                 return item;
             })
         },
-        poClosingModal(data, fk, lk, sk, unit, date)
+        poClosingModal(dt, fk, lk, sk, unit, date)
         {
-            console.log(data);
+            // console.log(dt);
+            this.fields.hr_line_id = dt.values.hr_line_id;
+            this.fields.clr_id = dt.values.clr_id;
+            this.fields.stl_id = dt.values.stl_id;
+            this.fields.order_id = dt.values.order_id;
+            this.fields.selected_row = dt.values;
             axios.get('/production-tracking/get-po-closing-records', {
                 params: {
-                    stl_id: data.values.stl_id,
-                    clr_id: data.values.clr_id,
+                    stl_id: dt.values.stl_id,
+                    clr_id: dt.values.clr_id,
                     opr_id: this.fields.opr_id,
+                    order_id: dt.values.order_id,
+                    hr_line_id: dt.values.hr_line_id,
+                    prod_date: this.fields.production_date
                 }
             }).then(res => {
                 this.poClosingData = res.data.data;
-                // console.log(res)
+                console.log(this.poClosingData);
             }).catch(err => {
                 console.log(err, err.response)
             });

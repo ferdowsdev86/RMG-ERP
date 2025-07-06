@@ -22,10 +22,10 @@
     </div>
     <div class="row " v-else>
         <div class="col-md-12 px-3" id="printarea" v-if="Object.keys(tableData).length > 0">
-            <div class="headline">
+            <div class="headline mb-2">
                 <div class="row">
                     <div class="col-sm-3 p-0" style="width: 25%; float: left;">
-                        <button type="button" class="btn btn-sm btn-primary ml-3 mt-3"  @click="$parent.filterSectionToggle()"><i class="fa" :class="!$parent.filterSection ? 'fa-filter' : 'fa-times'" aria-hidden="true"></i></button>
+                        <button type="button" class="btn btn-sm btn-primary ml-3 mt-3 hidden-print"  @click="$parent.filterSectionToggle()"><i class="fa" :class="!$parent.filterSection ? 'fa-filter' : 'fa-times'" aria-hidden="true"></i></button>
                          <button type="button" class="btn btn-sm btn-warning hidden-print mt-3"
                                 @click="printFunction()" data-toggle="tooltip" data-placement="top" title=""
                                 data-original-title="Print Report" style="font-size: 14px">
@@ -55,7 +55,7 @@
                     </div>
                 </div>
             </div>
-            <div class="cost_making mt-2" style="height: calc(100vh - 185px);overflow: scroll;">
+            <div class="report-section-fixed pb-0">
                 <table class="table table-bordered table-fixed table-head table-sm" id="reportTable" border="1">
                     <thead>
                         <tr class="sticky-head">
@@ -71,7 +71,9 @@
                             <th class="bg-primary text-white" style="vertical-align: middle; text-align: center;">T/INPUT</th>
                             <th class="bg-primary text-white" style="vertical-align: middle; text-align: center;">D/OUTPUT</th>
                             <th class="bg-primary text-white" style="vertical-align: middle; text-align: center;">T/OUTPUT</th>
+                            <th class="bg-primary text-white" style="vertical-align: middle; text-align: center;">T/REJECT</th>
                             <th class="bg-primary text-white" style="vertical-align: middle; text-align: center;">WIP</th>
+
                         </tr>
                     </thead>
 
@@ -80,9 +82,9 @@
                             <template v-for="(line, j) in floor.lines">
                                 <tr v-for="(po,k) in line.po_list" :key="`${i}_${j}_${k}`" v-show="line.expand">
                                     <td>{{ line.name }}</td>
-                                    <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;">{{ po.b_name }}</td>
-                                    <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;">{{ po.stl_no }}</td>
-                                    <td style="text-align: center;">{{ po.order_no }}</td>
+                                    <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;">{{ po.os_order_no ? 'GSL' : po.b_name }}</td>
+                                    <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;">{{ po.os_style ? po.os_style : po.stl_no }}</td>
+                                    <td style="text-align: center;">{{ po.os_order_no ? po.os_order_no : po.order_no  }}</td>
                                     <td style="text-align: center;white-space: nowrap;">{{ po.po_no }}</td>
                                     <td style="text-align: center;white-space: nowrap;">{{ po.po_ex_fty }}</td>
                                     <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;">{{ po.clr_name }}</td>
@@ -91,7 +93,9 @@
                                     <td style="text-align: center;">{{ po.total_in }}</td>
                                     <td style="text-align: center;">{{ po.day_out }}</td>
                                     <td style="text-align: center;">{{ po.total_out }}</td>
+                                    <td style="text-align: center;">{{ po.total_reject }}</td>
                                     <td style="text-align: center;">{{ po.wip }}</td>
+
                                 </tr>
                                 <tr :key="`${i}_${j}`">
                                     <td :style="line.expand ? 'background:#d5ffc2;' : ''" style="white-space: nowrap;"><b><i class="fa hidden-print cursor-pointer fs-18 mr-3"
@@ -108,7 +112,9 @@
                                     <td :style="line.expand ? 'background:#d5ffc2;' : ''" style="text-align: center;"><b>{{ line.total_sewing_in }}</b></td>
                                     <td :style="line.expand ? 'background:#d5ffc2;' : ''" style="text-align: center;"><b>{{ line.total_sewing_day_out }}</b></td>
                                     <td :style="line.expand ? 'background:#d5ffc2;' : ''" style="text-align: center;"><b>{{ line.total_sewing_out }}</b></td>
+                                    <td :style="line.expand ? 'background:#d5ffc2;' : ''" style="text-align: center;"><b>{{ line.total_reject }}</b></td>
                                     <td :style="line.expand ? 'background:#d5ffc2;' : ''" style="text-align: center;"><b>{{ line.total_wip }}</b></td>
+
                                 </tr>
                             </template>
                             <tr :key="`${i}`">
@@ -124,7 +130,9 @@
                                 <td style="text-align: center;background:#d7f9ff;"><b>{{ floor.total_sewing_in }}</b></td>
                                 <td style="text-align: center;background:#d7f9ff;"><b>{{ floor.total_sewing_day_out }}</b></td>
                                 <td style="text-align: center;background:#d7f9ff;"><b>{{ floor.total_sewing_out }}</b></td>
+                                <td style="text-align: center;background:#d7f9ff;"><b>{{ floor.total_reject }}</b></td>
                                 <td style="text-align: center;background:#d7f9ff;"><b>{{ floor.total_wip }}</b></td>
+
                             </tr>
                         </template>
                          <tr class="sticky-footer">
@@ -140,7 +148,9 @@
                              <td style="text-align: center;background:#fffbd7;"><b>{{ tableData.total_sewing_in }}</b></td>
                             <td style="text-align: center;background:#fffbd7;"><b>{{ tableData.total_sewing_day_out }}</b></td>
                             <td style="text-align: center;background:#fffbd7;"><b>{{ tableData.total_sewing_out }}</b></td>
+                            <td style="text-align: center;background:#fffbd7;"><b>{{ tableData.total_reject }}</b></td>
                             <td style="text-align: center;background:#fffbd7;"><b>{{ tableData.total_wip }}</b></td>
+
                         </tr>
 
                     </tbody>
@@ -161,17 +171,16 @@ export default {
             excelInProgress: false,
             excelDownloaded: false,
             opened: [],
-
             summary:false
         }
     },
-     watch:{
-            'summary': function(newVal, oldVal) {
-                this.tableData.report_data.forEach(floor=>{
-                    floor.lines.forEach(line => line.expand = newVal);
-                });
-            }
-        },
+    watch:{
+        'summary': function(newVal, oldVal) {
+            this.tableData.report_data.forEach(floor=>{
+                floor.lines.forEach(line => line.expand = newVal);
+            });
+        }
+    },
     methods: {
         printFunction() {
             var base_url = window.location.origin;
@@ -213,4 +222,10 @@ export default {
     background: rgb(255, 251, 215);
 }
 .fs-18{font-size: 18px;}
+.report-section-fixed {
+    height: calc(100vh - 185px);
+    padding-bottom: 10px;
+    overflow: auto;
+    top: 0;
+}
 </style>

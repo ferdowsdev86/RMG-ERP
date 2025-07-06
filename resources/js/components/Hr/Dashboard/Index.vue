@@ -493,7 +493,7 @@ export default {
                         data: this.avgOTChartData.map((item, index) => ({
                         value: item.value,
                         itemStyle: {
-                            color: [ '#1f4e79', '#000',  '#c00000'][index] // Green, Blue, Red
+                            color: [ '#1f4e79', '#000',  '#c00000'][index]
                         }
                         })),
                         barWidth: '30%',

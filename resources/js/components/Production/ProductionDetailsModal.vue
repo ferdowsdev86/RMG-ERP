@@ -171,37 +171,41 @@
                                                         <th class="text-center bg-primary text-white sticky-head">Order No.</th>
                                                         <th class="text-center bg-primary text-white sticky-head">Order Month</th>
                                                         <th class="text-center bg-primary text-white sticky-head">Delivery Date</th>
-
                                                         <th class="text-center bg-primary text-white sticky-head">Order Qty</th>
-
-
                                                         <th class="text-center bg-primary text-white sticky-head"></th>
                                                         <th class="text-center bg-primary text-white sticky-head">PO No.</th>
                                                         <th class="text-center bg-primary text-white sticky-head">Color</th>
                                                         <th class="text-center bg-primary text-white sticky-head">PO Ex-Fty</th>
+                                                        <th class="text-center bg-primary text-white sticky-head">PO Qty</th>
                                                         <th class="text-center bg-primary text-white sticky-head">Plan Qty</th>
                                                         <th class="text-center bg-primary text-white sticky-head">Cutting</th>
                                                         <th class="text-center bg-primary text-white sticky-head">Cutting Sum</th>
                                                         <th class="text-center bg-primary text-white sticky-head">Sewing</th>
                                                         <th class="text-center bg-primary text-white sticky-head">Wash</th>
                                                         <th class="text-center bg-primary text-white sticky-head">Finishing</th>
+                                                        <th class="text-center bg-primary text-white sticky-head">Packing</th>
                                                         <th class="text-center bg-primary text-white sticky-head">Shipped</th>
+                                                        <th class="text-center bg-primary text-white sticky-head">Short/Excess</th>
+                                                        <th class="text-center bg-primary text-white sticky-head">Shipped (%)</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
                                                     <template v-if="productionPlanData.length > 0">
                                                         <tr>
                                                             <td class="sticky-header2" colspan="6" style="font-weight: bold;text-align: right;">Total</td>
-                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalOrderQty }}</td>
+                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ numberFormat(totalOrderQty) }}</td>
                                                             <td class="sticky-header2" colspan="4"></td>
-
-                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalTargetQty }}</td>
-                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalCutting }}</td>
+                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ numberFormat(totalPOQty) }}</td>
+                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ numberFormat(totalTargetQty) }}</td>
+                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ numberFormat(totalCutting) }}</td>
                                                             <td class="sticky-header2"></td>
-                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalSewing }}</td>
-                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalWash }}</td>
-                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalFinish }}</td>
-                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ totalShipped }}</td>
+                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ numberFormat(totalSewing) }}</td>
+                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ numberFormat(totalWash) }}</td>
+                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ numberFormat(totalFinish) }}</td>
+                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ numberFormat(totalPacked) }}</td>
+                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{ numberFormat(totalShipped) }}</td>
+                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;" :style="(parseFloat(totalShipped) - parseFloat(totalPOQty) < 0) && parseFloat(totalShipped) > 0 ? 'color:red;' : ''">{{ parseFloat(totalShipped) > 0 ? numberFormat(parseFloat(totalShipped) - parseFloat(totalPOQty)) : 0 }}</td>
+                                                            <td class="sticky-header2" style="text-align: center;font-weight: bold;">{{  totalShippedPct }}%</td>
                                                         </tr>
                                                         <template v-for="(order,i) in productionPlanData">
                                                             <tr v-for="(po,j) in order.po_list" :key="i+'_'+j">
@@ -215,20 +219,23 @@
                                                                 <td style="text-align: center;vertical-align: top;">{{ j+1 }}</td>
                                                                 <td style="text-align: center;vertical-align: top;white-space: nowrap;">{{ po.po_no }}</td>
                                                                 <td style="text-align: center;vertical-align: top;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;">{{ po.clr_name }}</td>
-                                                                <td style="text-align: center;vertical-align: top;white-space: nowrap;">{{ dateFormat(po.po_ex_fty) }}</td>
-                                                                <!-- <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.po_qty) }}</td> -->
+                                                                <td style="text-align: center;vertical-align: top;white-space: nowrap;background: #daffda;">{{ dateFormat(po.po_ex_fty) }}</td>
+                                                                <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.po_qty) }}</td>
                                                                 <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ numberFormat(order.target_qty) }}</td>
                                                                 <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.cutting) }}</td>
                                                                 <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ numberFormat(order.cutting) }}</td>
                                                                 <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.sewing) }}</td>
                                                                 <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.wash) }}</td>
                                                                 <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.finishing) }}</td>
+                                                                <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.packing) }}</td>
                                                                 <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.shipped) }}</td>
+                                                                <td style="text-align: center;vertical-align: top;" :style="parseFloat(po.short_excess) < 0 ? 'color:red;' : ''">{{ numberFormat(po.short_excess) }}</td>
+                                                                <td style="text-align: center;vertical-align: top;">{{ numberFormat(po.shipped_pct) }}%</td>
                                                             </tr>
                                                         </template>
                                                     </template>
                                                     <template v-else>
-                                                        <tr><td colspan="18" style="text-align: center;">No Data Available</td></tr>
+                                                        <tr><td colspan="21" style="text-align: center;">No Data Available</td></tr>
                                                     </template>
                                                 </tbody>
                                             </table>
@@ -385,7 +392,17 @@ export default {
         {
             if(this.production_data.operation == 'Plan')
             {
-                return this.productionPlanData.length > 0 ? this.numberFormat(this.productionPlanData.reduce((total,b) => parseInt(total) + parseInt(b.target_qty||0),0)) : 0;
+                return this.productionPlanData.length > 0 ? this.productionPlanData.reduce((total,b) => parseInt(total) + parseInt(b.target_qty||0),0) : 0;
+            }else{
+                return 0;
+            }
+
+        },
+        totalPOQty()
+        {
+            if(this.production_data.operation == 'Plan')
+            {
+                return this.productionPlanData.length > 0 ? this.productionPlanData.reduce((total,b) => parseInt(total) + parseInt(b.po_qty||0),0) : 0;
             }else{
                 return 0;
             }
@@ -395,7 +412,7 @@ export default {
         {
             if(this.production_data.operation == 'Plan')
             {
-                return this.productionPlanData.length > 0 ? this.numberFormat(this.productionPlanData.reduce((total,b) => parseInt(total) + parseInt(b.order_qty||0),0)) : 0;
+                return this.productionPlanData.length > 0 ? this.productionPlanData.reduce((total,b) => parseInt(total) + parseInt(b.order_qty||0),0) : 0;
             }else{
                 return 0;
             }
@@ -405,7 +422,7 @@ export default {
         {
             if(this.production_data.operation == 'Plan')
             {
-                return this.productionPlanData.length > 0 ? this.numberFormat(this.productionPlanData.reduce((total,b) => parseInt(total) + parseInt(b.cutting||0),0)) : 0;
+                return this.productionPlanData.length > 0 ? this.productionPlanData.reduce((total,b) => parseInt(total) + parseInt(b.cutting||0),0) : 0;
             }else{
                 return 0;
             }
@@ -414,7 +431,7 @@ export default {
         {
             if(this.production_data.operation == 'Plan')
             {
-                return this.productionPlanData.length > 0 ? this.numberFormat(this.productionPlanData.reduce((total,b) => parseInt(total) + parseInt(b.sewing||0),0)) : 0;
+                return this.productionPlanData.length > 0 ? this.productionPlanData.reduce((total,b) => parseInt(total) + parseInt(b.sewing||0),0) : 0;
             }else{
                 return 0;
             }
@@ -423,7 +440,7 @@ export default {
         {
             if(this.production_data.operation == 'Plan')
             {
-                return this.productionPlanData.length > 0 ? this.numberFormat(this.productionPlanData.reduce((total,b) => parseInt(total) + parseInt(b.wash||0),0)) : 0;
+                return this.productionPlanData.length > 0 ? this.productionPlanData.reduce((total,b) => parseInt(total) + parseInt(b.wash||0),0) : 0;
             }else{
                 return 0;
             }
@@ -432,7 +449,16 @@ export default {
         {
             if(this.production_data.operation == 'Plan')
             {
-                return this.productionPlanData.length > 0 ? this.numberFormat(this.productionPlanData.reduce((total,b) => parseInt(total) + parseInt(b.finishing||0),0)) : 0;
+                return this.productionPlanData.length > 0 ? this.productionPlanData.reduce((total,b) => parseInt(total) + parseInt(b.finishing||0),0) : 0;
+            }else{
+                return 0;
+            }
+        },
+        totalPacked()
+        {
+            if(this.production_data.operation == 'Plan')
+            {
+                return this.productionPlanData.length > 0 ? this.productionPlanData.reduce((total,b) => parseInt(total) + parseInt(b.packing||0),0) : 0;
             }else{
                 return 0;
             }
@@ -441,11 +467,15 @@ export default {
         {
             if(this.production_data.operation == 'Plan')
             {
-                return this.productionPlanData.length > 0 ? this.numberFormat(this.productionPlanData.reduce((total,b) => parseInt(total) + parseInt(b.shipped||0),0)) : 0;
+                return this.productionPlanData.length > 0 ? this.productionPlanData.reduce((total,b) => parseInt(total) + parseInt(b.shipped||0),0) : 0;
             }else{
                 return 0;
             }
         },
+        totalShippedPct()
+        {
+            return parseFloat(this.totalPOQty) > 0 ? Math.round((parseFloat(this.totalShipped)/parseFloat(this.totalPOQty))*100) : 0;
+        }
     },
     methods: {
         resetAll(){
@@ -507,7 +537,7 @@ export default {
 }
 .sticky-header2{
     position: sticky;
-    top:87px;
+    top:115px;
     z-index: 999;
     background: white;
 }
@@ -536,9 +566,9 @@ export default {
         z-index: 999;
         background: white;
         top:auto;
-    }   
+    }
     .modal-header{
-        position: relative!important; 
+        position: relative!important;
     }
     .table-responsive {
         max-height: 70%;

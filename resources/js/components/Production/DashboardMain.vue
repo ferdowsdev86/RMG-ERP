@@ -253,6 +253,12 @@
                                             </p>
                                         </div>
                                         <div>
+                                            <button type="button" class="btn btn-sm btn-outline-primary ml-3" @click.prevent="getProductionReportDetails(1,21, 0)">
+                                                <i class="fa fa-calendar-o" aria-hidden="true"></i>
+                                                This Month
+                                            </button>
+                                        </div>
+                                        <div>
                                             <button type="button" class="btn btn-sm btn-outline-primary ml-3" @click="getProductionMonthWiseWeeklyData(1)">
                                                 <i class="fa fa-calendar-o" aria-hidden="true"></i>
                                                 This Week
@@ -274,7 +280,7 @@
                                             <th class="text-center bg-custom text-white">SL</th>
                                             <th class="text-center bg-custom text-white">Buyer</th>
                                             <th class="text-center bg-custom text-white">Contract Qty</th>
-                                            <th class="text-center bg-custom text-white">ERP Plan</th>
+                                            <!-- <th class="text-center bg-custom text-white">ERP Plan</th> -->
                                             <th class="text-center bg-custom text-white">FR Plan</th>
                                             <th class="text-center bg-custom text-white">Cutting</th>
                                             <th class="text-center bg-custom text-white">Sewing</th>
@@ -297,7 +303,7 @@
                                                     <td data-label="SL" class="text-center">{{ ++index }}</td>
                                                     <td data-label="Buyer" class="nowrap text-center">{{ item.b_name }}</td>
                                                     <td data-label="Contract Qty" class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,22, item.b_id)">{{ item.contract_qty }}</td>
-                                                    <td data-label="ERP Plan" class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,0, item.b_id)">{{ item.po_qty }}</td>
+                                                    <!-- <td data-label="ERP Plan" class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,0, item.b_id)">{{ item.po_qty }}</td> -->
                                                     <td data-label="FR Plan" class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,21, item.b_id)">{{ item.plan_qty }}</td>
                                                     <td data-label="Cutting" class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,1, item.b_id)">{{ item.cutting }}</td>
                                                     <td data-label="Sewing" class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,2, item.b_id)">{{ item.sewing }}</td>
@@ -309,7 +315,7 @@
                                                 <tr>
                                                     <td colspan="2" class="font-weight-bold">Total</td>
                                                     <td data-label="Contract Qty" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,22, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.contract_qty||0),0) }}</td>
-                                                    <td data-label="ERP Plan" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,0, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.po_qty||0),0) }}</td>
+                                                    <!-- <td data-label="ERP Plan" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,0, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.po_qty||0),0) }}</td> -->
                                                     <td data-label="FR Plan" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,21, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.plan_qty||0),0) }}</td>
                                                     <td data-label="Cutting" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,1, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.cutting||0),0) }}</td>
                                                     <td data-label="Sewing" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,2, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.sewing||0),0) }}</td>
@@ -351,15 +357,19 @@
                                                 <th nowrap class="text-center bg-custom text-white">Plan</th>
                                                 <th nowrap class="text-center bg-custom text-white">Achieve</th>
                                                 <th nowrap class="text-center bg-custom text-white">Man Hours</th>
-                                                <!-- <th nowrap class="text-center bg-custom text-white">Avg SMV</th> -->
-                                                <th nowrap class="text-center bg-custom text-white">Efficiency(%)</th>
+                                                <th nowrap class="text-center bg-custom text-white">
+                                                    <a data-toggle="tooltip" data-placement="top" title="Plan Efficiency (%)" data-original-title="Plan Efficiency (%)">Plan Eff.(%)</a>
+                                                </th>
+                                                <th nowrap class="text-center bg-custom text-white">
+                                                    <a data-toggle="tooltip" data-placement="top" title="Achieve Efficiency (%)" data-original-title="Achieve Efficiency (%)">Ach. Eff.(%)</a>
+                                                </th>
 
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <template  v-if="load_data.loader || eff_data.loader">
                                                 <tr>
-                                                    <td colspan="7" class="text-center">Loading...</td>
+                                                    <td colspan="8" class="text-center">Loading...</td>
                                                 </tr>
                                             </template>
                                             <template v-else>
@@ -370,7 +380,8 @@
                                                     <td class="text-center">{{ load_data.summary.prod.sewing.daily_plan_target }}</td>
                                                     <td class="text-center">{{ load_data.summary.prod.sewing.daily_prod_qty }}</td>
                                                     <td class="text-center">{{ eff_data.summary.daily_man_hrs }}</td>
-                                                    <td class="text-center">{{ eff_data.summary.daily_actual_eff }}%</td>
+                                                    <td class="text-center">{{ parseFloat(eff_data.summary.daily_plan_eff).toFixed(2) }}%</td>
+                                                    <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_eff).toFixed(2) }}%</td>
                                                 </tr>
                                                 <tr>
                                                     <td class="text-center table-active">MTD</td>
@@ -379,7 +390,8 @@
                                                     <td class="text-center">{{ load_data.summary.prod.sewing.mtd_plan_target }}</td>
                                                     <td class="text-center">{{ load_data.summary.prod.sewing.mtd_prod_qty }}</td>
                                                     <td class="text-center">{{ eff_data.summary.mtd_man_hrs }}</td>
-                                                    <td class="text-center">{{ eff_data.summary.mtd_actual_eff }}%</td>
+                                                    <td class="text-center">{{ parseFloat(eff_data.summary.mtd_plan_eff).toFixed(2) }}%</td>
+                                                    <td class="text-center">{{ parseFloat(eff_data.summary.mtd_actual_eff).toFixed(2) }}%</td>
                                                 </tr>
                                             </template>
 
@@ -598,7 +610,7 @@
                                     </center>
                                 </div>
 
-                                <div class= "m-0" ref="lineChartMonthlyEffi" style="width: 100%; height: 257px;"></div>
+                                <div class= "m-0" ref="lineChartMonthlyEffi" style="width: 100%; height: 300px;"></div>
 
                             </div>
                         </div>
@@ -1301,6 +1313,7 @@ echarts.use([BarChart, PieChart, LineChart, TooltipComponent, GridComponent, Can
 import BuyerWeeklyDataModal from './BuyerWeeklyDataModal.vue';
 import ProductionDetailsModal from './ProductionDetailsModal.vue';
 import ProductionMonthWiseWeeklyDataModal from './ProductionMonthWiseWeeklyDataModal.vue';
+import moment from 'moment-timezone';
 
 function makeProductionDashboardTablesResponsive() {
         const tables = document.querySelectorAll('.production-dashboard-table-responsive'); // Select all tables
@@ -1344,7 +1357,9 @@ export default {
             eff_data: {
                 loader: false,
                 data: {},
-                summary: {}
+                summary: {},
+                date_wise_data: {},
+                date_wise_summary: {},
             },
             pieChartData: [
                 { value: 0, name: 'Targ' },
@@ -1957,17 +1972,26 @@ export default {
                 this.thirdLoading = false;
             });
         },
+        getOrdinal(n) {
+            const s = ["th", "st", "nd", "rd"],
+                    v = n % 100;
+            return n + (s[(v - 20) % 10] || s[v] || s[0]);
+        },
         lineChartMonthlyEffi(line_chart_data_effi) {
             const lineChartDataEffi = line_chart_data_effi.filter(item => parseFloat(item.target) > 0);
             const chartContainer = this.$refs.lineChartMonthlyEffi;
             const chart = echarts.init(chartContainer);
             const options = {
                 grid: {
-                    bottom: '20%'
+                    bottom: '20%',
+                    left:"0",
+                    right:"0"
                 },
                 xAxis: {
                     type: 'category',
-                    data: lineChartDataEffi.map(item => item.floor),
+                    data: lineChartDataEffi.map(item => this.getOrdinal(parseInt(item.floor))),
+
+                    // lineChartDataEffi.map(item => moment(parseInt(item.floor)).format()),
                     axisLabel: {
                         interval: 0,
                         rotate: 0,
@@ -2804,7 +2828,8 @@ export default {
             })
             .then(response => {
                 if(response.data.type === 'success'){
-                    this.eff_data.data = response.data.data;
+                    this.eff_data.data = response.data.data.summary;
+                    this.eff_data.date_wise_data = response.data.data.date_wise;
                     this.loadUnitEffWiseData();
                     this.eff_data.loader = false;
                 }else{
@@ -2816,36 +2841,42 @@ export default {
             })
         },
         loadUnitEffWiseData() {
-             const unit = [this.selectedUnit];
-            if (unit.length > 0) {
+             const units = [this.selectedUnit];
+            if (units.length > 0) {
                 this.eff_data.summary = {};
-                unit.forEach(unit => {
+                units.forEach(unit => {
                     let unitData = this.eff_data.data[unit] || {};  // Default to an empty object if data is missing
                     Object.keys(unitData).forEach((key) => {
                         if (!this.eff_data.summary[key]) {
                             this.eff_data.summary[key] = 0;
                         }
 
-                        this.eff_data.summary[key] += Math.round(unitData[key]);
+                        this.eff_data.summary[key] += (unitData[key]);
                     });
                 });
-                if(this.eff_data.summary.daily_actual_eff > 0 && unit.length > 1) {
-                    this.eff_data.summary.daily_actual_eff = parseFloat(this.eff_data.summary.daily_actual_eff/unit.length).toFixed(2);
+                if(this.eff_data.summary.daily_plan_eff > 0 && units.length > 1) {
+                    this.eff_data.summary.daily_plan_eff = (this.eff_data.summary.daily_plan_eff/units.length);
                 }
-                if(this.eff_data.summary.mtd_actual_eff > 0 && unit.length > 1) {
-                    this.eff_data.summary.mtd_actual_eff = parseFloat(this.eff_data.summary.mtd_actual_eff/unit.length).toFixed(2);
+                if(this.eff_data.summary.mtd_plan_eff > 0 && units.length > 1) {
+                    this.eff_data.summary.mtd_plan_eff = (this.eff_data.summary.mtd_plan_eff/units.length);
                 }
-                if(this.eff_data.summary.daily_avg_man_hrs > 0 && unit.length > 1) {
-                    this.eff_data.summary.daily_avg_man_hrs = parseFloat(this.eff_data.summary.daily_avg_man_hrs/unit.length).toFixed(2);
+                if(this.eff_data.summary.daily_actual_eff > 0 && units.length > 1) {
+                    this.eff_data.summary.daily_actual_eff = (this.eff_data.summary.daily_actual_eff/units.length);
                 }
-                if(this.eff_data.summary.mtd_avg_man_hrs > 0 && unit.length > 1) {
-                    this.eff_data.summary.mtd_avg_man_hrs = parseFloat(this.eff_data.summary.mtd_avg_man_hrs/unit.length).toFixed(2);
+                if(this.eff_data.summary.mtd_actual_eff > 0 && units.length > 1) {
+                    this.eff_data.summary.mtd_actual_eff = (this.eff_data.summary.mtd_actual_eff/units.length);
                 }
-                if(this.eff_data.summary.daily_avg_w_h > 0 && unit.length > 1) {
-                    this.eff_data.summary.daily_avg_w_h = parseFloat(this.eff_data.summary.daily_avg_w_h/unit.length).toFixed(2);
+                if(this.eff_data.summary.daily_avg_man_hrs > 0 && units.length > 1) {
+                    this.eff_data.summary.daily_avg_man_hrs = parseFloat(this.eff_data.summary.daily_avg_man_hrs/units.length).toFixed(2);
                 }
-                if(this.eff_data.summary.mtd_avg_w_h > 0 && unit.length > 1) {
-                    this.eff_data.summary.mtd_avg_w_h = parseFloat(this.eff_data.summary.mtd_avg_w_h/unit.length).toFixed(2);
+                if(this.eff_data.summary.mtd_avg_man_hrs > 0 && units.length > 1) {
+                    this.eff_data.summary.mtd_avg_man_hrs = parseFloat(this.eff_data.summary.mtd_avg_man_hrs/units.length).toFixed(2);
+                }
+                if(this.eff_data.summary.daily_avg_w_h > 0 && units.length > 1) {
+                    this.eff_data.summary.daily_avg_w_h = parseFloat(this.eff_data.summary.daily_avg_w_h/units.length).toFixed(2);
+                }
+                if(this.eff_data.summary.mtd_avg_w_h > 0 && units.length > 1) {
+                    this.eff_data.summary.mtd_avg_w_h = parseFloat(this.eff_data.summary.mtd_avg_w_h/units.length).toFixed(2);
                 }
             }
         },
@@ -3244,7 +3275,7 @@ div#floor-wise-modal .sticky-head {
     background: white;
 }
 .table-indigo {
-        background-color: #b792ff;
+        background-color: #bfa8ea;
         color: #fff;
     }
     .middle-tr td {

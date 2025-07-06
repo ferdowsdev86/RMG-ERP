@@ -41,10 +41,10 @@
                                     <td class="text-center"><b>Total</b></td>
                                     <td style="width:2px;border-top: none;border-bottom: none;"></td>
                                     <td :colspan="buyerData.months.length"></td>
-                                    <td class="text-center"><b>{{ Object.values(buyerData.buyers).reduce((total,{total_order}) => parseInt(total)+parseInt(total_order||0),0)}}</b></td>
+                                    <td class="text-center text-primary cursor-pointer" @click="ShowAllDetails('order')"><b>{{ Object.values(buyerData.buyers).reduce((total,{total_order}) => parseInt(total)+parseInt(total_order||0),0)}}</b></td>
                                     <td style="width: 2px;border-top: none;border-bottom: none;"></td>
                                     <td :colspan="buyerData.months.length"></td>
-                                    <td class="text-center"><b>{{ Object.values(buyerData.buyers).reduce((total,{total_po}) => parseInt(total)+parseInt(total_po||0),0)}}</b></td>
+                                    <td class="text-center text-primary cursor-pointer" @click="ShowAllDetails('po')"><b>{{ Object.values(buyerData.buyers).reduce((total,{total_po}) => parseInt(total)+parseInt(total_po||0),0)}}</b></td>
                                 </tr>
                             </template>
                         </tbody>
@@ -311,6 +311,15 @@ export default {
             this.close_index  = null;
             this.subject = type;
             this.buyerDetails =  full === 'no' ? buyer.months[month.month_year][`${this.subject}_list`] : Object.values(buyer.months).flatMap(item => item[`${this.subject}_list`]);
+            this.detailsModal = true;
+            this.excel = false;
+        },
+        ShowAllDetails(type)
+        {
+            this.update_index  = null;
+            this.close_index  = null;
+            this.subject = type;
+            this.buyerDetails = Object.values(this.buyerData.buyers).flatMap(buyer => Object.values(buyer.months)).flatMap(item => item[`${this.subject}_list`]);
             this.detailsModal = true;
             this.excel = false;
         },

@@ -929,7 +929,7 @@ class EntryController extends Controller
                     savePOEntry($entry, $request->supplier_id, $request->purchase_order_id, 'advance');
 
                     if($paymentInfo['payment_type'] == 'cheque'){
-                        saveCheque($paymentInfo['bank_account_id'], $entry['entry']->id, $supplierLedger->id, $request->datetime, 'supplier-payment', $paymentInfo['payment_type'], $entry['entry']->number, 'C', $this->amount($request)['debit']);
+                        saveCheque($paymentInfo['bank_account_id'], $entry['entry']->id, $supplierLedger->id, $request->date, 'supplier-payment', $paymentInfo['payment_type'], $entry['entry']->number, 'C', $this->amount($request)['debit']);
                     }
                 }elseif(isset($request->form_type) && $request->form_type == 'without_po'){
                     /*

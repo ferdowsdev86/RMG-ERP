@@ -899,8 +899,39 @@ class ManagementReportBuilderController extends Controller
             }
             // insert
             if(count($insert) > 0){
-                DB::table('daily_productions')->insert($insert);
+                foreach ($insert as $key => $value) {
+                    $conditions = [
+                        'pt_daily_line_target_id' => $value['pt_daily_line_target_id'],
+                        'stl_id' => $value['stl_id'],
+                        'order_id' => $value['order_id'],
+                        'mr_operation_type_id' => $value['mr_operation_type_id'],
+                        'clr_id' => $value['clr_id'],
+                        'po_id' => $value['po_id'],
+                        'clr_qty' => $value['clr_qty'],
+                        'status' => $value['status'],
+                        'prod_date' => $value['prod_date'],
+                        'prod_unit_id' => $value['prod_unit_id'],
+                    ];
+
+                    $exists = DB::table("daily_productions")
+                        ->where($conditions)
+                        ->where('prod_qty', 0)
+                        ->exists();
+
+                    if ($exists) {
+                        DB::table("daily_productions")
+                            ->where($conditions)
+                            ->update(['prod_qty' => $value['prod_qty']]);
+
+                        unset($insert[$key]);
+                    }
+                }
+
+                if (count($insert) > 0) {
+                    DB::table('daily_productions')->insert($insert);
+                }
             }
+
             // update
             if(count($update) > 0){
                 (new QueryExtra)

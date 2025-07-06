@@ -132,15 +132,23 @@
                                         <tbody>
                                             <tr>
                                                 <td class="text-center table-active">Day</td>
-                                                <td class="text-center"></td>
+                                                <td class="text-center">{{ load_data.summary.day_plan_ot_hour }}</td>
                                                 <td class="text-center">{{ load_data.summary.day_ot_hour }}</td>
-                                                <td class="text-center"></td>
+                                                <td class="text-center">
+                                                    <b :class="getShortfallClass(parseInt(load_data.summary.day_ot_hour)-parseInt(load_data.summary.day_plan_ot_hour))">
+                                                        {{ load_data.summary.day_var_ot_hour }}%
+                                                    </b>
+                                                </td>
                                             </tr>
                                             <tr>
                                                 <td class="text-center table-active">MTD</td>
-                                                <td class="text-center"></td>
+                                                <td class="text-center">{{ load_data.summary.mtd_plan_ot_hour }}</td>
                                                 <td class="text-center">{{ load_data.summary.mtd_ot_hour }}</td>
-                                                <td class="text-center"></td>
+                                                <td class="text-center">
+                                                    <b :class="getShortfallClass(parseInt(load_data.summary.mtd_ot_hour)-parseInt(load_data.summary.mtd_plan_ot_hour))">
+                                                        {{ load_data.summary.mtd_var_ot_hour }}%
+                                                    </b>
+                                                </td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -529,6 +537,12 @@ export default {
                 if (this.load_data.summary.mmr > 0 && this.fields.unit.length > 1) {
                     this.load_data.summary.mmr = parseFloat(this.load_data.summary.mmr / this.fields.unit.length).toFixed(2);
                 }
+                if (this.load_data.summary.day_var_ot_hour > 0 && this.fields.unit.length > 1) {
+                    this.load_data.summary.day_var_ot_hour = parseFloat(this.load_data.summary.day_var_ot_hour / this.fields.unit.length).toFixed(2);
+                }
+                if (this.load_data.summary.mtd_var_ot_hour > 0 && this.fields.unit.length > 1) {
+                    this.load_data.summary.mtd_var_ot_hour = parseFloat(this.load_data.summary.mtd_var_ot_hour / this.fields.unit.length).toFixed(2);
+                }
             }
         },
         loadUnitEffWiseData() {
@@ -610,7 +624,6 @@ export default {
 
             const actualData = labels.map(date => this.eff_data.date_wise_summary[date].actual_eff);
             const planData = labels.map(date => this.eff_data.date_wise_summary[date].plan_eff);
-
             
             const options = {
               tooltip: {
@@ -690,7 +703,6 @@ export default {
 
             window.addEventListener('resize', () => chart.resize());
         }
-
     },
 };
 </script>

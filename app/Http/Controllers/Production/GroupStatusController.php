@@ -90,19 +90,22 @@ class GroupStatusController extends Controller
             $params['endDate'] = $endDate;
             $prodData = $this->getProdData($params);
             // dd($prodData);
-            $getOtPlan = DB::table('line_loading_daily_plan')
+            $getOtPlan = DB::table('line_loading_hour_plan_edge as llhpe')
                 ->selectRaw("
                     unit_id,
                     SUM(CASE WHEN plan_date = ? THEN ot_hour ELSE 0 END) AS daily_ot_hour_plan,
                     SUM(CASE WHEN plan_date BETWEEN ? AND ? THEN ot_hour ELSE 0 END) AS mtd_ot_hour_plan
                     ", [$params['date'], $params['startDate'], $params['endDate']]
                 )
-                ->whereIn('unit_id', $params['unit'])
+                ->leftJoin('line_loading_hour_target_edge as llhte', 'llhpe.id', 'llhte.line_loading_hour_plan_id')
+                ->whereIn('llhpe.unit_id', $params['unit'])
                 ->whereBetween('plan_date', [$params['startDate'], $params['endDate']])
-                ->get();
-            // dd($getOtPlan);
+                ->groupBy('llhpe.unit_id')
+                ->get()
+                ->keyBy('unit_id');
+
             $unitWiseData = collect($params['unit'])
-                ->map(function($uk)use($unitWiseEmpData, $mbmData, $ceilData, $aqlData, $prodData){
+                ->map(function($uk)use($unitWiseEmpData, $mbmData, $ceilData, $aqlData, $prodData, $getOtPlan){
                     $q = $unitWiseEmpData[$uk]??[];
                     $mmrEmp = collect($q)->whereNotIn('as_department_id', [67])->whereNotIn('as_location', [12, 13]);
                     $groupSub = collect($mmrEmp)->groupBy('as_subsection_id', true)->map(function ($q) {
@@ -129,8 +132,11 @@ class GroupStatusController extends Controller
                         'staff_holiday' => collect($q)->where('att_status', 'h')->where('as_ot', 0)->count()??0,
                         'mmr' => ($opr > 0 && count($mmrEmp) > 0)?round(count($mmrEmp)/$opr, 2):0,
                         'day_ot_hour' => round(collect($q)->sum('ot_hour'))??0,
+                        'day_plan_ot_hour' => $getOtPlan[$uk]->daily_ot_hour_plan??0,
+                        'mtd_plan_ot_hour' => $getOtPlan[$uk]->mtd_ot_hour_plan??0,
                         'mtd_ot_hour' => 0,
-                        'var_ot_hour' => 0
+                        'day_var_ot_hour' => 0,
+                        'mtd_var_ot_hour' => 0,
                     ];
                     if($uk == 1) {
                         $data['mtd_ot_hour'] = $mbmData['cumulativeOt']??0;
@@ -138,6 +144,12 @@ class GroupStatusController extends Controller
                         $data['mtd_ot_hour'] = $ceilData['cumulativeOt']??0;
                     }else if($uk == 3) {
                         $data['mtd_ot_hour'] = $aqlData['cumulativeOt']??0;
+                    }
+                    if($data['day_ot_hour'] > 0 && $data['day_plan_ot_hour'] > 0) {
+                        $data['day_var_ot_hour'] = round(($data['day_ot_hour'] / $data['day_plan_ot_hour']) * 100, 2);
+                    }
+                    if($data['mtd_ot_hour'] > 0 && $data['mtd_plan_ot_hour'] > 0) {
+                        $data['mtd_var_ot_hour'] = round(($data['mtd_ot_hour'] / $data['mtd_plan_ot_hour']) * 100, 2);
                     }
                     $data['prod'] = $prodData[$uk]??[];
                     return $data;
@@ -620,7 +632,7 @@ class GroupStatusController extends Controller
                     ];
                 });
             };
-
+            
             // $day = $groupData($productData->where('production_date', $endDate));
             // $mtd = $groupData($productData);
             $day = $groupData(

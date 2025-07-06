@@ -205,10 +205,29 @@ class DailyProductionListService extends BaseService
         }
 
         return DB::table("mr_purchase_order as p")
-            ->select("p.po_id", "p.po_no", "o.order_id", "o.order_code", "s.stl_id", "s.stl_no", "c.clr_id", "c.clr_name", "p.po_qty")
+            ->select(
+                "p.po_id", 
+                "p.po_no", 
+                "o.unit_id as hr_unit_id", 
+                "o.order_id", 
+                DB::raw("CASE WHEN oo.os_order_code IS NOT NULL THEN oo.os_order_code ELSE o.order_code END as order_code"),
+                // "o.order_code", 
+                "s.stl_id", 
+                DB::raw("CASE WHEN oo.style IS NOT NULL THEN oo.style ELSE s.stl_no END as stl_no"),
+                // "s.stl_no", 
+                "c.clr_id", 
+                "c.clr_name", 
+                DB::raw("CASE WHEN ooc.clr_qty IS NOT NULL THEN ooc.clr_qty ELSE p.po_qty END as po_qty")
+                // "p.po_qty"
+                )
             ->leftJoin("mr_material_color as c", "c.clr_id", "p.clr_id")
             ->leftJoin("mr_order_entry as o", "o.order_id", "p.mr_order_entry_order_id")
             ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
+            ->leftJoin("mbm_os.os_orders as oo", "oo.mr_order_id", "o.order_id")
+            ->leftJoin("mbm_os.os_order_color as ooc", function ($j) {
+                $j->on('oo.id', '=', 'ooc.os_order_id')
+                    ->whereColumn('p.po_id', 'ooc.po_id');
+            })
             ->whereIn('p.po_id', $poIds)
             ->get()
             ->keyBy('po_id');
@@ -297,7 +316,7 @@ class DailyProductionListService extends BaseService
 
                             $valueData[] = [
                                 'pt_daily_line_target_id' => $targetId,
-                                'hr_unit_id' => $value['hr_unit_id'],
+                                'hr_unit_id' => $oSCRecords[$value['po_id']]->hr_unit_id,
                                 // 'stl_id' => $value['stl_id'],
                                 // 'e_stl_no' => $value['stl_no'],
                                 // 'order_id' => $value['order_id'],
@@ -307,15 +326,17 @@ class DailyProductionListService extends BaseService
                                 // 'e_clr_name' => $value['clr_name'],
                                 // 'clr_qty' => $value['clr_qty'],
                                 'stl_id' => $oSCRecords[$value['po_id']]->stl_id,
-                                'e_stl_no' => $oSCRecords[$value['po_id']]->stl_no,
+                                // 'e_stl_no' => empty($value["is_os"]) && (int) $value["is_os"] == 0 ? $oSCRecords[$value['po_id']]->stl_no : $value['stl_no'],
+                                'e_stl_no' => (!isset($value["is_os"]) || (int) $value["is_os"] == 0) ? $oSCRecords[$value['po_id']]->stl_no : $value['stl_no'],
                                 'order_id' => $oSCRecords[$value['po_id']]->order_id,
-                                'e_order_code' => $oSCRecords[$value['po_id']]->order_code,
+                                // 'e_order_code' => !isset($value["is_os"]) && (int) $value["is_os"] != 1 ? $oSCRecords[$value['po_id']]->order_code : $value['order_code'],
+                                'e_order_code' => (!isset($value["is_os"]) || (int) $value["is_os"] == 0) ? $oSCRecords[$value['po_id']]->order_code : $value['order_code'],
                                 'mr_operation_type_id' => $value['mr_operation_type_id'],
                                 'po_id' => $value['po_id'],
                                 'e_po_no' => $oSCRecords[$value['po_id']]->po_no,
                                 'clr_id' => $oSCRecords[$value['po_id']]->clr_id,
                                 'e_clr_name' => $oSCRecords[$value['po_id']]->clr_name,
-                                'clr_qty' => $oSCRecords[$value['po_id']]->po_qty,
+                                'clr_qty' => (!isset($value["is_os"]) || (int) $value["is_os"] == 0) ? $oSCRecords[$value['po_id']]->po_qty : $value['clr_qty'],
                                 'po_status' => $value['po_status'],
                                 'prod_qty' => $value[$qtyColum],
                                 'prev_qty' => $qtyColum == 'out_qty' && isset($value['prev_qty']) ? $value['prev_qty'] : 0,
@@ -328,6 +349,8 @@ class DailyProductionListService extends BaseService
                                 'po_size' => null,
                                 'line_loading_plan_target' => isset($value['line_loading_plan_target']) ? $value['line_loading_plan_target']:null,
                                 'total_plan_target' => isset($value['total_plan_target'])  ? $value['total_plan_target']:0,
+                                'os_order_id' => !empty($value['os_order_id']) ? $value['os_order_id'] : null,
+                                'hr_line_id' => $lineWise['hr_line_id'],
                             ];
 
                             $poId[] = $value['po_id'];
@@ -669,7 +692,9 @@ class DailyProductionListService extends BaseService
                             'out_status' => $value['out_status']??0,
                             'washing_status' => $value['washing_status'],
                             'total_plan_target' => $value['total_plan_target'],
-                            'created_by' => auth()->user()->id
+                            'created_by' => auth()->user()->id,
+                            'hr_line_id' => (int) $value['hr_line_id'],
+                            'os_order_id' => (int) $value['os_order_id'],
                         ]
                     );
 

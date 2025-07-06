@@ -491,7 +491,7 @@ export default {
         closeStyleModal() {
             this.displayStyleForm = false;
         },
-       saveStyleTarget(data){        
+       saveStyleTarget(data){ 
         // let result_data = Object.values(data);   
         // const allValues1 = result_data.flatMap(item => item.values); 
         // const allValues2 = allValues1.flatMap(item => item.values); 
@@ -503,7 +503,8 @@ export default {
             item.lines_style_for_target !== 0 &&
             item.lines_style_for_target !== "" &&
             item.lines_style_for_target !== undefined
-        );
+        );  
+        // console.log(stylesTarget)
 
         this.styleData = [];
         let totalQtys = 0;
@@ -515,6 +516,7 @@ export default {
                 hr_line_id: item.hr_line_id || 0,
                 hr_line_floor_id: item.hr_line_floor_id || 0,
                 style_id: item.stl_id || 0,
+                'stl_no': item.e_stl_no
             });
         });
 

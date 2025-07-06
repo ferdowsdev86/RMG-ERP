@@ -73,13 +73,17 @@ class SewingWIPReportController extends Controller
         $productionData = DB::table('daily_productions as dp')
                                 ->select('pt.id as pt_id', 'dp.prod_date',
                                 'h.hr_line_name', 'h.hr_line_id', 'h.serial','h.hr_line_floor_id',
-                                'o.mr_buyer_b_id as b_id','dp.order_id','o.order_code', 'p.po_id', 'p.po_no', 'p.po_qty',
-                                'p.po_ex_fty','dp.clr_id','dp.stl_id', 'dp.prod_qty', 'dp.status','sc.is_sewing_close',
-                                DB::raw("DATE_FORMAT(sc.sewing_close_at,'%Y-%m-%d') as close_date"))
+                                'o.mr_buyer_b_id as b_id','p.mr_order_entry_order_id as order_id','o.order_code', 'p.po_id', 'p.po_no', 'p.po_qty',
+                                'dp.os_order_id','os.os_order_code','os.style',
+                                'p.po_ex_fty','dp.clr_id','dp.stl_id', 'dp.prod_qty','dp.reject_qty', 'dp.status','sc.is_sewing_close',
+                                DB::raw("DATE_FORMAT(sc.sewing_close_at,'%Y-%m-%d') as close_date"),
+                                DB::raw("CONCAT(dp.po_id,'_',p.mr_order_entry_order_id,IFNULL(dp.os_order_id,0)) as po_order_os_order"))
                                 ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                                 ->leftJoin('hr_line as h', 'h.hr_line_id', 'pt.hr_line_id')
-                                ->leftJoin('mr_order_entry as o', 'o.order_id', 'dp.order_id')
-                                ->leftJoin('mr_purchase_order as p', 'p.po_id', 'dp.po_id')
+                                 ->leftJoin('mr_purchase_order as p', 'p.po_id', 'dp.po_id')
+                                ->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')
+                                ->leftJoin('mbm_os.os_orders as os', 'dp.os_order_id', 'os.id')
+
                                 ->leftJoin('po_operation_closes as sc', 'p.po_id', 'sc.po_id')
                                 ->where('dp.prod_date', '<=', $productionDate)
                                 ->where('dp.mr_operation_type_id', self::OPR_TYPE)
@@ -129,95 +133,98 @@ class SewingWIPReportController extends Controller
                 'total_sewing_day_out' => 0,
                 'total_sewing_in' => 0,
                 'total_sewing_out' => 0,
-                'total_wip' => 0
+                'total_wip' => 0,
+                'total_reject' => 0
             ];
             $lines = $f->groupBy('hr_line_id')->map(function($l,$line_id) use ($buyers,$styles,$colors,$productionDate){
+
                 $line = [];
                 $line['id'] = $line_id;
                 $line['name'] = $l->first()->hr_line_name;
-                $line['po_list'] = $l->groupBy('po_id')->map(function($p,$po_id) use ($buyers,$styles,$colors,$productionDate){
-                    $po_data = $p->first();
-                    $day_in = $p->where('prod_date',$productionDate)->where('status','In')->sum('prod_qty');
-                    $day_out =  $p->where('prod_date',$productionDate)->where('status','Out')->sum('prod_qty');
-                    $total_in = $p->where('status','In')->sum('prod_qty');
-                    $total_out = $p->where('status','Out')->sum('prod_qty');
-                    $wip = $total_in - $total_out;
+                $line['po_list'] = $l->groupBy('po_order_os_order')->map(function($p) use ($buyers,$styles,$colors,$productionDate){
+
+                    $po_data        = $p->first();
+                    $day_in         = $p->where('prod_date',$productionDate)->where('status','In')->sum('prod_qty');
+                    $day_out        = $p->where('prod_date',$productionDate)->where('status','Out')->sum('prod_qty');
+                    $total_in       = $p->where('status','In')->sum('prod_qty');
+                    $total_out      = $p->where('status','Out')->sum('prod_qty');
+                    $total_reject   = $p->where('status','Out')->sum('reject_qty');
+                    $wip            = $total_in - ($total_out + $total_reject);
                     if($po_data->is_sewing_close == 1 && $po_data->close_date == $productionDate && $day_in == 0 && $day_out == 0)
                     {
                         return null;
                     }
 
-                    $po = [];
-                    $po['id'] = $po_id;
-                    $po['po_no'] = $po_data->po_no;
-                    $po['b_id'] = $po_data->b_id;
-                    $po['b_name'] = $buyers[$po_data->b_id] ?? null;
-                    $po['stl_id'] = $po_data->stl_id;
-                    $po['stl_no'] = $styles[$po_data->stl_id] ?? null;
-                    $po['order_id'] = $po_data->order_id;
-                    $po['order_no'] = $po_data->order_code;
-                    $po['clr_id'] = $po_data->clr_id;
-                    $po['clr_name'] = $colors[$po_data->clr_id] ?? null;
-                    $po['po_qty'] = $po_data->po_qty;
-                    $po['po_ex_fty'] = $po_data->po_ex_fty;
-                    $po['day_in'] = $day_in;
-                    $po['day_out'] = $day_out;
-                    $po['total_in'] = $total_in;
-                    $po['total_out'] = $total_out;
-                    $po['wip'] = $wip;
+                    $po                   = [];
+                    $po['id']             = $po_data->po_id;
+                    $po['po_no']          = $po_data->po_no;
+                    $po['b_id']           = $po_data->b_id;
+                    $po['b_name']         = $buyers[$po_data->b_id] ?? null;
+                    $po['stl_id']         = $po_data->stl_id;
+                    $po['stl_no']         = $styles[$po_data->stl_id] ?? null;
+                    $po['order_id']       = $po_data->order_id;
+                    $po['order_no']       = $po_data->order_code;
+                    $po['os_order_no']    = $po_data->os_order_code;
+                    $po['os_style']       = $po_data->style;
+                    $po['clr_id']         = $po_data->clr_id;
+                    $po['clr_name']       = $colors[$po_data->clr_id] ?? null;
+                    $po['po_qty']         = $po_data->os_order_code ? $po_data->clr_qty : $po_data->po_qty;
+                    $po['po_ex_fty']      = $po_data->po_ex_fty;
+                    $po['day_in']         = $day_in;
+                    $po['day_out']        = $day_out;
+                    $po['total_in']       = $total_in;
+                    $po['total_out']      = $total_out;
+                    $po['wip']            = $wip;
+                    $po['total_reject']   = $total_reject;
                     if($day_in > 0 || $day_out > 0 || $wip > 0)
                     {
                         return $po;
                     }
                     return null;
                 })->filter()->values()->all();
-                $line['total_buyer'] = collect($line['po_list'])->pluck('b_id')->unique()->filter()->count();
-                $line['total_style'] =  collect($line['po_list'])->pluck('stl_id')->unique()->filter()->count();
-                $line['total_order'] =  collect($line['po_list'])->pluck('order_id')->unique()->filter()->count();
-                $line['total_po'] =  collect($line['po_list'])->pluck('id')->unique()->filter()->count();
-                $line['total_clr'] =  collect($line['po_list'])->pluck('clr_id')->unique()->filter()->count();
-                $line['total_po_qty'] =  collect($line['po_list'])->sum('po_qty');
-                $line['total_sewing_day_in'] =  collect($line['po_list'])->sum('day_in');
-                $line['total_sewing_day_out'] =  collect($line['po_list'])->sum('day_out');
-                $line['total_sewing_in'] =  collect($line['po_list'])->sum('total_in');
-                $line['total_sewing_out'] =  collect($line['po_list'])->sum('total_out');
-                $line['total_wip'] =  $line['total_sewing_in']-$line['total_sewing_out'];
-                $line['expand'] = false;
+                $line['total_buyer']            = collect($line['po_list'])->pluck('b_id')->unique()->filter()->count();
+                $line['total_style']            = collect($line['po_list'])->pluck('stl_id')->unique()->filter()->count();
+                $line['total_order']            = collect($line['po_list'])->pluck('order_id')->unique()->filter()->count();
+                $line['total_po']               = collect($line['po_list'])->pluck('id')->unique()->filter()->count();
+                $line['total_clr']              = collect($line['po_list'])->pluck('clr_id')->unique()->filter()->count();
+                $line['total_po_qty']           = collect($line['po_list'])->sum('po_qty');
+                $line['total_sewing_day_in']    = collect($line['po_list'])->sum('day_in');
+                $line['total_sewing_day_out']   = collect($line['po_list'])->sum('day_out');
+                $line['total_sewing_in']        = collect($line['po_list'])->sum('total_in');
+                $line['total_sewing_out']       = collect($line['po_list'])->sum('total_out');
+                $line['total_reject']           = collect($line['po_list'])->sum('total_reject');
+                $line['total_wip']              = $line['total_sewing_in']-($line['total_sewing_out']+$line['total_reject']);
+                $line['expand']                 = false;
                 if($line['total_sewing_day_in'] > 0 || $line['total_sewing_day_out'] > 0 || $line['total_wip'] > 0)
                 {
                     return $line;
                 }
                 return null;
             })->filter()->values()->all();
-            $floor['lines'] = $lines;
-            $floor['total_po_qty'] =  collect($lines)->sum('total_po_qty');
-            $floor['total_sewing_day_in'] =  collect($lines)->sum('total_sewing_day_in');
-            $floor['total_sewing_day_out'] =  collect($lines)->sum('total_sewing_day_out');
-            $floor['total_sewing_in'] =  collect($lines)->sum('total_sewing_in');
-            $floor['total_sewing_out'] =  collect($lines)->sum('total_sewing_out');
-            $floor['total_wip'] =  $floor['total_sewing_in']-$floor['total_sewing_out'];
-            if($floor['total_sewing_day_in'] > 0 || $floor['total_sewing_day_out'] > 0 || $floor['total_wip'] > 0)
+            $floor['lines']                 = $lines;
+            $floor['total_po_qty']          = collect($lines)->sum('total_po_qty');
+            $floor['total_sewing_day_in']   = collect($lines)->sum('total_sewing_day_in');
+            $floor['total_sewing_day_out']  = collect($lines)->sum('total_sewing_day_out');
+            $floor['total_sewing_in']       = collect($lines)->sum('total_sewing_in');
+            $floor['total_sewing_out']      = collect($lines)->sum('total_sewing_out');
+            $floor['total_reject']          = collect($lines)->sum('total_reject');
+            $floor['total_wip']             = $floor['total_sewing_in']-($floor['total_sewing_out'] + $floor['total_reject']);
+            if($floor['total_sewing_day_in'] > 0 || $floor['total_sewing_day_out'] > 0 || $floor['total_wip'] > 0 ||  $floor['total_reject'] > 0)
             {
                 return $floor;
             }
             return null;
         })->filter()->values()->all();
-
-        $data['report_data'] = $floor_wise_data;
-        $data['total_po_qty'] =  collect($floor_wise_data)->sum('total_po_qty');
-        $data['total_sewing_day_in'] =  collect($floor_wise_data)->sum('total_sewing_day_in');
-        $data['total_sewing_day_out'] =  collect($floor_wise_data)->sum('total_sewing_day_out');
-        $data['total_sewing_in'] =  collect($floor_wise_data)->sum('total_sewing_in');
-        $data['total_sewing_out'] =  collect($floor_wise_data)->sum('total_sewing_out');
-        $data['total_wip'] =  $data['total_sewing_in']-$data['total_sewing_out'];
-        $data['date'] = date('d-M-Y',strtotime($productionDate));
-        $data['unit'] = DB::table('hr_unit')
-            ->where('hr_unit_id',$unitId)
-            ->first()->hr_unit_name;
-        // if (isset($action) && $action == 'excel') {
-        //     return Excel::download(new SewingWIPReportExcel($data,[]), 'sewing-wip-report.xlsx');
-        // }
-
+        $data['report_data']            = $floor_wise_data;
+        $data['total_po_qty']           = collect($floor_wise_data)->sum('total_po_qty');
+        $data['total_sewing_day_in']    = collect($floor_wise_data)->sum('total_sewing_day_in');
+        $data['total_sewing_day_out']   = collect($floor_wise_data)->sum('total_sewing_day_out');
+        $data['total_sewing_in']        = collect($floor_wise_data)->sum('total_sewing_in');
+        $data['total_sewing_out']       = collect($floor_wise_data)->sum('total_sewing_out');
+        $data['total_reject']           = collect($floor_wise_data)->sum('total_reject');
+        $data['total_wip']              = $data['total_sewing_in']-($data['total_sewing_out']+$data['total_reject']);
+        $data['date']                   = date('d-M-Y',strtotime($productionDate));
+        $data['unit']                   = DB::table('hr_unit')->where('hr_unit_id',$unitId)->first()->hr_unit_name;
         return response()->json($data);
     }
 

@@ -3382,6 +3382,17 @@ class GateIn2InventoryController extends Controller
         }
         // dd($search['buyer'], $searchableBuyer);
         // dump($search);dd('k');
+        $remainingGreaterThenZeroChcek = true;
+
+        if (request()->has('with_remaining') && request()->with_remaining == "true") {
+            $remainingGreaterThenZeroChcek = false;
+        }
+
+        if (request()->has('with_remaining') && request()->with_remaining == "false") {
+            $remainingGreaterThenZeroChcek = true;
+        }
+        // dd(request()->has('with_remaining'),$remainingGreaterThenZeroChcek);
+
         $searchableStyles = null;
         if (!is_null($search) && strlen($search['style']) > 0) {
             $search['style'] = trim($search['style']);
@@ -4058,7 +4069,10 @@ class GateIn2InventoryController extends Controller
                         ->where("f.unit_id", request()->unit)
                         ->where("inv.unit_id", request()->unit)
                         ->whereNotNull("inv.roll")
-                        ->where("inv.remaining_qty", ">", 0)
+                        ->when($remainingGreaterThenZeroChcek, function ($q) {
+                            $q->where("inv.remaining_qty", ">", 0);
+                        })
+                        // ->where("inv.remaining_qty", ">", 0)
                         // ->where("f.checked", 1)
                         ->when(!empty($searchableBuyer), function ($q) use ($searchableBuyer) {
                             $q->where('gi.mr_buyer_b_id', (int) $searchableBuyer);

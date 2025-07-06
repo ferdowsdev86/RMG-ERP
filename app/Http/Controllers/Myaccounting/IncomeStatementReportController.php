@@ -319,6 +319,7 @@ class IncomeStatementReportController extends Controller
 
             $other_charge_transactions = DB::table('pms.entry_items as ei')
             ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+            ->join('pms.chart_of_accounts as c', 'ei.chart_of_account_id', '=', 'c.id')
             ->selectRaw("
                 CASE
                     WHEN ei.chart_of_account_id = 530 AND e.date >= '2025-05-01' THEN 317

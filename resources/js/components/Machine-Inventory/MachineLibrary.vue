@@ -33,15 +33,15 @@
 </thead>
 <tbody>
 
-    <tr 
+    <tr
     v-for="(data, k) in filteredData" :key="k"
-    
+
     >
         <th >{{k + 1}}</th>
         <td>{{data.machine_full_name}}</td>
         <td>{{data.machine_short_name}}</td>
         <td>{{data.brand_name}}</td>
-            <td> 
+            <td>
             <a type="button" class='btn btn-xs btn-primary text-white article-update' ><i class="ace-icon fa fa-eye bigger-120"></i></a>
              <a class='btn btn-xs btn-success text-white' ><i class="fa fa-check"></i></a>
         </td>
@@ -57,7 +57,7 @@
         &nbsp; &nbsp;
         <button type="button" class="v-btn v-btn--icon v-btn--round v-btn--text theme--light v-size--default" aria-label="Next page" @click="nextItem"><span class="v-btn__content"><i aria-hidden="true" class="v-icon notranslate mdi mdi-chevron-right theme--light"></i></span></button>
     </div>
-</div> 
+</div>
 
 </div>
 
@@ -69,7 +69,7 @@
                                         </template>
                                         <template v-slot:item.actions="{ item }">
                                             <a class="btn btn-xs btn-info text-white" @click="editMachineLibrary(item, tableData.indexOf(item))"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                            <a class="btn btn-xs btn-danger text-white" @click="deleteMachineLibrary(item, tableData.indexOf(item))"><i class="fa fa-trash"></i></a>
+                                            <!-- <a class="btn btn-xs btn-danger text-white" @click="deleteMachineLibrary(item, tableData.indexOf(item))"><i class="fa fa-trash"></i></a> -->
                                         </template>
                                     </v-data-table>
                                 </div>

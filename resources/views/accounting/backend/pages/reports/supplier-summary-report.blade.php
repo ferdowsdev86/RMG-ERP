@@ -93,6 +93,13 @@
                                     </a>
                                 </div>
                             </div>
+                            <div class="row mt-0">
+                                <div class="col-lg-2">
+                                    <label class="mb-0">
+                                        <input type="checkbox" name="fcl" @if($fcl == 'on') checked @endif> FCL Customer
+                                    </label>
+                                </div>
+                            </div>
                         </form>
                     </div>
                     <div class="col-lg-2 text-right">
@@ -137,7 +144,7 @@
                                     $total_ob_cr += $ftc['ob'] < 0 ? -$ftc['ob'] : 0;
                                     $total_dr += $ftc['dr'];
                                     $total_cr += $ftc['cr'];
-                                    $total_cb_dr += $ftc['cb'] > 0 ? $ftc['ob'] : 0;
+                                    $total_cb_dr += $ftc['cb'] > 0 ? $ftc['cb'] : 0;
                                     $total_cb_cr += $ftc['cb'] < 0 ? -$ftc['cb'] : 0;
                                     @endphp
                                     <tr>

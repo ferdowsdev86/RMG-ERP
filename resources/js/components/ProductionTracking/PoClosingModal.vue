@@ -59,8 +59,8 @@
                                     </td>
                                     <td>{{ _data.po_no }}</td>
                                     <td class="text-center">{{ _data.po_qty }}</td>
-                                    <td class="text-center">{{ groupedByPo[_data.po_id]?.total_clr_qty }}</td>
-                                    <td class="text-center">{{ groupedByPo[_data.po_id]?.total_prod_qty }}</td>
+                                    <td class="text-center">{{ groupedByPo[_data.po_id]?.total_in_qty }}</td>
+                                    <td class="text-center">{{ groupedByPo[_data.po_id]?.total_out_qty }}</td>
                                     <td class="text-center">{{ groupedByPo[_data.po_id]?.total_reject_qty }}</td>
                                     <td class="text-center">{{ groupedByPo[_data.po_id]?.total_wip }}</td>
                                     <td class="text-center" width="135">
@@ -134,7 +134,7 @@ export default {
         this.values = this.data.values;
     },
     methods: {
-   
+
         async savePoClosingRecord() {
             try {
                 // this.data.values.forEach(el => {

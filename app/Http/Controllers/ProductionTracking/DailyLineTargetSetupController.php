@@ -579,6 +579,7 @@ class DailyLineTargetSetupController extends Controller
                                         'production_date' => $request->prod_date,
                                         'hr_unit_id' => $request->unit_id,
                                         'target_qty' => $row['lines_style_for_target'],
+                                        'stl_no' => $row['stl_no'],
                                         'updated_by' => auth()->id(),
                                         'updated_at' => now(),
                                     ]);
@@ -591,6 +592,7 @@ class DailyLineTargetSetupController extends Controller
                                     'production_date' => $request->prod_date,
                                     'hr_unit_id' => $request->unit_id,
                                     'target_qty' => $row['lines_style_for_target'],
+                                    'stl_no'     => $row['stl_no'],
                                     'created_by' => auth()->id(),
                                     'created_at' => now(),
                                     'updated_at' => now(),

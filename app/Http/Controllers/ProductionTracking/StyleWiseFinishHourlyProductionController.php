@@ -1538,7 +1538,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
 
         $target_date = DB::table('pt_sewing_daily_line_targets as tgt')
             ->leftJoin("daily_line_style_targets as dlst", "dlst.pt_sewing_id", "tgt.id")
-            ->select("dlst.style_id", DB::raw('SUM(dlst.target_qty) as target_qty'))
+            ->select("dlst.style_id", DB::raw('SUM(dlst.target_qty) as target_qty'), "dlst.stl_no")
             ->where('tgt.hr_unit_id', $request->unit_id)
             ->where('tgt.production_date', $request->production_date)
             ->where('tgt.opr_id', $request->opr_id)
@@ -1548,8 +1548,12 @@ class StyleWiseFinishHourlyProductionController extends Controller
             ->get()
             ->keyBy('style_id');
 
+        // dump($target_date);
+
         $styles->map(function ($q) use ($target_date) {
+            $q->e_stl_no = $target_date[$q->stl_id]->stl_no ?? $q->e_stl_no;
             $q->lines_style_for_target = $target_date[$q->stl_id]->target_qty ?? 0;
+
             return $q;
         });
         $stylesAll = collect($styles)->sortByDesc('lines_style_for_target')->values()->toArray();
@@ -1561,13 +1565,29 @@ class StyleWiseFinishHourlyProductionController extends Controller
         $search_text = $request->search ?? null;
         $data = [];
         $data = DB::table("mr_order_entry as oe")
+            ->select(
+                "s.stl_id", 
+                DB::raw("CASE WHEN oo.style IS NOT NULL THEN oo.style ELSE s.stl_no END as e_stl_no"),
+                // "s.stl_no as e_stl_no", 
+                DB::raw("CONCAT_WS('-', CASE WHEN oo.style IS NOT NULL THEN oo.style ELSE s.stl_no END, se.se_name, s.stl_year) as stl_no_name"))
             ->leftJoin("mr_purchase_order as po", "oe.order_id", "po.mr_order_entry_order_id")
             ->leftJoin("mr_style as s", "oe.mr_style_stl_id", "s.stl_id")
-            ->select("s.stl_id", "s.stl_no as e_stl_no", DB::raw("CONCAT_WS('-', s.stl_no, se.se_name, s.stl_year) as stl_no_name"))
+            ->leftJoin("mbm_os.os_orders as oo", "oo.mr_order_id", "oe.order_id")
+            ->leftJoin("mbm_os.os_order_color as ooc", function ($q) {
+                $q->on('oo.id', '=', 'ooc.os_order_id')
+                ->whereColumn('po.po_id', 'ooc.po_id');
+            })
             ->leftJoin("mr_season as se", "s.mr_season_se_id", "se.se_id")
             ->where(function ($q) use ($search_text) {
+                // is search text contains GSLB then perform where search on oo.style column
+                if (substr($search_text, 0, 4) === 'GSLB') {
+                    $q->where("oo.style", 'LIKE', $search_text);
+                } else {
                     $q->where('s.stl_no', 'LIKE', "%{$search_text}%")
                         ->orWhere('s.stl_id', 'LIKE', "%{$search_text}%");
+                }
+                // else search on s.stl_no
+                    
             })
             ->groupBy("s.stl_id")
             ->get();

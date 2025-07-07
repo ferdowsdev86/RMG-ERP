@@ -36,6 +36,7 @@
                                     <th class="text-center table-title">Claimed By</th>
                                     <th class="text-center table-title">Claimed At</th>
                                     <th class="text-center table-title">Claimed Source</th>
+                                    <th class="text-center table-title" v-if="canAny(['Claim Roll Return'])">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -51,6 +52,9 @@
                                         <td class="text-center">{{ x.acted_by }}</td>
                                         <td class="text-center">{{ x.acted_at_formatted }}</td>
                                         <td class="text-center" style="text-transform: uppercase;">{{ x.source }}</td>
+                                        <td v-if="canAny(['Claim Roll Return'])">
+                                            <button type="button" class="btn btn-sm btn-warning" @click="returnFromClaim(x.roll_no)"><i class="las la-undo-alt"></i> Return</button>
+                                        </td>
                                     </tr>
                                 </template>
                                 <template v-else>
@@ -122,6 +126,24 @@
                         this.meta = res.data.meta;
                     })
                     .catch(err => {})
+            },
+            async returnFromClaim(rollNo) {
+                if (confirm("Are you sure you want to return \""+rollNo+"\" roll from claim")) {
+                    await http.patch(`/store_inventory/claimed-rolls/${rollNo}/return`)
+                        .then(res => {
+                            if (res.status == 200) {
+                                let idx = this.tableData.findIndex(roll => roll.roll_no == rollNo)
+
+                                if (idx !== -1) {
+                                    this.tableData.splice(idx, 1);  // Properly remove element from array
+                                }
+
+                                $.notify("Return from claimed list successful!", "success");
+
+                                this.getClaimedRolls()
+                            }
+                        })
+                }
             }
         },
     };

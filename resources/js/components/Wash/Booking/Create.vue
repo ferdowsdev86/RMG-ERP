@@ -12,19 +12,25 @@
                 </div>
                 <div class="card-body">
                     <div class="row">
-                        <div class="col-sm-2">
+                        <div class="col-sm-2 pr-0">
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.unit_id" :options="attributes.unit" label="hr_unit_short_name" :reduce="hr_unit_short_name=>hr_unit_short_name.hr_unit_id" placeholder="Choose Unit..." id="unit">
                                 </v-select>
                                 <label for="unit">Unit </label>
                             </div>
                         </div>
-
-                        <div class='col-sm-2 p-0'>
+                        <div class='col-sm-2 pr-0'>
                             <div class="form-group has-float-label has-required mb-0">
-                                <v-select v-model="fields.buyer_id" :options="attributes.buyer" label="b_name" :reduce="b_name=>b_name.b_id" placeholder="Choose Buyer..." id="buyer">
+                                <v-select v-model="fields.buyer_id" :options="attributes.buyer" label="b_name" :reduce="b_name=>b_name.b_id" placeholder="Choose Buyer..." id="buyer" @input="getBrand">
                                 </v-select>
                                 <label for="buyer">Buyer </label>
+                            </div>
+                        </div>
+                        <div class='col-sm-2 pr-0'>
+                            <div class="form-group has-float-label has-required mb-0">
+                                <v-select v-model="fields.brand_id" :options="brands" label="br_name" :reduce="brand=>brand.br_id" placeholder="Choose Brand...">
+                                </v-select>
+                                <label for="buyer">Brand</label>
                             </div>
                         </div>
                         <div class="col-sm-1">
@@ -47,16 +53,18 @@
                                     <thead>
                                         <tr class="text-center bg-aliceblue">
                                             <th class="py-1" width="100">Sl</th>
+                                            <th class="py-1">Category</th>
                                             <th class="py-1">Item Name</th>
                                             <th class="py-1" width="200">UOM</th>
                                             <th class="py-1" width="150">Qty</th>
-                                            <th class="py-1" width="150">Price</th>
-                                            <th class="py-1" width="150">Value</th>
+                                            <!-- <th class="py-1" width="150">Price</th>
+                                            <th class="py-1" width="150">Value</th> -->
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr v-for="(dt, i) in fields.getStoneTypes" :key="i">
                                             <td width="100" class="text-center">{{ i+1 }}</td>
+                                            <td>{{ dt.sub_cat }}</td>
                                             <td>{{ dt.stone_name }}</td>
                                             <td width="200" class="text-center">
                                                 <v-select v-model="dt.uom_id" :options="attributes.uom" label="measurement_short_name" :reduce="name=>name.id" placeholder="Choose UoM..." id="uom_id">
@@ -65,12 +73,12 @@
                                             <td width="150">
                                                 <input type="number" class="form-control text-center" v-model="dt.qty" @input="getCalc(dt)" placeholder="Qty">
                                             </td>
-                                            <td width="150">
+                                            <!-- <td width="150">
                                                 <input type="number" class="form-control text-right" v-model="dt.price" @input="getCalc(dt)" placeholder="Unit Price">
                                             </td>
                                             <td width="150">
                                                 <input type="number" class="form-control text-right" v-model="dt.total" disabled>
-                                            </td>
+                                            </td> -->
                                         </tr>
                                     </tbody>
                                 </table>
@@ -85,10 +93,11 @@
                                             <th class="py-1">Style No</th>
                                             <th class="py-1" width="150">Qty</th>
                                             <th class="py-1" width="150">Order No</th>
+                                            <th class="py-1" width="150">Category</th>
                                             <th class="py-1" width="150">Item</th>
                                             <th class="py-1" width="150">Qty</th>
-                                            <th class="py-1" width="150">Unit Price</th>
-                                            <th class="py-1" width="150">Value</th>
+                                            <!-- <th class="py-1" width="150">Unit Price</th>
+                                            <th class="py-1" width="150">Value</th> -->
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -97,10 +106,11 @@
                                             <td>{{ dt.style }}</td>
                                             <td class="text-center">{{ dt.order_qty }}</td>
                                             <td>{{ dt.order_code }}</td>
+                                            <td>{{ dt.sub_cat }}</td>
                                             <td>{{ dt.stone_name }}</td>
                                             <td class="text-center">{{ dt.qty }}</td>
-                                            <td class="text-right">{{ dt.unit_price }}</td>
-                                            <td class="text-right">{{ dt.total_price }}</td>
+                                            <!-- <td class="text-right">{{ dt.unit_price }}</td>
+                                            <td class="text-right">{{ dt.total_price }}</td> -->
                                         </tr>
                                     </tbody>
                                 </table>
@@ -289,6 +299,7 @@ export default {
             fields: {
                 unit_id: '',
                 buyer_id: '',
+                brand_id: '',
                 supplier_id: '',
                 all_checked:[],
                 getStoneTypes: [],
@@ -306,6 +317,7 @@ export default {
             searchItem:"",
             searchOrderType:"",
             selectedItems:[],
+            brands: [],
             errors: {},
             checkAll:''
         }
@@ -429,6 +441,11 @@ export default {
             .catch((error) => {
                 console.log(error);
             })
+        },
+
+        getBrand(){
+            this.brands = this.attributes.brands.filter(item => this.fields.buyer_id.includes(item.b_id));
+            console.log(this.brands);
         },
 
         bookingFilter(){

@@ -879,6 +879,7 @@ export default {
 
         },
         openHrModal(styleData, fk, lk, sk, unit, date, mode = '') {
+            // console.log(styleData)
             if (this.fields.grp_by[0] == 'hr_line_floor_id') {
                 this.result_data[fk].values[lk].values[sk].hour_modal_loading = true;
 
@@ -901,7 +902,10 @@ export default {
                             'unit_name': unit == 1 ? 'MBM' : unit == 2 ? 'CEIL' : unit == 3 ? 'AQL' : '',
                             'date': date,
                             'opr_id': this.fields.opr_id,
-                            'with_color': this.fields.with_color
+                            'with_color': this.fields.with_color,
+                            'os_order': styleData.values.os_order_id,
+                            'e_stl_no': styleData.values.e_stl_no,
+                            'e_order_code': styleData.values.e_order_code,
                         };
                     })
                     .finally(() => {
@@ -931,7 +935,10 @@ export default {
                             'unit_name': unit == 1 ? 'MBM' : unit == 2 ? 'CEIL' : unit == 3 ? 'AQL' : '',
                             'date': date,
                             'opr_id': this.fields.opr_id,
-                            'with_color': this.fields.with_color
+                            'with_color': this.fields.with_color,
+                            'os_order': styleData.values.os_order_id,
+                            'e_stl_no': styleData.values.e_stl_no,
+                            'e_order_code': styleData.values.e_order_code,
                         };
                     })
                     .finally(() => {
@@ -961,7 +968,10 @@ export default {
                             'unit_name': unit == 1 ? 'MBM' : unit == 2 ? 'CEIL' : unit == 3 ? 'AQL' : '',
                             'date': date,
                             'opr_id': this.fields.opr_id,
-                            'with_color': this.fields.with_color
+                            'with_color': this.fields.with_color,
+                            'os_order': styleData.values.os_order_id,
+                            'e_stl_no': styleData.values.e_stl_no,
+                            'e_order_code': styleData.values.e_order_code,
                         };
                     })
                     .finally(() => {

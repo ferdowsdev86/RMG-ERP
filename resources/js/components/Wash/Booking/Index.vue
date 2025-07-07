@@ -77,7 +77,7 @@
                                             <th class="py-1">Supplier</th>
                                             <th class="py-1">Booking No</th>
                                             <th class="py-1">Total Qty</th>
-                                            <th class="py-1">Total Value</th>
+                                            <!-- <th class="py-1">Total Value</th> -->
                                             <th class="py-1"></th>
                                         </tr>
                                     </thead>
@@ -91,7 +91,7 @@
                                             <td>{{ dt.supplier }}</td>
                                             <td class="text-center">{{ dt.booking_no }}</td>
                                             <td class="text-center">{{ dt.qty }}</td>
-                                            <td class="text-right">{{ dt.value }}</td>
+                                            <!-- <td class="text-right">{{ dt.value }}</td> -->
                                             <td class="text-center">
                                                 <div class="btn-group" role="group" aria-label="Button group with nested dropdown">
                                                     <div class="btn-group" role="group">
@@ -99,7 +99,7 @@
                                                             
                                                         </button>
                                                         <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                                            <a class="dropdown-item" @click="editBooking(dt)">
+                                                            <a class="dropdown-item"  :href="`/wash/booking/${dt.id}/edit`">
                                                                 <i class="fa fa-edit"></i> Edit
                                                             </a>
                                                             <a class="dropdown-item" :href="`/wash/booking-pi/create/${dt.id}`">
@@ -116,7 +116,7 @@
                                         <tr class="bg-aliceblue">
                                             <th class="text-right py-1" colspan="5">Total</th>
                                             <th class="text-center py-1">{{ total_qty }}</th>
-                                            <th class="text-right py-1">{{ total_value }}</th>
+                                            <!-- <th class="text-right py-1">{{ total_value }}</th> -->
                                             <th></th>
                                         </tr>
                                     </tfoot>

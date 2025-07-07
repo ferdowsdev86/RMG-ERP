@@ -67,6 +67,7 @@ class OrderBookingController extends Controller
             //     return $q->pluck('mcat_id');
             // });
             $data['carton_types'] = collect(carton_by_id())->values();
+            $data['brands'] = collect(brand_by_id())->values();
             $data['date'] = date('Y-m-d');
             $result['values'] = $data;
             $result['type'] = 'success';

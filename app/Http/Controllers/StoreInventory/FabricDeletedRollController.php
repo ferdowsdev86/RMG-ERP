@@ -2,9 +2,15 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
+use Exception;
+use TableActivityLog;
+use Illuminate\Support\Str;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Rap2hpoutre\FastExcel\FastExcel;
+use App\Exceptions\UserDisplayableException;
+use App\Models\StoreInventory\FabricColorRoll;
 use App\Models\StoreInventory\FabricRollDelete;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -40,7 +46,7 @@ class FabricDeletedRollController extends Controller
         }
 
         $deletedRoll = FabricRollDelete::whereHas('roll', function ($query) {
-            $query->where('unit_id', request()->unit_id); // Filter the related 'roll' records by unit_id
+            $query->where('unit_id', request()->unit_id)->where('roll_type', FabricColorRoll::FABRIC_DELETE); // Filter the related 'roll' records by unit_id
         })->with(['roll' => function ($query) {
             $query->where('unit_id', request()->unit_id); // Apply the same filter while eager loading the relationship
         }]);
@@ -61,6 +67,81 @@ class FabricDeletedRollController extends Controller
 
         if (request()->wantsJson()) {
             return JsonResource::collection($deletedRoll->paginate(10));
+        }
+    }
+
+    public function reutrnFromDelete(Request $request, $roll)
+    {
+        DB::beginTransaction();
+        try {
+            $operationId = Str::uuid();
+
+            $query = DB::table("mbm_store_inventory.fabric_color_rolls")
+                ->where('roll_no', $roll)
+                ->where('roll_type', FabricColorRoll::FABRIC_DELETE);
+
+            if (!$query->exists()) {
+                throw new UserDisplayableException("Roll not found or not found in delete state.");
+            }
+
+            // Initial State Snapshot
+            $initialQuery = DB::table("mbm_store_inventory.fabric_color_rolls")
+                ->where('roll_no', $roll)
+                ->select('*')
+                ->get()
+                ->keyBy('id');
+
+            // Perform Update
+            DB::table("mbm_store_inventory.fabric_color_rolls")
+                ->where('roll_no', $roll)
+                ->where('roll_type', FabricColorRoll::FABRIC_DELETE)
+                ->update(['roll_type' => FabricColorRoll::FABRIC_REGULAR]);
+
+            FabricRollDelete::where('fcr_id', $initialQuery->first()->id)->delete();
+
+            // $deletedRoll = FabricRollDelete::where('fcr_id', $initialQuery->first()->id)->first();
+
+            // $deletedRoll->return_at = now();
+            // $deletedRoll->return_by = auth()->id();
+            // $deletedRoll->save();
+
+            // Mutated State Snapshot
+            $mutateQuery = DB::table("mbm_store_inventory.fabric_color_rolls")
+                ->where('roll_no', $roll)
+                ->select('*')
+                ->get()
+                ->keyBy('id');
+
+            // Log the change
+            TableActivityLog::createLog(
+                $operationId,
+                FabricColorRoll::class,
+                'Roll',
+                'Roll',
+                $mutateQuery,
+                $initialQuery,
+                'roll_no',
+                ['description' => 'Roll back from deleted state']
+            );
+
+            DB::commit();
+
+            // \Log::info("Commited!");
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Roll back from claimed state successful!',
+                'log_id' => $operationId,
+            ], 200);
+
+        } catch (Exception $ex) {
+            DB::rollBack();
+
+            // \Log::info("Rolled back");
+            return response()->json([
+                'status' => 'error',
+                'message' => $ex->getMessage()
+            ], 400);
         }
     }
 }

@@ -236,7 +236,7 @@
                             </div>
                             <!--End :: Buyer Wise Daily Production -->
                             <!--Start :: Production Month Wise Buyer Production -->
-                            <div class="col" >
+                            <div class="col-md-6 col-sm-12 col-xs-12" >
                             <!-- <div style="display: flex; flex-direction: column; overflow-y: scroll;"> -->
 
                                 <div class="d-flex justify-content-between align-items-center my-2">
@@ -274,7 +274,7 @@
                                 </div>
 
                                 <!-- <div style="overflow: auto;"> -->
-                                <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100">
+                                <table class="table table-striped table-sm  table-bordered w-100">
                                     <thead>
                                         <tr>
                                             <th class="text-center bg-custom text-white">SL</th>
@@ -340,7 +340,7 @@
                             </div>
                             <!--End :: Production Month Wise Buyer Production -->
                             <!--Start :: Shipment Date Wise Buyer Production -->
-                            <div class="col">
+                            <div class="col-md-6 col-sm-12 col-xs-12">
                                 <div class="d-flex justify-content-between align-items-center my-2">
                                     <div>
                                         <strong>Efficiency</strong>
@@ -400,6 +400,44 @@
 
                                         </tbody>
                                     </table>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-7">
+                                        <div class="panel-body border">
+                                            <div ref="EfficiencyLineChart" style="width: 100%; height: 214px;"></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5 d-flex" style="align-items: center;">
+                                        <div class="panel-body border h-100" v-if="!eff_data.loader" style="    display: flex
+;
+    flex-direction: column;
+    justify-content: center;">
+                                            <div class="top-row">
+                                                <div class="percentage">{{parseFloat(eff_data.summary.daily_actual_eff).toFixed(2)}}%</div>
+                                                <div class="mini-chart">
+                                                <svg width="100%" height="100%" viewBox="0 0 200 40" preserveAspectRatio="none">
+                                                    <path d="M0,20
+                                                            L60,18
+                                                            L100,26
+                                                            L140,18
+                                                            L200,20
+                                                            L200,40
+                                                            L0,40
+                                                            Z"
+                                                        fill="#003366" stroke="#00e5ff" stroke-width="2"/>
+                                                </svg>
+                                                </div>
+                                            </div>
+
+                                            <div class="target-row">
+                                                <div class="target-label">Target: <span>{{parseFloat(eff_data.summary.daily_plan_eff).toFixed(2)}}%</span></div>
+                                                <div class="change-box" :style="{background: parseFloat(eff_data.summary.daily_plan_eff)-parseFloat(eff_data.summary.daily_actual_eff) < 0 ? '#25c16f' : 'red'}">
+                                                <i>⬆</i> {{Math.abs(parseFloat(eff_data.summary.daily_plan_eff)-parseFloat(eff_data.summary.daily_actual_eff)).toFixed(2)}}%
+                                                </div>
+                                            </div>
+                                            </div>
+                                    </div>
+
                                 </div>
 
                                 <!-- <div class="d-flex justify-content-between align-items-center my-2">
@@ -2925,7 +2963,126 @@ export default {
                 if(this.eff_data.summary.mtd_avg_w_h > 0 && units.length > 1) {
                     this.eff_data.summary.mtd_avg_w_h = parseFloat(this.eff_data.summary.mtd_avg_w_h/units.length).toFixed(2);
                 }
+
+                this.efficiencyLineChart();
             }
+        },
+        efficiencyLineChart() {
+            const units = [this.selectedUnit];
+            const effiChartContainer = this.$refs.EfficiencyLineChart;
+            if (!effiChartContainer) return;
+
+            const chart = echarts.init(effiChartContainer);
+
+            this.eff_data.date_wise_summary = {};
+
+            Object.keys(this.eff_data.date_wise_data).forEach(date => {
+                if (!this.eff_data.date_wise_summary[date]) {
+                    this.eff_data.date_wise_summary[date] = {
+                        plan_eff: 0,
+                        actual_eff: 0,
+                    };
+                }
+
+                units.forEach(unit => {
+                    const unitData = this.eff_data.date_wise_data[date][unit] || {};
+                    this.eff_data.date_wise_summary[date].plan_eff += unitData.plan_eff || 0;
+                    this.eff_data.date_wise_summary[date].actual_eff += unitData.actual_eff || 0;
+                });
+
+                const unitCount = units.length;
+                if (unitCount > 0) {
+                    this.eff_data.date_wise_summary[date].plan_eff = parseFloat(
+                        (this.eff_data.date_wise_summary[date].plan_eff / unitCount).toFixed(2)
+                    );
+                    this.eff_data.date_wise_summary[date].actual_eff = parseFloat(
+                        (this.eff_data.date_wise_summary[date].actual_eff / unitCount).toFixed(2)
+                    );
+                }
+            });
+
+            const labels = Object.keys(this.eff_data.date_wise_summary).sort();
+
+            const actualData = labels.map(date => this.eff_data.date_wise_summary[date].actual_eff);
+            const planData = labels.map(date => this.eff_data.date_wise_summary[date].plan_eff);
+
+            const options = {
+              tooltip: {
+                trigger: 'axis',
+                formatter: params => {
+                  let tooltip = `${params[0].axisValue}<br/>`;
+                  params.forEach(item => {
+                    tooltip += `${item.marker} ${item.seriesName}: ${item.data}%<br/>`;
+                  });
+                  return tooltip;
+                }
+              },
+              legend: {
+                data: ['Actual Efficiency', 'Planned Efficiency']
+              },
+              grid: {
+                left: '3%',
+                right: '12%',
+                bottom: '3%',
+                containLabel: true
+              },
+              xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: labels,
+                axisLabel: {
+                  rotate: 60,
+                  formatter: val => val.split('-')[2]
+                }
+              },
+              yAxis: {
+                type: 'value',
+                name: 'Efficiency %',
+                min: 0,
+                max: 100
+              },
+              series: [
+                {
+                  name: 'Actual Efficiency',
+                  type: 'line',
+                  data: actualData,
+                  smooth: true,
+                  lineStyle: { color: '#4CAF50' },
+                  markLine: {
+                    silent: false,
+                    symbol: 'none',
+                    data: [
+                      {
+                        yAxis: 80,
+                        lineStyle: {
+                          color: 'red',
+                          type: 'dashed',
+                          width: 2
+                        },
+                        label: {
+                          formatter: 'Target 80%',
+                          position: 'end',
+                          color: 'red',
+                          fontWeight: 'bold'
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  name: 'Planned Efficiency',
+                  type: 'line',
+                  data: planData,
+                  smooth: true,
+                  lineStyle: { color: '#2196F3' }
+                }
+              ]
+            };
+
+            chart.setOption(options);
+            this.effiChart = chart;
+
+            window.addEventListener('resize', () => chart.resize());
         },
         getWeeklyData() {
             this.secondLoading = true;
@@ -3391,5 +3548,70 @@ div#floor-wise-modal .sticky-head {
     }
 }
 */
+.eff-card {
+      background: #fff;
+      width: 280px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
 
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .percentage {
+      font-size: 24px;
+      font-weight: bold;
+      color: #003366;
+      flex-shrink: 0;
+      margin-right: 10px;
+    }
+
+    .mini-chart {
+      width: 100%;
+      height: 60px;
+      flex-grow: 1;
+    }
+
+    .target-row {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      margin-top: 5px;
+      align-items:center;
+    }
+
+    .target-label {
+      background: #f0f0f0;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .target-label span {
+      color: red;
+      font-weight: bold;
+    }
+
+    .change-box {
+      color: #fff;
+      font-weight: bold;
+      border-radius: 4px;
+      padding: 5px 12px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .change-box i {
+      font-style: normal;
+      font-size: 14px;
+    }
 </style>

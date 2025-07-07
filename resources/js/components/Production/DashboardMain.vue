@@ -253,19 +253,19 @@
                                             </p>
                                         </div>
                                         <div>
-                                            <button type="button" class="btn btn-sm btn-outline-primary ml-3" @click.prevent="getProductionReportDetails(1,21, 0)">
+                                            <button type="button" class="btn btn-sm btn-outline-primary ml-3 month-btn" @click.prevent="getProductionReportDetails(1,21, 0)">
                                                 <i class="fa fa-calendar-o" aria-hidden="true"></i>
                                                 This Month
                                             </button>
                                         </div>
                                         <div>
-                                            <button type="button" class="btn btn-sm btn-outline-primary ml-3" @click="getProductionMonthWiseWeeklyData(1)">
+                                            <button type="button" class="btn btn-sm btn-outline-primary ml-3 month-btn" @click="getProductionMonthWiseWeeklyData(1)">
                                                 <i class="fa fa-calendar-o" aria-hidden="true"></i>
                                                 This Week
                                             </button>
                                         </div>
                                         <div>
-                                            <button type="button" class="btn btn-sm btn-outline-primary ml-3"  @click="getProductionMonthWiseWeeklyData(2)">
+                                            <button type="button" class="btn btn-sm btn-outline-primary ml-3 month-btn"  @click="getProductionMonthWiseWeeklyData(2)">
                                                 <i class="fa fa-calendar" aria-hidden="true"></i>
                                                 Next Week
                                             </button>
@@ -282,6 +282,7 @@
                                             <th class="text-center bg-custom text-white">Contract Qty</th>
                                             <!-- <th class="text-center bg-custom text-white">ERP Plan</th> -->
                                             <th class="text-center bg-custom text-white">FR Plan</th>
+                                            <th class="text-center bg-custom text-white">GSL Plan</th>
                                             <th class="text-center bg-custom text-white">Cutting</th>
                                             <th class="text-center bg-custom text-white">Sewing</th>
                                             <th class="text-center bg-custom text-white">Washing</th>
@@ -305,6 +306,7 @@
                                                     <td data-label="Contract Qty" class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,22, item.b_id)">{{ item.contract_qty }}</td>
                                                     <!-- <td data-label="ERP Plan" class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,0, item.b_id)">{{ item.po_qty }}</td> -->
                                                     <td data-label="FR Plan" class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,21, item.b_id)">{{ item.plan_qty }}</td>
+                                                    <td data-label="FR Plan" class="text-center cursor-pointer">{{ item.gsl_plan }}</td>
                                                     <td data-label="Cutting" class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,1, item.b_id)">{{ item.cutting }}</td>
                                                     <td data-label="Sewing" class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,2, item.b_id)">{{ item.sewing }}</td>
                                                     <td data-label="Washing" class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,9, item.b_id)">{{ item.washing }}</td>
@@ -317,6 +319,7 @@
                                                     <td data-label="Contract Qty" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,22, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.contract_qty||0),0) }}</td>
                                                     <!-- <td data-label="ERP Plan" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,0, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.po_qty||0),0) }}</td> -->
                                                     <td data-label="FR Plan" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,21, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.plan_qty||0),0) }}</td>
+                                                    <td data-label="FR Plan" class="text-center font-weight-bold" >{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.gsl_plan||0),0) }}</td>
                                                     <td data-label="Cutting" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,1, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.cutting||0),0) }}</td>
                                                     <td data-label="Sewing" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,2, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.sewing||0),0) }}</td>
                                                     <td data-label="Washing" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,9, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.washing||0),0) }}</td>
@@ -3281,6 +3284,11 @@ div#floor-wise-modal .sticky-head {
     .middle-tr td {
         padding-top: 5px;
         padding-bottom: 5px;
+    }
+    .month-btn{
+        font-size: 10px;
+    font-weight: bold;
+    white-space: nowrap;
     }
 @media (max-width: 768px) {
     .sticky-header2{

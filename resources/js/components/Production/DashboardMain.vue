@@ -1514,8 +1514,9 @@ export default {
                 5: 'Shipping',
                 9: 'Wash'
             },
-            eff_date:null
-
+            eff_date:null,
+            weekLabel: '',       // e.g. "Week 28, 2025"
+            weekRange: '',       // e.g. "Saturday, July 5 – Friday, July 11"
         };
     },
     created() {
@@ -1817,6 +1818,48 @@ export default {
         },
         handleWeekChange(e) {
             e.preventDefault();
+            if (!this.weeklyDate) return;
+
+            const [year, weekStr] = this.weeklyDate.split('-W');
+            const week = parseInt(weekStr);
+
+            // Get ISO Monday of the selected week
+            const base = new Date(year, 0, 1 + (week - 1) * 7);
+            const day = base.getDay();
+            const monday = new Date(base);
+            if (day <= 4) {
+                monday.setDate(base.getDate() - day + 1);
+            } else {
+                monday.setDate(base.getDate() + 8 - day);
+            }
+
+            // Custom week: Saturday to Friday
+            const saturday = new Date(monday);
+            saturday.setDate(monday.getDate() - 2);
+
+            const friday = new Date(saturday);
+            friday.setDate(saturday.getDate() + 6);
+
+            // Formatters
+            const formatDate = (d) =>
+                d.toLocaleDateString('en-US', {
+                weekday: 'long',
+                month: 'long',
+                day: 'numeric'
+                });
+
+            const shortFormat = (d) =>
+                d.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric'
+                });
+
+            this.weekLabel = `Week ${week}, ${year}`;
+            this.weekRange = `${formatDate(saturday)} – ${formatDate(friday)}`;
+
+            // Optional: store start and end dates
+            this.weekStartDate = saturday.toISOString().split('T')[0]; // YYYY-MM-DD
+            this.weekEndDate = friday.toISOString().split('T')[0];
             this.getWeeklyData();
         },
         formatDate(date) {
@@ -1984,6 +2027,7 @@ export default {
             const lineChartDataEffi = line_chart_data_effi.filter(item => parseFloat(item.target) > 0);
             const chartContainer = this.$refs.lineChartMonthlyEffi;
             const chart = echarts.init(chartContainer);
+            const month = moment(this.monthlyDate).format('MMM');
             const options = {
                 grid: {
                     bottom: '20%',
@@ -1992,7 +2036,7 @@ export default {
                 },
                 xAxis: {
                     type: 'category',
-                    data: lineChartDataEffi.map(item => this.getOrdinal(parseInt(item.floor))),
+                    data: lineChartDataEffi.map(item => this.getOrdinal(parseInt(item.floor))+'-'+month),
 
                     // lineChartDataEffi.map(item => moment(parseInt(item.floor)).format()),
                     axisLabel: {
@@ -2000,10 +2044,10 @@ export default {
                         rotate: 0,
                         hideOverlap: true
                     },
-                     splitLine: { show: false },
+                    //  splitLine: { show: false },
                     // axisLabel: { show: false },
-                    axisTick: { show: false },
-                    axisLine: { show: false }
+                    // axisTick: { show: false },
+                    // axisLine: { show: false }
                 },
                 yAxis: {
                     type: 'value',
@@ -2013,8 +2057,8 @@ export default {
                             return value.toFixed(0);
                         }
                     },
-                     splitLine: { show: false },
-                     axisLabel: { show: false },
+                    //  splitLine: { show: false },
+                    //  axisLabel: { show: false },
                 },
                 legend: {
                     data: ['Plan', 'Achieved'],
@@ -2220,20 +2264,20 @@ export default {
                         interval: 0,
                         rotate: 0,
                     },
-                    splitLine: { show: false },
+                    //splitLine: { show: false },
                     // axisLabel: { show: false },
-                    axisTick: { show: false },
-                    axisLine: { show: false }
+                    //axisTick: { show: false },
+                    //axisLine: { show: false }
                 },
                 yAxis: {
                     type: 'value',
                     axisLabel: {
                         interval: 0,
                         formatter: function (value) {
-                            return '';
+                            return value;
                         }
                     },
-                    splitLine: { show: false }
+                    //splitLine: { show: false }
                 },
                 legend: {
                     top: 'bottom',

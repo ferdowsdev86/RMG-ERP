@@ -821,7 +821,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
      */
     public function saveHroulyProductions(Request $request)
     {
-        // dd($request->all());
+        // dd($request->has('os_order_id') && (int) $request->os_order_id > 0);
         // $colorCondition = $request->has('with_color') && $request->with_color == 'true' ? true : false;
         $colorCondition = true;
         $validationRules = [
@@ -1031,15 +1031,16 @@ class StyleWiseFinishHourlyProductionController extends Controller
 
             $avaliablePoIds = collect($availablePOs)->pluck('po_id')->unique()->toArray();
             $clrPoOrderStyle = $this->_getClrPoOrderStyleNoByPoId($avaliablePoIds);
-            // dd($clrPoOrderStyle);
+            // dump($clrPoOrderStyle);
 
             foreach ($availablePOs as &$po) {
                 if ($hourlyQtyLeft <= 0) break;
 
                 $assignQty = min($hourlyQtyLeft, $po['available']);
                 $hourlyQtyLeft -= $assignQty;
+                // ($request->has('os_order_id') && (int) $request->os_order_id > 0)
 
-                $dailyProdId = DB::table('daily_productions')->insertGetId([
+                $insertingData = [
                     'prod_date' => $date,
                     'po_id' => $po['po_id'],
                     'order_id' => $clrPoOrderStyle[$po['po_id']]->order_id,
@@ -1049,8 +1050,8 @@ class StyleWiseFinishHourlyProductionController extends Controller
                     'hr_unit_id' => $request->unit_id,
                     'e_clr_name' => $clrPoOrderStyle[$po['po_id']]->clr_name,
                     'e_po_no' => $clrPoOrderStyle[$po['po_id']]->po_no,
-                    'e_order_code' => $clrPoOrderStyle[$po['po_id']]->order_code,
-                    'e_stl_no' => $clrPoOrderStyle[$po['po_id']]->stl_no,
+                    'e_order_code' => ($request->has('os_order_id') && (int) $request->os_order_id > 0) ? $clrPoOrderStyle[$po['po_id']]->os_order_code : $clrPoOrderStyle[$po['po_id']]->order_code,
+                    'e_stl_no' => ($request->has('os_order_id') && (int) $request->os_order_id > 0) ? $clrPoOrderStyle[$po['po_id']]->os_stl_no : $clrPoOrderStyle[$po['po_id']]->stl_no,
                     'mr_operation_type_id' => $request->opr_id,
                     'status' => 'Out',
                     'prod_unit_id' => $request->unit_id,
@@ -1060,8 +1061,11 @@ class StyleWiseFinishHourlyProductionController extends Controller
                     'created_by' => auth()->user()->id,
                     'created_at' => now(),
                     'updated_at' => now(),
-                    'os_order_id' => $clrPoOrderStyle[$po['po_id']]->os_order_id
-                ]);
+                    'os_order_id' => ($request->has('os_order_id') && (int) $request->os_order_id > 0) ? $clrPoOrderStyle[$po['po_id']]->os_order_id : null,
+                ];
+                // dd($insertingData);
+
+                $dailyProdId = DB::table('daily_productions')->insertGetId($insertingData);
 
                 $insertedDaily[] = [
                     'daily_production_id' => $dailyProdId,
@@ -1234,11 +1238,15 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 "p.po_id", 
                 "p.po_no", 
                 "o.unit_id as hr_unit_id", 
-                "o.order_id", 
-                DB::raw("CASE WHEN oo.os_order_code IS NOT NULL THEN oo.os_order_code ELSE o.order_code END as order_code"),
+                "o.order_id",
+                "oo.os_order_code",
+                "o.order_code",
+                // DB::raw("CASE WHEN oo.os_order_code IS NOT NULL THEN oo.os_order_code ELSE o.order_code END as order_code"),
                 // "o.order_code", 
                 "s.stl_id", 
-                DB::raw("CASE WHEN oo.style IS NOT NULL THEN oo.style ELSE s.stl_no END as stl_no"),
+                "s.stl_no",
+                "oo.style as os_stl_no",
+                // DB::raw("CASE WHEN oo.style IS NOT NULL THEN oo.style ELSE s.stl_no END as stl_no"),
                 // "s.stl_no", 
                 "c.clr_id", 
                 "c.clr_name", 

@@ -225,10 +225,14 @@ export default {
                     {
                         unit_op_bal = Math.round(Object.values(this.report_data.unitOpBal).filter(item => account.ledgers.includes(item.id)).reduce((total,{amount}) => parseFloat(total) + parseFloat(amount||0),0));
                         opening_balance = Math.round(Object.values(this.report_data.openingBalances).filter(item => account.ledgers.includes(item.id)).reduce((total,{opening_balance}) => parseFloat(total) + parseFloat(opening_balance||0),0)) + unit_op_bal + tradePayableOutstading + tradePayableProjectOutstanding;
+                        // console.log(3);
                     }else{
                         unit_op_bal = Math.round(this.report_data.unitOpBal[account.id]?.amount || 0);                        
                         opening_balance = Math.round(this.report_data.openingBalances[account.id]?.opening_balance || 0) + unit_op_bal + tradePayableOutstading + tradePayableProjectOutstanding;
+                        console.log(account.id);
+                        console.log(this.report_data.unitOpBal[account.id]);
                     }
+                    // console.log(unit_op_bal);
                 }
                 let debit = 0;
                 if(account.ledgers.length > 0)

@@ -10,8 +10,18 @@ use App\Models\Wash\BookingMaster;
 use App\Models\Commercial\CmPiMaster;
 use App\Models\Merch\CmPiDetail;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use DB, Auth;
+use App\Services\Merch\BookingPiService;
+use App\Repository\Merch\BookingPiRepository;
+use DB, Auth, File;
 class PiController extends Controller{
+
+    protected $bookingPiService;
+    protected $bookingPiRepository;
+    public function __construct(BookingPiService $bookingPiService, BookingPiRepository $bookingPiRepository){
+        $this->bookingPiService = $bookingPiService;
+        $this->bookingPiRepository = $bookingPiRepository;
+    }
+
     public function index(){
     	return view('wash.pi.index');
     }
@@ -27,6 +37,7 @@ class PiController extends Controller{
         ->leftJoin('mbmcomm.import_child as ic', 'ic.cm_pi_master_id', 'pm.id')
         ->select(
             'pm.id',
+            'pm.status',
             'pm.pi_no',
             'pm.total_pi_qty as pi_qty',
             'pm.total_pi_value as pi_value',
@@ -50,7 +61,7 @@ class PiController extends Controller{
             $q->where('pm.buyer_id', $req->buyer_id);
         })
         ->when($req->supplier_id, function($q) use($req){
-            $q->where('pm.supplier_id', $req->supplier_id);
+            $q->where('pm.mr_supplier_sup_id', $req->supplier_id);
         });
 
         if ($req->per_page == 'All' && $qry->count() > 0) {
@@ -66,7 +77,14 @@ class PiController extends Controller{
     }
 
     public function create($id = null){
-        $data['qry'] = $id ? BookingMaster::with(['bookings.item', 'bookings.uom', 'booking_details.order.style', 'booking_details.item'])->find($id) : null;
+        $data['dinfo'] = [
+            'title' => 'PI Create',
+            'summary' => 'Booking Summary',
+            'details' => 'Booking Details',
+            'status' => 0
+        ];
+        $data['info'] = '';
+        $data['qry'] = $id ? BookingMaster::with(['bookings.item.mr_material_sub_category', 'bookings.uom', 'booking_details.order.style', 'booking_details.item.mr_material_sub_category'])->find($id) : null;
         // return $data['qry'];
         $collection = collect($data['qry']['booking_details']);
         // Group by stone_type_id and sum the order_qty (as integer)
@@ -80,6 +98,37 @@ class PiController extends Controller{
                 ]
             ];
         });
+        $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
+        $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
+        $unit = unit_by_id();
+        unset($unit[4], $unit[5]);
+        $data['unit'] = $unit->values();
+        $data['uoms'] = DB::table('uom')->select('id', 'measurement_short_name')->get();
+        return view ('wash.pi.create', compact('data'));
+    }
+
+    public function edit($id){
+        $data['dinfo'] = [
+            'title' => 'PI Edit',
+            'summary' => 'PI Summary',
+            'details' => 'PI Details',
+            'status' => 1
+        ];
+        $data['info'] = CmPiMaster::with(['pi_details.item.mr_material_sub_category'])->find($id);
+        $qry = BookingMaster::with(['bookings.item.mr_material_sub_category', 'bookings.uom', 'booking_details.order.style', 'booking_details.item.mr_material_sub_category'])->where('cm_pi_master_id', $id)->first();
+        $data['qry'] = $qry ?? null;
+        $collection = collect($data['qry']['booking_details']);
+        // Group by stone_type_id and sum the order_qty (as integer)
+        $data['order_qty'] = $collection->groupBy('stone_type_id')->mapWithKeys(function ($group, $key) {
+            return [
+                $key => [
+                    'stone_type_id'   => $key,
+                    'total_order_qty' => $group->sum(function ($item) {
+                        return (int) $item['order_qty'];
+                    }),
+                ]
+            ];
+        });        
         $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
         $unit = unit_by_id();
@@ -117,7 +166,7 @@ class PiController extends Controller{
             $bmQry->tt_status           = $req['tt_status'];
             $bmQry->updated_by          = auth()->user()->id;
             if($bmQry->save()){
-                $pim = new CmPiMaster;
+                $pim = $req['id'] > 0 ? CmPiMaster::find($req['id']) : new CmPiMaster;
                 $pim->pi_no                 = trim($req['pi_no']); 
                 $pim->ship_mode             = $req['ship_mode'];
                 $pim->pi_date               = $req['pi_date'];
@@ -134,9 +183,18 @@ class PiController extends Controller{
                 $pim->created_by            = auth()->user()->id;
                 $pim->pi_type               = 6;
                 $pim->save();
-
+                
+                if(count($req['files']) > 0) {
+                    foreach($req['files'] as $file){
+                        if($file){
+                            $filePath = $this->fileProcess($file);
+                            $this->bookingPiRepository->piFileSore($pim->id, $filePath, 'PI');    
+                        }
+                    }                    
+                }
+                
                 BookingMaster::where('id', $bmQry->id)->update([
-                    'cm_pi_master_id' => $pim->id
+                    'cm_pi_master_id' => $req['id'] > 0 ? $req['id'] : $pim->id
                 ]);
 
                 if(count($bookings) > 0){
@@ -164,6 +222,8 @@ class PiController extends Controller{
                         $bdQry->pi_unit_price   = $stn_dt['pi_unit_price'];
                         $bdQry->updated_by      = auth()->user()->id;
                         if($bdQry->save()){
+                            $old_pids = CmPiDetail::where('pi_id', $pim->id)->get();
+                            $old_pids = collect($old_pids)->pluck('id');
 
                             $pid = new CmPiDetail;
                             $pid->pi_id = $pim->id;
@@ -185,6 +245,8 @@ class PiController extends Controller{
                             $pid->bom_type      = 'wash-stone-type';
                             $pid->uom           = $stn_dt['uom_id'];
                             $pid->save();
+
+                            CmPiDetail::whereIn('id', $old_pids)->delete();
                         } else {
                             DB::rollback();
                             $data['error'] = true;
@@ -210,5 +272,21 @@ class PiController extends Controller{
             $data['msg'] = $e->getMessage();
             return response()->json($data);
         }
+    }
+
+    public function fileProcess($file){
+        $extension = $file->getClientOriginalExtension();
+        $filename = uniqid() . '-' . $file->getClientOriginalName();
+        $directory = 'assets/files/pi/' . date("Y") . '/' . date("m") . '/' . date("d") . '/';
+        //If the directory doesn't already exists.
+        if (!is_dir($directory)) {
+            //Create our directory.
+            mkdir($directory, 0755, true);
+        }
+
+        $directory = '/' . $directory;
+        $file->move(public_path($directory), $filename);
+        $dir = $directory . $filename;
+        return $dir;
     }
 }

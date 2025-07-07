@@ -194,7 +194,7 @@ class TrialBalanceController extends Controller
             ->whereNotIn('supplier_type', [7, 11])
             ->selectRaw("SUM(debit - credit) as outstanding")
             ->groupBy('supplier_id')
-            ->first();
+            ->get();
 
         $tpl1 = SupplierLedgers::with(['entry.unit'])
             ->when($unit_id, function($q) use ($unit_id){
@@ -210,9 +210,10 @@ class TrialBalanceController extends Controller
             ->whereNotIn('supplier_type', [7, 11])
             ->selectRaw("SUM(debit - credit) as outstanding")
             ->groupBy('supplier_id')
-            ->first();
+            ->get();       
         
-        $tpl = $tpl->outstanding ?? 0 + $tpl1->outstanding ?? 0;
+        $tpl = collect($tpl)->sum('outstanding') + collect($tpl1)->sum('outstanding');
+
         // dd($tpl ?? 0);
         // dd($trade_payable_local);
         // dd(collect($trade_payable_local)->sum('opening'), collect($trade_payable_local1)->sum('opening'), collect($trade_payable_local)->sum('opening') + collect($trade_payable_local1)->sum('opening'));
@@ -243,7 +244,7 @@ class TrialBalanceController extends Controller
             ->whereNotIn('supplier_type', [7, 11])
             ->selectRaw("SUM(debit - credit) as outstanding")
             ->groupBy('supplier_id')
-            ->first();
+            ->get();
 
         $tpp1 = SupplierLedgers::with(['entry.unit'])
             ->when($unit_id, function($q) use ($unit_id){
@@ -259,8 +260,9 @@ class TrialBalanceController extends Controller
             ->whereNotIn('supplier_type', [7, 11])
             ->selectRaw("SUM(debit - credit) as outstanding")
             ->groupBy('supplier_id')
-            ->first();
-        $tpp = $tpp->outstanding ?? 0 + $tpp1->outstanding ?? 0;
+            ->get();
+        $tpp = collect($tpp)->sum('outstanding') + collect($tpp1)->sum('outstanding');
+        
         // $tpp = collect($tpp)->sum('outstanding') + collect($tpp1)->sum('outstanding');
         
         $units = "";

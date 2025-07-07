@@ -408,7 +408,10 @@
                                         </div>
                                     </div>
                                     <div class="col-md-5 d-flex" style="align-items: center;">
-                                        <div class="panel-body border" v-if="!eff_data.loader">
+                                        <div class="panel-body border h-100" v-if="!eff_data.loader" style="    display: flex
+;
+    flex-direction: column;
+    justify-content: center;">
                                             <div class="top-row">
                                                 <div class="percentage">{{parseFloat(eff_data.summary.daily_actual_eff).toFixed(2)}}%</div>
                                                 <div class="mini-chart">

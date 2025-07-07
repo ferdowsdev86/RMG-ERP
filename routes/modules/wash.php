@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('/wash')->as('wash.')->group(function (){
     Route::get('/', 'Wash\DashboardController@index');
+    // Route::get('/booking/parking-orders', 'Wash\BookingController@getParkingOrders');
     Route::resource('/booking', 'Wash\BookingController');
     Route::get('/get-booking-data', 'Wash\BookingController@getData');    
     Route::get('get-order-booking-items', 'Wash\BookingController@getOrderBookingItems');

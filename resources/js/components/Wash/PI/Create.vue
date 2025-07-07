@@ -255,36 +255,38 @@ export default {
         }
     },
     created() {
+        let info = this.attrs.info;
+        if(info){
+            this.fields = {
+                id: info.id ?? 0,
+                unit_id: parseFloat(info.unit_id),
+                supplier_id: parseFloat(info.mr_supplier_sup_id),
+                pi_no: info.pi_no,
+                pi_date: info.pi_date,
+                pi_category: info.pi_category,
+                ship_mode: info.ship_mode,
+                tt_status: parseFloat(this.booking_master.tt_status),
+                last_shipment_date: info.last_shipment_date,
+                hs_code: info.hs_code,
+                tt_payment_type: parseFloat(info.tt_payment_type),
+                files: []
+            };    
+        }
+
         this.booking_master = this.attrs.qry;
         this.dinfo = this.attrs.dinfo;
-        // this.fields.unit_id = parseFloat(this.booking_master.unit_id);
-        // this.fields.supplier_id = parseFloat(this.booking_master.supplier_id);
-        // this.fields.bookings = this.attrs.qry.bookings;
-        // this.fields.booking_details = this.attrs.qry.booking_details;
+        this.fields.unit_id = parseFloat(this.booking_master.unit_id);
+        this.fields.supplier_id = parseFloat(this.booking_master.supplier_id);
+        this.fields.bookings = this.attrs.qry.bookings;
+        this.fields.booking_details = this.attrs.qry.booking_details;
         this.ship_modes = this.attrs.ship_mode;
         this.units = this.attrs.unit;
         this.suppliers = this.attrs.supplier;
         this.uoms = this.attrs.uoms;
         this.order_qty = this.attrs.order_qty;
-        let info = this.attrs.info;
-        console.log(info);
-        this.fields = {
-            id: info.id ?? 0,
-            unit_id: parseFloat(info.unit_id),
-            supplier_id: parseFloat(info.mr_supplier_sup_id),
-            pi_no: info.pi_no,
-            pi_date: info.pi_date,
-            pi_category: info.pi_category,
-            ship_mode: info.ship_mode,
-            tt_status: parseFloat(this.booking_master.tt_status),
-            last_shipment_date: info.last_shipment_date,
-            hs_code: info.hs_code,
-            tt_payment_type: parseFloat(info.tt_payment_type),
-            bookings: this.attrs.qry.bookings,
-            booking_details: this.attrs.qry.booking_details,
-            files: []
-        };
-        if(parseFloat(this.fields.bookings.length) > 0){
+        
+        let booking_lng = this.fields.bookings?.length;
+        if(parseInt(booking_lng) > 0){
             this.pageLoader = false;
         }
     },

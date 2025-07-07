@@ -77,6 +77,8 @@ class TrialBalanceController extends Controller
         // dd($leadger_heads);
         // Fetch opening balances
         // $op_bal = unit_opening_balance($unit_id, '', date('Y-m-d', strtotime($startDate)), 197, 1)['opening_balance'];
+        //cash in hand coa ids: 647,913,914,915,916,919,920,921,1011,1012,1016,1115
+        // dd($unit_id);
         $op_bal = CoaOb::whereIn('unit_id', $unit_id)
         ->select(
             'id', 
@@ -84,7 +86,9 @@ class TrialBalanceController extends Controller
             'balance_type',
             DB::raw("sum(case when balance_type = 'D' then amount else -amount end) as amount")
         )
-        ->groupBy('coa_id')->get()->keyBy('coa_id');
+        ->groupBy('coa_id')
+        ->get()
+        ->keyBy('coa_id');
         // return $op_bal;
         $openingBalances = DB::table('pms.chart_of_accounts as coa')
             ->select('coa.id', 'coa.name', 'coa.code')

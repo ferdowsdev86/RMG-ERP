@@ -62,7 +62,7 @@ class BookingController extends Controller{
             $stone_types = $req['getStoneTypes'];
             $stone_data = $req['getStoneData'];
             $total_booking_qty = collect($stone_types)->sum('qty');
-            $total_booking_value = collect($stone_types)->sum('total');
+            // $total_booking_value = collect($stone_types)->sum('total');
             
             $bmQry = new BookingMaster;
             $bmQry->booking_no      = $booking_no;
@@ -71,7 +71,7 @@ class BookingController extends Controller{
             $bmQry->buyer_id        = $req['buyer_id'];
             $bmQry->supplier_id     = $req['supplier_id'];
             $bmQry->booking_qty     = $total_booking_qty;
-            $bmQry->booking_value   = $total_booking_value;
+            // $bmQry->booking_value   = $total_booking_value;
             if($bmQry->save()){
                 if(count($stone_types) > 0){
                     foreach($stone_types as $stn_type){
@@ -82,7 +82,7 @@ class BookingController extends Controller{
                         $bQry->stone_type_id    = $stn_type['stone_id'];
                         $bQry->uom_id           = $stn_type['uom_id'];
                         $bQry->qty              = $stn_type['qty'];
-                        $bQry->unit_price       = $stn_type['price'];
+                        // $bQry->unit_price       = $stn_type['price'];
                         if($bQry->save()){
 
                         } else {
@@ -111,7 +111,7 @@ class BookingController extends Controller{
                         $bdQry->stone_type_id   = $stn_dt['stone_type_id'];
                         $bdQry->uom_id          = $uom_id;
                         $bdQry->qty             = $stn_dt['qty'];
-                        $bdQry->unit_price      = $stn_dt['unit_price'];
+                        // $bdQry->unit_price      = $stn_dt['unit_price'];
                         if($bdQry->save()){
                             
                         } else {
@@ -148,6 +148,7 @@ class BookingController extends Controller{
         ->join('mr_style as stl', 'stl.stl_id', 'moc.mr_style_stl_id')
         ->join('mr_operation as opr', 'opr.opr_id', 'moc.mr_operation_opr_id')
         ->join('mr_season as szn', 'szn.se_id', 'moe.mr_season_se_id')
+        ->join('mr_stl_stone_type as stlstn', 'stlstn.mr_style_stl_id', 'stl.stl_id')
         ->select(
             'moc.order_op_id as id',
             'moc.unit_price',
@@ -168,6 +169,9 @@ class BookingController extends Controller{
         ->when($req->buyer_id, function($q) use($req){
             $q->where('moe.mr_buyer_b_id', $req->buyer_id);
         })
+        ->when($req->brand_id, function($q) use($req){
+            $q->where('moe.mr_brand_br_id', $req->brand_id);
+        })
         ->get();
         return $qry;
     }
@@ -178,11 +182,13 @@ class BookingController extends Controller{
         $stl_ids = collect($req->items)->pluck('stl_id');
         $qry = DB::table('mr_stl_stone_type as msst')
         ->join('mr_cat_item as mst', 'mst.id', 'msst.mr_cat_item_id')
+        ->join('mr_material_sub_cat as scat', 'scat.msubcat_id', 'mst.mr_material_sub_cat_id')
         ->select(
             'mst.item_name as stone_name', 
             'msst.mr_style_stl_id',
             'mst.id', 
-            'msst.mr_cat_item_id'
+            'msst.mr_cat_item_id',
+            'scat.msubcat_name as sub_cat'
         )
         ->whereIn('msst.mr_style_stl_id', $stl_ids)
         ->get();
@@ -204,6 +210,7 @@ class BookingController extends Controller{
                             "stl_id" =>$item['stl_id'],
                             "season" => $item['season'],
                             "opr_name" => $item['opr_name'],
+                            "sub_cat" => $ftc->sub_cat,
                             "stone_name" => $ftc->stone_name,
                             "stone_id" => $ftc->id,
                             "stone_type_id" => $ftc->mr_cat_item_id,
@@ -223,6 +230,7 @@ class BookingController extends Controller{
             } else {
                 $result[$key] = [
                     'stone_id' => $item['stone_id'],
+                    'sub_cat' => $item['sub_cat'],
                     'stone_name' => $item['stone_name'],
                     'total_order_qty' => $orderQty
                 ];

@@ -35,7 +35,7 @@ class TrialBalanceController extends Controller
         $unit_id   = $request->unit_id;
         $startDate = $request->from_date;
         $endDate   = $request->to_date;
-        $openingDate = '2024-11-01';
+        $openingDate = '2024-10-31';
 
         $upd = [156, 157, 164, 167, 190, 191, 192, 193, 194, 195, 201, 202, 203, 204, 205, 206, 207, 211, 213, 214, 215, 217, 218, 219, 221];
         $leadger_heads = DB::table('pms.chart_of_accounts as coa')
@@ -95,17 +95,48 @@ class TrialBalanceController extends Controller
             ->leftJoin('pms.entry_items as ei', 'coa.id', '=', 'ei.chart_of_account_id')
             ->leftJoin('pms.entries as e','ei.entry_id', 'e.id')
             ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
+            ->leftJoin('pms.coa_opening_balances as cob', 'cob.coa_id', '=', 'coa.id')
             ->where('e.date', '<', $startDate)
             ->where('e.date', '>=', $openingDate)
             ->whereNotNull('coa.code')
             ->when(!empty($unit_id) && !in_array(-1, $unit_id), function ($q) use ($unit_id) {
                 $q->whereIn('e.unit_id', $unit_id);
             })
-            ->selectRaw('COALESCE(IF(coa.type = "D", coa.opening_balance, -coa.opening_balance) + SUM(IF(ei.debit_credit = "D", ei.amount, -ei.amount)), 0) as opening_balance')
+            ->selectRaw(
+                // 'COALESCE(IF(coa.type = "D", coa.opening_balance, -coa.opening_balance) + SUM(IF(ei.debit_credit = "D", ei.amount, -ei.amount)), 0) as opening_balance',
+                'COALESCE(IF(cob.balance_type = "D", cob.amount, -cob.amount), 0) as op_bal',
+            )
             ->groupBy('coa.id', 'coa.name', 'coa.code')
             ->get()
             ->keyBy('id');
-        // dd($openingBalances);
+        
+        $openingBalances2 = DB::table('pms.chart_of_accounts as coa')
+            ->select('coa.id', 'coa.name', 'coa.code')
+            ->leftJoin('pms.entry_items as ei', 'coa.id', '=', 'ei.chart_of_account_id')
+            ->leftJoin('pms.entries as e','ei.entry_id', 'e.id')
+            ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
+            ->where('e.date', '<', $startDate)
+            ->where('e.date', '>', $openingDate)
+            ->whereNotNull('coa.code')
+            ->when(!empty($unit_id) && !in_array(-1, $unit_id), function ($q) use ($unit_id) {
+                $q->whereIn('e.unit_id', $unit_id);
+            })
+            ->selectRaw(
+                'COALESCE(IF(ei.debit_credit = "D", ei.amount, -ei.amount), 0) as op_bal',
+            )
+            ->groupBy('coa.id', 'coa.name', 'coa.code')
+            ->get()
+            ->keyBy('id');
+        $opBals = [];
+        foreach($openingBalances2 as $openingBalances1){
+            $opBals[$openingBalances1->id] = [
+                'id' => $openingBalances1->id,
+                'name' => $openingBalances1->name,
+                'code' => $openingBalances1->code,
+                'opening_balance' => $openingBalances[$openingBalances1->id]->op_bal + $openingBalances1->op_bal,
+            ];
+        }
+        // dd($opBals);
 
         // Fetch transactions within the period
         $transactions = DB::table('pms.chart_of_accounts as coa')
@@ -123,7 +154,6 @@ class TrialBalanceController extends Controller
             ->whereBetween('e.date', [$startDate, $endDate])            
             ->when(!empty($unit_id) && !in_array(-1, $unit_id), function($q) use ($unit_id){
                 $q->whereIn('e.unit_id', $unit_id);
-                //$q->where('cc.hr_unit_id',$unit_id);
             })
             ->groupBy('coa.id', 'coa.name', 'coa.code')
             ->get()
@@ -164,7 +194,7 @@ class TrialBalanceController extends Controller
         return response()->json([
             'accounts' => $leadger_heads,
             'op_bal' => $op_bal,
-            'openingBalances' => $openingBalances,
+            'openingBalances' => $opBals,
             'transactions' => $transactions,
             'unit_id'   => rtrim($units, ', '),//$request->unit_id,
             'start_date' => $request->from_date,

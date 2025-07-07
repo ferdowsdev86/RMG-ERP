@@ -1591,11 +1591,12 @@ class DailyProductionController extends Controller
                 }
 
                 $errorMessages = [];
-
-                $merged = $getPo->merge($osOrders);
-                unset($getPo);
-                $getPo = $merged;
-
+                if(isset($osOrders)){
+                    $merged = $getPo->merge($osOrders);
+                    unset($getPo);
+                    $getPo = $merged;
+                }
+                
                 // dump($getPo);
 
                 $getPo = collect($getPo)

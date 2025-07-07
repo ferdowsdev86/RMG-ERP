@@ -78,6 +78,7 @@ class GateIn2InventoryController extends Controller
 
     //     return view("store_inventory.gate-in-to-inventory.list", compact('data'));
     // }
+    // Test
 
     public function getWarehouseNBins()
     {

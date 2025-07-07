@@ -2,7 +2,7 @@
     <div>
         <div class="card card-info">
             <div class="card-header py-2 d-flex align-items-center justify-content-between">
-                <h3 class="card-title mb-0"><i class="fa fa-edit"></i> PI Create</h3>
+                <h3 class="card-title mb-0"><i class="fa fa-edit"></i> {{ dinfo.title }}</h3>
                 <div class="card-tool">
                     <a href="/wash/pi" class="btn btn-primary btn-sm">
                         <i class="fa fa-list"></i> List
@@ -88,7 +88,7 @@
                             </div>
                             <div class="col-lg-2">
                                 <div class="custom-file">
-                                    <input type="file" class="custom-file-input" id="pi-file" @change="fileChange">
+                                    <input type="file" multiple class="custom-file-input" id="pi-file" @change="fileChange">
                                     <label class="custom-file-label" for="pi-file" v-html="file_content"></label>
                                 </div>
                             </div>
@@ -115,19 +115,20 @@
 
                     <div class="row" v-if="fields.bookings && parseFloat(fields.bookings.length) > 0">
                         <div class="col-lg-12">
-                            <h4 class="font-weight-bold">Bookings</h4>
+                            <h4 class="font-weight-bold">{{ dinfo.summary }}</h4>
                             <table class="table table-bordered">
                                 <thead>
                                     <tr class="text-center bg-aliceblue">
                                         <th class="py-1" width="100" rowspan="2">Sl</th>
+                                        <th class="py-1" rowspan="2">Category</th>
                                         <th class="py-1" rowspan="2">Item Name</th>
-                                        <th class="py-1 bg-success" width="200" colspan="4">Booking</th>
+                                        <th class="py-1 bg-success" colspan="2">Booking Info</th>
                                         <th class="py-1 bg-primary" width="200" colspan="3">PI</th>
                                     </tr>
                                     <tr class="text-center bg-aliceblue">                                        
                                         <th class="py-1" width="150">Qty</th>
-                                        <th class="py-1" width="150">Price</th>
-                                        <th class="py-1" width="150">Value</th>
+                                        <!-- <th class="py-1" width="150">Price</th>
+                                        <th class="py-1" width="150">Value</th> -->
                                         <th class="py-1" width="200">UOM</th>
                                         <th class="py-1" width="150">Qty</th>
                                         <th class="py-1" width="150">Price</th>
@@ -137,10 +138,11 @@
                                 <tbody>
                                     <tr v-for="(dt, i) in fields.bookings" :key="i">
                                         <td width="100" class="text-center">{{ i+1 }}</td>
+                                        <td>{{ dt.item?.mr_material_sub_category?.msubcat_name }}</td>
                                         <td>{{ dt.item?.item_name }}</td>
                                         <td width="150" class="text-center">{{ dt.qty }}</td>
-                                        <td width="150" class="text-right">{{ dt.unit_price }}</td>
-                                        <td width="150" class="text-right">{{ dt.qty * dt.unit_price }}</td>
+                                        <!-- <td width="150" class="text-right">{{ dt.unit_price }}</td>
+                                        <td width="150" class="text-right">{{ dt.qty * dt.unit_price }}</td> -->
                                         <td width="200" class="text-center">
                                             <v-select v-model="dt.uom_id" :options="uoms" label="measurement_short_name" :reduce="uom=>uom.id" placeholder="Choose UoM..." id="uom_id">
                                             </v-select>
@@ -159,7 +161,7 @@
                     </div>
                     <div class="row" v-if="fields.booking_details && parseFloat(fields.booking_details.length) > 0">
                         <div class="col-lg-12">
-                            <h4 class="font-weight-bold">Booking Details</h4>
+                            <h4 class="font-weight-bold">{{ dinfo.details }}</h4>
                             <table class="table table-bordered">
                                 <thead>
                                     <tr class="text-center bg-aliceblue">
@@ -167,14 +169,15 @@
                                         <th class="py-1" rowspan="2">Style No</th>
                                         <th class="py-1" width="150" rowspan="2">Order Qty</th>
                                         <th class="py-1" width="150" rowspan="2">Order No</th>
+                                        <th class="py-1" width="150" rowspan="2">Category</th>
                                         <th class="py-1" width="150" rowspan="2">Item</th>
-                                        <th class="py-1 bg-success" colspan="3">Booking</th>
+                                        <th class="py-1 bg-success" rowspan="2">Booking Qty</th>
                                         <th class="py-1 bg-primary" colspan="3">PI</th>
                                     </tr>
                                     <tr class="text-center bg-aliceblue">
-                                        <th class="py-1" width="100">Qty</th>
+                                        <!-- <th class="py-1" width="100">Qty</th>
                                         <th class="py-1" width="100">Unit Price</th>
-                                        <th class="py-1" width="150">Value</th>
+                                        <th class="py-1" width="150">Value</th> -->
                                         <th class="py-1" width="100">Qty</th>
                                         <th class="py-1" width="100">Unit Price</th>
                                         <th class="py-1" width="150">Value</th>
@@ -186,10 +189,11 @@
                                         <td>{{ dt.order?.style?.stl_no }}</td>
                                         <td class="text-center">{{ dt.order_qty }}</td>
                                         <td>{{ dt.order?.order_code }}</td>
+                                        <td>{{ dt.item?.mr_material_sub_category?.msubcat_name }}</td>
                                         <td>{{ dt.item?.item_name }}</td>
                                         <td width="100" class="text-center">{{ dt.qty }}</td>
-                                        <td width="100" class="text-right">{{ dt.unit_price }}</td>
-                                        <td width="150" class="text-right">{{ dt.qty * dt.unit_price }}</td>
+                                        <!-- <td width="100" class="text-right">{{ dt.unit_price }}</td>
+                                        <td width="150" class="text-right">{{ dt.qty * dt.unit_price }}</td> -->
                                         <td width="100" class="text-center">{{ dt.pi_qty }}</td>
                                         <td width="100" class="text-right">{{ dt.pi_unit_price }}</td>
                                         <td width="150" class="text-right">{{ dt.pi_qty * dt.pi_unit_price }}</td>
@@ -202,7 +206,7 @@
                         <div class="col-lg-2">
                             <button class="btn btn-sm btn-primary" @click="save" :disabled="saveBtnDisable">
                                 <i class="fa fa-spin fa-spinner" v-if="saveBtnLoader"></i>
-                                <i class="fa fa-save" v-else></i> Save
+                                <i class="fa fa-save" v-else></i> {{ dinfo.status == 1 ? 'Update' : 'Save' }}
                             </button>
                         </div>
                     </div>
@@ -230,9 +234,10 @@ export default {
             suppliers: [],
             uoms: [],
             order_qty: [],
-            attachments: "",
             file_content: "PI Upload",
+            dinfo: {},
             fields: {
+                id: 0,
                 unit_id: '',
                 supplier_id: '',
                 pi_no: '',
@@ -245,29 +250,49 @@ export default {
                 tt_payment_type: '',
                 bookings: [],
                 booking_details: [],
-            }
+                files: []
+            },
         }
     },
     created() {
         this.booking_master = this.attrs.qry;
-        this.fields.unit_id = parseFloat(this.booking_master.unit_id);
-        this.fields.supplier_id = parseFloat(this.booking_master.supplier_id);
-        this.fields.bookings = this.attrs.qry.bookings;
-        this.fields.booking_details = this.attrs.qry.booking_details;
+        this.dinfo = this.attrs.dinfo;
+        // this.fields.unit_id = parseFloat(this.booking_master.unit_id);
+        // this.fields.supplier_id = parseFloat(this.booking_master.supplier_id);
+        // this.fields.bookings = this.attrs.qry.bookings;
+        // this.fields.booking_details = this.attrs.qry.booking_details;
         this.ship_modes = this.attrs.ship_mode;
         this.units = this.attrs.unit;
         this.suppliers = this.attrs.supplier;
         this.uoms = this.attrs.uoms;
         this.order_qty = this.attrs.order_qty;
+        let info = this.attrs.info;
+        console.log(info);
+        this.fields = {
+            id: info.id ?? 0,
+            unit_id: parseFloat(info.unit_id),
+            supplier_id: parseFloat(info.mr_supplier_sup_id),
+            pi_no: info.pi_no,
+            pi_date: info.pi_date,
+            pi_category: info.pi_category,
+            ship_mode: info.ship_mode,
+            tt_status: parseFloat(this.booking_master.tt_status),
+            last_shipment_date: info.last_shipment_date,
+            hs_code: info.hs_code,
+            tt_payment_type: parseFloat(info.tt_payment_type),
+            bookings: this.attrs.qry.bookings,
+            booking_details: this.attrs.qry.booking_details,
+            files: []
+        };
         if(parseFloat(this.fields.bookings.length) > 0){
             this.pageLoader = false;
         }
     },
     methods:{
         fileChange(e) {
-            this.attachments = e.target.files[0];
-            console.log(this.attachments);
-            this.file_content = this.attachments ? this.attachments.name : 'PI Upload';
+            this.fields.files = e.target.files;
+            console.log(this.fields.files);
+            this.file_content = e.target.files ? e.target.files[0].name : 'PI Upload';
         },
         save(){
             let baseUrl = '/wash/pi';
@@ -280,6 +305,7 @@ export default {
                 this.saveBtnLoader = this.saveBtnDisable = false;
                 if(rsp.data.error == false){
                     this.fields = {
+                        id: 0,
                         unit_id: this.booking_master.unit_id,
                         supplier_id: this.booking_master.supplier_id,
                         pi_no: '',
@@ -291,7 +317,8 @@ export default {
                         pi_value: 0,
                         last_shipment_date: '',
                         hs_code: '',
-                        tt_payment_type: ''
+                        tt_payment_type: '',
+                        files: []
                     }
                     window.location = '/wash/pi';
                     $.notify(rsp.data.msg, 'success');

@@ -392,7 +392,7 @@ export default {
       report_data: {
         accounts: [],
         openingBalances: {},
-        unitOpBal: {},
+        // unitOpBal: {},
         transactions: [],
         unit_id: "",
         start_date: "",
@@ -419,8 +419,6 @@ export default {
             this.report_data.accounts.map((account) => {
               let opening_balance = 0;
               let unit_op_bal = 0;
-              let tradePayableOutstading = 0;
-              let tradePayableProjectOutstanding = 0;
               if (!account.code.startsWith("50") && !account.code.startsWith("40")) {
                 if (account.id == 181) {
                   opening_balance = Math.round(this.report_data.tradePayableLocalBalance);
@@ -430,15 +428,15 @@ export default {
                   );
                 } else {
                   if (account.ledgers.length > 0) {
-                    unit_op_bal = Math.round(
-                      Object.values(this.report_data.unitOpBal)
-                        .filter((item) => account.ledgers.includes(item.id))
-                        .reduce(
-                          (total, { amount }) =>
-                            parseFloat(total) + parseFloat(amount || 0),
-                          0
-                        )
-                    );
+                    // unit_op_bal = Math.round(
+                    //   Object.values(this.report_data.unitOpBal)
+                    //     .filter((item) => account.ledgers.includes(item.id))
+                    //     .reduce(
+                    //       (total, { amount }) =>
+                    //         parseFloat(total) + parseFloat(amount || 0),
+                    //       0
+                    //     )
+                    // );
                     opening_balance =
                       Math.round(
                         Object.values(this.report_data.openingBalances)
@@ -448,16 +446,16 @@ export default {
                               parseFloat(total) + parseFloat(opening_balance || 0),
                             0
                           )
-                      ) + unit_op_bal;
+                      );// + unit_op_bal;
                     // console.log(3);
                   } else {
-                    unit_op_bal = Math.round(
-                      this.report_data.unitOpBal[account.id]?.amount || 0
-                    );
+                    // unit_op_bal = Math.round(
+                    //   this.report_data.unitOpBal[account.id]?.amount || 0
+                    // );
                     opening_balance =
                       Math.round(
                         this.report_data.openingBalances[account.id]?.opening_balance || 0
-                      ) + unit_op_bal;
+                      );// + unit_op_bal;
                     // console.log(account.id);
                     // console.log(this.report_data.unitOpBal[account.id]);
                   }
@@ -606,7 +604,7 @@ export default {
         this.report_data = {
           accounts: [],
           openingBalances: {},
-          unitOpBal: {},
+        //   unitOpBal: {},
           transactions: [],
           unit_id: "",
           start_date: "",
@@ -627,7 +625,7 @@ export default {
             this.report_data = {
               accounts: res.data.accounts,
               openingBalances: res.data.openingBalances,
-              unitOpBal: res.data.op_bal,
+            //   unitOpBal: res.data.op_bal,
               transactions: res.data.transactions,
               unit_id: res.data.unit_id,
               start_date: res.data.start_date,
@@ -653,7 +651,7 @@ export default {
       this.report_data = {
         accounts: [],
         openingBalances: {},
-        unitOpBal: {},
+        // unitOpBal: {},
         transactions: [],
         unit_id: "",
         start_date: "",

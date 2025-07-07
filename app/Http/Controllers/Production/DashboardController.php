@@ -54,9 +54,11 @@ class DashboardController extends Controller
         $curEndDate = Carbon::parse($endOfWeek)->toDateString();
 
         $tomorrow = Carbon::tomorrow();
-        $tomorrowString = $tomorrow->toDateString();
-        $sevenDaysBefore = $tomorrow->copy()->subDays(7)->toDateString();
-        $weeklyData = $this->getWeeklyData($unit, $sevenDaysBefore, $tomorrowString);
+        // $tomorrowString = $tomorrow->toDateString();
+        // $sevenDaysBefore = $tomorrow->copy()->subDays(7)->toDateString();
+        $weekStartDate = Carbon::now()->startOfWeek(Carbon::SATURDAY)->format('Y-m-d');
+        $weekEndDate = Carbon::now()->endOfWeek(Carbon::FRIDAY)->format('Y-m-d');
+        $weeklyData = $this->getWeeklyData($unit, $weekStartDate, $weekEndDate);
         // dd($weeklyData);
 
         // $monthlyEffiData = $this->line_target_data($unit, [$startOfTheMonth, $endOfTheMonth]);

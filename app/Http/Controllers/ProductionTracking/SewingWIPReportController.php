@@ -74,7 +74,7 @@ class SewingWIPReportController extends Controller
                                 ->select('pt.id as pt_id', 'dp.prod_date',
                                 'h.hr_line_name', 'h.hr_line_id', 'h.serial','h.hr_line_floor_id',
                                 'o.mr_buyer_b_id as b_id','p.mr_order_entry_order_id as order_id','o.order_code', 'p.po_id', 'p.po_no', 'p.po_qty',
-                                'dp.os_order_id','os.os_order_code','os.style',
+                                'dp.os_order_id','os.os_order_code','os.style','dp.clr_qty',
                                 'p.po_ex_fty','dp.clr_id','dp.stl_id', 'dp.prod_qty','dp.reject_qty', 'dp.status','sc.is_sewing_close',
                                 DB::raw("DATE_FORMAT(sc.sewing_close_at,'%Y-%m-%d') as close_date"),
                                 DB::raw("CONCAT(dp.po_id,'_',p.mr_order_entry_order_id,IFNULL(dp.os_order_id,0)) as po_order_os_order"))
@@ -149,7 +149,7 @@ class SewingWIPReportController extends Controller
                     $total_in       = $p->where('status','In')->sum('prod_qty');
                     $total_out      = $p->where('status','Out')->sum('prod_qty');
                     $total_reject   = $p->where('status','Out')->sum('reject_qty');
-                    $wip            = $total_in - ($total_out - $total_reject);
+                    $wip            = $total_in - ($total_out + $total_reject);
                     if($po_data->is_sewing_close == 1 && $po_data->close_date == $productionDate && $day_in == 0 && $day_out == 0)
                     {
                         return null;
@@ -178,7 +178,6 @@ class SewingWIPReportController extends Controller
                     $po['total_reject']   = $total_reject;
                     if($day_in > 0 || $day_out > 0 || $wip > 0)
                     {
-                        // dd($p,$p->where('status','In')->sum('prod_qty'),$p->where('status','Out')->sum('prod_qty'));
                         return $po;
                     }
                     return null;
@@ -194,7 +193,7 @@ class SewingWIPReportController extends Controller
                 $line['total_sewing_in']        = collect($line['po_list'])->sum('total_in');
                 $line['total_sewing_out']       = collect($line['po_list'])->sum('total_out');
                 $line['total_reject']           = collect($line['po_list'])->sum('total_reject');
-                $line['total_wip']              = $line['total_sewing_in']-($line['total_sewing_out']-$line['total_reject']);
+                $line['total_wip']              = $line['total_sewing_in']-($line['total_sewing_out']+$line['total_reject']);
                 $line['expand']                 = false;
                 if($line['total_sewing_day_in'] > 0 || $line['total_sewing_day_out'] > 0 || $line['total_wip'] > 0)
                 {
@@ -209,7 +208,7 @@ class SewingWIPReportController extends Controller
             $floor['total_sewing_in']       = collect($lines)->sum('total_sewing_in');
             $floor['total_sewing_out']      = collect($lines)->sum('total_sewing_out');
             $floor['total_reject']          = collect($lines)->sum('total_reject');
-            $floor['total_wip']             = $floor['total_sewing_in']-($floor['total_sewing_out'] - $floor['total_reject']);
+            $floor['total_wip']             = $floor['total_sewing_in']-($floor['total_sewing_out'] + $floor['total_reject']);
             if($floor['total_sewing_day_in'] > 0 || $floor['total_sewing_day_out'] > 0 || $floor['total_wip'] > 0 ||  $floor['total_reject'] > 0)
             {
                 return $floor;
@@ -223,7 +222,7 @@ class SewingWIPReportController extends Controller
         $data['total_sewing_in']        = collect($floor_wise_data)->sum('total_sewing_in');
         $data['total_sewing_out']       = collect($floor_wise_data)->sum('total_sewing_out');
         $data['total_reject']           = collect($floor_wise_data)->sum('total_reject');
-        $data['total_wip']              = $data['total_sewing_in']-($data['total_sewing_out']-$data['total_reject']);
+        $data['total_wip']              = $data['total_sewing_in']-($data['total_sewing_out']+$data['total_reject']);
         $data['date']                   = date('d-M-Y',strtotime($productionDate));
         $data['unit']                   = DB::table('hr_unit')->where('hr_unit_id',$unitId)->first()->hr_unit_name;
         return response()->json($data);

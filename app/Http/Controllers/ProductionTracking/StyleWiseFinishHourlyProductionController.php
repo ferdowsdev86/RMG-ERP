@@ -157,42 +157,49 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 ->where('po.clr_id', $request->clr_id)->get()->keyBy("po_id");
 
             $po_ids = $poLists->pluck('po_id')->unique()->filter()->toArray();
+            $oprId = $request->opr_id;
+            $hr_line_id = $request->hr_line_id;
             $daily_prods = DB::table('daily_productions as dp')
             ->join('pt_sewing_daily_line_targets as sdlt', 'sdlt.id', 'dp.pt_daily_line_target_id')
             ->select(
                 'dp.po_id',
                 'dp.status',
                 DB::raw("sum(clr_qty) as total_clr_qty"),
-                DB::raw("sum(prod_qty) as total_prod_qty"),
-                DB::raw("sum(reject_qty) as total_reject_qty"),
-                DB::raw("sum(clr_qty - prod_qty - reject_qty) as total_wip"),
+                DB::raw("sum(CASE WHEN dp.status = 'In' THEN prod_qty ELSE 0 END) as total_in_qty"),
+                DB::raw("sum(CASE WHEN dp.status = 'Out' THEN prod_qty ELSE 0 END) as total_out_qty"),
+                DB::raw("sum(CASE WHEN dp.status = 'Out' THEN reject_qty ELSE 0 END) as total_reject_qty")
             )
             ->whereIn('dp.po_id', $po_ids)
-            ->where('dp.mr_operation_type_id', 2)
-            ->groupBy(['po_id', 'status'])
-            ->get()
+            ->where('dp.mr_operation_type_id',$oprId)
+            ->where('sdlt.hr_line_id',$hr_line_id)
+            // ->where('dp.mr_operation_type_id', 2)
+            ->groupBy('po_id')
+            ->get()->map(function($q){
+                $q->total_wip = $q->total_in_qty - ($q->total_out_qty+$q->total_reject_qty);
+                return $q;
+            })
             ->keyBy('po_id');
 
             $poClose = new PoClose();
             $closingStatus = $poClose->getPoClosingRecords($po_ids, 'po_id');
 
-            $oprId = $request->opr_id;
+
 
             $oprName = '';
             switch ($oprId) {
-                case 1: 
+                case 1:
                     $oprName = "cutting";
                     break;
-                case 2: 
+                case 2:
                     $oprName = "sewing";
                     break;
-                case 9: 
+                case 9:
                     $oprName = "washing";
                     break;
-                case 3: 
+                case 3:
                     $oprName = "finishing";
                     break;
-                case 4: 
+                case 4:
                     $oprName = "packing";
                     break;
             }
@@ -234,7 +241,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
     public function savePoClosingRecord(Request $request)
     {
         try {
-            
+
             $reject_qty = collect($request->values)->where('reject_qty', '>', 0);
             $fields = $request->fields;
             $sr = $fields['selected_row'];
@@ -243,7 +250,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
             ->where('hr_line_id', $request->fields['hr_line_id'])
             ->where('opr_id', $request->opr_id)
             ->where('production_date', $request->prod_date)->first();
-            
+
             if($pt){
                 foreach($reject_qty as $reject_ftc){
                     $cq = DailyProduction::where('pt_daily_line_target_id', $pt->id)->where('po_id', $reject_ftc['po_id'])->where('mr_operation_type_id', $request->opr_id)->where('status', 'Out')->first();
@@ -287,7 +294,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
         } catch (Exception $exception) {
             return response()->json(['status' => 'error', 'message' => $exception->getMessage()], 400);
         }
-        
+
     }
 
     public function completeProduction(Request $request)
@@ -297,7 +304,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
             $date = $request->date;
             $poId = $request->po_id;
             $oprId = $request->opr_id;
-            
+
             // PoClose::close($request->po_id, $request->opr_id, $request->date);
 
             $targetId = DB::table('pt_sewing_daily_line_targets')
@@ -341,7 +348,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
 
             return response()->json([
                 'status' => 'success',
-                'message' => 'PO closing successful!' 
+                'message' => 'PO closing successful!'
             ], 200);
 
         } catch (Exception $exception) {
@@ -369,7 +376,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
                             //     // 480
                             //     // 471
                             // ]);
-            
+
             if (request()->floors && count(request()->floors) > 0 && !in_array('all', request()->floors)) {
                 $targets = $targets->whereIn('hr_floor_id', request()->floors);
             }
@@ -405,10 +412,10 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 ->where("st.production_date", $request->production_date)
                 ->where('pt.hr_unit_id', $request->unit_id)
                 ->where('pt.opr_id', $request->opr_id)->get();//->groupBy("hr_line_id");
-                
+
                 $styleIds = $currentTargets->pluck('style_id')->unique()->filter()->toArray();
             }
-            
+
             $productions = DB::table("daily_productions as dp")
                 ->select(
                     "pt.id as pt_id",
@@ -423,6 +430,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
                     "dp.po_id",
                     "dp.clr_qty",
                     "dp.prod_qty",
+                    "dp.reject_qty",
                     "dp.status",
                     "dp.prod_date",
                     "dp.e_stl_no",
@@ -430,7 +438,8 @@ class StyleWiseFinishHourlyProductionController extends Controller
                     "dp.e_po_no",
                     "dp.out_status",
                     DB::raw("CONCAT_WS('-', h.hr_line_id, dp.stl_id) as ls_key"),
-                    DB::raw("CONCAT_WS('-', h.hr_line_id, dp.stl_id, dp.clr_id) as lsc_key")
+                    DB::raw("CONCAT_WS('-', h.hr_line_id, dp.stl_id, dp.clr_id) as lsc_key"),
+                    "dp.os_order_id"
                 )
                 ->leftJoin("pt_sewing_daily_line_targets as pt", "pt.id", "dp.pt_daily_line_target_id")
                 // ->leftJoin("hr_line as h", "h.hr_line_id", "pt.hr_line_id")
@@ -460,6 +469,8 @@ class StyleWiseFinishHourlyProductionController extends Controller
                             ->orWhere('pcls.is_finishing_close', '!=', true);
                     });
                 })
+                // ->whereIn("dp.id", [552639, 552631, 552608, 552589])
+                // ->where('dp.os_order_id', '!=', NULL)
                 ->orderBy('h.serial', 'ASC')
                 ->orderBy('dp.updated_at', 'desc')
                 ->get();//->keyBy('po_id');
@@ -475,10 +486,10 @@ class StyleWiseFinishHourlyProductionController extends Controller
                     $allowedStyle = collect($currentTargets[$data->hr_line_id])->pluck('style_id')->toArray();
 
                     return in_array($data->stl_id, $allowedStyle) ? $data : null;
-                    
+
                 })->filter()->values();
             }
-            
+
 
             $poIds = $productions->pluck('po_id')->unique()->toArray();
 
@@ -495,11 +506,11 @@ class StyleWiseFinishHourlyProductionController extends Controller
             }
 
             // $currentDatePts = $productions->where('prod_date', $request->production_date)->pluck('pt_id')->unique()->filter()->toArray();
-            
+
 
             // Get targeted style
             DB::table("daily_line_style_targets");
-            
+
             $styleIds = $productions->pluck('stl_id')->unique()->filter()->toArray();
             $styles = DB::table('mr_style')->select('stl_id', 'stl_no')->whereIn('stl_id', $styleIds)->get()->keyBy('stl_id');
 
@@ -545,46 +556,76 @@ class StyleWiseFinishHourlyProductionController extends Controller
                     ];
                 });
 
+            $rejectProductions = $productions->where("status", "Out")->groupBy($colorCondition ? 'lsc_key' : 'ls_key')
+                ->map(function($lpScope) {
+                    return [
+                        'reject_qty' => $lpScope->sum('reject_qty'),
+                        'hr_line_id' => $lpScope->first()->hr_line_id,
+                        'hr_line_name' => $lpScope->first()->hr_line_name,
+                        'stl_id' => $lpScope->first()->stl_id,
+                        'clr_id' => $lpScope->first()->clr_id,
+                        // 'po_id' => $lpScope->first()->po_id,
+                        // 'po_no' => $lpScope->first()->e_po_no,
+                    ];
+                });
+
             // dd($inProductions, $outProductions);
 
             $floors = floor_by_id();
             $lines = line_by_id();
             // $styles = style_by_id();
             $orders = order_by_id();
+            // dd($orders);
             $pos = po_by_id();
             $clrs = material_color_by_id();
 
             $productions = $productions->groupBy($request->grp_by);
-            
+            // dd($request->grp_by[0], $productions);
+            // dd($request->grp_by);
+
             if ($request->grp_by[0] == 'hr_line_id') { // line wise response
                 $ittr = 0;
-                $productions = $productions->map(function ($lineScope, $lineId) use ($lines, $inProductions, $outProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $colorCondition, &$ittr) {
+                $productions = $productions->map(function ($lineScope, $lineId) use ($lines, $inProductions, $outProductions,$rejectProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $colorCondition, &$ittr) {
                     $ittr++;
 
-                    $values = $lineScope->map(function ($stlScope) use ($inProductions, $outProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $lineId, $colorCondition) {
-                            // dd($stlScope);
+                    $values = $lineScope->map(function ($stlScope) use ($inProductions, $outProductions,$rejectProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $lineId, $colorCondition) {
+                            
                             $firstStl = $stlScope->first();
+                            // if($firstStl->os_order_id) {
+                            //     dd((!is_null($firstStl->os_order_id) && isset($styles[$firstStl->stl_id]) && isset($styles[$firstStl->stl_id]->stl_no)), $firstStl);
+                            // }
 
                             $poString = '';
                             $stlScope->pluck('po_id')->map(function ($poId) use (&$poString, $pos) {
                                 $poString .= isset($pos[$poId]) && $pos[$poId]['po_no'] ? $pos[$poId]['po_no'] . ', ' : '';
                             });
-                            
+
                             // $firstPo = $poScope->first();
-                            
+
                             // CHECKING PO IS IN UNDER IN PRODUCTION
                             // line - style - color | line - style
                             $key = $colorCondition ? $lineId.'-'.$firstStl->stl_id.'-'.$firstStl->clr_id : $lineId.'-'.$firstStl->stl_id;
-                            
+
                             if (isset($inProductions[$key])) {
+                                if (is_null($firstStl->os_order_id)) {
+                                    $firstStl->e_stl_no = $styles[$firstStl->stl_id]->stl_no ?? $firstStl->e_stl_no;
+                                    $firstStl->e_order_code = $orders[$firstStl->order_id]->order_code ?? $firstStl->e_order_code;
+                                }
                             //     // dd($inProductions[$lineId.'-'.$firstPo->po_id]);
-                                $firstStl->e_stl_no = $styles[$firstStl->stl_id]->stl_no ?? $firstStl->e_stl_no;
-                                $firstStl->e_order_code = $orders[$firstStl->order_id]->stl_no ?? $firstStl->e_order_code;
+                                // $firstStl->e_stl_no = (!is_null($firstStl->os_order_id) && isset($styles[$firstStl->stl_id]) && isset($styles[$firstStl->stl_id]->stl_no)) ? $firstStl->e_stl_no : $styles[$firstStl->stl_id]->stl_no;
+                                // $firstStl->e_order_code = (
+                                //                             !is_null($firstStl->os_order_id) && 
+                                //                             isset($orders[$firstStl->order_id]) && 
+                                //                             isset($orders[$firstStl->order_id]->order_code)
+                                //                         ) 
+                                //                         ? $firstStl->e_order_code 
+                                //                         : $orders[$firstStl->order_id]->order_code;
                                 $firstStl->e_po_no = $pos[$firstStl->po_id]->po_no ?? $firstStl->e_po_no;
                                 $firstStl->e_clr_name = $clrs[$firstStl->clr_id]->clr_name ?? $firstStl->e_clr_name;
                                 $firstStl->search_string = $firstStl->e_stl_no . '|' . $firstStl->e_order_code . '|' . $firstStl->e_po_no . '|' . $firstStl->e_clr_name;
                                 $totalIn = $inProductions[$key]['prod_qty'] ?? 0;
                                 $totalOut = $outProductions[$key]['prod_qty'] ?? 0;
+                                $totalReject = $rejectProductions[$key]['reject_qty'] ?? 0;
 
                                 return [
                                     'background_color' => 'inherit',
@@ -592,12 +633,14 @@ class StyleWiseFinishHourlyProductionController extends Controller
                                     'values' => $firstStl,
                                     'total_in' => $totalIn,
                                     'total_out' => $totalOut,
-                                    'wip' => ($totalIn - $totalOut),
+                                    'total_reject' => $totalReject,
+                                    'wip' => $totalIn - ($totalOut+$totalReject),
                                     'po_list' => rtrim($poString, ', '),
                                     'production' => isset($currentProductionByLp[$key]) ? $currentProductionByLp[$key]->sum('prod_qty') : 0,
                                 ];
                             }
                         })->filter()->values();
+                    // dd($values);
 
                     return [
                         'name' => $lines[$lineId]['hr_line_name'] ?? '',
@@ -611,11 +654,11 @@ class StyleWiseFinishHourlyProductionController extends Controller
                     ];
                 })->filter()->values();
             } else { // floor wise response
-                $productions = $productions->map(function ($floorScope, $floorId) use ($floors, $lines, $inProductions, $outProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $colorCondition) {
+                $productions = $productions->map(function ($floorScope, $floorId) use ($floors, $lines, $inProductions, $outProductions,$rejectProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $colorCondition) {
                     return [
                         'name' => $floors[$floorId]['hr_floor_name'] ?? '',
-                        'values' => $floorScope->map(function ($lineScope, $lineId) use ($lines, $inProductions, $outProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $colorCondition) {
-                            $values = $lineScope->map(function ($stlScope) use ($inProductions, $outProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $lineId, $colorCondition) {
+                        'values' => $floorScope->map(function ($lineScope, $lineId) use ($lines, $inProductions, $outProductions,$rejectProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $colorCondition) {
+                            $values = $lineScope->map(function ($stlScope) use ($inProductions, $outProductions,$rejectProductions, $currentProductionByLp, $styles, $orders, $pos, $clrs, $lineId, $colorCondition) {
                                     // dd($stlScope);
                                     $firstStl = $stlScope->first();
 
@@ -623,22 +666,27 @@ class StyleWiseFinishHourlyProductionController extends Controller
                                     $stlScope->pluck('po_id')->map(function ($poId) use (&$poString, $pos) {
                                         $poString .= isset($pos[$poId]) && $pos[$poId]['po_no'] ? $pos[$poId]['po_no'] . ', ' : '';
                                     });
-                                    
+
                                     // $firstPo = $poScope->first();
-                                    
+
                                     // CHECKING PO IS IN UNDER IN PRODUCTION
                                     // line - style - color | line - style
                                     $key = $colorCondition ? $lineId.'-'.$firstStl->stl_id.'-'.$firstStl->clr_id : $lineId.'-'.$firstStl->stl_id;
-                                    
+
                                     if (isset($inProductions[$key])) {
                                     //     // dd($inProductions[$lineId.'-'.$firstPo->po_id]);
-                                        $firstStl->e_stl_no = $styles[$firstStl->stl_id]->stl_no ?? $firstStl->e_stl_no;
-                                        $firstStl->e_order_code = $orders[$firstStl->order_id]->stl_no ?? $firstStl->e_order_code;
+                                        // $firstStl->e_stl_no = $styles[$firstStl->stl_id]->stl_no ?? $firstStl->e_stl_no;
+                                        // $firstStl->e_order_code = $orders[$firstStl->order_id]->stl_no ?? $firstStl->e_order_code;
+                                        if (is_null($firstStl->os_order_id)) {
+                                            $firstStl->e_stl_no = $styles[$firstStl->stl_id]->stl_no ?? $firstStl->e_stl_no;
+                                            $firstStl->e_order_code = $orders[$firstStl->order_id]->order_code ?? $firstStl->e_order_code;
+                                        }
                                         $firstStl->e_po_no = $pos[$firstStl->po_id]->po_no ?? $firstStl->e_po_no;
                                         $firstStl->e_clr_name = $clrs[$firstStl->clr_id]->clr_name ?? $firstStl->e_clr_name;
                                         $firstStl->search_string = $firstStl->e_stl_no . '|' . $firstStl->e_order_code . '|' . $firstStl->e_po_no . '|' . $firstStl->e_clr_name;
                                         $totalIn = $inProductions[$key]['prod_qty'] ?? 0;
                                         $totalOut = $outProductions[$key]['prod_qty'] ?? 0;
+                                        $totalReject = $rejectProductions[$key]['reject_qty'] ?? 0;
 
                                         return [
                                             'background_color' => 'inherit',
@@ -646,7 +694,8 @@ class StyleWiseFinishHourlyProductionController extends Controller
                                             'values' => $firstStl,
                                             'total_in' => $totalIn,
                                             'total_out' => $totalOut,
-                                            'wip' => ($totalIn - $totalOut),
+                                            'total_reject' => $totalReject,
+                                            'wip' => $totalIn - ($totalOut+$totalReject),
                                             'po_list' => rtrim($poString, ', '),
                                             'production' => isset($currentProductionByLp[$key]) ? $currentProductionByLp[$key]->sum('prod_qty') : 0,
                                         ];
@@ -692,9 +741,9 @@ class StyleWiseFinishHourlyProductionController extends Controller
             if (!$request->has('opr_id')) {
                 throw new UserDisplayableException("Operation required!");
             }
-    
+
             $styleData = json_decode($request->style_data, true);
-    
+
             $records = DB::table('daily_productions as dp')
                 ->leftJoin("hourly_production_outputs as h", "h.daily_production_id", "dp.id")
                 ->select(
@@ -712,7 +761,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 ->where("dp.prod_date", $request->date)
                 ->where("h.hr_line_id", $styleData['hr_line_id'])
                 ->get();
-    
+
             if ($records->isEmpty()) {
                 return new JsonResource([
                     'daily_prod_id' => null,
@@ -726,12 +775,12 @@ class StyleWiseFinishHourlyProductionController extends Controller
                     })->toArray(),
                 ]);
             }
-    
+
             // Sum total daily production qty across all matching entries
             $totalDailyQty = $records->groupBy('daily_prod_id')->sum(function ($group) {
                 return $group->first()->prod_qty;
             });
-    
+
             // Group all hourly entries by nth_hour and sum their quantities
             $hourlySums = [];
             foreach (range(1, 18) as $i) {
@@ -741,19 +790,19 @@ class StyleWiseFinishHourlyProductionController extends Controller
                     'hourly_prod_id' => null,
                 ];
             }
-    
+
             foreach ($records as $rec) {
                 if ($rec->nth_hour !== null) {
                     $hour = (int)$rec->nth_hour;
                     $hourlySums[$hour]['prod_qty'] += (int)$rec->h_prod_qty;
-    
+
                     // Use the first non-null hourly_prod_id just for reference (optional)
                     if ($hourlySums[$hour]['hourly_prod_id'] === null && $rec->hourly_prod_id !== null) {
                         $hourlySums[$hour]['hourly_prod_id'] = $rec->hourly_prod_id;
                     }
                 }
             }
-    
+
             return new JsonResource([
                 'daily_prod_id' => null, // Since this is a sum across multiple daily_prod_id entries
                 'daily_prod_qty' => $totalDailyQty,
@@ -772,6 +821,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
      */
     public function saveHroulyProductions(Request $request)
     {
+        // dd($request->all());
         // $colorCondition = $request->has('with_color') && $request->with_color == 'true' ? true : false;
         $colorCondition = true;
         $validationRules = [
@@ -785,7 +835,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
         if ($colorCondition) {
             $validationRules['clr_id'] = 'required|integer';
         }
-        
+
         $validated = $request->validate($validationRules);
 
         $date = $request->date;
@@ -904,7 +954,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 ->where('dp.out_status', 1)->get()->values("po_id")->map(function($item) {
                     return $item->po_id;
                 })->toArray();
-            
+
             // dump(implode(', ', $poIds));
 
             // DB::enableQueryLog();
@@ -981,7 +1031,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
 
             $avaliablePoIds = collect($availablePOs)->pluck('po_id')->unique()->toArray();
             $clrPoOrderStyle = $this->_getClrPoOrderStyleNoByPoId($avaliablePoIds);
-            // dd($avaliablePoIds, $clrPoOrderStyle);
+            // dd($clrPoOrderStyle);
 
             foreach ($availablePOs as &$po) {
                 if ($hourlyQtyLeft <= 0) break;
@@ -1010,6 +1060,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
                     'created_by' => auth()->user()->id,
                     'created_at' => now(),
                     'updated_at' => now(),
+                    'os_order_id' => $clrPoOrderStyle[$po['po_id']]->os_order_id
                 ]);
 
                 $insertedDaily[] = [
@@ -1114,17 +1165,17 @@ class StyleWiseFinishHourlyProductionController extends Controller
 
                 $hrsData->map(function ($_data) use ($request)  {
                     // $broadcastableData = $this->hourlyProductionService->getBoradcastableDataWithSpecificHour($_data->id);
-                    
+
                     $broadcastableData = collect(DB::table("pt_sewing_daily_line_targets as pt")
                         ->select(
-                            "dp.prod_date as production_date", 
-                            "dp.prod_unit_id", 
-                            "pt.hr_floor_id", 
-                            "pt.hr_line_id", 
-                            "pt.hour as production_hrs", 
-                            "pt.target_qty", 
-                            "h.nth_hour", 
-                            DB::raw("SUM(h.prod_qty) as prod_qty"), 
+                            "dp.prod_date as production_date",
+                            "dp.prod_unit_id",
+                            "pt.hr_floor_id",
+                            "pt.hr_line_id",
+                            "pt.hour as production_hrs",
+                            "pt.target_qty",
+                            "h.nth_hour",
+                            DB::raw("SUM(h.prod_qty) as prod_qty"),
                             DB::raw("SUM(dp.prod_qty) as daily_total")
                         )
                         ->leftJoin("daily_productions as dp", "dp.pt_daily_line_target_id", "pt.id")
@@ -1139,12 +1190,12 @@ class StyleWiseFinishHourlyProductionController extends Controller
                             }
                         })
                         ->groupBy(
-                            "dp.prod_date", 
-                            "dp.prod_unit_id", 
-                            "pt.hr_floor_id", 
-                            "pt.hr_line_id", 
-                            "pt.hour", 
-                            "pt.target_qty", 
+                            "dp.prod_date",
+                            "dp.prod_unit_id",
+                            "pt.hr_floor_id",
+                            "pt.hr_line_id",
+                            "pt.hour",
+                            "pt.target_qty",
                             "h.nth_hour"
                         )
                         ->first())->toArray();
@@ -1154,7 +1205,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 });
             });
             // End: Event Firing Area
-            
+
             return response()->json([
                 'type' => 'success',
                 'message' => 'Production data saved successfully.',
@@ -1178,10 +1229,30 @@ class StyleWiseFinishHourlyProductionController extends Controller
         }
 
         return DB::table("mr_purchase_order as p")
-            ->select("p.po_id", "p.po_no", "o.order_id", "o.order_code", "s.stl_id", "s.stl_no", "c.clr_id", "c.clr_name", "p.po_qty")
+            ->select(
+                "oo.id as os_order_id",
+                "p.po_id", 
+                "p.po_no", 
+                "o.unit_id as hr_unit_id", 
+                "o.order_id", 
+                DB::raw("CASE WHEN oo.os_order_code IS NOT NULL THEN oo.os_order_code ELSE o.order_code END as order_code"),
+                // "o.order_code", 
+                "s.stl_id", 
+                DB::raw("CASE WHEN oo.style IS NOT NULL THEN oo.style ELSE s.stl_no END as stl_no"),
+                // "s.stl_no", 
+                "c.clr_id", 
+                "c.clr_name", 
+                DB::raw("CASE WHEN ooc.clr_qty IS NOT NULL THEN ooc.clr_qty ELSE p.po_qty END as po_qty")
+                // "p.po_qty"
+                )
             ->leftJoin("mr_material_color as c", "c.clr_id", "p.clr_id")
             ->leftJoin("mr_order_entry as o", "o.order_id", "p.mr_order_entry_order_id")
             ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
+            ->leftJoin("mbm_os.os_orders as oo", "oo.mr_order_id", "o.order_id")
+            ->leftJoin("mbm_os.os_order_color as ooc", function ($j) {
+                $j->on('oo.id', '=', 'ooc.os_order_id')
+                    ->whereColumn('p.po_id', 'ooc.po_id');
+            })
             ->whereIn('p.po_id', $poIds)
             ->get()
             ->keyBy('po_id');
@@ -1204,7 +1275,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
             if(isset($request->unit_id)){
                 $data['unit_id'] = $request->unit_id??1;
             }
-        
+
             return view('production.hourly-production-report.finish-productions', compact('data'));
         } catch (\Exception $exception) {
 
@@ -1218,7 +1289,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
         // dd($request->all());
         $statusCode = 200;
         $data['type'] = 'error';
-      
+
         if (empty($request->floor_id)) {
             $request->floor_id = 'all';
         }
@@ -1229,20 +1300,20 @@ class StyleWiseFinishHourlyProductionController extends Controller
                                                     ->where('production_date', $request->production_date)->where('hr_unit_id', $request->unit_id);
                 if($request->floor_id != 'all') {
                     $queryDailyLine->where('hr_floor_id', $request->floor_id);
-                } 
+                }
                 $dailyLineTarget = $queryDailyLine->get();
-                
+
                 $data['daily_target'] = $dailyLineTarget->keyBy('hr_line_id')->toArray();
-                
+
                 $prodData = [];
 
                 // dump(collect($dailyLineTarget)->pluck('hr_line_id'));
                 $lineId = collect($dailyLineTarget)->pluck('hr_line_id');
                 // dd($lineId);
                 $hourData = DB::table('hourly_production_outputs as h')
-                                ->select('h.production_date', 'pt.hr_unit_id as prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', 
-                                        DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), 
-                                        DB::raw("CASE WHEN pt.target_qty = 0 THEN pt.temp_target_qty ELSE pt.target_qty END as target_qty"), 'h.nth_hour', 'h.prod_qty', 
+                                ->select('h.production_date', 'pt.hr_unit_id as prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id',
+                                        DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"),
+                                        DB::raw("CASE WHEN pt.target_qty = 0 THEN pt.temp_target_qty ELSE pt.target_qty END as target_qty"), 'h.nth_hour', 'h.prod_qty',
                                         DB::raw("'0' as daily_total")
                                         // 'dp.prod_qty as daily_total'
                                         )
@@ -1261,7 +1332,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
 
                 collect($hourData)->groupBy(['hr_line_id', 'nth_hour'])->map(function($lineQ, $lk) use (&$main, &$largestNthHour) {
                     $main[$lk] = [];
-                    
+
                     collect($lineQ)->map(function($hQ, $hk) use (&$main, $lk, &$largestNthHour) {
                         $main[$lk]['hours'][$hk] = $hQ->sum('prod_qty');
                         $main[$lk]['production_hours'] = (int)$hQ->first()->production_hrs;
@@ -1282,7 +1353,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
                     $main[$lineK]['balance_production'] = $main[$lineK]['target_quantity'] - $main[$lineK]['total_production'];
                     $main[$lineK]['average_target'] = round($main[$lineK]['target_quantity'] / $main[$lineK]['production_hours']);
                     $lastHour = array_key_last($main[$lineK]['hours']); // entryed hours
-            
+
                     if ($lastHour >= $main[$lineK]['production_hours']) {
                         $main[$lineK]['current_target'] = $main[$lineK]['balance_production'];
                         if ($largestNthHour < $lastHour) {
@@ -1290,28 +1361,28 @@ class StyleWiseFinishHourlyProductionController extends Controller
                         }
                     } else {
                         $main[$lineK]['current_target'] = round($main[$lineK]['balance_production']/($main[$lineK]['production_hours'] - $lastHour));
-                        
+
                         if ($largestNthHour < $main[$lineK]['production_hours']) {
                             $largestNthHour = $main[$lineK]['production_hours'];
                         }
                     }
                 });
-    
+
                 $data['lines'] = collect(line_by_id())->pluck('hr_line_name', 'hr_line_id');
-    
+
                 $data['value'] = $main;
                 $data['largest_nth_hour'] = intval($largestNthHour);
                 $data['type'] = 'success';
-                
+
             } catch (\Throwable $e) {
                 // dd($e->getMessage());
                 Log::debug($e->getMessage());
-    
+
                 $data['message'] = "Something went wrong while generating report. Please try later. Thank you.";
             }
         } else {
             try {
-                
+
                 $queryDailyLine = DailyLineTarget::select('id', 'hr_line_id', 'hour', 'target_qty', 'temp_target_qty', 'hr_floor_id')
                         ->where('production_date', $request->production_date)->where('hr_unit_id', $request->unit_id)
                         ->where('opr_id', $request->opr_id);
@@ -1323,14 +1394,14 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 $dailyLineTarget = $queryDailyLine->get();
 
                 $data['daily_target'] = $queryDailyLine->get()->keyBy('hr_line_id')->groupBy('hr_floor_id', true);
-                
+
                 // $lineId = collect($dailyLineTarget)->pluck('hr_line_id');
                 $lineId = collect($dailyLineTarget)->pluck('hr_line_id');
                 $hourData = DB::table('hourly_production_outputs as h')
-                                ->select('h.production_date', 'pt.hr_unit_id as prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id', 
-                                DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"), 
-                                DB::raw("CASE WHEN pt.target_qty = 0 THEN pt.temp_target_qty ELSE pt.target_qty END as target_qty"), 
-                                'h.nth_hour', 'h.prod_qty', 
+                                ->select('h.production_date', 'pt.hr_unit_id as prod_unit_id', 'pt.hr_floor_id', 'h.hr_line_id',
+                                DB::raw("CASE WHEN pt.hour = 0 THEN '10' ELSE pt.hour END as production_hrs"),
+                                DB::raw("CASE WHEN pt.target_qty = 0 THEN pt.temp_target_qty ELSE pt.target_qty END as target_qty"),
+                                'h.nth_hour', 'h.prod_qty',
                                 DB::raw("'0' as daily_total"),
                                 'dp.stl_id'
                                 // 'dp.prod_qty as daily_total'
@@ -1354,13 +1425,13 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 // Calculating Present Man Power
                 $attendanceTable = null;
                 switch ($request->unit_id) {
-                    case 1: 
+                    case 1:
                         $attendanceTable = 'hr_attendance_mbm';
                         break;
-                    case 2: 
+                    case 2:
                         $attendanceTable = 'hr_attendance_ceil';
                         break;
-                    case 3: 
+                    case 3:
                         $attendanceTable = 'hr_attendance_aql';
                         break;
                     default:
@@ -1401,12 +1472,12 @@ class StyleWiseFinishHourlyProductionController extends Controller
                     $hData->smv = isset($styleInfos[$hData->stl_id]) && isset($styleInfos[$hData->stl_id]->production_smv) && (int)$styleInfos[$hData->stl_id]->production_smv > 0 ? $styleInfos[$hData->stl_id]->production_smv : $styleInfos[$hData->stl_id]->stl_smv;
                     $hData->buyer = isset($styleInfos[$hData->stl_id]) && isset($styleInfos[$hData->stl_id]->b_shortname) ? $styleInfos[$hData->stl_id]->b_shortname : '-';
                     $hData->prd_type_name = isset($styleInfos[$hData->stl_id]) && isset($styleInfos[$hData->stl_id]->prd_type_name) ? $styleInfos[$hData->stl_id]->prd_type_name : '-';
-                    
+
                     return $hData;
                 })->groupBy(['hr_floor_id', 'hr_line_id','stl_id', 'nth_hour'])->map(function($floorQ, $fk) use (&$main, $largestNthHour, $manPowerByLine, $lineNamesById) {
-                    
+
                     collect($floorQ)->map(function($lineQ, $lk) use (&$main, $fk, &$largestNthHour, $manPowerByLine, $lineNamesById) {
-                        
+
                         collect($lineQ)->map(function($stlQ, $sk) use (&$main, $fk, $lk, &$largestNthHour, $manPowerByLine, $lineNamesById) {
                             // dd($stlQ, $sk);
 
@@ -1421,14 +1492,14 @@ class StyleWiseFinishHourlyProductionController extends Controller
                                 $main[$fk][$lk][$sk]['production_hours'] = (int)$hQ->first()->production_hrs;
                                 $main[$fk][$lk][$sk]['target_quantity'] = (int)$hQ->first()->target_qty;
                                 $main[$fk][$lk][$sk]['mp'] = (float)$manPowerByLine[$lk];
-                                
+
                                 $maxNthHrOnThisItr = $hQ->max('nth_hour');
                                 if ($largestNthHour < $maxNthHrOnThisItr) {
                                     $largestNthHour = $maxNthHrOnThisItr;
                                 }
                                 return $hQ;
                             });
-                           
+
                         });
                         return $lineQ;
                     });
@@ -1439,21 +1510,21 @@ class StyleWiseFinishHourlyProductionController extends Controller
                     collect($floorQ)->map(function($lineQ, $lineK) use (&$main, &$largestNthHour, $floorK) {
 
                         collect($lineQ)->map(function($stlQ, $sk) use (&$main, &$largestNthHour, $floorK, $lineK) {
-                        
+
                             $main[$floorK][$lineK][$sk]['total_production'] = collect($stlQ['hours'])->sum();
                             $main[$floorK][$lineK][$sk]['balance_production'] = $main[$floorK][$lineK][$sk]['target_quantity'] - $main[$floorK][$lineK][$sk]['total_production'];
                             $main[$floorK][$lineK][$sk]['average_target'] = round($main[$floorK][$lineK][$sk]['target_quantity'] / $main[$floorK][$lineK][$sk]['production_hours']);
                             $lastHour = array_key_last($main[$floorK][$lineK][$sk]['hours']); // entryed hours
-                    
+
                             if ($lastHour >= $main[$floorK][$lineK][$sk]['production_hours']) {
                                 $main[$floorK][$lineK][$sk]['current_target'] = $main[$floorK][$lineK][$sk]['balance_production'];
-                                
+
                                 if ($largestNthHour < $lastHour) {
                                     $largestNthHour = $lastHour;
                                 }
                             } else {
                                 $main[$floorK][$lineK][$sk]['current_target'] = round($main[$floorK][$lineK][$sk]['balance_production']/($main[$floorK][$lineK][$sk]['production_hours'] - $lastHour));
-                                
+
                                 if ($largestNthHour < $main[$floorK][$lineK][$sk]['production_hours']) {
                                     $largestNthHour = $main[$floorK][$lineK][$sk]['production_hours'];
                                 }
@@ -1477,12 +1548,12 @@ class StyleWiseFinishHourlyProductionController extends Controller
                         });
                     });
                 });
-            
+
                 $head = [];
-                for ($i=0; $i <= $largestNthHour; $i++) { 
+                for ($i=0; $i <= $largestNthHour; $i++) {
                     $head[$i] = $i;
                 }
-        
+
                 $summary = [];
                 $summary['hours'] = collect($main)->map(function($q) use ($head) {
                     return collect($q)->map(function ($_q) use ($head) {
@@ -1518,8 +1589,8 @@ class StyleWiseFinishHourlyProductionController extends Controller
                 });
                 $summary['total_total_production'] = collect($summary['total_production'])->sum();
                 $summary['total_balance_productions'] = collect($summary['balance_production'])->sum();
-                
-                
+
+
                 $data['summary'] = $summary;
                 $data['value'] = $main;
                 // dd($main);
@@ -1528,10 +1599,10 @@ class StyleWiseFinishHourlyProductionController extends Controller
 
             } catch (\Throwable $e) {
                 Log::debug($e->getMessage());
-    
+
                 $data['message'] = "Something went worng while generating report. Please try later. Thank you.";
             }
-            
+
         }
         // dd($data);
         return response()->json($data, $statusCode);
@@ -1576,24 +1647,24 @@ class StyleWiseFinishHourlyProductionController extends Controller
     //                         ->orWhere('pcls.is_finishing_close', '!=', true);
     //                 });
     //             })->distinct()->get()->toArray();
-             
+
     //     $styles = DB::table("mr_purchase_order as po")
     //         ->select("s.stl_id", "s.stl_no as e_stl_no", "oe.order_code", "po.po_no")
     //         ->whereIn('po_id', $poIds)
     //         ->leftJoin("mr_order_entry as oe", "oe.order_id", "po.mr_order_entry_order_id")
     //         ->leftJoin("mr_style as s", "s.stl_id", "oe.mr_style_stl_id")
     //         ->get();
-           
+
     //     $target_date = DB::table('pt_sewing_daily_line_targets as tgt')
     //             ->leftJoin("daily_line_style_targets as dlst", "dlst.pt_sewing_id", "tgt.id")
     //             ->select("dlst.*", DB::raw('SUM(dlst.target_qty) as target_qty'), "tgt.hr_line_id", "tgt.hr_floor_id")
     //             ->where('tgt.hr_unit_id', $request->unit_id)
     //             ->where('tgt.production_date', $request->production_date)
     //             ->where("tgt.opr_id", $request->opr_id)
-    //             ->whereIn("tgt.hr_floor_id", $request->floors) 
+    //             ->whereIn("tgt.hr_floor_id", $request->floors)
     //             ->groupBy('style_id')
     //             ->get()->keyBy('style_id');
-                
+
     //     $styles->map(function ($q) use ($target_date) {
     //         $q->lines_style_for_target = isset($target_date[$q->stl_id]) ? $target_date[$q->stl_id]->target_qty : 0;
     //         return $q;
@@ -1647,7 +1718,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
 
         $target_date = DB::table('pt_sewing_daily_line_targets as tgt')
             ->leftJoin("daily_line_style_targets as dlst", "dlst.pt_sewing_id", "tgt.id")
-            ->select("dlst.style_id", DB::raw('SUM(dlst.target_qty) as target_qty'))
+            ->select("dlst.style_id", DB::raw('SUM(dlst.target_qty) as target_qty'), "dlst.stl_no")
             ->where('tgt.hr_unit_id', $request->unit_id)
             ->where('tgt.production_date', $request->production_date)
             ->where('tgt.opr_id', $request->opr_id)
@@ -1657,8 +1728,12 @@ class StyleWiseFinishHourlyProductionController extends Controller
             ->get()
             ->keyBy('style_id');
 
+        // dump($target_date);
+
         $styles->map(function ($q) use ($target_date) {
+            $q->e_stl_no = $target_date[$q->stl_id]->stl_no ?? $q->e_stl_no;
             $q->lines_style_for_target = $target_date[$q->stl_id]->target_qty ?? 0;
+
             return $q;
         });
         $stylesAll = collect($styles)->sortByDesc('lines_style_for_target')->values()->toArray();
@@ -1670,13 +1745,29 @@ class StyleWiseFinishHourlyProductionController extends Controller
         $search_text = $request->search ?? null;
         $data = [];
         $data = DB::table("mr_order_entry as oe")
+            ->select(
+                "s.stl_id", 
+                DB::raw("CASE WHEN oo.style IS NOT NULL THEN oo.style ELSE s.stl_no END as e_stl_no"),
+                // "s.stl_no as e_stl_no", 
+                DB::raw("CONCAT_WS('-', CASE WHEN oo.style IS NOT NULL THEN oo.style ELSE s.stl_no END, se.se_name, s.stl_year) as stl_no_name"))
             ->leftJoin("mr_purchase_order as po", "oe.order_id", "po.mr_order_entry_order_id")
             ->leftJoin("mr_style as s", "oe.mr_style_stl_id", "s.stl_id")
-            ->select("s.stl_id", "s.stl_no as e_stl_no", DB::raw("CONCAT_WS('-', s.stl_no, se.se_name, s.stl_year) as stl_no_name"))
+            ->leftJoin("mbm_os.os_orders as oo", "oo.mr_order_id", "oe.order_id")
+            ->leftJoin("mbm_os.os_order_color as ooc", function ($q) {
+                $q->on('oo.id', '=', 'ooc.os_order_id')
+                ->whereColumn('po.po_id', 'ooc.po_id');
+            })
             ->leftJoin("mr_season as se", "s.mr_season_se_id", "se.se_id")
             ->where(function ($q) use ($search_text) {
+                // is search text contains GSLB then perform where search on oo.style column
+                if (substr($search_text, 0, 4) === 'GSLB') {
+                    $q->where("oo.style", 'LIKE', $search_text);
+                } else {
                     $q->where('s.stl_no', 'LIKE', "%{$search_text}%")
                         ->orWhere('s.stl_id', 'LIKE', "%{$search_text}%");
+                }
+                // else search on s.stl_no
+                    
             })
             ->groupBy("s.stl_id")
             ->get();

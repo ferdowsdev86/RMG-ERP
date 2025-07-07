@@ -43,6 +43,8 @@ class DailyProduction extends Model
         'e_clr_name',
         'created_by',
         'updated_by',
+        'hr_line_id',
+        'os_order_id'
     ];
 
     protected $dates = [

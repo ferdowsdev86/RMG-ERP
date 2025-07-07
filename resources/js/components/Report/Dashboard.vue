@@ -12,16 +12,24 @@
                     <div id="unitShow" class="sidepanel production-sidepa ml-5"> 
                         <div class="row">
                             <div class="col p-0 pr-1 mr-3">
-                                <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
+                                <!-- <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
                                     <input type="checkbox" v-model="unit_check_all" class="custom-control-input bg-primary unit" id="unit_check_all" @change="unitCheckAll($event)">
                                     <label class="custom-control-label" for="unit_check_all"> <p>ALL</p></label>
-                                  </div>
+                                  </div> -->
+                                <a data-toggle="tooltip" @click="unitCheckAllBtn" data-placement="top" title="" data-original-title="ALL Unit" :class="unit_check_all === true?'nav-year-active':''" class="nav-year nav-year-all">
+                                    ALL
+                                </a>
                             </div>
                             <div class="col p-0 pr-1 mr-3" v-for="(unit, key) in unitList">
-                              <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
-                                <input type="checkbox" v-model="fields.unit" class="custom-control-input bg-primary unit" :id="'unit-'+key" :value="unit.id" @change="unitChange">
-                                <label class="custom-control-label" :for="'unit-'+key"> <p>{{ unit.name }}</p></label>
-                              </div>
+                                <!-- <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
+                                    <input type="checkbox" v-model="fields.unit" class="custom-control-input bg-primary unit" :id="'unit-'+key" :value="unit.id" @change="unitChange">
+                                    <label class="custom-control-label" :for="'unit-'+key"> <p>{{ unit.name }}</p></label>
+                                </div> -->
+                                <!-- fields.unit.includes(unit.id) -->
+                                <!-- fields.unit.includes(unit.id) && fields.unit.length !== unitList.length -->
+                                <a @click="unitChangeBtn(unit.id)" :class="['nav-year', { 'nav-year-active': fields.unit.includes(unit.id) && fields.unit.length !== unitList.length }]" data-toggle="tooltip" data-placement="top" title="" :data-original-title="unit.name">
+                                   {{ unit.name }}
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -107,7 +115,9 @@
                                     </table>
                                     <table class="table table-sm table-bordered w-100 mb-1">
                                         <tr>
-                                            <td colspan="4" class="text-center">MMR - {{ load_data.summary.mmr }}</td>
+                                            <td colspan="4" class="text-center">
+                                                <h4 class="text-success">MMR - {{ load_data.summary.mmr }}</h4>
+                                            </td>
                                         </tr>
                                     </table>
                                     <table class="table table-sm table-bordered w-100 mb-1">
@@ -122,15 +132,23 @@
                                         <tbody>
                                             <tr>
                                                 <td class="text-center table-active">Day</td>
-                                                <td class="text-center"></td>
+                                                <td class="text-center">{{ load_data.summary.day_plan_ot_hour }}</td>
                                                 <td class="text-center">{{ load_data.summary.day_ot_hour }}</td>
-                                                <td class="text-center"></td>
+                                                <td class="text-center">
+                                                    <b :class="getShortfallClass(parseInt(load_data.summary.day_ot_hour)-parseInt(load_data.summary.day_plan_ot_hour))">
+                                                        {{ load_data.summary.day_var_ot_hour }}%
+                                                    </b>
+                                                </td>
                                             </tr>
                                             <tr>
                                                 <td class="text-center table-active">MTD</td>
-                                                <td class="text-center"></td>
+                                                <td class="text-center">{{ load_data.summary.mtd_plan_ot_hour }}</td>
                                                 <td class="text-center">{{ load_data.summary.mtd_ot_hour }}</td>
-                                                <td class="text-center"></td>
+                                                <td class="text-center">
+                                                    <b :class="getShortfallClass(parseInt(load_data.summary.mtd_ot_hour)-parseInt(load_data.summary.mtd_plan_ot_hour))">
+                                                        {{ load_data.summary.mtd_var_ot_hour }}%
+                                                    </b>
+                                                </td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -192,46 +210,60 @@
                         </div>
                     </div>
                     <div class="col-sm-5 p-2">
-                        <div class="panel">
-                            <div class="panel-heading"><h4 class="">Efficiency </h4></div>
-                            <div class="panel-body table-responsive">
-                                <table class="table table-sm table-bordered w-100 mb-1">
-                                    <thead>
-                                        <tr>
-                                            <th class="text-center bg-custom text-white"></th>
-                                            <th class="text-center bg-custom text-white">ManPower</th>
-                                            <th nowrap class="text-center bg-custom text-white">Avg W. H</th>
-                                            <th nowrap class="text-center bg-custom text-white">Plan</th>
-                                            <th nowrap class="text-center bg-custom text-white">Achieve</th>
-                                            <th nowrap class="text-center bg-custom text-white">Man Hours</th>
-                                            <!-- <th nowrap class="text-center bg-custom text-white">Avg SMV</th> -->
-                                            <th nowrap class="text-center bg-custom text-white">
-                                                <a data-toggle="tooltip" data-placement="top" title="Achieve Efficiency (%)" data-original-title="Achieve Efficiency (%)">Ach. Eff.(%)</a>
-                                            </th>
-                                            
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td class="text-center table-active">Day</td>
-                                            <td class="text-center">{{ eff_data.summary.daily_number_worker }}</td>
-                                            <td class="text-center">{{ eff_data.summary.daily_avg_w_h }}</td>
-                                            <td class="text-center">{{ load_data.summary.prod.sewing.daily_plan_target }}</td>
-                                            <td class="text-center">{{ load_data.summary.prod.sewing.daily_prod_qty }}</td>
-                                            <td class="text-center">{{ eff_data.summary.daily_man_hrs }}</td>
-                                            <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_eff).toFixed(2) }}%</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-center table-active">MTD</td>
-                                            <td class="text-center">{{ eff_data.summary.mtd_number_worker }}</td>
-                                            <td class="text-center">{{ eff_data.summary.mtd_avg_w_h }}</td>
-                                            <td class="text-center">{{ load_data.summary.prod.sewing.mtd_plan_target }}</td>
-                                            <td class="text-center">{{ load_data.summary.prod.sewing.mtd_prod_qty }}</td>
-                                            <td class="text-center">{{ eff_data.summary.mtd_man_hrs }}</td>
-                                            <td class="text-center">{{ parseFloat(eff_data.summary.mtd_actual_eff).toFixed(2) }}%</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                        <div class="eff_section">
+                            <div class="panel">
+                                <div class="panel-heading"><h4 class="">Efficiency </h4></div>
+                                <div class="panel-body table-responsive">
+                                    <table class="table table-sm table-bordered w-100 mb-1">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center bg-custom text-white"></th>
+                                                <th class="text-center bg-custom text-white">ManPower</th>
+                                                <th nowrap class="text-center bg-custom text-white">Avg W. H</th>
+                                                <th nowrap class="text-center bg-custom text-white">Plan</th>
+                                                <th nowrap class="text-center bg-custom text-white">Achieve</th>
+                                                <th nowrap class="text-center bg-custom text-white">Man Hours</th>
+                                                <!-- <th nowrap class="text-center bg-custom text-white">Avg SMV</th> 
+                                                -->
+                                                <th nowrap class="text-center bg-custom text-white">
+                                                    <a data-toggle="tooltip" data-placement="top" title="Plan Efficiency (%)" data-original-title="Plan Efficiency (%)">Plan Eff.(%)</a>
+                                                </th>
+                                                <th nowrap class="text-center bg-custom text-white">
+                                                    <a data-toggle="tooltip" data-placement="top" title="Achieve Efficiency (%)" data-original-title="Achieve Efficiency (%)">Ach. Eff.(%)</a>
+                                                </th>
+                                                
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td class="text-center table-active">Day</td>
+                                                <td class="text-center">{{ eff_data.summary.daily_number_worker }}</td>
+                                                <td class="text-center">{{ eff_data.summary.daily_avg_w_h }}</td>
+                                                <td class="text-center">{{ load_data.summary.prod.sewing.daily_plan_target }}</td>
+                                                <td class="text-center">{{ load_data.summary.prod.sewing.daily_prod_qty }}</td>
+                                                <td class="text-center">{{ eff_data.summary.daily_man_hrs }}</td>
+                                                <td class="text-center">{{ parseFloat(eff_data.summary.daily_plan_eff).toFixed(2) }}%</td>
+                                                <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_eff).toFixed(2) }}%</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-center table-active">MTD</td>
+                                                <td class="text-center">{{ eff_data.summary.mtd_number_worker }}</td>
+                                                <td class="text-center">{{ eff_data.summary.mtd_avg_w_h }}</td>
+                                                <td class="text-center">{{ load_data.summary.prod.sewing.mtd_plan_target }}</td>
+                                                <td class="text-center">{{ load_data.summary.prod.sewing.mtd_prod_qty }}</td>
+                                                <td class="text-center">{{ eff_data.summary.mtd_man_hrs }}</td>
+                                                <td class="text-center">{{ parseFloat(eff_data.summary.mtd_plan_eff).toFixed(2) }}%</td>
+                                                <td class="text-center">{{ parseFloat(eff_data.summary.mtd_actual_eff).toFixed(2) }}%</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                
+                            </div>
+                            <div class="panel">
+                                <div class="panel-body">
+                                    <div ref="EfficiencyLineChart" style="width: 100%; height: 214px;"></div>
+                                </div>
                             </div>
                             <div v-if="eff_data.loader" class="overlay"></div>
                         </div>
@@ -244,7 +276,13 @@
 </template>
 
 <script>
-import moment from 'moment'
+import moment from 'moment';
+import * as echarts from 'echarts/core';
+import { BarChart, PieChart, LineChart } from 'echarts/charts';
+import { TooltipComponent, GridComponent, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent } from 'echarts/components';
+import { CanvasRenderer } from 'echarts/renderers';
+echarts.use([BarChart, PieChart, LineChart, TooltipComponent, GridComponent, CanvasRenderer, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent ]);
+
 export default {
     name: "OverallGroupStatus",
     components: {
@@ -279,7 +317,9 @@ export default {
             eff_data: {
                 loader: false,
                 data: {},
-                summary: {}
+                summary: {},
+                date_wise_data: {},
+                date_wise_summary: {},
             },
             unit_check_all: true,
         };
@@ -328,7 +368,8 @@ export default {
             })
             .then(response => {
                 if(response.data.type === 'success'){
-                    this.eff_data.data = response.data.data;
+                    this.eff_data.data = response.data.data.summary;
+                    this.eff_data.date_wise_data = response.data.data.date_wise;
                     this.loadUnitEffWiseData();
                     this.eff_data.loader = false;
                 }else{
@@ -345,6 +386,22 @@ export default {
         },
         unitChange() {
             this.unit_check_all = this.fields.unit.length === this.unitList.length;
+            this.loadUnitWiseData();
+        },
+        unitChangeBtn(unitId) {
+            this.fields.unit = [unitId];
+            this.unit_check_all = this.fields.unit.length === this.unitList.length;
+            this.loadUnitWiseData();
+        },
+        unitCheckAllBtn() {
+            if(this.unit_check_all) {
+                this.unit_check_all = false;
+                this.fields.unit = [];
+            } else {
+                this.unit_check_all = true;
+                this.fields.unit = [1,2,3];
+            }
+            
             this.loadUnitWiseData();
         },
         unitCheckAll(event) {
@@ -480,6 +537,12 @@ export default {
                 if (this.load_data.summary.mmr > 0 && this.fields.unit.length > 1) {
                     this.load_data.summary.mmr = parseFloat(this.load_data.summary.mmr / this.fields.unit.length).toFixed(2);
                 }
+                if (this.load_data.summary.day_var_ot_hour > 0 && this.fields.unit.length > 1) {
+                    this.load_data.summary.day_var_ot_hour = parseFloat(this.load_data.summary.day_var_ot_hour / this.fields.unit.length).toFixed(2);
+                }
+                if (this.load_data.summary.mtd_var_ot_hour > 0 && this.fields.unit.length > 1) {
+                    this.load_data.summary.mtd_var_ot_hour = parseFloat(this.load_data.summary.mtd_var_ot_hour / this.fields.unit.length).toFixed(2);
+                }
             }
         },
         loadUnitEffWiseData() {
@@ -495,6 +558,12 @@ export default {
                         this.eff_data.summary[key] += (unitData[key]);
                     });
                 });
+                if(this.eff_data.summary.daily_plan_eff > 0 && this.fields.unit.length > 1) {
+                    this.eff_data.summary.daily_plan_eff = (this.eff_data.summary.daily_plan_eff/this.fields.unit.length);
+                }
+                if(this.eff_data.summary.mtd_plan_eff > 0 && this.fields.unit.length > 1) {
+                    this.eff_data.summary.mtd_plan_eff = (this.eff_data.summary.mtd_plan_eff/this.fields.unit.length);
+                }
                 if(this.eff_data.summary.daily_actual_eff > 0 && this.fields.unit.length > 1) {
                     this.eff_data.summary.daily_actual_eff = (this.eff_data.summary.daily_actual_eff/this.fields.unit.length);
                 }
@@ -513,8 +582,127 @@ export default {
                 if(this.eff_data.summary.mtd_avg_w_h > 0 && this.fields.unit.length > 1) {
                     this.eff_data.summary.mtd_avg_w_h = parseFloat(this.eff_data.summary.mtd_avg_w_h/this.fields.unit.length).toFixed(2);
                 }
+                
+                this.efficiencyLineChart();
             }
         },
+        efficiencyLineChart() {
+
+            const effiChartContainer = this.$refs.EfficiencyLineChart;
+            if (!effiChartContainer) return;
+
+            const chart = echarts.init(effiChartContainer);
+
+            this.eff_data.date_wise_summary = {};
+
+            Object.keys(this.eff_data.date_wise_data).forEach(date => {
+                if (!this.eff_data.date_wise_summary[date]) {
+                    this.eff_data.date_wise_summary[date] = {
+                        plan_eff: 0,
+                        actual_eff: 0,
+                    };
+                }
+
+                this.fields.unit.forEach(unit => {
+                    const unitData = this.eff_data.date_wise_data[date][unit] || {};
+                    this.eff_data.date_wise_summary[date].plan_eff += unitData.plan_eff || 0;
+                    this.eff_data.date_wise_summary[date].actual_eff += unitData.actual_eff || 0;
+                });
+
+                const unitCount = this.fields.unit.length;
+                if (unitCount > 0) {
+                    this.eff_data.date_wise_summary[date].plan_eff = parseFloat(
+                        (this.eff_data.date_wise_summary[date].plan_eff / unitCount).toFixed(2)
+                    );
+                    this.eff_data.date_wise_summary[date].actual_eff = parseFloat(
+                        (this.eff_data.date_wise_summary[date].actual_eff / unitCount).toFixed(2)
+                    );
+                }
+            });
+
+            const labels = Object.keys(this.eff_data.date_wise_summary).sort();
+
+            const actualData = labels.map(date => this.eff_data.date_wise_summary[date].actual_eff);
+            const planData = labels.map(date => this.eff_data.date_wise_summary[date].plan_eff);
+            
+            const options = {
+              tooltip: {
+                trigger: 'axis',
+                formatter: params => {
+                  let tooltip = `${params[0].axisValue}<br/>`;
+                  params.forEach(item => {
+                    tooltip += `${item.marker} ${item.seriesName}: ${item.data}%<br/>`;
+                  });
+                  return tooltip;
+                }
+              },
+              legend: {
+                data: ['Actual Efficiency', 'Planned Efficiency']
+              },
+              grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+              },
+              xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: labels,
+                axisLabel: {
+                  rotate: 60,
+                  formatter: val => val.split('-')[2]
+                }
+              },
+              yAxis: {
+                type: 'value',
+                name: 'Efficiency %',
+                min: 0,
+                max: 100
+              },
+              series: [
+                {
+                  name: 'Actual Efficiency',
+                  type: 'line',
+                  data: actualData,
+                  smooth: true,
+                  lineStyle: { color: '#4CAF50' },
+                  markLine: {
+                    silent: false,
+                    symbol: 'none',
+                    data: [
+                      {
+                        yAxis: 80,
+                        lineStyle: {
+                          color: 'red',
+                          type: 'dashed',
+                          width: 2
+                        },
+                        label: {
+                          formatter: 'Target 80%',
+                          position: 'end',
+                          color: 'red',
+                          fontWeight: 'bold'
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  name: 'Planned Efficiency',
+                  type: 'line',
+                  data: planData,
+                  smooth: true,
+                  lineStyle: { color: '#2196F3' }
+                }
+              ]
+            };
+
+            chart.setOption(options);
+            this.effiChart = chart;
+
+            window.addEventListener('resize', () => chart.resize());
+        }
     },
 };
 </script>
@@ -623,6 +811,8 @@ export default {
     }
     .nav-year {
         border-radius: 5px;
+        width: 60px;
+        text-align: center;
     }
     .table-head-menu {
         font-size: 16px;
@@ -632,11 +822,30 @@ export default {
         border-radius: 7px;
     }
     .table-indigo {
-        background-color: #b792ff;
+        /*background-color: #b792ff;*/
+        background-color: #bfa8ea;
         color: #fff;
+        border: 1px solid #b188ff !important;
     }
     .middle-tr td {
         padding-top: 5px;
         padding-bottom: 5px;
+    }
+    .eff_section {
+        position: relative
+    }
+    .nav-year-active {
+        background: #0db5c8;
+        background: -moz-linear-gradient(left,#0db5c8 0,#089bab 100%);
+        background: -webkit-gradient(left top,right top,color-stop(0,#0db5c8),color-stop(100%,#089bab));
+        background: -webkit-linear-gradient(left, #0db5c8 0, #089bab 100%);
+        background: -o-linear-gradient(left,#0db5c8 0,#089bab 100%);
+        background: -ms-linear-gradient(left,#0db5c8 0,#089bab 100%);
+        background: linear-gradient(to right, #0db5c8 0, #089bab 100%) !important;
+        color: #fff !important;
+    }
+    .nav-year-all:hover {
+        background: unset !important;
+        color: unset !important;
     }
 </style>

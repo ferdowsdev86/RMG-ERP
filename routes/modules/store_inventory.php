@@ -360,9 +360,16 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::group(['middleware' => ['can:Claim Roll View']], function () {
         Route::resource('claimed-rolls', FabricClaimedRollController::class)->only(['index']);
     });
+    Route::group(['middleware' => ['can:Claim Roll Return']], function () {
+        Route::patch('claimed-rolls/{roll}/return', 'FabricClaimedRollController@reutrnFromClaim');
+    });
 
     Route::group(['middleware' => ['can:Delete Roll View']], function () {
         Route::resource('deleted-rolls', FabricDeletedRollController::class)->only(['index']);
+    });
+
+    Route::group(['middleware' => ['can:Delete Roll Return']], function () {
+        Route::patch('deleted-rolls/{roll}/return', 'FabricDeletedRollController@reutrnFromDelete');
     });
 
     Route::group(['middleware' => ['can:Roll back From Manual Issue']], function () {

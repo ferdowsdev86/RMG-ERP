@@ -128,15 +128,14 @@ class TrialBalanceController extends Controller
             ->get()
             ->keyBy('id');
         $opBals = [];
-        foreach($openingBalances2 as $openingBalances1){
-            $opBals[$openingBalances1->id] = [
-                'id' => $openingBalances1->id,
-                'name' => $openingBalances1->name,
-                'code' => $openingBalances1->code,
-                'opening_balance' => $openingBalances[$openingBalances1->id]->op_bal + $openingBalances1->op_bal,
+        foreach($openingBalances as $op_ftc){
+            $opBals[$op_ftc->id] = [
+                'id' => $op_ftc->id,
+                'name' => $op_ftc->name,
+                'code' => $op_ftc->code,
+                'opening_balance' => isset($openingBalances2[$op_ftc->id]) ? $openingBalances2[$op_ftc->id]->op_bal + $op_ftc->op_bal : $op_ftc->op_bal,
             ];
         }
-        // dd($opBals);
 
         // Fetch transactions within the period
         $transactions = DB::table('pms.chart_of_accounts as coa')
@@ -159,29 +158,115 @@ class TrialBalanceController extends Controller
             ->get()
             ->keyBy('id');
 
-        $trade_payable_local = SupplierLedgers::with(['entry'])
-        ->when(!empty($unit_id) && !in_array(-1, $unit_id), function($q) use ($unit_id){
-            $q->whereHas('entry', function($r) use ($unit_id){
-                $r->whereIn('unit_id', $unit_id);
-            });
-        })
-        ->whereDate('date', '<', $request->from_date)
-        ->where('coa_id', 181)
-        ->selectRaw(
-            DB::raw("sum(debit - credit) as outstanding")
-        )->first();
+        // $trade_payable_local = SupplierLedgers::with(['entry'])
+        // ->when(!empty($unit_id) && !in_array(-1, $unit_id), function($q) use ($unit_id){
+        //     $q->whereHas('entry', function($r) use ($unit_id){
+        //         $r->whereIn('unit_id', $unit_id);
+        //     });
+        // })
+        // ->whereDate('date', '<', $request->from_date)
+        // ->whereDate('date', '>=', $openingDate)
+        // ->where('coa_id', 181)
+        // ->selectRaw(
+        //     DB::raw("sum(debit - credit) as outstanding")
+        // )->first();
 
-        $trade_payable_project = SupplierLedgers::with(['entry'])
-        ->when(!empty($unit_id) && !in_array(-1, $unit_id), function($q) use ($unit_id){
-            $q->whereHas('entry', function($r) use ($unit_id){
-                $r->whereIn('unit_id', $unit_id);
-            });
-        })
-        ->whereDate('date', '<', $request->from_date)
-        ->where('coa_id', 182)
-        ->selectRaw(
-            DB::raw("sum(debit - credit) as outstanding")
-        )->first();
+        // $trade_payable_local = SupplierLedgers::with(['entry.unit'])
+        //     ->when($unit_id, function($q) use ($unit_id){
+        //         $q->whereHas('entry.unit', function($r) use ($unit_id){
+        //             $r->whereIn('unit_id', $unit_id);
+        //         });
+        //     })
+        //     ->whereDate('date', '<', $request->from_date)
+        //     ->where('date', '>=', '2024-10-31')
+        //     ->whereNotIn('supplier_type', [7, 11])
+        //     ->where('supplier_id', '>', 0)
+        //     ->where('entry_id', '>', 0)
+        //     ->selectRaw("SUM(debit)-SUM(credit) as opening")
+        //     ->first();
+        
+        $tpl = SupplierLedgers::with(['entry.unit'])
+            ->when($unit_id, function($q) use ($unit_id){
+                $q->whereHas('entry.unit', function($r) use ($unit_id){
+                    $r->whereIn('unit_id', $unit_id);
+                });
+            })
+            ->where('coa_id', 181)
+            ->where('date', '<', $startDate)
+            ->where('date', '>=', $openingDate)
+            ->where('entry_id', '>', 0)
+            ->where('supplier_id', '>', 0)
+            ->whereNotIn('supplier_type', [7, 11])
+            ->selectRaw("SUM(debit - credit) as outstanding")
+            ->groupBy('supplier_id')
+            ->get();
+
+        $tpl1 = SupplierLedgers::with(['entry.unit'])
+            ->when($unit_id, function($q) use ($unit_id){
+                $q->whereHas('entry.unit', function($r) use ($unit_id){
+                    $r->whereIn('unit_id', $unit_id);
+                });
+            })
+            ->where('coa_id', 181)
+            ->where('date', '<', $startDate)
+            ->where('date', '>', $openingDate)
+            ->where('entry_id', '>', 0)
+            ->where('supplier_id', '>', 0)
+            ->whereNotIn('supplier_type', [7, 11])
+            ->selectRaw("SUM(debit - credit) as outstanding")
+            ->groupBy('supplier_id')
+            ->get();
+        
+        $tpl = collect($tpl)->sum('outstanding') + collect($tpl1)->sum('outstanding');
+        // dd($tpl ?? 0);
+        // dd($trade_payable_local);
+        // dd(collect($trade_payable_local)->sum('opening'), collect($trade_payable_local1)->sum('opening'), collect($trade_payable_local)->sum('opening') + collect($trade_payable_local1)->sum('opening'));
+
+        // $trade_payable_project = SupplierLedgers::with(['entry'])
+        // ->when(!empty($unit_id) && !in_array(-1, $unit_id), function($q) use ($unit_id){
+        //     $q->whereHas('entry', function($r) use ($unit_id){
+        //         $r->whereIn('unit_id', $unit_id);
+        //     });
+        // })
+        // ->whereDate('date', '<', $request->from_date)
+        // ->where('coa_id', 182)
+        // ->selectRaw(
+        //     DB::raw("sum(debit - credit) as outstanding")
+        // )->first();
+
+        $tpp = SupplierLedgers::with(['entry.unit'])
+            ->when($unit_id, function($q) use ($unit_id){
+                $q->whereHas('entry.unit', function($r) use ($unit_id){
+                    $r->whereIn('unit_id', $unit_id);
+                });
+            })
+            ->where('coa_id', 182)
+            ->where('date', '<', $startDate)
+            ->where('date', '>=', $openingDate)
+            ->where('entry_id', '>', 0)
+            ->where('supplier_id', '>', 0)
+            ->whereNotIn('supplier_type', [7, 11])
+            ->selectRaw("SUM(debit - credit) as outstanding")
+            ->groupBy('supplier_id')
+            ->get();
+
+        $tpp1 = SupplierLedgers::with(['entry.unit'])
+            ->when($unit_id, function($q) use ($unit_id){
+                $q->whereHas('entry.unit', function($r) use ($unit_id){
+                    $r->whereIn('unit_id', $unit_id);
+                });
+            })
+            ->where('coa_id', 182)
+            ->where('date', '<', $startDate)
+            ->where('date', '>', $openingDate)
+            ->where('entry_id', '>', 0)
+            ->where('supplier_id', '>', 0)
+            ->whereNotIn('supplier_type', [7, 11])
+            ->selectRaw("SUM(debit - credit) as outstanding")
+            ->groupBy('supplier_id')
+            ->get();
+        
+        $tpp = collect($tpp)->sum('outstanding') + collect($tpp1)->sum('outstanding');
         
         $units = "";
         if(!in_array(-1, $unit_id)){
@@ -190,7 +275,7 @@ class TrialBalanceController extends Controller
                 $units .= $uni[$ij].', ';
             }
         }
-
+ 
         return response()->json([
             'accounts' => $leadger_heads,
             'op_bal' => $op_bal,
@@ -200,8 +285,8 @@ class TrialBalanceController extends Controller
             'start_date' => $request->from_date,
             'end_date'   => $request->to_date,
             'genrated_at' => date('d F, Y h:i: A'),
-            'trade_payable_local_balance' => $trade_payable_local ? $trade_payable_local->outstanding : 0,
-            'trade_payable_project_balance' => $trade_payable_project ? $trade_payable_project->outstanding : 0
+            'trade_payable_local_balance' => $tpl ?? 0,
+            'trade_payable_project_balance' => $tpp ?? 0
         ]);
     }
 }

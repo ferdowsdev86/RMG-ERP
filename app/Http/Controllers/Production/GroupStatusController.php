@@ -8,6 +8,7 @@ use App\Repository\Hr\AttendanceRepository;
 use App\Repository\Hr\EmployeeRepository;
 use App\Services\BaseService;
 use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use DB;
 use Illuminate\Http\Request;
 
@@ -53,10 +54,17 @@ class GroupStatusController extends Controller
             if(count($leave) > 0) {
                 $leave = array_combine($leave, $leaveWithKey);
             }
+            // benefit
+            $benAsIds = collect($getEmp)->where('as_ot', 1)->pluck('associate_id')->values();
+            $benefit = DB::table('hr_benefits')
+                ->select('ben_basic', 'ben_as_id')
+                ->whereIn('ben_as_id', $benAsIds)
+                ->pluck('ben_basic', 'ben_as_id');
+            // dd($benefit);
             $mbmData = $this->getAttendanceData('hr_attendance_mbm', $startDate, $date, 1);
             $ceilData = $this->getAttendanceData('hr_attendance_ceil', $startDate, $date, 2);
             $aqlData = $this->getAttendanceData('hr_attendance_aql', $startDate, $date, 3);
-            collect($getEmp)->map(function($q)use($mbmData, $ceilData, $aqlData, $leave, $holidayOT){
+            collect($getEmp)->map(function($q)use($mbmData, $ceilData, $aqlData, $leave, $holidayOT, $benefit){
                 $workingHour = 0;
                 $otHour = 0;
                 $att_status = 'a';
@@ -72,16 +80,21 @@ class GroupStatusController extends Controller
                     $att_status = 'p';
                     $otHour = $aqlData['att'][$q->as_id]->ot_hour??0;
                     $workingHour = $aqlData['att'][$q->as_id]->working_hour??0;
+                }else if(!empty($leave[$q->associate_id])) {
+                    $att_status = 'l';
                 }else if(!empty($holidayOT['ot'][$q->associate_id])) {
                     $att_status = 'h';
                 }else if(!empty($holidayOT['holiday'][$q->associate_id])) {
                     $att_status = 'h';
-                }else if(!empty($leave[$q->associate_id])) {
-                    $att_status = 'l';
                 }
                 $q->att_status = $att_status;
                 $q->ot_hour = $otHour;
                 $q->working_hour = $workingHour;
+                if($q->ot_hour > 0) {
+                    $q->ot_amount = $q->ot_hour*((($benefit[$q->associate_id]??1)/208)*2);
+                }else {
+                    $q->ot_amount = 0;
+                }
                 return $q;
             });
             $unitWiseEmpData = collect($getEmp)->groupby('as_unit_id', true);
@@ -91,21 +104,20 @@ class GroupStatusController extends Controller
             $prodData = $this->getProdData($params);
             // dd($prodData);
             $getOtPlan = DB::table('line_loading_hour_plan_edge as llhpe')
-                ->selectRaw("
-                    unit_id,
-                    SUM(CASE WHEN plan_date = ? THEN ot_hour ELSE 0 END) AS daily_ot_hour_plan,
-                    SUM(CASE WHEN plan_date BETWEEN ? AND ? THEN ot_hour ELSE 0 END) AS mtd_ot_hour_plan
-                    ", [$params['date'], $params['startDate'], $params['endDate']]
-                )
-                ->leftJoin('line_loading_hour_target_edge as llhte', 'llhpe.id', 'llhte.line_loading_hour_plan_id')
+                ->selectRaw('llhpe.unit_id, 
+                    AVG(CASE WHEN target_hour > 0 THEN (ot_hour/man_power) ELSE 0 END) as avg_ot')
+                ->leftJoin('line_loading_hour_target_edge as llhte', 'llhpe.id', '=', 'llhte.line_loading_hour_plan_id')
                 ->whereIn('llhpe.unit_id', $params['unit'])
-                ->whereBetween('plan_date', [$params['startDate'], $params['endDate']])
+                ->where('plan_date', $params['endDate'])
                 ->groupBy('llhpe.unit_id')
                 ->get()
                 ->keyBy('unit_id');
-
+            
+            // day absent
+            $getDateWiseAbsent = $this->getDatewiseAbsent($params);
+            $days = count($getDateWiseAbsent);
             $unitWiseData = collect($params['unit'])
-                ->map(function($uk)use($unitWiseEmpData, $mbmData, $ceilData, $aqlData, $prodData, $getOtPlan){
+                ->map(function($uk)use($unitWiseEmpData, $mbmData, $ceilData, $aqlData, $prodData, $getOtPlan, $days){
                     $q = $unitWiseEmpData[$uk]??[];
                     $mmrEmp = collect($q)->whereNotIn('as_department_id', [67])->whereNotIn('as_location', [12, 13]);
                     $groupSub = collect($mmrEmp)->groupBy('as_subsection_id', true)->map(function ($q) {
@@ -132,18 +144,22 @@ class GroupStatusController extends Controller
                         'staff_holiday' => collect($q)->where('att_status', 'h')->where('as_ot', 0)->count()??0,
                         'mmr' => ($opr > 0 && count($mmrEmp) > 0)?round(count($mmrEmp)/$opr, 2):0,
                         'day_ot_hour' => round(collect($q)->sum('ot_hour'))??0,
-                        'day_plan_ot_hour' => $getOtPlan[$uk]->daily_ot_hour_plan??0,
-                        'mtd_plan_ot_hour' => $getOtPlan[$uk]->mtd_ot_hour_plan??0,
+                        'day_ot_amount' => round(collect($q)->sum('ot_amount'))??0,
+                        'day_plan_ot_hour' => round(collect($q)->where('as_ot', 1)->count()*$getOtPlan[$uk]->avg_ot)??0,
+                        'mtd_plan_ot_hour' => round((collect($q)->where('as_ot', 1)->count()*$getOtPlan[$uk]->avg_ot)*$days)??0,
                         'mtd_ot_hour' => 0,
                         'day_var_ot_hour' => 0,
                         'mtd_var_ot_hour' => 0,
                     ];
                     if($uk == 1) {
                         $data['mtd_ot_hour'] = $mbmData['cumulativeOt']??0;
+                        $data['mtd_ot_amount'] = $mbmData['cumulativeOtAmount']??0;
                     }else if($uk == 2) {
                         $data['mtd_ot_hour'] = $ceilData['cumulativeOt']??0;
+                        $data['mtd_ot_amount'] = $ceilData['cumulativeOtAmount']??0;
                     }else if($uk == 3) {
                         $data['mtd_ot_hour'] = $aqlData['cumulativeOt']??0;
+                        $data['mtd_ot_amount'] = $aqlData['cumulativeOtAmount']??0;
                     }
                     if($data['day_ot_hour'] > 0 && $data['day_plan_ot_hour'] > 0) {
                         $data['day_var_ot_hour'] = round(($data['day_ot_hour'] / $data['day_plan_ot_hour']) * 100, 2);
@@ -155,8 +171,35 @@ class GroupStatusController extends Controller
                     return $data;
                 })->keyBy('unit_id');
             
+            $unitAttDateOt = [];
+            if(!empty($mbmData['date_wise_att'])) {
+                $unitAttDateOt[1] = $mbmData['date_wise_att'];
+            }
+            if(!empty($ceilData['date_wise_att'])) {
+                $unitAttDateOt[2] = $ceilData['date_wise_att'];
+            }
+            if(!empty($aqlData['date_wise_att'])) {
+                $unitAttDateOt[3] = $aqlData['date_wise_att'];
+            }
+            $realignedData = [];
+            $unitIds = array_keys($unitAttDateOt);
+
+            foreach ($unitAttDateOt as $unitId => $collection) {
+                foreach ($collection as $date => $item) {
+                    if (!isset($realignedData[$date])) {
+                        $realignedData[$date] = [];
+                    }
+
+                    $realignedData[$date][$unitId] = [
+                        'ot_hour' => isset($item->ot_hour) ? (float)$item->ot_hour : 0
+                    ];
+                }
+            }
+
             $data['type'] = 'success';
             $data['values'] = $unitWiseData;
+            $data['date_ot'] = $realignedData;
+            $data['date_absent'] = $getDateWiseAbsent;
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
         }
@@ -202,6 +245,441 @@ class GroupStatusController extends Controller
             ];
         })->values();
 
+    }
+
+    public function getDatewiseAbsent($params='')
+    {
+        $start = microtime(true);
+        $dayEarliy = date('Y-m-d', strtotime('-1 day', strtotime($params['endDate'])));
+        $end = $dayEarliy;
+        if($params['startDate'] > $dayEarliy) {
+            return [];
+        }
+        $period = CarbonPeriod::create($params['startDate'], $dayEarliy);
+        $dateRange = [];
+        $unitTables = [
+            1 => 'hr_attendance_mbm',
+            2 => 'hr_attendance_ceil',
+            3 => 'hr_attendance_aql',
+        ];
+        $results = [];
+
+
+        // Gather all employees once, grouped by unit
+        $allEmployees = DB::table('hr_as_basic_info')
+            ->whereIn('as_unit_id', array_keys($unitTables))
+            ->select('as_id', 'associate_id', 'as_unit_id', 'as_doj', 'as_status', 'as_status_date', 'shift_roaster_status')
+            ->get()
+            ->groupBy('as_unit_id');
+
+        $results = [];
+        foreach ($period as $date) {
+            $d = $date->toDateString();
+
+            // Preload once per day for all units
+            $dailyAttendance = [];
+            foreach ($unitTables as $unitId => $attTable) {
+                $dailyAttendance[$unitId] = DB::table($attTable)
+                    ->where('in_date', $d)
+                    ->pluck('as_id')
+                    ->toArray();
+            }
+
+            $dailyHoliday = DB::table('holiday_roaster')
+                ->where('date', $d)
+                ->whereIn('remarks', ['OT', 'Holiday'])
+                ->pluck('as_id')
+                ->toArray();
+
+            $isYearlyHoliday = DB::table('hr_yearly_holiday_planner')
+                ->where('hr_yhp_dates_of_holidays', $d)
+                ->where('hr_yhp_open_status', 0)
+                ->exists();
+
+            $dailyLeave = DB::table('hr_leave')
+                ->where('leave_from', '<=', $d)
+                ->where('leave_to', '>=', $d)
+                ->pluck('leave_ass_id')
+                ->toArray();
+
+            foreach ($unitTables as $unitId => $attTable) {
+                $employees = $allEmployees[$unitId] ?? collect();
+
+                // Filter valid employees
+                $valid = $employees->filter(function ($e) use ($d) {
+                    if ($e->as_doj > $d) return false;
+                    if ($e->as_status == 1) return true;
+                    return in_array($e->as_status, [2,3,4,5,6,7,8]) && $e->as_status_date > $d;
+                })->values();
+
+                $total = $valid->count();
+                if ($total === 0) {
+                    $results[$d][$unitId] = [
+                        'unit_id' => $unitId,
+                        'total_count' => 0,
+                        'present_count' => 0,
+                        'holiday_count' => 0,
+                        'leave_count' => 0,
+                        'absent_count' => 0,
+                        'absent_percent' => 0,
+                    ];
+                    continue;
+                }
+
+                $present = $holiday = $leave = $absent = 0;
+
+                foreach ($valid as $e) {
+                    $isPresent = in_array($e->as_id, $dailyAttendance[$unitId] ?? []);
+                    $isHoliday = in_array($e->associate_id, $dailyHoliday) || ($e->shift_roaster_status == 0 && $isYearlyHoliday);
+                    $isLeave = in_array($e->associate_id, $dailyLeave);
+
+                    if ($isPresent) $present++;
+                    elseif ($isHoliday) $holiday++;
+                    elseif ($isLeave) $leave++;
+                    else $absent++;
+                }
+
+                $results[$d][$unitId] = [
+                    'unit_id'       => $unitId,
+                    'total_count'   => $total,
+                    'present_count' => $present,
+                    'holiday_count' => $holiday,
+                    'leave_count'   => $leave,
+                    'absent_count'  => $absent,
+                    'absent_percent'=> round(($absent / $total) * 100, 2),
+                ];
+            }
+        }
+        return $results;
+        /*foreach ($period as $date) {
+            $d = $date->toDateString();
+            foreach ($unitTables as $unitId => $attTable) {
+                $employees = $allEmployees[$unitId] ?? collect();
+
+                // Filter only active employees as of this date
+                $valid = $employees->filter(function ($e) use ($d) {
+                    if ($e->as_doj > $d) return false;
+                    if ($e->as_status == 1) return true;
+                    return in_array($e->as_status, [2,3,4,5,6,7,8]) && $e->as_status_date > $d;
+                })->values();
+
+                $total = $valid->count();
+                if ($total === 0) {
+                    $results[$d][$unitId] = [
+                        'unit_id' => $unitId,
+                        'total' => 0,'present' => 0,'holiday' => 0,'leave' => 0,'absent' => 0,'percent_absent' => 0
+                    ];
+                    continue;
+                }
+
+                $asIds = $valid->pluck('as_id')->toArray();
+                $assocIds = $valid->pluck('associate_id')->toArray();
+
+                // Query eligible entries
+                $presentIds = DB::table($attTable)
+                    ->where('in_date', $d)->whereIn('as_id', $asIds)
+                    ->pluck('as_id')->unique()->toArray();
+
+                $holidayIds = DB::table('holiday_roaster')
+                    ->where('date', $d)->whereIn('remarks', ['OT','Holiday'])
+                    ->whereIn('as_id', $assocIds)
+                    ->pluck('as_id')->unique()->toArray();
+
+                $yearlyHoliday = DB::table('hr_yearly_holiday_planner')
+                    ->where('hr_yhp_dates_of_holidays',$d)
+                    ->where('hr_yhp_open_status',0)
+                    ->exists();
+
+                $leaveIds = DB::table('hr_leave')
+                    ->where('leave_from','<=',$d)->where('leave_to','>=',$d)
+                    ->whereIn('leave_ass_id',$assocIds)
+                    ->pluck('leave_ass_id')->unique()->toArray();
+
+                // Apply priority logic
+                $present = $holiday = $leave = $absent = 0;
+                foreach ($valid as $e) {
+                    if (in_array($e->as_id, $presentIds)) {
+                        $present++;
+                    } elseif (in_array($e->associate_id, $holidayIds)
+                              || ($e->shift_roaster_status == 0 && $yearlyHoliday)) {
+                        $holiday++;
+                    } elseif (in_array($e->associate_id, $leaveIds)) {
+                        $leave++;
+                    } else {
+                        $absent++;
+                    }
+                }
+
+                $results[$d][$unitId] = [
+                    'unit_id'       => $unitId,
+                    'total_count'   => $total,
+                    'present_count' => $present,
+                    'holiday_count' => $holiday,
+                    'leave_count'   => $leave,
+                    'absent_count'  => $absent,
+                    'absent_percent'=> round(($absent / $total) * 100, 2),
+                ];
+            }
+        }*/
+        // return $results;
+
+        $end = microtime(true); // End time
+        $executionTime = $end - $start; // Time in seconds
+        dd($executionTime, $results);
+
+
+
+        /*foreach ($period as $date) {
+            $date = $date->toDateString();
+
+            foreach ($unitTables as $unitId => $attendanceTable) {
+
+                // Total active employees in this unit on this date
+                $totalEmployees = DB::table('hr_as_basic_info')
+                    ->where('as_doj', '<=', $date)
+                    ->where('as_unit_id', $unitId)
+                    ->where(function ($q) use ($date) {
+                        $q->where('as_status', 1)
+                          ->orWhere(function ($q2) use ($date) {
+                              $q2->whereIn('as_status', [2,3,4,5,6,7,8])
+                                 ->where('as_status_date', '>', $date);
+                          });
+                    })
+                    ->count();
+
+                // Base employee query
+                $employees = DB::table('hr_as_basic_info AS e')
+                    ->where('e.as_unit_id', $unitId)
+                    ->where('e.as_doj', '<=', $date)
+                    ->where(function ($q) use ($date) {
+                        $q->where('as_status', 1)
+                          ->orWhere(function ($q2) use ($date) {
+                              $q2->whereIn('as_status', [2,3,4,5,6,7,8])
+                                 ->where('as_status_date', '>', $date);
+                          });
+                    });
+
+                // LEAVE count
+                $leaveCount = (clone $employees)
+                    ->join('hr_leave AS l', function ($join) use ($date) {
+                        $join->on('l.leave_ass_id', '=', 'e.associate_id')
+                             ->where('l.leave_from', '<=', $date)
+                             ->where('l.leave_to', '>=', $date);
+                    })
+                    ->count();
+
+                // HOLIDAY count
+                $holidayCount = (clone $employees)
+                    ->join('holiday_roaster AS h', function ($join) use ($date) {
+                        $join->on('h.as_id', '=', 'e.associate_id')
+                             ->where('h.date', $date)
+                             ->whereIn('h.remarks', ['OT', 'Holiday']);
+                    })
+                    ->count();
+
+                // ABSENT count
+                $absenteesQuery = (clone $employees)
+                    ->leftJoin("{$attendanceTable} AS a", function ($join) use ($date) {
+                        $join->on('a.as_id', '=', 'e.as_id')
+                             ->where('a.in_date', $date);
+                    })
+                    ->leftJoin('holiday_roaster AS h', function ($join) use ($date) {
+                        $join->on('h.as_id', '=', 'e.associate_id')
+                             ->where('h.date', $date)
+                             ->whereIn('h.remarks', ['OT', 'Holiday']);
+                    })
+                    ->leftJoin('hr_yearly_holiday_planner AS hy', function ($join) use ($date) {
+                        $join->on(DB::raw("'$date'"), '=', 'hy.hr_yhp_dates_of_holidays')
+                             ->where('hy.hr_yhp_open_status', 0);
+                    })
+                    ->leftJoin('hr_leave AS l', function ($join) use ($date) {
+                        $join->on('l.leave_ass_id', '=', 'e.associate_id')
+                             ->where('l.leave_from', '<=', $date)
+                             ->where('l.leave_to', '>=', $date);
+                    })
+                    ->whereNull('a.as_id') // Not present
+                    ->whereNull('h.as_id') // Not in holiday roaster
+                    ->where('e.shift_roaster_status', 0)
+                    ->whereNull('hy.hr_yhp_dates_of_holidays') // Not yearly holiday
+                    ->whereNull('l.leave_ass_id') // Not on leave
+                    ->select('e.as_id');
+
+                $absentCount = DB::table(DB::raw("({$absenteesQuery->toSql()}) as sub"))
+                    ->mergeBindings($absenteesQuery)
+                    ->count();
+
+                $absentPercent = $totalEmployees > 0
+                    ? round(($absentCount / $totalEmployees) * 100, 2)
+                    : 0;
+
+                $results[$date][$unitId] = [
+                    'unit_id'         => $unitId,
+                    'total_employees' => $totalEmployees,
+                    'absent_count'    => $absentCount,
+                    'absent_percent'  => $absentPercent,
+                    'leave_count'     => $leaveCount,
+                    'holiday_count'   => $holidayCount,
+                ];
+            }
+        }*/
+        // return $results;
+        $end = microtime(true); // End time
+        $executionTime = $end - $start; // Time in seconds
+        dd($executionTime, $results);
+        /*foreach ($period as $date) {
+            $date = $date->toDateString();
+            foreach ($unitTables as $unitId => $attendanceTable) {
+                $totalEmployees = DB::table('hr_as_basic_info')
+                    ->where('as_doj' , '<=', $date)
+                    ->where('as_unit_id', $unitId)
+                    ->where(function($q) use ($date){
+                        $q->where(function($qa){
+                            $qa->where('as_status',1);
+                        });
+                        if($date != date('Y-m-d')){
+                            $q->orWhere(function($qa) use ($date){
+                                $qa->whereIn('as_status',[2,3,4,5,6,7,8]);
+                                $qa->where('as_status_date' , '>', $date);
+                            });
+                        }
+                    })
+                    ->count();
+
+                // Absentees in this unit
+                $employees = DB::table('hr_as_basic_info AS e')
+                    ->where('e.as_unit_id', $unitId)
+                    ->where(function($q) use ($date){
+                        $q->where(function($qa){
+                            $qa->where('as_status',1);
+                        });
+                        if($date != date('Y-m-d')){
+                            $q->orWhere(function($qa) use ($date){
+                                $qa->whereIn('as_status',[2,3,4,5,6,7,8]);
+                                $qa->where('as_status_date' , '>', $date);
+                            });
+                        }
+                    });
+
+                $absenteesQuery = $employees
+                    ->leftJoin("{$attendanceTable} AS a", function ($join) use ($date) {
+                        $join->on('a.as_id', '=', 'e.as_id')
+                             ->where('a.in_date', $date);
+                    })
+                    ->leftJoin('holiday_roaster AS h', function ($join) use ($date) {
+                        $join->on('h.as_id', '=', 'e.associate_id')
+                             ->where('h.date', $date)
+                             ->whereIn('h.remarks', ['OT', 'Holiday']);
+                    })
+                    ->leftJoin('hr_yearly_holiday_planner AS hy', function ($join) use ($date) {
+                        $join->on(DB::raw("'$date'"), '=', 'hy.hr_yhp_dates_of_holidays')
+                             ->where('hy.hr_yhp_open_status', 0);
+                    })
+                    ->leftJoin('hr_leave AS l', function ($join) use ($date) {
+                        $join->on('l.leave_ass_id', '=', 'e.associate_id')
+                            ->where('l.leave_from', '>=', $date)
+                            ->where('l.leave_to', '<=', $date);
+                    })
+                    ->whereNull('a.as_id') // Not present
+                    ->whereNull('l.leave_ass_id') // Not on leave
+                    ->whereNull('h.as_id') // Not in holiday roaster
+                    ->where('e.shift_roaster_status', 0)
+                    ->whereNull('hy.hr_yhp_dates_of_holidays') // Not in yearly holidays
+                    ->select('e.as_id');
+
+                $absentCount = DB::table(DB::raw("({$absenteesQuery->toSql()}) as sub"))
+                    ->mergeBindings($absenteesQuery)
+                    ->count();
+
+                $absentPercent = $totalEmployees > 0
+                    ? round(($absentCount / $totalEmployees) * 100, 2)
+                    : 0;
+
+                $results[$date][$unitId] = [
+                    'unit_id' => $unitId,
+                    'total_employees' => $totalEmployees,
+                    'absent_count' => $absentCount,
+                    'absent_percent' => $absentPercent
+                ];
+            }
+
+        }*/
+        /*$allEmployees = DB::table('hr_as_basic_info')
+            ->select('as_id', 'associate_id', 'as_unit_id', 'as_doj', 'as_status', 'as_status_date', 'shift_roaster_status')
+            ->where('as_doj', '<=', $dayEarliy)
+            ->whereIn('as_unit_id', array_keys($unitTables))
+            ->get()
+            ->groupBy('as_unit_id');
+        foreach ($period as $date) {
+            $dateStr = $date->toDateString();
+            
+            // Load all holidays and leaves for that day just once
+            $holidayRoster = DB::table('holiday_roaster')
+                ->where('date', $dateStr)
+                ->whereIn('remarks', ['OT', 'Holiday'])
+                ->pluck('as_id')
+                ->toArray();
+
+            $yearlyHolidays = DB::table('hr_yearly_holiday_planner')
+                ->where('hr_yhp_dates_of_holidays', $dateStr)
+                ->where('hr_yhp_open_status', 0)
+                ->exists();
+
+            $leaves = DB::table('hr_leave')
+                ->where('leave_from', '<=', $dateStr)
+                ->where('leave_to', '>=', $dateStr)
+                ->pluck('leave_ass_id')
+                ->toArray();
+
+            foreach ($unitTables as $unitId => $attendanceTable) {
+                $unitEmployees = $allEmployees[$unitId] ?? collect();
+
+                // Filter valid employees by date status
+                $validEmployees = $unitEmployees->filter(function ($emp) use ($dateStr) {
+                    if ($emp->as_status == 1) return true;
+                    if (in_array($emp->as_status, [2,3,4,5,6,7,8]) && $emp->as_status_date > $dateStr) return true;
+                    return false;
+                });
+
+                $totalEmployees = $validEmployees->count();
+
+                if ($totalEmployees == 0) {
+                    $results[$dateStr][$unitId] = [
+                        'unit_id' => $unitId,
+                        'total_employees' => 0,
+                        'absent_count' => 0,
+                        'absent_percent' => 0,
+                    ];
+                    continue;
+                }
+
+                // Get attendance IDs for the day for this unit
+                $presentIds = DB::table($attendanceTable)
+                    ->where('in_date', $dateStr)
+                    ->pluck('as_id')
+                    ->toArray();
+
+                $absentCount = $validEmployees->filter(function ($emp) use ($presentIds, $holidayRoster, $yearlyHolidays, $leaves, $dateStr) {
+                    if (in_array($emp->as_id, $presentIds)) return false; // Present
+                    if (in_array($emp->associate_id, $holidayRoster)) return false; // Holiday Roster
+                    if (in_array($emp->associate_id, $leaves)) return false; // On Leave
+                    if ($emp->shift_roaster_status == 0 && $yearlyHolidays) return false; // Yearly holiday for static shifts
+                    return true;
+                })->count();
+
+                $absentPercent = round(($absentCount / $totalEmployees) * 100, 2);
+
+                $results[$dateStr][$unitId] = [
+                    'unit_id' => $unitId,
+                    'total_employees' => $totalEmployees,
+                    'absent_count' => $absentCount,
+                    'absent_percent' => $absentPercent,
+                ];
+            }
+        }*/
+        $end = microtime(true); // End time
+        $executionTime = $end - $start; // Time in seconds
+        dd($executionTime, $results);
+        return $results;
     }
 
     public function getDashHolidays($date, $employees, $associates)
@@ -258,13 +736,27 @@ class GroupStatusController extends Controller
 
     public function getAttendanceData($tableName, $startDate, $date, $unitId)
     {
-        $data = DB::table($tableName)
-            ->selectRaw('ROUND(SUM((TIMESTAMPDIFF(MINUTE, in_time, out_time) - break_minute) / 60), 2) as hours, SUM(ot_hour) as ot_hour')
-            ->whereBetween('in_date', [$startDate, $date])
-            // ->where('ot_hour', '>', 0)
+        $data = DB::table("$tableName as m")
+            ->selectRaw("
+                ROUND(SUM((TIMESTAMPDIFF(MINUTE, m.in_time, m.out_time) - m.break_minute) / 60), 2) as hours,
+                SUM(m.ot_hour) as ot_hour,
+                SUM(m.ot_hour * ((ben.ben_basic / 208) * 2)) as ot_amount
+            ")
+            ->leftJoin('hr_as_basic_info as b', 'm.as_id', '=', 'b.as_id')
+            ->leftJoin('hr_benefits as ben', 'b.associate_id', '=', 'ben.ben_as_id')
+            ->whereBetween('m.in_date', [$startDate, $date])
             ->first();
+        
+        $dateWiseAtt = DB::table($tableName)
+            ->selectRaw('in_date, ROUND(SUM((TIMESTAMPDIFF(MINUTE, in_time, out_time) - break_minute) / 60), 2) as hours, SUM(ot_hour) as ot_hour')
+            ->whereBetween('in_date', [$startDate, $date])
+            ->groupBy('in_date')
+            ->get()
+            ->keyBy('in_date');
+
         $cumulativeOt = $data->ot_hour??0;
         $cumulativeWorking = $data->hours??0;
+        $cumulativeOtAmount = $data->ot_amount??0;
         
         $att = DB::table($tableName)
             ->select('as_id', 'ot_hour', DB::raw('ROUND(((TIMESTAMPDIFF(MINUTE, in_time, out_time) - break_minute) / 60), 2) as working_hour'))
@@ -276,7 +768,9 @@ class GroupStatusController extends Controller
         
         return [
             'cumulativeOt' => round($cumulativeOt),
+            'cumulativeOtAmount' => round($cumulativeOtAmount),
             'cumulativeWorking' => $cumulativeWorking,
+            'date_wise_att' => $dateWiseAtt,
             'att' => $att
         ];
     }
@@ -369,6 +863,109 @@ class GroupStatusController extends Controller
         }
         return $result;
 
+    }
+
+    public function shipData(Request $request)
+    {
+
+        try {
+            $untiBuyerWiseTarget = DB::table('mr_purchase_order as po')
+                ->select(
+                    DB::raw('CASE WHEN o.prod_unit = 16 THEN o.unit_id ELSE o.prod_unit END as unit_id'),
+                    'o.mr_buyer_b_id',
+                    DB::raw('SUM(po.po_qty) as total_qty')
+                )
+                ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
+                ->whereBetween('po.po_ex_fty', [$request->prod_start_date, $request->prod_end_date])
+                ->groupBy(DB::raw('CASE WHEN o.prod_unit = 16 THEN o.unit_id ELSE o.prod_unit END'), 'o.mr_buyer_b_id')
+                ->get();
+
+            // Fetch archives
+            $untiBuyerArchive = DB::table('mbm_production.pr_challan_master as pcm')
+                ->select('pcm.unit_id', 'pcm.mr_buyer_b_id', DB::raw('SUM(pcc.shift_qty) as total_qty'))
+                ->leftJoin('mbm_production.pr_challan_child as pcc', 'pcm.id', '=', 'pcc.pr_challan_master_id')
+                ->where('pcm.challan_type', 0)
+                ->whereBetween('pcm.challan_date', [$request->prod_start_date, $request->prod_end_date])
+                ->groupBy('pcm.unit_id', 'pcm.mr_buyer_b_id')
+                ->get();
+
+            // Buyers map [buyer_id => buyer_name]
+            $buyers = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+
+            // Result container
+            $result = [];
+
+            // Collect all unique unit IDs
+            $allUnits = collect()
+                ->merge($untiBuyerWiseTarget->pluck('unit_id'))
+                ->merge($untiBuyerArchive->pluck('unit_id'))
+                ->unique()
+                ->values()
+                ->all();
+
+            // Collect all unique buyer IDs from both sets
+            $allBuyerIds = collect()
+                ->merge($untiBuyerWiseTarget->pluck('mr_buyer_b_id'))
+                ->merge($untiBuyerArchive->pluck('mr_buyer_b_id'))
+                ->unique()
+                ->values()
+                ->all();
+
+            // Helper to insert target/archive
+            $updateResult = function (&$result, $buyerId, $unitId, $target = 0, $archive = 0) {
+                if (!isset($result[$buyerId][$unitId])) {
+                    $result[$buyerId][$unitId] = [
+                        'target' => 0,
+                        'archive' => 0,
+                        'short_access' => 0
+                    ];
+                }
+
+                $result[$buyerId][$unitId]['target'] += $target;
+                $result[$buyerId][$unitId]['archive'] += $archive;
+                $result[$buyerId][$unitId]['short_access'] =
+                    $result[$buyerId][$unitId]['target'] - $result[$buyerId][$unitId]['archive'];
+            };
+
+            // Fill targets
+            foreach ($untiBuyerWiseTarget as $row) {
+                $updateResult($result, $row->mr_buyer_b_id, $row->unit_id, $row->total_qty, 0);
+            }
+
+            // Fill archives
+            foreach ($untiBuyerArchive as $row) {
+                $updateResult($result, $row->mr_buyer_b_id, $row->unit_id, 0, $row->total_qty);
+            }
+
+            // Ensure every buyer has *all* units with zeros if missing
+            foreach ($allBuyerIds as $buyerId) {
+                foreach ($allUnits as $unitId) {
+                    if (!isset($result[$buyerId][$unitId])) {
+                        $result[$buyerId][$unitId] = [
+                            'target' => 0,
+                            'archive' => 0,
+                            'short_access' => 0
+                        ];
+                    }
+                }
+            }
+
+            // Unique buyers list
+            $uniqueBuyers = [];
+
+            foreach ($allBuyerIds as $buyerId) {
+                $uniqueBuyers[] = [
+                    'buyer_id' => $buyerId,
+                    'buyer_name' => $buyers[$buyerId] ?? 'Unknown'
+                ];
+            }
+
+            $data['values'] = $result;
+            $data['buyer_list'] = $uniqueBuyers;
+            return $this->response->jsonRespond($data, '');
+        } catch (\Exception $e) {
+            return $this->response->jsonRespond([], $e->getMessage(), 'error', 500);
+        }
     }
 
     public function getProdDataOld($params)

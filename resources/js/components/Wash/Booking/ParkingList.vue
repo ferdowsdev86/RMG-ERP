@@ -12,7 +12,7 @@
                 </div>
                 <div class="card-body">
                     <div class="row">
-                        <div class="col-sm-2 pr-0">
+                        <div class="col-sm-1 pr-0">
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.unit_id" :options="attributes.unit" label="hr_unit_short_name" :reduce="hr_unit_short_name=>hr_unit_short_name.hr_unit_id" placeholder="Choose Unit..." id="unit">
                                 </v-select>
@@ -34,6 +34,13 @@
                             </div>
                         </div>
                         <div class='col-sm-2 pr-0'>
+                            <div class="form-group has-float-label has-required mb-0">
+                                <v-select v-model="filter.booking_status" :options="bookingStatus" label="key" :reduce="bs=>bs.value" placeholder="Choose...">
+                                </v-select>
+                                <label>Booking Status</label>
+                            </div>
+                        </div>
+                        <div class='col-sm-2 pr-0'>
                             <div class="form-group has-float-label mb-0">
                                 <input type="text" class="form-control" v-model="filter.order_no">
                                 <label>Order No</label>
@@ -45,7 +52,7 @@
                                 <label>Style No</label>
                             </div>
                         </div>
-                        <div class="col-lg-2 text-right">
+                        <div class="col-lg-1 text-right">
                             <div class="btn-group" role="group">
                                 <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle"
                                     data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -94,7 +101,6 @@
                                             <th class="py-1">Buyer</th>
                                             <th class="py-1">Brand</th>
                                             <th class="py-1">Order Qty</th>
-                                            <th class="py-1">Booking Qty</th>
                                             <th class="py-1">Booking Status</th>
                                         </tr>
                                     </thead>
@@ -115,11 +121,13 @@
                                             <td class="text-center">{{ dt.buyer }}</td>
                                             <td class="text-center">{{ dt.brand }}</td>
                                             <td class="text-center">{{ dt.order_qty }}</td>
-                                            <td class="text-center">{{ dt.booking_qty }}</td>
                                             <td class="text-center">
-                                                <label v-if="dt.wash_status == 2" class="badge badge-success mb-0"><i class="fa fa-check fa-2x"></i></label>
-                                                <label class="badge badge-warning mb-0" v-else-if="dt.wash_status == 1">Partial</label>
-                                                <label class="badge badge-danger mb-0" v-else><i class="fa fa-times-circle fa-2x"></i></label>
+                                                <label v-if="dt.wash_status == 1" class="mb-0">
+                                                    <i class="fa fa-check fa-2x text-success"></i>
+                                                </label>
+                                                <label class="mb-0" v-else>
+                                                    <i class="fa fa-times-circle fa-2x text-danger"></i>
+                                                </label>
                                             </td>
                                         </tr>
                                     </tbody>
@@ -127,7 +135,6 @@
                                         <tr class="bg-aliceblue">
                                             <th class="text-right py-1" colspan="7">Total</th>
                                             <th class="text-center py-1">{{ total_order_qty }}</th>
-                                            <th class="text-center py-1">{{ total_booking_qty }}</th>
                                             <th></th>
                                         </tr>
                                     </tfoot>
@@ -359,8 +366,11 @@ export default {
             attributes:[],
             rspData: [],
             brands: [],
+            bookingStatus:[
+                {key:'Done', value:1},
+                {key:'Not Done', value:0}
+            ],
             total_order_qty: 0,
-            total_booking_qty: 0,
             dt_order_qty: 0,
             dt_booking_qty: 0,
             showPerPage: [50, 150, 250, 500, 1000, "All"],
@@ -382,6 +392,7 @@ export default {
                 brand_id: '',
                 order_no: '',
                 style_no: '',
+                booking_status: '',
                 req_data: true
             },
             selectedItems:[],
@@ -419,8 +430,61 @@ export default {
         "filter.style_no": function () {
             this.getData();
         },
+        "filter.booking_status": function () {
+            this.getData();
+        },
     },
     methods:{
+        save(){
+            let flag = 0;
+            let message = 'Something wrong, please try again!';
+            if(this.fields.unit_id === ''){
+                flag = 1;
+                message = 'Unit field is required';
+            } else if (this.fields.buyer_id === ''){
+                flag = 1;
+                message = 'Buyer field is required';
+            }
+            
+            if(flag === 0){
+                if(this.selectedItems.length > 0){
+                    let baseUrl = this.url+'/wash/booking';
+                    this.saveBtnLoader = this.saveBtnDisable = true;
+                    axios.post(baseUrl, {
+                        params: this.fields
+                    })
+                    .then(rsp => {
+                        console.log(rsp);
+                        this.saveBtnLoader = this.saveBtnDisable = false;
+                        if(rsp.data.error == false){                        
+                            this.fields = {
+                                unit_id: '',
+                                buyer_id: '',
+                                supplier_id: '',
+                                all_checked:[],
+                                getStoneTypes: [],
+                                getStoneData: [],
+                            }
+                            // window.location = '/wash/booking';
+                            $.notify(rsp.data.msg, 'success');
+                            this.getData();
+                            $("#createBookingModal").modal('hide');
+                        } else {
+                            $.notify(rsp.data.msg, 'error');
+                        }                    
+                    }).catch(error => {
+                        this.saveBtnLoader = this.saveBtnDisable = false;
+                        $.notify("Something wrong, please try again!", 'error');
+                        console.log(error);
+                        console.log('error');
+                    });
+                } else {
+                    $.notify("No Items Selected", 'error');
+                }
+            } else{
+                $.notify(message, 'error');
+            }
+        },
         getData(url) {
             this.pageLoader = true;
             this.options.meta = {};
@@ -439,12 +503,10 @@ export default {
 
                 const totals = this.rspData.reduce((acc, item) => {
                     acc.qty += Number(item.order_qty);
-                    acc.bqty += Number(item.booking_qty);
                     return acc;
-                }, { qty: 0, bqty: 0 });
+                }, { qty: 0 });
 
                 this.total_order_qty = totals.qty;
-                this.total_booking_qty = totals.bqty;
             })
             .catch((error) => {
                 console.log(error);
@@ -596,42 +658,6 @@ export default {
                     console.log(error);
                     console.log('error');
                     this.modalLoader = false;
-                });
-            }
-        },
-        save(){
-            console.log(this.fields);
-            // return;
-            if(this.selectedItems.length > 0){
-                let baseUrl = this.url+'/wash/booking';
-                this.saveBtnLoader = this.saveBtnDisable = true;
-                axios.post(baseUrl, {
-                    params: this.fields
-                })
-                .then(rsp => {
-                    console.log(rsp);
-                    this.saveBtnLoader = this.saveBtnDisable = false;
-                    if(rsp.data.error == false){                        
-                        this.fields = {
-                            unit_id: '',
-                            buyer_id: '',
-                            supplier_id: '',
-                            all_checked:[],
-                            getStoneTypes: [],
-                            getStoneData: [],
-                        }
-                        // window.location = '/wash/booking';
-                        $.notify(rsp.data.msg, 'success');
-                        this.getData();
-                        $("#createBookingModal").modal('hide');
-                    } else {
-                        $.notify(rsp.data.msg, 'error');
-                    }                    
-                }).catch(error => {
-                    this.saveBtnLoader = this.saveBtnDisable = false;
-                    $.notify("Something wrong, please try again!", 'error');
-                    console.log(error);
-                    console.log('error');
                 });
             }
         },

@@ -21,7 +21,7 @@ $segment4 = request()->segment(4);
             <ul id="wash-bookings" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 <li class="create">
                     <a href="{{ url('/wash/booking/create') }}" class="iq-waves-effect">
-                        <i class="las la-plus-circle"></i><span>Create New</span>
+                        <i class="las la-plus-circle"></i><span>Pending List</span>
                     </a>
                 </li>
                 <li class="list">

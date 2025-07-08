@@ -17,6 +17,7 @@ class BookingController extends Controller{
 
     public function create(Request $req){
         if($req && $req->req_data){
+            $booking_status = $req->booking_status;
             $qry = DB::table('mr_order_operation_n_cost as moc')
             ->join('mr_order_entry as moe', 'moe.order_id', 'moc.mr_order_entry_order_id')
             ->join('mr_style as stl', 'stl.stl_id', 'moe.mr_style_stl_id')
@@ -25,7 +26,7 @@ class BookingController extends Controller{
             ->join('mr_stl_stone_type as stlstn', 'stlstn.mr_style_stl_id', 'stl.stl_id')
             ->join('hr_unit as unit', 'unit.hr_unit_id', 'moe.unit_id')            
             ->join('mr_buyer as buyer', 'buyer.b_id', 'moe.mr_buyer_b_id')
-            ->join('mr_brand as brand', 'brand.br_id', 'moe.mr_brand_br_id')  
+            ->join('mr_brand as brand', 'brand.br_id', 'moe.mr_brand_br_id')
             ->when($req->unit_id, function($q) use($req){
                 $q->where('moe.unit_id', $req->unit_id);
             })
@@ -40,7 +41,14 @@ class BookingController extends Controller{
             })
             ->when($req->style_no, function($q) use($req){
                 $q->where('stl.stl_no', $req->style_no);
-            }) 
+            })
+            ->when($booking_status == 0 || $booking_status == 1, function($q) use($booking_status){
+                if($booking_status == null || $booking_status == ''){
+                    $q->whereIn('moe.wash_booking', [0, 1]);
+                } else {
+                    $q->where('moe.wash_booking', $booking_status);
+                }
+            })
             ->select(
                 'moc.order_op_id as id',
                 'moc.unit_price',
@@ -60,8 +68,8 @@ class BookingController extends Controller{
                 'brand.br_name as brand'
             )
             ->where('moc.mr_operation_opr_id', 16)
-            ->whereNotIn('moe.wash_booking', [2])
-            ->groupBy('moc.mr_order_entry_order_id');
+            ->groupBy('moc.mr_order_entry_order_id')
+            ->orderBy('moe.wash_booking', 'asc');
 
             if ($req->per_page == 'All' && $qry->count() > 0) {
                 $per_page = $qry->count();
@@ -232,20 +240,9 @@ class BookingController extends Controller{
                         $bdQry->qty             = $stn_dt['qty'];
                         // $bdQry->unit_price      = $stn_dt['unit_price'];
                         if($bdQry->save()){
-                            
-                            $moe = MrOrderEntry::where('order_id', $stn_dt['order_id'])->first();
-                            $wash_book_status = 0;
-                            if($moe->order_qty == $moe->booking_qty){
-                                $wash_book_status = 2;
-                            } else if($moe->order_qty > $moe->booking_qty){
-                                $wash_book_status = 1;
-                            }
-
                             DB::table('mr_order_entry')->where('order_id', $stn_dt['order_id'])->update([
-                                'wash_booking' => $wash_book_status,
-                                'booking_qty' => $moe->booking_qty + $bdQry->qty
+                                'wash_booking' => 1
                             ]);
-
                         } else {
                             DB::rollback();
                             $data['error'] = true;

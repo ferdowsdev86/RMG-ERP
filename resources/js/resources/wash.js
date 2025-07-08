@@ -5,3 +5,4 @@ Vue.component('booking-create', require('./../components/Wash/Booking/Create.vue
 Vue.component('booking-parking-list', require('./../components/Wash/Booking/ParkingList.vue').default);
 Vue.component('pi-list', require('./../components/Wash/PI/Index.vue').default);
 Vue.component('pi-create', require('./../components/Wash/PI/Create.vue').default);
+Vue.component('pi-view', require('./../components/Wash/PI/View.vue').default);

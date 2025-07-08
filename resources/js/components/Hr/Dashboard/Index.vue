@@ -2,17 +2,18 @@
     <div class="container-fluid panel py-2">
 
         <div class="row mb-4">
-            <div class="col-md-2 col-sm-12 col-xs-12">
-                <h4 class="font-weight-bold">OT Analysis Dashboard - </h4>
-            </div>
-            <div class="col-md-8 col-sm-12 col-xs-12 d-flex" style="align-items: center;">
-                <div class="form-check" v-for="(unit,i) in units" :key="i">
-                    <input class="form-check-input" type="radio" name="exampleRadios" :id="`unit_${i}`" v-model="fields.unit_id" :value="unit.hr_unit_id" @change="fetchAll()">
-                    <label class="form-check-label mr-3" :for="`unit_${i}`"><b style="font-size: 15px;">{{ unit.hr_unit_short_name }}</b></label>
+            <div class="col-md-9 col-sm-12 col-xs-12 d-flex">
+                <h4 class="font-weight-bold">OT Analysis Dashboard </h4>
+
+                <div class="d-flex" style="align-items: center;">
+                    <div class="form-check" v-for="(unit,i) in units" :key="i">
+                        <input class="form-check-input" type="radio" name="exampleRadios" :id="`unit_${i}`" v-model="fields.unit_id" :value="unit.hr_unit_id" @change="fetchAll()">
+                        <label class="form-check-label mr-3" :for="`unit_${i}`"><b style="font-size: 15px;">{{ unit.hr_unit_short_name }}</b></label>
+                    </div>
                 </div>
             </div>
-            <div class="col-md-2 col-sm-12 col-xs-12 text-right font-weight-bold d-flex">
-                <input type="date" class="form-control" v-model="fields.dailyDate" @change="fetchAll()" /> <button @click="fetchAll()" type="button" class="btn btn-sm btn-outline-success ml-3" title="Refresh"><i class="fa fa-repeat"></i></button>
+            <div class="col-md-3 col-sm-12 col-xs-12 text-right font-weight-bold d-flex justify-content-end">
+                <input type="date" class="form-control" v-model="fields.dailyDate" @change="fetchAll()" style="width: 120px;" /> <button @click="fetchAll()" type="button" class="btn btn-sm btn-outline-success ml-3" title="Refresh"><i class="fa fa-repeat"></i></button>
             </div>
         </div>
 
@@ -32,12 +33,12 @@
                 <div class="metric-container">
                     <div class="card pb-0 bg-white">
                         <div class="form-group has-float-label mb-0">
-                            <div class="row mx-2">
-                                <div class="col card-box pb-0">
+                            <div class="grid-row-2">
+                                <div class=" card-box pb-0">
                                     <div class="highlight"><span>0</span></div>
                                     <div class="fs-10 font-weight-bold">Plan OT Hrs (Month)</div>
                                 </div>
-                                <div class="col card-box pb-0">
+                                <div class=" card-box pb-0">
                                     <div class="highlight"><span>0</span></div>
                                     <div class="fs-10 font-weight-bold">Plan Cost BDT (Month)</div>
                                 </div>
@@ -48,16 +49,16 @@
 
                     <div class="card pb-0 bg-white">
                         <div class="form-group has-float-label mb-0">
-                            <div class="row mx-2">
-                                <div class="col card-box pb-0">
+                            <div class="grid-row-3">
+                                <div class=" card-box pb-0">
                                     <div class="highlight"><span>{{ numberFormat(dashboard.total.plan_cost) ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Plan Cost BDT (Month)</div>
                                 </div>
-                                <div class="col card-box pb-0">
+                                <div class=" card-box pb-0">
                                     <div class="highlight"><span>{{ numberFormat(dashboard.total.actual_cost) ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Actual Cost BDT (Month)</div>
                                 </div>
-                                <div class="col card-box pb-0">
+                                <div class=" card-box pb-0">
                                     <div class="highlight text-danger"><span>{{ numberFormat(dashboard.total.variance_cost) ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Variance BDT (+/-) (Month)</div>
                                 </div>
@@ -68,20 +69,20 @@
 
                     <div class="card pb-0 bg-white">
                         <div class="form-group has-float-label mb-0">
-                            <div class="row mx-2">
-                                <div class="col card-box pb-0">
+                            <div class="grid-row-4">
+                                <div class=" card-box pb-0">
                                     <div class="highlight"><span>{{ numberFormat(dashboard.total.plan_hrs) ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Plan OT Hrs (Month)</div>
                                 </div>
-                                <div class="col card-box pb-0">
+                                <div class=" card-box pb-0">
                                     <div class="highlight"><span>{{ numberFormat(dashboard.total.actual_ot) ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Achieve OT Hrs (Month)</div>
                                 </div>
-                                <div class="col card-box pb-0">
+                                <div class=" card-box pb-0">
                                     <div class="highlight text-danger"><span>{{ numberFormat(dashboard.total.variance_hrs) ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Variance Hrs (+/-) (Month)</div>
                                 </div>
-                                <div class="col card-box pb-0">
+                                <div class=" card-box pb-0">
                                     <div class="highlight"><span>{{ dashboard.avg_ot ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Today Avg OT Hrs</div>
                                 </div>
@@ -128,11 +129,11 @@
                     <table class="table table-bordered table-sm cost-table" style="width: 100%;">
                         <thead>
                             <tr>
-                                <th colspan="9">Daily OT Status({{dateFormat(fields.dailyDate,'DD-MMM-YYYY')}})</th>
+                                <th class="bg-primary text-white" colspan="9">Daily OT Status({{dateFormat(fields.dailyDate,'DD-MMM-YYYY')}})</th>
                                 <th style="width: 15px;border-top: 1px solid white;border-bottom: 1px solid white;"></th>
-                                <th colspan="7">Monthly OT status ({{dateFormat(fields.dailyDate,'MMM-YYYY')}}) (MTD)</th>
+                                <th class="bg-primary text-white" colspan="7">Monthly OT status ({{dateFormat(fields.dailyDate,'MMM-YYYY')}}) (MTD)</th>
                                 <th style="width: 15px;border-top: 1px solid white;border-bottom: 1px solid white;"></th>
-                                <th colspan="4">Monthly OT Status Avg. Till Now</th>
+                                <th class="bg-primary text-white" colspan="4">Monthly OT Status Avg. Till Now</th>
                             </tr>
 
                         </thead>
@@ -164,7 +165,7 @@
                             </tr>
                             <template v-if="dashboard.floor_data.length">
                                 <tr class="text-center" v-for="(floor,i) in dashboard.floor_data" :key="i">
-                                    <td>{{ floor.floor_name }}</td>
+                                    <td class="text-left">{{ floor.floor_name }}</td>
                                     <td>{{ floor.given_date_man_power }}</td>
                                     <td>{{ floor.given_date_day_plan }}</td>
                                     <!-- <td>{{ floor.given_date_day_approval }}</td> -->
@@ -221,7 +222,7 @@
                     <table class="table table-bordered table-sm cost-table" style="width: 100%;">
                         <thead>
                             <tr class="sticky-head">
-                                <th colspan="5">Date wise OT ({{dateFormat(fields.dailyDate,'MMM-YYYY')}}) (MTD)</th>
+                                <th class="bg-primary text-white" colspan="5">Date wise OT ({{dateFormat(fields.dailyDate,'MMM-YYYY')}}) (MTD)</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -600,23 +601,25 @@ export default {
 .bg-red { background-color: #f8d7da; }
 .bg-green { background-color: #d4edda; }
 
+
 .metric-container {
     display: flex;
-    flex-wrap: wrap;
-    gap: 15px; /* Space between cards */
-    justify-content: flex-start; /* Align cards to the start, allowing natural width */
+    /* flex-wrap: wrap; */
+    gap: 10px;
+    justify-content: flex-start;
 }
-.card {
-    flex: 1 1 auto; /* Grow and shrink based on content, with a minimum width */
-    min-width: 0; /* Prevent overflow issues */
-    max-width: 100%; /* Ensure cards don't exceed container width */
+.metric-container .card {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
     border: 1px solid #dee2e6;
     border-radius: 0.25rem;
 }
-.card-box {
-    padding: 15px;
+.metric-container .card-box {
+    padding: 5px !important;
     text-align: center;
 }
+
 .highlight {
     padding: 5px;
     margin-bottom: 5px;
@@ -628,8 +631,12 @@ export default {
     background: linear-gradient(0deg, #ddd, #fff);
     transition: .5s;
 }
+.highlight:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
 .highlight span{
-    font-size: 1.3rem;
+    font-size: 1.2rem;
     font-weight: bold;
     width: 100%;
     height:100%;
@@ -639,14 +646,15 @@ export default {
     line-height: calc(60px - 12px);
     transition: .5s;
 }
-.text-danger {
-    color: #dc3545;
-}
 .fs-10 {
     font-size: 0.8rem;
     color: #000;
     white-space: nowrap;
 }
+.text-danger {
+    color: #dc3545;
+}
+
 .form-group.has-float-label label {
     position: absolute;
     top: -10px;
@@ -668,4 +676,26 @@ export default {
 }
 .cost-table tbody th,
 .cost-table tbody td{font-size: 10px;white-space: nowraps;}
+
+.grid-row-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr); /* 4 equal-width columns */
+  gap: 15px;
+}
+.grid-row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* 4 equal-width columns */
+  gap: 15px;
+}
+.grid-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); /* 4 equal-width columns */
+  gap: 15px;
+}
+@media (max-width: 767px) {
+  .grid-row-4,.grid-row-3,.grid-row-2 {
+    grid-template-columns: repeat(1, 1fr); /* stack on small screens */
+  }
+}
+
 </style>

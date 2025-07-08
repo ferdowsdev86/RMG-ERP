@@ -427,7 +427,7 @@ class DashboardController extends Controller
                 ->get()->keyBy('plan_date');
 
         $employee_list = DB::table('hr_as_basic_info as h')
-        ->leftJoin('hr_benefits as b','b.ben_as_id','h.associate_id')
+            ->leftJoin('hr_benefits as b','b.ben_as_id','h.associate_id')
             ->select(
                 'h.as_id',
                 'h.associate_id',

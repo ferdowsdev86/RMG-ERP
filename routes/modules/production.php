@@ -11,7 +11,9 @@ Route::group(['prefix' => 'production'], function () {
         // group status
         Route::get('overall-group-status', 'GroupStatusController@index');
         Route::get('overall-load-data', 'GroupStatusController@loadData');
+        Route::get('overall-prod-data', 'GroupStatusController@prodLoadData');
         Route::get('overall-eff-data', 'GroupStatusController@effData');
+        Route::get('overall-hr-data', 'GroupStatusController@hrData');
         Route::get('overall-target-achieve-data', 'GroupStatusController@shipData');
 
         

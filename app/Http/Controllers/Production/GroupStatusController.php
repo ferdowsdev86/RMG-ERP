@@ -206,6 +206,196 @@ class GroupStatusController extends Controller
         return response()->json($data);
     }
 
+    public function hrData(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $date = date('Y-m-d', strtotime($request->report_date));
+            $startDate = date('Y-m-01', strtotime($request->report_date));
+            $endDate = $date;
+            $params['unit'] = [1, 2, 3];
+            // $params['excludes']['as_department_id'] = [67];
+            // $params['excludes']['as_location'] = [12, 13];
+            $getEmp = $this->employeeRepository->getEmployeeBy($params, $date, ['as_id', 'as_ot', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_section_id', 'as_subsection_id', 'as_department_id', 'as_designation_id', 'as_location', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id")]);
+            $getEmp = collect($getEmp)->keyBy('as_id');
+            $getUnitGroupEmp = collect($getEmp)->groupby('as_unit_id', true);
+
+            $associates = collect($getEmp)->pluck('associate_id', 'as_id')->toArray();
+            $holidayOT = $this->getDashHolidays($date, $getEmp, $associates);
+            // get leave by associate_id
+            $leave = $this->attendanceRepository->getLeave($date)->toArray();
+            $leaveWithKey = $leave;
+            if(count($leave) > 0) {
+                $leave = array_combine($leave, $leaveWithKey);
+            }
+            // benefit
+            $benAsIds = collect($getEmp)->where('as_ot', 1)->pluck('associate_id')->values();
+            $benefit = DB::table('hr_benefits')
+                ->select('ben_basic', 'ben_as_id')
+                ->whereIn('ben_as_id', $benAsIds)
+                ->pluck('ben_basic', 'ben_as_id');
+            // dd($benefit);
+            $mbmData = $this->getAttendanceData('hr_attendance_mbm', $startDate, $date, 1);
+            $ceilData = $this->getAttendanceData('hr_attendance_ceil', $startDate, $date, 2);
+            $aqlData = $this->getAttendanceData('hr_attendance_aql', $startDate, $date, 3);
+            collect($getEmp)->map(function($q)use($mbmData, $ceilData, $aqlData, $leave, $holidayOT, $benefit){
+                $workingHour = 0;
+                $otHour = 0;
+                $att_status = 'a';
+                if(!empty($mbmData['att'][$q->as_id])) {
+                    $att_status = 'p';
+                    $otHour = $mbmData['att'][$q->as_id]->ot_hour??0;
+                    $workingHour = $mbmData['att'][$q->as_id]->working_hour??0;
+                }else if(!empty($ceilData['att'][$q->as_id])) {
+                    $att_status = 'p';
+                    $otHour = $ceilData['att'][$q->as_id]->ot_hour??0;
+                    $workingHour = $ceilData['att'][$q->as_id]->working_hour??0;
+                }else if(!empty($aqlData['att'][$q->as_id])) {
+                    $att_status = 'p';
+                    $otHour = $aqlData['att'][$q->as_id]->ot_hour??0;
+                    $workingHour = $aqlData['att'][$q->as_id]->working_hour??0;
+                }else if(!empty($leave[$q->associate_id])) {
+                    $att_status = 'l';
+                }else if(!empty($holidayOT['ot'][$q->associate_id])) {
+                    $att_status = 'h';
+                }else if(!empty($holidayOT['holiday'][$q->associate_id])) {
+                    $att_status = 'h';
+                }
+                $q->att_status = $att_status;
+                $q->ot_hour = $otHour;
+                $q->working_hour = $workingHour;
+                if($q->ot_hour > 0) {
+                    $q->ot_amount = $q->ot_hour*((($benefit[$q->associate_id]??1)/208)*2);
+                }else {
+                    $q->ot_amount = 0;
+                }
+                return $q;
+            });
+            $unitWiseEmpData = collect($getEmp)->groupby('as_unit_id', true);
+            $params['date'] = $date;
+            $params['startDate'] = $startDate;
+            $params['endDate'] = $endDate;
+            $getOtPlan = DB::table('line_loading_hour_plan_edge as llhpe')
+                ->selectRaw('llhpe.unit_id, 
+                    AVG(CASE WHEN target_hour > 0 THEN (ot_hour/man_power) ELSE 0 END) as avg_ot')
+                ->leftJoin('line_loading_hour_target_edge as llhte', 'llhpe.id', '=', 'llhte.line_loading_hour_plan_id')
+                ->whereIn('llhpe.unit_id', $params['unit'])
+                ->where('plan_date', $params['endDate'])
+                ->groupBy('llhpe.unit_id')
+                ->get()
+                ->keyBy('unit_id');
+            
+            // day absent
+            $getDateWiseAbsent = $this->getDatewiseAbsent($params);
+            $days = count($getDateWiseAbsent);
+            $unitWiseData = collect($params['unit'])
+                ->map(function($uk)use($unitWiseEmpData, $mbmData, $ceilData, $aqlData, $getOtPlan, $days){
+                    $q = $unitWiseEmpData[$uk]??[];
+                    $mmrEmp = collect($q)->whereNotIn('as_department_id', [67])->whereNotIn('as_location', [12, 13]);
+                    $groupSub = collect($mmrEmp)->groupBy('as_subsection_id', true)->map(function ($q) {
+                        return $q->count();
+                    });
+                    $operator = [138,214,216,219,306,353,356,378,373,472,484];
+                    $opr = ($groupSub[138] ?? 0) + ($groupSub[214] ?? 0) + ($groupSub[216] ?? 0) + ($groupSub[219] ?? 0) + ($groupSub[306] ?? 0) + ($groupSub[353] ?? 0) + ($groupSub[356] ?? 0) + ($groupSub[378] ?? 0) + ($groupSub[373] ?? 0) + ($groupSub[472] ?? 0) + ($groupSub[484] ?? 0);
+                    $data = [
+                        'unit_id' => $uk,
+                        'total_onroll' => count($q)??0,
+                        'worker_onroll' => collect($q)->where('as_ot', 1)->count()??0,
+                        'staff_onroll' => collect($q)->where('as_ot', 0)->count()??0,
+                        'total_present' => collect($q)->where('att_status', 'p')->count()??0,
+                        'worker_present' => collect($q)->where('att_status', 'p')->where('as_ot', 1)->count()??0,
+                        'staff_present' => collect($q)->where('att_status', 'p')->where('as_ot', 0)->count()??0,
+                        'total_absent' => collect($q)->where('att_status', 'a')->count()??0,
+                        'worker_absent' => collect($q)->where('att_status', 'a')->where('as_ot', 1)->count()??0,
+                        'staff_absent' => collect($q)->where('att_status', 'a')->where('as_ot', 0)->count()??0,
+                        'total_leave' => collect($q)->where('att_status', 'l')->count()??0,
+                        'worker_leave' => collect($q)->where('att_status', 'l')->where('as_ot', 1)->count()??0,
+                        'staff_leave' => collect($q)->where('att_status', 'l')->where('as_ot', 0)->count()??0,
+                        'total_holiday' => collect($q)->where('att_status', 'h')->count()??0,
+                        'worker_holiday' => collect($q)->where('att_status', 'h')->where('as_ot', 1)->count()??0,
+                        'staff_holiday' => collect($q)->where('att_status', 'h')->where('as_ot', 0)->count()??0,
+                        'mmr' => ($opr > 0 && count($mmrEmp) > 0)?round(count($mmrEmp)/$opr, 2):0,
+                        'day_ot_hour' => round(collect($q)->sum('ot_hour'))??0,
+                        'day_ot_amount' => round(collect($q)->sum('ot_amount'))??0,
+                        'day_plan_ot_hour' => round(collect($q)->where('as_ot', 1)->count()*$getOtPlan[$uk]->avg_ot)??0,
+                        'mtd_plan_ot_hour' => round((collect($q)->where('as_ot', 1)->count()*$getOtPlan[$uk]->avg_ot)*$days)??0,
+                        'mtd_ot_hour' => 0,
+                        'day_var_ot_hour' => 0,
+                        'mtd_var_ot_hour' => 0,
+                    ];
+                    if($uk == 1) {
+                        $data['mtd_ot_hour'] = $mbmData['cumulativeOt']??0;
+                        $data['mtd_ot_amount'] = $mbmData['cumulativeOtAmount']??0;
+                    }else if($uk == 2) {
+                        $data['mtd_ot_hour'] = $ceilData['cumulativeOt']??0;
+                        $data['mtd_ot_amount'] = $ceilData['cumulativeOtAmount']??0;
+                    }else if($uk == 3) {
+                        $data['mtd_ot_hour'] = $aqlData['cumulativeOt']??0;
+                        $data['mtd_ot_amount'] = $aqlData['cumulativeOtAmount']??0;
+                    }
+                    if($data['day_ot_hour'] > 0 && $data['day_plan_ot_hour'] > 0) {
+                        $data['day_var_ot_hour'] = round(($data['day_plan_ot_hour'] / $data['day_ot_hour']) * 100, 2);
+                    }
+                    if($data['mtd_ot_hour'] > 0 && $data['mtd_plan_ot_hour'] > 0) {
+                        $data['mtd_var_ot_hour'] = round(($data['mtd_plan_ot_hour'] / $data['mtd_ot_hour']) * 100, 2);
+                    }
+                    return $data;
+                })->keyBy('unit_id');
+            
+            $unitAttDateOt = [];
+            if(!empty($mbmData['date_wise_att'])) {
+                $unitAttDateOt[1] = $mbmData['date_wise_att'];
+            }
+            if(!empty($ceilData['date_wise_att'])) {
+                $unitAttDateOt[2] = $ceilData['date_wise_att'];
+            }
+            if(!empty($aqlData['date_wise_att'])) {
+                $unitAttDateOt[3] = $aqlData['date_wise_att'];
+            }
+            $realignedData = [];
+            $unitIds = array_keys($unitAttDateOt);
+
+            foreach ($unitAttDateOt as $unitId => $collection) {
+                foreach ($collection as $date => $item) {
+                    if (!isset($realignedData[$date])) {
+                        $realignedData[$date] = [];
+                    }
+
+                    $realignedData[$date][$unitId] = [
+                        'ot_hour' => isset($item->ot_hour) ? (float)$item->ot_hour : 0
+                    ];
+                }
+            }
+
+            $data['type'] = 'success';
+            $data['values'] = $unitWiseData;
+            $data['date_ot'] = $realignedData;
+            $data['date_absent'] = $getDateWiseAbsent;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function prodLoadData(Request $request)
+    {
+        try {
+            $date = date('Y-m-d', strtotime($request->report_date));
+            $startDate = date('Y-m-01', strtotime($request->report_date));
+            $endDate = $date;
+            $params['unit'] = [1, 2, 3];
+            
+            $params['date'] = $date;
+            $params['startDate'] = $startDate;
+            $params['endDate'] = $endDate;
+            $prodData = $this->getProdData($params);
+            $data['values'] = $prodData;
+            return $this->response->jsonRespond($data, '');
+        } catch (\Exception $e) {
+            return $this->response->jsonRespond([], $e->getMessage(), 'error', 500);
+        }
+    }
+
     public function getUnitMmr($proData='')
     {
         $groupSub = collect($proData)->groupBy('as_subsection_id', true)->map(function ($q) {
@@ -876,7 +1066,7 @@ class GroupStatusController extends Controller
                     DB::raw('SUM(po.po_qty) as total_qty')
                 )
                 ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
-                ->whereBetween('po.po_ex_fty', [$request->prod_start_date, $request->prod_end_date])
+                ->whereBetween('po.po_ex_fty', [$request->prod_start_date, date('Y-m-t', strtotime($request->prod_end_date))])
                 ->groupBy(DB::raw('CASE WHEN o.prod_unit = 16 THEN o.unit_id ELSE o.prod_unit END'), 'o.mr_buyer_b_id')
                 ->get();
 

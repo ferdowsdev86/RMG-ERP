@@ -324,7 +324,7 @@
                                             <tr>
                                                 <th class="text-center bg-custom text-white">Buyer</th>
                                                 <th class="text-center bg-custom text-white">Target</th>
-                                                <th class="text-center bg-custom text-white">Archive</th>
+                                                <th class="text-center bg-custom text-white">Achieve</th>
                                                 <th nowrap class="text-center bg-custom text-white">Short/Excess</th>
                                                 
                                             </tr>
@@ -333,7 +333,7 @@
                                             <tr v-for="buyer in load_tar_arch.buyer_list" :key="buyer.buyer_id">
                                               <td class="table-active">{{ buyer.buyer_name }}</td>
                                               <td class="text-center">{{ totalTarget(buyer.buyer_id) }}</td>
-                                              <td class="text-center">{{ totalArchive(buyer.buyer_id) }}</td>
+                                              <td class="text-center">{{ totalAchieve(buyer.buyer_id) }}</td>
                                               <td class="text-center">{{ totalShortExcess(buyer.buyer_id) }}</td>
                                             </tr>
                                             
@@ -596,7 +596,7 @@ export default {
         },
         async loadShipment() {
             this.load_tar_arch.loader = true;
-            await axios.get(this.url+'/production/overall-target-archive-data', {
+            await axios.get(this.url+'/production/overall-target-achieve-data', {
                 params: this.fields
             })
             .then(response => {
@@ -810,13 +810,13 @@ export default {
 
                 Object.keys(this.load_tar_arch.data).forEach(date => {
                     if (!this.load_tar_arch.summary[date]) {
-                        this.load_tar_arch.summary[date] = { target: 0, archive: 0, short_access: 0 };
+                        this.load_tar_arch.summary[date] = { target: 0, achieve: 0, short_access: 0 };
                     }
 
                     this.fields.unit.forEach(unit => {
                         const unitData = this.load_tar_arch.data[date][unit] || {};
                         this.load_tar_arch.summary[date].target += unitData.target || 0;
-                        this.load_tar_arch.summary[date].archive += unitData.archive || 0;
+                        this.load_tar_arch.summary[date].achieve += unitData.achieve || 0;
                         this.load_tar_arch.summary[date].short_access += unitData.short_access || 0;
                     });
 
@@ -826,8 +826,8 @@ export default {
         totalTarget(buyerId) {
             return this.load_tar_arch.summary[buyerId].target;
         },
-        totalArchive(buyerId) {
-            return this.load_tar_arch.summary[buyerId].archive;
+        totalAchieve(buyerId) {
+            return this.load_tar_arch.summary[buyerId].achieve;
         },
         totalShortExcess(buyerId) {
             return this.load_tar_arch.summary[buyerId].short_access;

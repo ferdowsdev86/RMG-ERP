@@ -162,10 +162,10 @@ class GroupStatusController extends Controller
                         $data['mtd_ot_amount'] = $aqlData['cumulativeOtAmount']??0;
                     }
                     if($data['day_ot_hour'] > 0 && $data['day_plan_ot_hour'] > 0) {
-                        $data['day_var_ot_hour'] = round(($data['day_ot_hour'] / $data['day_plan_ot_hour']) * 100, 2);
+                        $data['day_var_ot_hour'] = round(($data['day_plan_ot_hour'] / $data['day_ot_hour']) * 100, 2);
                     }
                     if($data['mtd_ot_hour'] > 0 && $data['mtd_plan_ot_hour'] > 0) {
-                        $data['mtd_var_ot_hour'] = round(($data['mtd_ot_hour'] / $data['mtd_plan_ot_hour']) * 100, 2);
+                        $data['mtd_var_ot_hour'] = round(($data['mtd_plan_ot_hour'] / $data['mtd_ot_hour']) * 100, 2);
                     }
                     $data['prod'] = $prodData[$uk]??[];
                     return $data;
@@ -880,8 +880,8 @@ class GroupStatusController extends Controller
                 ->groupBy(DB::raw('CASE WHEN o.prod_unit = 16 THEN o.unit_id ELSE o.prod_unit END'), 'o.mr_buyer_b_id')
                 ->get();
 
-            // Fetch archives
-            $untiBuyerArchive = DB::table('mbm_production.pr_challan_master as pcm')
+            // Fetch achieve
+            $untiBuyerAchieve = DB::table('mbm_production.pr_challan_master as pcm')
                 ->select('pcm.unit_id', 'pcm.mr_buyer_b_id', DB::raw('SUM(pcc.shift_qty) as total_qty'))
                 ->leftJoin('mbm_production.pr_challan_child as pcc', 'pcm.id', '=', 'pcc.pr_challan_master_id')
                 ->where('pcm.challan_type', 0)
@@ -898,7 +898,7 @@ class GroupStatusController extends Controller
             // Collect all unique unit IDs
             $allUnits = collect()
                 ->merge($untiBuyerWiseTarget->pluck('unit_id'))
-                ->merge($untiBuyerArchive->pluck('unit_id'))
+                ->merge($untiBuyerAchieve->pluck('unit_id'))
                 ->unique()
                 ->values()
                 ->all();
@@ -906,25 +906,25 @@ class GroupStatusController extends Controller
             // Collect all unique buyer IDs from both sets
             $allBuyerIds = collect()
                 ->merge($untiBuyerWiseTarget->pluck('mr_buyer_b_id'))
-                ->merge($untiBuyerArchive->pluck('mr_buyer_b_id'))
+                ->merge($untiBuyerAchieve->pluck('mr_buyer_b_id'))
                 ->unique()
                 ->values()
                 ->all();
 
-            // Helper to insert target/archive
-            $updateResult = function (&$result, $buyerId, $unitId, $target = 0, $archive = 0) {
+            // Helper to insert target/achieve
+            $updateResult = function (&$result, $buyerId, $unitId, $target = 0, $achieve = 0) {
                 if (!isset($result[$buyerId][$unitId])) {
                     $result[$buyerId][$unitId] = [
                         'target' => 0,
-                        'archive' => 0,
+                        'achieve' => 0,
                         'short_access' => 0
                     ];
                 }
 
                 $result[$buyerId][$unitId]['target'] += $target;
-                $result[$buyerId][$unitId]['archive'] += $archive;
+                $result[$buyerId][$unitId]['achieve'] += $achieve;
                 $result[$buyerId][$unitId]['short_access'] =
-                    $result[$buyerId][$unitId]['target'] - $result[$buyerId][$unitId]['archive'];
+                    $result[$buyerId][$unitId]['target'] - $result[$buyerId][$unitId]['achieve'];
             };
 
             // Fill targets
@@ -932,8 +932,8 @@ class GroupStatusController extends Controller
                 $updateResult($result, $row->mr_buyer_b_id, $row->unit_id, $row->total_qty, 0);
             }
 
-            // Fill archives
-            foreach ($untiBuyerArchive as $row) {
+            // Fill achieves
+            foreach ($untiBuyerAchieve as $row) {
                 $updateResult($result, $row->mr_buyer_b_id, $row->unit_id, 0, $row->total_qty);
             }
 
@@ -943,7 +943,7 @@ class GroupStatusController extends Controller
                     if (!isset($result[$buyerId][$unitId])) {
                         $result[$buyerId][$unitId] = [
                             'target' => 0,
-                            'archive' => 0,
+                            'achieve' => 0,
                             'short_access' => 0
                         ];
                     }

@@ -560,7 +560,6 @@ export default {
                     this.load_data.date_wise_absent = response.data.date_absent;
                     this.loadUnitLoadWiseData();
                     setTimeout(() => {
-                      console.log('Trying chart after delay');
                       this.otLineChart();
                     }, 1000);
                     this.load_data.loader = false;
@@ -867,8 +866,10 @@ export default {
                 if(this.eff_data.summary.mtd_avg_w_h > 0 && this.fields.unit.length > 1) {
                     this.eff_data.summary.mtd_avg_w_h = parseFloat(this.eff_data.summary.mtd_avg_w_h/this.fields.unit.length).toFixed(2);
                 }
+                setTimeout(() => {
+                      this.efficiencyLineChart();
+                }, 1000);
                 
-                this.efficiencyLineChart();
             }
         },
         efficiencyLineChart() {

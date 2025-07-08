@@ -1150,16 +1150,16 @@ class GroupStatusController extends Controller
             $productData = DB::table('pt_sewing_daily_line_targets as a')
                 ->join('daily_productions as d', 'd.pt_daily_line_target_id', '=', 'a.id')
                 ->leftJoin('mr_style as s', 's.stl_id', '=', 'd.stl_id')
-                // ->leftJoin('hr_line as line', 'a.hr_line_id', 'line.hr_line_id')
+                ->leftJoin('hr_line as line', 'a.hr_line_id', 'line.hr_line_id')
                 ->select(
-                    // 'line.hr_line_name',
+                    'line.hr_line_name',
                     'd.prod_unit_id', 'a.production_date',
                     'a.total_man_hrs', 'a.number_worker', 'a.hour as plan_hour',
                     DB::raw("SUM(d.prod_qty) as total_prod_qty"),
-                    DB::raw("($smvProdCaseSql) as production_smv"),
+                    DB::raw("AVG($smvProdCaseSql) as production_smv"),
                     // DB::raw("($smvStlCaseSql) as style_smv"),
                     // DB::raw("AVG($smvStlCaseSql) as style_smv"),
-                    DB::raw("(SUM(d.prod_qty) *($smvProdCaseSql))/60  as sah"),
+                    DB::raw("CASE WHEN d.prod_qty > 0 THEN (SUM(d.prod_qty) * AVG($smvProdCaseSql)) / 60 ELSE 0 END as sah"),
                     DB::raw("a.total_man_hrs / NULLIF(a.number_worker, 0) as avg_w_h"),
                     DB::raw("((SUM(d.prod_qty) * ($smvProdCaseSql)) / 60) / NULLIF(a.total_man_hrs, 0) * 100 as efficiency")
                 )
@@ -1173,7 +1173,7 @@ class GroupStatusController extends Controller
                 ->whereNotIn('a.hr_line_id', [406, 644, 645, 646, 655, 314, 326, 407, 408])
                 ->groupBy('a.id', 'd.prod_unit_id', 'a.production_date', 'a.total_man_hrs', 'a.number_worker')
                 ->get();
-            // dd($productData);
+            // dd($productData, collect($productData)->sum('sah'), collect($productData)->pluck('sah', 'hr_line_name'), collect($productData)->pluck('production_smv', 'hr_line_name'));
             
             /*$groupData = fn($data) => $data->groupBy('prod_unit_id', true)->map(fn($q) => [
                 'total_man_hrs' => round($q->sum('total_man_hrs')),
@@ -1292,7 +1292,9 @@ class GroupStatusController extends Controller
                     'daily_avg_man_hrs' => $day[$id]['avg_man_hrs'] ?? 0,
                     'mtd_avg_man_hrs' => $mtd[$id]['avg_man_hrs'] ?? 0,
                     'daily_actual_eff' => $day[$id]['actual_eff'] ?? 0,
+                    'daily_actual_sah' => $day[$id]['sah'] ?? 0,
                     'mtd_actual_eff' => $mtd[$id]['actual_eff'] ?? 0,
+                    'mtd_actual_sah' => $mtd[$id]['sah'] ?? 0,
                     'daily_plan_eff' => $day[$id]['plan_eff'] ?? 0,
                     'mtd_plan_eff' => $mtd[$id]['plan_eff'] ?? 0,
                 ]
@@ -1347,7 +1349,7 @@ class GroupStatusController extends Controller
                 DB::raw('SUM(plan_target) as plan_target'),
                 // DB::raw('AVG(manpower) as man_power'),
                 DB::raw("manpower * COALESCE(({$ptHourSql}), 0) as man_w_h"),
-                DB::raw("(SUM(plan_target) *($smvStlCaseSql))/60 as sah"),
+                DB::raw("(SUM(plan_target) *AVG($smvStlCaseSql))/60 as sah"),
                 DB::raw("((SUM(plan_target) *($smvStlCaseSql))/60)/(manpower * COALESCE(({$ptHourSql}), 0))*100 as plan_eff"),
                 DB::raw('CONCAT_WS("_", llpe.unit_id, llte.plan_date) as unit_date')
             )

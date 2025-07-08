@@ -35,11 +35,11 @@
                         <div class="form-group has-float-label mb-0">
                             <div class="grid-row-2">
                                 <div class=" card-box pb-0">
-                                    <div class="highlight"><span>0</span></div>
+                                    <div class="highlight"><span>{{ numberFormat(dashboard.month_plan_ot_hrs) ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Plan OT Hrs (Month)</div>
                                 </div>
                                 <div class=" card-box pb-0">
-                                    <div class="highlight"><span>0</span></div>
+                                    <div class="highlight"><span>{{ numberFormat(dashboard.month_plan_ot_cost) ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Plan Cost BDT (Month)</div>
                                 </div>
                             </div>

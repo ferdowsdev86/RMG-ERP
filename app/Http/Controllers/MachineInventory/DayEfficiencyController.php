@@ -64,6 +64,18 @@ class DayEfficiencyController extends Controller
         $unit = $unitMap[$fields->unit_id] ?? 'mbm';
 
         $oprId = 2;
+
+        // Get Planned Line
+        $plannedLines = DB::table("line_loading_plan_edge as p")
+            ->select('p.line_id')
+            ->leftJoin("line_loading_target_edge as t", "t.line_loading_id", "p.id")
+            ->where("plan_month_year", $year . '-' . $month)
+            ->where("t.plan_date", $fields->production_date)
+            ->where("p.unit_id", $fields->unit_id)
+            ->get()->pluck("line_id")->unique()->values()->toArray();
+
+        // dd($plannedLines);
+
         // DB::enableQueryLog();
         $query = DB::table('pt_sewing_daily_line_targets as a')
             ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
@@ -100,7 +112,9 @@ class DayEfficiencyController extends Controller
                 'd.stl_id',
                 'a.hr_line_id',
                 'boc.agent_fob',
-                DB::raw("CONCAT_WS('-',a.hr_line_id, a.hr_unit_id) as group_key")
+                DB::raw("CONCAT_WS('-',a.hr_line_id, a.hr_unit_id) as group_key"),
+                'b.serial as floor_serial',
+                'c.serial as line_serial'
             )
             // ->where('h.order_code', '23H1LEV590')
             // ->where('d.prod_date', '<=', $fields->production_date)
@@ -116,6 +130,85 @@ class DayEfficiencyController extends Controller
             ->orderBy('c.serial', 'ASC')
             // ->where('e.stl_id', 1890)
             ->get();
+
+        $dayProductionLines = $query->pluck('hr_line_id')->unique()->values()->toArray();
+
+        $lineMissingInProduction = collect(array_diff($plannedLines, $dayProductionLines))->values()->toArray();
+
+        // Step 1: Get latest production date per line
+        $lastDates = DB::table('daily_productions as d2')
+                        ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', '=', 'd2.pt_daily_line_target_id')
+                        ->select('pt.hr_line_id', DB::raw('MAX(d2.prod_date) as last_prod_date'))
+                        ->where('d2.mr_operation_type_id', Line::OPR_SEWING)
+                        ->where('d2.prod_qty', '>', 0)
+                        ->whereIn('pt.hr_line_id', $lineMissingInProduction)
+                        ->groupBy('pt.hr_line_id');
+
+        // Step 2: Main query joining on latest production date per line
+        $missingLineLastDateProductions = DB::table('pt_sewing_daily_line_targets as a')
+                                                ->join('daily_productions as d', 'a.id', '=', 'd.pt_daily_line_target_id')
+                                                ->joinSub($lastDates, 'ld', function ($join) {
+                                                    $join->on('a.hr_line_id', '=', 'ld.hr_line_id')
+                                                        ->on('d.prod_date', '=', 'ld.last_prod_date');
+                                                })
+                                                ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
+                                                ->leftJoin('hr_line as c', 'a.hr_line_id', 'c.hr_line_id')
+                                                ->leftJoin('mr_style as e', 'd.stl_id', 'e.stl_id')
+                                                ->leftJoin('mr_product_type as f', 'e.prd_type_id', 'f.prd_type_id')
+                                                ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
+                                                ->leftJoin('mr_order_bom_other_costing as bc', 'bc.mr_order_entry_order_id', 'h.order_id')
+                                                ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
+                                                ->leftJoin('mr_stl_bom_other_costing as boc', 'e.stl_id', 'boc.mr_style_stl_id')
+                                                ->select(
+                                                    'a.*',
+                                                    'b.hr_floor_name',
+                                                    'c.hr_line_name',
+                                                    'e.stl_no',
+                                                    'e.mr_buyer_b_id',
+                                                    'f.prd_type_name',
+                                                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_stl_smv, '$.$unit')) as stl_smv"),
+                                                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_production_smv, '$.$unit')) as production_smv"),
+                                                    'bc.cm',
+                                                    'h.order_code',
+                                                    'd.order_id',
+                                                    'd.status as d_p_status',
+                                                    'd.prod_qty as d_p_prod_qty',
+                                                    'd.po_id',
+                                                    'i.po_no',
+                                                    'd.clr_id',
+                                                    'd.mr_operation_type_id',
+                                                    'd.prod_date as d_prod_date',
+                                                    'd.stl_id',
+                                                    'a.hr_line_id',
+                                                    'boc.agent_fob',
+                                                    DB::raw("CONCAT_WS('-', a.hr_line_id, a.hr_unit_id) as group_key"),
+                                                    'b.serial as floor_serial',
+                                                    'c.serial as line_serial'
+                                                )
+                                                ->where('a.hr_unit_id', $fields->unit_id)
+                                                // ->where('a.production_date', $fields->production_date)
+                                                ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
+                                                ->whereIn('a.hr_line_id', $lineMissingInProduction) // Only include missing lines
+                                                ->orderBy('b.serial')
+                                                ->orderBy('c.serial')
+                                                ->get();
+
+                                                    // dump("query count: " . $query->count());
+                                                    // dump("missing query count: " . $missingLineLastDateProductions->count());
+        // Step 1: Merge both collections
+        $query = $query->merge($missingLineLastDateProductions)
+                        ->values() // Reindex to [0, 1, 2, ...]
+                        ->sort(function ($a, $b) {
+                            // First compare floor_serial
+                            if ($a->floor_serial === $b->floor_serial) {
+                                return $a->line_serial <=> $b->line_serial;
+                            }
+                            return $a->floor_serial <=> $b->floor_serial;
+                        })
+                        ->values(); // Reset index after sort
+        // dd("final query count: " . $query->count());
+
+        // dd($lineMissingInProduction, $missingLineLastDateProductions, $plannedLines, $dayProductionLines);
 
         $styleIds = null_clean_array($query->pluck('stl_id')->unique()->toArray());
 

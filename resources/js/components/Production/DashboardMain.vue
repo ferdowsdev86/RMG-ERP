@@ -236,7 +236,7 @@
                             </div>
                             <!--End :: Buyer Wise Daily Production -->
                             <!--Start :: Production Month Wise Buyer Production -->
-                            <div class="col" >
+                            <div class="col-md-6 col-sm-12 col-xs-12" >
                             <!-- <div style="display: flex; flex-direction: column; overflow-y: scroll;"> -->
 
                                 <div class="d-flex justify-content-between align-items-center my-2">
@@ -253,19 +253,19 @@
                                             </p>
                                         </div>
                                         <div>
-                                            <button type="button" class="btn btn-sm btn-outline-primary ml-3" @click.prevent="getProductionReportDetails(1,21, 0)">
+                                            <button type="button" class="btn btn-sm btn-outline-primary ml-3 month-btn" @click.prevent="getProductionReportDetails(1,21, 0)">
                                                 <i class="fa fa-calendar-o" aria-hidden="true"></i>
                                                 This Month
                                             </button>
                                         </div>
                                         <div>
-                                            <button type="button" class="btn btn-sm btn-outline-primary ml-3" @click="getProductionMonthWiseWeeklyData(1)">
+                                            <button type="button" class="btn btn-sm btn-outline-primary ml-3 month-btn" @click="getProductionMonthWiseWeeklyData(1)">
                                                 <i class="fa fa-calendar-o" aria-hidden="true"></i>
                                                 This Week
                                             </button>
                                         </div>
                                         <div>
-                                            <button type="button" class="btn btn-sm btn-outline-primary ml-3"  @click="getProductionMonthWiseWeeklyData(2)">
+                                            <button type="button" class="btn btn-sm btn-outline-primary ml-3 month-btn"  @click="getProductionMonthWiseWeeklyData(2)">
                                                 <i class="fa fa-calendar" aria-hidden="true"></i>
                                                 Next Week
                                             </button>
@@ -274,7 +274,7 @@
                                 </div>
 
                                 <!-- <div style="overflow: auto;"> -->
-                                <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100">
+                                <table class="table table-striped table-sm  table-bordered w-100">
                                     <thead>
                                         <tr>
                                             <th class="text-center bg-custom text-white">SL</th>
@@ -282,6 +282,7 @@
                                             <th class="text-center bg-custom text-white">Contract Qty</th>
                                             <!-- <th class="text-center bg-custom text-white">ERP Plan</th> -->
                                             <th class="text-center bg-custom text-white">FR Plan</th>
+                                            <th class="text-center bg-custom text-white">GSL Plan</th>
                                             <th class="text-center bg-custom text-white">Cutting</th>
                                             <th class="text-center bg-custom text-white">Sewing</th>
                                             <th class="text-center bg-custom text-white">Washing</th>
@@ -305,6 +306,7 @@
                                                     <td data-label="Contract Qty" class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,22, item.b_id)">{{ item.contract_qty }}</td>
                                                     <!-- <td data-label="ERP Plan" class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,0, item.b_id)">{{ item.po_qty }}</td> -->
                                                     <td data-label="FR Plan" class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,21, item.b_id)">{{ item.plan_qty }}</td>
+                                                    <td data-label="FR Plan" class="text-center cursor-pointer">{{ item.gsl_plan }}</td>
                                                     <td data-label="Cutting" class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,1, item.b_id)">{{ item.cutting }}</td>
                                                     <td data-label="Sewing" class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,2, item.b_id)">{{ item.sewing }}</td>
                                                     <td data-label="Washing" class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(1,9, item.b_id)">{{ item.washing }}</td>
@@ -317,6 +319,7 @@
                                                     <td data-label="Contract Qty" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,22, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.contract_qty||0),0) }}</td>
                                                     <!-- <td data-label="ERP Plan" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,0, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.po_qty||0),0) }}</td> -->
                                                     <td data-label="FR Plan" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,21, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.plan_qty||0),0) }}</td>
+                                                    <td data-label="FR Plan" class="text-center font-weight-bold" >{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.gsl_plan||0),0) }}</td>
                                                     <td data-label="Cutting" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,1, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.cutting||0),0) }}</td>
                                                     <td data-label="Sewing" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,2, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.sewing||0),0) }}</td>
                                                     <td data-label="Washing" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(1,9, 0)">{{ basedOnProductionMonthData.reduce((total,b) => parseInt(total)+parseInt(b.washing||0),0) }}</td>
@@ -337,7 +340,7 @@
                             </div>
                             <!--End :: Production Month Wise Buyer Production -->
                             <!--Start :: Shipment Date Wise Buyer Production -->
-                            <div class="col">
+                            <div class="col-md-6 col-sm-12 col-xs-12">
                                 <div class="d-flex justify-content-between align-items-center my-2">
                                     <div>
                                         <strong>Efficiency</strong>
@@ -397,6 +400,44 @@
 
                                         </tbody>
                                     </table>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-7">
+                                        <div class="panel-body border">
+                                            <div ref="EfficiencyLineChart" style="width: 100%; height: 214px;"></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5 d-flex" style="align-items: center;">
+                                        <div class="panel-body border h-100" v-if="!eff_data.loader" style="    display: flex
+;
+    flex-direction: column;
+    justify-content: center;">
+                                            <div class="top-row">
+                                                <div class="percentage">{{parseFloat(eff_data.summary.daily_actual_eff).toFixed(2)}}%</div>
+                                                <div class="mini-chart">
+                                                <svg width="100%" height="100%" viewBox="0 0 200 40" preserveAspectRatio="none">
+                                                    <path d="M0,20
+                                                            L60,18
+                                                            L100,26
+                                                            L140,18
+                                                            L200,20
+                                                            L200,40
+                                                            L0,40
+                                                            Z"
+                                                        fill="#003366" :stroke="dayEffVarianceCheck(eff_data.summary) < 0 ? '#25c16f' : '#ff0000'" stroke-width="2"/>
+                                                </svg>
+                                                </div>
+                                            </div>
+
+                                            <div class="target-row">
+                                                <div class="target-label">Target: <span>{{parseFloat(eff_data.summary.daily_plan_eff).toFixed(2)}}%</span></div>
+                                                <div class="change-box" :style="{background: dayEffVarianceCheck(eff_data.summary) < 0 ? '#25c16f' : '#ff0000'}">
+                                                <i v-if="dayEffVarianceCheck(eff_data.summary) < 0">⬆</i><i v-else>⬇</i> {{Math.abs(dayEffVarianceCheck(eff_data.summary)).toFixed(2)}}%
+                                                </div>
+                                            </div>
+                                            </div>
+                                    </div>
+
                                 </div>
 
                                 <!-- <div class="d-flex justify-content-between align-items-center my-2">
@@ -1511,8 +1552,9 @@ export default {
                 5: 'Shipping',
                 9: 'Wash'
             },
-            eff_date:null
-
+            eff_date:null,
+            weekLabel: '',       // e.g. "Week 28, 2025"
+            weekRange: '',       // e.g. "Saturday, July 5 – Friday, July 11"
         };
     },
     created() {
@@ -1814,6 +1856,48 @@ export default {
         },
         handleWeekChange(e) {
             e.preventDefault();
+            if (!this.weeklyDate) return;
+
+            const [year, weekStr] = this.weeklyDate.split('-W');
+            const week = parseInt(weekStr);
+
+            // Get ISO Monday of the selected week
+            const base = new Date(year, 0, 1 + (week - 1) * 7);
+            const day = base.getDay();
+            const monday = new Date(base);
+            if (day <= 4) {
+                monday.setDate(base.getDate() - day + 1);
+            } else {
+                monday.setDate(base.getDate() + 8 - day);
+            }
+
+            // Custom week: Saturday to Friday
+            const saturday = new Date(monday);
+            saturday.setDate(monday.getDate() - 2);
+
+            const friday = new Date(saturday);
+            friday.setDate(saturday.getDate() + 6);
+
+            // Formatters
+            const formatDate = (d) =>
+                d.toLocaleDateString('en-US', {
+                weekday: 'long',
+                month: 'long',
+                day: 'numeric'
+                });
+
+            const shortFormat = (d) =>
+                d.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric'
+                });
+
+            this.weekLabel = `Week ${week}, ${year}`;
+            this.weekRange = `${formatDate(saturday)} – ${formatDate(friday)}`;
+
+            // Optional: store start and end dates
+            this.weekStartDate = saturday.toISOString().split('T')[0]; // YYYY-MM-DD
+            this.weekEndDate = friday.toISOString().split('T')[0];
             this.getWeeklyData();
         },
         formatDate(date) {
@@ -1981,15 +2065,17 @@ export default {
             const lineChartDataEffi = line_chart_data_effi.filter(item => parseFloat(item.target) > 0);
             const chartContainer = this.$refs.lineChartMonthlyEffi;
             const chart = echarts.init(chartContainer);
+            const month = moment(this.monthlyDate).format('MMM');
             const options = {
                 grid: {
+                    top:'3%',
                     bottom: '20%',
                     left:"0",
                     right:"0"
                 },
                 xAxis: {
                     type: 'category',
-                    data: lineChartDataEffi.map(item => this.getOrdinal(parseInt(item.floor))),
+                    data: lineChartDataEffi.map(item => this.getOrdinal(parseInt(item.floor))+'-'+month),
 
                     // lineChartDataEffi.map(item => moment(parseInt(item.floor)).format()),
                     axisLabel: {
@@ -1997,10 +2083,10 @@ export default {
                         rotate: 0,
                         hideOverlap: true
                     },
-                     splitLine: { show: false },
+                    //  splitLine: { show: false },
                     // axisLabel: { show: false },
-                    axisTick: { show: false },
-                    axisLine: { show: false }
+                    // axisTick: { show: false },
+                    // axisLine: { show: false }
                 },
                 yAxis: {
                     type: 'value',
@@ -2010,8 +2096,8 @@ export default {
                             return value.toFixed(0);
                         }
                     },
-                     splitLine: { show: false },
-                     axisLabel: { show: false },
+                    //  splitLine: { show: false },
+                    //  axisLabel: { show: false },
                 },
                 legend: {
                     data: ['Plan', 'Achieved'],
@@ -2217,20 +2303,20 @@ export default {
                         interval: 0,
                         rotate: 0,
                     },
-                    splitLine: { show: false },
+                    //splitLine: { show: false },
                     // axisLabel: { show: false },
-                    axisTick: { show: false },
-                    axisLine: { show: false }
+                    //axisTick: { show: false },
+                    //axisLine: { show: false }
                 },
                 yAxis: {
                     type: 'value',
                     axisLabel: {
                         interval: 0,
                         formatter: function (value) {
-                            return '';
+                            return value;
                         }
                     },
-                    splitLine: { show: false }
+                    //splitLine: { show: false }
                 },
                 legend: {
                     top: 'bottom',
@@ -2878,7 +2964,126 @@ export default {
                 if(this.eff_data.summary.mtd_avg_w_h > 0 && units.length > 1) {
                     this.eff_data.summary.mtd_avg_w_h = parseFloat(this.eff_data.summary.mtd_avg_w_h/units.length).toFixed(2);
                 }
+
+                this.efficiencyLineChart();
             }
+        },
+        efficiencyLineChart() {
+            const units = [this.selectedUnit];
+            const effiChartContainer = this.$refs.EfficiencyLineChart;
+            if (!effiChartContainer) return;
+
+            const chart = echarts.init(effiChartContainer);
+
+            this.eff_data.date_wise_summary = {};
+
+            Object.keys(this.eff_data.date_wise_data).forEach(date => {
+                if (!this.eff_data.date_wise_summary[date]) {
+                    this.eff_data.date_wise_summary[date] = {
+                        plan_eff: 0,
+                        actual_eff: 0,
+                    };
+                }
+
+                units.forEach(unit => {
+                    const unitData = this.eff_data.date_wise_data[date][unit] || {};
+                    this.eff_data.date_wise_summary[date].plan_eff += unitData.plan_eff || 0;
+                    this.eff_data.date_wise_summary[date].actual_eff += unitData.actual_eff || 0;
+                });
+
+                const unitCount = units.length;
+                if (unitCount > 0) {
+                    this.eff_data.date_wise_summary[date].plan_eff = parseFloat(
+                        (this.eff_data.date_wise_summary[date].plan_eff / unitCount).toFixed(2)
+                    );
+                    this.eff_data.date_wise_summary[date].actual_eff = parseFloat(
+                        (this.eff_data.date_wise_summary[date].actual_eff / unitCount).toFixed(2)
+                    );
+                }
+            });
+
+            const labels = Object.keys(this.eff_data.date_wise_summary).sort();
+
+            const actualData = labels.map(date => this.eff_data.date_wise_summary[date].actual_eff);
+            const planData = labels.map(date => this.eff_data.date_wise_summary[date].plan_eff);
+
+            const options = {
+              tooltip: {
+                trigger: 'axis',
+                formatter: params => {
+                  let tooltip = `${params[0].axisValue}<br/>`;
+                  params.forEach(item => {
+                    tooltip += `${item.marker} ${item.seriesName}: ${item.data}%<br/>`;
+                  });
+                  return tooltip;
+                }
+              },
+              legend: {
+                data: ['Actual Efficiency', 'Planned Efficiency']
+              },
+              grid: {
+                left: '3%',
+                right: '12%',
+                bottom: '3%',
+                containLabel: true
+              },
+              xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: labels,
+                axisLabel: {
+                  rotate: 60,
+                  formatter: val => val.split('-')[2]
+                }
+              },
+              yAxis: {
+                type: 'value',
+                name: 'Efficiency %',
+                min: 0,
+                max: 100
+              },
+              series: [
+                {
+                  name: 'Actual Efficiency',
+                  type: 'line',
+                  data: actualData,
+                  smooth: true,
+                  lineStyle: { color: '#4CAF50' },
+                  markLine: {
+                    silent: false,
+                    symbol: 'none',
+                    data: [
+                      {
+                        yAxis: 80,
+                        lineStyle: {
+                          color: 'red',
+                          type: 'dashed',
+                          width: 2
+                        },
+                        label: {
+                          formatter: 'Target 80%',
+                          position: 'end',
+                          color: 'red',
+                          fontWeight: 'bold'
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  name: 'Planned Efficiency',
+                  type: 'line',
+                  data: planData,
+                  smooth: true,
+                  lineStyle: { color: '#2196F3' }
+                }
+              ]
+            };
+
+            chart.setOption(options);
+            this.effiChart = chart;
+
+            window.addEventListener('resize', () => chart.resize());
         },
         getWeeklyData() {
             this.secondLoading = true;
@@ -3115,6 +3320,10 @@ export default {
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },
+        dayEffVarianceCheck(value)
+        {
+           return parseFloat(value.daily_plan_eff)-parseFloat(value.daily_actual_eff);
+        }
     },
 
     computed:{
@@ -3282,6 +3491,11 @@ div#floor-wise-modal .sticky-head {
         padding-top: 5px;
         padding-bottom: 5px;
     }
+    .month-btn{
+        font-size: 10px;
+    font-weight: bold;
+    white-space: nowrap;
+    }
 @media (max-width: 768px) {
     .sticky-header2{
         position: sticky;
@@ -3339,5 +3553,70 @@ div#floor-wise-modal .sticky-head {
     }
 }
 */
+.eff-card {
+      background: #fff;
+      width: 280px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
 
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .percentage {
+      font-size: 24px;
+      font-weight: bold;
+      color: #003366;
+      flex-shrink: 0;
+      margin-right: 10px;
+    }
+
+    .mini-chart {
+      width: 100%;
+      height: 60px;
+      flex-grow: 1;
+    }
+
+    .target-row {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      margin-top: 5px;
+      align-items:center;
+    }
+
+    .target-label {
+      background: #f0f0f0;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .target-label span {
+      color: red;
+      font-weight: bold;
+    }
+
+    .change-box {
+      color: #fff;
+      font-weight: bold;
+      border-radius: 4px;
+      padding: 5px 12px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .change-box i {
+      font-style: normal;
+      font-size: 14px;
+    }
 </style>

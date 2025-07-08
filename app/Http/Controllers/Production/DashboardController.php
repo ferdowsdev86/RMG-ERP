@@ -54,9 +54,11 @@ class DashboardController extends Controller
         $curEndDate = Carbon::parse($endOfWeek)->toDateString();
 
         $tomorrow = Carbon::tomorrow();
-        $tomorrowString = $tomorrow->toDateString();
-        $sevenDaysBefore = $tomorrow->copy()->subDays(7)->toDateString();
-        $weeklyData = $this->getWeeklyData($unit, $sevenDaysBefore, $tomorrowString);
+        // $tomorrowString = $tomorrow->toDateString();
+        // $sevenDaysBefore = $tomorrow->copy()->subDays(7)->toDateString();
+        $weekStartDate = Carbon::now()->startOfWeek(Carbon::SATURDAY)->format('Y-m-d');
+        $weekEndDate = Carbon::now()->endOfWeek(Carbon::FRIDAY)->format('Y-m-d');
+        $weeklyData = $this->getWeeklyData($unit, $weekStartDate, $weekEndDate);
         // dd($weeklyData);
 
         // $monthlyEffiData = $this->line_target_data($unit, [$startOfTheMonth, $endOfTheMonth]);
@@ -3618,6 +3620,18 @@ class DashboardController extends Controller
                 $buyer->order_pull_qty =  $orderPullPoData[$b->b_id] ?? 0;
                 $buyer->check_production = $buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing;
                 // $buyer->order_pull_qty = isset($notDesiredMonthProduction[$b->b_id]) ? collect($notDesiredMonthProduction[$b->b_id])->sum('total_order_pull_qty') : 0;
+                $buyer->gsl_plan = 0;
+                if($b->b_id==186)
+               {
+                    if($buyer->cutting > $buyer->sewing && $buyer->cutting > $buyer->finishing)
+                    {
+                        $buyer->gsl_plan = $buyer->cutting;
+                    }elseif ($buyer->sewing > $buyer->cutting && $buyer->sewing > $buyer->finishing) {
+                         $buyer->gsl_plan = $buyer->sewing;
+                    }else{
+                        $buyer->gsl_plan = $buyer->finishing;
+                    }
+               }
                 if($type == 1)
                 {
                     return ($buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing + $buyer->shipment + $buyer->order_pull_qty + $buyer->plan_qty + $buyer->po_qty) > 0 ? $buyer : null;

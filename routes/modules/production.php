@@ -12,6 +12,7 @@ Route::group(['prefix' => 'production'], function () {
         Route::get('overall-group-status', 'GroupStatusController@index');
         Route::get('overall-load-data', 'GroupStatusController@loadData');
         Route::get('overall-eff-data', 'GroupStatusController@effData');
+        Route::get('overall-target-archive-data', 'GroupStatusController@shipData');
 
         
         Route::get('cad-bulk-consumption', 'CADBulkConsumptionAssignController@index');

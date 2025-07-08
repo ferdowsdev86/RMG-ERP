@@ -11,7 +11,9 @@
                     <label class="form-check-label mr-3" :for="`unit_${i}`"><b style="font-size: 15px;">{{ unit.hr_unit_short_name }}</b></label>
                 </div>
             </div>
-            <div class="col-md-2 col-sm-12 col-xs-12 text-right font-weight-bold">Date: {{ dateFormat(current_date,'DD-MMM-YYYY') }}</div>
+            <div class="col-md-2 col-sm-12 col-xs-12 text-right font-weight-bold d-flex">
+                <input type="date" class="form-control" v-model="fields.dailyDate" @change="fetchAll()" /> <button @click="fetchAll()" type="button" class="btn btn-sm btn-outline-success ml-3" title="Refresh"><i class="fa fa-repeat"></i></button>
+            </div>
         </div>
 
         <div class="row" v-if="loader">
@@ -48,15 +50,15 @@
                         <div class="form-group has-float-label mb-0">
                             <div class="row mx-2">
                                 <div class="col card-box pb-0">
-                                    <div class="highlight"><span>{{ dashboard.total.plan_cost ?? 0 }}</span></div>
+                                    <div class="highlight"><span>{{ numberFormat(dashboard.total.plan_cost) ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Plan Cost BDT (Month)</div>
                                 </div>
                                 <div class="col card-box pb-0">
-                                    <div class="highlight"><span>{{ dashboard.total.actual_cost ?? 0 }}</span></div>
+                                    <div class="highlight"><span>{{ numberFormat(dashboard.total.actual_cost) ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Actual Cost BDT (Month)</div>
                                 </div>
                                 <div class="col card-box pb-0">
-                                    <div class="highlight text-danger"><span>{{ dashboard.total.variance_cost ?? 0 }}</span></div>
+                                    <div class="highlight text-danger"><span>{{ numberFormat(dashboard.total.variance_cost) ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Variance BDT (+/-) (Month)</div>
                                 </div>
                             </div>
@@ -68,19 +70,19 @@
                         <div class="form-group has-float-label mb-0">
                             <div class="row mx-2">
                                 <div class="col card-box pb-0">
-                                    <div class="highlight"><span>{{ dashboard.total.plan_hrs ?? 0 }}</span></div>
+                                    <div class="highlight"><span>{{ numberFormat(dashboard.total.plan_hrs) ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Plan OT Hrs (Month)</div>
                                 </div>
                                 <div class="col card-box pb-0">
-                                    <div class="highlight"><span>{{ dashboard.total.actual_ot ?? 0 }}</span></div>
+                                    <div class="highlight"><span>{{ numberFormat(dashboard.total.actual_ot) ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Achieve OT Hrs (Month)</div>
                                 </div>
                                 <div class="col card-box pb-0">
-                                    <div class="highlight text-danger"><span>{{ dashboard.total.variance_hrs ?? 0 }}</span></div>
+                                    <div class="highlight text-danger"><span>{{ numberFormat(dashboard.total.variance_hrs) ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Variance Hrs (+/-) (Month)</div>
                                 </div>
                                 <div class="col card-box pb-0">
-                                    <div class="highlight"><span>{{ dashboard.date_wise_data[dashboard.date]?.ot_avg ?? 0 }}</span></div>
+                                    <div class="highlight"><span>{{ dashboard.avg_ot ?? 0 }}</span></div>
                                     <div class="fs-10 font-weight-bold">Today Avg OT Hrs</div>
                                 </div>
                             </div>
@@ -126,8 +128,7 @@
                     <table class="table table-bordered table-sm cost-table" style="width: 100%;">
                         <thead>
                             <tr>
-                                <th colspan="8" style="border-right: 1px solid white;">Daily OT Status</th>
-                                <th colspan="2" style="border-left: 1px solid white;"><input type="date" class="form-control" v-model="fields.dailyDate" @change="fetchAll()" /></th>
+                                <th colspan="9">Daily OT Status({{dateFormat(fields.dailyDate,'DD-MMM-YYYY')}})</th>
                                 <th style="width: 15px;border-top: 1px solid white;border-bottom: 1px solid white;"></th>
                                 <th colspan="7">Monthly OT status ({{dateFormat(fields.dailyDate,'MMM-YYYY')}}) (MTD)</th>
                                 <th style="width: 15px;border-top: 1px solid white;border-bottom: 1px solid white;"></th>
@@ -140,7 +141,7 @@
                                 <th>Floor</th>
                                 <th>Manpower</th>
                                 <th>Day Plan</th>
-                                <th>Daily Approval</th>
+                                <!-- <th>Daily Approval</th> -->
                                 <th>Plan OT Hrs</th>
                                 <th>Plan Cost</th>
                                 <th>Actual Hrs</th>
@@ -166,7 +167,7 @@
                                     <td>{{ floor.floor_name }}</td>
                                     <td>{{ floor.given_date_man_power }}</td>
                                     <td>{{ floor.given_date_day_plan }}</td>
-                                    <td>{{ floor.given_date_day_approval }}</td>
+                                    <!-- <td>{{ floor.given_date_day_approval }}</td> -->
                                     <td>{{ floor.given_date_plan_ot_hrs }}</td>
                                     <td>{{ floor.given_date_plan_cost }}</td>
                                     <td>{{ floor.given_date_actual_hrs }}</td>
@@ -191,7 +192,7 @@
                                     <td class="font-weight-bold">Total</td>
                                     <td class="font-weight-bold">{{ dashboard.total.given_date_man_power }}</td>
                                     <td class="font-weight-bold">{{ dashboard.total.given_date_day_plan }}</td>
-                                    <td class="font-weight-bold">{{ dashboard.total.given_date_day_approval }}</td>
+                                    <!-- <td class="font-weight-bold">{{ dashboard.total.given_date_day_approval }}</td> -->
                                     <td class="font-weight-bold">{{ dashboard.total.given_date_plan_ot_hrs }}</td>
                                     <td class="font-weight-bold">{{ dashboard.total.given_date_plan_cost }}</td>
                                     <td class="font-weight-bold">{{ dashboard.total.given_date_actual_hrs }}</td>
@@ -292,7 +293,7 @@ export default {
     },
     created() {
         this.fields.unit_id = this.default_unit;
-        this.fields.dailyDate = moment().format('YYYY-MM-DD');
+        this.fields.dailyDate = moment().subtract(1, 'days').format('YYYY-MM-DD');
         this.current_date = moment().format('YYYY-MM-DD');
     },
     mounted() {
@@ -388,10 +389,13 @@ export default {
                         name: 'OT Hours',
                         type: 'bar',
                         data: this.dayOTChartData.map((item, index) => ({
-                        value: item.value,
-                        itemStyle: {
-                            color: [ '#1f4e79', '#000',  '#c00000'][index] // Green, Blue, Red
-                        }
+                            value: item.value,
+                            itemStyle: {
+                                color: [ '#1f4e79', '#000',  '#c00000'][index] // Green, Blue, Red
+                            },
+                            label: {
+                                formatter: this.numberFormat(item.value) // For label formatting
+                            }
                         })),
                         barWidth: '30%',
                         barCategoryGap: '5%',
@@ -439,10 +443,13 @@ export default {
                         name: 'OT Hours',
                         type: 'bar',
                         data: this.monthOTChartData.map((item, index) => ({
-                        value: item.value,
-                        itemStyle: {
-                            color: [ '#1f4e79', '#000',  '#c00000'][index] // Green, Blue, Red
-                        }
+                            value: item.value,
+                            itemStyle: {
+                                color: [ '#1f4e79', '#000',  '#c00000'][index] // Green, Blue, Red
+                            },
+                            label: {
+                                formatter: this.numberFormat(item.value) // For label formatting
+                            }
                         })),
                         barWidth: '30%',
                         barCategoryGap: '5%',
@@ -544,6 +551,13 @@ export default {
             };
             this.avgVarLineChart.setOption(option);
             this.avgVarLineChart.resize();
+        },
+        numberFormat(value)
+        {
+            return parseFloat(value) > 0 ? new Intl.NumberFormat('en-IN', {
+            style: 'decimal',
+            maximumFractionDigits: 0
+            }).format(value) : 0;
         }
         // resizeChart() {
         //     if (this.dayChart) {

@@ -140,7 +140,7 @@
                                             <th class="text-center bg-custom text-white"></th>
                                             <th class="text-center bg-custom text-white">Plan</th>
                                             <th nowrap class="text-center bg-custom text-white">Achieve</th>
-                                            <th nowrap class="text-center bg-custom text-white">Short/Access</th>
+                                            <th nowrap class="text-center bg-custom text-white">Short/Excess</th>
                                             <th nowrap class="text-center bg-custom text-white">Achieve(%)</th>
 
                                         </tr>
@@ -359,7 +359,9 @@
                                                 <th nowrap class="text-center bg-custom text-white">Avg W. H</th>
                                                 <th nowrap class="text-center bg-custom text-white">Plan</th>
                                                 <th nowrap class="text-center bg-custom text-white">Achieve</th>
+
                                                 <th nowrap class="text-center bg-custom text-white">Man Hours</th>
+                                                <th nowrap class="text-center bg-custom text-white">Achieve SAH</th>
                                                 <th nowrap class="text-center bg-custom text-white">
                                                     <a data-toggle="tooltip" data-placement="top" title="Plan Efficiency (%)" data-original-title="Plan Efficiency (%)">Plan Eff.(%)</a>
                                                 </th>
@@ -372,7 +374,7 @@
                                         <tbody>
                                             <template  v-if="load_data.loader || eff_data.loader">
                                                 <tr>
-                                                    <td colspan="8" class="text-center">Loading...</td>
+                                                    <td colspan="9" class="text-center">Loading...</td>
                                                 </tr>
                                             </template>
                                             <template v-else>
@@ -383,6 +385,7 @@
                                                     <td class="text-center">{{ load_data.summary.prod.sewing.daily_plan_target }}</td>
                                                     <td class="text-center">{{ load_data.summary.prod.sewing.daily_prod_qty }}</td>
                                                     <td class="text-center">{{ eff_data.summary.daily_man_hrs }}</td>
+                                                    <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_sah).toFixed(2) }}</td>
                                                     <td class="text-center">{{ parseFloat(eff_data.summary.daily_plan_eff).toFixed(2) }}%</td>
                                                     <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_eff).toFixed(2) }}%</td>
                                                 </tr>
@@ -393,6 +396,7 @@
                                                     <td class="text-center">{{ load_data.summary.prod.sewing.mtd_plan_target }}</td>
                                                     <td class="text-center">{{ load_data.summary.prod.sewing.mtd_prod_qty }}</td>
                                                     <td class="text-center">{{ eff_data.summary.mtd_man_hrs }}</td>
+                                                     <td class="text-center">{{ parseFloat(eff_data.summary.mtd_actual_sah).toFixed(2) }}</td>
                                                     <td class="text-center">{{ parseFloat(eff_data.summary.mtd_plan_eff).toFixed(2) }}%</td>
                                                     <td class="text-center">{{ parseFloat(eff_data.summary.mtd_actual_eff).toFixed(2) }}%</td>
                                                 </tr>

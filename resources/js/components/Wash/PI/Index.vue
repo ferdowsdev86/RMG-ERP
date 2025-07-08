@@ -111,10 +111,10 @@
                                                             <a v-if="![1, 6].includes(parseInt(dt.status))" class="dropdown-item" :href="`/wash/pi/${dt.id}/edit`">
                                                                 <i class="fa fa-edit"></i> Edit
                                                             </a>
-                                                            <!-- <a class="dropdown-item" :href="`/wash/pi/${dt.id}/show`">
+                                                            <a class="dropdown-item" :href="`/wash/pi/${dt.id}/show`">
                                                                 <i class="fa fa-eye"></i> View
                                                             </a>
-                                                            <a class="dropdown-item" :href="`/wash/pi/${dt.id}/booking`">
+                                                            <!-- <a class="dropdown-item" :href="`/wash/pi/${dt.id}/booking`">
                                                                 <i class="fa fa-eye"></i> View Booking
                                                             </a>
                                                             <a class="dropdown-item" :href="`/wash/pi/${dt.id}/orderList`">

@@ -265,7 +265,7 @@
                                             <th class="text-center bg-custom text-white"></th>
                                             <th class="text-center bg-custom text-white">Plan</th>
                                             <th nowrap class="text-center bg-custom text-white">Achieve</th>
-                                            <th nowrap class="text-center bg-custom text-white">Short/Access</th>
+                                            <th nowrap class="text-center bg-custom text-white">Short/Excess</th>
                                             <th nowrap class="text-center bg-custom text-white">Achieve(%)</th>
                                             
                                         </tr>
@@ -325,7 +325,7 @@
                                                 <th class="text-center bg-custom text-white">Buyer</th>
                                                 <th class="text-center bg-custom text-white">Target</th>
                                                 <th class="text-center bg-custom text-white">Archive</th>
-                                                <th nowrap class="text-center bg-custom text-white">Short Access</th>
+                                                <th nowrap class="text-center bg-custom text-white">Short/Excess</th>
                                                 
                                             </tr>
                                         </thead>
@@ -334,7 +334,7 @@
                                               <td class="table-active">{{ buyer.buyer_name }}</td>
                                               <td class="text-center">{{ totalTarget(buyer.buyer_id) }}</td>
                                               <td class="text-center">{{ totalArchive(buyer.buyer_id) }}</td>
-                                              <td class="text-center">{{ totalShortAccess(buyer.buyer_id) }}</td>
+                                              <td class="text-center">{{ totalShortExcess(buyer.buyer_id) }}</td>
                                             </tr>
                                             
                                         </tbody>
@@ -829,7 +829,7 @@ export default {
         totalArchive(buyerId) {
             return this.load_tar_arch.summary[buyerId].archive;
         },
-        totalShortAccess(buyerId) {
+        totalShortExcess(buyerId) {
             return this.load_tar_arch.summary[buyerId].short_access;
         },
         loadUnitEffWiseData() {

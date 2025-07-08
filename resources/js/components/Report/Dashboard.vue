@@ -11,7 +11,7 @@
                  </div>
                 </li>
                 <li>
-                    <div id="unitShow" class="sidepanel production-sidepa ml-5"> 
+                    <div id="unitShow" class="sidepanel production-sidepa"> 
                         <div class="row">
                             <div class="col p-0 pr-1 mr-3">
                                 <!-- <div class="custom-control custom-checkbox custom-checkbox-color-check text-center">
@@ -130,25 +130,32 @@
                                 </a>
                             </h4></div>
                             <div class="panel-body">
-                                <div style="width: 100%; height: 290px;overflow: auto;">
+                                <div style="width: 100%; height: 290px; overflow: auto;">
                                     <table class="table table-sm table-bordered w-100 mb-1">
-                                        <thead>
-                                            <tr>
-                                                <th class="text-center bg-custom text-white">Buyer</th>
-                                                <th class="text-center bg-custom text-white">Target</th>
-                                                <th class="text-center bg-custom text-white">Achieve</th>
-                                                <th nowrap class="text-center bg-custom text-white">Balance</th>
-                                                
-                                            </tr>
+                                    <thead>
+                                          <tr class="sticky-head text-center">
+                                            <th class="text-center bg-custom text-white">Buyer</th>
+                                            <th class="text-center bg-custom text-white">Target</th>
+                                            <th class="text-center bg-custom text-white">Achieve</th>
+                                            <th nowrap class="text-center bg-custom text-white">Achieve Value</th>
+                                            <th nowrap class="text-center bg-custom text-white">Balance</th>
+                                          </tr>
                                         </thead>
                                         <tbody>
-                                            <tr v-for="buyer in load_tar_arch.buyer_list" :key="buyer.buyer_id">
-                                              <td class="table-active">{{ buyer.buyer_name }}</td>
-                                              <td class="text-center">{{ totalTarget(buyer.buyer_id) }}</td>
-                                              <td class="text-center">{{ totalAchieve(buyer.buyer_id) }}</td>
-                                              <td class="text-center">{{ totalShortExcess(buyer.buyer_id) }}</td>
-                                            </tr>
-                                            
+                                          <tr v-for="buyer in summarizedBuyers" :key="buyer.buyer_id">
+                                            <td class="table-active">{{ buyer.buyer_name }}</td>
+                                            <td class="text-center">{{ buyer.target }}</td>
+                                            <td class="text-center">{{ buyer.achieve }}</td>
+                                            <td class="text-center">{{ Math.round(buyer.achieve_value) }}</td>
+                                            <td class="text-center">{{ buyer.short_access }}</td>
+                                          </tr>
+                                          <tr v-if="summarizedBuyers.length > 1" class="font-weight-bold bg-light">
+                                            <td class="text-right">Total</td>
+                                            <td class="text-center">{{ totalSummary.target }}</td>
+                                            <td class="text-center">{{ totalSummary.achieve }}</td>
+                                            <td class="text-center">{{ Math.round(totalSummary.achieve_value) }}</td>
+                                            <td class="text-center">{{ totalSummary.short_access }}</td>
+                                          </tr>
                                         </tbody>
                                     </table>
                                 </div>
@@ -303,7 +310,7 @@
                                                 <th class="text-center bg-custom text-white">OverTime</th>
                                                 <th class="text-center bg-custom text-white">Plan</th>
                                                 <th nowrap class="text-center bg-custom text-white">Actual</th>
-                                                <th nowrap class="text-center bg-custom text-white">Var(%)</th>
+                                                <th nowrap class="text-center bg-custom text-white">Var AVG OT</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -313,7 +320,7 @@
                                                 <td class="text-center">{{ load_data.summary.day_ot_hour }}</td>
                                                 <td class="text-center">
                                                     <b :class="getShortfallClass(parseInt(load_data.summary.day_ot_hour)-parseInt(load_data.summary.day_plan_ot_hour))">
-                                                        {{ load_data.summary.day_var_ot_hour }}%
+                                                        {{ load_data.summary.day_var_ot_hour }}
                                                     </b>
                                                 </td>
                                             </tr>
@@ -323,7 +330,7 @@
                                                 <td class="text-center">{{ load_data.summary.mtd_ot_hour }}</td>
                                                 <td class="text-center">
                                                     <b :class="getShortfallClass(parseInt(load_data.summary.mtd_ot_hour)-parseInt(load_data.summary.mtd_plan_ot_hour))">
-                                                        {{ load_data.summary.mtd_var_ot_hour }}%
+                                                        {{ load_data.summary.mtd_var_ot_hour }}
                                                     </b>
                                                 </td>
                                             </tr>
@@ -334,35 +341,9 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-sm-3 p-2">
-                        <div class="panel mb-0">
-                            <!-- <div class="panel-heading"><h4 class="">Day Wise Absent </h4></div> -->
-                            <div class="panel-body position-relative">
-                                <div style="width: 100%; height: 330px; overflow-auto">
-                                    <table class="table table-sm table-bordered w-100 mb-1">
-                                        <thead>
-                                            <tr>
-                                                <th class="text-center bg-custom text-white">Date</th>
-                                                <th class="text-center bg-custom text-white">Total Absent</th>
-                                                <th nowrap class="text-center bg-custom text-white">Absent(%)</th>
-                                                
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr v-for="(abs, k) in load_data.date_wise_absent_summary">
-                                                <td nowrap class="text-center table-active">{{ k }}</td>
-                                                <td class="text-center">{{ abs.absent_count }}</td>
-                                                <td class="text-center">{{ parseFloat(abs.absent_percent).toFixed(2) }}%</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                            <div v-if="load_data.loader" class="overlay"></div>
-                        </div>
-                    </div>
+                    
                     <div class="col-sm-6 position-relative p-2">
-                        <div class="row">
+                        <!-- <div class="row">
                             <div class="col-sm-4 pr-0">
                                 <div class="panel bg-warning-subtle">
                                     <div class="panel-body">
@@ -396,7 +377,6 @@
                                     <div class="panel-body">
                                         <div class="d-flex align-items-center justify-content-between">
                                             <div class="rounded-circle card-icon bg-primary">
-                                                <!-- <i class="las la-lira-sign"></i> -->
                                                 <h2 class="text-white" style="font-size: 38px; padding: 0px 15px;">৳</h2>
                                             </div>
                                             <div class="text-end text-primary">
@@ -407,19 +387,45 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </div> -->
                         <div class="row">
                             <div class="col">
                                 <div class="panel mb-0">
                                     <div class="panel-body">
-                                        <div v-if="load_data.date_wise_ot !== null" ref="otLineChart" style="width: 100%; height: 255px;"></div>
+                                        <div v-if="load_data.date_wise_ot !== null" ref="otLineChart" style="width: 100%; height: 330px;"></div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div v-if="load_data.loader" class="overlay"></div>
                     </div>
-                    
+                    <div class="col-sm-3 p-2">
+                        <div class="panel mb-0">
+                            <!-- <div class="panel-heading"><h4 class="">Day Wise Absent </h4></div> -->
+                            <div class="panel-body position-relative">
+                                <div style="width: 100%; height: 330px; overflow-auto">
+                                    <table class="table table-sm table-bordered w-100 mb-1">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center bg-custom text-white">Date</th>
+                                                <th class="text-center bg-custom text-white">Total Absent</th>
+                                                <th nowrap class="text-center bg-custom text-white">Absent(%)</th>
+                                                
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(abs, k) in load_absent_data.date_wise_absent_summary">
+                                                <td nowrap class="text-center table-active">{{ k }}</td>
+                                                <td class="text-center">{{ abs.absent_count }}</td>
+                                                <td class="text-center">{{ parseFloat(abs.absent_percent).toFixed(2) }}%</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div v-if="load_absent_data.loader" class="overlay"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="modal fade apps-modal" id="dateRangeModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
@@ -485,6 +491,7 @@ export default {
             effiChart: null,
             otChart: null,
             setModal: 'range',
+
             unitList: [
                 { id: 1, name: 'MBM'},
                 { id: 2, name: 'CEIL'},
@@ -512,6 +519,11 @@ export default {
                 date_wise_absent: {},
                 date_wise_absent_summary: {},
             },
+            load_absent_data: {
+                loader: true,
+                date_wise_absent: {},
+                date_wise_absent_summary: {},
+            },
             load_prod: {
                 loader: true,
                 data: {},
@@ -529,6 +541,12 @@ export default {
                 summary: {},
                 date_wise_data: {},
                 date_wise_summary: {},
+            },
+            totalSummary: {
+                target: 0,
+                achieve: 0,
+                achieve_value: 0,
+                short_access: 0
             },
             unit_check_all: true,
         };
@@ -552,7 +570,35 @@ export default {
         
     },
     computed: {
-        //
+        summarizedBuyers() {
+            const buyers = [];
+            this.totalSummary = { target: 0, achieve: 0, achieve_value: 0, short_access: 0 };
+
+            for (const buyer of this.load_tar_arch.buyer_list) {
+              const summary = this.load_tar_arch.summary[buyer.buyer_id];
+              if (!summary) continue;
+
+              const { target = 0, achieve = 0, achieve_value = 0, short_access = 0 } = summary;
+
+              if ((target + achieve) === 0) continue;
+
+              buyers.push({
+                buyer_id: buyer.buyer_id,
+                buyer_name: buyer.buyer_name,
+                target,
+                achieve,
+                achieve_value,
+                short_access
+              });
+
+              this.totalSummary.target += target;
+              this.totalSummary.achieve += achieve;
+              this.totalSummary.achieve_value += achieve_value;
+              this.totalSummary.short_access += short_access;
+            }
+
+            return buyers;
+        }
     },
     methods: {
         onClickOpenNav() {
@@ -560,6 +606,7 @@ export default {
             $('.iq-sidebar').removeClass('hide');
         },
         async loadProdData(){
+            this.loadShipment();
             this.pageLoader = true;
             this.load_prod.loader = true;
             await axios.get(this.url+'/production/overall-prod-data', {
@@ -571,7 +618,7 @@ export default {
                     this.loadUnitProdWiseData();
                     this.load_prod.loader = false;
                     this.pageLoader = false;
-                    this.loadShipment()
+                    
                 }else{
                     console.log(response.data.type);
                 }
@@ -581,7 +628,6 @@ export default {
             })
         },
         async loadData(){
-            this.pageLoader = true;
             this.load_data.loader = true;
             await axios.get(this.url+'/production/overall-load-data', {
                 params: this.fields
@@ -596,7 +642,6 @@ export default {
                       this.otLineChart();
                     }, 1000);
                     this.load_data.loader = false;
-                    this.pageLoader = false;
                 }else{
                     console.log(response.data.type);
                 }
@@ -615,8 +660,10 @@ export default {
                     this.eff_data.data = response.data.data.summary;
                     this.eff_data.date_wise_data = response.data.data.date_wise;
                     this.loadUnitEffWiseData();
+                    
                     this.eff_data.loader = false;
                     this.loadHr();
+                    this.loadAbsent();
                 }else{
                     console.log(response.data.type);
                 }
@@ -626,6 +673,7 @@ export default {
             })
         },
         async loadShipment() {
+            this.loadEffData();
             this.load_tar_arch.loader = true;
             await axios.get(this.url+'/production/overall-target-achieve-data', {
                 params: this.fields
@@ -636,9 +684,6 @@ export default {
                     this.load_tar_arch.buyer_list = response.data.data.buyer_list;
                     this.loadUnitShipWiseData();
                     this.load_tar_arch.loader = false;
-                    setTimeout(() => {
-                      this.loadEffData();
-                    }, 1000);
                 }else{
                     console.log(response.data.type);
                 }
@@ -656,19 +701,36 @@ export default {
                 if(response.data.type === 'success'){
                     this.load_data.data = response.data.values;
                     this.load_data.date_wise_ot = response.data.date_ot;
-                    this.load_data.date_wise_absent = response.data.date_absent;
+                    // this.load_data.date_wise_absent = response.data.date_absent;
                     this.loadUnitLoadWiseData();
                     setTimeout(() => {
                       this.otLineChart();
                     }, 1000);
                     this.load_data.loader = false;
-                    this.pageLoader = false;
                 }else{
                     console.log(response.data.type);
                 }
             })
             .finally(error => {
                 this.load_data.loader = false;
+            })
+        },
+        async loadAbsent() {
+            this.load_absent_data.loader = true;
+            await axios.get(this.url+'/production/overall-hr-absent-data', {
+                params: this.fields
+            })
+            .then(response => {
+                if(response.data.type === 'success'){
+                    this.load_absent_data.date_wise_absent = response.data.data;
+                    this.loadUnitAbsentLoadWiseData();
+                    this.load_absent_data.loader = false;
+                }else{
+                    console.log(response.data.type);
+                }
+            })
+            .finally(error => {
+                this.load_absent_data.loader = false;
             })
         },
         onChangeDate() {
@@ -710,10 +772,11 @@ export default {
             this.loadUnitWiseData();
         },
         loadUnitWiseData() {
-            this.loadUnitLoadWiseData();
             this.loadUnitProdWiseData();
             this.loadUnitEffWiseData();
             this.loadUnitShipWiseData();
+            this.loadUnitLoadWiseData();
+            this.loadUnitAbsentLoadWiseData();
         },
         calcAchievePercentage(plan, target) {
             if (plan > 0 && target > 0) {
@@ -879,57 +942,56 @@ export default {
                 if (this.load_data.summary.mtd_var_ot_hour > 0 && this.fields.unit.length > 1) {
                     this.load_data.summary.mtd_var_ot_hour = parseFloat(this.load_data.summary.mtd_var_ot_hour / this.fields.unit.length).toFixed(2);
                 }
-
+            }
+        },
+        loadUnitAbsentLoadWiseData() {
+            if (this.fields.unit.length > 0) {
+                
                 // absent count
-                this.load_data.date_wise_absent_summary = {};
-                Object.keys(this.load_data.date_wise_absent).forEach(date => {
-                  if (!this.load_data.date_wise_absent_summary[date]) {
-                    this.load_data.date_wise_absent_summary[date] = { absent_count: 0, absent_percent: 0 };
+                this.load_absent_data.date_wise_absent_summary = {};
+                Object.keys(this.load_absent_data.date_wise_absent).forEach(date => {
+                  if (!this.load_absent_data.date_wise_absent_summary[date]) {
+                    this.load_absent_data.date_wise_absent_summary[date] = { absent_count: 0, absent_percent: 0 };
                   }
 
                   this.fields.unit.forEach(unit => {
-                    const unitData = this.load_data.date_wise_absent[date][unit] || {};
-                    this.load_data.date_wise_absent_summary[date].absent_count += unitData.absent_count || 0;
-                    this.load_data.date_wise_absent_summary[date].absent_percent += unitData.absent_percent || 0;
+                    const unitData = this.load_absent_data.date_wise_absent[date][unit] || {};
+                    this.load_absent_data.date_wise_absent_summary[date].absent_count += unitData.absent_count || 0;
+                    this.load_absent_data.date_wise_absent_summary[date].absent_percent += unitData.absent_percent || 0;
                   });
 
                   const unitCount = this.fields.unit.length;
                   if (unitCount > 0) {
-                    this.load_data.date_wise_absent_summary[date].absent_percent = parseFloat(
-                      (this.load_data.date_wise_absent_summary[date].absent_percent / unitCount).toFixed(2)
+                    this.load_absent_data.date_wise_absent_summary[date].absent_percent = parseFloat(
+                      (this.load_absent_data.date_wise_absent_summary[date].absent_percent / unitCount).toFixed(2)
                     );
                   }
                 });
             }
         },
         loadUnitShipWiseData() {
-            if (this.fields.unit.length > 0) {
-                this.load_tar_arch.summary = {};
+            if (!this.fields.unit.length) return;
 
-                Object.keys(this.load_tar_arch.data).forEach(date => {
-                    if (!this.load_tar_arch.summary[date]) {
-                        this.load_tar_arch.summary[date] = { target: 0, achieve: 0, short_access: 0 };
-                    }
+              this.load_tar_arch.summary = {};
 
-                    this.fields.unit.forEach(unit => {
-                        const unitData = this.load_tar_arch.data[date][unit] || {};
-                        this.load_tar_arch.summary[date].target += unitData.target || 0;
-                        this.load_tar_arch.summary[date].achieve += unitData.achieve || 0;
-                        this.load_tar_arch.summary[date].short_access += unitData.short_access || 0;
-                    });
+              for (const date in this.load_tar_arch.data) {
+                const dailyData = this.load_tar_arch.data[date];
+                const summary = { target: 0, achieve: 0, short_access: 0, achieve_value: 0 };
 
-                });
+                for (const unit of this.fields.unit) {
+                  const unitData = dailyData?.[unit];
+                  if (!unitData) continue;
+
+                  summary.target += unitData.target || 0;
+                  summary.achieve += unitData.achieve || 0;
+                  summary.short_access += unitData.short_access || 0;
+                  summary.achieve_value += unitData.achieve_value || 0;
+                }
+
+                this.load_tar_arch.summary[date] = summary;
             }
         },
-        totalTarget(buyerId) {
-            return this.load_tar_arch.summary[buyerId].target;
-        },
-        totalAchieve(buyerId) {
-            return this.load_tar_arch.summary[buyerId].achieve;
-        },
-        totalShortExcess(buyerId) {
-            return this.load_tar_arch.summary[buyerId].short_access;
-        },
+        
         loadUnitEffWiseData() {
             if (this.fields.unit.length > 0) {
                 this.eff_data.summary = {};
@@ -969,7 +1031,7 @@ export default {
                 }
                 setTimeout(() => {
                       this.efficiencyLineChart();
-                }, 1000);
+                }, 1500);
                 
             }
         },
@@ -1100,25 +1162,30 @@ export default {
 
             Object.keys(this.load_data.date_wise_ot).forEach(date => {
               if (!this.load_data.date_wise_ot_summary[date]) {
-                this.load_data.date_wise_ot_summary[date] = { ot_hour: 0 };
+                this.load_data.date_wise_ot_summary[date] = { plan_avg_ot: 0, achieve_avg_ot: 0 };
               }
 
               this.fields.unit.forEach(unit => {
                 const unitData = this.load_data.date_wise_ot[date][unit] || {};
-                this.load_data.date_wise_ot_summary[date].ot_hour += unitData.ot_hour || 0;
+                this.load_data.date_wise_ot_summary[date].plan_avg_ot += parseFloat(unitData.plan_avg_ot) || 0;
+                this.load_data.date_wise_ot_summary[date].achieve_avg_ot += parseFloat(unitData.achieve_avg_ot) || 0;
               });
 
               const unitCount = this.fields.unit.length;
               if (unitCount > 0) {
-                this.load_data.date_wise_ot_summary[date].ot_hour = parseFloat(
-                  (this.load_data.date_wise_ot_summary[date].ot_hour / unitCount).toFixed(2)
+                this.load_data.date_wise_ot_summary[date].plan_avg_ot = parseFloat(
+                  (this.load_data.date_wise_ot_summary[date].plan_avg_ot / unitCount).toFixed(2)
+                );
+                this.load_data.date_wise_ot_summary[date].achieve_avg_ot = parseFloat(
+                  (this.load_data.date_wise_ot_summary[date].achieve_avg_ot / unitCount).toFixed(2)
                 );
               }
             });
 
             const labels = Object.keys(this.load_data.date_wise_ot_summary).sort();
 
-            const actualData = labels.map(date => this.load_data.date_wise_ot_summary[date].ot_hour);
+            const planOtData = labels.map(date => this.load_data.date_wise_ot_summary[date].plan_avg_ot);
+            const actualOtData = labels.map(date => this.load_data.date_wise_ot_summary[date].achieve_avg_ot);
             
             const options = {
               tooltip: {
@@ -1132,7 +1199,7 @@ export default {
                 }
               },
               legend: {
-                data: ['OT Hour']
+                data: ['Actual AVG OT', 'Planned AVG OT']
               },
               grid: {
                 left: '3%',
@@ -1151,18 +1218,24 @@ export default {
               },
               yAxis: {
                 type: 'value',
-                name: 'OT Hour',
+                name: 'OT AVG Value',
                 min: 0
               },
               series: [
                 {
-                  name: 'OT Hour',
+                  name: 'Actual AVG OT',
                   type: 'line',
-                  data: actualData,
+                  data: actualOtData,
                   smooth: true,
                   lineStyle: { color: '#4CAF50' },
-                  
                 },
+                {
+                  name: 'Planned AVG OT',
+                  type: 'line',
+                  data: planOtData,
+                  smooth: true,
+                  lineStyle: { color: '#2196F3' }
+                }
               ]
             };
 
@@ -1207,7 +1280,7 @@ export default {
         top: 5px;
         left: 5px;
         z-index: 1;
-        width: 98%;
+        width: 99%;
         height: 98%;
         background: #ccc;
         opacity: .6;
@@ -1279,6 +1352,9 @@ export default {
         vertical-align: middle;
         text-align: center;
     }
+    .production-sidepa {
+        margin-left: 3rem !important;
+    }
     @media (max-width: 479px) {
         .right-modal-width {
             width: 93% !important;
@@ -1286,11 +1362,14 @@ export default {
         .top-search-month {
             width: 150px;
             position: absolute;
-            right: 0px;
             margin: 0 auto;
-            right: 2px;
-            margin-top: 5.7px;
+            right: 25px;
             z-index: 1;
+            top: 10px;
+        }
+        .production-sidepa {
+            margin-left: 0rem !important;
+            margin-bottom: 10px;
         }
     }
     .breadcrumb {
@@ -1354,5 +1433,10 @@ export default {
     .bg-light-success-subtle {
         background-color: #bbf2d5db !important;
         color: #089bab;
+    }
+    .sticky-head {
+        position: sticky;
+        top: 0;
+        background: #fff;
     }
 </style>

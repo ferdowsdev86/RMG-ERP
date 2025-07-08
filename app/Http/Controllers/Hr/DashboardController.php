@@ -283,8 +283,6 @@ class DashboardController extends Controller
         ->orderBy('t.plan_date', 'asc')
         ->get();
 
-
-
         $date_wise_data = $this->getLatestEmployeeLines($unit_id,$from_date,$to_date,$hr_lines,$plan_data,$to_date);
 
         $floor_plan_data = $plan_data->groupBy('hr_floor_id')->map(function($q) use ($request,$to_date){
@@ -411,6 +409,15 @@ class DashboardController extends Controller
         $data['date'] = $request->date;
         $data['avg_ot'] = $date_wise_data[$request->date]['ot_avg'] ?? 0;
 
+        $fullMonthOTHrs = DB::table('line_loading_hour_plan_edge as llhpe')
+                ->leftJoin('line_loading_hour_target_edge as llhte', 'llhpe.id', '=', 'llhte.line_loading_hour_plan_id')
+                ->where('llhpe.unit_id', $unit_id)
+                ->where('llhpe.plan_month_year', date("Y-m",strtotime($request->date)))
+                ->sum("llhte.ot_hour");
+
+        $data['month_plan_ot_hrs'] = $fullMonthOTHrs;
+        $data['month_plan_ot_cost'] = round($fullMonthOTHrs * $rate);
+
         return response()->json($data);
 
     }
@@ -427,7 +434,7 @@ class DashboardController extends Controller
                 ->get()->keyBy('plan_date');
 
         $employee_list = DB::table('hr_as_basic_info as h')
-        ->leftJoin('hr_benefits as b','b.ben_as_id','h.associate_id')
+            ->leftJoin('hr_benefits as b','b.ben_as_id','h.associate_id')
             ->select(
                 'h.as_id',
                 'h.associate_id',

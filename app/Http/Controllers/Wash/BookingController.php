@@ -8,15 +8,134 @@ use App\Models\Wash\Booking;
 use App\Models\Wash\BookingDetails;
 use App\Models\Wash\BookingMaster;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Inventory\MrOrderEntry;
 use DB, Auth;
 class BookingController extends Controller{
     public function index(){
     	return view('wash.booking.index');
     }
 
-    public function create(){
+    public function create(Request $req){
+        if($req && $req->req_data){
+            $qry = DB::table('mr_order_operation_n_cost as moc')
+            ->join('mr_order_entry as moe', 'moe.order_id', 'moc.mr_order_entry_order_id')
+            ->join('mr_style as stl', 'stl.stl_id', 'moe.mr_style_stl_id')
+            ->join('mr_operation as opr', 'opr.opr_id', 'moc.mr_operation_opr_id')
+            ->join('mr_season as szn', 'szn.se_id', 'moe.mr_season_se_id')
+            ->join('mr_stl_stone_type as stlstn', 'stlstn.mr_style_stl_id', 'stl.stl_id')
+            ->join('hr_unit as unit', 'unit.hr_unit_id', 'moe.unit_id')            
+            ->join('mr_buyer as buyer', 'buyer.b_id', 'moe.mr_buyer_b_id')
+            ->join('mr_brand as brand', 'brand.br_id', 'moe.mr_brand_br_id')  
+            ->when($req->unit_id, function($q) use($req){
+                $q->where('moe.unit_id', $req->unit_id);
+            })
+            ->when($req->buyer_id, function($q) use($req){
+                $q->where('moe.mr_buyer_b_id', $req->buyer_id);
+            })
+            ->when($req->brand_id, function($q) use($req){
+                $q->where('moe.mr_brand_br_id', $req->brand_id);
+            }) 
+            ->when($req->order_no, function($q) use($req){
+                $q->where('moe.order_code', $req->order_no);
+            })
+            ->when($req->style_no, function($q) use($req){
+                $q->where('stl.stl_no', $req->style_no);
+            }) 
+            ->select(
+                'moc.order_op_id as id',
+                'moc.unit_price',
+                'moe.order_code',
+                'moe.order_delivery_date as dlv_date',
+                'moe.order_type',
+                'moe.order_qty',
+                'moe.booking_qty',
+                'moe.order_id',
+                'moe.wash_booking as wash_status',
+                'stl.stl_no as style',
+                'stl.stl_id',
+                'szn.se_name as season',
+                'opr.opr_name',
+                'buyer.b_shortname as buyer',
+                'unit.hr_unit_short_name as unit',
+                'brand.br_name as brand'
+            )
+            ->where('moc.mr_operation_opr_id', 16)
+            ->whereNotIn('moe.wash_booking', [2])
+            ->groupBy('moc.mr_order_entry_order_id');
+
+            if ($req->per_page == 'All' && $qry->count() > 0) {
+                $per_page = $qry->count();
+            } else if ($req->per_page == 'All' && $qry->count() == 0) {
+                $per_page = 1;
+            } else {
+                $per_page = $req->per_page;
+            }
+            
+            $query = $qry->paginate($per_page);
+            return new QueryBuilderBaseDataTableCollection($query);
+        }
+        
+        return view ('wash.booking.parking-list');
+
         return view ('wash.booking.create');
     }
+
+    // public function getParkingOrders(Request $req){
+    //     if($req && $req->req_data){
+    //         $qry = DB::table('mr_order_operation_n_cost as moc')
+    //         ->join('mr_order_entry as moe', 'moe.order_id', 'moc.mr_order_entry_order_id')
+    //         ->join('mr_style as stl', 'stl.stl_id', 'moe.mr_style_stl_id')
+    //         ->join('mr_operation as opr', 'opr.opr_id', 'moc.mr_operation_opr_id')
+    //         ->join('mr_season as szn', 'szn.se_id', 'moe.mr_season_se_id')
+    //         ->join('mr_stl_stone_type as stlstn', 'stlstn.mr_style_stl_id', 'stl.stl_id')
+    //         ->join('hr_unit as unit', 'unit.hr_unit_id', 'moe.unit_id')            
+    //         ->join('mr_buyer as buyer', 'buyer.b_id', 'moe.mr_buyer_b_id')
+    //         ->join('mr_brand as brand', 'brand.br_id', 'moe.mr_brand_br_id')  
+    //         ->when($req->unit_id, function($q) use($req){
+    //             $q->where('moe.unit_id', $req->unit_id);
+    //         })
+    //         ->when($req->buyer_id, function($q) use($req){
+    //             $q->where('moe.mr_buyer_b_id', $req->buyer_id);
+    //         })
+    //         ->when($req->brand_id, function($q) use($req){
+    //             $q->where('moe.mr_brand_br_id', $req->brand_id);
+    //         })  
+    //         ->select(
+    //             'moc.order_op_id as id',
+    //             'moc.unit_price',
+    //             'moe.order_code',
+    //             'moe.order_delivery_date as dlv_date',
+    //             'moe.order_type',
+    //             'moe.order_qty',
+    //             'moe.booking_qty',
+    //             'moe.order_id',
+    //             'moe.wash_booking as wash_status',
+    //             'stl.stl_no as style',
+    //             'stl.stl_id',
+    //             'szn.se_name as season',
+    //             'opr.opr_name',
+    //             'buyer.b_shortname as buyer',
+    //             'unit.hr_unit_short_name as unit',
+    //             'brand.br_name as brand'
+    //         )
+    //         ->where('moc.mr_operation_opr_id', 16)
+    //         ->whereNotIn('moe.wash_booking', [2])
+    //         ->groupBy('moc.mr_order_entry_order_id');
+
+    //         if ($req->per_page == 'All' && $qry->count() > 0) {
+    //             $per_page = $qry->count();
+    //         } else if ($req->per_page == 'All' && $qry->count() == 0) {
+    //             $per_page = 1;
+    //         } else {
+    //             $per_page = $req->per_page;
+    //         }
+            
+    //         $query = $qry->paginate($per_page);
+    //         return new QueryBuilderBaseDataTableCollection($query);
+    //     }
+        
+    //     return view ('wash.booking.parking-list');
+    // }
 
     public function getData(Request $req){
     	$qry = DB::table('wash.booking_masters as bm')
@@ -114,6 +233,19 @@ class BookingController extends Controller{
                         // $bdQry->unit_price      = $stn_dt['unit_price'];
                         if($bdQry->save()){
                             
+                            $moe = MrOrderEntry::where('order_id', $stn_dt['order_id'])->first();
+                            $wash_book_status = 0;
+                            if($moe->order_qty == $moe->booking_qty){
+                                $wash_book_status = 2;
+                            } else if($moe->order_qty > $moe->booking_qty){
+                                $wash_book_status = 1;
+                            }
+
+                            DB::table('mr_order_entry')->where('order_id', $stn_dt['order_id'])->update([
+                                'wash_booking' => $wash_book_status,
+                                'booking_qty' => $moe->booking_qty + $bdQry->qty
+                            ]);
+
                         } else {
                             DB::rollback();
                             $data['error'] = true;

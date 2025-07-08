@@ -99,9 +99,9 @@
                                                             
                                                         </button>
                                                         <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                                            <a class="dropdown-item"  :href="`/wash/booking/${dt.id}/edit`">
+                                                            <!-- <a class="dropdown-item"  :href="`/wash/booking/${dt.id}/edit`">
                                                                 <i class="fa fa-edit"></i> Edit
-                                                            </a>
+                                                            </a> -->
                                                             <a class="dropdown-item" :href="`/wash/booking-pi/create/${dt.id}`">
                                                                 <i class="fa fa-plus-circle"></i> PI Create
                                                             </a>

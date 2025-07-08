@@ -29,6 +29,11 @@ $segment4 = request()->segment(4);
                         <i class="las la-list"></i><span>View List</span>
                     </a>
                 </li>
+                <!-- <li class="list">
+                    <a href="{{ url('/wash/booking/parking-orders') }}" class="iq-waves-effect">
+                        <i class="las la-list"></i><span>Parking Orders</span>
+                    </a>
+                </li> -->
             </ul>
         </li>
         <li class="pi-list">

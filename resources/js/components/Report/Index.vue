@@ -11,7 +11,7 @@
                   <div class="iq-menu-bt align-self-center">
                      <div class="wrapper-menu ">
                         <div class="main-circle"><i class="las la-ellipsis-h"></i></div>
-                        <div class="hover-circle"><i class="las la-ellipsis-v"></i></div>
+                        <div class="hover-circle" @click="onClickCloseNav"><i class="las la-ellipsis-v"></i></div>
                      </div>
                   </div>
                </div>
@@ -73,7 +73,10 @@ export default {
       },
       router,
       methods: {
-        
+         onClickCloseNav() {
+            $('.iq-sidebar').removeClass('sidebar-none');
+            $('.iq-sidebar').addClass('hide');
+        },
       },
       computed: {
         
@@ -109,5 +112,18 @@ export default {
    .main-circle i {
       font-size: 25px;
       margin-left: 20px;
+   }
+   .sidebar-none {
+      width: 260px;
+      left: 0;
+      z-index: 999;
+      background: rgba(8, 155, 171, 1);
+      background: -moz-linear-gradient(left, rgba(8,155,171,1) 0%, rgba(13,181,200,1) 100%);
+      background: -webkit-gradient(left top, right top, color-stop(0%, rgba(8,155,171,1)), color-stop(100%, rgba(13,181,200,1)));
+      background: -webkit-linear-gradient(left, rgba(8, 155, 171, 1) 0%, rgba(13, 181, 200, 1) 100%);
+      background: -o-linear-gradient(left, rgba(8,155,171,1) 0%, rgba(13,181,200,1) 100%);
+      background: -ms-linear-gradient(left, rgba(8,155,171,1) 0%, rgba(13,181,200,1) 100%);
+      background: linear-gradient(to right, rgba(8, 155, 171, 1) 0%, rgba(13, 181, 200, 1) 100%);
+      filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#089bab', endColorstr='#0db5c8', GradientType=1 );
    }
 </style>

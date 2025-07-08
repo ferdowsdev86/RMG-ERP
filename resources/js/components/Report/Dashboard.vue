@@ -265,7 +265,7 @@
                                             <th class="text-center bg-custom text-white"></th>
                                             <th class="text-center bg-custom text-white">Plan</th>
                                             <th nowrap class="text-center bg-custom text-white">Achieve</th>
-                                            <th nowrap class="text-center bg-custom text-white">Short/Access</th>
+                                            <th nowrap class="text-center bg-custom text-white">Short/Excess</th>
                                             <th nowrap class="text-center bg-custom text-white">Achieve(%)</th>
                                             
                                         </tr>
@@ -325,7 +325,7 @@
                                                 <th class="text-center bg-custom text-white">Buyer</th>
                                                 <th class="text-center bg-custom text-white">Target</th>
                                                 <th class="text-center bg-custom text-white">Archive</th>
-                                                <th nowrap class="text-center bg-custom text-white">Short Access</th>
+                                                <th nowrap class="text-center bg-custom text-white">Short/Excess</th>
                                                 
                                             </tr>
                                         </thead>
@@ -334,7 +334,7 @@
                                               <td class="table-active">{{ buyer.buyer_name }}</td>
                                               <td class="text-center">{{ totalTarget(buyer.buyer_id) }}</td>
                                               <td class="text-center">{{ totalArchive(buyer.buyer_id) }}</td>
-                                              <td class="text-center">{{ totalShortAccess(buyer.buyer_id) }}</td>
+                                              <td class="text-center">{{ totalShortExcess(buyer.buyer_id) }}</td>
                                             </tr>
                                             
                                         </tbody>
@@ -351,7 +351,7 @@
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col-sm-5 p-2">
+                    <div class="col-sm-6 p-2">
                         <div class="relative_section">
                             <div class="panel" style="min-height: 224px;">
                                 <!-- <div class="panel-heading"><h4 class="">Efficiency </h4></div> -->
@@ -365,6 +365,7 @@
                                                 <th nowrap class="text-center bg-custom text-white">Plan</th>
                                                 <th nowrap class="text-center bg-custom text-white">Achieve</th>
                                                 <th nowrap class="text-center bg-custom text-white">Man Hours</th>
+                                                <th nowrap class="text-center bg-custom text-white">Achieve SAH</th>
                                                 <!-- <th nowrap class="text-center bg-custom text-white">Avg SMV</th> 
                                                 -->
                                                 <th nowrap class="text-center bg-custom text-white">
@@ -384,6 +385,7 @@
                                                 <td class="text-center">{{ load_data.summary.prod.sewing.daily_plan_target }}</td>
                                                 <td class="text-center">{{ load_data.summary.prod.sewing.daily_prod_qty }}</td>
                                                 <td class="text-center">{{ eff_data.summary.daily_man_hrs }}</td>
+                                                <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_sah).toFixed(2) }}</td>
                                                 <td class="text-center">{{ parseFloat(eff_data.summary.daily_plan_eff).toFixed(2) }}%</td>
                                                 <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_eff).toFixed(2) }}%</td>
                                             </tr>
@@ -394,6 +396,7 @@
                                                 <td class="text-center">{{ load_data.summary.prod.sewing.mtd_plan_target }}</td>
                                                 <td class="text-center">{{ load_data.summary.prod.sewing.mtd_prod_qty }}</td>
                                                 <td class="text-center">{{ eff_data.summary.mtd_man_hrs }}</td>
+                                                <td class="text-center">{{ parseFloat(eff_data.summary.mtd_actual_sah).toFixed(2) }}</td>
                                                 <td class="text-center">{{ parseFloat(eff_data.summary.mtd_plan_eff).toFixed(2) }}%</td>
                                                 <td class="text-center">{{ parseFloat(eff_data.summary.mtd_actual_eff).toFixed(2) }}%</td>
                                             </tr>
@@ -406,7 +409,7 @@
                             <div v-if="eff_data.loader" class="overlay"></div>
                         </div>
                     </div>
-                    <div class="col-sm-7 p-2">
+                    <div class="col-sm-6 p-2">
                         <div class="panel">
                             <div class="panel-body">
                                 <div ref="EfficiencyLineChart" style="width: 100%; height: 214px;"></div>
@@ -826,7 +829,7 @@ export default {
         totalArchive(buyerId) {
             return this.load_tar_arch.summary[buyerId].archive;
         },
-        totalShortAccess(buyerId) {
+        totalShortExcess(buyerId) {
             return this.load_tar_arch.summary[buyerId].short_access;
         },
         loadUnitEffWiseData() {

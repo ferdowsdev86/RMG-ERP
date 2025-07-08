@@ -57,21 +57,13 @@
                                     <label for="unit">Unit </label>
                                 </div>    
                             </div>
-                            <div class="col-lg-2">
+                            <div class="col-lg-4">
                                 <div class="form-group has-float-label has-required mb-0">
                                     <v-select v-model="fields.supplier_id" :options="suppliers"
                                         label="sup_name" :reduce="sup_name=> parseFloat(sup_name.sup_id)"
                                         placeholder="Choose Supplier..." id="supplier">
                                     </v-select>
                                     <label for="supplier">PI Supplier</label>
-                                </div>
-                            </div>
-                            <div class="col-lg-2">
-                                <div class="form-group has-float-label has-required">
-                                    <div  class="form-group has-float-label has-required">
-                                        <v-select id="tt_type" class="select-data" v-model="fields.tt_status" :options="tt_types" label="name" :reduce="(type) => type.value" placeholder="Choose PI Type..."></v-select>
-                                        <label for="tt_type">PI Type</label>
-                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -88,17 +80,25 @@
                             </div>
                             <div class="col-lg-2">
                                 <div class="custom-file">
-                                    <input type="file" multiple class="custom-file-input" id="pi-file" @change="fileChange">
-                                    <label class="custom-file-label" for="pi-file" v-html="file_content"></label>
+                                    <input type="file" @change="onFileChange($event)" id="files" ref="files" multiple="multiple" class="custom-file-input">
+                                    <label class="custom-file-label" v-html="file_content"></label>
                                 </div>
                             </div>
-                            <div class="col-lg-2">
+                            <!-- <div class="col-lg-2">
                                 <div class="form-group has-float-label has-required">
                                     <input type="text" class="form-control" placeholder="Enter HS Code..." v-model="fields.hs_code" autocomplete="off"/>
                                     <label>HS Code</label>
                                 </div>
+                            </div> -->
+                            <div class="col-lg-2">
+                                <div class="form-group has-float-label has-required">
+                                    <div  class="form-group has-float-label has-required">
+                                        <v-select id="tt_type" class="select-data" v-model="fields.tt_status" :options="tt_types" label="name" :reduce="(type) => type.value" placeholder="Choose PI Type..."></v-select>
+                                        <label for="tt_type">PI Type</label>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="col-lg-3">
+                            <div class="col-lg-3" v-if="[1, 3].includes(parseFloat(fields.tt_status))">
                                 <div class="form-group has-float-label">
                                     <v-select id="payment_type" class="select-data" v-model="fields.tt_payment_type" :options="tt_payment_types" label="name" :reduce="(type) => type.value" placeholder="Choose PI Payment Type..."></v-select>
                                     <label for="payment_type">PI Payment Type</label>
@@ -113,6 +113,15 @@
                         </div>
                     </template>
 
+                    <template v-if="oldFiles && oldFiles.length > 0">
+                        <h4 class="font-weight-bold">Uploaded Files</h4>
+                        <ul>
+                            <li v-for="(dt, i) in oldFiles" :key="i">
+                                <a :href="dt.file" target="_blank" class="text-primary">{{ dt.original_file }}</a>
+                            </li>
+                        </ul>
+                    </template>
+
                     <div class="row" v-if="fields.bookings && parseFloat(fields.bookings.length) > 0">
                         <div class="col-lg-12">
                             <h4 class="font-weight-bold">{{ dinfo.summary }}</h4>
@@ -122,6 +131,7 @@
                                         <th class="py-1" width="100" rowspan="2">Sl</th>
                                         <th class="py-1" rowspan="2">Category</th>
                                         <th class="py-1" rowspan="2">Item Name</th>
+                                        <th class="py-1" rowspan="2">HS Code</th>
                                         <th class="py-1 bg-success" colspan="2">Booking Info</th>
                                         <th class="py-1 bg-primary" width="200" colspan="3">PI</th>
                                     </tr>
@@ -140,6 +150,9 @@
                                         <td width="100" class="text-center">{{ i+1 }}</td>
                                         <td>{{ dt.item?.mr_material_sub_category?.msubcat_name }}</td>
                                         <td>{{ dt.item?.item_name }}</td>
+                                        <td>
+                                            <input type="text" class="form-control" v-model="dt.hs_code" @input="getCalc(dt)" placeholder="HS Code">
+                                        </td>
                                         <td width="150" class="text-center">{{ dt.qty }}</td>
                                         <!-- <td width="150" class="text-right">{{ dt.unit_price }}</td>
                                         <td width="150" class="text-right">{{ dt.qty * dt.unit_price }}</td> -->
@@ -153,7 +166,7 @@
                                         <td width="150">
                                             <input type="number" class="form-control text-right" v-model="dt.pi_unit_price" @input="getCalc(dt)" placeholder="Unit Price">
                                         </td>
-                                        <td width="150" class="text-right">{{ dt.pi_qty * dt.pi_unit_price}}</td>
+                                        <td width="150" class="text-right">{{ parseFloat(dt.pi_qty * dt.pi_unit_price).toFixed(2) }}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -171,6 +184,7 @@
                                         <th class="py-1" width="150" rowspan="2">Order No</th>
                                         <th class="py-1" width="150" rowspan="2">Category</th>
                                         <th class="py-1" width="150" rowspan="2">Item</th>
+                                        <th class="py-1" width="150" rowspan="2">HS Code</th>
                                         <th class="py-1 bg-success" rowspan="2">Booking Qty</th>
                                         <th class="py-1 bg-primary" colspan="3">PI</th>
                                     </tr>
@@ -191,12 +205,13 @@
                                         <td>{{ dt.order?.order_code }}</td>
                                         <td>{{ dt.item?.mr_material_sub_category?.msubcat_name }}</td>
                                         <td>{{ dt.item?.item_name }}</td>
+                                        <td>{{ dt.hs_code }}</td>
                                         <td width="100" class="text-center">{{ dt.qty }}</td>
                                         <!-- <td width="100" class="text-right">{{ dt.unit_price }}</td>
                                         <td width="150" class="text-right">{{ dt.qty * dt.unit_price }}</td> -->
                                         <td width="100" class="text-center">{{ dt.pi_qty }}</td>
                                         <td width="100" class="text-right">{{ dt.pi_unit_price }}</td>
-                                        <td width="150" class="text-right">{{ dt.pi_qty * dt.pi_unit_price }}</td>
+                                        <td width="150" class="text-right">{{ parseFloat(dt.pi_qty * dt.pi_unit_price).toFixed(2) }}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -250,12 +265,14 @@ export default {
                 tt_payment_type: '',
                 bookings: [],
                 booking_details: [],
-                files: []
             },
+            files:[],
+            oldFiles: [],
         }
     },
     created() {
         let info = this.attrs.info;
+        this.booking_master = this.attrs.qry;
         if(info){
             this.fields = {
                 id: info.id ?? 0,
@@ -268,12 +285,12 @@ export default {
                 tt_status: parseFloat(this.booking_master.tt_status),
                 last_shipment_date: info.last_shipment_date,
                 hs_code: info.hs_code,
-                tt_payment_type: parseFloat(info.tt_payment_type),
-                files: []
+                tt_payment_type: parseFloat(info.tt_payment_type)
             };    
+            this.oldFiles = info.mr_files;
+            console.log(this.oldFiles);
         }
-
-        this.booking_master = this.attrs.qry;
+        
         this.dinfo = this.attrs.dinfo;
         this.fields.unit_id = parseFloat(this.booking_master.unit_id);
         this.fields.supplier_id = parseFloat(this.booking_master.supplier_id);
@@ -291,17 +308,31 @@ export default {
         }
     },
     methods:{
-        fileChange(e) {
-            this.fields.files = e.target.files;
-            console.log(this.fields.files);
-            this.file_content = e.target.files ? e.target.files[0].name : 'PI Upload';
+        onFileChange(event) {
+            this.files = event.target.files;
+            this.file_content = event.target.files ? event.target.files[0].name : 'PI Upload';
         },
         save(){
+
+            const config = {
+                headers: {
+                    "content-type": "multipart/form-data",
+                },
+            };
+            let formData = new FormData();
+            if(this.files){
+                for (var i = 0; i < this.files.length; i++) {
+                    let file = this.files[i];
+                    formData.append("files[" + i + "]", file);
+                }
+            }
+
+            console.log(this.fields);
+            formData.append("fields", JSON.stringify(this.fields));
+            
             let baseUrl = '/wash/pi';
             this.saveBtnLoader = this.saveBtnDisable = true;
-            axios.post(baseUrl, {
-                params: this.fields
-            })
+            axios.post(baseUrl, formData, config)
             .then(rsp => {
                 console.log(rsp);
                 this.saveBtnLoader = this.saveBtnDisable = false;
@@ -319,9 +350,10 @@ export default {
                         pi_value: 0,
                         last_shipment_date: '',
                         hs_code: '',
-                        tt_payment_type: '',
-                        files: []
-                    }
+                        tt_payment_type: ''
+                    };
+                    this.files = [];
+                    this.oldFiles = [];
                     window.location = '/wash/pi';
                     $.notify(rsp.data.msg, 'success');
                 } else {
@@ -347,8 +379,8 @@ export default {
                     el.pi_qty = parseFloat(stone_qty).toFixed(0),
                     el.pi_unit_price = dt.pi_unit_price ?? 0,
                     el.pi_total_value = parseFloat(el.pi_qty * el.pi_unit_price).toFixed(2),
-                    el.uom_id = dt.uom_id
-                    console.log(el.uom_id);
+                    el.uom_id = dt.uom_id,
+                    el.hs_code = dt.hs_code
                 }
             });
         }

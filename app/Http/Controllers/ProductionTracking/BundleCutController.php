@@ -803,14 +803,20 @@ class BundleCutController extends Controller
 
             // Fetch Bundles
             $getBundle = DB::table('mbm_production.bundle_cut_size_shade as csz')
-                ->select('csz.id', 'csz.bundle_category', 'csz.po_info', 'csz.po_id', 'csz.bc_size_id', 's.qty', 'm.cpm_id', 'm.id as bcm_id', 'cpms.cp_marker_id', 'cpms.id as cpms_id', 'bcs.size_no')
+                ->select('csz.id', 'csz.bundle_category', 'csz.po_info', 'csz.po_id', 'csz.bc_size_id', 's.qty', 'm.cpm_id', 'm.id as bcm_id', 'cpms.cp_marker_id', 'cpms.id as cpms_id', 'bcs.size_no', DB::raw("NULLIF(NULLIF(m.os_order_id, 0), '') as os_order_id"))
                 ->join('mbm_production.bundle_cut_master AS m', 'm.id', 'csz.bcm_id')
                 ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
                 ->leftJoin('mbm_production.bundle_cut_size AS bcs', 'csz.bc_size_id', 'bcs.id')
                 ->leftJoin('mbm_production.cut_plan_marker_statement as cpms', 'm.st_marker_id', 'cpms.id')
                 ->whereIn('csz.id', $request->bundle_ids)
                 ->get();
-            // dd($getBundle);
+
+            $osOrdersByPo = [];
+            $getBundle->keyBy('po_id')->map(function ($item, $key) use (&$osOrdersByPo) {
+                // dd($item->os_order_id);
+                return $osOrdersByPo[$key] = $item->os_order_id;
+            });
+            // dd($osOrdersByPo);
             $poData = [];
 
             foreach ($getBundle as $bundle) {
@@ -849,11 +855,16 @@ class BundleCutController extends Controller
                 ->select(
                     'o.order_id', 'po.po_id', 'po.po_no as e_po_no', 'c.clr_name as e_clr_name',
                     'o.order_code as e_order_code', 's.stl_no as e_stl_no', 'o.unit_id as hr_unit_id',
-                    's.stl_id', 'po.clr_id', 'po.po_qty'
+                    's.stl_id', 'po.clr_id', 'po.po_qty', "oo.os_order_code", "oo.style as os_stl_no", "ooc.clr_qty as os_po_qty"
                 )
                 ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', 'o.order_id')
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->leftJoin('mr_material_color as c', 'po.clr_id', 'c.clr_id')
+                ->leftJoin("mbm_os.os_orders as oo", "oo.mr_order_id", "o.order_id")
+                ->leftJoin("mbm_os.os_order_color as ooc", function ($j) {
+                    $j->on('oo.id', '=', 'ooc.os_order_id')
+                        ->whereColumn('po.po_id', 'ooc.po_id');
+                })
                 ->whereIn('po.po_id', $poIds)
                 ->get()
                 ->keyBy('po_id');
@@ -885,6 +896,17 @@ class BundleCutController extends Controller
             foreach ($poInfo as $prod) {
                 $existingQty = $existingProd[$prod['po_id']]->prod_qty ?? 0;
                 $totalQty = $prod['qty'] + $existingQty;
+
+                $eStlNo = $prod['e_stl_no'];
+                $eOrderCode = $prod['e_order_code'];
+                $ePoQty = $prod['po_qty'];
+
+                if (isset($osOrdersByPo[$prod['po_id']]) && !is_null($osOrdersByPo[$prod['po_id']])) {
+                    $eStlNo = $prod['os_stl_no'];
+                    $eOrderCode = $prod['os_order_code'];
+                    $ePoQty = $prod['os_po_qty'];
+                }
+
                 $dailyProduction = DailyProduction::updateOrCreate(
                     [
                         'pt_daily_line_target_id' => $ptId,
@@ -898,13 +920,15 @@ class BundleCutController extends Controller
                         'order_id' => $prod['order_id'],
                         'stl_id' => $prod['stl_id'] ?? '',
                         'clr_id' => $prod['clr_id'],
-                        'clr_qty' => $prod['po_qty'],
+                        'clr_qty' => $ePoQty,
                         'prod_unit_id' => $request->unit_id,
-                        'e_stl_no' => $prod['e_stl_no'],
-                        'e_order_code' => $prod['e_order_code'],
+                        'e_stl_no' => $eStlNo,
+                        'e_order_code' => $eOrderCode,
                         'e_po_no' => $prod['e_po_no'], // fixed key access
                         'e_clr_name' => $prod['e_clr_name'],
                         'prod_qty' => $totalQty,
+                        'hr_line_id' => $request->line_id,
+                        'os_order_id' => isset($osOrdersByPo[$prod['po_id']]) ? $osOrdersByPo[$prod['po_id']] : null,
                     ]
                 );
 

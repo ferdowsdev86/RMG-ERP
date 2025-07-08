@@ -140,7 +140,7 @@
                                             <th class="text-center bg-custom text-white"></th>
                                             <th class="text-center bg-custom text-white">Plan</th>
                                             <th nowrap class="text-center bg-custom text-white">Achieve</th>
-                                            <th nowrap class="text-center bg-custom text-white">Short/Access</th>
+                                            <th nowrap class="text-center bg-custom text-white">Short/Excess</th>
                                             <th nowrap class="text-center bg-custom text-white">Achieve(%)</th>
 
                                         </tr>
@@ -152,7 +152,7 @@
                                                 </tr>
                                             </template>
                                             <template v-else>
-                                                <template v-for="(prod, opr) in load_data.summary.prod">
+                                                <template v-for="(prod, opr) in load_data.summary">
                                                     <tr>
                                                         <td :class="opr == 'cutting'?'table-indigo':opr == 'sewing'?'table-success':'table-warning'" class="text-left" colspan="5" style="border: 1px solid #ccc;"><h5 class="capitalize fwb">{{ opr }}</h5></td>
                                                     </tr>
@@ -359,7 +359,9 @@
                                                 <th nowrap class="text-center bg-custom text-white">Avg W. H</th>
                                                 <th nowrap class="text-center bg-custom text-white">Plan</th>
                                                 <th nowrap class="text-center bg-custom text-white">Achieve</th>
+
                                                 <th nowrap class="text-center bg-custom text-white">Man Hours</th>
+                                                <th nowrap class="text-center bg-custom text-white">Achieve SAH</th>
                                                 <th nowrap class="text-center bg-custom text-white">
                                                     <a data-toggle="tooltip" data-placement="top" title="Plan Efficiency (%)" data-original-title="Plan Efficiency (%)">Plan Eff.(%)</a>
                                                 </th>
@@ -372,7 +374,7 @@
                                         <tbody>
                                             <template  v-if="load_data.loader || eff_data.loader">
                                                 <tr>
-                                                    <td colspan="8" class="text-center">Loading...</td>
+                                                    <td colspan="9" class="text-center">Loading...</td>
                                                 </tr>
                                             </template>
                                             <template v-else>
@@ -380,9 +382,10 @@
                                                     <td class="text-center table-active">Day</td>
                                                     <td class="text-center">{{ eff_data.summary.daily_number_worker }}</td>
                                                     <td class="text-center">{{ eff_data.summary.daily_avg_w_h }}</td>
-                                                    <td class="text-center">{{ load_data.summary.prod.sewing.daily_plan_target }}</td>
-                                                    <td class="text-center">{{ load_data.summary.prod.sewing.daily_prod_qty }}</td>
+                                                    <td class="text-center">{{ load_data.summary.sewing.daily_plan_target }}</td>
+                                                    <td class="text-center">{{ load_data.summary.sewing.daily_prod_qty }}</td>
                                                     <td class="text-center">{{ eff_data.summary.daily_man_hrs }}</td>
+                                                    <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_sah).toFixed(2) }}</td>
                                                     <td class="text-center">{{ parseFloat(eff_data.summary.daily_plan_eff).toFixed(2) }}%</td>
                                                     <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_eff).toFixed(2) }}%</td>
                                                 </tr>
@@ -390,9 +393,10 @@
                                                     <td class="text-center table-active">MTD</td>
                                                     <td class="text-center">{{ eff_data.summary.mtd_number_worker }}</td>
                                                     <td class="text-center">{{ eff_data.summary.mtd_avg_w_h }}</td>
-                                                    <td class="text-center">{{ load_data.summary.prod.sewing.mtd_plan_target }}</td>
-                                                    <td class="text-center">{{ load_data.summary.prod.sewing.mtd_prod_qty }}</td>
+                                                    <td class="text-center">{{ load_data.summary.sewing.mtd_plan_target }}</td>
+                                                    <td class="text-center">{{ load_data.summary.sewing.mtd_prod_qty }}</td>
                                                     <td class="text-center">{{ eff_data.summary.mtd_man_hrs }}</td>
+                                                     <td class="text-center">{{ parseFloat(eff_data.summary.mtd_actual_sah).toFixed(2) }}</td>
                                                     <td class="text-center">{{ parseFloat(eff_data.summary.mtd_plan_eff).toFixed(2) }}%</td>
                                                     <td class="text-center">{{ parseFloat(eff_data.summary.mtd_actual_eff).toFixed(2) }}%</td>
                                                 </tr>
@@ -424,15 +428,15 @@
                                                             L200,40
                                                             L0,40
                                                             Z"
-                                                        fill="#003366" stroke="#00e5ff" stroke-width="2"/>
+                                                        fill="#003366" :stroke="dayEffVarianceCheck(eff_data.summary) < 0 ? '#25c16f' : '#ff0000'" stroke-width="2"/>
                                                 </svg>
                                                 </div>
                                             </div>
 
                                             <div class="target-row">
                                                 <div class="target-label">Target: <span>{{parseFloat(eff_data.summary.daily_plan_eff).toFixed(2)}}%</span></div>
-                                                <div class="change-box" :style="{background: parseFloat(eff_data.summary.daily_plan_eff)-parseFloat(eff_data.summary.daily_actual_eff) < 0 ? '#25c16f' : 'red'}">
-                                                <i>⬆</i> {{Math.abs(parseFloat(eff_data.summary.daily_plan_eff)-parseFloat(eff_data.summary.daily_actual_eff)).toFixed(2)}}%
+                                                <div class="change-box" :style="{background: dayEffVarianceCheck(eff_data.summary) < 0 ? '#25c16f' : '#ff0000'}">
+                                                <i v-if="dayEffVarianceCheck(eff_data.summary) < 0">⬆</i><i v-else>⬇</i> {{Math.abs(dayEffVarianceCheck(eff_data.summary)).toFixed(2)}}%
                                                 </div>
                                             </div>
                                             </div>
@@ -2068,6 +2072,7 @@ export default {
             const month = moment(this.monthlyDate).format('MMM');
             const options = {
                 grid: {
+                    top:'3%',
                     bottom: '20%',
                     left:"0",
                     right:"0"
@@ -2839,12 +2844,12 @@ export default {
                 unit: [this.selectedUnit]
             }
             this.load_data.loader = true;
-            await axios.get('/production/overall-load-data', {
+            await axios.get('/production/overall-prod-data', {
                 params: fields
             })
             .then(response => {
                 if(response.data.type === 'success'){
-                    this.load_data.data = response.data.values;
+                    this.load_data.data = response.data.data.values;
                     this.loadUnitLoadWiseData();
                     this.load_data.loader = false;
                     this.pageLoader = false;
@@ -3319,6 +3324,10 @@ export default {
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },
+        dayEffVarianceCheck(value)
+        {
+           return parseFloat(value.daily_plan_eff)-parseFloat(value.daily_actual_eff);
+        }
     },
 
     computed:{

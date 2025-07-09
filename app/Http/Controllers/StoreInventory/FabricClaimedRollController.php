@@ -48,14 +48,18 @@ class FabricClaimedRollController extends Controller
             return view("store_inventory.reports.claimed-rolls", compact('data'));
         }
 
-        $claimedRoll = FabricRollClaim::whereHas('roll', function ($query) {
-            $query->where('unit_id', request()->unit_id)->where('roll_type', FabricColorRoll::FABRIC_CLAIMED); // Filter the related 'roll' records by unit_id
-        })->with([
-            'roll' => function ($query) {
-                $query->where('unit_id', request()->unit_id); // Apply the same filter while eager loading the relationship
-            }, 
-            'gateIn'
-        ]);
+
+        $search = json_decode(request()->search ?? '{}', true);
+        // $search = request()->input('search', []);
+
+        $claimedRoll = FabricRollClaim::whereHas('roll', function ($query) use ($search) {
+            $query->where('unit_id', request()->unit_id)->where('roll_type', FabricColorRoll::FABRIC_CLAIMED)
+                ->when(!empty($search['roll_no']), fn($q) => $q->where('roll_no', $search['roll_no']));
+        })
+        ->when(!empty($search['package']), fn($q) => $q->whereHas('gateIn', fn($g) => $g->where('package', $search['package'])))
+        ->when(!empty($search['challan_no']), fn($q) => $q->whereHas('gateIn', fn($g) => $g->where('challan_no', $search['challan_no'])))
+        ->with(['roll', 'gateIn']);
+
         if (request()->action == 'download' && request()->format == 'excel') {
             return (
                 new FastExcel($claimedRoll->get()->map(function ($croll) {

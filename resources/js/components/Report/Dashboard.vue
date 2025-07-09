@@ -74,7 +74,7 @@
                                 <table class="table table-sm table-bordered w-100 mb-1">
                                     <thead>
                                         <tr>
-                                            <th class="text-center bg-custom text-white"></th>
+                                            <th class="text-center bg-custom text-white">Operation</th>
                                             <th class="text-center bg-custom text-white">Plan</th>
                                             <th nowrap class="text-center bg-custom text-white">Achieve</th>
                                             <th nowrap class="text-center bg-custom text-white">Short/Excess</th>
@@ -120,7 +120,7 @@
                     </div>
                     <div class="col-sm-6 p-2">
                         <div class="panel mb-0 relative_section">
-                            <div class="panel-heading"><h4 class="">
+                            <div class="panel-heading" style="background: #0796a6; padding: 4px 15px;"><h4 class="text-white">
                                 Target VS Shipment - ({{ fields.prod_start_date }} TO {{ fields.prod_end_date }}) 
                                 <a data-toggle="tooltip" @click="onSetDate('month')" data-placement="top" title="" data-original-title="Year Month"  class="nav-year nav-year-all">
                                     Month
@@ -129,32 +129,32 @@
                                     Date Range
                                 </a>
                             </h4></div>
-                            <div class="panel-body">
+                            <div class="panel-body pt-1">
                                 <div style="width: 100%; height: 290px; overflow: auto;">
                                     <table class="table table-sm table-bordered w-100 mb-1">
                                     <thead>
                                           <tr class="sticky-head text-center">
-                                            <th class="text-center bg-custom text-white">Buyer</th>
-                                            <th class="text-center bg-custom text-white">Target</th>
-                                            <th class="text-center bg-custom text-white">Achieve</th>
-                                            <th nowrap class="text-center bg-custom text-white">Achieve Value</th>
-                                            <th nowrap class="text-center bg-custom text-white">Balance</th>
+                                            <th class="text-center table-indigo text-black1">Buyer</th>
+                                            <th class="text-center table-indigo text-black1">Target</th>
+                                            <th class="text-center table-indigo text-black1">Achieve</th>
+                                            <th nowrap class="text-center table-indigo text-black1">Achieve Value</th>
+                                            <th nowrap class="text-center table-indigo text-black1">Balance</th>
                                           </tr>
                                         </thead>
                                         <tbody>
                                           <tr v-for="buyer in summarizedBuyers" :key="buyer.buyer_id">
                                             <td class="table-active">{{ buyer.buyer_name }}</td>
-                                            <td class="text-center">{{ buyer.target }}</td>
-                                            <td class="text-center">{{ buyer.achieve }}</td>
-                                            <td class="text-center">{{ Math.round(buyer.achieve_value) }}</td>
-                                            <td class="text-center">{{ buyer.short_access }}</td>
+                                            <td class="text-center">{{ numberFormat(buyer.target) }}</td>
+                                            <td class="text-center">{{ numberFormat(buyer.achieve) }}</td>
+                                            <td class="text-center">${{ numberFormat(Math.round(buyer.achieve_value)) }}</td>
+                                            <td class="text-center">{{ numberFormat(buyer.short_access) }}</td>
                                           </tr>
                                           <tr v-if="summarizedBuyers.length > 1" class="font-weight-bold bg-light">
                                             <td class="text-right">Total</td>
-                                            <td class="text-center">{{ totalSummary.target }}</td>
-                                            <td class="text-center">{{ totalSummary.achieve }}</td>
-                                            <td class="text-center">{{ Math.round(totalSummary.achieve_value) }}</td>
-                                            <td class="text-center">{{ totalSummary.short_access }}</td>
+                                            <td class="text-center">{{ numberFormat(totalSummary.target) }}</td>
+                                            <td class="text-center">{{ numberFormat(totalSummary.achieve) }}</td>
+                                            <td class="text-center">${{ numberFormat(Math.round(totalSummary.achieve_value)) }}</td>
+                                            <td class="text-center">{{ numberFormat(totalSummary.short_access) }}</td>
                                           </tr>
                                         </tbody>
                                     </table>
@@ -1439,4 +1439,8 @@ export default {
         top: 0;
         background: #fff;
     }
+    .text-black1{
+        color: #3d3d3d !important;
+    }
+
 </style>

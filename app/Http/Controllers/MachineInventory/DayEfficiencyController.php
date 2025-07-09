@@ -142,6 +142,7 @@ class DayEfficiencyController extends Controller
                         ->where('d2.mr_operation_type_id', Line::OPR_SEWING)
                         ->where('d2.prod_qty', '>', 0)
                         ->whereIn('pt.hr_line_id', $lineMissingInProduction)
+                        ->where('d2.prod_date', '<', $fields->production_date)
                         ->groupBy('pt.hr_line_id');
 
         // Step 2: Main query joining on latest production date per line
@@ -193,6 +194,7 @@ class DayEfficiencyController extends Controller
                                                 ->orderBy('c.serial')
                                                 ->get();
 
+                                                // dd($missingLineLastDateProductions, $lineMissingInProduction);
                                                     // dump("query count: " . $query->count());
                                                     // dump("missing query count: " . $missingLineLastDateProductions->count());
         // Step 1: Merge both collections

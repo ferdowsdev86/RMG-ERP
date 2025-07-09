@@ -54,12 +54,16 @@
                             </thead>
                             <tbody>
                                 <template v-if="tableLoader">
-                                    <tr><td colspan="10" class="text-center"><i class="fa fa-spinner fa-spin text-primary fa-2x"></i></td></tr>
+                                    <tr>
+                                        <td colspan="10" class="text-center"><i
+                                                class="fa fa-spinner fa-spin text-primary fa-2x"></i></td>
+                                    </tr>
                                 </template>
-                                <template v-else>                                    
+                                <template v-else>
                                     <template v-if="tableData.length > 0">
                                         <tr v-for="(x, k) in tableData" :key="k">
-                                            <td class="text-center">{{ meta.current_page * meta.per_page - meta.per_page + k
+                                            <td class="text-center">{{ meta.current_page * meta.per_page - meta.per_page
+                                                + k
                                                 + 1 }}</td>
                                             <td class="text-center">{{ x.roll_no }}</td>
                                             <td class="text-center">{{ x.roll.sup_roll_no }}</td>
@@ -69,7 +73,8 @@
                                             <td class="text-center">{{ x.gate_in.package }}</td>
                                             <td class="text-center">{{ x.acted_by }}</td>
                                             <td class="text-center">{{ x.acted_at_formatted }}</td>
-                                            <td class="text-center" style="text-transform: uppercase;">{{ x.source }}</td>
+                                            <td class="text-center" style="text-transform: uppercase;">{{ x.source }}
+                                            </td>
                                             <td v-if="canAny(['Claim Roll Return'])">
                                                 <button type="button" class="btn btn-sm btn-warning"
                                                     @click="returnFromClaim(x.roll_no)"><i class="las la-undo-alt"></i>
@@ -80,7 +85,8 @@
                                     <template v-else>
                                         <template v-if="tableData.length > 0">
                                             <tr v-for="(x, k) in tableData" :key="k">
-                                                <td class="text-center">{{ meta.current_page * meta.per_page - meta.per_page
+                                                <td class="text-center">{{ meta.current_page * meta.per_page -
+                                                    meta.per_page
                                                     + k
                                                     + 1 }}</td>
                                                 <td class="text-center">{{ x.roll_no }}</td>
@@ -91,7 +97,8 @@
                                                 <td class="text-center">{{ x.gate_in.package }}</td>
                                                 <td class="text-center">{{ x.acted_by }}</td>
                                                 <td class="text-center">{{ x.acted_at_formatted }}</td>
-                                                <td class="text-center" style="text-transform: uppercase;">{{ x.source }}
+                                                <td class="text-center" style="text-transform: uppercase;">{{ x.source
+                                                    }}
                                                 </td>
                                             </tr>
                                         </template>
@@ -153,8 +160,8 @@ export default {
     },
     methods: {
         download() {
-                window.open(`${window.location.href}?unit_id=${this.fields.unit_id}&action=download&format=excel`, '_blank');
-            },
+            window.open(`${window.location.href}?unit_id=${this.fields.unit_id}&action=download&format=excel`, '_blank');
+        },
         getClaimedRolls() {
             this.tableLoader = true;
             http.get('/store_inventory/claimed-rolls', { params: { ...this.fields, ...{ 'page': this.page } } })

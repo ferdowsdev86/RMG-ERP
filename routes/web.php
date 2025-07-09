@@ -347,6 +347,16 @@ Route::post('login-qr-code', 'UserDashboardController@scanQr');
 Route::get('id-card-access', 'HomeController@outside');
 Route::post('id-card-access-search', 'HomeController@idCardSearch');
 
+// load production report
+// group status
+Route::get('/production/overall-group-status', 'Production\GroupStatusController@index');
+Route::get('/production/overall-load-data', 'Production\GroupStatusController@loadData');
+Route::get('/production/overall-prod-data', 'Production\GroupStatusController@prodLoadData');
+Route::get('/production/overall-eff-data', 'Production\GroupStatusController@effData');
+Route::get('/production/overall-hr-data', 'Production\GroupStatusController@hrData');
+Route::get('/production/overall-hr-absent-data', 'Production\GroupStatusController@hrAbsentData');
+Route::get('/production/overall-target-achieve-data', 'Production\GroupStatusController@shipData');
+
 
 
 

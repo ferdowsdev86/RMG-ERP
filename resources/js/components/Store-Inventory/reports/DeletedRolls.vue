@@ -27,8 +27,14 @@
                             <thead>
                                 <tr>
                                     <th class="text-center table-title">Serial</th>
-                                    <th class="text-center table-title">Roll</th>
-                                    <th class="text-center table-title">Challan No</th>
+                                    <th>
+                                        <input type="text" class="form-control" v-model="fields.search.roll_no"
+                                            @keyup.enter="getDeletedRolls" placeholder="Roll"/>
+                                    </th>
+                                    <th>
+                                        <input type="text" class="form-control" v-model="fields.search.challan_no"
+                                            @keyup.enter="getDeletedRolls" placeholder="Challan No" />
+                                    </th>
                                     <th class="text-center table-title">Gate IN Code</th>
                                     <th class="text-center table-title">Deleted By</th>
                                     <th class="text-center table-title">Deleted At</th>
@@ -36,21 +42,27 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <template v-if="tableData.length > 0">
-                                    <tr v-for="(x, k) in tableData" :key="k">
-                                        <td class="text-center">{{ meta.current_page * meta.per_page - meta.per_page + k + 1 }}</td>
-                                        <td class="text-center">{{ x.roll_no }}</td>
-                                        <td class="text-center">{{ x.challan_no }}</td>
-                                        <td class="text-center">{{ x.gate_in_code }}</td>
-                                        <td class="text-center">{{ x.acted_by }}</td>
-                                        <td class="text-center">{{ x.acted_at_formatted }}</td>
-                                        <td class="text-center" style="text-transform: uppercase;">{{ x.source }}</td>
-                                    </tr>
+                                <template v-if="tableLoader">
+                                    <tr><td colspan="7" class="text-center"><i class="fa fa-spinner fa-spin text-primary fa-2x"></i></td></tr>
                                 </template>
                                 <template v-else>
-                                    <tr>
-                                        <td colspan="7" class="text-center">No Record Found!</td>
-                                    </tr>
+                                    <template v-if="tableData.length > 0">
+                                        <tr v-for="(x, k) in tableData" :key="k">
+                                            <td class="text-center">{{ meta.current_page * meta.per_page - meta.per_page + k + 1 }}</td>
+                                            <td class="text-center">{{ x.roll_no }}</td>
+                                            <td class="text-center">{{ x.challan_no }}</td>
+                                            <td class="text-center">{{ x.gate_in_code }}</td>
+                                            <td class="text-center">{{ x.acted_by }}</td>
+                                            <td class="text-center">{{ x.acted_at_formatted }}</td>
+                                            <td class="text-center" style="text-transform: uppercase;">{{ x.source }}</td>
+                                        </tr>
+                                    </template>
+                                
+                                    <template v-else>
+                                        <tr>
+                                            <td colspan="7" class="text-center">No Record Found!</td>
+                                        </tr>
+                                    </template>
                                 </template>
                             </tbody>
                         </table>
@@ -76,6 +88,10 @@
                 disableSaveBtn: false,
                 fields: {
                     unit_id: null,
+                    search: {
+                        roll_no: null,
+                        challan_no: null
+                    }
                 },
                 tableData: [],
                 links: {},
@@ -85,6 +101,7 @@
                     current_page: 0
                 },
                 page: 1,
+                tableLoader:false
             };
         },
         props:['attributes'],
@@ -108,8 +125,10 @@
                 window.open(`${window.location.href}?unit_id=${this.fields.unit_id}&action=download&format=excel`, '_blank');
             },
             getDeletedRolls() {
+                this.tableLoader = true;
                 http.get('/store_inventory/deleted-rolls', { params: {...this.fields, ...{'page':this.page}} })
                     .then(res => {
+                        this.tableLoader = false;
                         // console.log(res.data.data, res.data.links, res.data.meta)
                         this.tableData = Object.values(res.data.data);
                         this.links = res.data.links;

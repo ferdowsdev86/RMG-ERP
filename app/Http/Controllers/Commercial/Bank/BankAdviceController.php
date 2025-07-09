@@ -488,6 +488,8 @@ class BankAdviceController extends Controller
                 $bill->total_rmg_fund       = $bank_advice_master->total_rmg_fund;
                 $bill->total_fcc_charge     = $bank_advice_master->total_fcc_charge;
                 $bill->total_dad_amount     = $bank_advice_master->total_dad_amount;
+                $bill->total_discount_amount     = $bank_advice_master->total_discount_amount;
+                $bill->total_interest_amount     = $bank_advice_master->total_interest_amount;
                 $bill->invoice_list  = collect($bank_advice_child)->map(function($i) use ($bill){
                     $invoice = (object)[];
                     $invoice->bank_advice_child_id = $i->id;
@@ -508,6 +510,9 @@ class BankAdviceController extends Controller
                     $invoice->rmg_fund = number_format($i->rmg_fund,2,'.','');
                     $invoice->fcc_charge = number_format($i->fcc_charge,2,'.','');
                     $invoice->dad_amount = $i->dad_amount;
+                    $invoice->discount_amount = $i->discount_amount;
+                    $invoice->interest_amount = $i->interest_amount;
+                    $invoice->interest_rate = $i->interest_rate;
                     $invoice->rate = $i->rate;
                     $invoice->rdt = $i->rdt;
                     $invoice->checked = true;

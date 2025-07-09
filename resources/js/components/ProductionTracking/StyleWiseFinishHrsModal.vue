@@ -149,7 +149,8 @@ export default {
             floor_id: this.data.style_data.values.hr_line_floor_id,
             hourly_prod_data: this.data.data.hourly_prod_data,
             opr_id: this.data.opr_id,
-            with_color: this.data.with_color
+            with_color: this.data.with_color,
+            os_order_id: this.data.style_data.values.os_order_id
         };
 
         this.saving = true;

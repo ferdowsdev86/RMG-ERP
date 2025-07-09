@@ -33,7 +33,7 @@
                                     <th class="text-center table-title">Serial</th>
                                     <th>
                                         <input type="text" class="form-control" v-model="fields.search.roll_no"
-                                            @keyup.enter="getClaimedRolls" placeholder="Roll"/>
+                                            @keyup.enter="getClaimedRolls" placeholder="Roll" />
                                     </th>
                                     <th class="text-center table-title">Supplier Roll</th>
                                     <th class="text-center table-title">Inv.Yds</th>
@@ -49,13 +49,14 @@
                                     <th class="text-center table-title">Claimed By</th>
                                     <th class="text-center table-title">Claimed At</th>
                                     <th class="text-center table-title">Claimed Source</th>
+                                    <th class="text-center table-title" v-if="canAny(['Claim Roll Return'])">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <template v-if="tableLoader">
                                     <tr><td colspan="10" class="text-center"><i class="fa fa-spinner fa-spin text-primary fa-2x"></i></td></tr>
                                 </template>
-                                <template v-else>
+                                <template v-else>                                    
                                     <template v-if="tableData.length > 0">
                                         <tr v-for="(x, k) in tableData" :key="k">
                                             <td class="text-center">{{ meta.current_page * meta.per_page - meta.per_page + k
@@ -69,12 +70,36 @@
                                             <td class="text-center">{{ x.acted_by }}</td>
                                             <td class="text-center">{{ x.acted_at_formatted }}</td>
                                             <td class="text-center" style="text-transform: uppercase;">{{ x.source }}</td>
+                                            <td v-if="canAny(['Claim Roll Return'])">
+                                                <button type="button" class="btn btn-sm btn-warning"
+                                                    @click="returnFromClaim(x.roll_no)"><i class="las la-undo-alt"></i>
+                                                    Return</button>
+                                            </td>
                                         </tr>
                                     </template>
                                     <template v-else>
-                                        <tr>
-                                            <td colspan="10" class="text-center">No Record Found!</td>
-                                        </tr>
+                                        <template v-if="tableData.length > 0">
+                                            <tr v-for="(x, k) in tableData" :key="k">
+                                                <td class="text-center">{{ meta.current_page * meta.per_page - meta.per_page
+                                                    + k
+                                                    + 1 }}</td>
+                                                <td class="text-center">{{ x.roll_no }}</td>
+                                                <td class="text-center">{{ x.roll.sup_roll_no }}</td>
+                                                <td class="text-center">{{ x.roll.inv_yds }}</td>
+                                                <td class="text-center">{{ x.challan_no }}</td>
+                                                <td class="text-center">{{ x.gate_in_code }}</td>
+                                                <td class="text-center">{{ x.gate_in.package }}</td>
+                                                <td class="text-center">{{ x.acted_by }}</td>
+                                                <td class="text-center">{{ x.acted_at_formatted }}</td>
+                                                <td class="text-center" style="text-transform: uppercase;">{{ x.source }}
+                                                </td>
+                                            </tr>
+                                        </template>
+                                        <template v-else>
+                                            <tr>
+                                                <td colspan="10" class="text-center">No Record Found!</td>
+                                            </tr>
+                                        </template>
                                     </template>
                                 </template>
                             </tbody>
@@ -116,31 +141,20 @@ export default {
                 current_page: 0
             },
             page: 1,
-            tableLoader:false
+            tableLoader: false,
         };
     },
     props: ['attributes'],
-
-    computed: {
-        // unBinableRolls() {
-        //     return this.rollData.filter(r => r.checked)
-        // },
-
-        // unBinable() {
-        //     return this.unBinableRolls.length > 0;
-        // }
+    mounted() {
     },
     created() {
         this.unitList = this.attributes.unitList;
         this.fields.unit_id = this.attributes.unit_id;
     },
-
     methods: {
         download() {
-            // window.open(`${window.location.href}?unit_id=${this.fields.unit_id}&${$.param(this.fields)}&action=download&format=excel`, '_blank');
-            window.open(`${window.location.href}?unit_id=${this.fields.unit_id}&action=download&format=excel`, '_blank');
-
-        },
+                window.open(`${window.location.href}?unit_id=${this.fields.unit_id}&action=download&format=excel`, '_blank');
+            },
         getClaimedRolls() {
             this.tableLoader = true;
             http.get('/store_inventory/claimed-rolls', { params: { ...this.fields, ...{ 'page': this.page } } })
@@ -152,8 +166,26 @@ export default {
                     this.meta = res.data.meta;
                 })
                 .catch(err => { })
-        }
-    },
+        },
+        async returnFromClaim(rollNo) {
+            if (confirm("Are you sure you want to return \"" + rollNo + "\" roll from claim")) {
+                await http.patch(`/store_inventory/claimed-rolls/${rollNo}/return`)
+                    .then(res => {
+                        if (res.status == 200) {
+                            let idx = this.tableData.findIndex(roll => roll.roll_no == rollNo)
+
+                            if (idx !== -1) {
+                                this.tableData.splice(idx, 1);  // Properly remove element from array
+                            }
+
+                            $.notify("Return from claimed list successful!", "success");
+
+                            this.getClaimedRolls()
+                        }
+                    })
+            }
+        },
+    }
 };
 </script>
 <style scoped>

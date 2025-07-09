@@ -108,8 +108,30 @@
                                                             
                                                         </button>
                                                         <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                                            <a class="dropdown-item" @click="editBooking(dt)">
+                                                            <a v-if="![1, 6].includes(parseInt(dt.status))" class="dropdown-item" :href="`/wash/pi/${dt.id}/edit`">
                                                                 <i class="fa fa-edit"></i> Edit
+                                                            </a>
+                                                            <a class="dropdown-item" :href="`/wash/pi/${dt.id}/show`">
+                                                                <i class="fa fa-eye"></i> View
+                                                            </a>
+                                                            <!-- <a class="dropdown-item" :href="`/wash/pi/${dt.id}/booking`">
+                                                                <i class="fa fa-eye"></i> View Booking
+                                                            </a>
+                                                            <a class="dropdown-item" :href="`/wash/pi/${dt.id}/orderList`">
+                                                                <i class="fa fa-list"></i> Order List
+                                                            </a> -->
+                                                            <template v-if="![1, 6].includes(parseInt(dt.status))">
+                                                                <a class="dropdown-item text-primary" @click="sendToCommercialOrStore(dt)">
+                                                                    <i class="fa fa-reply"></i> Send to Commercial
+                                                                </a>
+                                                            </template>
+                                                            <template v-else>
+                                                                <a class="dropdown-item text-muted">
+                                                                    <i class="fa fa-check"></i> Sent to Commercial
+                                                                </a>
+                                                            </template>
+                                                            <a v-if="![1, 6].includes(parseInt(dt.status))" class="dropdown-item text-danger" :href="`/wash/pi/${dt.id}/orderList`">
+                                                                <i class="fa fa-trash"></i> PI Delete
                                                             </a>
                                                         </div>
                                                     </div>
@@ -127,6 +149,26 @@
                                     </tfoot>
                                 </table>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="piSendModal" tabindex="-1" role="dialog" aria-labelledby="piSendModalTitle"
+            aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLongTitle">PI Send</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body " style="height:200px;padding-left:50px; padding-right:50px">
+                        <input type="hidden" value="" id="send_pi_id">
+                        <div class="d-flex justify-content-between" style="height: 100%; align-items: center;">
+                            <div><button type="button" class="btn btn-outline-primary" id="pi_sent_store_btn" @click="sendPI(3)"><i class="ace-icon fa fa-share-square-o"></i> &nbsp; &nbsp; Store  &nbsp; &nbsp;</button></div>
+                            <div><button type="button" class="btn btn-outline-success" id="pi_sent_com_btn" @click="sendPI(1)"><i class="ace-icon fa fa-share-square-o"></i> Commercial</button></div>
                         </div>
                     </div>
                 </div>
@@ -212,6 +254,40 @@ export default {
                 console.log(error);
             })
         },
+        async sendPI(pi_send){
+            if (confirm("Are you sure?")) {
+                const id = $('#send_pi_id').val();
+                if (id) {
+                    try {
+                        const rsp = await fetch(`/merch/proforma_invoice/transfer-to-commercial-or-store/${id}/${pi_send}`);
+                        const rspData1 = await rsp.json();
+                        if (rspData1.type === 'success') {
+                            $.notify(rspData1.message, rspData1.type);
+                            $('#piSendModal').modal("hide");
+                            this.getData();
+                        }
+                    } catch (error) {
+                        $.notify('Something Error! Please try again');
+                        console.error(error);
+                    }
+                }
+            }
+        },
+        sendToCommercialOrStore(data, k)
+        {
+            if(data.status>=5 || data.block_status==1){
+                $("#pi_sent_store_btn").prop("disabled",true);
+            }else{
+                $("#pi_sent_store_btn").prop("disabled",false);
+            }
+
+            $('#pi_send_select').select2({
+                dropdownParent: $('#piSendModal')
+            });
+            $('#send_pi_id').val(data.id);
+            $('#piSendModal').modal("show");
+        },
+
         loadAttributes() {
             axios.get(`/merch/order-booking-create-attributes`)
             .then((rsp) => {

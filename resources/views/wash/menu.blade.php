@@ -21,7 +21,7 @@ $segment4 = request()->segment(4);
             <ul id="wash-bookings" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 <li class="create">
                     <a href="{{ url('/wash/booking/create') }}" class="iq-waves-effect">
-                        <i class="las la-plus-circle"></i><span>Create New</span>
+                        <i class="las la-plus-circle"></i><span>Pending List</span>
                     </a>
                 </li>
                 <li class="list">
@@ -29,6 +29,11 @@ $segment4 = request()->segment(4);
                         <i class="las la-list"></i><span>View List</span>
                     </a>
                 </li>
+                <!-- <li class="list">
+                    <a href="{{ url('/wash/booking/parking-orders') }}" class="iq-waves-effect">
+                        <i class="las la-list"></i><span>Parking Orders</span>
+                    </a>
+                </li> -->
             </ul>
         </li>
         <li class="pi-list">
@@ -36,11 +41,11 @@ $segment4 = request()->segment(4);
                 <i class="fa fa-list"></i><span>PI</span><i class="las la-angle-right iq-arrow-right"></i>
             </a>
             <ul id="wash-pi" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                <li class="create">
+                <!-- <li class="create">
                     <a href="{{ url('/wash/pi/create') }}" class="iq-waves-effect">
                         <i class="las la-plus-circle"></i><span>Create New</span>
                     </a>
-                </li>
+                </li> -->
                 <li class="list">
                     <a href="{{ url('/wash/pi') }}" class="iq-waves-effect">
                         <i class="las la-list"></i><span>View List</span>

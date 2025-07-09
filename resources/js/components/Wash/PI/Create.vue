@@ -2,7 +2,7 @@
     <div>
         <div class="card card-info">
             <div class="card-header py-2 d-flex align-items-center justify-content-between">
-                <h3 class="card-title mb-0"><i class="fa fa-edit"></i> PI Create</h3>
+                <h3 class="card-title mb-0"><i class="fa fa-edit"></i> {{ dinfo.title }}</h3>
                 <div class="card-tool">
                     <a href="/wash/pi" class="btn btn-primary btn-sm">
                         <i class="fa fa-list"></i> List
@@ -57,21 +57,13 @@
                                     <label for="unit">Unit </label>
                                 </div>    
                             </div>
-                            <div class="col-lg-2">
+                            <div class="col-lg-4">
                                 <div class="form-group has-float-label has-required mb-0">
                                     <v-select v-model="fields.supplier_id" :options="suppliers"
                                         label="sup_name" :reduce="sup_name=> parseFloat(sup_name.sup_id)"
                                         placeholder="Choose Supplier..." id="supplier">
                                     </v-select>
                                     <label for="supplier">PI Supplier</label>
-                                </div>
-                            </div>
-                            <div class="col-lg-2">
-                                <div class="form-group has-float-label has-required">
-                                    <div  class="form-group has-float-label has-required">
-                                        <v-select id="tt_type" class="select-data" v-model="fields.tt_status" :options="tt_types" label="name" :reduce="(type) => type.value" placeholder="Choose PI Type..."></v-select>
-                                        <label for="tt_type">PI Type</label>
-                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -88,17 +80,25 @@
                             </div>
                             <div class="col-lg-2">
                                 <div class="custom-file">
-                                    <input type="file" class="custom-file-input" id="pi-file" @change="fileChange">
-                                    <label class="custom-file-label" for="pi-file" v-html="file_content"></label>
+                                    <input type="file" @change="onFileChange($event)" id="files" ref="files" multiple="multiple" class="custom-file-input">
+                                    <label class="custom-file-label" v-html="file_content"></label>
                                 </div>
                             </div>
-                            <div class="col-lg-2">
+                            <!-- <div class="col-lg-2">
                                 <div class="form-group has-float-label has-required">
                                     <input type="text" class="form-control" placeholder="Enter HS Code..." v-model="fields.hs_code" autocomplete="off"/>
                                     <label>HS Code</label>
                                 </div>
+                            </div> -->
+                            <div class="col-lg-2">
+                                <div class="form-group has-float-label has-required">
+                                    <div  class="form-group has-float-label has-required">
+                                        <v-select id="tt_type" class="select-data" v-model="fields.tt_status" :options="tt_types" label="name" :reduce="(type) => type.value" placeholder="Choose PI Type..."></v-select>
+                                        <label for="tt_type">PI Type</label>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="col-lg-3">
+                            <div class="col-lg-3" v-if="[1, 3].includes(parseFloat(fields.tt_status))">
                                 <div class="form-group has-float-label">
                                     <v-select id="payment_type" class="select-data" v-model="fields.tt_payment_type" :options="tt_payment_types" label="name" :reduce="(type) => type.value" placeholder="Choose PI Payment Type..."></v-select>
                                     <label for="payment_type">PI Payment Type</label>
@@ -113,21 +113,32 @@
                         </div>
                     </template>
 
+                    <template v-if="oldFiles && oldFiles.length > 0">
+                        <h4 class="font-weight-bold">Uploaded Files</h4>
+                        <ul>
+                            <li v-for="(dt, i) in oldFiles" :key="i">
+                                <a :href="dt.file" target="_blank" class="text-primary">{{ dt.original_file }}</a>
+                            </li>
+                        </ul>
+                    </template>
+
                     <div class="row" v-if="fields.bookings && parseFloat(fields.bookings.length) > 0">
                         <div class="col-lg-12">
-                            <h4 class="font-weight-bold">Bookings</h4>
+                            <h4 class="font-weight-bold">{{ dinfo.summary }}</h4>
                             <table class="table table-bordered">
                                 <thead>
                                     <tr class="text-center bg-aliceblue">
                                         <th class="py-1" width="100" rowspan="2">Sl</th>
+                                        <th class="py-1" rowspan="2">Category</th>
                                         <th class="py-1" rowspan="2">Item Name</th>
-                                        <th class="py-1 bg-success" width="200" colspan="4">Booking</th>
+                                        <th class="py-1" rowspan="2">HS Code</th>
+                                        <th class="py-1 bg-success" colspan="2">Booking Info</th>
                                         <th class="py-1 bg-primary" width="200" colspan="3">PI</th>
                                     </tr>
                                     <tr class="text-center bg-aliceblue">                                        
                                         <th class="py-1" width="150">Qty</th>
-                                        <th class="py-1" width="150">Price</th>
-                                        <th class="py-1" width="150">Value</th>
+                                        <!-- <th class="py-1" width="150">Price</th>
+                                        <th class="py-1" width="150">Value</th> -->
                                         <th class="py-1" width="200">UOM</th>
                                         <th class="py-1" width="150">Qty</th>
                                         <th class="py-1" width="150">Price</th>
@@ -137,10 +148,14 @@
                                 <tbody>
                                     <tr v-for="(dt, i) in fields.bookings" :key="i">
                                         <td width="100" class="text-center">{{ i+1 }}</td>
+                                        <td>{{ dt.item?.mr_material_sub_category?.msubcat_name }}</td>
                                         <td>{{ dt.item?.item_name }}</td>
+                                        <td>
+                                            <input type="text" class="form-control" v-model="dt.hs_code" @input="getCalc(dt)" placeholder="HS Code">
+                                        </td>
                                         <td width="150" class="text-center">{{ dt.qty }}</td>
-                                        <td width="150" class="text-right">{{ dt.unit_price }}</td>
-                                        <td width="150" class="text-right">{{ dt.qty * dt.unit_price }}</td>
+                                        <!-- <td width="150" class="text-right">{{ dt.unit_price }}</td>
+                                        <td width="150" class="text-right">{{ dt.qty * dt.unit_price }}</td> -->
                                         <td width="200" class="text-center">
                                             <v-select v-model="dt.uom_id" :options="uoms" label="measurement_short_name" :reduce="uom=>uom.id" placeholder="Choose UoM..." id="uom_id">
                                             </v-select>
@@ -151,7 +166,7 @@
                                         <td width="150">
                                             <input type="number" class="form-control text-right" v-model="dt.pi_unit_price" @input="getCalc(dt)" placeholder="Unit Price">
                                         </td>
-                                        <td width="150" class="text-right">{{ dt.pi_qty * dt.pi_unit_price}}</td>
+                                        <td width="150" class="text-right">{{ parseFloat(dt.pi_qty * dt.pi_unit_price).toFixed(2) }}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -159,7 +174,7 @@
                     </div>
                     <div class="row" v-if="fields.booking_details && parseFloat(fields.booking_details.length) > 0">
                         <div class="col-lg-12">
-                            <h4 class="font-weight-bold">Booking Details</h4>
+                            <h4 class="font-weight-bold">{{ dinfo.details }}</h4>
                             <table class="table table-bordered">
                                 <thead>
                                     <tr class="text-center bg-aliceblue">
@@ -167,14 +182,16 @@
                                         <th class="py-1" rowspan="2">Style No</th>
                                         <th class="py-1" width="150" rowspan="2">Order Qty</th>
                                         <th class="py-1" width="150" rowspan="2">Order No</th>
+                                        <th class="py-1" width="150" rowspan="2">Category</th>
                                         <th class="py-1" width="150" rowspan="2">Item</th>
-                                        <th class="py-1 bg-success" colspan="3">Booking</th>
+                                        <th class="py-1" width="150" rowspan="2">HS Code</th>
+                                        <th class="py-1 bg-success" rowspan="2">Booking Qty</th>
                                         <th class="py-1 bg-primary" colspan="3">PI</th>
                                     </tr>
                                     <tr class="text-center bg-aliceblue">
-                                        <th class="py-1" width="100">Qty</th>
+                                        <!-- <th class="py-1" width="100">Qty</th>
                                         <th class="py-1" width="100">Unit Price</th>
-                                        <th class="py-1" width="150">Value</th>
+                                        <th class="py-1" width="150">Value</th> -->
                                         <th class="py-1" width="100">Qty</th>
                                         <th class="py-1" width="100">Unit Price</th>
                                         <th class="py-1" width="150">Value</th>
@@ -186,13 +203,15 @@
                                         <td>{{ dt.order?.style?.stl_no }}</td>
                                         <td class="text-center">{{ dt.order_qty }}</td>
                                         <td>{{ dt.order?.order_code }}</td>
+                                        <td>{{ dt.item?.mr_material_sub_category?.msubcat_name }}</td>
                                         <td>{{ dt.item?.item_name }}</td>
+                                        <td>{{ dt.hs_code }}</td>
                                         <td width="100" class="text-center">{{ dt.qty }}</td>
-                                        <td width="100" class="text-right">{{ dt.unit_price }}</td>
-                                        <td width="150" class="text-right">{{ dt.qty * dt.unit_price }}</td>
+                                        <!-- <td width="100" class="text-right">{{ dt.unit_price }}</td>
+                                        <td width="150" class="text-right">{{ dt.qty * dt.unit_price }}</td> -->
                                         <td width="100" class="text-center">{{ dt.pi_qty }}</td>
                                         <td width="100" class="text-right">{{ dt.pi_unit_price }}</td>
-                                        <td width="150" class="text-right">{{ dt.pi_qty * dt.pi_unit_price }}</td>
+                                        <td width="150" class="text-right">{{ parseFloat(dt.pi_qty * dt.pi_unit_price).toFixed(2) }}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -202,7 +221,7 @@
                         <div class="col-lg-2">
                             <button class="btn btn-sm btn-primary" @click="save" :disabled="saveBtnDisable">
                                 <i class="fa fa-spin fa-spinner" v-if="saveBtnLoader"></i>
-                                <i class="fa fa-save" v-else></i> Save
+                                <i class="fa fa-save" v-else></i> {{ dinfo.status == 1 ? 'Update' : 'Save' }}
                             </button>
                         </div>
                     </div>
@@ -230,9 +249,10 @@ export default {
             suppliers: [],
             uoms: [],
             order_qty: [],
-            attachments: "",
             file_content: "PI Upload",
+            dinfo: {},
             fields: {
+                id: 0,
                 unit_id: '',
                 supplier_id: '',
                 pi_no: '',
@@ -245,11 +265,33 @@ export default {
                 tt_payment_type: '',
                 bookings: [],
                 booking_details: [],
-            }
+            },
+            files:[],
+            oldFiles: [],
         }
     },
     created() {
+        let info = this.attrs.info;
         this.booking_master = this.attrs.qry;
+        if(info){
+            this.fields = {
+                id: info.id ?? 0,
+                unit_id: parseFloat(info.unit_id),
+                supplier_id: parseFloat(info.mr_supplier_sup_id),
+                pi_no: info.pi_no,
+                pi_date: info.pi_date,
+                pi_category: info.pi_category,
+                ship_mode: info.ship_mode,
+                tt_status: parseFloat(this.booking_master.tt_status),
+                last_shipment_date: info.last_shipment_date,
+                hs_code: info.hs_code,
+                tt_payment_type: parseFloat(info.tt_payment_type)
+            };    
+            this.oldFiles = info.mr_files;
+            console.log(this.oldFiles);
+        }
+        
+        this.dinfo = this.attrs.dinfo;
         this.fields.unit_id = parseFloat(this.booking_master.unit_id);
         this.fields.supplier_id = parseFloat(this.booking_master.supplier_id);
         this.fields.bookings = this.attrs.qry.bookings;
@@ -259,27 +301,44 @@ export default {
         this.suppliers = this.attrs.supplier;
         this.uoms = this.attrs.uoms;
         this.order_qty = this.attrs.order_qty;
-        if(parseFloat(this.fields.bookings.length) > 0){
+        
+        let booking_lng = this.fields.bookings?.length;
+        if(parseInt(booking_lng) > 0){
             this.pageLoader = false;
         }
     },
     methods:{
-        fileChange(e) {
-            this.attachments = e.target.files[0];
-            console.log(this.attachments);
-            this.file_content = this.attachments ? this.attachments.name : 'PI Upload';
+        onFileChange(event) {
+            this.files = event.target.files;
+            this.file_content = event.target.files ? event.target.files[0].name : 'PI Upload';
         },
         save(){
+
+            const config = {
+                headers: {
+                    "content-type": "multipart/form-data",
+                },
+            };
+            let formData = new FormData();
+            if(this.files){
+                for (var i = 0; i < this.files.length; i++) {
+                    let file = this.files[i];
+                    formData.append("files[" + i + "]", file);
+                }
+            }
+
+            console.log(this.fields);
+            formData.append("fields", JSON.stringify(this.fields));
+            
             let baseUrl = '/wash/pi';
             this.saveBtnLoader = this.saveBtnDisable = true;
-            axios.post(baseUrl, {
-                params: this.fields
-            })
+            axios.post(baseUrl, formData, config)
             .then(rsp => {
                 console.log(rsp);
                 this.saveBtnLoader = this.saveBtnDisable = false;
                 if(rsp.data.error == false){
                     this.fields = {
+                        id: 0,
                         unit_id: this.booking_master.unit_id,
                         supplier_id: this.booking_master.supplier_id,
                         pi_no: '',
@@ -292,7 +351,9 @@ export default {
                         last_shipment_date: '',
                         hs_code: '',
                         tt_payment_type: ''
-                    }
+                    };
+                    this.files = [];
+                    this.oldFiles = [];
                     window.location = '/wash/pi';
                     $.notify(rsp.data.msg, 'success');
                 } else {
@@ -318,8 +379,8 @@ export default {
                     el.pi_qty = parseFloat(stone_qty).toFixed(0),
                     el.pi_unit_price = dt.pi_unit_price ?? 0,
                     el.pi_total_value = parseFloat(el.pi_qty * el.pi_unit_price).toFixed(2),
-                    el.uom_id = dt.uom_id
-                    console.log(el.uom_id);
+                    el.uom_id = dt.uom_id,
+                    el.hs_code = dt.hs_code
                 }
             });
         }

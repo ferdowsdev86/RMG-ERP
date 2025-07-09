@@ -54,9 +54,11 @@ class DashboardController extends Controller
         $curEndDate = Carbon::parse($endOfWeek)->toDateString();
 
         $tomorrow = Carbon::tomorrow();
-        $tomorrowString = $tomorrow->toDateString();
-        $sevenDaysBefore = $tomorrow->copy()->subDays(7)->toDateString();
-        $weeklyData = $this->getWeeklyData($unit, $sevenDaysBefore, $tomorrowString);
+        // $tomorrowString = $tomorrow->toDateString();
+        // $sevenDaysBefore = $tomorrow->copy()->subDays(7)->toDateString();
+        $weekStartDate = Carbon::now()->startOfWeek(Carbon::SATURDAY)->format('Y-m-d');
+        $weekEndDate = Carbon::now()->endOfWeek(Carbon::FRIDAY)->format('Y-m-d');
+        $weeklyData = $this->getWeeklyData($unit, $weekStartDate, $weekEndDate);
         // dd($weeklyData);
 
         // $monthlyEffiData = $this->line_target_data($unit, [$startOfTheMonth, $endOfTheMonth]);
@@ -2357,7 +2359,7 @@ class DashboardController extends Controller
         $otEmp = collect($proData)->where('as_emp_type_id', 3)->count();
         $avgOt = numberToTimeClockFormat(round($ot / ($otEmp == 0 ? 1 : $otEmp), 2));
         $avgWorkingHour = numberToTimeClockFormat(round($cumulaWorkingHour / ($present == 0 ? 1 : $present), 2));
-        
+
         $getSubSection = subSection_by_id();
         $getSection = section_by_id();
         $oprWiseCount = collect($operator)->map(function ($subSectionId) use ($groupSub, $getSubSection, $getSection) {
@@ -3302,7 +3304,9 @@ class DashboardController extends Controller
         ->join('mr_material_color as mmc', 'po.clr_id', 'mmc.clr_id')
         ->whereIn('po.mr_order_entry_order_id',$orderIds)
         ->select('po.po_id','po.po_no','po.mr_order_entry_order_id as order_id','po.po_qty','mmc.clr_name','po.po_ex_fty')
-        ->get()->groupBy('order_id');
+        ->get();
+        $poIds = $purchaseOrders->pluck('po_id')->unique()->toArray();
+        $purchaseOrders = $purchaseOrders->groupBy('order_id');
         $buyers = DB::table('mr_buyer')->pluck('b_shortname','b_id')->toArray();
         $productionData = DB::table('daily_productions as dp')
         ->select('dp.po_id', 'dp.mr_operation_type_id as opr_id')
@@ -3320,6 +3324,13 @@ class DashboardController extends Controller
         ->groupBy('pc.po_id')
         ->get()->keyBy('po_id');
 
+        $packingData = DB::table('mbm_production.pr_po_packing as pc')
+        // ->whereBetween(DB::raw("DATE_FORMAT(pc.packing_date,'%Y-%m-%d')"), [$weekStartDate, $weekEndDate])
+        ->whereIn('pc.po_id',$poIds)
+        ->selectRaw("pc.po_id,SUM(pc.packing_qty) as packing_qty")
+        ->groupBy('pc.po_id')
+        ->get()->keyBy('po_id');
+
         $items = [];
         foreach ($plan_data as $key => $order) {
             $items[$key] = [
@@ -3331,10 +3342,12 @@ class DashboardController extends Controller
                 'target_qty' => $order->target_qty,
             ];
             $items[$key]['po_list'] = $purchaseOrders[$order->order_id] ?? [];
+            $items[$key]['po_qty'] = 0;
             $items[$key]['cutting'] = 0;
             $items[$key]['sewing'] = 0;
             $items[$key]['wash'] = 0;
             $items[$key]['finishing'] = 0;
+            $items[$key]['packing'] = 0;
             $items[$key]['shipped'] = 0;
             if(count($items[$key]['po_list']) > 0)
             {
@@ -3343,14 +3356,20 @@ class DashboardController extends Controller
                     $po->sewing = $productionData[$po->po_id.'_2']->total_prod_qty ?? 0;
                     $po->wash = $productionData[$po->po_id.'_9']->total_prod_qty ?? 0;
                     $po->finishing = $productionData[$po->po_id.'_3']->total_prod_qty ?? 0;
+                    $po->packing = $packingData[$po->po_id]->packing_qty ?? 0;
                     $po->shipped = $shippedData[$po->po_id]->shift_qty ?? 0;
+                    $po->short_excess = $po->shipped > 0 ? $po->shipped-$po->po_qty : 0;
+                    $po->shipped_pct = $po->shipped > 0 && $po->po_qty > 0 ? round(($po->shipped/$po->po_qty)*100) : 0;
+                    $items[$key]['po_qty'] += $po->po_qty;
                     $items[$key]['cutting'] += $po->cutting;
                     $items[$key]['sewing'] += $po->sewing;
                     $items[$key]['wash'] += $po->wash;
                     $items[$key]['finishing'] += $po->finishing;
+                    $items[$key]['packing'] += $po->packing;
                     $items[$key]['shipped'] += $po->shipped;
                 }
             }
+
         }
         $data = [
             'items' => $items,
@@ -3601,6 +3620,18 @@ class DashboardController extends Controller
                 $buyer->order_pull_qty =  $orderPullPoData[$b->b_id] ?? 0;
                 $buyer->check_production = $buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing;
                 // $buyer->order_pull_qty = isset($notDesiredMonthProduction[$b->b_id]) ? collect($notDesiredMonthProduction[$b->b_id])->sum('total_order_pull_qty') : 0;
+                $buyer->gsl_plan = 0;
+                if($b->b_id==186)
+               {
+                    if($buyer->cutting > $buyer->sewing && $buyer->cutting > $buyer->finishing)
+                    {
+                        $buyer->gsl_plan = $buyer->cutting;
+                    }elseif ($buyer->sewing > $buyer->cutting && $buyer->sewing > $buyer->finishing) {
+                         $buyer->gsl_plan = $buyer->sewing;
+                    }else{
+                        $buyer->gsl_plan = $buyer->finishing;
+                    }
+               }
                 if($type == 1)
                 {
                     return ($buyer->cutting + $buyer->sewing + $buyer->washing + $buyer->finishing + $buyer->shipment + $buyer->order_pull_qty + $buyer->plan_qty + $buyer->po_qty) > 0 ? $buyer : null;
@@ -3886,6 +3917,12 @@ class DashboardController extends Controller
             ->groupBy('pc.po_id')
             ->get()->keyBy('po_id');
 
+            $packingData = DB::table('mbm_production.pr_po_packing as pc')
+            ->whereIn('pc.po_id',$poIds)
+            ->selectRaw("pc.po_id,SUM(pc.packing_qty) as packing_qty")
+            ->groupBy('pc.po_id')
+            ->get()->keyBy('po_id');
+
             $items = [];
             foreach ($planData as $key => $order) {
                 $items[$key] = [
@@ -3900,10 +3937,12 @@ class DashboardController extends Controller
                     'target_qty' => $order->target_qty,
                 ];
                 $items[$key]['po_list'] = $purchaseOrders[$order->order_id] ?? [];
+                $items[$key]['po_qty'] = 0;
                 $items[$key]['cutting'] = 0;
                 $items[$key]['sewing'] = 0;
                 $items[$key]['wash'] = 0;
                 $items[$key]['finishing'] = 0;
+                $items[$key]['packing'] = 0;
                 $items[$key]['shipped'] = 0;
                 if(count($items[$key]['po_list']) > 0)
                 {
@@ -3912,11 +3951,16 @@ class DashboardController extends Controller
                         $po->sewing = $productionData[$po->po_id.'_2']->total_prod_qty ?? 0;
                         $po->wash = $productionData[$po->po_id.'_9']->total_prod_qty ?? 0;
                         $po->finishing = $productionData[$po->po_id.'_3']->total_prod_qty ?? 0;
+                        $po->packing = $packingData[$po->po_id]->packing_qty ?? 0;
                         $po->shipped = $shippedData[$po->po_id]->shift_qty ?? 0;
+                        $po->short_excess = $po->shipped-$po->po_qty;
+                        $po->shipped_pct = $po->shipped > 0 && $po->po_qty > 0 ? round(($po->shipped/$po->po_qty)*100) : 0;
+                        $items[$key]['po_qty'] += $po->po_qty;
                         $items[$key]['cutting'] += $po->cutting;
                         $items[$key]['sewing'] += $po->sewing;
                         $items[$key]['wash'] += $po->wash;
                         $items[$key]['finishing'] += $po->finishing;
+                        $items[$key]['packing'] += $po->packing;
                         $items[$key]['shipped'] += $po->shipped;
                     }
                 }

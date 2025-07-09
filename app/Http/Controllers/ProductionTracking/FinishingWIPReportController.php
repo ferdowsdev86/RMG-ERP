@@ -64,10 +64,10 @@ class FinishingWIPReportController extends Controller
 
         $productionData = DB::table('daily_productions as dp')
                                 ->select('pt.id as pt_id', 'dp.prod_date',
-                                'h.hr_line_name', 'h.hr_line_id', 'h.serial','h.hr_line_floor_id',
+                                'h.hr_line_name', 'h.hr_line_id', 'h.serial','h.hr_line_floor_id','dp.clr_qty',
                                 'o.mr_buyer_b_id as b_id','dp.order_id','o.order_code', 'p.po_id', 'p.po_no', 'p.po_qty',
                                 'dp.os_order_id','os.os_order_code','os.style',
-                                'p.po_ex_fty','dp.clr_id','dp.stl_id', 'dp.prod_qty', 'dp.status','sc.is_finishing_close',
+                                'p.po_ex_fty','dp.clr_id','dp.stl_id', 'dp.prod_qty','dp.reject_qty', 'dp.status','sc.is_finishing_close',
                                 DB::raw("DATE_FORMAT(sc.finishing_close_at,'%Y-%m-%d') as close_date"),
                                 DB::raw("CONCAT(p.po_id,'_',dp.order_id,IFNULL(dp.os_order_id,0)) as po_order_os_order"))
                                 ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
@@ -124,93 +124,95 @@ class FinishingWIPReportController extends Controller
                 'total_finishing_day_out' => 0,
                 'total_finishing_in' => 0,
                 'total_finishing_out' => 0,
-                'total_wip' => 0
+                'total_wip' => 0,
+                'total_reject' => 0
             ];
             $lines = $f->groupBy('hr_line_id')->map(function($l,$line_id) use ($buyers,$styles,$colors,$productionDate){
                 $line = [];
                 $line['id'] = $line_id;
                 $line['name'] = $l->first()->hr_line_name;
                 $line['po_list'] = $l->groupBy('po_order_os_order')->map(function($p) use ($buyers,$styles,$colors,$productionDate){
-                    $po_data = $p->first();
-                    $day_in = $p->where('prod_date',$productionDate)->where('status','In')->sum('prod_qty');
-                    $day_out =  $p->where('prod_date',$productionDate)->where('status','Out')->sum('prod_qty');
-                    $total_in = $p->where('status','In')->sum('prod_qty');
-                    $total_out = $p->where('status','Out')->sum('prod_qty');
-                    $wip = $total_in - $total_out;
+                    $po_data        = $p->first();
+                    $day_in         = $p->where('prod_date',$productionDate)->where('status','In')->sum('prod_qty');
+                    $day_out        = $p->where('prod_date',$productionDate)->where('status','Out')->sum('prod_qty');
+                    $total_in       = $p->where('status','In')->sum('prod_qty');
+                    $total_out      = $p->where('status','Out')->sum('prod_qty');
+                    $total_reject   = $p->where('status','Out')->sum('reject_qty');
+                    $wip            = $total_in - ($total_out + $total_reject);
                     if($po_data->is_finishing_close == 1 && $po_data->close_date == $productionDate && $day_in == 0 && $day_out == 0)
                     {
                         return null;
                     }
-
-                    $po = [];
-                    $po['id'] = $po_data->po_id;
-                    $po['po_no'] = $po_data->po_no;
-                    $po['b_id'] = $po_data->b_id;
-                    $po['b_name'] = $buyers[$po_data->b_id] ?? null;
-                    $po['stl_id'] = $po_data->stl_id;
-                    $po['stl_no'] = $styles[$po_data->stl_id] ?? null;
-                    $po['order_id'] = $po_data->order_id;
-                    $po['order_no'] = $po_data->order_code;
-                    $po['os_order_no'] = $po_data->os_order_code;
-                    $po['os_style'] = $po_data->style;
-                    $po['clr_id'] = $po_data->clr_id;
-                    $po['clr_name'] = $colors[$po_data->clr_id] ?? null;
-                    $po['po_qty'] = $po_data->po_qty;
-                    $po['po_ex_fty'] = $po_data->po_ex_fty;
-                    $po['day_in'] = $day_in;
-                    $po['day_out'] = $day_out;
-                    $po['total_in'] = $total_in;
-                    $po['total_out'] = $total_out;
-                    $po['wip'] = $wip;
+                    $po                   = [];
+                    $po['id']             = $po_data->po_id;
+                    $po['po_no']          = $po_data->po_no;
+                    $po['b_id']           = $po_data->b_id;
+                    $po['b_name']         = $buyers[$po_data->b_id] ?? null;
+                    $po['stl_id']         = $po_data->stl_id;
+                    $po['stl_no']         = $styles[$po_data->stl_id] ?? null;
+                    $po['order_id']       = $po_data->order_id;
+                    $po['order_no']       = $po_data->order_code;
+                    $po['os_order_no']    = $po_data->os_order_code;
+                    $po['os_style']       = $po_data->style;
+                    $po['clr_id']         = $po_data->clr_id;
+                    $po['clr_name']       = $colors[$po_data->clr_id] ?? null;
+                    $po['po_qty']         = $po_data->os_order_code ? $po_data->clr_qty : $po_data->po_qty;
+                    $po['po_ex_fty']      = $po_data->po_ex_fty;
+                    $po['day_in']         = $day_in;
+                    $po['day_out']        = $day_out;
+                    $po['total_in']       = $total_in;
+                    $po['total_out']      = $total_out;
+                    $po['wip']            = $wip;
+                    $po['total_reject']   = $total_reject;
                     if($day_in > 0 || $day_out > 0 || $wip > 0)
                     {
                         return $po;
                     }
                     return null;
                 })->filter()->values()->all();
-                $line['total_buyer'] = collect($line['po_list'])->pluck('b_id')->unique()->filter()->count();
-                $line['total_style'] =  collect($line['po_list'])->pluck('stl_id')->unique()->filter()->count();
-                $line['total_order'] =  collect($line['po_list'])->pluck('order_id')->unique()->filter()->count();
-                $line['total_po'] =  collect($line['po_list'])->pluck('id')->unique()->filter()->count();
-                $line['total_clr'] =  collect($line['po_list'])->pluck('clr_id')->unique()->filter()->count();
-                $line['total_po_qty'] =  collect($line['po_list'])->sum('po_qty');
-                $line['total_finishing_day_in'] =  collect($line['po_list'])->sum('day_in');
-                $line['total_finishing_day_out'] =  collect($line['po_list'])->sum('day_out');
-                $line['total_finishing_in'] =  collect($line['po_list'])->sum('total_in');
-                $line['total_finishing_out'] =  collect($line['po_list'])->sum('total_out');
-                $line['total_wip'] =  $line['total_finishing_in']-$line['total_finishing_out'];
-                $line['expand'] = false;
+                $line['total_buyer']              = collect($line['po_list'])->pluck('b_id')->unique()->filter()->count();
+                $line['total_style']              = collect($line['po_list'])->pluck('stl_id')->unique()->filter()->count();
+                $line['total_order']              = collect($line['po_list'])->pluck('order_id')->unique()->filter()->count();
+                $line['total_po']                 = collect($line['po_list'])->pluck('id')->unique()->filter()->count();
+                $line['total_clr']                = collect($line['po_list'])->pluck('clr_id')->unique()->filter()->count();
+                $line['total_po_qty']             = collect($line['po_list'])->sum('po_qty');
+                $line['total_finishing_day_in']   = collect($line['po_list'])->sum('day_in');
+                $line['total_finishing_day_out']  = collect($line['po_list'])->sum('day_out');
+                $line['total_finishing_in']       = collect($line['po_list'])->sum('total_in');
+                $line['total_finishing_out']      = collect($line['po_list'])->sum('total_out');
+                $line['total_reject']             = collect($line['po_list'])->sum('total_reject');
+                $line['total_wip']                = $line['total_finishing_in']-($line['total_finishing_out']+ $line['total_reject']);
+                $line['expand']                   = false;
                 if($line['total_finishing_day_in'] > 0 || $line['total_finishing_day_out'] > 0 || $line['total_wip'] > 0)
                 {
                     return $line;
                 }
                 return null;
             })->filter()->values()->all();
-            $floor['lines'] = $lines;
-            $floor['total_po_qty'] =  collect($lines)->sum('total_po_qty');
-            $floor['total_finishing_day_in'] =  collect($lines)->sum('total_finishing_day_in');
-            $floor['total_finishing_day_out'] =  collect($lines)->sum('total_finishing_day_out');
-            $floor['total_finishing_in'] =  collect($lines)->sum('total_finishing_in');
-            $floor['total_finishing_out'] =  collect($lines)->sum('total_finishing_out');
-            $floor['total_wip'] =  $floor['total_finishing_in']-$floor['total_finishing_out'];
+            $floor['lines']                     = $lines;
+            $floor['total_po_qty']              = collect($lines)->sum('total_po_qty');
+            $floor['total_finishing_day_in']    = collect($lines)->sum('total_finishing_day_in');
+            $floor['total_finishing_day_out']   = collect($lines)->sum('total_finishing_day_out');
+            $floor['total_finishing_in']        = collect($lines)->sum('total_finishing_in');
+            $floor['total_finishing_out']       = collect($lines)->sum('total_finishing_out');
+            $floor['total_reject']              = collect($lines)->sum('total_reject');
+            $floor['total_wip']                 = $floor['total_finishing_in']-($floor['total_finishing_out']+$floor['total_reject']);
              if($floor['total_finishing_day_in'] > 0 || $floor['total_finishing_day_out'] > 0 || $floor['total_wip'] > 0)
             {
                 return $floor;
             }
             return null;
         })->filter()->values()->all();
-
-        $data['report_data'] = $floor_wise_data;
-        $data['total_po_qty'] =  collect($floor_wise_data)->sum('total_po_qty');
-        $data['total_finishing_day_in'] =  collect($floor_wise_data)->sum('total_finishing_day_in');
-        $data['total_finishing_day_out'] =  collect($floor_wise_data)->sum('total_finishing_day_out');
-        $data['total_finishing_in'] =  collect($floor_wise_data)->sum('total_finishing_in');
-        $data['total_finishing_out'] =  collect($floor_wise_data)->sum('total_finishing_out');
-        $data['total_wip'] =  $data['total_finishing_in']-$data['total_finishing_out'];
-        $data['date'] = date('d-M-Y',strtotime($productionDate));
-        $data['unit'] = DB::table('hr_unit')
-            ->where('hr_unit_id',$unitId)
-            ->first()->hr_unit_name;
+        $data['report_data']              = $floor_wise_data;
+        $data['total_po_qty']             = collect($floor_wise_data)->sum('total_po_qty');
+        $data['total_finishing_day_in']   = collect($floor_wise_data)->sum('total_finishing_day_in');
+        $data['total_finishing_day_out']  = collect($floor_wise_data)->sum('total_finishing_day_out');
+        $data['total_finishing_in']       = collect($floor_wise_data)->sum('total_finishing_in');
+        $data['total_finishing_out']      = collect($floor_wise_data)->sum('total_finishing_out');
+        $data['total_reject']             = collect($floor_wise_data)->sum('total_reject');
+        $data['total_wip']                = $data['total_finishing_in']-($data['total_finishing_out']+$data['total_reject']);
+        $data['date']                     = date('d-M-Y',strtotime($productionDate));
+        $data['unit']                     = DB::table('hr_unit')->where('hr_unit_id',$unitId)->first()->hr_unit_name;
 
         return response()->json($data);
     }

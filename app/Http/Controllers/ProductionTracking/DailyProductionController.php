@@ -1371,7 +1371,47 @@ class DailyProductionController extends Controller
                         });
                     }
 
-                    $getPo = $query->get();
+                    $getPo = $query->orderBy('p.po_ex_fty', 'asc')->get();
+
+                    $osOrders = DB::table("mbm_os.os_orders as oo")
+                                    ->select(
+                                        'oo.id as os_order_id',
+                                        'oo.os_unit_id',
+                                        'po.po_id',
+                                        'po.mr_order_entry_order_id as order_id',
+                                        'oo.os_order_code as order_code',
+                                        'oo.style as stl_no',
+                                        DB::raw('CASE WHEN po.ref_po_no IS NOT NULL THEN po.ref_po_no ELSE po.po_no END as po_no'),
+                                        'po.po_no as po_no_original',
+                                        'ooc.clr_qty as clr_qty',
+                                        'po.po_delivery_country',
+                                        'po.clr_id',
+                                        'ooc.delivery_date as po_ex_fty',
+                                        'po.remarks',
+                                        'po.created_at',
+                                        'po.ref_po_no',
+                                        'po.ref_po_id',
+                                        DB::raw("true as is_os")
+                                    )
+                                    ->leftJoin("mr_order_entry as o", "o.order_code", "=", "oo.mr_order_code")  // Correct Join Based on Raw SQL
+                                    ->leftJoin("mr_purchase_order as po", "po.mr_order_entry_order_id", "=", "o.order_id")
+                                    ->leftJoin("mbm_os.os_order_color as ooc", function ($q) {
+                                        $q->on('oo.id', '=', 'ooc.os_order_id')
+                                        ->whereColumn('po.po_id', 'ooc.po_id');
+                                    })
+                                    ->when($request->has('search') && isset($request->search['style']), function ($q) use ($request) {
+                                        $q->where('oo.style', $request->search['style']);
+                                    })
+                                    ->when($request->has('search') && isset($request->search['order']), function ($q) use ($request) {
+                                        $q->where('oo.os_order_code', $request->search['order']);
+                                    })
+                                    ->when($request->has('search') && isset($request->search['po']), function ($q) use ($request) {
+                                        $q->where('po.po_no', $request->search['po']);
+                                    })
+                                    ->orderBy('po.po_ex_fty', 'asc')
+                                    ->get();
+
+                    // END OF OS ORDER
                     // dd(DB::getQueryLog());
                     // dd($getPo);
                     // $poWiseCuttingOutData[] = [];
@@ -1379,9 +1419,7 @@ class DailyProductionController extends Controller
                         // $query = $query->whereBetween('p.po_ex_fty', [$start_date, $end_date]);
                         $getPo = $query->orderBy('p.po_ex_fty', 'asc')->limit(10)->get();
                     } else {
-                        $getPo = $query->orderBy('p.po_ex_fty', 'asc')->get();
-
-
+                        
                         if (!is_null($request->search['po'])) {
                             // $getPo = $getPo->filter(function($po) use ($request) {
                             //     // dd($po->po_no_original, $po->po_no, $request->search['po']);
@@ -1469,7 +1507,7 @@ class DailyProductionController extends Controller
                     $groupProdSum['Out'] = collect($getDailyProductionAllData)->where('mr_operation_type_id',1)->where('status','Out')->groupBy('group_key', true)->map(function($q){
                         return $q->sum('prod_qty')??0;
                     });
-                }elseif ($oprId == 3) {
+                } elseif ($oprId == 3) {
 
                     $groupProdSum['In'] = collect($getDailyProductionAllData)->where('mr_operation_type_id',3)->where('status','In')->groupBy('group_key', true)->map(function($q){
                         return $q->sum('prod_qty')??0;
@@ -1553,21 +1591,30 @@ class DailyProductionController extends Controller
                 }
 
                 $errorMessages = [];
+                if(isset($osOrders)){
+                    $merged = $getPo->merge($osOrders);
+                    unset($getPo);
+                    $getPo = $merged;
+                }
+                
+                // dump($getPo);
 
                 $getPo = collect($getPo)
                         ->map(function($q) use ($color, $country, $oprId, $status,
                         $getStyle, $getOrder,
-                        $groupProdSum, $lineLoadingPlan, $keyByPoIdDailyProdictions, $poHasExport, $poHasOutStatus, $request,$washableOrders, $getDailyProductionAllData, $poWiseTotalInNOut, $poWiseCuttingOutData, &$errorMessages) {
-
+                        $groupProdSum, $lineLoadingPlan, $keyByPoIdDailyProdictions, $poHasExport, $poHasOutStatus, $request,
+                        $washableOrders, $getDailyProductionAllData, $poWiseTotalInNOut, $poWiseCuttingOutData, &$errorMessages) {
+                            // dd($q);
                             $q->total_cutting_out = isset($poWiseCuttingOutData[$q->po_id]) ? $poWiseCuttingOutData[$q->po_id] : 0;
                             $q->total_cutting_out_on_ref_po = isset($q->ref_po_id) && !is_null($q->ref_po_id) && isset($poWiseCuttingOutData[$q->ref_po_id]) ? $poWiseCuttingOutData[$q->ref_po_id] : 0;
 
                             $order = $getOrder[$q->order_id]??'';
-                            $q->order_code = $order->order_code;
-                            $q->hr_unit_id = $order->hr_unit_id;
-                            $q->stl_id = $order->stl_id;
-                            $style = $getStyle[$q->stl_id] ?? '';
-                            $q->stl_no = $style->stl_no ?? '';
+                            $q->order_code = (!isset($q->is_os) || (int) $q->is_os == 0) ? $order->order_code : $q->order_code;
+                            $q->hr_unit_id = (!isset($q->is_os) || (int) $q->is_os == 0) ? $order->hr_unit_id : $q->os_unit_id;
+                            // dd($q, $order);
+                            $q->stl_id = $order->stl_id??'';
+                            $style = isset($getStyle[$q->stl_id]) ? $getStyle[$q->stl_id] : '';
+                            $q->stl_no = (!isset($q->is_os) || (int) $q->is_os == 0) ? $style->stl_no : $q->stl_no;
                             $q->clr_name = $color[$q->clr_id]->clr_name ?? '';
                             $b_id = $style->mr_buyer_b_id ?? '';
 
@@ -1576,7 +1623,7 @@ class DailyProductionController extends Controller
                                 $q->clr_name = $color[1]??$q->remarks;
                             }
 
-                            $q->country_name = $country[$q->po_delivery_country]->cnt_name;
+                            $q->country_name = isset($country[$q->po_delivery_country])? $country[$q->po_delivery_country]->cnt_name : '';
                             $q->id = '';
 
                             $q->line_plan_id = $lineLoadingPlan[$q->po_id]??'';
@@ -1704,7 +1751,7 @@ class DailyProductionController extends Controller
 
                             return $q;
                         })->filter()->sortByDesc('selection_status');
-
+                
                 $getPo = $getPo->values()->all();
 
                 $_data = [];

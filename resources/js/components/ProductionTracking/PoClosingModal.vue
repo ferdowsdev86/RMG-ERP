@@ -1,7 +1,7 @@
 <template>
     <div>
         <div class="modal fade show" tabindex="-1" aria-modal="true" role="dialog" style="display: block; background-color: #00000090;">
-            <div class="modal-dialog modal-lg modal-dialog-scrollable" style="background-color: white;">
+            <div class="modal-dialog modal-xl modal-dialog-scrollable" style="background-color: white;">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h2 class="modal-title">PO Closing...</h2>
@@ -12,16 +12,16 @@
                         <table class="table table-bordered" style="font-size: 22px;">
                             <thead>
                                 <tr>
-                                    <th colspan="2" style="font-size: 22px;">Style</th>
+                                    <th colspan="7" style="font-size: 22px;">Style</th>
                                     <td nowrap colspan="2" style="font-size: 22px;">: {{ data.style_no }}</td>
                                 </tr>
                                 <tr>
-                                    <th colspan="2" style="font-size: 22px;">Order Code</th>
+                                    <th colspan="7" style="font-size: 22px;">Order Code</th>
                                     <td nowrap colspan="2" style="font-size: 22px;">: {{ data.order_code }}</td>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr>
+                                <tr class="text-center">
                                     <td style="vertical-align: middle; padding: 8px 17px 8px 8px;">
                                         <div v-if="partiallyChecked == false" style="display: flex; justify-content: center; align-items: center;">
                                             <label class="custom-checkbox">
@@ -38,23 +38,35 @@
                                     </td>
                                     <th nowrap style="font-size: 20px;">PO No.</th>
                                     <th nowrap style="font-size: 20px;">PO Qty</th>
+                                    <th nowrap style="font-size: 20px;">Sewing In</th>
+                                    <th nowrap style="font-size: 20px;">Sewing Out</th>
+                                    <th nowrap style="font-size: 20px;">Total Reject</th>
+                                    <th nowrap style="font-size: 20px;">WIP</th>
+                                    <th nowrap style="font-size: 20px;">Reject Qty</th>
                                     <th nowrap style="font-size: 20px;">PO Ex Fty Date</th>
                                 </tr>
                                 <!-- <tr>
                                     <th style="font-size: 22px;" v-for="n in 12" :key="'h' + n">{{ n }}{{ n == 1 ? 'st' : n == 2 ? 'nd' : n == 3 ? 'rd' : 'th' }}</th>
                                 </tr> -->
-                                <tr v-for="(_data, _d) in data.values" :key="'v' + _d">
-                                    <th style="vertical-align: middle; padding: 8px 17px 8px 8px;">
+                                <tr v-for="(_data, _d) in values" :key="'v' + _d" class="fs-15">
+                                    <td style="vertical-align: middle; padding: 8px 17px 8px 8px;">
                                         <div style="display: flex; justify-content: center; align-items: center;">
                                             <label class="custom-checkbox">
                                                 <input type="checkbox" v-model="_data.is_close">
                                                 <span class="checkmark" :class="{ checked: _data.is_close }"></span>
                                             </label>
                                         </div>
-                                    </th>
-                                    <th nowrap style="font-size: 22px;">{{ _data.po_no }}</th>
-                                    <th style="font-size: 22px;">{{ _data.po_qty }}</th>
-                                    <th style="font-size: 22px;">{{ _data.po_ex_fty }}</th>
+                                    </td>
+                                    <td>{{ _data.po_no }}</td>
+                                    <td class="text-center">{{ _data.po_qty }}</td>
+                                    <td class="text-center">{{ groupedByPo[_data.po_id]?.total_in_qty }}</td>
+                                    <td class="text-center">{{ groupedByPo[_data.po_id]?.total_out_qty }}</td>
+                                    <td class="text-center">{{ groupedByPo[_data.po_id]?.total_reject_qty }}</td>
+                                    <td class="text-center">{{ groupedByPo[_data.po_id]?.total_wip }}</td>
+                                    <td class="text-center" width="135">
+                                        <input type="number" class="form-control text-center" style="width: 125px;" v-model="_data.reject_qty">
+                                    </td>
+                                    <td class="text-center">{{ _data.po_ex_fty }}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -76,11 +88,14 @@
 
 export default {
     'name': 'PoClosingModal',
-    props: ['data', 'opr_id'],
+    props: ['data', 'opr_id', 'fields'],
     data() {
         return {
             saving: false,
             checkedAll: false,
+            groupedByPo: [],
+            values: [],
+            // rejectAll: [],
         }
     },
 
@@ -113,13 +128,26 @@ export default {
     mounted() {
         this.saving = false;
     },
+    created(){
+        this.groupedByPo = this.data.groupedByPo;
+        console.log(this.groupedByPo);
+        this.values = this.data.values;
+    },
     methods: {
-   
+
         async savePoClosingRecord() {
             try {
+                // this.data.values.forEach(el => {
+                //     if(el.reject_qty > 0){
+                //         rejectAll
+                //     }
+                // });
                 const payload = {
-                    data: this.data,
-                    opr_id: this.opr_id
+                    opr_id      : this.opr_id,
+                    prod_date   : this.fields.production_date,
+                    fields      : this.fields,
+                    values      : this.values,
+                    data        : this.data,
                 };
 
                 this.saving = true;
@@ -245,5 +273,8 @@ th {
   line-height: 21px;
   top: 10px;
   right: 10px;
+}
+.fs-15{
+    font-size: 15px;
 }
 </style>

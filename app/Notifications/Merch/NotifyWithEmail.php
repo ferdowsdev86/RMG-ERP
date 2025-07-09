@@ -48,7 +48,7 @@ class NotifyWithEmail extends Notification implements ShouldQueue
         }
         $mail = (new MailMessage)
             ->subject($this->data['subject'])
-            ->greeting('Dear Sir or Madam')
+            ->greeting('Dear Sir')
             ->line($this->data['body']);
         if(isset($this->data['btn_link']) && $this->data['btn_link'] != null){
             $mail->action('Click Here', $this->data['btn_link']);

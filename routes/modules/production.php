@@ -8,11 +8,6 @@ Route::group(['prefix' => 'production'], function () {
                 Route::get('data', 'Reports\ManagementReportBuilderController@report_data');
             });
         });
-        // group status
-        Route::get('overall-group-status', 'GroupStatusController@index');
-        Route::get('overall-load-data', 'GroupStatusController@loadData');
-        Route::get('overall-eff-data', 'GroupStatusController@effData');
-
         
         Route::get('cad-bulk-consumption', 'CADBulkConsumptionAssignController@index');
         Route::get('cad-bulk-consumption-data', 'CADBulkConsumptionAssignController@dataTable');

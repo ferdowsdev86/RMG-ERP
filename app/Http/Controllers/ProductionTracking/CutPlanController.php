@@ -646,9 +646,11 @@ class CutPlanController extends Controller
     }
     public function style_order_list(Request $request)
     {
+        $unit_id = $request->unit_id ?? null;
         $orders = DB::table('mr_order_entry as o')
             ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
             ->where('o.mr_style_stl_id',$request->stl_id)
+            ->where('o.prod_unit',$unit_id)
             ->select('o.order_id', 'o.order_code','order_qty','o.mr_style_stl_id as stl_id','o.unit_id', 's.stl_no')
             ->orderBy('o.order_id', 'asc')
             ->get();

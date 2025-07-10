@@ -8,6 +8,7 @@ use App\Models\ProductionTracking\CutComplete;
 use App\Models\ProductionTracking\CutPlanMaster;
 use App\Models\ProductionTracking\LaysheetRoll;
 use App\Models\StoreInventory\StInventory;
+use App\Packages\PoClosing\PoOperationClose;
 
 use function GuzzleHttp\json_decode;
 
@@ -463,7 +464,17 @@ class CuttingReconciliationReportController extends Controller
             ]);
             $data['created_at'] = null;
             if ($result) {
-                MrPurchaseOrder::where(['mr_order_entry_order_id' => $request->order_id,'clr_id' => $request->clr_id])->update(['cutting_close_status' => 1]);
+                $poIds = MrPurchaseOrder::where(['mr_order_entry_order_id' => $request->order_id,'clr_id' => $request->clr_id])->pluck('po_id')->toArray();
+
+                MrPurchaseOrder::whereIn('po_id',$poIds)->update(['cutting_close_status' => 1]);
+                foreach ($poIds as $po_id) {
+                    PoOperationClose::updateOrCreate(['po_id'=>$po_id],[
+                        'po_id' => $po_id,
+                        'is_cutting_close' => 1,
+                        'cutting_close_at' => date('Y-m-d H:i:s'),
+                    ]);
+                }
+
                 $data['status'] = 'success';
                 $data['message'] = 'Order color cutting closed successfully';
                 $data['created_at'] = $result->created_at;

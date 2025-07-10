@@ -357,6 +357,7 @@ Route::get('/production/overall-hr-data', 'Production\GroupStatusController@hrDa
 Route::get('/production/overall-hr-absent-data', 'Production\GroupStatusController@hrAbsentData');
 Route::get('/production/overall-target-achieve-data', 'Production\GroupStatusController@shipData');
 Route::get('/production/buyer-wise-po-list', 'Production\GroupStatusController@byrData');
+Route::get('/production/production-report', 'Production\ProductionReportController@index');
 
 
 

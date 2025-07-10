@@ -459,7 +459,7 @@
                         <div class="content-area p-4">
                             <h4 class="font-weight-bold text-center">Set Month/Range</h4>
                             <hr>
-                            <div v-if="setModal == 'range'" class="row">
+                            <div v-if="fields.setModal == 'range'" class="row">
                                 <div class="col-sm-6 ml-auto mr-auto">
                                     <div class="form-group has-float-label">
                                         <input type="date" class="form-control" id="start_date" v-model="fields.prod_start_date" autocomplete="off" />
@@ -601,7 +601,6 @@ export default {
             effiChart: null,
             otChart: null,
             targetChart: null,
-            setModal: 'range',
             modal_result: {
                 loader: true,
                 title: '',
@@ -619,7 +618,8 @@ export default {
                 unit: [1,2,3],
                 prod_start_date: '',
                 prod_end_date: '',
-                prod_month: ''
+                prod_month: '',
+                setModal: 'month'
             },
             load_data: {
                 loader: true,
@@ -1541,7 +1541,7 @@ export default {
             window.addEventListener('resize', () => chart.resize());
         },
         onSetDate(type) {
-            this.setModal = type
+            this.fields.setModal = type
             $("#dateRangeModal").modal('show')
         },
         async onShipmentBarClick({ bId, buyerName, target, deviation }) {
@@ -1570,7 +1570,7 @@ export default {
         },
         changePreviewProd() {
             $("#dateRangeModal").modal('hide')
-            if(this.setModal == 'month') {
+            if(this.fields.setModal == 'month') {
                 if(this.fields.prod_month == null) {
                     return;
                 }

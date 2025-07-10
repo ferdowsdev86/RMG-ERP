@@ -1220,7 +1220,10 @@ class GroupStatusController extends Controller
             }
             unset($unitsArr);
             // 
-            
+            $endDateReport = date('Y-m-t', strtotime($request->prod_end_date));
+            if(isset($request->setModal) && $request->setModal == 'range') {
+                $endDateReport = date('Y-m-d', strtotime($request->prod_end_date));
+            }
             $poList = DB::table('mr_purchase_order as po')
                 ->select([
                     'po.po_id',
@@ -1232,7 +1235,7 @@ class GroupStatusController extends Controller
                     'po.selling_fob',
                 ])
                 ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
-                ->whereBetween('po.po_ex_fty', [$request->prod_start_date, date('Y-m-t', strtotime($request->prod_end_date))])
+                ->whereBetween('po.po_ex_fty', [$request->prod_start_date, $endDateReport])
                 ->get()
                 ->keyBy('po_id');
 

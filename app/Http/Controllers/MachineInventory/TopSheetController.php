@@ -183,7 +183,8 @@ class TopSheetController extends Controller
                                                     'h.order_code',
                                                     'd.order_id',
                                                     'd.status as d_p_status',
-                                                    'd.prod_qty as d_p_prod_qty',
+                                                    // 'd.prod_qty as d_p_prod_qty',
+                                                    DB::raw("'0' as d_p_prod_qty"),
                                                     'd.po_id',
                                                     'i.po_no',
                                                     'd.clr_id',
@@ -361,7 +362,7 @@ class TopSheetController extends Controller
             $q->groupBy('hr_line_name')->map(function($lineItem, $_k) use (&$lineWiseSha, &$totalManHrsInFloor, &$totalSahInFloor, &$totalSahForEfficiency, &$totalSahInFloorForEff, &$dayWorkingHours, $lineNDateWiseSMVs) {
                 // if ($_k == 32) {
                 //     dd($lineItem, $_k);
-                // }   
+                // }
                 // LINE SCOPE
                 if ($lineItem->first()->hr_line_id != '406') {
 
@@ -431,7 +432,7 @@ class TopSheetController extends Controller
 
                     // if ($_k == 32) {
                     //     dd($sahInLine, $lineItem, $_k);
-                    // }  
+                    // }
                     $lineWiseSha[$_k] = $sahInLine;
 
                     $totalSahInFloor += $sahInLine;

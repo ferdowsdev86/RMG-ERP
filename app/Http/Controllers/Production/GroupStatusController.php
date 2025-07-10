@@ -249,7 +249,7 @@ class GroupStatusController extends Controller
                         });
                     }
                 })
-                ->get();
+                ->cursor();
             $getEmp = collect($getEmp)->keyBy('as_id');
             $getUnitGroupEmp = collect($getEmp)->groupby('as_unit_id', true);
 
@@ -289,6 +289,7 @@ class GroupStatusController extends Controller
                 ->whereBetween('plan_date', [$params['startDate'], $params['endDate']])
                 ->groupBy('llhpe.unit_id', 'plan_date')
                 ->get();
+            // dd($getOtPlan);
             $achieveLookup = [];
 
             foreach ([1 => $mbmData, 2 => $ceilData, 3 => $aqlData] as $unitId => $unitData) {
@@ -307,9 +308,6 @@ class GroupStatusController extends Controller
 
                         return (object)[
                             'plan_avg_ot'     => round($first->avg_ot, 2),
-                            // 'avg_plan_ot'     => $first->total_man_power > 0
-                            //     ? round($first->total_ot_hour / $first->total_man_power, 2)
-                            //     : 0,
                             'achieve_avg_ot'  => $achieveData->avg_ot ?? 0,
                             'ot_emp'          => $achieveData->ot_emp ?? 0,
                         ];
@@ -1155,7 +1153,218 @@ class GroupStatusController extends Controller
     {
 
         try {
-            $untiBuyerWiseTarget = DB::table('mr_purchase_order as po')
+            
+            /*$targetPoList = DB::table('mr_purchase_order as po')
+                ->select(
+                    DB::raw('CASE WHEN o.prod_unit = 16 THEN o.unit_id ELSE o.prod_unit END as unit_id'),
+                    'o.mr_buyer_b_id', 'po_id', 'po_qty', 'o.order_id'
+                )
+                ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
+                ->whereBetween('po.po_ex_fty', [$request->prod_start_date, $request->prod_end_date])
+                ->get();*/
+            /*$getPoIds = collect($targetPoList)->pluck('po_id')->unique()->values();
+            $achievePoList = DB::table('mbm_production.pr_challan_child as pcc')
+                ->select('pcc.po_id', DB::raw('SUM(pcc.shift_qty) as ship_qty'))
+                ->leftJoin('mbm_production.pr_challan_master as pcm', 'pcc.pr_challan_master_id', '=', 'pcm.id' )
+                ->leftJoin('mr_purchase_order as po', 'pcc.po_id', '=', 'po.po_id')
+                ->where('pcm.challan_type', 0)
+                ->whereIn('pcc.po_id', $getPoIds)
+                ->groupBy('pcc.po_id')
+                ->get();*/
+            // Buyers map [buyer_id => buyer_name]
+            $buyers = DB::table('mr_buyer')->pluck('b_shortname', 'b_id');
+            $planPoList = DB::table('mr_purchase_order as po')
+                ->select([
+                    'o.mr_buyer_b_id as buyer_id',
+                    DB::raw('CASE WHEN o.prod_unit = 16 THEN o.unit_id ELSE o.prod_unit END as unit_id'),
+                    DB::raw('SUM(po.po_qty) as target'),
+                    DB::raw('COALESCE(SUM(pcc.shift_qty), 0) as achieve'),
+                ])
+                ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
+                ->leftJoin('mbm_production.pr_challan_child as pcc', 'po.po_id', '=', 'pcc.po_id')
+                ->leftJoin('mbm_production.pr_challan_master as pcm', 'pcc.pr_challan_master_id', '=', 'pcm.id')
+                ->whereBetween('po.po_ex_fty', [$request->prod_start_date, $request->prod_end_date])
+                ->where(function ($query) {
+                    $query->whereNull('pcm.challan_type')
+                          ->orWhere('pcm.challan_type', 0);
+                })
+                ->groupBy('buyer_id', 'unit_id')
+                ->get();
+            // dd($poList);
+            $result_target_chart = [];
+
+            $units = [1, 2, 3];
+
+            foreach ($planPoList as $row) {
+                $buyer = $buyers[$row->buyer_id]??null;
+                $unit = $row->unit_id;
+
+                if (!isset($result_target_chart[$buyer])) {
+                    $result_target_chart[$buyer] = [];
+                    foreach ($units as $u) {
+                        $result_target_chart[$buyer][$u] = ['b_id' => $row->buyer_id, 'target' => 0, 'achieve' => 0, 'deviation' => 0];
+                    }
+                }
+
+                $result_target_chart[$buyer][$unit] = [
+                    'b_id' => $row->buyer_id,
+                    'target' => (int) $row->target,
+                    'achieve' => (int) $row->achieve,
+                    'deviation' => (int) ($row->achieve - $row->target)
+                ];
+            }
+
+            ksort($result_target_chart);
+            foreach ($result_target_chart as &$unitsArr) {
+                ksort($unitsArr);
+            }
+            unset($unitsArr);
+            // 
+            
+            $poList = DB::table('mr_purchase_order as po')
+                ->select([
+                    'po.po_id',
+                    'o.mr_buyer_b_id as buyer_id',
+                    DB::raw('CASE WHEN o.prod_unit = 16 THEN o.unit_id ELSE o.prod_unit END as unit_id'),
+                    'po.po_qty',
+                    DB::raw('(po.po_qty * po.selling_fob) as target_value'),
+                    'po.po_ex_fty',
+                    'po.selling_fob',
+                ])
+                ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
+                ->whereBetween('po.po_ex_fty', [$request->prod_start_date, date('Y-m-t', strtotime($request->prod_end_date))])
+                ->get()
+                ->keyBy('po_id');
+
+            $plannedPoIds = $poList->keys();
+
+            // STEP 2: Load all challans in one query and tag type
+            $allChallans = DB::table('mbm_production.pr_challan_master as pcm')
+                ->select([
+                    'po.po_id',
+                    'pcm.unit_id',
+                    'pcm.mr_buyer_b_id',
+                    'po.selling_fob',
+                    'po.po_ex_fty',
+                    DB::raw('pcc.shift_qty'),
+                    'pcm.challan_date',
+                ])
+                ->leftJoin('mbm_production.pr_challan_child as pcc', 'pcm.id', '=', 'pcc.pr_challan_master_id')
+                ->leftJoin('mr_purchase_order as po', 'pcc.po_id', '=', 'po.po_id')
+                ->where('pcm.challan_type', 0)
+                ->whereBetween('pcm.challan_date', [$request->prod_start_date, $request->prod_end_date])
+                ->get()
+                ->groupBy('po_id'); 
+            
+            // STEP 3: Aggregate all
+            $final = [];
+
+            $allPoIds = $poList->keys()->merge($allChallans->keys())->unique();
+
+            foreach ($allPoIds as $po_id) {
+                // Try to get from PO list
+                $po = $poList[$po_id] ?? null;
+
+                $challanGroup = $allChallans->get($po_id);
+
+                if (!$po && $challanGroup && $challanGroup->isNotEmpty()) {
+                    $sample = $allChallans[$po_id]->first();
+
+                    $po = (object)[
+                        'po_id' => $po_id,
+                        'buyer_id' => $sample->mr_buyer_b_id,
+                        'unit_id' => $sample->unit_id,
+                        'po_qty' => 0,
+                        'target_value' => 0,
+                        'selling_fob' => $sample->selling_fob,
+                        'po_ex_fty' => $sample->po_ex_fty,
+                    ];
+                }
+
+                // Safety check
+                if (!$po) continue;
+
+                $buyer = $po->buyer_id;
+                $unit = $po->unit_id;
+
+                if (!isset($final[$buyer][$unit])) {
+                    $final[$buyer][$unit] = [
+                        'target_qty' => 0,
+                        'target_value' => 0,
+                        'ship_qty' => 0,
+                        'ship_value' => 0,
+                        'early_ship_qty' => 0,
+                        'early_ship_value' => 0,
+                        'late_ship_qty' => 0,
+                        'late_ship_value' => 0,
+                        'balance_qty' => 0,
+                        'total_value' => 0,
+                    ];
+                }
+
+                $data = &$final[$buyer][$unit];
+
+                // Add target (only if from plan)
+                $data['target_qty'] += $po->po_qty ?? 0;
+                $data['target_value'] += $po->target_value ?? 0;
+
+                // Shipments
+                if (isset($allChallans[$po_id])) {
+                    foreach ($allChallans[$po_id] as $challan) {
+                        $qty = $challan->shift_qty;
+                        $value = $qty * $challan->selling_fob;
+
+                        if (isset($poList[$po_id])) {
+                            // Planned PO shipment
+                            $data['ship_qty'] += $qty;
+                            $data['ship_value'] += $value;
+                        } elseif ($po->po_ex_fty > $request->prod_end_date) {
+                            // Early shipment
+                            $data['early_ship_qty'] += $qty;
+                            $data['early_ship_value'] += $value;
+                        } elseif ($po->po_ex_fty < $request->prod_end_date) {
+                            // Late shipment
+                            $data['late_ship_qty'] += $qty;
+                            $data['late_ship_value'] += $value;
+                        }
+                    }
+                }
+
+                // Final calculations
+                $data['balance_qty'] = $data['target_qty'] - $data['ship_qty'];
+                $data['total_value'] = $data['ship_value'] + $data['early_ship_value'] + $data['late_ship_value'];
+            }
+            $buyerWiseUnitData = collect();
+
+            foreach ($final as $buyer => $unitData) {
+                $buyerWiseUnitData[$buyer] = collect();
+
+                foreach ($units as $unitId) {
+                    $buyerWiseUnitData[$buyer][$unitId] = $unitData[$unitId] ?? [
+                        'target_qty' => 0,
+                        'target_value' => 0,
+                        'ship_qty' => 0,
+                        'ship_value' => 0,
+                        'balance_qty' => 0,
+                        'early_ship_qty' => 0,
+                        'early_ship_value' => 0,
+                        'late_ship_qty' => 0,
+                        'late_ship_value' => 0,
+                        'total_value' => 0,
+                    ];
+                }
+            }
+            $uniqueBuyers = [];
+
+            foreach ($buyerWiseUnitData as $buyerId => $units) {
+                $uniqueBuyers[] = [
+                    'buyer_id' => $buyerId,
+                    'buyer_name' => $buyers[$buyerId] ?? 'Unknown',
+                ];
+            }
+            
+            
+            /*$untiBuyerWiseTarget = DB::table('mr_purchase_order as po')
                 ->select(
                     DB::raw('CASE WHEN o.prod_unit = 16 THEN o.unit_id ELSE o.prod_unit END as unit_id'),
                     'o.mr_buyer_b_id',
@@ -1166,7 +1375,6 @@ class GroupStatusController extends Controller
                 ->whereBetween('po.po_ex_fty', [$request->prod_start_date, date('Y-m-t', strtotime($request->prod_end_date))])
                 ->groupBy(DB::raw('CASE WHEN o.prod_unit = 16 THEN o.unit_id ELSE o.prod_unit END'), 'o.mr_buyer_b_id')
                 ->get();
-
             // Fetch achieve
             $untiBuyerAchieve = DB::table('mbm_production.pr_challan_master as pcm')
                 ->select('pcm.unit_id', 'pcm.mr_buyer_b_id', DB::raw('SUM(pcc.shift_qty) as total_qty'), DB::raw('SUM(pcc.shift_qty*po.selling_fob) as total_value'))
@@ -1176,9 +1384,6 @@ class GroupStatusController extends Controller
                 ->whereBetween('pcm.challan_date', [$request->prod_start_date, $request->prod_end_date])
                 ->groupBy('pcm.unit_id', 'pcm.mr_buyer_b_id')
                 ->get();
-
-            // Buyers map [buyer_id => buyer_name]
-            $buyers = DB::table('mr_buyer')->pluck('b_shortname', 'b_id');
 
             // Result container
             $result = [];
@@ -1245,17 +1450,19 @@ class GroupStatusController extends Controller
             }
 
             // Unique buyers list
-            $uniqueBuyers = [];
+            $uniqueBuyers1 = [];
 
             foreach ($allBuyerIds as $buyerId) {
-                $uniqueBuyers[] = [
+                $uniqueBuyers1[] = [
                     'buyer_id' => $buyerId,
                     'buyer_name' => $buyers[$buyerId] ?? 'Unknown'
                 ];
             }
-            // dd($result);
-            $data['values'] = $result;
+            dd($uniqueBuyers, $buyerWiseUnitData, $uniqueBuyers1, $result);*/
+            $data['values'] = $buyerWiseUnitData; // $result;
             $data['buyer_list'] = $uniqueBuyers;
+            $data['target_chart'] = $result_target_chart;
+            // dd($data);
             return $this->response->jsonRespond($data, '');
         } catch (\Exception $e) {
             return $this->response->jsonRespond([], $e->getMessage(), 'error', 500);
@@ -1697,6 +1904,32 @@ class GroupStatusController extends Controller
             ->get()
             ->keyBy('unit_id');
     }
-
+    public function byrData(Request $request)
+    {
+        try {
+            $getPoList = DB::table('mr_purchase_order as po')
+                ->select([
+                    'o.mr_buyer_b_id as buyer_id', 'o.order_code', 'po.po_qty', 'po.po_no', 'po.po_ex_fty', 'o.order_delivery_date', 'o.order_qty', 's.stl_no', 'c.clr_name',
+                    DB::raw('CASE WHEN o.prod_unit = 16 THEN o.unit_id ELSE o.prod_unit END as unit_id'),
+                    DB::raw('SUM(pcc.shift_qty) as achieve')
+                ])
+                ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', '=', 's.stl_id')
+                ->leftJoin('mr_material_color as c', 'po.clr_id', '=', 'c.clr_id')
+                ->leftJoin('mbm_production.pr_challan_child as pcc', 'po.po_id', '=', 'pcc.po_id')
+                ->leftJoin('mbm_production.pr_challan_master as pcm', 'pcc.pr_challan_master_id', '=', 'pcm.id')
+                ->whereBetween('po.po_ex_fty', [$request->prod_start_date, $request->prod_end_date])
+                ->where('o.mr_buyer_b_id', $request->b_id)
+                ->where(function ($query) {
+                    $query->whereNull('pcm.challan_type')
+                        ->orWhere('pcm.challan_type', 0);
+                })
+                ->groupBy('po.po_id')
+                ->get();
+            return $this->response->jsonRespond($getPoList, '');
+        } catch (\Exception $e) {
+            return $this->response->jsonRespond([], $e->getMessage(), 'error', 500);
+        }
+    }
 
 }

@@ -96,7 +96,7 @@ table th {
                 	if($seftId == $info->associate_id){
                 		$accFlag = 1;
                 	}
-                	
+
                 	$workerSalaryFlag = 0;
                 	if($info->as_ot == 1 && auth()->user()->canany(['Worker Salary'])) {
                 		$workerSalaryFlag = 1;
@@ -347,7 +347,7 @@ table th {
 									Leave History
 								</a>
 							</li>
-							@if(auth()->user()->canany(['Query Attendance','Attendance Report','Manual Attendance Report']) || $accFlag == 1)
+							@if(auth()->user()->canany(['Query Attendance','Attendance Report','Manual Attendance Report']) || $accFlag == 1 || ($info->as_ot == 1 && $workerSalaryFlag == 1))
 							<li class="nav-item">
 								<a data-toggle="tab" class="nav-link" role="tab" aria-controls="home" aria-selected="true" id="attload" href="#attendance">
 									<i class="orange ace-icon fa fa-list bigger-120"></i>
@@ -379,7 +379,7 @@ table th {
 									<!-- /.row -->
 
 									
-									@if(auth()->user()->canany(['Advance Info List','Manage Employee']) || $accFlag == 1)
+									@if(auth()->user()->canany(['Advance Info List','Manage Employee']) || $accFlag == 1 || ($info->as_ot == 1 && $workerSalaryFlag == 1))
 									<div class="row">
 										<div class="col-xs-12 col-sm-5">
 										
@@ -1760,7 +1760,7 @@ table th {
 										
 									  </div>
 								</div>
-								@if((auth()->user()->canany(['Query Attendance','Attendance Report','Manual Attendance Report']) || $accFlag == 1) && $salaryFlag)
+								@if((auth()->user()->canany(['Query Attendance','Attendance Report','Manual Attendance Report']) || $accFlag == 1 || ($info->as_ot == 1 && $workerSalaryFlag == 1)) && $salaryFlag)
 								<div id="salary" class="tab-pane">
 								    <div class=" transparent">
 										

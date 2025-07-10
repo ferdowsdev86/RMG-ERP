@@ -1373,7 +1373,8 @@ class DailyProductionController extends Controller
 
                     $getPo = $query->orderBy('p.po_ex_fty', 'asc')->get();
 
-                    $osOrders = DB::table("mbm_os.os_orders as oo")
+                    if (!empty($request->input['outside'])) {
+                        $osOrders = DB::table("mbm_os.os_orders as oo")
                                     ->select(
                                         'oo.id as os_order_id',
                                         'oo.os_unit_id',
@@ -1410,6 +1411,8 @@ class DailyProductionController extends Controller
                                     })
                                     ->orderBy('po.po_ex_fty', 'asc')
                                     ->get();
+                    }
+                    
 
                     // END OF OS ORDER
                     // dd(DB::getQueryLog());
@@ -1592,9 +1595,14 @@ class DailyProductionController extends Controller
 
                 $errorMessages = [];
 
-                $merged = $getPo->merge($osOrders);
-                unset($getPo);
-                $getPo = $merged;
+                if (!empty($request->input['outside'])) {
+                    unset($getPo);
+                    $getPo = $osOrders;
+                }
+
+                // $merged = $getPo->merge($osOrders);
+                // unset($getPo);
+                // $getPo = $merged;
 
                 // dump($getPo);
 

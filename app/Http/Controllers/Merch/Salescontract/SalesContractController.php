@@ -2577,7 +2577,7 @@ class SalesContractController extends Controller
                                         "order_type" => $request->orderType[$i],
 
                                     ];
-                                    if ($request->buyer == 68) {
+                                    if ($request->buyer == 68) {//levis
                                         $dValue['destination'] = $request->destination[$i] != null
                                                     ? $request->destination[$i]
                                                     : "";
@@ -2754,7 +2754,7 @@ class SalesContractController extends Controller
 
                 $salesContractUpdate = SalesContract::where([
                     "id" => $request->con_id,
-                    "lc_contract_no" => $request->exlc_contract_no,
+                    // "lc_contract_no" => $request->exlc_contract_no,
                 ])->update([
                     "close_date" => $request->close_date,
                     "lsd" => $request->lsd,
@@ -3754,11 +3754,24 @@ class SalesContractController extends Controller
             }
         }
 
+        $new_total_value = 0;
+        foreach ($sales_order as $new_item){
+            if(isset($new_item->lsa_status) && $new_item->lsa_status == 'LSA'){
+                $new_percentage = 3;
+                $new_calLess = ($new_percentage / 100) * $new_item->contract_fob;
+                $new_contractFob = number_format(($new_item->contract_fob - $new_calLess),2,'.',',');
+            }else{
+                $new_contractFob = number_format(($new_item->contract_fob),2,'.',',');
+            }
+            
+            $new_total_value += (float)($new_contractFob * $new_item->order_qty);
+        }        
+
         $replace_key_value = [
             $sales->lc_contract_no,
             "USD",
             '$',
-            number_format($sales->total_value, 2, ".", ","),
+            number_format($new_total_value, 2, ".", ","), //number_format($sales->total_value, 2, ".", ","),
             (isset($type) && $type == 'lsa_sales_contract')?date("F j, Y", strtotime($sales->apparel_issue_date ? $sales->apparel_issue_date : $sales->contract_issue_date)):date("F j, Y", strtotime($sales->contract_issue_date)),
             date("d-m-Y",strTotime($sales->close_date)),
             date("d-m-Y",strTotime($sales->lsd)),

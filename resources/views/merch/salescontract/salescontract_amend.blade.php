@@ -172,7 +172,7 @@
                                             $contractNo = $sales->lc_contract_no;
                                           }
                                         @endphp
-                                          <input type="text" name="exlc_contract_no"  value="{{$contractNo}}" placeholder="Enter" id="exlc_contract_no" class=" form-control" readonly="readonly" data-validation ="required" value="{{$sales->lc_contract_no}}" />
+                                          <input type="text" name="exlc_contract_no"  value="{{$contractNo}}" placeholder="Enter" id="exlc_contract_no" class=" form-control" readonly="readonly" data-validation ="required">
                                           <label for="exlc_contract_no" > Export LC / Contract No. </label>
                                       </div>
 

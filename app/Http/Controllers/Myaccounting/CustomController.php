@@ -283,6 +283,31 @@ class CustomController extends Controller{
     }
 
     public function index(){
+        $entries = DB::table('pms.entries as payable')
+        ->leftJoin('pms.entries as settlement', function ($join) {
+            $join->on('payable.subject_id', '=', 'settlement.subject_id')
+                ->where('settlement.subject_type', '=', 'Bill Settlement');
+        })
+        ->where('payable.subject_type', '=', 'Bill Payable')
+        ->where('payable.date', '>', '2024-10-30')
+        ->select(
+            'payable.id as payable_id',
+            'payable.date as payable_date',
+            'payable.code as payable_code',
+            'payable.subject_id',
+            'payable.debit as payable_debit',
+            'payable.credit as payable_credit',
+            'settlement.id as settlement_id',
+            'settlement.date as settlement_date',
+            'settlement.code as settlement_code',
+            'settlement.subject_id as settlement_subject_id',
+            'settlement.debit as settlement_debit',
+            'settlement.credit as settlement_credit'
+        )
+        ->orderBy('payable.subject_id', 'asc')
+        ->get();
+        return view('accounting.backend.pages.entries.payable-payment', compact('entries'));
+        return $entries;
         return view('accounting.backend.pages.entries.excel-import');
         // SELECT s.name, po.reference_no as po_no, bm.po_id, bm.bill_no, bm.bill_date, bm.id as bm_id, bm.bill_amount, bm.audit_date, bm.updated_at 
         // FROM pms.billing_master AS bm

@@ -921,6 +921,10 @@
                     <div class="content-area p-4">
 
                         <h4 class="font-weight-bold text-center"> List of PO</h4>
+                        <div class="form-group" style="width: 200px; position: absolute; top: 20px; right: 50px;">
+                            <label for="outside_po">Outside PO</label>
+                            <input type="checkbox" v-model="fields.outside" id="outside_po">
+                        </div>
                         <hr>
                         <!-- <div class="col form-horizontal">
                             <ul class="nav nav-pills mb-2 mt-2 d-flex" id="pills-tab" role="tablist">
@@ -1502,6 +1506,10 @@
                             <h4 class="modal-title text-primary ml-3">List Of PO</h4>
                         </div>
                         <div class="col-md-6 p-0 text-right">
+                            <div class="form-group">
+                                <label for="outside">Outside PO</label>
+                                <input type="checkbox" v-model="fields.outside" class="form-control">
+                            </div>
                             <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
                                 @click="confirmSelectedPo">
                                 <i class="fa fa-check-circle"></i> Done
@@ -1664,7 +1672,8 @@ export default {
                 opr_id: null,
                 status: 'In',
                 production_date: '',
-                floors: []
+                floors: [],
+                outside: false,
             },
             floors: [],
             in_disable: false,

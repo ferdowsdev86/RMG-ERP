@@ -58,11 +58,11 @@
                             </tr>
                             <tr class="text-center">
                                 <td class="font-weight-bold">Amount</td>
-                                <td>{{ formattedNumber(options.getTotal.due_30) }}</td>
-                                <td>{{ formattedNumber(options.getTotal.due_60) }}</td>
-                                <td>{{ formattedNumber(options.getTotal.due_90) }}</td>
-                                <td>{{ formattedNumber(options.getTotal.due_120) }}</td>
-                                <td class="font-weight-bold double-underline">{{ formattedNumber(options.getTotal.total_due) }}</td>
+                                <td>{{ parseInt(options?.getTotal?.due_30) }}</td>
+                                <td>{{ parseInt(options?.getTotal?.due_60) }}</td>
+                                <td>{{ parseInt(options?.getTotal?.due_90) }}</td>
+                                <td>{{ parseInt(options?.getTotal?.due_120) }}</td>
+                                <td class="font-weight-bold double-underline">{{ formattedNumber(options?.getTotal?.total_due) }}</td>
                             </tr>
                         </table>
                     </div>

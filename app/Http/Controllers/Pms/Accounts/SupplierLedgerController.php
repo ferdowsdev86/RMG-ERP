@@ -320,6 +320,23 @@ class SupplierLedgerController extends Controller
         $get_suppliers = $this->getSuppliers(1);
         // return $get_suppliers;
         $date = request()->has('date') ? request()->date : '';
+        $previous = "";
+        if($date && $date <= '2024-10-30'){
+            $previous = 1;
+            $data['rslt'] = [];
+            $data['total'] = [
+                'total_due' => 0,
+                'due_30' => 0,
+                'due_60' => 0,
+                'due_90' => 0,
+                'due_120' => 0
+            ];
+            $data['unit_summary'] = [];     
+            $data['unit_summary_total'] = 0;
+            return $data;
+        }
+
+        // dd($date);
         $supplier_id = request()->has('supplier_id') ? request()->supplier_id : '';
         $sup_type = '';
         if($supplier_id){
@@ -345,12 +362,33 @@ class SupplierLedgerController extends Controller
             }
         }
         
-        $_30days = $date ? date('Y-m-d', strtotime('-30 days', strtotime($date))) : date('Y-m-d', strtotime('-30 days'));
-        $_30days1 = $date ? date('Y-m-d', strtotime('-31 days', strtotime($date))) : date('Y-m-d', strtotime('-31 days'));
-        $_60days = $date ? date('Y-m-d', strtotime('-60 days', strtotime($date))) : date('Y-m-d', strtotime('-60 days'));
-        $_60days1 = $date ? date('Y-m-d', strtotime('-61 days', strtotime($date))) : date('Y-m-d', strtotime('-61 days'));
-        $_90days = $date ? date('Y-m-d', strtotime('-90 days', strtotime($date))) : date('Y-m-d', strtotime('-90 days'));
+        if($previous){
+            $date = '2024-10-30';
+            $_30days = $_30days1 = $_60days = $_60days1 = $_90days = $date;
+        } else {
+            $_30days = $date ? date('Y-m-d', strtotime('-30 days', strtotime($date))) : date('Y-m-d', strtotime('-30 days'));
+            if($_30days <= '2024-10-30'){
+                $_30days = '2024-10-30';
+            }
+            $_30days1 = $date ? date('Y-m-d', strtotime('-31 days', strtotime($date))) : date('Y-m-d', strtotime('-31 days'));
+            if($_30days1 <= '2024-10-30'){
+                $_30days1 = '2024-10-30';
+            }
+            $_60days = $date ? date('Y-m-d', strtotime('-60 days', strtotime($date))) : date('Y-m-d', strtotime('-60 days'));
+            if($_60days <= '2024-10-30'){
+                $_60days = '2024-10-30';
+            }
+            $_60days1 = $date ? date('Y-m-d', strtotime('-61 days', strtotime($date))) : date('Y-m-d', strtotime('-61 days'));
+            if($_60days1 <= '2024-10-30'){
+                $_60days1 = '2024-10-30';
+            }
+            $_90days = $date ? date('Y-m-d', strtotime('-90 days', strtotime($date))) : date('Y-m-d', strtotime('-90 days'));
+            if($_90days <= '2024-10-30'){
+                $_90days = '2024-10-30';
+            }
+        }        
 
+        // dd($_30days, $_30days1, $_60days, $_60days1, $_90days);
         $brcv = DB::table('mbm_bt.bill_receive as br')
         ->join('pms.entries as e', 'e.subject_id', 'br.id')
         ->where('br.status', 9)
@@ -360,6 +398,7 @@ class SupplierLedgerController extends Controller
         ->where('br.suptype', '<>', 7)
         ->where('br.suptype', '>', 0)
         ->select(
+            'e.date',
             DB::raw("CONCAT_WS('_',supplier_id,suptype) as id"),
             DB::raw('sum(br.amount) as bill_amount'),
             DB::raw('sum(br.total_paid) as paid_amount'),
@@ -373,12 +412,16 @@ class SupplierLedgerController extends Controller
         ->when($supplier_id && $sup_type, function($q) use($supplier_id, $sup_type){
             $q->where('br.supplier_id', $supplier_id)->where('br.suptype', $sup_type);
         })
+        ->when($date, function($q) use($date){
+            $q->where('e.date', '<=', $date);
+        })
         ->when($units, function($q) use ($units){
             $q->whereIn('br.unit_id', $units);
         })
         ->groupBy('br.supplier_id')
         ->groupBy('br.suptype')
         ->get();
+        // dd($brcv);
         
         $rslt = DB::table('pms.billing_master as bm')
             ->join('pms.purchase_orders as po', 'po.id', 'bm.po_id')
@@ -402,6 +445,9 @@ class SupplierLedgerController extends Controller
             ->havingRaw('total > 0')
             ->when($supplier_id, function($q) use($supplier_id){
                 $q->where('bm.supplier_id', $supplier_id);
+            })
+            ->when($date, function($q) use($date){
+                $q->where('bm.audit_date', '<=', $date);
             })
             ->when($bill_type && in_array($bill_type, [2, 3]), function($q) use($bill_type){
                 if($bill_type == 2){
@@ -488,6 +534,9 @@ class SupplierLedgerController extends Controller
         ->when($supplier_id && $sup_type, function($q) use($supplier_id, $sup_type){
             $q->where('br.supplier_id', $supplier_id)->where('br.suptype', $sup_type);
         })
+        ->when($date, function($q) use($date){
+            $q->where('e.date', '<=', $date);
+        })
         ->when($units, function($q) use ($units){
             $q->whereIn('br.unit_id', $units);
         })
@@ -512,6 +561,9 @@ class SupplierLedgerController extends Controller
         ->where('bm.audit_date', '>', '2024-10-30')
         ->when($supplier_id, function($q) use($supplier_id){
             $q->where('bm.supplier_id', $supplier_id);
+        })
+        ->when($date, function($q) use($date){
+            $q->where('bm.audit_date', '<=', $date);
         })
         ->when($units, function($q) use ($units){
             $q->whereIn('po.hr_unit_id', $units);
@@ -580,7 +632,6 @@ class SupplierLedgerController extends Controller
             ->select('s.name', 's.id')
             ->get();
         $data['get_suppliers'] = $this->getSuppliers();
-        // return $data['get_suppliers'];
         $data['units'] = combineUnits();
         return view('accounting.backend.pages.reports.supplier-aging-report', $data);
     }
@@ -610,11 +661,40 @@ class SupplierLedgerController extends Controller
         $suptype  = $sup[1];
         // dd($supplier_id, $suptype);
         $date           = $e->date;
-        $_30days        = date('Y-m-d', strtotime('-30 days'));
-        $_30days1       = date('Y-m-d', strtotime('-31 days'));
-        $_60days        = date('Y-m-d', strtotime('-60 days'));
-        $_60days1       = date('Y-m-d', strtotime('-61 days'));
-        $_90days        = date('Y-m-d', strtotime('-90 days'));
+        $previous = "";
+        if($date <= '2024-10-30'){
+            $previous = 1;
+        }
+        // $_30days        = date('Y-m-d', strtotime('-30 days'));
+        // $_30days1       = date('Y-m-d', strtotime('-31 days'));
+        // $_60days        = date('Y-m-d', strtotime('-60 days'));
+        // $_60days1       = date('Y-m-d', strtotime('-61 days'));
+        // $_90days        = date('Y-m-d', strtotime('-90 days'));
+        if($previous){
+            $date = '2024-10-30';
+            $_30days = $_30days1 = $_60days = $_60days1 = $_90days = $date;
+        } else {
+            $_30days = $date ? date('Y-m-d', strtotime('-30 days', strtotime($date))) : date('Y-m-d', strtotime('-30 days'));
+            if($_30days <= '2024-10-30'){
+                $_30days = '2024-10-30';
+            }
+            $_30days1 = $date ? date('Y-m-d', strtotime('-31 days', strtotime($date))) : date('Y-m-d', strtotime('-31 days'));
+            if($_30days1 <= '2024-10-30'){
+                $_30days1 = '2024-10-30';
+            }
+            $_60days = $date ? date('Y-m-d', strtotime('-60 days', strtotime($date))) : date('Y-m-d', strtotime('-60 days'));
+            if($_60days <= '2024-10-30'){
+                $_60days = '2024-10-30';
+            }
+            $_60days1 = $date ? date('Y-m-d', strtotime('-61 days', strtotime($date))) : date('Y-m-d', strtotime('-61 days'));
+            if($_60days1 <= '2024-10-30'){
+                $_60days1 = '2024-10-30';
+            }
+            $_90days = $date ? date('Y-m-d', strtotime('-90 days', strtotime($date))) : date('Y-m-d', strtotime('-90 days'));
+            if($_90days <= '2024-10-30'){
+                $_90days = '2024-10-30';
+            }
+        }
 
         $brcv = DB::table('mbm_bt.bill_receive as br')
         ->join('pms.entries as e', 'e.subject_id', 'br.id')
@@ -640,6 +720,9 @@ class SupplierLedgerController extends Controller
         )
         ->selectRaw("'sb' AS get_bill_type")
         ->havingRaw('total > 0')
+        ->when($date, function($q) use($date){
+            $q->where('e.date', '<=', $date);
+        })
         ->when($units, function($q) use ($units){
             $q->whereIn('br.unit_id', $units);
         })
@@ -686,6 +769,9 @@ class SupplierLedgerController extends Controller
                     } else if($bill_type == 3){
                         $q->where('po.project_id', 0);
                     }
+                })
+                ->when($date, function($q) use($date){
+                    $q->where('bm.audit_date', '<=', $date);
                 })
                 ->when($units, function($q) use ($units){
                     $q->whereIn('po.hr_unit_id', $units);
@@ -828,7 +914,7 @@ class SupplierLedgerController extends Controller
         $coa = $data['coa'] = request()->has('coa') ? request()->coa : '';
         $data['units'] = Unit::where('hr_unit_id', '<>', 5)->orderBy('hr_unit_name', 'asc')->get();
         $data['unit_names'] = $unit ? Unit::whereIn('hr_unit_id', $unit)->pluck('hr_unit_short_name')->implode(', ') : '';
-        $data['coas'] = ChartOfAccount::whereIn('id', [181,182,225,226,227,228,229,289,931])->get();
+        $data['coas'] = ChartOfAccount::whereIn('id', [181,182,225,226,227,228,229,289,585,586,931])->get();
 
         //SupplierLedgers::with('coa')->whereNotNull('coa_id')->where('coa_id', '!=', '')->groupBy('coa_id')->get();
         // return $data['coas'];

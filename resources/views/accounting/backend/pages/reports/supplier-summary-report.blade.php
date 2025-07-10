@@ -124,6 +124,7 @@
                                         <th class="py-0" colspan="2">Opening Balanace</th>
                                         <th class="py-0" colspan="2">Transaction During the Period</th>
                                         <th class="py-0" colspan="2">Closing Balance</th>
+                                        <th class="py-0"></th>
                                     </tr>
                                     <tr class="text-center">
                                         <th class="py-0">Dr</th>
@@ -156,6 +157,11 @@
                                         <td class="text-right">{{ number_format((int) $ftc['cr']) }}</td>
                                         <td class="text-right">{{ $ftc['cb'] > 0 ? number_format((int) $ftc['cb']) : 0 }}</td>
                                         <td class="text-right">{{ $ftc['cb'] < 0 ? number_format((int) -$ftc['cb']) : 0 }}</td>
+                                        <td class="text-center">
+                                            <a href="/pms/accounts/supplier-ledgers?from_date={{$fdt}}&to_date={{$tdt}}&supplier_id_and_type={{ $ftc['id'] }}">
+                                                <i class="fa fa-eye"></i>
+                                            </a>
+                                        </td>
                                     </tr>
                                     @endforeach
                                 </tbody>
@@ -169,6 +175,7 @@
                                         <th class="py-0">{{ number_format((int) $total_cr) }}</th>
                                         <th class="py-0">{{ number_format((int) $total_cb_dr) }}</th>
                                         <th class="py-0">{{ number_format((int) $total_cb_cr) }}</th>
+                                        <th></th>
                                     </tr>
                                     <tr class="text-right">
                                         <th class="py-0"></th>
@@ -187,6 +194,7 @@
                                         <th class="py-0">
                                             {{ number_format((int) ($total_cb_cr - $total_cb_dr) > 0 ? $total_cb_cr - $total_cb_dr : 0) }}
                                         </th>
+                                        <th></th>
                                     </tr>
                                 </tfoot>
                             </table>

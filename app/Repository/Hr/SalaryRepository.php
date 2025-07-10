@@ -283,13 +283,19 @@ class SalaryRepository implements SalaryInterface
         }
         
         $data = DB::table($tableName.' as s')
-        ->select('as_id', 'gross', 'salary_payable', 'tiffin_adjust', 'night_adjust', 'iftar_adjust', 'dinner_adjust', 'incentive_adjust', 'stamp', 'partial_amount', DB::raw('(total_payable + partial_amount) as total_payable'), 'cash_payable', 'bank_payable', 'tds', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'), DB::raw('tiffin_adjust + night_adjust + dinner_adjust + incentive_adjust + iftar_adjust as others_adjust'), 'attendance_bonus', 'ot_hour', 'ot_rate', 'ot_status', 'subsec.hr_subsec_department_id as department_id', 'pay_status')
+        ->select('as_id', 'gross', 'salary_payable', 'tiffin_adjust', 'night_adjust', 'iftar_adjust', 'dinner_adjust', 'incentive_adjust', 'stamp', 'partial_amount', DB::raw('(total_payable + partial_amount + IFNULL(sad.food_deduct,0)) as total_payable'), 'cash_payable', 'bank_payable', 'tds', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'), DB::raw('tiffin_adjust + night_adjust + dinner_adjust + incentive_adjust + iftar_adjust as others_adjust'), 'attendance_bonus', 'ot_hour', 'ot_rate', 'ot_status', 'subsec.hr_subsec_department_id as department_id', 'pay_status', 'sad.food_deduct')
         ->leftJoin('hr_subsection as subsec', 's.sub_section_id', 'subsec.hr_subsec_id')
+        ->leftJoin('hr_salary_add_deduct as sad', function($leftJoin)
+        {
+            $leftJoin->on('s.as_id', '=', 'sad.associate_id');
+            $leftJoin->on('s.year', '=', 'sad.year');
+            $leftJoin->on('s.month', '=', 'sad.month');
+        })
         ->whereIn('emp_status', $params['emp_status'])
-        ->where('year', $params['year'])//$yearMonthExp[0])
-        ->where('month', $params['month'])//$yearMonthExp[1])
-        ->whereIn('unit_id', $params['unit_id'])
-        ->whereNotIn('as_id', config('base.ignore_salary'))
+        ->where('s.year', $params['year'])//$yearMonthExp[0])
+        ->where('s.month', $params['month'])//$yearMonthExp[1])
+        ->whereIn('s.unit_id', $params['unit_id'])
+        ->whereNotIn('s.as_id', config('base.ignore_salary'))
         ->orderBy('gross', 'desc')
         ->get();
         return $data;
@@ -974,6 +980,7 @@ class SalaryRepository implements SalaryInterface
         $getSalary = $this->getSalaryByMonthForUnitJournal($request);
         //return $request;
         $sum = $this->summaryForAllJournal($getSalary);
+        
         if($sum->totalTiffinAmount == 0 && $sum->totalNightAmount == 0 && $request['unit_id'] == 3){
             $reStartDate = date('Y-m-d', strtotime($request['year_month'].'-01'));
             $reEndDate = date('Y-m-t', strtotime($reStartDate));
@@ -1374,6 +1381,8 @@ class SalaryRepository implements SalaryInterface
         $sum->totalNightAmount = $getSalary->sum('night_adjust')??0;
         $sum->totalDinnerAmount = ($getSalary->sum('dinner_adjust')??0) + $sum->totalNightAmount;
         $sum->totalIftarAmount  = $getSalary->sum('iftar_adjust')??0;
+        $sum->totalFoodDeduct   = $getSalary->sum('food_deduct')??0;
+        
         // department wise staff
         $sum->factoryOtherAdj = $getSalary->where('ot_status', 0)->whereIn('department_id', [58,60,61,62,63,65,66,73])->sum('others_adjust')??0; // 65 department production
         $sum->mktOtherAdj = $getSalary->where('ot_status', 0)->whereIn('department_id', [53,56,71])->sum('others_adjust')??0; // 53 department MARKETING & MERCHANDISING

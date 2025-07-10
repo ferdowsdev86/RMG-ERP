@@ -67,17 +67,20 @@
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col-sm-6 p-2">
+                    <div class="col-sm-5 p-2">
                         <div class="panel mb-0">
                             <!-- <div class="panel-heading"><h4 class="">Production </h4></div> -->
-                            <div class="panel-body table-responsive">
+                            <div class="panel-body table-responsive pt-0">
                                 <table class="table table-sm table-bordered w-100 mb-1">
                                     <thead>
                                         <tr>
-                                            <th class="text-center bg-custom text-white">Operation</th>
+                                            <th class="text-center bg-custom text-white">Opr</th>
                                             <th class="text-center bg-custom text-white">Plan</th>
                                             <th nowrap class="text-center bg-custom text-white">Achieve</th>
-                                            <th nowrap class="text-center bg-custom text-white">Short/Excess</th>
+                                            <th nowrap class="text-center bg-custom text-white">
+                                                <!-- Short/Excess -->
+                                                Short/Exc
+                                            </th>
                                             <th nowrap class="text-center bg-custom text-white">Achieve(%)</th>
                                             
                                         </tr>
@@ -118,10 +121,11 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-sm-6 p-2">
+                    <div class="col-sm-7 p-1">
                         <div class="panel mb-0 relative_section">
-                            <div class="panel-heading" style="background: #0796a6; padding: 4px 15px;"><h4 class="text-white">
-                                Target VS Shipment - ({{ fields.prod_start_date }} TO {{ fields.prod_end_date }}) 
+                            <div class="panel-heading" style="background: #0796a6; padding: 2px 15px;"><h4 class="text-white">
+                                Target VS Shipment 
+                                <!-- - ({{ fields.prod_start_date }} TO {{ fields.prod_end_date }})  -->
                                 <a data-toggle="tooltip" @click="onSetDate('month')" data-placement="top" title="" data-original-title="Year Month"  class="nav-year nav-year-all">
                                     Month
                                 </a>
@@ -129,32 +133,38 @@
                                     Date Range
                                 </a>
                             </h4></div>
-                            <div class="panel-body pt-1">
-                                <div style="width: 100%; height: 290px; overflow: auto;">
+                            <div class="panel-body" style="padding: 1px; padding-bottom: 5px !important;">
+                                <div style="width: 100%; height: 295px; overflow: auto;">
                                     <table class="table table-sm table-bordered w-100 mb-1">
                                     <thead>
                                           <tr class="sticky-head text-center">
                                             <th class="text-center table-indigo text-black1">Buyer</th>
                                             <th class="text-center table-indigo text-black1">Target</th>
-                                            <th class="text-center table-indigo text-black1">Achieve</th>
-                                            <th nowrap class="text-center table-indigo text-black1">Achieve Value</th>
+                                            <th class="text-center table-indigo text-black1">Ship</th>
                                             <th nowrap class="text-center table-indigo text-black1">Balance</th>
+                                            <th nowrap class="text-center table-indigo text-black1">Early Ship</th>
+                                            <th nowrap class="text-center table-indigo text-black1">Late Ship</th>
+                                            <th nowrap class="text-center table-indigo text-black1">Ship Value</th>
                                           </tr>
                                         </thead>
                                         <tbody>
                                           <tr v-for="buyer in summarizedBuyers" :key="buyer.buyer_id">
                                             <td class="table-active">{{ buyer.buyer_name }}</td>
-                                            <td class="text-center">{{ numberFormat(buyer.target) }}</td>
-                                            <td class="text-center">{{ numberFormat(buyer.achieve) }}</td>
-                                            <td class="text-center">${{ numberFormat(Math.round(buyer.achieve_value)) }}</td>
-                                            <td class="text-center">{{ numberFormat(buyer.short_access) }}</td>
+                                            <td class="text-center">{{ numberFormat(buyer.target_qty) }}</td>
+                                            <td class="text-center">{{ numberFormat(buyer.ship_qty) }}</td>
+                                            <td class="text-center" :class="buyer.balance_qty < 0?getShortfallClass(buyer.balance_qty):''">{{ numberFormat(Math.abs(buyer.balance_qty)) }}</td>
+                                            <td class="text-center">{{ numberFormat(buyer.early_ship_qty) }}</td>
+                                            <td class="text-center">{{ numberFormat(buyer.late_ship_qty) }}</td>
+                                            <td class="text-center">${{ numberFormat(Math.round(buyer.total_value)) }}</td>
                                           </tr>
                                           <tr v-if="summarizedBuyers.length > 1" class="font-weight-bold bg-light">
                                             <td class="text-right">Total</td>
-                                            <td class="text-center">{{ numberFormat(totalSummary.target) }}</td>
-                                            <td class="text-center">{{ numberFormat(totalSummary.achieve) }}</td>
-                                            <td class="text-center">${{ numberFormat(Math.round(totalSummary.achieve_value)) }}</td>
-                                            <td class="text-center">{{ numberFormat(totalSummary.short_access) }}</td>
+                                            <td class="text-center">{{ numberFormat(totalSummary.target_qty) }}</td>
+                                            <td class="text-center">{{ numberFormat(totalSummary.ship_qty) }}</td>
+                                            <td class="text-center">{{ numberFormat(totalSummary.balance_qty) }}</td>
+                                            <td class="text-center">{{ numberFormat(totalSummary.early_ship_qty) }}</td>
+                                            <td class="text-center">{{ numberFormat(totalSummary.late_ship_qty) }}</td>
+                                            <td class="text-center">${{ numberFormat(Math.round(totalSummary.total_value)) }}</td>
                                           </tr>
                                         </tbody>
                                     </table>
@@ -163,6 +173,13 @@
                             <div v-if="load_tar_arch.loader" class="overlay"></div>
                         </div>
                     </div>
+                    <!-- <div class="col-sm-4 p-2">
+                        <div class="panel mb-0">
+                            <div class="panel-body table-responsive">
+                                <div ref="shipmentBarChart" style="width: 100%; height: 320px; overflow-x:auto;"></div>
+                            </div>
+                        </div>
+                    </div> -->
                 </div>
                 <div class="row">
                     <div class="col">
@@ -172,7 +189,7 @@
                 <div class="row">
                     <div class="col-sm-6 p-2">
                         <div class="relative_section">
-                            <div class="panel" style="min-height: 224px;">
+                            <div class="panel efficiency-section" style="">
                                 <!-- <div class="panel-heading"><h4 class="">Efficiency </h4></div> -->
                                 <div class="panel-body table-responsive">
                                     <table class="table table-sm table-bordered w-100 mb-1">
@@ -316,7 +333,7 @@
                                         <tbody>
                                             <tr>
                                                 <td class="text-center table-active">Day</td>
-                                                <td class="text-center">{{ load_data.summary.day_plan_ot_hour }}</td>
+                                                <td class="text-center">{{ parseFloat(load_data.summary.day_plan_ot_hour).toFixed(2) }}</td>
                                                 <td class="text-center">{{ load_data.summary.day_ot_hour }}</td>
                                                 <td class="text-center">
                                                     <b :class="getShortfallClass(parseInt(load_data.summary.day_ot_hour)-parseInt(load_data.summary.day_plan_ot_hour))">
@@ -326,7 +343,7 @@
                                             </tr>
                                             <tr>
                                                 <td class="text-center table-active">MTD</td>
-                                                <td class="text-center">{{ load_data.summary.mtd_plan_ot_hour }}</td>
+                                                <td class="text-center">{{ parseFloat(load_data.summary.mtd_plan_ot_hour).toFixed(2) }}</td>
                                                 <td class="text-center">{{ load_data.summary.mtd_ot_hour }}</td>
                                                 <td class="text-center">
                                                     <b :class="getShortfallClass(parseInt(load_data.summary.mtd_ot_hour)-parseInt(load_data.summary.mtd_plan_ot_hour))">
@@ -389,13 +406,20 @@
                             </div>
                         </div> -->
                         <div class="row">
-                            <div class="col">
+                            <div class="col-sm-12 p-1">
                                 <div class="panel mb-0">
                                     <div class="panel-body">
                                         <div v-if="load_data.date_wise_ot !== null" ref="otLineChart" style="width: 100%; height: 330px;"></div>
                                     </div>
                                 </div>
                             </div>
+                            <!-- <div class="col-sm-6 p-1">
+                                <div class="panel mb-0">
+                                    <div class="panel-body">
+                                        <div v-if="load_data.date_wise_ot !== null" ref="otLineChart" style="width: 100%; height: 330px;"></div>
+                                    </div>
+                                </div>
+                            </div> -->
                         </div>
                         <div v-if="load_data.loader" class="overlay"></div>
                     </div>
@@ -465,6 +489,92 @@
                     </div>
                 </div>
             </div>
+            <!-- short modal -shipment list -->
+            <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common">
+              <div class="modal-dialog modal-lg right-modal-width" role="document" >
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="row w-100">
+                            <div class="col-md-4 d-flex">
+                                <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+                                <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Buyer Wise Details </h5>
+                            </div>
+                            <div class="col-md-4 d-flex justify-content-end">
+                                <div>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <div class="h-min-400">
+                            <div class="modal-content-result" id="content-result-common">
+                                <div class="panel">
+                                    <div v-if="!modal_result.loader" class="panel-body pl-0 pr-0">
+                                        <h5 class="text-center font-weight-bold">Buyer - {{ modal_result.title }}  Details Report</h5>
+                                        
+                                        
+                                        <div class="table-responsive" style="max-height: calc(100vh - 190px)">
+                                        <table class="table table-bordered table-fixed table-head table-quick" id="itemList" style= "width:100%">
+                                            <thead>
+                                                <tr class="text-center sticky-top active">
+                                                    <th class="bg-custom text-white">Order No </th>
+                                                    <th nowrap class="bg-custom text-white" style= "width:6% !important">Order Delivery</th>
+                                                    <th class="bg-custom text-white">Style</th>
+                                                    <!-- <th class="bg-custom text-white">Season </th>
+                                                    <th class="bg-custom text-white">Product </th> -->
+                                                    <th nowrap class="bg-custom text-white">Order Qty</th>
+                                                    <th nowrap class="bg-custom text-white">PO No</th>
+                                                    <th class="bg-custom text-white">PO Qty</th>
+                                                    <th class="bg-custom text-white">Color</th>
+                                                    <th class="bg-custom text-white">PO Ex-fty</th>
+                                                    <!-- <th class="bg-custom text-white">FOB</th> -->
+                                                    <th class="bg-custom text-white">Ship Qty</th>
+                                                    <th class="bg-custom text-white">Short Qty</th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody class="xyz-body">
+                                                <template v-for="item in modal_result.data">
+                                                    <tr  class="">
+                                                        <td nowrap class="bg-custom1">{{ item.order_code }}</td>
+                                                        <td class="bg-custom1">{{ item.order_delivery_date }}</td>
+                                                        <td class="bg-custom1" nowrap>
+                                                            <a data-toggle="tooltip" data-placement="top" :title="item.stl_no" :data-original-title="item.stl_no">{{ item.stl_no.length >= 15 ? item.stl_no.substring(0,15) + ".." : item.stl_no }}</a>
+                                                        </td>
+                                                        
+                                                        <td class="bg-custom1">{{ item.order_qty }}</td>
+                                                        <td class="bg-custom1">{{ item.po_no }}</td>
+                                                        <td class="bg-custom1">{{ item.clr_name }}</td>
+                                                        <td class="bg-custom1">{{ item.po_ex_fty }}</td>
+                                                        <td class="bg-custom1">{{ item.po_qty }}</td>
+                                                        <td class="bg-custom1">{{ item.achieve }}</td>
+                                                        <td class="bg-custom1">{{ item.po_qty - item.achieve }}</td>
+                                                    </tr>
+                                                </template>
+                                                
+                                            </tbody>
+                                        </table>
+                                        </div>
+                                    </div>
+                                    <div v-else class="panel-body pl-0 pr-0">
+                                        <div class="pageload report-section-fixed">
+                                            <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                                        </div>    
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+              </div>
+            </div>
+
         </div>
     </div>
 </template>
@@ -490,8 +600,14 @@ export default {
             pageLoader: false,
             effiChart: null,
             otChart: null,
+            targetChart: null,
             setModal: 'range',
-
+            modal_result: {
+                loader: true,
+                title: '',
+                data: [],
+                summary: {}
+            },
             unitList: [
                 { id: 1, name: 'MBM'},
                 { id: 2, name: 'CEIL'},
@@ -504,11 +620,6 @@ export default {
                 prod_start_date: '',
                 prod_end_date: '',
                 prod_month: ''
-            },
-            modal_result:{
-                unit: '',
-                summary:{},
-                data:[]
             },
             load_data: {
                 loader: true,
@@ -534,6 +645,8 @@ export default {
                 data: {},
                 summary: {},
                 buyer_list: [],
+                target_data:{},
+                target_summary:{},
             },
             eff_data: {
                 loader: true,
@@ -572,30 +685,38 @@ export default {
     computed: {
         summarizedBuyers() {
             const buyers = [];
-            this.totalSummary = { target: 0, achieve: 0, achieve_value: 0, short_access: 0 };
+            const total = {};
 
             for (const buyer of this.load_tar_arch.buyer_list) {
-              const summary = this.load_tar_arch.summary[buyer.buyer_id];
+              const summary = this.load_tar_arch.summary?.[buyer.buyer_id];
               if (!summary) continue;
 
-              const { target = 0, achieve = 0, achieve_value = 0, short_access = 0 } = summary;
+              // Skip if all values are 0
+              const hasData = Object.values(summary).some(
+                v => typeof v === 'number' && v !== 0
+              );
+              if (!hasData) continue;
 
-              if ((target + achieve) === 0) continue;
-
-              buyers.push({
+              // Prepare buyer row
+              const buyerSummary = {
                 buyer_id: buyer.buyer_id,
                 buyer_name: buyer.buyer_name,
-                target,
-                achieve,
-                achieve_value,
-                short_access
-              });
+                ...summary
+              };
 
-              this.totalSummary.target += target;
-              this.totalSummary.achieve += achieve;
-              this.totalSummary.achieve_value += achieve_value;
-              this.totalSummary.short_access += short_access;
+              buyers.push(buyerSummary);
+
+              // Accumulate to total dynamically
+              for (const key in summary) {
+                const value = summary[key];
+                if (typeof value === 'number') {
+                  total[key] = (total[key] || 0) + value;
+                }
+              }
             }
+
+            // Save final total
+            this.totalSummary = total;
 
             return buyers;
         }
@@ -672,8 +793,10 @@ export default {
                 this.eff_data.loader = false;
             })
         },
-        async loadShipment() {
-            this.loadEffData();
+        async loadShipment(source = null) {
+            if(source == null) {
+                this.loadEffData();
+            }
             this.load_tar_arch.loader = true;
             await axios.get(this.url+'/production/overall-target-achieve-data', {
                 params: this.fields
@@ -682,7 +805,11 @@ export default {
                 if(response.data.type === 'success'){
                     this.load_tar_arch.data = response.data.data.values;
                     this.load_tar_arch.buyer_list = response.data.data.buyer_list;
+                    this.load_tar_arch.target_data = response.data.data.target_chart;
                     this.loadUnitShipWiseData();
+                    setTimeout(() => {
+                        this.targetBarChart();
+                    }, 1500);
                     this.load_tar_arch.loader = false;
                 }else{
                     console.log(response.data.type);
@@ -777,6 +904,8 @@ export default {
             this.loadUnitShipWiseData();
             this.loadUnitLoadWiseData();
             this.loadUnitAbsentLoadWiseData();
+            this.otLineChart();
+            this.targetBarChart();
         },
         calcAchievePercentage(plan, target) {
             if (plan > 0 && target > 0) {
@@ -972,23 +1101,27 @@ export default {
         loadUnitShipWiseData() {
             if (!this.fields.unit.length) return;
 
-              this.load_tar_arch.summary = {};
+            this.load_tar_arch.summary = {};
 
-              for (const date in this.load_tar_arch.data) {
-                const dailyData = this.load_tar_arch.data[date];
-                const summary = { target: 0, achieve: 0, short_access: 0, achieve_value: 0 };
+            for (const buyer in this.load_tar_arch.data) {
+                const dailyData = this.load_tar_arch.data[buyer];
+                const summary = {};
 
                 for (const unit of this.fields.unit) {
-                  const unitData = dailyData?.[unit];
-                  if (!unitData) continue;
+                    const unitData = dailyData?.[unit];
+                    if (!unitData) continue;
 
-                  summary.target += unitData.target || 0;
-                  summary.achieve += unitData.achieve || 0;
-                  summary.short_access += unitData.short_access || 0;
-                  summary.achieve_value += unitData.achieve_value || 0;
+                    for (const key in unitData) {
+                      const value = unitData[key];
+
+                      // Only sum numeric values
+                      if (typeof value === 'number') {
+                        summary[key] = (summary[key] || 0) + value;
+                      }
+                    }
                 }
 
-                this.load_tar_arch.summary[date] = summary;
+                this.load_tar_arch.summary[buyer] = summary;
             }
         },
         
@@ -1039,6 +1172,9 @@ export default {
 
             const effiChartContainer = this.$refs.EfficiencyLineChart;
             if (!effiChartContainer) return;
+            if (this.effiChart) {
+              this.effiChart.dispose();
+            }
 
             const chart = echarts.init(effiChartContainer);
 
@@ -1099,8 +1235,12 @@ export default {
                 boundaryGap: false,
                 data: labels,
                 axisLabel: {
-                  rotate: 60,
-                  formatter: val => val.split('-')[2]
+                    rotate: 60,
+                    formatter: val => {
+                      const [year, month, day] = val.split('-');
+                      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                      return `${monthNames[parseInt(month, 10) - 1]}-${day}`;
+                    }
                 }
               },
               yAxis: {
@@ -1116,6 +1256,7 @@ export default {
                   data: actualData,
                   smooth: true,
                   lineStyle: { color: '#4CAF50' },
+                  itemStyle: { color: '#4CAF50' },
                   markLine: {
                     silent: false,
                     symbol: 'none',
@@ -1138,11 +1279,12 @@ export default {
                   }
                 },
                 {
-                  name: 'Planned Efficiency',
-                  type: 'line',
-                  data: planData,
-                  smooth: true,
-                  lineStyle: { color: '#2196F3' }
+                    name: 'Planned Efficiency',
+                    type: 'line',
+                    data: planData,
+                    smooth: true,
+                    lineStyle: { color: '#2196F3' },
+                    itemStyle: { color: '#2196F3' }
                 }
               ]
             };
@@ -1155,7 +1297,9 @@ export default {
         otLineChart() {
             const otChartContainer = this.$refs.otLineChart;
             if (!otChartContainer) return;
-
+            if (this.otChart) {
+              this.otChart.dispose();
+            }
             const chart = echarts.init(otChartContainer);
 
             this.load_data.date_wise_ot_summary = {};
@@ -1212,29 +1356,39 @@ export default {
                 boundaryGap: false,
                 data: labels,
                 axisLabel: {
-                  rotate: 60,
-                  formatter: val => val.split('-')[2]
+                    rotate: 60,
+                    formatter: val => {
+                      const [year, month, day] = val.split('-');
+                      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                      return `${monthNames[parseInt(month, 10) - 1]}-${day}`;
+                    }
                 }
               },
               yAxis: {
                 type: 'value',
                 name: 'OT AVG Value',
-                min: 0
+                min: 0,
+                // interval: 1,
+                nameTextStyle: {
+                    padding: [0, 0, 0, 10] // [top, right, bottom, left]
+                }
               },
               series: [
                 {
-                  name: 'Actual AVG OT',
-                  type: 'line',
-                  data: actualOtData,
-                  smooth: true,
-                  lineStyle: { color: '#4CAF50' },
+                    name: 'Actual AVG OT',
+                    type: 'line',
+                    data: actualOtData,
+                    smooth: true,
+                    lineStyle: { color: '#4CAF50' },
+                    itemStyle: { color: '#4CAF50' }
                 },
                 {
-                  name: 'Planned AVG OT',
-                  type: 'line',
-                  data: planOtData,
-                  smooth: true,
-                  lineStyle: { color: '#2196F3' }
+                    name: 'Planned AVG OT',
+                    type: 'line',
+                    data: planOtData,
+                    smooth: true,
+                    lineStyle: { color: '#2196F3' },
+                    itemStyle: { color: '#2196F3' }
                 }
               ]
             };
@@ -1246,9 +1400,173 @@ export default {
             });
             window.addEventListener('resize', () => chart.resize());
         },
+        targetBarChart() {
+            const shipChartContainer = this.$refs.shipmentBarChart;
+            if (!shipChartContainer) return;
+
+            if (this.targetChart) {
+                this.targetChart.dispose();
+            }
+            const chart = echarts.init(shipChartContainer);
+
+            this.load_tar_arch.target_summary = {};
+
+            Object.keys(this.load_tar_arch.target_data).forEach(byr => {
+                if (!this.load_tar_arch.target_summary[byr]) {
+                  this.load_tar_arch.target_summary[byr] = {b_id: 0, target: 0, deviation: 0 };
+                }
+
+                this.fields.unit.forEach(unit => {
+                  const unitData = this.load_tar_arch.target_data[byr][unit] || {};
+                  this.load_tar_arch.target_summary[byr].b_id = parseFloat(unitData.b_id) || 0;
+                  this.load_tar_arch.target_summary[byr].target += parseFloat(unitData.target) || 0;
+                  this.load_tar_arch.target_summary[byr].deviation += parseFloat(unitData.deviation || unitData.deviation) || 0;
+                  
+                });
+            });
+            const labels = Object.keys(this.load_tar_arch.target_summary).sort();
+
+            const buyerData = labels.map(byr => ({
+                buyer: byr,
+                b_id: this.load_tar_arch.target_summary[byr].b_id,
+                target: this.load_tar_arch.target_summary[byr].target,
+                deviation: this.load_tar_arch.target_summary[byr].deviation,
+            }))
+              // Exclude zero deviation buyers
+            .filter(d => d.deviation !== 0)
+              // Sort by absolute deviation descending (largest deviation first)
+            .sort((a, b) => Math.abs(b.deviation) - Math.abs(a.deviation));
+              // Extract arrays for chart
+            const filteredLabels = buyerData.map(d => d.buyer);
+            const filteredByr = buyerData.map(d => d.b_id);
+            const filteredTargetData = buyerData.map(d => d.target);
+            const filteredDeviationData = buyerData.map(d => d.deviation);
+
+            const option = {
+                title: {
+                  text: 'Buyer-wise Shipment Analysis',
+                  left: 'center',
+                },
+                /*tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'shadow' },
+                    formatter: params => {
+                        let tooltip = params[0].name + '<br/>';
+                        params.forEach(p => {
+                          tooltip += `${p.seriesName}: ${p.value}<br/>`;
+                        });
+                        return tooltip;
+                    },
+                },*/
+                tooltip: {
+                    trigger: 'item',
+                    formatter: params => {
+                      if (params.seriesName === 'Deviation') {
+                        const index = params.dataIndex;
+                        const buyer = filteredLabels[index];
+                        const target = filteredTargetData[index];
+                        const deviation = filteredDeviationData[index];
+                        return `
+                          Buyer ${buyer}<br/>
+                          Target: ${target}<br/>
+                          Deviation: ${deviation}
+                        `;
+                      }
+                      return '';
+                    },
+                },
+                // legend: {
+                //   data: ['Target', 'Deviation'],
+                //   top: 30,
+                // },
+                grid: {
+                  left: '3%',
+                  right: '4%',
+                  bottom: '10%',
+                  containLabel: true,
+                },
+                xAxis: {
+                  type: 'category',
+                  // data: labels,
+                  data: filteredLabels.map(b => `${b}`),
+                  axisLabel: {
+                    rotate: 30,
+                    interval: 0,
+                  },
+                },
+                yAxis: {
+                  type: 'value',
+                  name: 'Quantity',
+                  splitLine: { show: true },
+                  axisLine: { onZero: true },
+                },
+                series: [
+                  // {
+                  //   name: 'Target',
+                  //   type: 'bar',
+                  //   stack: 'total',
+                  //   itemStyle: { color: '#5470C6' },
+                  //   data: filteredTargetData,
+                  //   tooltip: { show: false },
+                  // },
+                  {
+                    name: 'Deviation',
+                    type: 'bar',
+                    stack: 'total',
+                    color: '#EE6666',
+                    barMaxWidth: 50,
+                    itemStyle: {
+                      color: params => (params.value >= 0 ? '#91CC75' : '#EE6666'),
+                    },
+                    data: filteredDeviationData,
+                    tooltip: { show: true },
+                  },
+                ],
+            };
+
+            chart.setOption(option);
+            this.targetChart = chart;
+            chart.on('click', params => {
+                if (params.seriesName === 'Deviation') {
+                  const buyerName = filteredLabels[params.dataIndex];
+                  const target = filteredTargetData[params.dataIndex];
+                  const deviation = filteredDeviationData[params.dataIndex];
+                  const bId = filteredByr[params.dataIndex];
+                  this.onShipmentBarClick({ bId, buyerName, target, deviation });
+                }
+            });
+            this.$nextTick(() => {
+                chart.resize();
+            });
+            window.addEventListener('resize', () => chart.resize());
+        },
         onSetDate(type) {
             this.setModal = type
             $("#dateRangeModal").modal('show')
+        },
+        async onShipmentBarClick({ bId, buyerName, target, deviation }) {
+            this.modal_result.loader = true;
+            this.modal_result.title = buyerName;
+            $("#right_modal_common").modal('show');
+            let data = {
+                prod_start_date: this.fields.prod_start_date,
+                prod_end_date: this.fields.prod_end_date,
+                b_id: bId
+            };
+            await axios.get(this.url+'/production/buyer-wise-po-list', {
+                params: data
+            })
+            .then(response => {
+                if(response.data.type === 'success'){
+                    this.modal_result.data = response.data.data;
+                    this.modal_result.loader = false;
+                }else{
+                    console.log(response.data.type);
+                }
+            })
+            .finally(error => {
+                this.load_data.loader = false;
+            })
         },
         changePreviewProd() {
             $("#dateRangeModal").modal('hide')
@@ -1266,7 +1584,7 @@ export default {
                     return;
                 }
             }
-            this.loadShipment();
+            this.loadShipment('change');
         }
     },
 };
@@ -1355,7 +1673,26 @@ export default {
     .production-sidepa {
         margin-left: 3rem !important;
     }
+    .efficiency-section {
+        min-height: 224px;
+    }
+    .col-sm-3-5 {
+        flex: 0 0 31%;
+        max-width: 31%;
+    }
+    .col-sm-4-5 {
+        flex: 0 0 35.65%;
+        max-width: 35.65%;
+    }
     @media (max-width: 479px) {
+        .col-sm-3-5 {
+            flex: 0 0 100%;
+            max-width: 100%;
+        }
+        .col-sm-4-5 {
+            flex: 0 0 100%;
+            max-width: 100%;
+        }
         .right-modal-width {
             width: 93% !important;
         }
@@ -1370,6 +1707,9 @@ export default {
         .production-sidepa {
             margin-left: 0rem !important;
             margin-bottom: 10px;
+        }
+        .efficiency-section {
+            min-height: 135px;
         }
     }
     .breadcrumb {

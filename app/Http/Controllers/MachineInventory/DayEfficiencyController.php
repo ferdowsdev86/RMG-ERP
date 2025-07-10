@@ -124,6 +124,7 @@ class DayEfficiencyController extends Controller
             ->where('a.hr_unit_id', $fields->unit_id)
             ->where('a.production_date', $fields->production_date)
             ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
+            // ->where('a.hr_line_id', 441)
             // ->where('i.po_id', 44475)
             // ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
             ->orderBy('b.serial', 'ASC')
@@ -189,6 +190,7 @@ class DayEfficiencyController extends Controller
                                                 ->where('a.hr_unit_id', $fields->unit_id)
                                                 // ->where('a.production_date', $fields->production_date)
                                                 ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
+                                                // ->where('a.hr_line_id', 441)
                                                 ->whereIn('a.hr_line_id', $lineMissingInProduction) // Only include missing lines
                                                 ->orderBy('b.serial')
                                                 ->orderBy('c.serial')
@@ -208,6 +210,8 @@ class DayEfficiencyController extends Controller
                             return $a->floor_serial <=> $b->floor_serial;
                         })
                         ->values(); // Reset index after sort
+
+        // dd($query);
         // dd("final query count: " . $query->count());
 
         // dd($lineMissingInProduction, $missingLineLastDateProductions, $plannedLines, $dayProductionLines);
@@ -356,9 +360,22 @@ class DayEfficiencyController extends Controller
         // dd($wips);
         $countDay = $count_day->groupBy(['hr_line_id', 'stl_id', 'order_id', 'po_id', 'clr_id']);
         $monthYear = Carbon::parse($fields->production_date)->format('Y-m');
-        $line_loading_plan = DB::table('line_loading_plan_edge')->where('unit_id', $fields->unit_id)->where('plan_month_year', $monthYear)->whereIn('line_id', $query->pluck('hr_line_id')->unique())->get();
+        // $line_loading_plan = DB::table('line_loading_plan_edge')->where('unit_id', $fields->unit_id)->where('plan_month_year', $monthYear)->whereIn('line_id', $query->pluck('hr_line_id')->unique())->get();
+
+        $line_loading_plan = DB::table("line_loading_plan_edge as p")
+                                ->select("p.line_id", "p.line", "p.order_no", "p.style_no", "p.po_no", "p.color_name", "p.manpower", "p.plan_eff", "p.cm", "t.plan_date", "t.plan_target")
+                                ->leftJoin("line_loading_target_edge as t", "t.line_loading_id", "p.id")
+                                ->where("p.unit_id", $fields->unit_id)
+                                ->where("p.plan_month_year", $monthYear)
+                                ->where('t.plan_date', $fields->production_date)
+                                ->whereIn("p.line_id", $query->pluck('hr_line_id')->unique())
+                                ->get();
+
         $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
         $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
+        $line_loading_plan_l_s = $line_loading_plan->groupBy(['line_id', 'style_no']);
+
+        // dd($line_loading_plan_l_s);
         $buyers = buyer_by_id();
         $color = material_color_by_id();
 
@@ -366,16 +383,24 @@ class DayEfficiencyController extends Controller
             return $q->first()->cm;
         });
 
+        // dump($query->pluck('stl_no')->unique()->toArray());
+
         $line_target_data = $query->groupBy(['group_key', 'order_id', 'po_id']);
 
         $expData = [];
 
+        $totalPlanManPower = [];
+        $totalPlanTarget = [];
+        $totalPlanSah = [];
+        $totalPlanManHrs = [];
 
-        $line_target_data = collect($line_target_data)->map(function ($q) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $avg_production_smv, &$expData, $lineNDateWiseSMVs, $requestDate, $stlWisePlanCm) {
+
+
+        $line_target_data = collect($line_target_data)->map(function ($q) use (&$totalPlanManPower, &$totalPlanTarget, &$totalPlanSah, &$totalPlanManHrs, $buyers, $color, $countDay, $line_loading_plan_l_s, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $avg_production_smv, &$expData, $lineNDateWiseSMVs, $requestDate, $stlWisePlanCm) {
             $style_wise_item = $q->groupBy('stl_id');
-            $q = collect($q)->map(function ($a) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $style_wise_item, $avg_production_smv, &$expData, $lineNDateWiseSMVs, $requestDate, $stlWisePlanCm) {
+            $q = collect($q)->map(function ($a) use (&$totalPlanManPower, &$totalPlanTarget, &$totalPlanSah, &$totalPlanManHrs, $buyers, $color, $countDay, $line_loading_plan_l_s, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $style_wise_item, $avg_production_smv, &$expData, $lineNDateWiseSMVs, $requestDate, $stlWisePlanCm) {
                     $as = 0;
-                $a = collect($a)->map(function ($r) use ($buyers, $color, $countDay, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $style_wise_item, $avg_production_smv, &$expData, $as, $lineNDateWiseSMVs, $requestDate, $stlWisePlanCm) {
+                $a = collect($a)->map(function ($r) use (&$totalPlanManPower, &$totalPlanTarget, &$totalPlanSah, &$totalPlanManHrs, $buyers, $color, $countDay, $line_loading_plan_l_s, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $style_wise_item, $avg_production_smv, &$expData, $as, $lineNDateWiseSMVs, $requestDate, $stlWisePlanCm) {
                     $d = collect($r[0])->except(['d_p_status', 'd_p_prod_qty']);
                     $d['wip'] = $wips[$d['hr_line_id']][$d['po_id']];
                     // if ($d['po_id'] == 21976) dd($d['wip']);
@@ -423,6 +448,7 @@ class DayEfficiencyController extends Controller
                     $production_smv = 0;
                     $count = 0;
                     foreach (collect($style_wise_item)->first() as $s_item) {
+                        // dump($s_item);
                         foreach ($s_item as $item) {
                             // dump($item->first());
                             if (!is_null($lineNDateWiseSMVs)) {
@@ -481,6 +507,52 @@ class DayEfficiencyController extends Controller
                     } else {
                         $line_loading_plan_data = $line_loading_plan_l_o[$r[0]->hr_line_id][$r[0]->order_code] ?? null;
                     }
+                    // dump('--');
+                    // dd($line_loading_plan_l_s[$r[0]->hr_line_id][$r[0]->stl_no]->sum('plan_target')??0, $r, $d);
+                    // dd($d['production_smv'] ?? 0 * $d['plan_target']??0);
+                    
+                    $d['plan_target'] = (!empty($line_loading_plan_l_s[$r[0]->hr_line_id]) && !empty($line_loading_plan_l_s[$r[0]->hr_line_id][$r[0]->stl_no])) 
+                                            ? $line_loading_plan_l_s[$r[0]->hr_line_id][$r[0]->stl_no]->sum('plan_target')
+                                            : 0;
+
+                    if (!isset($totalPlanTarget[$d['hr_line_id']])) {
+                        $totalPlanTarget[$d['hr_line_id']] = [];
+                    }
+                    if (!isset($totalPlanTarget[$d['hr_line_id']][$r[0]->stl_no])) {
+                        $totalPlanTarget[$d['hr_line_id']][$r[0]->stl_no] = $d['plan_target'];
+                    }
+
+                    $d['plan_sah_star'] = 0;
+                    // dd($d);
+                    $_x = ((float)$d['production_smv'] * $d['plan_target']);
+                    if (!isset($totalPlanSah[$d['hr_line_id']])) {
+                        $totalPlanSah[$d['hr_line_id']] = [];
+                    }
+                    if (!isset($totalPlanSah[$d['hr_line_id']][$r[0]->stl_no])) {
+                        $totalPlanSah[$d['hr_line_id']][$r[0]->stl_no] = $_x;
+                    }
+                    // $totalPlanSah[$d['hr_line_id']][$r[0]->stl_no] = $_x;
+                    // dd($_x, $_x/60);
+                    if ($_x > 0) {
+                        $d['plan_sah_star'] = $_x / 60;
+                    }
+                    // dd($d['plan_sah_star']);
+                    // dd((float)$d['production_smv'], (int)$d['plan_target'], ((float)$d['production_smv'] ?? 0 * (int)$d['plan_target']), $d['plan_sah_star']);
+                    $d['plan_man_hrs'] = $d['number_worker'] * $d['hour'];
+
+                    if (!isset($totalPlanManPower[$d['hr_line_id']])) {
+                        $totalPlanManPower[$d['hr_line_id']] = $d['number_worker'];
+                    }
+
+                    if (!isset($totalPlanManHrs[$d['hr_line_id']])) {
+                        $totalPlanManHrs[$d['hr_line_id']] = $d['plan_man_hrs'];
+                    }
+
+                    $d['plan_efficiency_star'] = 0;
+                    if ($d['plan_man_hrs'] > 0) {
+                        $d['plan_efficiency_star'] = round(($d['plan_sah_star'] / $d['plan_man_hrs']) * 100, 2);
+                    }
+                    // $d['plan_efficiency_star'] = $d['plan_sah_star'] / ($d['number_worker'] ?? 0 * $d['hour'] ?? 0);
                     $d['plan_target_efficiency'] = isset($line_loading_plan_data) ? $line_loading_plan_data->first()->plan_eff : null;
 
                     return $d;
@@ -564,6 +636,12 @@ class DayEfficiencyController extends Controller
                         $c['single_item_man_hrs'] = 0;
                     }
 
+                    // $_x = $c['production_smv'] ?? 0 * $c['plan_target']??0;
+                    // $c['plan_sah_star'] = $_x > 0 ? $_x / 60 : 0;
+
+                    // $_y = $c['number_worker'] ?? 0 * $c['hour'] ?? 0;
+                    // $c['plan_target_efficiency_star'] = ($c['plan_sah_star'] / $_y) * 100;
+
                     // dd($c);
 
                     // Cost Calculation
@@ -591,9 +669,28 @@ class DayEfficiencyController extends Controller
         });
 
 
+        $grandPlanTarget = collect($totalPlanTarget)->map(function ($q) {
+            return array_sum($q);
+        
+        })->sum(); 
+        $grandPlanSah = collect($totalPlanSah)->map(function ($q) {
+            return array_sum($q);
+        
+        })->sum() / 60; 
+        $grandPlanManHrs = array_sum($totalPlanManHrs);
+        $grandPlanManPower = array_sum($totalPlanManPower);
+        $grandPlanEfficiency = ($grandPlanSah / $grandPlanManHrs) * 100;
 
+        // dd($totalPlanTarget);
         // dd($line_target_data);
         // exit();
+        $data['summary'] = [
+            'number_worker' => $grandPlanManPower,
+            'plan_target' => $grandPlanTarget,
+            'plan_sah' => round($grandPlanSah, 2),
+            'plan_man_hrs' => $grandPlanManHrs,
+            'plan_efficiency' => round($grandPlanEfficiency, 2)
+        ];
         $data['value'] = $line_target_data;
         $data['unit_name'] = isset($fields->unit_id) ? unit_by_id()[$fields->unit_id]['hr_unit_short_name'] : null;
         $data['production_date'] = $fields->production_date;

@@ -142,6 +142,7 @@ class DayEfficiencyController extends Controller
                         ->where('d2.mr_operation_type_id', Line::OPR_SEWING)
                         ->where('d2.prod_qty', '>', 0)
                         ->whereIn('pt.hr_line_id', $lineMissingInProduction)
+                        ->where('d2.prod_date', '<', $fields->production_date)
                         ->groupBy('pt.hr_line_id');
 
         // Step 2: Main query joining on latest production date per line
@@ -172,7 +173,7 @@ class DayEfficiencyController extends Controller
                                                     'h.order_code',
                                                     'd.order_id',
                                                     'd.status as d_p_status',
-                                                    'd.prod_qty as d_p_prod_qty',
+                                                    DB::raw("'0' as d_p_prod_qty"),
                                                     'd.po_id',
                                                     'i.po_no',
                                                     'd.clr_id',
@@ -193,9 +194,12 @@ class DayEfficiencyController extends Controller
                                                 ->orderBy('c.serial')
                                                 ->get();
 
+                                                // dd($missingLineLastDateProductions, $lineMissingInProduction);
                                                     // dump("query count: " . $query->count());
                                                     // dump("missing query count: " . $missingLineLastDateProductions->count());
         // Step 1: Merge both collections
+
+        // dd($missingLineLastDateProductions);
         $query = $query->merge($missingLineLastDateProductions)
                         ->values() // Reindex to [0, 1, 2, ...]
                         ->sort(function ($a, $b) {
@@ -270,7 +274,7 @@ class DayEfficiencyController extends Controller
                 } else {
                     $production_smv_total[$line] += $s_item[0]->production_smv;
                 }
-                
+
                 $count[$line]++;
             }
             // if ($d['hr_line_name'] == '1') {
@@ -567,12 +571,12 @@ class DayEfficiencyController extends Controller
                     // Cost Calculation
                     // $c['cm'] = $c['cm']??0;
                     $c['cpm'] = $cpm;
-                   
+
                     // $c['line_cost_as_per_cpm'] = (float) $c['single_item_man_hrs'] * $c['cpm'] * 60;
 
                     // Earn Calculation
                     // dd($c);
-                    
+
                     // $c['profit_loss'] = round($c['plan_cm'] - $c['line_cost_as_per_cpm'], 2);
 
                     // dump($c);
@@ -718,7 +722,7 @@ class DayEfficiencyController extends Controller
                     "date" => $request->date
                 ]], 200);
             }
-            
+
         } catch (Exception $exception) {
             DB::rollBack();
 

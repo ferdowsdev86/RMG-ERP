@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 </head>
-<body>
+<body style="width: 100% !important; height: 100%; margin: 0; -webkit-text-size-adjust: none; background-color: #ffffff;">
 <style>
 @media only screen and (max-width: 600px) {
 .inner-body {

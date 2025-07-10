@@ -83,6 +83,17 @@ class TopSheetController extends Controller
         $unit = $unitMap[$fields->unit_id] ?? 'mbm';
         $startOfTheMonth = Carbon::parse($fields->production_date)->startOfMonth()->format('Y-m-d');
         $lastOfTheMonth = Carbon::parse($fields->production_date)->format('Y-m-d');
+        $month = date('m',strtotime($startOfTheMonth));
+        $year = date('Y',strtotime($startOfTheMonth));
+
+        $plannedLines = DB::table("line_loading_plan_edge as p")
+            ->select('p.line_id')
+            ->leftJoin("line_loading_target_edge as t", "t.line_loading_id", "p.id")
+            ->where("plan_month_year", $year . '-' . $month)
+            ->where("t.plan_date", $fields->production_date)
+            ->where("p.unit_id", $fields->unit_id)
+            ->get()->pluck("line_id")->unique()->values()->toArray();
+
         $query = DB::table('pt_sewing_daily_line_targets as a')
             ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
             ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
@@ -115,6 +126,8 @@ class TopSheetController extends Controller
                 'd.prod_date as d_prod_date',
                 'd.stl_id',
                 'a.hr_line_id',
+                'b.serial as floor_serial',
+                'c.serial as line_serial'
             )
             ->where('d.mr_operation_type_id', Line::OPR_SEWING)
             // ->where('d.prod_qty', '>', '0')
@@ -126,6 +139,85 @@ class TopSheetController extends Controller
             ->orderBy('b.serial', 'ASC')
             ->orderBy('c.serial', 'ASC')
             ->get();
+
+        $dayProductionLines = $query->pluck('hr_line_id')->unique()->values()->toArray();
+
+        $lineMissingInProduction = collect(array_diff($plannedLines, $dayProductionLines))->values()->toArray();
+
+        // Step 1: Get latest production date per line
+        $lastDates = DB::table('daily_productions as d2')
+                        ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', '=', 'd2.pt_daily_line_target_id')
+                        ->select('pt.hr_line_id', DB::raw('MAX(d2.prod_date) as last_prod_date'))
+                        ->where('d2.mr_operation_type_id', Line::OPR_SEWING)
+                        ->where('d2.prod_qty', '>', 0)
+                        ->whereIn('pt.hr_line_id', $lineMissingInProduction)
+                        ->where('d2.prod_date', '<', $fields->production_date)
+                        ->groupBy('pt.hr_line_id');
+
+        // Step 2: Main query joining on latest production date per line
+        $missingLineLastDateProductions = DB::table('pt_sewing_daily_line_targets as a')
+                                                ->join('daily_productions as d', 'a.id', '=', 'd.pt_daily_line_target_id')
+                                                ->joinSub($lastDates, 'ld', function ($join) {
+                                                    $join->on('a.hr_line_id', '=', 'ld.hr_line_id')
+                                                        ->on('d.prod_date', '=', 'ld.last_prod_date');
+                                                })
+                                                ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
+                                                ->leftJoin('hr_line as c', 'a.hr_line_id', 'c.hr_line_id')
+                                                ->leftJoin('mr_style as e', 'd.stl_id', 'e.stl_id')
+                                                ->leftJoin('mr_product_type as f', 'e.prd_type_id', 'f.prd_type_id')
+                                                ->leftJoin('mr_stl_bom_other_costing as g', 'e.stl_id', 'g.mr_style_stl_id')
+                                                ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
+                                                ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
+                                                ->select(
+                                                    'a.*',
+                                                    'b.hr_floor_name',DB::raw("(CASE WHEN b.hr_floor_unit_id = 1 AND  b.hr_floor_id IN (56,100) THEN 'SRT'
+                                                    WHEN b.hr_floor_unit_id = 1 AND  b.hr_floor_id NOT IN (56,100) THEN 'MBM'
+                                                    ELSE NULL END) as floor_buidling"),
+                                                    'c.hr_line_name',
+                                                    'e.stl_no',
+                                                    'e.mr_buyer_b_id',
+                                                    'f.prd_type_name',
+                                                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_stl_smv, '$.$unit')) as stl_smv"),
+                                                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_production_smv, '$.$unit')) as production_smv"),
+                                                    'g.cm',
+                                                    'h.order_code',
+                                                    'd.order_id',
+                                                    'd.status as d_p_status',
+                                                    // 'd.prod_qty as d_p_prod_qty',
+                                                    DB::raw("'0' as d_p_prod_qty"),
+                                                    'd.po_id',
+                                                    'i.po_no',
+                                                    'd.clr_id',
+                                                    'd.mr_operation_type_id',
+                                                    'd.prod_date as d_prod_date',
+                                                    'd.stl_id',
+                                                    'a.hr_line_id',
+                                                    'b.serial as floor_serial',
+                                                    'c.serial as line_serial'
+                                                )
+                                                ->where('d.mr_operation_type_id', Line::OPR_SEWING)
+                                                // ->where('d.prod_qty', '>', '0')
+                                                ->where('a.hr_unit_id', $fields->unit_id)
+                                                // ->where('a.production_date', $fields->production_date)
+                                                ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
+                                                // ->where('a.hr_line_id', '468')
+                                                // ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
+                                                ->orderBy('b.serial', 'ASC')
+                                                ->orderBy('c.serial', 'ASC')
+                                                ->get();
+
+                                                // dd($missingLineLastDateProductions);
+
+        $query = $query->merge($missingLineLastDateProductions)
+                        ->values() // Reindex to [0, 1, 2, ...]
+                        ->sort(function ($a, $b) {
+                            // First compare floor_serial
+                            if ($a->floor_serial === $b->floor_serial) {
+                                return $a->line_serial <=> $b->line_serial;
+                            }
+                            return $a->floor_serial <=> $b->floor_serial;
+                        })
+                        ->values(); // Reset index after sort
 
         $styleIds = null_clean_array($query->pluck('stl_id')->unique()->toArray());
 
@@ -258,7 +350,8 @@ class TopSheetController extends Controller
 
         $totalSahForEfficiency = 0;
         $dayWorkingHours = [];
-        $line_target_data = collect($line_target_data)->map(function ($q, $fkey) use ($monthly_line_target_data, &$totalSahForEfficiency, &$dayWorkingHours, $planEndDateFloor, $planEdge, $planEdgeFloor, $lineNDateWiseSMVs, $cpm, $earnByFloors) {
+        $lineWiseSha = [];
+        $line_target_data = collect($line_target_data)->map(function ($q, $fkey) use (&$lineWiseSha, $monthly_line_target_data, &$totalSahForEfficiency, &$dayWorkingHours, $planEndDateFloor, $planEdge, $planEdgeFloor, $lineNDateWiseSMVs, $cpm, $earnByFloors) {
             // FLOOR SCOPE
             $totalManHrsInFloor = 0;
             $totalSahInFloor = 0;
@@ -266,7 +359,10 @@ class TopSheetController extends Controller
             // dd($q);
             // $lineGrp = $q->groupBy('hr_line_name');
             // dd($lineGrp);
-            $q->groupBy('hr_line_name')->map(function($lineItem) use (&$totalManHrsInFloor, &$totalSahInFloor, &$totalSahForEfficiency, &$totalSahInFloorForEff, &$dayWorkingHours, $lineNDateWiseSMVs) {
+            $q->groupBy('hr_line_name')->map(function($lineItem, $_k) use (&$lineWiseSha, &$totalManHrsInFloor, &$totalSahInFloor, &$totalSahForEfficiency, &$totalSahInFloorForEff, &$dayWorkingHours, $lineNDateWiseSMVs) {
+                // if ($_k == 32) {
+                //     dd($lineItem, $_k);
+                // }
                 // LINE SCOPE
                 if ($lineItem->first()->hr_line_id != '406') {
 
@@ -293,7 +389,7 @@ class TopSheetController extends Controller
                     $totalManHrsInFloor += $totalManHrs;
 
                     $sahInLine = 0;
-                    $lineItem->where('d_p_status', 'Out')->groupBy('po_id')->map(function($poItem) use (&$sahInLine, &$totalSahForEfficiency, &$totalSahInFloorForEff, $lineNDateWiseSMVs) {
+                    $lineItem->where('d_p_status', 'Out')->groupBy('po_id')->map(function($poItem) use ($_k, &$sahInLine, &$totalSahForEfficiency, &$totalSahInFloorForEff, $lineNDateWiseSMVs) {
                         // PO SCOPE
                         $_item = $poItem->first();
                         $output = is_null($_item->d_p_prod_qty) ? 0 : (float)$_item->d_p_prod_qty;
@@ -322,6 +418,9 @@ class TopSheetController extends Controller
                         // dd($smv);
                         // $smv = is_null($_item->production_smv) ? 0 : (float)$_item->production_smv;
                         $sah = ($output * $smv) / 60;
+                        // if ($_k == 33) {
+                        //     dump($sah, $output, $smv, $_item);
+                        // }
 
                         $sahInLine += $sah;
 
@@ -330,6 +429,11 @@ class TopSheetController extends Controller
                             $totalSahInFloorForEff += $sah;
                         }
                     });
+
+                    // if ($_k == 32) {
+                    //     dd($sahInLine, $lineItem, $_k);
+                    // }
+                    $lineWiseSha[$_k] = $sahInLine;
 
                     $totalSahInFloor += $sahInLine;
                 }
@@ -522,6 +626,7 @@ class TopSheetController extends Controller
             $d['pl_mtd'] = $d['earn_mtd'] - $d['cost_mtd'];
             return $d;
         })->values();
+        // dd($lineWiseSha);
         // dd($line_target_data);
         $unitHourAverage = collect($dayWorkingHours)->flatMap(function ($x) {
             return $x;

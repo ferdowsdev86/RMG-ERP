@@ -42,7 +42,25 @@ class GroupStatusController extends Controller
             $params['unit'] = [1, 2, 3];
             // $params['excludes']['as_department_id'] = [67];
             // $params['excludes']['as_location'] = [12, 13];
-            $getEmp = $this->employeeRepository->getEmployeeBy($params, $date, ['as_id', 'as_ot', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_section_id', 'as_subsection_id', 'as_department_id', 'as_designation_id', 'as_location', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id")]);
+            
+            $getEmp = DB::table('hr_as_basic_info')
+                ->select('as_id', 'as_ot', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_section_id', 'as_subsection_id', 'as_department_id', 'as_designation_id', 'as_location', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id"))
+                ->when(!empty($params['unit']), function ($q) use ($params){
+                    $q->whereIn('as_unit_id', $params['unit']);
+                })
+                ->where('as_doj' , '<=', $date)
+                ->where(function($q) use ($date){
+                    $q->where(function($qa){
+                        $qa->where('as_status',1);
+                    });
+                    if($date != date('Y-m-d')){
+                        $q->orWhere(function($qa) use ($date){
+                            $qa->whereIn('as_status',[2,3,4,5,6,7,8]);
+                            $qa->where('as_status_date' , '>', $date);
+                        });
+                    }
+                })
+                ->get();
             $getEmp = collect($getEmp)->keyBy('as_id');
             $getUnitGroupEmp = collect($getEmp)->groupby('as_unit_id', true);
 
@@ -60,7 +78,7 @@ class GroupStatusController extends Controller
                 ->select('ben_basic', 'ben_as_id')
                 ->whereIn('ben_as_id', $benAsIds)
                 ->pluck('ben_basic', 'ben_as_id');
-            // dd($benefit);
+
             $mbmData = $this->getAttendanceData('hr_attendance_mbm', $startDate, $date, 1);
             $ceilData = $this->getAttendanceData('hr_attendance_ceil', $startDate, $date, 2);
             $aqlData = $this->getAttendanceData('hr_attendance_aql', $startDate, $date, 3);
@@ -216,7 +234,22 @@ class GroupStatusController extends Controller
             $params['unit'] = [1, 2, 3];
             // $params['excludes']['as_department_id'] = [67];
             // $params['excludes']['as_location'] = [12, 13];
-            $getEmp = $this->employeeRepository->getEmployeeBy($params, $date, ['as_id', 'as_ot', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_section_id', 'as_subsection_id', 'as_department_id', 'as_designation_id', 'as_location', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id")]);
+            $getEmp = DB::table('hr_as_basic_info')
+                ->select('as_id', 'as_ot', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_section_id', 'as_subsection_id', 'as_department_id', 'as_designation_id', 'as_location', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id"))
+                ->whereIn('as_unit_id', $params['unit'])
+                ->where('as_doj' , '<=', $date)
+                ->where(function($q) use ($date){
+                    $q->where(function($qa){
+                        $qa->where('as_status',1);
+                    });
+                    if($date != date('Y-m-d')){
+                        $q->orWhere(function($qa) use ($date){
+                            $qa->whereIn('as_status',[2,3,4,5,6,7,8]);
+                            $qa->where('as_status_date' , '>', $date);
+                        });
+                    }
+                })
+                ->cursor();
             $getEmp = collect($getEmp)->keyBy('as_id');
             $getUnitGroupEmp = collect($getEmp)->groupby('as_unit_id', true);
 
@@ -234,10 +267,81 @@ class GroupStatusController extends Controller
                 ->select('ben_basic', 'ben_as_id')
                 ->whereIn('ben_as_id', $benAsIds)
                 ->pluck('ben_basic', 'ben_as_id');
-            // dd($benefit);
+            $params['date'] = $date;
+            $params['startDate'] = $startDate;
+            $params['endDate'] = $endDate;
+            
+
             $mbmData = $this->getAttendanceData('hr_attendance_mbm', $startDate, $date, 1);
             $ceilData = $this->getAttendanceData('hr_attendance_ceil', $startDate, $date, 2);
             $aqlData = $this->getAttendanceData('hr_attendance_aql', $startDate, $date, 3);
+
+            $getOtPlan = DB::table('line_loading_hour_plan_edge as llhpe')
+                ->selectRaw('
+                    llhpe.unit_id,
+                    plan_date,
+                    SUM(CASE WHEN target_hour > 0 THEN ot_hour ELSE 0 END) as total_ot_hour,
+                    SUM(CASE WHEN target_hour > 0 THEN man_power ELSE 0 END) as total_man_power,
+                    AVG(CASE WHEN target_hour > 0 THEN (ot_hour/man_power) ELSE 0 END) as avg_ot
+                ')
+                ->leftJoin('line_loading_hour_target_edge as llhte', 'llhpe.id', '=', 'llhte.line_loading_hour_plan_id')
+                ->whereIn('llhpe.unit_id', $params['unit'])
+                ->whereBetween('plan_date', [$params['startDate'], $params['endDate']])
+                ->groupBy('llhpe.unit_id', 'plan_date')
+                ->get();
+            // dd($getOtPlan);
+            $achieveLookup = [];
+
+            foreach ([1 => $mbmData, 2 => $ceilData, 3 => $aqlData] as $unitId => $unitData) {
+                foreach ($unitData['date_wise_att'] ?? [] as $date => $obj) {
+                    $achieveLookup["$unitId|$date"] = $obj;
+                }
+            }
+
+            $getOtDateUnitWise = collect($getOtPlan)
+                ->groupBy('plan_date')
+                ->map(function($dayGroup, $date) use ($achieveLookup) {
+                    return $dayGroup->groupBy('unit_id')->map(function($unitGroup, $unitId) use ($date, $achieveLookup) {
+                        $first = $unitGroup->first();
+                        $key = "$unitId|$date";
+                        $achieveData = $achieveLookup[$key] ?? null;
+
+                        return (object)[
+                            'plan_avg_ot'     => round($first->avg_ot, 2),
+                            'achieve_avg_ot'  => $achieveData->avg_ot ?? 0,
+                            'ot_emp'          => $achieveData->ot_emp ?? 0,
+                        ];
+                    });
+                });
+
+            $getOtMtdUnitWise = collect($getOtPlan)
+                ->groupBy('unit_id')
+                ->map(function($unitGroup, $unitId) use ($achieveLookup) {
+                    $avgPlanOtList = $unitGroup->pluck('avg_ot')->filter();
+
+                    $achieveOtList = collect();
+                    $achieveEmpTotal = 0;
+
+                    foreach ($unitGroup as $item) {
+                        $key = "$unitId|{$item->plan_date}";
+                        $att = $achieveLookup[$key] ?? null;
+                        if ($att) {
+                            $achieveOtList->push($att->avg_ot);
+                            $achieveEmpTotal += $att->ot_emp ?? 0;
+                        }
+                    }
+
+                    return (object)[
+                        'avg_plan_avg_ot'     => $avgPlanOtList->count()
+                            ? round($avgPlanOtList->avg(), 2)
+                            : 0,
+                        'avg_achieve_avg_ot'  => $achieveOtList->count()
+                            ? round($achieveOtList->avg(), 2)
+                            : 0,
+                        'total_achieve_ot_emp' => $achieveEmpTotal,
+                    ];
+                });
+            // dd($getOtDateUnitWise, $getOtMtdUnitWise);
             collect($getEmp)->map(function($q)use($mbmData, $ceilData, $aqlData, $leave, $holidayOT, $benefit){
                 $workingHour = 0;
                 $otHour = 0;
@@ -272,24 +376,12 @@ class GroupStatusController extends Controller
                 return $q;
             });
             $unitWiseEmpData = collect($getEmp)->groupby('as_unit_id', true);
-            $params['date'] = $date;
-            $params['startDate'] = $startDate;
-            $params['endDate'] = $endDate;
-            $getOtPlan = DB::table('line_loading_hour_plan_edge as llhpe')
-                ->selectRaw('llhpe.unit_id, 
-                    AVG(CASE WHEN target_hour > 0 THEN (ot_hour/man_power) ELSE 0 END) as avg_ot')
-                ->leftJoin('line_loading_hour_target_edge as llhte', 'llhpe.id', '=', 'llhte.line_loading_hour_plan_id')
-                ->whereIn('llhpe.unit_id', $params['unit'])
-                ->where('plan_date', $params['endDate'])
-                ->groupBy('llhpe.unit_id')
-                ->get()
-                ->keyBy('unit_id');
             
             // day absent
-            $getDateWiseAbsent = $this->getDatewiseAbsent($params);
-            $days = count($getDateWiseAbsent);
+            // $getDateWiseAbsent = $this->getDatewiseAbsent($params);
+            
             $unitWiseData = collect($params['unit'])
-                ->map(function($uk)use($unitWiseEmpData, $mbmData, $ceilData, $aqlData, $getOtPlan, $days){
+                ->map(function($uk)use($unitWiseEmpData, $mbmData, $ceilData, $aqlData, $getOtPlan, $params, $getOtDateUnitWise, $getOtMtdUnitWise){
                     $q = $unitWiseEmpData[$uk]??[];
                     $mmrEmp = collect($q)->whereNotIn('as_department_id', [67])->whereNotIn('as_location', [12, 13]);
                     $groupSub = collect($mmrEmp)->groupBy('as_subsection_id', true)->map(function ($q) {
@@ -317,12 +409,13 @@ class GroupStatusController extends Controller
                         'mmr' => ($opr > 0 && count($mmrEmp) > 0)?round(count($mmrEmp)/$opr, 2):0,
                         'day_ot_hour' => round(collect($q)->sum('ot_hour'))??0,
                         'day_ot_amount' => round(collect($q)->sum('ot_amount'))??0,
-                        'day_plan_ot_hour' => round(collect($q)->where('as_ot', 1)->count()*$getOtPlan[$uk]->avg_ot)??0,
-                        'mtd_plan_ot_hour' => round((collect($q)->where('as_ot', 1)->count()*$getOtPlan[$uk]->avg_ot)*$days)??0,
+                        'day_plan_ot_hour' => round($getOtDateUnitWise[$params['date']][$uk]->plan_avg_ot*$getOtDateUnitWise[$params['date']][$uk]->ot_emp, 2)??0,
+                        'mtd_plan_ot_hour' => round($getOtMtdUnitWise[$uk]->avg_plan_avg_ot*$getOtMtdUnitWise[$uk]->total_achieve_ot_emp, 2)??0,
                         'mtd_ot_hour' => 0,
-                        'day_var_ot_hour' => 0,
-                        'mtd_var_ot_hour' => 0,
+                        'day_var_ot_hour' => round($getOtDateUnitWise[$params['date']][$uk]->achieve_avg_ot - $getOtDateUnitWise[$params['date']][$uk]->plan_avg_ot, 2)??0,
+                        'mtd_var_ot_hour' => round($getOtMtdUnitWise[$uk]->avg_achieve_avg_ot - $getOtMtdUnitWise[$uk]->avg_plan_avg_ot, 2)??0,
                     ];
+
                     if($uk == 1) {
                         $data['mtd_ot_hour'] = $mbmData['cumulativeOt']??0;
                         $data['mtd_ot_amount'] = $mbmData['cumulativeOtAmount']??0;
@@ -333,15 +426,9 @@ class GroupStatusController extends Controller
                         $data['mtd_ot_hour'] = $aqlData['cumulativeOt']??0;
                         $data['mtd_ot_amount'] = $aqlData['cumulativeOtAmount']??0;
                     }
-                    if($data['day_ot_hour'] > 0 && $data['day_plan_ot_hour'] > 0) {
-                        $data['day_var_ot_hour'] = round(($data['day_plan_ot_hour'] / $data['day_ot_hour']) * 100, 2);
-                    }
-                    if($data['mtd_ot_hour'] > 0 && $data['mtd_plan_ot_hour'] > 0) {
-                        $data['mtd_var_ot_hour'] = round(($data['mtd_plan_ot_hour'] / $data['mtd_ot_hour']) * 100, 2);
-                    }
+                    
                     return $data;
                 })->keyBy('unit_id');
-            
             $unitAttDateOt = [];
             if(!empty($mbmData['date_wise_att'])) {
                 $unitAttDateOt[1] = $mbmData['date_wise_att'];
@@ -352,29 +439,36 @@ class GroupStatusController extends Controller
             if(!empty($aqlData['date_wise_att'])) {
                 $unitAttDateOt[3] = $aqlData['date_wise_att'];
             }
-            $realignedData = [];
-            $unitIds = array_keys($unitAttDateOt);
-
-            foreach ($unitAttDateOt as $unitId => $collection) {
-                foreach ($collection as $date => $item) {
-                    if (!isset($realignedData[$date])) {
-                        $realignedData[$date] = [];
-                    }
-
-                    $realignedData[$date][$unitId] = [
-                        'ot_hour' => isset($item->ot_hour) ? (float)$item->ot_hour : 0
-                    ];
-                }
-            }
-
+            // dd($getOtDateUnitWise);
             $data['type'] = 'success';
             $data['values'] = $unitWiseData;
-            $data['date_ot'] = $realignedData;
-            $data['date_absent'] = $getDateWiseAbsent;
+            $data['date_ot'] = $getOtDateUnitWise;
+            // $data['date_absent'] = $getDateWiseAbsent;
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
         }
         return response()->json($data);
+    }
+
+    public function hrAbsentData(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $date = date('Y-m-d', strtotime($request->report_date));
+            $startDate = date('Y-m-01', strtotime($request->report_date));
+            $endDate = $date;
+            $params['unit'] = [1, 2, 3];
+            
+            $params['date'] = $date;
+            $params['startDate'] = $startDate;
+            $params['endDate'] = $endDate;
+            
+            // day absent
+            $date_absent = $this->getDatewiseAbsent($params);
+            return $this->response->jsonRespond($date_absent, '');
+        } catch (\Exception $e) {
+            return $this->response->jsonRespond([], $e->getMessage(), 'error', 500);
+        }
     }
 
     public function prodLoadData(Request $request)
@@ -937,9 +1031,11 @@ class GroupStatusController extends Controller
             ->whereBetween('m.in_date', [$startDate, $date])
             ->first();
         
-        $dateWiseAtt = DB::table($tableName)
-            ->selectRaw('in_date, ROUND(SUM((TIMESTAMPDIFF(MINUTE, in_time, out_time) - break_minute) / 60), 2) as hours, SUM(ot_hour) as ot_hour')
+        $dateWiseAtt = DB::table($tableName.' as m')
+            ->selectRaw('in_date, ROUND(SUM((TIMESTAMPDIFF(MINUTE, in_time, out_time) - break_minute) / 60), 2) as hours, SUM(ot_hour) as ot_hour, AVG(ot_hour) as avg_ot, count(*) as ot_emp')
+            ->leftJoin('hr_as_basic_info as b', 'm.as_id', 'b.as_id')
             ->whereBetween('in_date', [$startDate, $date])
+            ->where('b.as_ot', 1)
             ->groupBy('in_date')
             ->get()
             ->keyBy('in_date');
@@ -953,8 +1049,6 @@ class GroupStatusController extends Controller
             ->where('in_date', $date)
             ->get()
             ->keyBy('as_id');
-
-        // $moreThan = collect($att)->where('ot_hour', '>', 4)->count()??0;
         
         return [
             'cumulativeOt' => round($cumulativeOt),
@@ -1059,28 +1153,240 @@ class GroupStatusController extends Controller
     {
 
         try {
-            $untiBuyerWiseTarget = DB::table('mr_purchase_order as po')
+            
+            /*$targetPoList = DB::table('mr_purchase_order as po')
+                ->select(
+                    DB::raw('CASE WHEN o.prod_unit = 16 THEN o.unit_id ELSE o.prod_unit END as unit_id'),
+                    'o.mr_buyer_b_id', 'po_id', 'po_qty', 'o.order_id'
+                )
+                ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
+                ->whereBetween('po.po_ex_fty', [$request->prod_start_date, $request->prod_end_date])
+                ->get();*/
+            /*$getPoIds = collect($targetPoList)->pluck('po_id')->unique()->values();
+            $achievePoList = DB::table('mbm_production.pr_challan_child as pcc')
+                ->select('pcc.po_id', DB::raw('SUM(pcc.shift_qty) as ship_qty'))
+                ->leftJoin('mbm_production.pr_challan_master as pcm', 'pcc.pr_challan_master_id', '=', 'pcm.id' )
+                ->leftJoin('mr_purchase_order as po', 'pcc.po_id', '=', 'po.po_id')
+                ->where('pcm.challan_type', 0)
+                ->whereIn('pcc.po_id', $getPoIds)
+                ->groupBy('pcc.po_id')
+                ->get();*/
+            // Buyers map [buyer_id => buyer_name]
+            $buyers = DB::table('mr_buyer')->pluck('b_shortname', 'b_id');
+            $planPoList = DB::table('mr_purchase_order as po')
+                ->select([
+                    'o.mr_buyer_b_id as buyer_id',
+                    DB::raw('CASE WHEN o.prod_unit = 16 THEN o.unit_id ELSE o.prod_unit END as unit_id'),
+                    DB::raw('SUM(po.po_qty) as target'),
+                    DB::raw('COALESCE(SUM(pcc.shift_qty), 0) as achieve'),
+                ])
+                ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
+                ->leftJoin('mbm_production.pr_challan_child as pcc', 'po.po_id', '=', 'pcc.po_id')
+                ->leftJoin('mbm_production.pr_challan_master as pcm', 'pcc.pr_challan_master_id', '=', 'pcm.id')
+                ->whereBetween('po.po_ex_fty', [$request->prod_start_date, $request->prod_end_date])
+                ->where(function ($query) {
+                    $query->whereNull('pcm.challan_type')
+                          ->orWhere('pcm.challan_type', 0);
+                })
+                ->groupBy('buyer_id', 'unit_id')
+                ->get();
+            // dd($poList);
+            $result_target_chart = [];
+
+            $units = [1, 2, 3];
+
+            foreach ($planPoList as $row) {
+                $buyer = $buyers[$row->buyer_id]??null;
+                $unit = $row->unit_id;
+
+                if (!isset($result_target_chart[$buyer])) {
+                    $result_target_chart[$buyer] = [];
+                    foreach ($units as $u) {
+                        $result_target_chart[$buyer][$u] = ['b_id' => $row->buyer_id, 'target' => 0, 'achieve' => 0, 'deviation' => 0];
+                    }
+                }
+
+                $result_target_chart[$buyer][$unit] = [
+                    'b_id' => $row->buyer_id,
+                    'target' => (int) $row->target,
+                    'achieve' => (int) $row->achieve,
+                    'deviation' => (int) ($row->achieve - $row->target)
+                ];
+            }
+
+            ksort($result_target_chart);
+            foreach ($result_target_chart as &$unitsArr) {
+                ksort($unitsArr);
+            }
+            unset($unitsArr);
+            // 
+            $endDateReport = date('Y-m-t', strtotime($request->prod_end_date));
+            if(isset($request->setModal) && $request->setModal == 'range') {
+                $endDateReport = date('Y-m-d', strtotime($request->prod_end_date));
+            }
+            $poList = DB::table('mr_purchase_order as po')
+                ->select([
+                    'po.po_id',
+                    'o.mr_buyer_b_id as buyer_id',
+                    DB::raw('CASE WHEN o.prod_unit = 16 THEN o.unit_id ELSE o.prod_unit END as unit_id'),
+                    'po.po_qty',
+                    DB::raw('(po.po_qty * po.selling_fob) as target_value'),
+                    'po.po_ex_fty',
+                    'po.selling_fob',
+                ])
+                ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
+                ->whereBetween('po.po_ex_fty', [$request->prod_start_date, $endDateReport])
+                ->get()
+                ->keyBy('po_id');
+
+            $plannedPoIds = $poList->keys();
+
+            // STEP 2: Load all challans in one query and tag type
+            $allChallans = DB::table('mbm_production.pr_challan_master as pcm')
+                ->select([
+                    'po.po_id',
+                    'pcm.unit_id',
+                    'pcm.mr_buyer_b_id',
+                    'po.selling_fob',
+                    'po.po_ex_fty',
+                    DB::raw('pcc.shift_qty'),
+                    'pcm.challan_date',
+                ])
+                ->leftJoin('mbm_production.pr_challan_child as pcc', 'pcm.id', '=', 'pcc.pr_challan_master_id')
+                ->leftJoin('mr_purchase_order as po', 'pcc.po_id', '=', 'po.po_id')
+                ->where('pcm.challan_type', 0)
+                ->whereBetween('pcm.challan_date', [$request->prod_start_date, $request->prod_end_date])
+                ->get()
+                ->groupBy('po_id'); 
+            
+            // STEP 3: Aggregate all
+            $final = [];
+
+            $allPoIds = $poList->keys()->merge($allChallans->keys())->unique();
+
+            foreach ($allPoIds as $po_id) {
+                // Try to get from PO list
+                $po = $poList[$po_id] ?? null;
+
+                $challanGroup = $allChallans->get($po_id);
+
+                if (!$po && $challanGroup && $challanGroup->isNotEmpty()) {
+                    $sample = $allChallans[$po_id]->first();
+
+                    $po = (object)[
+                        'po_id' => $po_id,
+                        'buyer_id' => $sample->mr_buyer_b_id,
+                        'unit_id' => $sample->unit_id,
+                        'po_qty' => 0,
+                        'target_value' => 0,
+                        'selling_fob' => $sample->selling_fob,
+                        'po_ex_fty' => $sample->po_ex_fty,
+                    ];
+                }
+
+                // Safety check
+                if (!$po) continue;
+
+                $buyer = $po->buyer_id;
+                $unit = $po->unit_id;
+
+                if (!isset($final[$buyer][$unit])) {
+                    $final[$buyer][$unit] = [
+                        'target_qty' => 0,
+                        'target_value' => 0,
+                        'ship_qty' => 0,
+                        'ship_value' => 0,
+                        'early_ship_qty' => 0,
+                        'early_ship_value' => 0,
+                        'late_ship_qty' => 0,
+                        'late_ship_value' => 0,
+                        'balance_qty' => 0,
+                        'total_value' => 0,
+                    ];
+                }
+
+                $data = &$final[$buyer][$unit];
+
+                // Add target (only if from plan)
+                $data['target_qty'] += $po->po_qty ?? 0;
+                $data['target_value'] += $po->target_value ?? 0;
+
+                // Shipments
+                if (isset($allChallans[$po_id])) {
+                    foreach ($allChallans[$po_id] as $challan) {
+                        $qty = $challan->shift_qty;
+                        $value = $qty * $challan->selling_fob;
+
+                        if (isset($poList[$po_id])) {
+                            // Planned PO shipment
+                            $data['ship_qty'] += $qty;
+                            $data['ship_value'] += $value;
+                        } elseif ($po->po_ex_fty > $request->prod_end_date) {
+                            // Early shipment
+                            $data['early_ship_qty'] += $qty;
+                            $data['early_ship_value'] += $value;
+                        } elseif ($po->po_ex_fty < $request->prod_end_date) {
+                            // Late shipment
+                            $data['late_ship_qty'] += $qty;
+                            $data['late_ship_value'] += $value;
+                        }
+                    }
+                }
+
+                // Final calculations
+                $data['balance_qty'] = $data['target_qty'] - $data['ship_qty'];
+                $data['total_value'] = $data['ship_value'] + $data['early_ship_value'] + $data['late_ship_value'];
+            }
+            $buyerWiseUnitData = collect();
+
+            foreach ($final as $buyer => $unitData) {
+                $buyerWiseUnitData[$buyer] = collect();
+
+                foreach ($units as $unitId) {
+                    $buyerWiseUnitData[$buyer][$unitId] = $unitData[$unitId] ?? [
+                        'target_qty' => 0,
+                        'target_value' => 0,
+                        'ship_qty' => 0,
+                        'ship_value' => 0,
+                        'balance_qty' => 0,
+                        'early_ship_qty' => 0,
+                        'early_ship_value' => 0,
+                        'late_ship_qty' => 0,
+                        'late_ship_value' => 0,
+                        'total_value' => 0,
+                    ];
+                }
+            }
+            $uniqueBuyers = [];
+
+            foreach ($buyerWiseUnitData as $buyerId => $units) {
+                $uniqueBuyers[] = [
+                    'buyer_id' => $buyerId,
+                    'buyer_name' => $buyers[$buyerId] ?? 'Unknown',
+                ];
+            }
+            
+            
+            /*$untiBuyerWiseTarget = DB::table('mr_purchase_order as po')
                 ->select(
                     DB::raw('CASE WHEN o.prod_unit = 16 THEN o.unit_id ELSE o.prod_unit END as unit_id'),
                     'o.mr_buyer_b_id',
-                    DB::raw('SUM(po.po_qty) as total_qty')
+                    DB::raw('SUM(po.po_qty) as total_qty'),
+                    DB::raw('SUM(po.po_qty*po.selling_fob) as total_value')
                 )
                 ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
                 ->whereBetween('po.po_ex_fty', [$request->prod_start_date, date('Y-m-t', strtotime($request->prod_end_date))])
                 ->groupBy(DB::raw('CASE WHEN o.prod_unit = 16 THEN o.unit_id ELSE o.prod_unit END'), 'o.mr_buyer_b_id')
                 ->get();
-
             // Fetch achieve
             $untiBuyerAchieve = DB::table('mbm_production.pr_challan_master as pcm')
-                ->select('pcm.unit_id', 'pcm.mr_buyer_b_id', DB::raw('SUM(pcc.shift_qty) as total_qty'))
+                ->select('pcm.unit_id', 'pcm.mr_buyer_b_id', DB::raw('SUM(pcc.shift_qty) as total_qty'), DB::raw('SUM(pcc.shift_qty*po.selling_fob) as total_value'))
                 ->leftJoin('mbm_production.pr_challan_child as pcc', 'pcm.id', '=', 'pcc.pr_challan_master_id')
+                ->leftJoin('mr_purchase_order as po', 'pcc.po_id', '=', 'po.po_id')
                 ->where('pcm.challan_type', 0)
                 ->whereBetween('pcm.challan_date', [$request->prod_start_date, $request->prod_end_date])
                 ->groupBy('pcm.unit_id', 'pcm.mr_buyer_b_id')
                 ->get();
-
-            // Buyers map [buyer_id => buyer_name]
-            $buyers = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
 
             // Result container
             $result = [];
@@ -1102,29 +1408,33 @@ class GroupStatusController extends Controller
                 ->all();
 
             // Helper to insert target/achieve
-            $updateResult = function (&$result, $buyerId, $unitId, $target = 0, $achieve = 0) {
+            $updateResult = function (&$result, $buyerId, $unitId, $target = 0, $achieve = 0, $target_value = 0, $achieve_value = 0) {
                 if (!isset($result[$buyerId][$unitId])) {
                     $result[$buyerId][$unitId] = [
                         'target' => 0,
                         'achieve' => 0,
-                        'short_access' => 0
+                        'target_value' => 0,
+                        'achieve_value' => 0,
+                        'short_access' => 0,
                     ];
                 }
 
                 $result[$buyerId][$unitId]['target'] += $target;
                 $result[$buyerId][$unitId]['achieve'] += $achieve;
+                $result[$buyerId][$unitId]['target_value'] += $target_value;
+                $result[$buyerId][$unitId]['achieve_value'] += $achieve_value;
                 $result[$buyerId][$unitId]['short_access'] =
                     $result[$buyerId][$unitId]['target'] - $result[$buyerId][$unitId]['achieve'];
             };
 
             // Fill targets
             foreach ($untiBuyerWiseTarget as $row) {
-                $updateResult($result, $row->mr_buyer_b_id, $row->unit_id, $row->total_qty, 0);
+                $updateResult($result, $row->mr_buyer_b_id, $row->unit_id, $row->total_qty, 0, $row->total_value, 0);
             }
 
             // Fill achieves
             foreach ($untiBuyerAchieve as $row) {
-                $updateResult($result, $row->mr_buyer_b_id, $row->unit_id, 0, $row->total_qty);
+                $updateResult($result, $row->mr_buyer_b_id, $row->unit_id, 0, $row->total_qty, 0, $row->total_value);
             }
 
             // Ensure every buyer has *all* units with zeros if missing
@@ -1134,6 +1444,8 @@ class GroupStatusController extends Controller
                         $result[$buyerId][$unitId] = [
                             'target' => 0,
                             'achieve' => 0,
+                            'target_value' => 0,
+                            'achieve_value' => 0,
                             'short_access' => 0
                         ];
                     }
@@ -1141,17 +1453,19 @@ class GroupStatusController extends Controller
             }
 
             // Unique buyers list
-            $uniqueBuyers = [];
+            $uniqueBuyers1 = [];
 
             foreach ($allBuyerIds as $buyerId) {
-                $uniqueBuyers[] = [
+                $uniqueBuyers1[] = [
                     'buyer_id' => $buyerId,
                     'buyer_name' => $buyers[$buyerId] ?? 'Unknown'
                 ];
             }
-
-            $data['values'] = $result;
+            dd($uniqueBuyers, $buyerWiseUnitData, $uniqueBuyers1, $result);*/
+            $data['values'] = $buyerWiseUnitData; // $result;
             $data['buyer_list'] = $uniqueBuyers;
+            $data['target_chart'] = $result_target_chart;
+            // dd($data);
             return $this->response->jsonRespond($data, '');
         } catch (\Exception $e) {
             return $this->response->jsonRespond([], $e->getMessage(), 'error', 500);
@@ -1301,7 +1615,7 @@ class GroupStatusController extends Controller
                 ->where('d.prod_date', $endDate)
                 ->whereIn('d.prod_unit_id', [1])
                 ->where('d.prod_qty', '>', 0)
-                ->whereNotIn('a.hr_line_id', [406, 644, 645, 646, 655, 314, 326, 407, 408])
+                ->whereNotIn('a.hr_line_id', [406, 644, 645, 646, 655, 314, 407, 408])
                 ->groupBy('a.id', 'd.prod_unit_id', 'a.production_date', 'a.total_man_hrs', 'a.number_worker')
                 ->get();*/
 
@@ -1319,6 +1633,7 @@ class GroupStatusController extends Controller
             $params['endDate'] = $endDate;
             $params['unit'] = $unitIds;
             $getPlanEff = $this->getEffPlan($params);
+            // dd($getPlanEff);
             $planDateUnit = collect($getPlanEff)
                 ->groupBy('unit_date', true)
                 ->map(function ($group) {
@@ -1338,45 +1653,43 @@ class GroupStatusController extends Controller
             // dd($planDateUnit);
             
             $productData = DB::table('pt_sewing_daily_line_targets as a')
-                ->join('daily_productions as d', 'd.pt_daily_line_target_id', '=', 'a.id')
+                ->leftJoin('daily_productions as d', 'd.pt_daily_line_target_id', '=', 'a.id')
                 ->leftJoin('mr_style as s', 's.stl_id', '=', 'd.stl_id')
-                ->leftJoin('hr_line as line', 'a.hr_line_id', 'line.hr_line_id')
+                // ->leftJoin('hr_line as line', 'a.hr_line_id', 'line.hr_line_id')
                 ->select(
-                    'line.hr_line_name',
-                    'd.prod_unit_id', 'a.production_date',
+                    // 'line.hr_line_name',
+                    'a.hr_line_id',
+                    'a.hr_unit_id as prod_unit_id', 
+                    'a.production_date',
                     'a.total_man_hrs', 'a.number_worker', 'a.hour as plan_hour',
-                    DB::raw("SUM(d.prod_qty) as total_prod_qty"),
-                    DB::raw("AVG($smvProdCaseSql) as production_smv"),
-                    // DB::raw("($smvStlCaseSql) as style_smv"),
-                    // DB::raw("AVG($smvStlCaseSql) as style_smv"),
-                    DB::raw("CASE WHEN d.prod_qty > 0 THEN (SUM(d.prod_qty) * AVG($smvProdCaseSql)) / 60 ELSE 0 END as sah"),
+                    DB::raw("SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) as total_prod_qty"),
+                    DB::raw("AVG(CASE WHEN d.status = 'Out' THEN $smvProdCaseSql ELSE 0 END) as production_smv"),
+                    // DB::raw("CASE WHEN d.prod_qty > 0 THEN (SUM(d.prod_qty) * AVG($smvProdCaseSql)) / 60 ELSE 0 END as sah"),
+                    DB::raw("
+                        CASE 
+                            WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0 
+                            THEN 
+                                SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty * ($smvProdCaseSql) ELSE 0 END) 
+                                / 60 
+                            ELSE 0 
+                        END as sah
+                    "),
                     DB::raw("a.total_man_hrs / NULLIF(a.number_worker, 0) as avg_w_h"),
-                    DB::raw("((SUM(d.prod_qty) * ($smvProdCaseSql)) / 60) / NULLIF(a.total_man_hrs, 0) * 100 as efficiency")
+                    // DB::raw("((SUM(d.prod_qty) * ($smvProdCaseSql)) / 60) / NULLIF(a.total_man_hrs, 0) * 100 as efficiency")
                 )
-                ->where('d.mr_operation_type_id', Line::OPR_SEWING)
-                ->where('d.status', 'Out')
-                ->whereBetween('d.prod_date', [$startDate, $endDate])
-                ->whereIn('d.prod_unit_id', $unitIds)
-                // ->where('d.prod_date', $endDate)
-                // ->whereIn('d.prod_unit_id', [2])
-                ->where('d.prod_qty', '>', 0)
-                ->whereNotIn('a.hr_line_id', [406, 644, 645, 646, 655, 314, 326, 407, 408])
-                ->groupBy('a.id', 'd.prod_unit_id', 'a.production_date', 'a.total_man_hrs', 'a.number_worker')
+                ->where('a.opr_id', Line::OPR_SEWING)
+                // ->where('d.status', 'Out')
+                ->whereBetween('a.production_date', [$startDate, $endDate])
+                ->whereIn('a.hr_unit_id', $unitIds)
+                // ->where('a.production_date', $endDate)
+                // ->where('a.hr_line_id', 446)
+                // ->whereIn('a.hr_unit_id', [2])
+                ->where('a.hour', '>', 0)
+                ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
+                ->groupBy('a.id', 'a.hr_unit_id', 'a.production_date', 'a.total_man_hrs', 'a.number_worker')
                 ->get();
             // dd($productData, collect($productData)->sum('sah'), collect($productData)->pluck('sah', 'hr_line_name'), collect($productData)->pluck('production_smv', 'hr_line_name'));
-            
-            /*$groupData = fn($data) => $data->groupBy('prod_unit_id', true)->map(fn($q) => [
-                'total_man_hrs' => round($q->sum('total_man_hrs')),
-                'avg_w_h' => round($q->avg('avg_w_h'),2),
-                'avg_man_hrs' => round($q->avg('total_man_hrs')),
-                'number_worker' => round($q->sum('number_worker')),
-                'avg_number_worker' => round($q->avg('number_worker'), 2),
-                'line_actual_eff' => round($q->avg('efficiency'), 2),
-                // 'actual_eff' => round(($q->sum('sah')/$q->sum('total_man_hrs'))*100, 2),
-                'sah' => $q->sum('sah'),
-                'prod_qty' => ($q->sum('total_prod_qty')),
-                'actual_eff' => round(($q->sum('sah')/$q->sum('total_man_hrs'))*100, 2),
-            ]);*/
+
             $groupData = function ($data, $planData = null, $isMtd = false, $date = null) {
                 return $data->groupBy('prod_unit_id', true)->map(function ($group, $unitId) use ($planData, $isMtd, $date) {
                     $totalManHrs = $group->sum('total_man_hrs');
@@ -1428,6 +1741,7 @@ class GroupStatusController extends Controller
                 false,
                 $endDate
             );
+
             $mtd = $groupData(
                 $productData,
                 $planDateUnit,
@@ -1551,7 +1865,7 @@ class GroupStatusController extends Controller
             // ->where('llpe.unit_id', 1)
             // ->where('llte.plan_date', '2025-07-01')
             ->whereBetween('llte.plan_date', [$startDate, $endDate])
-            ->whereNotIn('llpe.line_id', [406, 644, 645, 646, 655, 314, 326, 407, 408])
+            ->whereNotIn('llpe.line_id', [406, 644, 645, 646])
             ->groupBy('llpe.unit_id', 'llte.plan_date', 'llpe.line_id')
             ->get();
         $planDateUnit = collect($data)->groupby('unit_date', true)
@@ -1593,6 +1907,32 @@ class GroupStatusController extends Controller
             ->get()
             ->keyBy('unit_id');
     }
-
+    public function byrData(Request $request)
+    {
+        try {
+            $getPoList = DB::table('mr_purchase_order as po')
+                ->select([
+                    'o.mr_buyer_b_id as buyer_id', 'o.order_code', 'po.po_qty', 'po.po_no', 'po.po_ex_fty', 'o.order_delivery_date', 'o.order_qty', 's.stl_no', 'c.clr_name',
+                    DB::raw('CASE WHEN o.prod_unit = 16 THEN o.unit_id ELSE o.prod_unit END as unit_id'),
+                    DB::raw('SUM(pcc.shift_qty) as achieve')
+                ])
+                ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', '=', 's.stl_id')
+                ->leftJoin('mr_material_color as c', 'po.clr_id', '=', 'c.clr_id')
+                ->leftJoin('mbm_production.pr_challan_child as pcc', 'po.po_id', '=', 'pcc.po_id')
+                ->leftJoin('mbm_production.pr_challan_master as pcm', 'pcc.pr_challan_master_id', '=', 'pcm.id')
+                ->whereBetween('po.po_ex_fty', [$request->prod_start_date, $request->prod_end_date])
+                ->where('o.mr_buyer_b_id', $request->b_id)
+                ->where(function ($query) {
+                    $query->whereNull('pcm.challan_type')
+                        ->orWhere('pcm.challan_type', 0);
+                })
+                ->groupBy('po.po_id')
+                ->get();
+            return $this->response->jsonRespond($getPoList, '');
+        } catch (\Exception $e) {
+            return $this->response->jsonRespond([], $e->getMessage(), 'error', 500);
+        }
+    }
 
 }

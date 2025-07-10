@@ -10,8 +10,9 @@ use App\Models\Wash\BookingMaster;
 use App\Models\Commercial\CmPiMaster;
 use App\Models\Merch\CmPiDetail;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use DB, Auth;
+use DB, Auth, File;
 class PiController extends Controller{
+
     public function index(){
     	return view('wash.pi.index');
     }
@@ -27,6 +28,7 @@ class PiController extends Controller{
         ->leftJoin('mbmcomm.import_child as ic', 'ic.cm_pi_master_id', 'pm.id')
         ->select(
             'pm.id',
+            'pm.status',
             'pm.pi_no',
             'pm.total_pi_qty as pi_qty',
             'pm.total_pi_value as pi_value',
@@ -50,7 +52,7 @@ class PiController extends Controller{
             $q->where('pm.buyer_id', $req->buyer_id);
         })
         ->when($req->supplier_id, function($q) use($req){
-            $q->where('pm.supplier_id', $req->supplier_id);
+            $q->where('pm.mr_supplier_sup_id', $req->supplier_id);
         });
 
         if ($req->per_page == 'All' && $qry->count() > 0) {
@@ -66,7 +68,14 @@ class PiController extends Controller{
     }
 
     public function create($id = null){
-        $data['qry'] = $id ? BookingMaster::with(['bookings.item', 'bookings.uom', 'booking_details.order.style', 'booking_details.item'])->find($id) : null;
+        $data['dinfo'] = [
+            'title' => 'PI Create',
+            'summary' => 'Booking Summary',
+            'details' => 'Booking Details',
+            'status' => 0
+        ];
+        $data['info'] = '';
+        $data['qry'] = $id ? BookingMaster::with(['bookings.item.mr_material_sub_category', 'bookings.uom', 'booking_details.order.style', 'booking_details.item.mr_material_sub_category'])->find($id) : null;
         // return $data['qry'];
         $collection = collect($data['qry']['booking_details']);
         // Group by stone_type_id and sum the order_qty (as integer)
@@ -89,26 +98,66 @@ class PiController extends Controller{
         return view ('wash.pi.create', compact('data'));
     }
 
-    public function store(Request $req){
-        //order_id
+    public function show($id){
+        $data = $this->edit($id, 1);
+        return view ('wash.pi.view', compact('data'));
+    }
+
+    public function edit($id, $type = null){
+        $data['dinfo'] = [
+            'title' => 'PI Edit',
+            'summary' => 'PI Summary',
+            'details' => 'PI Details',
+            'status' => 1
+        ];
+        $data['info'] = CmPiMaster::with(['pi_details.item.mr_material_sub_category', 'mr_files'])->find($id);
+        $qry = BookingMaster::with(['bookings.item.mr_material_sub_category', 'bookings.uom', 'booking_details.order.style', 'booking_details.item.mr_material_sub_category'])->where('cm_pi_master_id', $id)->first();
+        $data['qry'] = $qry ?? null;
+        $collection = collect($data['qry']['booking_details']);
+        // Group by stone_type_id and sum the order_qty (as integer)
+        $data['order_qty'] = $collection->groupBy('stone_type_id')->mapWithKeys(function ($group, $key) {
+            return [
+                $key => [
+                    'stone_type_id'   => $key,
+                    'total_order_qty' => $group->sum(function ($item) {
+                        return (int) $item['order_qty'];
+                    }),
+                ]
+            ];
+        });        
+        $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
+        $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
+        $unit = unit_by_id();
+        unset($unit[4], $unit[5]);
+        $data['unit'] = $unit->values();
+        $data['uoms'] = DB::table('uom')->select('id', 'measurement_short_name')->get();
+        if($type){
+            $data['show'] = 'yes';
+            return $data;
+        }
+        return view ('wash.pi.create', compact('data'));
+    }
+
+    public function store(Request $e){
         DB::beginTransaction();
         try {
-            $req                = $req->params;
-            // dd($req);
+            $files                = $e->files;            
+            $req = (array) json_decode($e->fields);
             $bookings           = $req['bookings'];
             $booking_details    = $req['booking_details'];
             $total_pi_qty       = collect($bookings)->sum('pi_qty');
             $total_pi_value = collect($bookings)->sum(function ($item) {
+                $item = (array) $item;
                 return (float) $item['pi_qty'] * (float) $item['pi_unit_price'];
             });
-            
-            $bmQry = BookingMaster::find($bookings[0]['bm_id']);
+
+            $bmQry = BookingMaster::find($bookings[0]->bm_id);
+            $bmQry->pi_qty              = $total_pi_qty;
+            $bmQry->pi_value            = $total_pi_value;
             $bmQry->pi_no               = trim($req['pi_no']);            
             $bmQry->unit_id             = $req['unit_id'];
             $bmQry->pi_date             = $req['pi_date'];
-            $bmQry->supplier_id         = $req['supplier_id'];
-            $bmQry->pi_qty              = $total_pi_qty;
-            $bmQry->pi_value            = $total_pi_value;
+            $bmQry->supplier_id         = $req['supplier_id'];            
             $bmQry->pi_category         = $req['pi_category'];
             $bmQry->ship_mode           = $req['ship_mode'];
             $bmQry->hs_code             = $req['hs_code'];
@@ -117,12 +166,11 @@ class PiController extends Controller{
             $bmQry->tt_status           = $req['tt_status'];
             $bmQry->updated_by          = auth()->user()->id;
             if($bmQry->save()){
-                $pim = new CmPiMaster;
+                $pim = $req['id'] > 0 ? CmPiMaster::find($req['id']) : new CmPiMaster;
                 $pim->pi_no                 = trim($req['pi_no']); 
                 $pim->ship_mode             = $req['ship_mode'];
                 $pim->pi_date               = $req['pi_date'];
                 $pim->pi_category           = $req['pi_category'];
-                $pim->hs_code               = $req['hs_code'];
                 $pim->last_shipment_date    = $req['last_shipment_date'];
                 $pim->tt_payment_type       = $req['tt_payment_type'];
                 $pim->total_pi_qty          = $total_pi_qty;
@@ -135,16 +183,45 @@ class PiController extends Controller{
                 $pim->pi_type               = 6;
                 $pim->save();
 
+                $old_ids = DB::table('mr_file')->where('subject_id', $pim->id)->pluck('id');
+
+                $mr_files = []; 
+                foreach ($files as $file_ftc) {
+                    foreach ($file_ftc as $file) {
+                        $filename = time() . "-" . preg_replace('/[^a-zA-Z0-9.]/','-',$file->getClientOriginalName());
+                        $directory = 'assets/files/pi/' . date("Y") . '/' . date("m") . '/' . date("d") . '/';
+                        if (!is_dir($directory)) {
+                            mkdir($directory, 0755, true);
+                        }
+
+                        $directory = '/' . $directory;
+                        $file->move(public_path($directory), $filename);
+                        $dir = $directory . $filename;
+                        
+                        $mr_files[] = [
+                            'subject_id' => $pim->id,
+                            'subject_type' => 'PI',
+                            'file' => $dir,
+                            'original_file' => $file->getClientOriginalName()
+                        ];
+                    }
+                }
+
+                DB::table('mr_file')->insert($mr_files);
+                if(count($mr_files) > 0){
+                    DB::table('mr_file')->whereIn('id', $old_ids)->delete();
+                }                
                 BookingMaster::where('id', $bmQry->id)->update([
-                    'cm_pi_master_id' => $pim->id
+                    'cm_pi_master_id' => $req['id'] > 0 ? $req['id'] : $pim->id
                 ]);
 
                 if(count($bookings) > 0){
                     foreach($bookings as $stn_type){
-                        $bQry = Booking::find($stn_type['id']);                        
-                        $bQry->uom_id       = $stn_type['uom_id'];
-                        $bQry->pi_qty       = $stn_type['pi_qty'];
-                        $bQry->pi_unit_price    = $stn_type['pi_unit_price'];
+                        $bQry = Booking::find($stn_type->id);
+                        $bQry->hs_code      = $stn_type->hs_code;
+                        $bQry->uom_id       = $stn_type->uom_id;
+                        $bQry->pi_qty       = $stn_type->pi_qty;
+                        $bQry->pi_unit_price    = $stn_type->pi_unit_price;
                         $bQry->updated_by   = auth()->user()->id;
                         if($bQry->save()){
 
@@ -159,32 +236,37 @@ class PiController extends Controller{
 
                 if(count($booking_details) > 0){
                     foreach($booking_details as $stn_dt){
-                        $bdQry = BookingDetails::find($stn_dt['id']);                        
-                        $bdQry->pi_qty          = $stn_dt['pi_qty'];
-                        $bdQry->pi_unit_price   = $stn_dt['pi_unit_price'];
+                        $bdQry = BookingDetails::find($stn_dt->id);
+                        $bdQry->hs_code         = $stn_dt->hs_code;
+                        $bdQry->pi_qty          = $stn_dt->pi_qty;
+                        $bdQry->pi_unit_price   = $stn_dt->pi_unit_price;
                         $bdQry->updated_by      = auth()->user()->id;
                         if($bdQry->save()){
+                            $old_pids = CmPiDetail::where('pi_id', $pim->id)->get();
+                            $old_pids = collect($old_pids)->pluck('id');
 
                             $pid = new CmPiDetail;
                             $pid->pi_id = $pim->id;
-                            $pid->hs_code = $req['hs_code'];
+                            $pid->hs_code = $stn_dt->hs_code;
                             $pid->booking_id = 0;
-                            $pid->order_id = $stn_dt['order_id'];
+                            $pid->order_id = $stn_dt->order_id;
                             $pid->mr_supplier_sup_id = $req['supplier_id'];
                             $pid->mr_order_bom_costing_booking_id = 0;
                             $pid->mr_cat_item_mcat_id = 6;
-                            $pid->mr_cat_item_id = $stn_dt['stone_type_id'];
-                            $pid->req_qty       = $stn_dt['qty'];
-                            $pid->booking_qty   = $stn_dt['qty'];
-                            $pid->garments_qty  = $stn_dt['order_qty'];
-                            $pid->pi_qty        = $stn_dt['pi_qty'];
-                            $pid->pi_unit_price = $stn_dt['pi_unit_price'];
-                            $pid->bk_unit_price = $stn_dt['unit_price'];
-                            $pid->bk_value      = $stn_dt['qty'] * $stn_dt['unit_price'];
-                            $pid->pi_value      = $stn_dt['pi_qty'] * $stn_dt['pi_unit_price'];
+                            $pid->mr_cat_item_id = $stn_dt->stone_type_id;
+                            $pid->req_qty       = $stn_dt->qty;
+                            $pid->booking_qty   = $stn_dt->qty;
+                            $pid->garments_qty  = $stn_dt->order_qty;
+                            $pid->pi_qty        = $stn_dt->pi_qty;
+                            $pid->pi_unit_price = $stn_dt->pi_unit_price;
+                            $pid->bk_unit_price = $stn_dt->unit_price;
+                            $pid->bk_value      = $stn_dt->qty * $stn_dt->unit_price;
+                            $pid->pi_value      = $stn_dt->pi_qty * $stn_dt->pi_unit_price;
                             $pid->bom_type      = 'wash-stone-type';
-                            $pid->uom           = $stn_dt['uom_id'];
+                            $pid->uom           = $stn_dt->uom_id;
                             $pid->save();
+
+                            CmPiDetail::whereIn('id', $old_pids)->delete();
                         } else {
                             DB::rollback();
                             $data['error'] = true;

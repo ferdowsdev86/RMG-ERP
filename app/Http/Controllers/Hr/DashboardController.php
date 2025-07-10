@@ -241,7 +241,8 @@ class DashboardController extends Controller
         $unit_id = $request->unit_id;
         $from_date = $to_date = null;
         $from_date = date('Y-m-01',strtotime($request->date));
-        $to_date = (date('Y-m',strtotime($request->date)) == date('Y-m')) ? date('Y-m-d') : date('Y-m-t',strtotime($request->date));
+        $to_date = $request->date;
+
         $month = date('Y-m',strtotime($request->date));
         $hr_lines = DB::table('hr_line as l')
                 ->join('hr_floor as f', 'l.hr_line_floor_id', 'f.hr_floor_id')
@@ -258,7 +259,7 @@ class DashboardController extends Controller
         ->pluck('hr_floor_name', 'hr_floor_id')
         ->toArray();
 
-        $plan_data = DB::table('line_loading_hour_plan_edge as x')
+        $plan_data = DB::table('line_loading_hour_target_edge as t')
         ->select(
             'hf.hr_floor_id',
             'hf.hr_floor_name',
@@ -271,26 +272,32 @@ class DashboardController extends Controller
             DB::raw('SUM(t.working_hour) as working_hour'),
             DB::raw("CONCAT(hf.hr_floor_id,'_',t.plan_date) as floor_date")
         )
+        ->join('line_loading_hour_plan_edge as x', 't.line_loading_hour_plan_id', '=', 'x.id')
         ->join('hr_line as l', 'x.line_id', '=', 'l.hr_line_id')
         ->join('hr_floor as hf', 'l.hr_line_floor_id', '=', 'hf.hr_floor_id')
-        ->join('line_loading_hour_target_edge as t', 't.line_loading_hour_plan_id', '=', 'x.id')
-        ->where('x.plan_month_year', $month)
+
+        // ->where('x.plan_month_year', $month)
         ->where('l.hr_line_unit_id', $unit_id)
+        ->whereBetween('t.plan_date', [$from_date,$to_date])
         ->groupBy('l.hr_line_floor_id', 't.plan_date')
         ->orderBy('t.plan_date', 'asc')
         ->get();
 
-        $date_wise_data = $this->getLatestEmployeeLines($unit_id,$from_date,$to_date,$hr_lines,$plan_data);
+        $date_wise_data = $this->getLatestEmployeeLines($unit_id,$from_date,$to_date,$hr_lines,$plan_data,$to_date);
 
-        $floor_plan_data = $plan_data->groupBy('hr_floor_id')->map(function($q) use ($request){
+        $floor_plan_data = $plan_data->groupBy('hr_floor_id')->map(function($q) use ($request,$to_date){
+            $otHoursTillDate = $q->where('plan_date','<=',$to_date)->sum('ot_hour');
             return [
                 'total_month_manpower' => $q->first()->manpower,
-                'total_month_plan_hrs' => $q->sum('ot_hour'),
-                'given_date_manpower' => $q->where('plan_date',$request->date)->first()->manpower,
-                'given_date_plan_hrs' => $q->where('plan_date',$request->date)->sum('ot_hour')
+                'total_month_plan_hrs' => $otHoursTillDate,
+                'date_wise_manpower' => $q->groupBy('plan_date')->map(function($d){
+                    return (int) $d->first()->manpower;
+                })->toArray(),
+                'date_wise_plan_hrs' => $q->groupBy('plan_date')->map(function($d){
+                    return (float) number_format($d->sum('ot_hour'),2,'.','');
+                })->toArray(),
             ];
         })->all();
-
 
         $floor_data = [];
         foreach ($hr_floor as $floor_id => $floor_name) {
@@ -318,19 +325,25 @@ class DashboardController extends Controller
                 'avg_variance' => 0,
             ];
             $rate = 77.9;
-            $temp_floor_data['plan_hrs'] = $floor_plan_data[$floor_id]['total_month_plan_hrs'] ?? 0;
+            // $temp_floor_data['plan_hrs'] = $floor_plan_data[$floor_id]['total_month_plan_hrs'] ?? 0;
 
             $temp_floor_data['budget_manpower'] = $floor_plan_data[$floor_id]['total_month_manpower'] ?? 0;
 
-            $temp_floor_data['plan_cost'] = round($temp_floor_data['plan_hrs'] * $rate);
+            // $temp_floor_data['plan_cost'] = round($temp_floor_data['plan_hrs'] * $rate);
+            $temp_floor_data_plan_ot = 0;
             $temp_floor_data_actual_ot = 0;
             foreach ($date_wise_data as $value) {
-                $given_date_day_plan       = $value['day_plan'] ?? 0;
-                $given_date_day_approval       = $value['day_plan'] ?? 0;
-                $given_date_man_power       = $floor_plan_data[$floor_id]['given_date_manpower'] ?? 0;
-                $given_date_plan_ot_hrs     = $floor_plan_data[$floor_id]['given_date_plan_hrs'] ?? 0;
+
+                $day_avg_ot_hrs             = $value['plan_avg_ot_hrs'];
+                $given_date_man_power       = count($value['employees'][$floor_id] ?? []);
+                $given_date_plan_ot_hrs     = round($day_avg_ot_hrs*$given_date_man_power);
+                $given_date_day_plan        = $day_avg_ot_hrs;
+                $given_date_day_approval    = $day_avg_ot_hrs;
+
+                // $given_date_man_power       = $floor_plan_data[$floor_id]['given_date_manpower'] ?? 0;
+
                 $given_date_plan_cost       = round($given_date_plan_ot_hrs * $rate);
-                $given_date_actual_hrs      = round(collect($value['employees'][$floor_id] ?? [])->sum('ot_hour'));
+                $given_date_actual_hrs      = round(collect($value['employees'][$floor_id] ?? [])->where('status','P')->sum('ot_hour'));
                 $given_date_actual_cost     = round($given_date_actual_hrs * $rate);
                 $given_date_variance_hrs    = $given_date_actual_hrs-$given_date_plan_ot_hrs;
                 $given_date_variance_cost   = $given_date_actual_cost-$given_date_plan_cost;
@@ -346,8 +359,11 @@ class DashboardController extends Controller
                     $temp_floor_data['given_date_variance_hrs']   = $given_date_variance_hrs;
                     $temp_floor_data['given_date_variance_cost']  = $given_date_variance_cost;
                 }
+                $temp_floor_data_plan_ot += $given_date_plan_ot_hrs;
                 $temp_floor_data_actual_ot += $given_date_actual_hrs;
             }
+            $temp_floor_data['plan_hrs'] = round($temp_floor_data_plan_ot);
+            $temp_floor_data['plan_cost'] = round($temp_floor_data['plan_hrs'] * $rate);
             $temp_floor_data['actual_ot'] = round($temp_floor_data_actual_ot);
             if ($temp_floor_data['plan_hrs'] == 0 && $temp_floor_data['actual_ot'] == 0) {
                 continue;
@@ -369,8 +385,8 @@ class DashboardController extends Controller
         $avg_achieve_hrs                = number_format($total_actual_ot/($total_budget_manpower*14),2,'.','');
         $data['total'] = [
             'given_date_man_power' => collect($floor_data)->sum('given_date_man_power'),
-            'given_date_day_plan' => $total_budget_manpower > 0 ? number_format($total_given_date_plan_ot_hrs/$total_budget_manpower,2,'.','')  : 0,
-            'given_date_day_approval' => $total_budget_manpower > 0 ? number_format($total_given_date_actual_hrs/$total_budget_manpower,2,'.','')  : 0,
+            'given_date_day_plan' => $date_wise_data[$request->date]['plan_avg_ot_hrs'] ?? 0,
+            'given_date_day_approval' => $date_wise_data[$request->date]['plan_avg_ot_hrs'] ?? 0,
             'given_date_plan_ot_hrs' => $total_given_date_plan_ot_hrs,
             'given_date_plan_cost' => collect($floor_data)->sum('given_date_plan_cost'),
             'given_date_actual_hrs' => $total_given_date_actual_hrs,
@@ -391,6 +407,16 @@ class DashboardController extends Controller
         $data['floor_data'] = array_values($floor_data);
         $data['date_wise_data'] = array_values($date_wise_data);
         $data['date'] = $request->date;
+        $data['avg_ot'] = $date_wise_data[$request->date]['ot_avg'] ?? 0;
+
+        $fullMonthOTHrs = DB::table('line_loading_hour_plan_edge as llhpe')
+                ->leftJoin('line_loading_hour_target_edge as llhte', 'llhpe.id', '=', 'llhte.line_loading_hour_plan_id')
+                ->where('llhpe.unit_id', $unit_id)
+                ->where('llhpe.plan_month_year', date("Y-m",strtotime($request->date)))
+                ->sum("llhte.ot_hour");
+
+        $data['month_plan_ot_hrs'] = $fullMonthOTHrs;
+        $data['month_plan_ot_cost'] = round($fullMonthOTHrs * $rate);
 
         return response()->json($data);
 
@@ -398,35 +424,49 @@ class DashboardController extends Controller
 
      private function getLatestEmployeeLines($unit_id,$from_date,$to_date,$hr_lines,$plan_data)
     {
-        $employees = DB::table('hr_as_basic_info as h')
-        ->join('hr_benefits as b','b.ben_as_id','h.associate_id')
+        $getOtPlan = DB::table('line_loading_hour_plan_edge as llhpe')
+                ->selectRaw('llhpe.unit_id,
+                    AVG(CASE WHEN target_hour > 0 THEN (ot_hour/man_power) ELSE 0 END) as avg_ot,llhte.plan_date')
+                ->leftJoin('line_loading_hour_target_edge as llhte', 'llhpe.id', '=', 'llhte.line_loading_hour_plan_id')
+                ->where('llhpe.unit_id', $unit_id)
+                ->whereBetween('llhte.plan_date', [$from_date,$to_date])
+                ->groupBy('llhte.plan_date')
+                ->get()->keyBy('plan_date');
+
+        $employee_list = DB::table('hr_as_basic_info as h')
+            ->leftJoin('hr_benefits as b','b.ben_as_id','h.associate_id')
             ->select(
                 'h.as_id',
                 'h.associate_id',
                 'h.as_name',
                 'h.as_line_id as default_line_id',
-                'h.as_section_id','b.ben_basic'
+                'h.as_section_id',
+                'b.ben_basic',
+                'h.as_doj', 'h.as_status', 'h.as_status_date', 'h.shift_roaster_status'
             )
-            ->where([['h.as_ot', 1],['h.as_unit_id',$unit_id]])
-            ->where(function($q) use ($from_date){
-                $q->where(function($qa){
-                    $qa->where('h.as_status',1);
-                });
-                $q->orWhere(function($qa) use ($from_date){
-                    $qa->whereIn('h.as_status',[2,3,4,5,6,7,8]);
-                    $qa->where('h.as_status_date' , '>=', $from_date);
-                });
-            })
-            ->get()
-            ->keyBy('as_id');
+            ->where('h.as_ot',1)
+            // ->where('h.as_doj', '<=', $from_date)
+            ->where([['h.as_unit_id',$unit_id]])
+            // ->where(function($q) use ($from_date){
+            //     $q->where(function($qa){
+            //         $qa->where('h.as_status',1);
+            //     });
+            //     $q->orWhere(function($qa) use ($from_date){
+            //         $qa->whereIn('h.as_status',[2,3,4,5,6,7,8]);
+            //         $qa->where('h.as_status_date' , '>', $from_date);
+            //     });
+            // })
+            ->get();
+            // ->keyBy('as_id');
 
-        $associateIds = $employees->pluck('associate_id')->toArray();
+
+        $associateIds = $employee_list->pluck('associate_id')->toArray();
 
         $table_name = get_att_table($unit_id);
 
         // Fetch attendance data
         $attendance = DB::table($table_name)
-        ->whereIn('as_id',array_keys($employees->toArray()))
+        // ->whereIn('as_id',array_keys($employee_list->toArray()))
         ->whereBetween('in_date',[$from_date,$to_date])
         ->whereNotNull('line_id')
         ->select('as_id', 'in_date', 'line_id','ot_hour',DB::raw("CONCAT(in_date,'_',as_id) as date_as_id"))
@@ -494,13 +534,21 @@ class DashboardController extends Controller
 
         while ($startDate <= $endDate) {
             $dateStr = $startDate->format('Y-m-d');
+            $dateWiseEmployees = $employee_list->filter(function ($e) use ($dateStr) {
+                    if ($e->as_doj > $dateStr) return false;
+                    if ($e->as_status == 1) return true;
+                    return in_array($e->as_status, [2,3,4,5,6,7,8]) && $e->as_status_date > $dateStr;
+                })->values();
+
+            $total_emp = $dateWiseEmployees->count();
             if (!in_array($dateStr, $holidays)) {
-                $employees = $employees->map(function ($employee) use ($dateStr, $attendance, $stations, $leaves,$hr_lines) {
+                $employees = $dateWiseEmployees->map(function ($employee) use ($dateStr, $attendance, $stations, $leaves,$hr_lines) {
                         $employee = (array) $employee;
                         $employee['ot_hour'] = 0;
                         $employee['per_hr_ot_cost'] = ($employee['ben_basic']/208)*2;
                         $employee['ot_cost'] = 0;
                         // Check attendance
+
                         if (isset($attendance[$dateStr.'_'.$employee['as_id']])) {
                             $emp = $attendance[$dateStr.'_'.$employee['as_id']];
                             $employee['line_id'] = $emp->line_id;
@@ -539,25 +587,45 @@ class DashboardController extends Controller
                         $employee['floor_id'] = $hr_lines[$employee['line_id']]->hr_line_floor_id ?? null;
                         $employee['floor_name'] = $hr_lines[$employee['line_id']]->hr_floor_name ?? null;
                         return $employee;
-                    })->where('status','P')->values();
-                $ot_emp = $employees->count();
-                $ot_hrs = round($employees->sum('ot_hour'));
-                $ot_cost = round($employees->sum('ot_cost'));
+                    })->values();
+
+                $ot_emp = $employees->where('status','P')->count();
+                $ot_hrs = round($employees->where('status','P')->sum('ot_hour'));
+                $ot_cost = round($employees->where('status','P')->sum('ot_cost'));
                 $ot_avg = $ot_emp > 0 ? number_format($ot_hrs/$ot_emp,2,'.','') : 0;
 
-                $plan_manpower = collect($plan_data)->where('plan_date',$dateStr)->sum('manpower');
-                $plan_ot_hour = round(collect($plan_data)->where('plan_date',$dateStr)->sum('ot_hour'));
-                $day_plan_avg_ot = $plan_manpower > 0 ? number_format($plan_ot_hour/$plan_manpower,2,'.','') : 0;
+                // $plan_manpower = collect($plan_data)->where('plan_date',$dateStr)->sum('manpower');
+
+                // $plan_ot_hour = round(collect($plan_data)->where('plan_date',$dateStr)->sum('ot_hour'));
+                // $day_plan_avg_ot = $ot_emp > 0 ? number_format($plan_ot_hour/$ot_emp,2,'.','') : 0;
+                // $day_plan_avg_ot = $plan_manpower > 0 ? number_format($plan_ot_hour/$plan_manpower,2,'.','') : 0;
+                $avgOThrs = number_format($getOtPlan[$dateStr]->avg_ot ?? 0,2,'.','');
                 $dateWiseData[$dateStr] = [
                     'date' => $dateStr,
                     'employees' => $employees->groupBy('floor_id')->all(),
+                    'total_ot_emp' => $total_emp,
                     'ot_emp' => $ot_emp,
                     'ot_hrs' => $ot_hrs,
                     'ot_cost' => $ot_cost,
                     'ot_avg' => $ot_avg,
-                    'day_plan' => $day_plan_avg_ot,
-                    'variance' => number_format($ot_avg - $day_plan_avg_ot,2,'.','')
+                    'plan_ot_hour' => round($avgOThrs * $ot_emp),
+                    'plan_avg_ot_hrs' => $avgOThrs,
+                    'variance' => number_format($ot_avg - $avgOThrs,2,'.','')
                 ];
+
+                // if($dateStr == '2025-07-06')
+                // {
+                //     dd([
+                //         'total_ot_emp' => $total_emp,
+                //         'ot_emp' => $ot_emp,
+                //         'ot_hrs' => $ot_hrs,
+                //         'ot_cost' => $ot_cost,
+                //         'ot_avg' => $ot_avg,
+                //         'plan_ot_hour' => round($avgOThrs * $ot_emp),
+                //         'plan_avg_ot_hrs' => $avgOThrs,
+                //         'variance' => number_format($ot_avg - $avgOThrs,2,'.','')
+                //     ]);
+                // }
             }
             $startDate->addDay();
         }

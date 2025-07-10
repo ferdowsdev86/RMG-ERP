@@ -366,7 +366,7 @@ class SupplierLedgerController extends Controller
             DB::raw("sum(case when e.date >= '". $_30days ."' then (br.amount - br.total_paid) else 0 end) as due_30"),
             DB::raw("sum(case when e.date >= '". $_60days ."' and e.date <= '". $_30days1."' then (br.amount - br.total_paid) else 0 end) as due_60"),
             DB::raw("sum(case when e.date >= '". $_90days ."' and e.date <= '". $_60days1."' then (br.amount - br.total_paid) else 0 end) as due_90"),
-            DB::raw("sum(case when e.date < '". $_90days ."' then (br.amount - br.total_paid) else 0 end) as due_120"),
+            DB::raw("sum(case when e.date < '". $_90days ."' and e.date > '2024-10-30' then (br.amount - br.total_paid) else 0 end) as due_120"),
             DB::raw('sum(br.amount - br.total_paid) as total'),
         )
         ->havingRaw('total > 0')
@@ -396,7 +396,7 @@ class SupplierLedgerController extends Controller
                 DB::raw("sum(case when bm.audit_date >= '". $_30days ."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_30"),
                 DB::raw("sum(case when bm.audit_date >= '". $_60days ."' and bm.audit_date <= '". $_30days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_60"),
                 DB::raw("sum(case when bm.audit_date >= '". $_90days ."' and bm.audit_date <= '". $_60days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_90"),
-                DB::raw("sum(case when bm.audit_date < '". $_90days ."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_120"),
+                DB::raw("sum(case when bm.audit_date < '". $_90days ."' and bm.audit_date > '2024-10-30' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_120"),
                 DB::raw('sum(bm.bill_amount - bm.paid_amount) as total'),
             )
             ->havingRaw('total > 0')
@@ -428,15 +428,16 @@ class SupplierLedgerController extends Controller
         // return $data;
         $data = collect($data)->groupBy('id', true)->map(function($q, $k){
             $reFirst = $q->first();
+            $q_clc = collect($q);
             $rs = (object)[];
             $rs->id = $k;
-            $rs->bill_amount = collect($q)->sum('bill_amount') ?? 0;
-            $rs->paid_amount = collect($q)->sum('paid_amount') ?? 0;
-            $rs->due_30 = collect($q)->sum('due_30') ?? 0;
-            $rs->due_60 = collect($q)->sum('due_60') ?? 0;
-            $rs->due_90 = collect($q)->sum('due_90') ?? 0;
-            $rs->due_120 = collect($q)->sum('due_120') ?? 0;
-            $rs->total = collect($q)->sum('total') ?? 0;
+            $rs->bill_amount = $q_clc->sum('bill_amount') > 0 ? $q_clc->sum('bill_amount') : 0;
+            $rs->paid_amount = $q_clc->sum('paid_amount') > 0 ? $q_clc->sum('paid_amount') : 0;
+            $rs->due_30 = $q_clc->sum('due_30') > 0 ? $q_clc->sum('due_30') : 0;
+            $rs->due_60 = $q_clc->sum('due_60') > 0 ? $q_clc->sum('due_60') : 0;
+            $rs->due_90 = $q_clc->sum('due_90') > 0 ? $q_clc->sum('due_90') : 0;
+            $rs->due_120 = $q_clc->sum('due_120') > 0 ? $q_clc->sum('due_120') : 0;
+            $rs->total = $q_clc->sum('total') > 0 ? $q_clc->sum('total') : 0;
             return $rs;
         });//->sortBy('name');
         $arr = [];
@@ -459,45 +460,7 @@ class SupplierLedgerController extends Controller
         usort($arr, function ($a, $b) {
             return strcmp($a['name'], $b['name']);
         });
-
-        // return $arr;
-        // $arr = [];
-        // foreach($brcv as $ftc1){
-        //     $sup_name = "";
-        //     if(isset($get_suppliers[$ftc1->id])){
-        //         $sup_name = $get_suppliers[$ftc1->id]['name'];
-        //     }
-        //     if(!isset($rsltIds[$ftc1->id]) && $sup_name) {
-        //         $arr[] = [
-        //             'name' => $sup_name,
-        //             'id' => $ftc1->id,
-        //             'bill_amount' => $ftc1->bill_amount,
-        //             'paid_amount' => $ftc1->paid_amount,
-        //             'due_30' => $ftc1->due_30,
-        //             'due_60' => $ftc1->due_60,
-        //             'due_90' => $ftc1->due_90,
-        //             'due_120' => $ftc1->due_120,
-        //             'total' => $ftc1->total,
-        //         ];
-        //     }
-            
-        //     foreach($rslt as $ftc2){
-        //         if($ftc2->id == $ftc1->id){
-        //             $arr[] = [
-        //                 'name' => $ftc2->name,
-        //                 'id' => $ftc2->id,
-        //                 'bill_amount' => $ftc2->bill_amount + $ftc1->bill_amount,
-        //                 'paid_amount' => $ftc2->paid_amount + $ftc1->paid_amount,
-        //                 'due_30' => $ftc2->due_30 + $ftc1->due_30,
-        //                 'due_60' => $ftc2->due_60 + $ftc1->due_60,
-        //                 'due_90' => $ftc2->due_90 + $ftc1->due_90,
-        //                 'due_120' => $ftc2->due_120 + $ftc1->due_120,
-        //                 'total' => $ftc2->total + $ftc1->total,
-        //             ];    
-        //         }
-        //     } 
-        // }
-        // dd($arr);
+        
         $clc = collect($arr);
         $total_due_30 = $clc->sum('due_30');
         $total_due_60 = $clc->sum('due_60');
@@ -518,7 +481,7 @@ class SupplierLedgerController extends Controller
             DB::raw("sum(case when e.date >= '". $_30days ."' then (br.amount - br.total_paid) else 0 end) as due_30"),
             DB::raw("sum(case when e.date >= '". $_60days ."' and e.date <= '". $_30days1."' then (br.amount - br.total_paid) else 0 end) as due_60"),
             DB::raw("sum(case when e.date >= '". $_90days ."' and e.date <= '". $_60days1."' then (br.amount - br.total_paid) else 0 end) as due_90"),
-            DB::raw("sum(case when e.date < '". $_90days ."' then (br.amount - br.total_paid) else 0 end) as due_120"),
+            DB::raw("sum(case when e.date < '". $_90days ."' and e.date > '2024-10-30' then (br.amount - br.total_paid) else 0 end) as due_120"),
             DB::raw('sum(br.amount - br.total_paid) as total'),
         )
         ->havingRaw('total > 0')
@@ -539,7 +502,7 @@ class SupplierLedgerController extends Controller
             DB::raw("sum(case when bm.audit_date >= '". $_30days ."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_30"),
             DB::raw("sum(case when bm.audit_date >= '". $_60days ."' and bm.audit_date <= '". $_30days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_60"),
             DB::raw("sum(case when bm.audit_date >= '". $_90days ."' and bm.audit_date <= '". $_60days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_90"),
-            DB::raw("sum(case when bm.audit_date < '". $_90days ."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_120"),
+            DB::raw("sum(case when bm.audit_date < '". $_90days ."' and bm.audit_date > '2024-10-30' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_120"),
             DB::raw('sum(bm.bill_amount - bm.paid_amount) as total'),
         )
         ->where('bm.status', '2')
@@ -672,7 +635,7 @@ class SupplierLedgerController extends Controller
             DB::raw("sum(case when e.date >= '". $_30days ."' then (br.amount - br.total_paid) else 0 end) as due_30"),
             DB::raw("sum(case when e.date >= '". $_60days ."' and e.date <= '". $_30days1."' then (br.amount - br.total_paid) else 0 end) as due_60"),
             DB::raw("sum(case when e.date >= '". $_90days ."' and e.date <= '". $_60days1."' then (br.amount - br.total_paid) else 0 end) as due_90"),
-            DB::raw("sum(case when e.date < '". $_90days ."' then (br.amount - br.total_paid) else 0 end) as due_120"),
+            DB::raw("sum(case when e.date < '". $_90days ."' and e.date > '2024-10-30' then (br.amount - br.total_paid) else 0 end) as due_120"),
             DB::raw('sum(br.amount - br.total_paid) as total'),
         )
         ->selectRaw("'sb' AS get_bill_type")
@@ -697,13 +660,13 @@ class SupplierLedgerController extends Controller
                 'po_no' => '',
                 'name' => $sup_name,
                 'date' => $brcv_ftc->date,
-                'bill_amount' => $brcv_ftc->bill_amount,
-                'paid_amount' => $brcv_ftc->paid_amount,
-                'due_30' => $brcv_ftc->due_30,
-                'due_60' => $brcv_ftc->due_60,
-                'due_90' => $brcv_ftc->due_90,
-                'due_120' => $brcv_ftc->due_120,
-                'amount' => $brcv_ftc->total,
+                'bill_amount' => $brcv_ftc->bill_amount > 0 ? $brcv_ftc->bill_amount : 0,
+                'paid_amount' => $brcv_ftc->paid_amount > 0 ? $brcv_ftc->paid_amount : 0,
+                'due_30' => $brcv_ftc->due_30 > 0 ? $brcv_ftc->due_30 : 0,
+                'due_60' => $brcv_ftc->due_60 > 0 ? $brcv_ftc->due_60 : 0,
+                'due_90' => $brcv_ftc->due_90 > 0 ? $brcv_ftc->due_90 : 0,
+                'due_120' => $brcv_ftc->due_120 > 0 ? $brcv_ftc->due_120 : 0,
+                'amount' => $brcv_ftc->total > 0 ? $brcv_ftc->total : 0,
             ];
         }
 
@@ -741,7 +704,7 @@ class SupplierLedgerController extends Controller
                     DB::raw("sum(case when bm.audit_date >= '". $_30days ."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_30"),
                     DB::raw("sum(case when bm.audit_date >= '". $_60days ."' and bm.audit_date <= '". $_30days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_60"),
                     DB::raw("sum(case when bm.audit_date >= '". $_90days ."' and bm.audit_date <= '". $_60days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_90"),
-                    DB::raw("sum(case when bm.audit_date < '". $_90days ."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_120"),
+                    DB::raw("sum(case when bm.audit_date < '". $_90days ."' and bm.audit_date > '2024-10-30' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_120"),
                     DB::raw('sum(bm.bill_amount - bm.paid_amount) as due_amount'),
                 )
                 ->selectRaw("'po' AS get_bill_type")
@@ -759,13 +722,13 @@ class SupplierLedgerController extends Controller
                     'project_id' => $rslt_ftc->project_id,
                     'po_no' => $rslt_ftc->po_no,
                     'name' => $rslt_ftc->name,
-                    'bill_amount' => $rslt_ftc->bill_amount,
-                    'paid_amount' => $rslt_ftc->paid_amount,
-                    'due_30' => $rslt_ftc->due_30,
-                    'due_60' => $rslt_ftc->due_60,
-                    'due_90' => $rslt_ftc->due_90,
-                    'due_120' => $rslt_ftc->due_120,
-                    'amount' => $rslt_ftc->due_amount,
+                    'bill_amount' => $rslt_ftc->bill_amount > 0 ? $rslt_ftc->bill_amount : 0,
+                    'paid_amount' => $rslt_ftc->paid_amount > 0 ? $rslt_ftc->paid_amount : 0,
+                    'due_30' => $rslt_ftc->due_30 > 0 ? $rslt_ftc->due_30 : 0,
+                    'due_60' => $rslt_ftc->due_60 > 0 ? $rslt_ftc->due_60 : 0,
+                    'due_90' => $rslt_ftc->due_90 > 0 ? $rslt_ftc->due_90 : 0,
+                    'due_120' => $rslt_ftc->due_120 > 0 ? $rslt_ftc->due_120 : 0,
+                    'amount' => $rslt_ftc->due_amount > 0 ? $rslt_ftc->due_amount : 0,
                 ];
             }    
         }        

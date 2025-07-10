@@ -74,7 +74,7 @@ class SewingWIPReportController extends Controller
                                 ->select('pt.id as pt_id', 'dp.prod_date',
                                 'h.hr_line_name', 'h.hr_line_id', 'h.serial','h.hr_line_floor_id',
                                 'o.mr_buyer_b_id as b_id','p.mr_order_entry_order_id as order_id','o.order_code', 'p.po_id', 'p.po_no', 'p.po_qty',
-                                'dp.os_order_id','os.os_order_code','os.style',
+                                'dp.os_order_id','os.os_order_code','os.style','dp.clr_qty',
                                 'p.po_ex_fty','dp.clr_id','dp.stl_id', 'dp.prod_qty','dp.reject_qty', 'dp.status','sc.is_sewing_close',
                                 DB::raw("DATE_FORMAT(sc.sewing_close_at,'%Y-%m-%d') as close_date"),
                                 DB::raw("CONCAT(dp.po_id,'_',p.mr_order_entry_order_id,IFNULL(dp.os_order_id,0)) as po_order_os_order"))

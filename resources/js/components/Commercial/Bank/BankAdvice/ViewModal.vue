@@ -1,6 +1,6 @@
 <template>
   <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" >
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
                 <div class="modal-content">
                     <div class="modal-header">
                         <div class="row">
@@ -81,58 +81,69 @@
                                     </tr>
                                 </tbody>
                             </table>
-                             <table class="table table-bordered" id="invoice_table">
-                                <tbody>
-                                   <tr>
-                                        <td class="text-center"><b>SL.</b></td>
-                                        <td class="text-center"><b>Invoice No.</b></td>
-                                        <td class="text-center"><b>Value</b></td>
-                                        <td class="text-center"><b>Rim Value</b></td>
-                                        <td class="text-center"><b>FC Amount</b></td>
-                                        <td class="text-center"><b>CD Amount</b></td>
-                                        <td class="text-center"><b>FCY Amount</b></td>
-                                        <td class="text-center"><b>Tax At Source</b></td>
-                                        <td class="text-center"><b>Rmg Fund</b></td>
-                                        <td class="text-center"><b>Fcc Charge</b></td>
-                                        <td class="text-center"><b>Dad Amount</b></td>
-                                        <td class="text-center"><b>Rate</b></td>
-                                        <td class="text-center"><b>RDT</b></td>
-                                    </tr>
-                                    <tr v-show="item.invoice_list.length" v-for="(invoice,i) in item.invoice_list" :key="i">
-                                        <td class="text-center">{{ i+1 }}</td>
-                                        <td class="text-center">{{ invoice.invoice_no }}</td>
-                                        <td class="text-right">{{ invoice.invoice_value }}</td>
-                                        <td class="text-right">{{ invoice.rim_value }}</td>
-                                        <td class="text-right">{{ invoice.fc_amount }}</td>
-                                        <td class="text-right">{{ invoice.cd_amount }}</td>
-                                        <td class="text-right">{{ invoice.fcy_amount }}</td>
-                                        <td class="text-right">{{ invoice.tax_at_source }}</td>
-                                        <td class="text-right">{{ invoice.rmg_fund }}</td>
-                                        <td class="text-right">{{ invoice.fcc_charge }}</td>
-                                        <td class="text-right">{{ invoice.dad_amount }}</td>
-                                        <td class="text-right">{{ invoice.rate }}</td>
-                                        <td class="text-center">{{ invoice.rdt }}</td>
-                                    </tr>
-                                    <tr v-show="!item.invoice_list.length">
-                                        <td colspan="13" class="text-center text-danger">No Data Available</td>
-                                    </tr>
-                                </tbody>
-                                <tfoot>
+                            <div class="table-responsive">
+                                 <table class="table table-bordered" id="invoice_table">
+                                    <tbody>
                                     <tr>
-                                        <td colspan="2"><b>Total</b></td>
-                                        <td class="text-right"><b>{{ item.total_invoice_value }}</b></td>
-                                        <td class="text-right"><b>{{ item.total_rim_value }}</b></td>
-                                        <td class="text-right"><b>{{ item.total_fc_amount }}</b></td>
-                                        <td class="text-right"><b>{{ item.total_cd_amount }}</b></td>
-                                        <td class="text-right"><b>{{ item.total_fcy_amount }}</b></td>
-                                        <td class="text-right"><b>{{ item.total_tax_at_source }}</b></td>
-                                        <td class="text-right"><b>{{ item.total_rmg_fund }}</b></td>
-                                        <td class="text-right"><b>{{ item.total_fcc_charge }}</b></td>
-                                        <td class="text-right"><b>{{ item.total_dad_amount }}</b></td>
-                                        <td colspan="2"></td>
-                                    </tr>
-                                </tfoot>
-                            </table>
+                                            <td class="text-center"><b>SL.</b></td>
+                                            <td class="text-center"><b>Invoice No.</b></td>
+                                            <td class="text-center"><b>Value ($)</b></td>
+                                            <td class="text-center"><b>Rim Value ($)</b></td>
+                                            <td class="text-center"><b>FC Amount ($)</b></td>
+                                            <td class="text-center"><b>CD Amount ($)</b></td>
+                                            <td class="text-center"><b>FCY Amount</b></td>
+                                            <td class="text-center"><b>Tax At Source (৳)</b></td>
+                                            <td class="text-center"><b>Rmg Fund (৳)</b></td>
+                                            <td class="text-center"><b>Fcc Charge ($)</b></td>
+                                            <td class="text-center"><b>Dad Amount ($)</b></td>
+                                            <td class="text-center" style="width:95px;"><b>Disc. Amount($)</b></td>
+                                            <td class="text-center" style="width:70px;"><b>Int. Rate (%) ($)</b></td>
+                                            <td class="text-center"><b>Int. Amount ($)</b></td>
+                                            <td class="text-center"><b>Rate (৳)</b></td>
+                                            <td class="text-center"><b>RDT</b></td>
+                                        </tr>
+                                        <tr v-show="item.invoice_list.length" v-for="(invoice,i) in item.invoice_list" :key="i">
+                                            <td class="text-center">{{ i+1 }}</td>
+                                            <td class="text-center">{{ invoice.invoice_no }}</td>
+                                            <td class="text-right">{{ invoice.invoice_value }}</td>
+                                            <td class="text-right">{{ invoice.rim_value }}</td>
+                                            <td class="text-right">{{ invoice.fc_amount }}</td>
+                                            <td class="text-right">{{ invoice.cd_amount }}</td>
+                                            <td class="text-right">{{ invoice.fcy_amount }}</td>
+                                            <td class="text-right">{{ invoice.tax_at_source }}</td>
+                                            <td class="text-right">{{ invoice.rmg_fund }}</td>
+                                            <td class="text-right">{{ invoice.fcc_charge }}</td>
+                                            <td class="text-right">{{ invoice.dad_amount }}</td>
+                                            <td class="text-right">{{ invoice.discount_amount }}</td>
+                                            <td class="text-right">{{ invoice.interest_rate }}</td>
+                                            <td class="text-right">{{ invoice.interest_amount }}</td>
+                                            <td class="text-right">{{ invoice.rate }}</td>
+                                            <td class="text-center">{{ invoice.rdt }}</td>
+                                        </tr>
+                                        <tr v-show="!item.invoice_list.length">
+                                            <td colspan="16" class="text-center text-danger">No Data Available</td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="2"><b>Total</b></td>
+                                            <td class="text-right"><b>{{ item.total_invoice_value }}</b></td>
+                                            <td class="text-right"><b>{{ item.total_rim_value }}</b></td>
+                                            <td class="text-right"><b>{{ item.total_fc_amount }}</b></td>
+                                            <td class="text-right"><b>{{ item.total_cd_amount }}</b></td>
+                                            <td class="text-right"><b>{{ item.total_fcy_amount }}</b></td>
+                                            <td class="text-right"><b>{{ item.total_tax_at_source }}</b></td>
+                                            <td class="text-right"><b>{{ item.total_rmg_fund }}</b></td>
+                                            <td class="text-right"><b>{{ item.total_fcc_charge }}</b></td>
+                                            <td class="text-right"><b>{{ item.total_dad_amount }}</b></td>
+                                            <td class="text-right"><b>{{ item.total_discount_amount }}</b></td>
+                                            <td></td>
+                                            <td class="text-right"><b>{{ item.total_interest_amount }}</b></td>
+                                            <td colspan="2"></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
                         </div>
 
                     </div>
@@ -181,5 +192,9 @@ export default {
   background-color: inherit;
   z-index: 1055;
 }
-
+#invoice_table th,
+#invoice_table td{
+    white-space: nowrap;
+    font-size: 11px;
+}
 </style>

@@ -10,6 +10,7 @@ use App\Models\Merch\CmPiDetail;
 use App\Models\Merch\CmPiDetailCash;
 use App\Models\Merch\CmPiMasterTT;
 use App\Models\Merch\CmPiMasterLC;
+use App\Models\Merch\MrFile;
 use App\Models\Commercial\CmFile;
 use App\Models\Merch\MrCommonApproval;
 use Illuminate\Database\Eloquent\Model;
@@ -35,6 +36,9 @@ class CmPiMaster extends Model
     protected static $logOnlyDirty = true;
 
 
+    public function mr_files(){
+    	return $this->hasMany(MrFile::class, 'subject_id','id');
+    }
 
     public function pi_master_bom(){
     	return $this->hasMany(CmPiBom::class, 'cm_pi_master_id','id');

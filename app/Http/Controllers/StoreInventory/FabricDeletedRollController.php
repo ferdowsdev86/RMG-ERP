@@ -45,11 +45,17 @@ class FabricDeletedRollController extends Controller
             return view("store_inventory.reports.deleted-rolls", compact('data'));
         }
 
-        $deletedRoll = FabricRollDelete::whereHas('roll', function ($query) {
-            $query->where('unit_id', request()->unit_id)->where('roll_type', FabricColorRoll::FABRIC_DELETE); // Filter the related 'roll' records by unit_id
-        })->with(['roll' => function ($query) {
-            $query->where('unit_id', request()->unit_id); // Apply the same filter while eager loading the relationship
-        }]);
+        $search = json_decode(request()->search ?? '{}', true);
+
+        // dd($search);
+
+        $deletedRoll = FabricRollDelete::whereHas('roll', function ($query) use ($search) {
+            $query->where('unit_id', request()->unit_id)->where('roll_type', FabricColorRoll::FABRIC_DELETE)
+                ->when(!empty($search['roll_no']), fn($q) => $q->where('roll_no', $search['roll_no']));
+        })
+        ->when(!empty($search['challan_no']), fn($q) => $q->whereHas('gateIn', fn($g) => $g->where('challan_no', $search['challan_no'])))
+        ->with(['roll', 'gateIn']);
+
         if (request()->action == 'download' && request()->format == 'excel') {
             return (
                 new FastExcel($deletedRoll->get()->map(function ($roll) {

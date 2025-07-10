@@ -50,7 +50,7 @@
       <report-index :attributes="{{ json_encode($request) }}"></report-index>
    </div>
     @php
-        $employee = auth()->user()->employee;
+        $employee = auth()->user()?auth()->user()->employee:null;
         $imagePath = '/assets/images/user/09.jpg';
 
         if ($employee) {

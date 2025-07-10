@@ -791,7 +791,7 @@ class CutPlanController extends Controller
             })->sortBy('sorting_no');
         }else{
             $po_size_list = collect($po_size_list)->map(function($q) use ($po_id_wise,$pr_cutting_size,$size_sorting, $sizeCategory,$buyer_id, $ordWiseGender){
-
+                $old = $q->size_no;
                 $country = $po_id_wise[$q->po_id]->cnt_name;
 
                 $orderId = $po_id_wise[$q->po_id]->order_id;
@@ -816,7 +816,7 @@ class CutPlanController extends Controller
                 }
 
                 // $q->size_no = isset($pr_cutting_size[$country][$q->size_no][0]) ? $pr_cutting_size[$country][$q->size_no][0]->digit_size : $q->size_no;
-                if($buyer_id == 51 && strpos($q->size_no, '/') !== false)
+                if(in_array($buyer_id,[51,54]) && strpos($q->size_no, '/') !== false)
                 {
                     $size = $q->size_no;
                     $q->ins_group = null;
@@ -845,7 +845,6 @@ class CutPlanController extends Controller
                 }
                 return $q;
             })->sortBy('size_no');
-            // dd($po_size_list);
         }
 
         $inseamPluck = collect($po_size_list)->pluck('inseam');
@@ -3084,7 +3083,7 @@ class CutPlanController extends Controller
                                         if((isset($value['initial_status']) && $value['initial_status'] == true)){
                                             continue;
                                         }
-                                        
+
                                         $cutShades[] = $value;
                                     }
                                     $cutMarkSet[$key][] = ['qty'=>$cutQty, 'ratio'=>$remainCut+1, 'shades'=> $cutShades];
@@ -3108,9 +3107,9 @@ class CutPlanController extends Controller
                                 $shades = [];
                                 $bundles = [];
                                 if((int)$value > 0){
-                                    
+
                                     if(isset($pd->sizes[$key]->size_extra_qty) && $pd->sizes[$key]->size_extra_qty > 0){
-                                        
+
                                         $st_total_plies = $cutMarkSet[$key][$shadeKey]['qty']??0;
                                         $sizeQty = $pd->sizes[$key]->size_extra_qty;
                                         if($sizeQty >= $st_total_plies){
@@ -3250,7 +3249,7 @@ class CutPlanController extends Controller
 
                     return $q;
                 });
-            
+
             $markerRecode = collect($markerRecode)->where('id', $request->cutting_id);
             // dd($markerRecode, $markerRecode);
             if(isset($request->start_ply) && isset($request->bundle_no) && (int)$request->start_ply > 0 && (int)$request->bundle_no > 0){
@@ -3547,7 +3546,7 @@ class CutPlanController extends Controller
                 }
                 $cutMarkerSizeIds[] = $marker->cp_marker_id;
             }
-            
+
             if($counter > 0)
             {
                 // CutPlanMarker::whereIn('id',$cutMarkerSizeIds)->update(['bg_lock_status' => 1]);

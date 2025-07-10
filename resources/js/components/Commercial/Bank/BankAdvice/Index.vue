@@ -231,19 +231,19 @@
                                                     <tr>
                                                         <td class="text-center"><b>SL.</b></td>
                                                         <td class="text-center"><b>Invoice No.</b></td>
-                                                        <td class="text-center"><b>Value</b></td>
-                                                        <td class="text-center"><b>Rim Value</b></td>
-                                                        <td class="text-center" style="width:95px;"><b>Fc Amount</b></td>
-                                                        <td class="text-center" style="width:90px;"><b>Cd Amount</b></td>
-                                                        <td class="text-center"><b>FCY Amount</b></td>
-                                                        <td class="text-center"><b>Tax At Source (BDT)</b></td>
-                                                        <td class="text-center"><b>Rmg Fund (BDT)</b></td>
-                                                        <td class="text-center"><b>Fcc Charge</b></td>
-                                                        <td class="text-center"><b>Dad Amount</b></td>
-                                                        <td class="text-center" style="width:95px;"><b>Disc. Amount</b></td>
-                                                        <td class="text-center" style="width:70px;"><b>Int. Rate (%)</b></td>
-                                                        <td class="text-center"><b>Int. Amount</b></td>
-                                                        <td class="text-center" style="width:80px;"><b>Rate</b></td>
+                                                        <td class="text-center"><b>Value ($)</b></td>
+                                                        <td class="text-center"><b>Rim Value ($)</b></td>
+                                                        <td class="text-center" style="width:95px;"><b>Fc Amount ($)</b></td>
+                                                        <td class="text-center" style="width:90px;"><b>Cd Amount ($)</b></td>
+                                                        <td class="text-center"><b>FCY Amount ($)</b></td>
+                                                        <td class="text-center"><b>Tax At Source (৳)</b></td>
+                                                        <td class="text-center"><b>Rmg Fund (৳)</b></td>
+                                                        <td class="text-center"><b>Fcc Charge ($)</b></td>
+                                                        <td class="text-center"><b>Dad Amount ($)</b></td>
+                                                        <td class="text-center" style="width:95px;"><b>Disc. Amount ($)</b></td>
+                                                        <td class="text-center" style="width:70px;"><b>Int. Rate (%) ($)</b></td>
+                                                        <td class="text-center"><b>Int. Amount ($)</b></td>
+                                                        <td class="text-center" style="width:80px;"><b>Rate (৳)</b></td>
                                                         <td class="text-center"><b>RDT</b></td>
                                                         <td class="text-center" v-if="modalType === 'Add'">
                                                             <input type="checkbox" v-model="isCheckAll" @click='checkAll()'>

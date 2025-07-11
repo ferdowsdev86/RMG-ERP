@@ -306,13 +306,19 @@ class TopSheetController extends Controller
 
         $cpm = !is_null($cpm) ? (float) $cpm->cpm : 0;
 
-        $planEdge = DB::table('line_loading_plan_edge as llpe')
-            ->select('llpe.line_id', 'llpe.allocated_qty', 'llpe.manpower', 'llpe.plan_eff', 'llpe.cm', 'llte.plan_target', 'llte.plan_date', 'l.hr_line_floor_id as floor_id', 'llpe.style_no')
-            ->leftJoin('hr_line as l', 'llpe.line_id', 'l.hr_line_id')
-            ->leftJoin('line_loading_target_edge as llte', 'llpe.id', 'llte.line_loading_id')
-            ->where('llpe.unit_id', $fields->unit_id)
-            ->whereBetween('llte.plan_date', [$startOfTheMonth, $lastOfTheMonth])
+        $monthYear = Carbon::parse($fields->production_date)->format('Y-m');
+        $planEdge = DB::table('line_loading_plan_edge as p')
+            ->select('p.line_id', 'p.line', 'p.allocated_qty', 'p.manpower', 'p.plan_eff', 'p.cm', 't.plan_target', 't.plan_date', 'l.hr_line_floor_id as floor_id', 'p.style_no', "p.order_no", "p.po_no", "p.color_name")
+            ->leftJoin('hr_line as l', 'p.line_id', 'l.hr_line_id')
+            ->leftJoin('line_loading_target_edge as t', 'p.id', 't.line_loading_id')
+            ->where('p.unit_id', $fields->unit_id)
+            ->where("p.plan_month_year", $monthYear)
+            ->whereBetween('t.plan_date', [$startOfTheMonth, $lastOfTheMonth])
             ->get();
+
+        $dateWisePlan = $planEdge->groupBy('plan_date');
+
+        $currentDaysPlan = $dateWisePlan[$fields->production_date]->groupBy(['line_id', 'style_no']);
 
         $stlWisePlanCm = $planEdge->groupBy('style_no')->map(function ($q) {
             return $q->first()->cm;
@@ -348,10 +354,13 @@ class TopSheetController extends Controller
 
         // dd($planEndDateFloor, $planEdgeFloor);
 
+        $totalPlanTargetFloor = [];
+        $totalSahFloor = [];
+
         $totalSahForEfficiency = 0;
         $dayWorkingHours = [];
         $lineWiseSha = [];
-        $line_target_data = collect($line_target_data)->map(function ($q, $fkey) use (&$lineWiseSha, $monthly_line_target_data, &$totalSahForEfficiency, &$dayWorkingHours, $planEndDateFloor, $planEdge, $planEdgeFloor, $lineNDateWiseSMVs, $cpm, $earnByFloors) {
+        $line_target_data = collect($line_target_data)->map(function ($q, $fkey) use (&$totalSahFloor, &$totalPlanTargetFloor, $currentDaysPlan, &$lineWiseSha, $monthly_line_target_data, &$totalSahForEfficiency, &$dayWorkingHours, $planEndDateFloor, $planEdge, $planEdgeFloor, $lineNDateWiseSMVs, $cpm, $earnByFloors) {
             // FLOOR SCOPE
             $totalManHrsInFloor = 0;
             $totalSahInFloor = 0;
@@ -359,12 +368,42 @@ class TopSheetController extends Controller
             // dd($q);
             // $lineGrp = $q->groupBy('hr_line_name');
             // dd($lineGrp);
-            $q->groupBy('hr_line_name')->map(function($lineItem, $_k) use (&$lineWiseSha, &$totalManHrsInFloor, &$totalSahInFloor, &$totalSahForEfficiency, &$totalSahInFloorForEff, &$dayWorkingHours, $lineNDateWiseSMVs) {
+            $q->groupBy('hr_line_name')->map(function($lineItem, $_k) use (&$totalSahFloor, &$totalPlanTargetFloor, $currentDaysPlan, &$lineWiseSha, &$totalManHrsInFloor, &$totalSahInFloor, &$totalSahForEfficiency, &$totalSahInFloorForEff, &$dayWorkingHours, $lineNDateWiseSMVs) {
                 // if ($_k == 32) {
                 //     dd($lineItem, $_k);
                 // }
                 // LINE SCOPE
                 if ($lineItem->first()->hr_line_id != '406') {
+
+                    $lineItem->map(function($dp) use (&$totalSahFloor, &$totalPlanTargetFloor, $currentDaysPlan) {
+                        $planTarget = (!empty($currentDaysPlan[$dp->hr_line_id]) && !empty($currentDaysPlan[$dp->hr_line_id][$dp->stl_no])) 
+                                            ? $currentDaysPlan[$dp->hr_line_id][$dp->stl_no]->sum('plan_target')
+                                            : 0;
+
+                        if (!isset($totalPlanTargetFloor[$dp->hr_floor_id])) {
+                            $totalPlanTargetFloor[$dp->hr_floor_id] = [];
+                        }
+                        if (!isset($totalPlanTargetFloor[$dp->hr_floor_id][$dp->hr_line_id])) {
+                            $totalPlanTargetFloor[$dp->hr_floor_id][$dp->hr_line_id] = [];
+                            // echo $dp->hr_floor_id.'=='.$dp->hr_line_id.'<br>';
+                        }
+                        if (!isset($totalPlanTargetFloor[$dp->hr_floor_id][$dp->hr_line_id][$dp->stl_no])) {
+                            // echo $dp->hr_floor_id.'=='.$dp->hr_line_id.'=='.$dp->stl_no.'='.$planTarget.'<br>';
+                            $totalPlanTargetFloor[$dp->hr_floor_id][$dp->hr_line_id][$dp->stl_no] = $planTarget;
+                        }
+
+                        $sm = ((float)$dp->production_smv * $planTarget);
+
+                        if (!isset($totalSahFloor[$dp->hr_floor_id])) {
+                            $totalSahFloor[$dp->hr_floor_id] = [];
+                        }
+                        if (!isset($totalSahFloor[$dp->hr_floor_id][$dp->hr_line_id])) {
+                            $totalSahFloor[$dp->hr_floor_id][$dp->hr_line_id] = [];
+                        }
+                        if (!isset($totalSahFloor[$dp->hr_floor_id][$dp->hr_line_id][$dp->stl_no])) {
+                            $totalSahFloor[$dp->hr_floor_id][$dp->hr_line_id][$dp->stl_no] = $sm;
+                        }
+                    });
 
                     $man_hrs = isset($lineItem[0]->man_hrs) ? unserialize($lineItem[0]->man_hrs) : null;
                     $total_man_power = $lineItem[0]->mo + $lineItem[0]->helper + $lineItem[0]->iron_man;
@@ -438,6 +477,8 @@ class TopSheetController extends Controller
                     $totalSahInFloor += $sahInLine;
                 }
             });
+
+            
             // $totalHrs = collect($dayWorkingHours['hr_floor_id'])->avg();
 
             // DECIMAL to SEXAGESIMAL
@@ -626,6 +667,26 @@ class TopSheetController extends Controller
             $d['pl_mtd'] = $d['earn_mtd'] - $d['cost_mtd'];
             return $d;
         })->values();
+        // dd($totalPlanTargetFloor);
+        $totalPlanTargetFloor = collect($totalPlanTargetFloor)->map(function($q) {
+            return collect($q)->map(function ($_q) {
+                return array_sum($_q);
+            })->sum();
+        });
+
+        $totalSahFloor = collect($totalSahFloor)->map(function ($q) {
+            return round(collect($q)->map(function ($_q) {
+                return array_sum($_q) / 60;
+            })->sum(), 2);
+        });
+
+        $data['summary'] = [
+            'floor_plan_target' => $totalPlanTargetFloor,
+            'total_plan_target' => $totalPlanTargetFloor->sum(),
+            'floor_plan_sah' => $totalSahFloor,
+            'total_plan_sah' => round($totalSahFloor->sum(), 2),
+        ];
+
         // dd($lineWiseSha);
         // dd($line_target_data);
         $unitHourAverage = collect($dayWorkingHours)->flatMap(function ($x) {

@@ -277,7 +277,7 @@
                                         <!-- <td>{{ numberFormat(parseFloat(item.day_man_hrs) / parseFloat(item.present_mp), 2, '.', ',')  }}</td> -->
                                         <td>{{ numberFormat(parseFloat(item.day_man_hrs_in_floor), 2, '.', ',') }}</td>
                                         <td>{{ item.monthly_day_working_hour }}</td>
-                                        <td>{{ numberFormat(item.plan_target, 0, '.', ',') }}</td>
+                                        <td>{{ numberFormat(summary.floor_plan_target[item.hr_floor_id], 0, '.', ',') }}</td>
                                         <td>{{ numberFormat(item.output_qty, 0, '.', ',') }}</td>
                                         <td
                                             :class="(parseFloat(item.output_qty == null || isNaN(item.output_qty) ? 0 : parseFloat(item.output_qty)) - parseFloat(item.plan_target == null || isNaN(item.plan_target) ? 0 : parseFloat(item.plan_target))) < 0 ? 'text-danger' : 'text-success'">
@@ -296,7 +296,7 @@
                                                 : parseFloat(item.monthly_output_qty)) - parseFloat(item.monthly_plan_target == null
                                                     || isNaN(item.monthly_plan_target) ? 0 : parseFloat(item.monthly_plan_target)), 0, '.', ',') }}
                                         </td>
-                                        <td>{{ numberFormat(item.plan_day_sah, 2, '.', ',') }}</td>
+                                        <td>{{ numberFormat(summary.floor_plan_sah[item.hr_floor_id], 2, '.', ',') }}</td>
                                         <td>{{ numberFormat(item.day_achieve_sah, 2, '.', ',') }}</td>
                                         <td>{{ numberFormat(item.monthly_plan_day_sah, 2, '.', ',') }}</td>
                                         <td>{{ numberFormat(item.monthly_day_achieve_sah, 2, '.', ',') }}</td>
@@ -328,13 +328,13 @@
                                     <td style="font-weight: 700;" v-text="totalPresentManPower(input_field.data)"></td>
                                     <td style="font-weight: 700;" v-text="numberFormat(input_field.unit_day_man_hrs, 2, '.', ',')"></td>
                                     <td style="font-weight: 700;" v-text="totalMtd(input_field.data)"></td>
-                                    <td style="font-weight: 700;" v-text="totalPlanTarget(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="summary.total_plan_target"></td>
                                     <td style="font-weight: 700;" v-text="totalOutputQty(input_field.data)"></td>
                                     <td style="font-weight: 700;" v-html="totalDayDeviation(input_field.data)"></td>
                                     <td style="font-weight: 700;" v-text="totalMonthlyPlanTarget(input_field.data)"></td>
                                     <td style="font-weight: 700;" v-text="totalMonthlyOutputQty(input_field.data)"></td>
                                     <td style="font-weight: 700;" v-html="totalMonthlyDeviation(input_field.data)"></td>
-                                    <td style="font-weight: 700;" v-text="totalDayPlanSah(input_field.data)"></td>
+                                    <td style="font-weight: 700;" v-text="summary.total_plan_sah"></td>
                                     <td style="font-weight: 700;" v-text="totalDayAchieveSah(input_field.data)"></td>
                                     <td style="font-weight: 700;" v-text="totalMonthlyPlanSah(input_field.data)"></td>
                                     <td style="font-weight: 700;" v-text="totalMonthlyAchieveSah(input_field.data)"></td>
@@ -395,6 +395,10 @@ export default {
             strokeWidth: 25,
             color: '#089bab', // Green color, change as needed
             progress: 40, // Change this to update the progress
+            summary: {
+                floor_plan_target: null,
+                total_plan_target: null,
+            }
 
         };
     },
@@ -668,6 +672,7 @@ export default {
                         self.input_field.total_day_avg_eff = response.data.total_day_avg_eff;
                         self.input_field.total_sah_for_efficienct = response.data.total_sah_for_efficienct;
                         self.input_field.unit_day_man_hrs = response.data.unit_day_man_hrs;
+                        self.summary = response.data.summary;
                         // self.loading = false;
                         // if(response.data.bar_chart.length > 0)
                         // {

@@ -228,7 +228,12 @@
                                                 <td class="text-center">{{ eff_data.summary.daily_man_hrs }}</td>
                                                 <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_sah).toFixed(2) }}</td>
                                                 <td class="text-center">{{ parseFloat(eff_data.summary.daily_plan_eff).toFixed(2) }}%</td>
-                                                <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_eff).toFixed(2) }}%</td>
+                                                <template v-if="parseFloat(eff_data.summary.daily_actual_eff) > 0">
+                                                     <td class="text-center" style="cursor: pointer;" @click="openTopSheetModal">{{ parseFloat(eff_data.summary.daily_actual_eff).toFixed(2) }}%</td>
+                                                </template>
+                                                <template v-else>
+                                                     <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_eff).toFixed(2) }}%</td>
+                                                </template>
                                             </tr>
                                             <tr>
                                                 <td class="text-center table-active">MTD</td>
@@ -583,6 +588,7 @@
 
             <ProductionDetails v-if="productionDetailsModal" :opr="productionOpr" @hideModal="productionDetailsModal = false" />
         </div>
+        <TopSheetModal v-if="topSheetModalDisplay" :top_sheet_req_data="topSheetReqData" @hideModal="topSheetModalDisplay = false" />
     </div>
 </template>
 
@@ -594,10 +600,12 @@ import { TooltipComponent, GridComponent, TitleComponent, LegendComponent, DataZ
 import { CanvasRenderer } from 'echarts/renderers';
 import ProductionDetails from './ProductionDetails.vue';
 echarts.use([BarChart, PieChart, LineChart, TooltipComponent, GridComponent, CanvasRenderer, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent ]);
+import TopSheetModal from "./TopSheetModal";
 
 export default {
     name: "OverallGroupStatus",
     components: {
+        TopSheetModal,
         ProductionDetails
     },
     props: ["attributes"],
@@ -670,6 +678,11 @@ export default {
                 short_access: 0
             },
             unit_check_all: true,
+            topSheetModalDisplay: false,
+            topSheetReqData: {
+                unit_id: null,
+                production_date: null
+            },
             productionDetailsModal:false,
             productionOpr:null
         };
@@ -732,6 +745,33 @@ export default {
         }
     },
     methods: {
+        openTopSheetPdf() {
+            let reqData = {
+                unit_id: this.fields.unit,
+                production_date: this.fields.report_date
+            }
+            
+            window.open(`${this.url}/ind_eng/top_sheet_pdf_download?${$.param(reqData)}`, "_blank");
+        },
+        openTopSheetModal() {
+            this.topSheetReqData = {
+                unit_id: this.fields.unit,
+                production_date: this.fields.report_date
+            }
+
+            this.topSheetModalDisplay = true;
+        },
+        // openTopSheetPdf() {
+        //     const reqData = {
+        //         unit_id: Array.isArray(this.fields.unit) ? this.fields.unit : [this.fields.unit],
+        //         production_date: this.fields.report_date
+        //     };
+
+        //     const queryString = new URLSearchParams(reqData).toString();
+
+        //     window.open(`${this.url}/ind_eng/top_sheet_pdf_download?${queryString}`, '_blank');
+        // },
+
         showProductionDetails(opr)
         {
             this.productionOpr = opr;

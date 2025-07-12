@@ -275,8 +275,10 @@
                         </tr>
                     </tbody>
                 </table>
-            </div>    
-            <div class="page-break"></div>
+            </div>   
+            @if ($key != 3)
+                <div class="page-break"></div>
+            @endif 
         @endforeach
         
     </div>

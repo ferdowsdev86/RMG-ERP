@@ -3034,6 +3034,7 @@
                                                     <template v-if="apparel_invoice === false">
                                                         <b>{{ item.lsa_bank_name }}</b><br>
                                                         <b v-html="item.lsa_bank_branch_address"></b>
+                                                        <br><b> ACCOUNT NO : 260-648449-178<br>SWIFT CODE :HSBCSGSG</b>
                                                     </template>
                                                     <template v-else>
                                                         <b>{{ item.lc_issue_bank }}</b><br>
@@ -3094,8 +3095,8 @@
                                                     <p style="margin:0;">
                                                         <b>{{ item.negotiating_bank }}</b><br>
                                                         <b v-html="item.lc_bank_branch_address"></b><br>
-                                                        <b>Account No: {{ item.lc_bank_branch_acc_no }}</b><br>
-                                                        <b>Swift No: {{ item.lc_bank_branch_swift_code }}</b>
+                                                        <!-- <b>Account No: {{ item.lc_bank_branch_acc_no }}</b><br>
+                                                        <b>Swift No: {{ item.lc_bank_branch_swift_code }}</b> -->
                                                     </p>
                                                 </td>
                                             </tr>
@@ -3125,8 +3126,8 @@
                                                     <p style="margin:0;">
                                                         <b>{{ item.negotiating_bank }}</b><br>
                                                         <b v-html="item.lc_bank_branch_address"></b><br>
-                                                        <b>Account No: {{ item.lc_bank_branch_acc_no }}</b><br>
-                                                        <b>Swift No: {{ item.lc_bank_branch_swift_code }}</b>
+                                                        <!-- <b>Account No: {{ item.lc_bank_branch_acc_no }}</b><br>
+                                                        <b>Swift No: {{ item.lc_bank_branch_swift_code }}</b> -->
                                                     </p>
                                                 </td>
                                             </tr>
@@ -3168,8 +3169,8 @@
                                                     <p style="margin:0;">
                                                         <b>{{ item.negotiating_bank }}</b><br>
                                                         <b v-html="item.lc_bank_branch_address"></b><br>
-                                                        <b>Account No: {{ item.lc_bank_branch_acc_no }}</b><br>
-                                                        <b>Swift No: {{ item.lc_bank_branch_swift_code }}</b>
+                                                        <!-- <b>Account No: {{ item.lc_bank_branch_acc_no }}</b><br>
+                                                        <b>Swift No: {{ item.lc_bank_branch_swift_code }}</b>  -->
                                                     </p>
                                                 </td>
                                             </tr>
@@ -3205,8 +3206,8 @@
                                                     <p style="margin:0;">
                                                         <b>{{ item.negotiating_bank }}</b><br>
                                                         <b v-html="item.lc_bank_branch_address"></b><br>
-                                                        <b>Account No: {{ item.lc_bank_branch_acc_no }}</b><br>
-                                                        <b>Swift No: {{ item.lc_bank_branch_swift_code }}</b>
+                                                        <!-- <b>Account No: {{ item.lc_bank_branch_acc_no }}</b><br>
+                                                        <b>Swift No: {{ item.lc_bank_branch_swift_code }}</b> -->
                                                     </p>
                                                 </td>
                                             </tr>

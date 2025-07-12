@@ -682,7 +682,7 @@ export default {
             topSheetReqData: {
                 unit_id: null,
                 production_date: null
-            }
+            },
             productionDetailsModal:false,
             productionOpr:null
         };

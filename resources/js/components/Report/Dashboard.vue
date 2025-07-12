@@ -225,7 +225,7 @@
                                                 <td class="text-center">{{ eff_data.summary.daily_man_hrs }}</td>
                                                 <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_sah).toFixed(2) }}</td>
                                                 <td class="text-center">{{ parseFloat(eff_data.summary.daily_plan_eff).toFixed(2) }}%</td>
-                                                <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_eff).toFixed(2) }}%</td>
+                                                <td class="text-center" style="cursor: pointer;" @click="openTopSheetPdf">{{ parseFloat(eff_data.summary.daily_actual_eff).toFixed(2) }}%</td>
                                             </tr>
                                             <tr>
                                                 <td class="text-center table-active">MTD</td>
@@ -724,6 +724,26 @@ export default {
         }
     },
     methods: {
+        openTopSheetPdf() {
+            let reqData = {
+                unit_id: this.fields.unit,
+                production_date: this.fields.report_date
+            }
+            
+            window.open(`${this.url}/ind_eng/top_sheet_pdf_download?${$.param(reqData)}`, "_blank");
+        },
+        // openTopSheetPdf() {
+        //     const reqData = {
+        //         unit_id: Array.isArray(this.fields.unit) ? this.fields.unit : [this.fields.unit],
+        //         production_date: this.fields.report_date
+        //     };
+
+        //     const queryString = new URLSearchParams(reqData).toString();
+
+        //     window.open(`${this.url}/ind_eng/top_sheet_pdf_download?${queryString}`, '_blank');
+        // },
+
+        
         urlEncode(){
             const params = new URLSearchParams(this.fields);
             return params.toString();

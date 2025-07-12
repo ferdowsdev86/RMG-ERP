@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\MachineInventory;
 
+use App\Exceptions\UserDisplayableException;
 use Carbon\Carbon;
 use App\Models\Hr\Line;
 use Illuminate\Http\Request;
@@ -317,6 +318,10 @@ class TopSheetController extends Controller
             ->get();
 
         $dateWisePlan = $planEdge->groupBy('plan_date');
+
+        if (!isset($dateWisePlan[$fields->production_date])) {
+            throw new UserDisplayableException("Plan missing on date: " . $fields->production_date);
+        }
 
         $currentDaysPlan = $dateWisePlan[$fields->production_date]->groupBy(['line_id', 'style_no']);
 
@@ -728,6 +733,34 @@ class TopSheetController extends Controller
         }
         return $data;
     }
+
+    public function pdfDownload(Request $request)
+    {
+        // dd($request->all());
+        if (
+            !$request->has('unit_id') ||
+            !is_array($request->unit_id) ||
+            count($request->unit_id) === 0
+        ) {
+            throw new UserDisplayableException("Please specify unit.");
+        }
+
+        if (!$request->has('production_date')) {
+            throw new UserDisplayableException("Please specify a date.");
+        }
+
+        $data = [];
+
+        foreach ($request->unit_id as $unitId) {
+            $data[$unitId] = $this->line_target_data((object)[
+                'unit_id' => $unitId,
+                'production_date' => $request->production_date,
+            ]);
+        }
+
+        dd($data); // or return response()->json($data);
+    }
+
 
     private function production_efficiency($fields)
     {

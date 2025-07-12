@@ -114,17 +114,17 @@
                                         </div>
                                     </div>
                                 </div>
-                                <!-- <div class="row mt-0">
-                                    <template v-if="details_data.details_data.length == 0">
+                                <div class="row mt-0">
+                                    <template v-if="details_data.data.length == 0">
                                         <div class="col-md-12"></div>
                                     </template>
                                     <template v-else>
                                         <div class="col-md-12 pt-0 px-2 pb-2"
-                                            style="display:flex;justify-content:space-between;" :style="`${ details_data.details_data.length > 6 ? 'flex-warp:wrap;' : ''}`">
+                                            style="display:flex;justify-content:space-between;" :style="`${ details_data.data.length > 6 ? 'flex-warp:wrap;' : ''}`">
                                             <template v-for="(item, i) in details_data.data">
                                                 <div class="text-center font-weight-bold p-0 m-2" :key="i"
                                                     style="box-shadow: 0 1px 3px 0 rgba(0,0,0,0.5);border-radius: 10px;"
-                                                    :style="`width:${ details_data.details_data.length > 6 ? 15 : (100/ details_data.details_data.length)}%;`">
+                                                    :style="`width:${ details_data.data.length > 6 ? 15 : (100/ details_data.data.length)}%;`">
                                                     <div class="panel">
                                                         <div class="panel-heading bg-primary"
                                                             style="padding-top: 10px;height: 40px;border-radius: 10px 10px 0 0;">
@@ -158,14 +158,14 @@
                                         </div>
 
                                     </template>
-                                </div> -->
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="table-responsive">
+            <div class="table-responsive" style="padding: 0 15px 0 15px;">
                 <div class="col-md-12 text-right">
                     <!-- <a type="button" class="btn btn-success btn-sm"
                         :href="'/ind_eng/top_sheet_excel_data/' + fields.unit_id + '/' + fields.production_date"
@@ -767,3 +767,25 @@
         }
     }
 </script>
+
+<style scoped>
+    .t_head {
+        background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);
+        color: white;
+    }
+
+    .table-responsive {
+        height: calc(100vh - 375px);
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .sticky-top {
+        z-index: 0 !important;
+    }
+
+    .progress-ring {
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+    }
+</style>

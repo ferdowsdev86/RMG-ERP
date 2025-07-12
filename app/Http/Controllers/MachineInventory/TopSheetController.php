@@ -2,15 +2,16 @@
 
 namespace App\Http\Controllers\MachineInventory;
 
-use App\Exceptions\UserDisplayableException;
+use DateTime;
+use Exception;
 use Carbon\Carbon;
 use App\Models\Hr\Line;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Exceptions\UserDisplayableException;
 use App\Exports\MachineInventory\ExportTopSheet;
-use DateTime;
 
 class TopSheetController extends Controller
 {
@@ -145,80 +146,83 @@ class TopSheetController extends Controller
 
         $lineMissingInProduction = collect(array_diff($plannedLines, $dayProductionLines))->values()->toArray();
 
-        // Step 1: Get latest production date per line
-        $lastDates = DB::table('daily_productions as d2')
-                        ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', '=', 'd2.pt_daily_line_target_id')
-                        ->select('pt.hr_line_id', DB::raw('MAX(d2.prod_date) as last_prod_date'))
-                        ->where('d2.mr_operation_type_id', Line::OPR_SEWING)
-                        ->where('d2.prod_qty', '>', 0)
-                        ->whereIn('pt.hr_line_id', $lineMissingInProduction)
-                        ->where('d2.prod_date', '<', $fields->production_date)
-                        ->groupBy('pt.hr_line_id');
+        if (count($lineMissingInProduction) > 0) {
+            // Step 1: Get latest production date per line
+            $lastDates = DB::table('pt_sewing_daily_line_targets as pt')
+                            // ->leftJoin('pt_sewing_daily_line_targets as pt', 'pt.id', '=', 'd2.pt_daily_line_target_id')
+                            ->select('pt.hr_line_id', DB::raw('MAX(pt.production_date) as last_prod_date'))
+                            // ->where('d2.mr_operation_type_id', Line::OPR_SEWING)
+                            // ->where('d2.prod_qty', '>', 0)
+                            ->whereIn('pt.hr_line_id', $lineMissingInProduction)
+                            ->where('pt.production_date', $fields->production_date)
+                            ->groupBy('pt.hr_line_id');
 
-        // Step 2: Main query joining on latest production date per line
-        $missingLineLastDateProductions = DB::table('pt_sewing_daily_line_targets as a')
-                                                ->join('daily_productions as d', 'a.id', '=', 'd.pt_daily_line_target_id')
-                                                ->joinSub($lastDates, 'ld', function ($join) {
-                                                    $join->on('a.hr_line_id', '=', 'ld.hr_line_id')
-                                                        ->on('d.prod_date', '=', 'ld.last_prod_date');
-                                                })
-                                                ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
-                                                ->leftJoin('hr_line as c', 'a.hr_line_id', 'c.hr_line_id')
-                                                ->leftJoin('mr_style as e', 'd.stl_id', 'e.stl_id')
-                                                ->leftJoin('mr_product_type as f', 'e.prd_type_id', 'f.prd_type_id')
-                                                ->leftJoin('mr_stl_bom_other_costing as g', 'e.stl_id', 'g.mr_style_stl_id')
-                                                ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
-                                                ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
-                                                ->select(
-                                                    'a.*',
-                                                    'b.hr_floor_name',DB::raw("(CASE WHEN b.hr_floor_unit_id = 1 AND  b.hr_floor_id IN (56,100) THEN 'SRT'
-                                                    WHEN b.hr_floor_unit_id = 1 AND  b.hr_floor_id NOT IN (56,100) THEN 'MBM'
-                                                    ELSE NULL END) as floor_buidling"),
-                                                    'c.hr_line_name',
-                                                    'e.stl_no',
-                                                    'e.mr_buyer_b_id',
-                                                    'f.prd_type_name',
-                                                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_stl_smv, '$.$unit')) as stl_smv"),
-                                                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_production_smv, '$.$unit')) as production_smv"),
-                                                    'g.cm',
-                                                    'h.order_code',
-                                                    'd.order_id',
-                                                    'd.status as d_p_status',
-                                                    // 'd.prod_qty as d_p_prod_qty',
-                                                    DB::raw("'0' as d_p_prod_qty"),
-                                                    'd.po_id',
-                                                    'i.po_no',
-                                                    'd.clr_id',
-                                                    'd.mr_operation_type_id',
-                                                    'd.prod_date as d_prod_date',
-                                                    'd.stl_id',
-                                                    'a.hr_line_id',
-                                                    'b.serial as floor_serial',
-                                                    'c.serial as line_serial'
-                                                )
-                                                ->where('d.mr_operation_type_id', Line::OPR_SEWING)
-                                                // ->where('d.prod_qty', '>', '0')
-                                                ->where('a.hr_unit_id', $fields->unit_id)
-                                                // ->where('a.production_date', $fields->production_date)
-                                                ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
-                                                // ->where('a.hr_line_id', '468')
-                                                // ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
-                                                ->orderBy('b.serial', 'ASC')
-                                                ->orderBy('c.serial', 'ASC')
-                                                ->get();
+            // Step 2: Main query joining on latest production date per line
+            $missingLineLastDateProductions = DB::table('pt_sewing_daily_line_targets as a')
+                                                    ->leftJoin('daily_productions as d', 'a.id', '=', 'd.pt_daily_line_target_id')
+                                                    // ->joinSub($lastDates, 'ld', function ($join) {
+                                                    //     $join->on('a.hr_line_id', '=', 'ld.hr_line_id')
+                                                    //         ->on('d.prod_date', '=', 'ld.last_prod_date');
+                                                    // })
+                                                    ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
+                                                    ->leftJoin('hr_line as c', 'a.hr_line_id', 'c.hr_line_id')
+                                                    ->leftJoin('mr_style as e', 'd.stl_id', 'e.stl_id')
+                                                    ->leftJoin('mr_product_type as f', 'e.prd_type_id', 'f.prd_type_id')
+                                                    ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
+                                                    ->leftJoin('mr_order_bom_other_costing as bc', 'bc.mr_order_entry_order_id', 'h.order_id')
+                                                    ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
+                                                    ->leftJoin('mr_stl_bom_other_costing as boc', 'e.stl_id', 'boc.mr_style_stl_id')
+                                                    ->select(
+                                                        'a.*',
+                                                        'b.hr_floor_name',
+                                                        'c.hr_line_name',
+                                                        'e.stl_no',
+                                                        'e.mr_buyer_b_id',
+                                                        'f.prd_type_name',
+                                                        DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_stl_smv, '$.$unit')) as stl_smv"),
+                                                        DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_production_smv, '$.$unit')) as production_smv"),
+                                                        'bc.cm',
+                                                        'h.order_code',
+                                                        'd.order_id',
+                                                        'd.status as d_p_status',
+                                                        DB::raw("'0' as d_p_prod_qty"),
+                                                        'd.po_id',
+                                                        'i.po_no',
+                                                        'd.clr_id',
+                                                        'd.mr_operation_type_id',
+                                                        'd.prod_date as d_prod_date',
+                                                        'd.stl_id',
+                                                        'a.hr_line_id',
+                                                        'boc.agent_fob',
+                                                        DB::raw("CONCAT_WS('-', a.hr_line_id, a.hr_unit_id) as group_key"),
+                                                        'b.serial as floor_serial',
+                                                        'c.serial as line_serial'
+                                                    )
+                                                    ->where('a.hr_unit_id', $fields->unit_id)
+                                                    // ->where('a.production_date', $fields->production_date)
+                                                    ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
+                                                    // ->where('a.hr_line_id', 441)
+                                                    ->whereIn('a.hr_line_id', $lineMissingInProduction) // Only include missing lines
+                                                    ->where('a.production_date', $fields->production_date)
+                                                    ->orderBy('b.serial')
+                                                    ->orderBy('c.serial')
+                                                    ->get();
 
-                                                // dd($missingLineLastDateProductions);
+                                                    // dd($missingLineLastDateProductions);
 
-        $query = $query->merge($missingLineLastDateProductions)
-                        ->values() // Reindex to [0, 1, 2, ...]
-                        ->sort(function ($a, $b) {
-                            // First compare floor_serial
-                            if ($a->floor_serial === $b->floor_serial) {
-                                return $a->line_serial <=> $b->line_serial;
-                            }
-                            return $a->floor_serial <=> $b->floor_serial;
-                        })
-                        ->values(); // Reset index after sort
+            $query = $query->merge($missingLineLastDateProductions)
+                            ->values() // Reindex to [0, 1, 2, ...]
+                            ->sort(function ($a, $b) {
+                                // First compare floor_serial
+                                if ($a->floor_serial === $b->floor_serial) {
+                                    return $a->line_serial <=> $b->line_serial;
+                                }
+                                return $a->floor_serial <=> $b->floor_serial;
+                            })
+                            ->values(); // Reset index after sort
+        }
+
+        
 
         $styleIds = null_clean_array($query->pluck('stl_id')->unique()->toArray());
 
@@ -734,6 +738,34 @@ class TopSheetController extends Controller
         return $data;
     }
 
+    public function getTopSheetData(Request $request)
+    {
+        try {
+            if (!$request->has('unit_id') ||
+                !is_array($request->unit_id) ||
+                count($request->unit_id) === 0) {
+                throw new UserDisplayableException("Please specify unit.");
+            }
+
+            if (!$request->has('production_date')) {
+                throw new UserDisplayableException("Please specify a date.");
+            }
+
+            $data = [];
+
+            foreach ($request->unit_id as $unitId) {
+                $data[$unitId] = $this->line_target_data((object)[
+                    'unit_id' => $unitId,
+                    'production_date' => $request->production_date,
+                ]);
+            }
+            
+            return response()->json($data, 200);
+        } catch (Exception $exception) {
+            return response()->json(["message" => $exception->getMessage(), "status" => "error"], 400);
+        }
+        
+    }
     public function pdfDownload(Request $request)
     {
         // dd($request->all());

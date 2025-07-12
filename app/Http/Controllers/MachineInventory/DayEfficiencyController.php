@@ -152,7 +152,7 @@ class DayEfficiencyController extends Controller
                             // dd($lastDates->get());
 
             // Step 2: Main query joining on latest production date per line
-            DB::enableQueryLog();
+            // DB::enableQueryLog();
             $missingLineLastDateProductions = DB::table('pt_sewing_daily_line_targets as a')
                                                     ->leftJoin('daily_productions as d', 'a.id', '=', 'd.pt_daily_line_target_id')
                                                     // ->joinSub($lastDates, 'ld', function ($join) {

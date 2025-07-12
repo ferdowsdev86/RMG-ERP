@@ -4,6 +4,7 @@ namespace App\Http\Controllers\MachineInventory;
 
 use DateTime;
 use Exception;
+use PDF;
 use Carbon\Carbon;
 use App\Models\Hr\Line;
 use Illuminate\Http\Request;
@@ -788,9 +789,14 @@ class TopSheetController extends Controller
                 'unit_id' => $unitId,
                 'production_date' => $request->production_date,
             ]);
+            // if (count($data) == 1) break;
         }
 
-        dd($data); // or return response()->json($data);
+        $pdf = PDF::loadView('machine_inventory.top_sheet.pdf', compact('data'));
+                    // ->setPaper('a4', 'landscape') // Valid in v1.x
+                    // ->setOptions(['defaultFont' => 'sans-serif']);
+
+        return $pdf->download("top-sheet-$request->production_date-".time().".pdf");
     }
 
 

@@ -20,18 +20,19 @@ class ProductionReportController extends Controller
     {
         $units_ids = explode(',',$request->unit);
         $productionDate = $request->report_date;
+        $pdf = isset($request->pdf) && $request->pdf == 'download' ? true : false;
         $opr = $request->opr;
         if($opr == 'cutting')
         {
-            return $this->cuttingReport($units_ids,$productionDate,$opr);
+            return $this->cuttingReport($units_ids,$productionDate,$opr,$pdf);
         }
         if(in_array($opr,['sewing','finishing']))
         {
-            return $this->sewingOrFinishingReport($units_ids,$productionDate,$opr);
+            return $this->sewingOrFinishingReport($units_ids,$productionDate,$opr,$pdf);
         }
     }
 
-    private function cuttingReport(array $unitIds,string $productionDate,string $opr)
+    private function cuttingReport(array $unitIds,string $productionDate,string $opr,$pdf)
     {
         $units = DB::table('hr_unit')->wherein('hr_unit_id',$unitIds)->pluck('hr_unit_name', 'hr_unit_id')->toArray();
         $buyers = Cache::remember("buyers", now()->addHours(24), function () {
@@ -167,15 +168,20 @@ class ProductionReportController extends Controller
         }
         $data['date']  = date('d-M-Y',strtotime($productionDate));
         $data['title'] =  'Daily Cutting Report';
-        $filename = str_replace(' ','-',$data['title']).$data['date']. '.pdf';
-        $pdf = PDF::loadView('reports.production-pdf-report.cutting', compact('data'), [], [
-            'format' => 'A4-L'
-        ]);
-        return $pdf->download($filename);
+        if($pdf == true)
+        {
+            $filename = str_replace(' ','-',$data['title']).$data['date']. '.pdf';
+            $pdf = PDF::loadView('reports.production-pdf-report.cutting', compact('data'), [], [
+                'format' => 'A4-L'
+            ]);
+            return $pdf->stream($filename);
+        }
+        return response()->json($data);
+
 
     }
 
-    private function sewingOrFinishingReport(array $unitIds,string $productionDate,string $opr)
+    private function sewingOrFinishingReport(array $unitIds,string $productionDate,string $opr, $pdf)
     {
         $units = DB::table('hr_unit')->wherein('hr_unit_id',$unitIds)->pluck('hr_unit_name', 'hr_unit_id')->toArray();
         $buyers = Cache::remember("buyers", now()->addHours(24), function () {
@@ -306,6 +312,7 @@ class ProductionReportController extends Controller
                     $line['total_out']      = collect($line['po_list'])->sum('total_out');
                     $line['total_reject']   = collect($line['po_list'])->sum('total_reject');
                     $line['total_wip']      = $line['total_in']-($line['total_out']+ $line['total_reject']);
+                    $line['expand']         = false;
                     if($line['total_day_in'] > 0 || $line['total_day_out'] > 0 || $line['total_wip'] > 0)
                     {
                         return $line;
@@ -339,12 +346,15 @@ class ProductionReportController extends Controller
         }
         $data['date']  = date('d-M-Y',strtotime($productionDate));
         $data['title'] =  'Daily '.ucfirst($opr).' Line Input Output Status';
-        $filename = str_replace(' ','-',$data['title']).$data['date']. '.pdf';
-        $pdf = PDF::loadView('reports.production-pdf-report.sewing_finishing', compact('data'), [], [
-            'format' => 'A4-L'
-        ]);
-        return $pdf->download($filename);
-
+        if($pdf == true)
+        {
+            $filename = str_replace(' ','-',$data['title']).$data['date']. '.pdf';
+            $pdf = PDF::loadView('reports.production-pdf-report.sewing_finishing', compact('data'), [], [
+                'format' => 'A4-L'
+            ]);
+            return $pdf->stream($filename);
+        }
+        return response()->json($data);
     }
 
 

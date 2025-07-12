@@ -73,8 +73,8 @@
                                                             Production Target vs Achievement</h6>
                                                     </div>
                                                     <div class="panel-body">
-                                                        <!-- <div ref="barChart" style="width: 100%; height: 257px;">
-                                                        </div> -->
+                                                        <div ref="barChart" style="width: 100%; height: 257px;">
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -86,8 +86,8 @@
                                                         <h6 class="mb-3 font-weight-bold text-white" style="font-size: 12px;color: black;">MTD Earn vs Cost ({{ details_data.unit_name }})</h6>
                                                     </div>
                                                     <div class="panel-body">
-                                                        <!-- <div ref="pieChart" style="width: 100%; height: 257px;">
-                                                        </div> -->
+                                                        <div ref="pieChart" style="width: 100%; height: 257px;">
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -297,6 +297,15 @@
 </template>
 
 <script>
+    import * as echarts from 'echarts/core';
+    import { BarChart } from 'echarts/charts';
+    import { PieChart } from 'echarts/charts';
+    import { TooltipComponent, GridComponent,TitleComponent,LegendComponent  } from 'echarts/components';
+    import { CanvasRenderer } from 'echarts/renderers';
+
+    // Register the necessary components
+    echarts.use([BarChart, PieChart, TooltipComponent, GridComponent, CanvasRenderer,TitleComponent,LegendComponent  ]);
+
     export default {
         name: 'TopSheetDetails',
         props: [ 'details_data', 'uk' ],
@@ -341,10 +350,11 @@
             this.yesterday = yesterday.toISOString().slice(0, 10);
             this.fields.production_date = this.yesterday;
             this.fields.unit_id = this.uk;
-            this.barChart(details_data.bar_chart);
+            // console.log(this.details_data.bar_chart);
+            this.barChart(this.details_data.bar_chart);
             // this.getListData();
             // this.barChart();
-            // this.pieChart();
+            this.pieChart();
         },
         computed: {
             circumference() {
@@ -566,9 +576,9 @@
 
             // async getListData() {
 
-            //     this.input_field.unit_name = null;
-            //     this.input_field.production_date = null;
-            //     this.input_field.data = [];
+            //     this.details_data.unit_name = null;
+            //     this.details_data.production_date = null;
+            //     this.details_data.data = [];
             //     // this.loading = true;
             //     let self = this;
             //     if (this.fields.unit_id && this.fields.production_date) {
@@ -688,8 +698,8 @@
             pieChart() {
 
                 let pieChartData = [
-                    { value: this.input_field.total_earn_mtd, name: 'Earn' },
-                    { value: this.input_field.total_cost_mtd, name: 'Cost' }
+                    { value: this.details_data.total_earn_mtd, name: 'Earn' },
+                    { value: this.details_data.total_cost_mtd, name: 'Cost' }
                 ];
                 // Get the chart container element
                 const chartContainer = this.$refs.pieChart;

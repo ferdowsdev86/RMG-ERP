@@ -81,7 +81,7 @@
                     <td style="text-align: center;" class="line-bg"><b>{{ $po['day_cut_qty'] }}</b></td>
                     <td style="text-align: center;"><b>{{ $po['cut_qty'] }}</b></td>
                     <td style="text-align: center;">{{ $po['balance_cut_qty'] }}</td>
-                    <td style="text-align: center;">{{ $po['cut_pct'] }}</td>
+                    <td style="text-align: center;">{{ $po['cut_pct'] }}%</td>
                     <td style="text-align: center;"><b>{{ $po['day_sewing_in_qty'] }}</b></td>
                     <td style="text-align: center;"><b>{{ $po['sewing_in_qty'] }}</b></td>
                     <td style="text-align: center;"><b>{{ $po['sewing_in_balance_qty'] }}</b></td>

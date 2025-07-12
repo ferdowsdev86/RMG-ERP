@@ -148,7 +148,7 @@ class BillReceiveController extends Controller
         $data['epzs'] = DB::table('mbmcomm.cm_epz')->select('id','name')->get();
 
         $data['merchandisers'] = User::whereHas('employee',function($q){
-            $q->where('as_department_id',[53,72]);
+            $q->whereIn('as_department_id',[53,57,72]);
         })->select('id',DB::raw("CONCAT(name,' | ',associate_id) as name"))->get()->toArray();
         $data['unitList'] = Unit::where('hr_unit_id','<>',5)->get();
         $data['currencies'] = DB::table('currencies')->get();

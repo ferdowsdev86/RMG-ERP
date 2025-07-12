@@ -41,6 +41,8 @@ Route::group(['prefix' => 'ind_eng', 'namespace' => 'MachineInventory'], functio
     //top sheet
     Route::resource('/top_sheet', 'TopSheetController');
     Route::get('/top_sheet_excel_data/{unit_id}/{production_date}', 'TopSheetController@top_sheet_excel_data');
+    Route::get('top_sheet_data', 'TopSheetController@getTopSheetData');
+    Route::get('top_sheet_pdf_download', 'TopSheetController@pdfDownload');
 
     //LineWiseEfficiency
     Route::resource('/line_wise_efficiency', 'LineWiseEfficiencyController');

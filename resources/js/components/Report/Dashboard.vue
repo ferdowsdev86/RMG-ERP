@@ -93,7 +93,9 @@
                                             <tr class="middle-tr">
                                                 <td class="text-center table-active">Day</td>
                                                 <td class="text-center">{{ prod.daily_plan_target }}</td>
-                                                <td class="text-center">{{ prod.daily_prod_qty }}</td>
+                                                <td class="text-center">
+                                                    <strong>{{ prod.daily_prod_qty }}</strong>
+                                                </td>
                                                 <td class="text-center">
                                                     <b :class="getShortfallClass(prod.daily_short)">
                                                         {{ Math.abs(prod.daily_short) }}
@@ -104,7 +106,9 @@
                                             <tr>
                                                 <td nowrap class="text-center table-active">MTD</td>
                                                 <td class="text-center">{{ prod.mtd_plan_target }}</td>
-                                                <td class="text-center">{{ prod.mtd_prod_qty }}</td>
+                                                <td class="text-center">
+                                                    <strong>{{ prod.mtd_prod_qty }}</strong>
+                                                </td>
                                                 <td class="text-center">
                                                     <b :class="getShortfallClass(prod.mtd_short)">
                                                         {{ Math.abs(prod.mtd_short) }}
@@ -126,10 +130,10 @@
                             <div class="panel-heading" style="background: #0796a6; padding: 2px 15px;"><h4 class="text-white">
                                 Target VS Shipment 
                                 <!-- - ({{ fields.prod_start_date }} TO {{ fields.prod_end_date }})  -->
-                                <a data-toggle="tooltip" @click="onSetDate('month')" data-placement="top" title="" data-original-title="Year Month"  class="nav-year nav-year-all">
+                                <a data-toggle="tooltip" @click="onSetDate('month')" data-placement="top" title="" data-original-title="Year Month"  class="nav-year nav-year-all" :class="fields.setModal == 'month'?'nav-year-active':''">
                                     Month
                                 </a>
-                                <a data-toggle="tooltip" @click="onSetDate('range')"  data-placement="top" title="" data-original-title="Date Range"  class="nav-year nav-year-all nowrap">
+                                <a data-toggle="tooltip" @click="onSetDate('range')"  data-placement="top" title="" data-original-title="Date Range"  class="nav-year nav-year-all nowrap" :class="fields.setModal == 'range'?'nav-year-active':''">
                                     Date Range
                                 </a>
                             </h4></div>
@@ -148,24 +152,24 @@
                                           </tr>
                                         </thead>
                                         <tbody>
-                                          <tr v-for="buyer in summarizedBuyers" :key="buyer.buyer_id">
-                                            <td class="table-active">{{ buyer.buyer_name }}</td>
-                                            <td class="text-center">{{ numberFormat(buyer.target_qty) }}</td>
-                                            <td class="text-center">{{ numberFormat(buyer.ship_qty) }}</td>
-                                            <td class="text-center" :class="buyer.balance_qty < 0?getShortfallClass(buyer.balance_qty):''">{{ numberFormat(Math.abs(buyer.balance_qty)) }}</td>
-                                            <td class="text-center">{{ numberFormat(buyer.early_ship_qty) }}</td>
-                                            <td class="text-center">{{ numberFormat(buyer.late_ship_qty) }}</td>
-                                            <td class="text-center">${{ numberFormat(Math.round(buyer.total_value)) }}</td>
-                                          </tr>
-                                          <tr v-if="summarizedBuyers.length > 1" class="font-weight-bold bg-light">
-                                            <td class="text-right">Total</td>
-                                            <td class="text-center">{{ numberFormat(totalSummary.target_qty) }}</td>
-                                            <td class="text-center">{{ numberFormat(totalSummary.ship_qty) }}</td>
-                                            <td class="text-center">{{ numberFormat(totalSummary.balance_qty) }}</td>
-                                            <td class="text-center">{{ numberFormat(totalSummary.early_ship_qty) }}</td>
-                                            <td class="text-center">{{ numberFormat(totalSummary.late_ship_qty) }}</td>
-                                            <td class="text-center">${{ numberFormat(Math.round(totalSummary.total_value)) }}</td>
-                                          </tr>
+                                            <tr v-if="summarizedBuyers.length > 1" class="font-weight-bold bg-info sticky-head-sec bg-info">
+                                                <td class="text-center">Total</td>
+                                                <td class="text-center">{{ numberFormat(totalSummary.target_qty) }}</td>
+                                                <td class="text-center">{{ numberFormat(totalSummary.ship_qty) }}</td>
+                                                <td class="text-center">{{ numberFormat(totalSummary.balance_qty) }}</td>
+                                                <td class="text-center">{{ numberFormat(totalSummary.early_ship_qty) }}</td>
+                                                <td class="text-center">{{ numberFormat(totalSummary.late_ship_qty) }}</td>
+                                                <td class="text-center">${{ numberFormat(Math.round(totalSummary.total_value)) }}</td>
+                                            </tr>
+                                            <tr v-for="buyer in summarizedBuyers" :key="buyer.buyer_id">
+                                                <td class="table-active">{{ buyer.buyer_name }}</td>
+                                                <td class="text-center">{{ numberFormat(buyer.target_qty) }}</td>
+                                                <td class="text-center">{{ numberFormat(buyer.ship_qty) }}</td>
+                                                <td class="text-center" :class="buyer.balance_qty < 0?getShortfallClass(buyer.balance_qty):''">{{ numberFormat(Math.abs(buyer.balance_qty)) }}</td>
+                                                <td class="text-center">{{ numberFormat(buyer.early_ship_qty) }}</td>
+                                                <td class="text-center">{{ numberFormat(buyer.late_ship_qty) }}</td>
+                                                <td class="text-center">${{ numberFormat(Math.round(buyer.total_value)) }}</td>
+                                            </tr>
                                         </tbody>
                                     </table>
                                 </div>
@@ -1778,6 +1782,11 @@ export default {
         position: sticky;
         top: 0;
         background: #fff;
+    }
+    .sticky-head-sec {
+        position: sticky;
+        top: 28px;
+        background: #c3c3c3;
     }
     .text-black1{
         color: #3d3d3d !important;

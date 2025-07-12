@@ -594,9 +594,9 @@ class CutPlanController extends Controller
     public function order_list(Request $request)
     {
         $unit_id = $request->unit_id ?? null;
-        if(isset($request->b_id) && !empty($request->b_id)){
-            if($request->b_id == 186)
-            {
+        
+        if(isset($request->b_id) && !empty($request->b_id)) {
+            if($request->b_id == 186) {
                  $query = DB::table('mr_order_entry as o')
                     ->join('mbm_os.os_orders as os',function($join) {
                         $join->on('o.order_id', '=', 'os.mr_order_id')
@@ -608,26 +608,32 @@ class CutPlanController extends Controller
                     os.order_qty as order_qty, o.mr_style_stl_id as stl_id, os.os_unit_id as unit_id, COALESCE(os.style,s.stl_no) as stl_no,COALESCE(s.stl_garment_description,
                     s.stl_description) as stl_description,os.season")
                     ->orderBy('o.order_id', 'asc');
+
                 $orders = $query->get();
-            }else{
+            } else {
                 $query = DB::table('mr_order_entry as o')
                     ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
                     ->where('o.order_code','LIKE',"%{$request->search_text}%")
                     ->where('o.mr_buyer_b_id',$request->b_id)
-                    ->where('o.prod_unit',$unit_id)
+                    ->when($request->has('unit_id') && !empty($request->unit_id), function ($q) use ($unit_id) {
+                        $q->where('o.prod_unit', $unit_id);
+                    })
                     ->select(DB::raw("null as os_order_id"),'o.order_id', 'o.order_code','order_qty','o.mr_style_stl_id as stl_id','o.unit_id', 's.stl_no',DB::raw("COALESCE(s.stl_garment_description,s.stl_description) as stl_description"))
                     ->orderBy('o.order_id', 'asc');
                 $orders = $query->get();
             }
-        }else{
+        } else {
             $query = DB::table('mr_order_entry as o')
                 ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
                 ->where('o.order_code','LIKE',"%{$request->search_text}%")
-                ->where('o.prod_unit',$unit_id)
+                ->when($request->has('unit_id') && !empty($request->unit_id), function ($q) use ($unit_id) {
+                    $q->where('o.prod_unit', $unit_id);
+                })
                 ->select(DB::raw("null as os_order_id"),'o.order_id', 'o.order_code','order_qty','o.mr_style_stl_id as stl_id','o.unit_id', 's.stl_no',DB::raw("COALESCE(s.stl_garment_description,s.stl_description) as stl_description"))
                 ->orderBy('o.order_id', 'asc');
             $orders = $query->get();
         }
+
         return response()->json($orders);
     }
     public function indStyleList(Request $request)

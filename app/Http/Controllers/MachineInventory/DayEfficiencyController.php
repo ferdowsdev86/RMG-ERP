@@ -681,7 +681,7 @@ class DayEfficiencyController extends Controller
         })->sum() / 60; 
         $grandPlanManHrs = array_sum($totalPlanManHrs);
         $grandPlanManPower = array_sum($totalPlanManPower);
-        $grandPlanEfficiency = ($grandPlanSah / $grandPlanManHrs) * 100;
+        $grandPlanEfficiency = $grandPlanManHrs > 0 ? ($grandPlanSah / $grandPlanManHrs) * 100 : 0;
 
         // dd($totalPlanTarget);
         // dd($line_target_data);

@@ -35,13 +35,24 @@ class LaysheetController extends Controller
     {
         //   $bundle_cut_size = DB::table('mbm_production.bundle_cut_size as bcs')
         //     ->join('mbm_production.bundle_cut_master as bcm','bcs.bcm_id','bcm.id')
-        //     ->whereIn('bcm.st_marker_id',[131363])
+        //     ->whereIn('bcm.st_marker_id',[133137])
         //     ->selectRaw("SUM(bcs.bundle_qty) as cut_qty,bcs.po_id")
         //     ->groupBy('bcs.po_id')
         //     ->get();
 
+        //     // $bundle_cut_size = collect(DB::table("mbm_production.bundle_cut_size_shade")
+        //     //         ->where('bcm_id',20356)
+        //     //         ->selectRaw("po_info")
+        //     //         ->orderBy('id','asc')
+        //     //         ->get())->map(function($q){
+        //     //             return json_decode($q->po_info,true);
+        //     //         })->flatMap(function ($item) {
+        //     //             return $item;
+        //     //         })->groupBy('po_id')->values();
+        //     // dd($bundle_cut_size );
         // foreach ($bundle_cut_size as $key => $value) {
-        //     $production = DailyProduction::where(['po_id'=>$value->po_id,'prod_unit_id' => 1, 'mr_operation_type_id' => 1 ,'prod_date' => '2025-06-21'])->first();
+        //     // dd($value);
+        //     $production = DailyProduction::where(['po_id'=>$value->po_id,'prod_unit_id' => 1, 'mr_operation_type_id' => 1 ,'prod_date' => '2025-07-07'])->first();
         //     // dd($production);
         //     if($production)
         //     {
@@ -654,7 +665,7 @@ class LaysheetController extends Controller
                             ->join('mr_material_color as mmc','osc.clr_id','mmc.clr_id')
                             ->whereIn('osc.os_order_id',$os_order_ids)
                             ->whereIn('osc.po_id',$po_ids)
-                             ->selectRaw("osc.po_id,osc.po_no,o.order_id,o.order_code,s.stl_id,s.stl_no,mmc.clr_id,osc.clr_qty as po_qty,o.unit_id,
+                             ->selectRaw("osc.po_id,osc.po_no,o.order_id,osc.os_order_code as order_code,s.stl_id,osc.style as stl_no,mmc.clr_id,osc.clr_qty as po_qty,o.unit_id,
                         CASE WHEN o.mr_buyer_b_id = 68 THEN CONCAT_WS(' | ',mmc.clr_name,mmc.clr_addt_name) ELSE mmc.clr_name END as clr_name,osc.os_order_id")
                             ->get()
                             ->keyBy('po_id');

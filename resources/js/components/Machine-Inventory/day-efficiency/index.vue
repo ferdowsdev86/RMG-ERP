@@ -102,7 +102,7 @@
                                 <th scope="col" class="t_head" :colspan="Number((availableColumn.find(({ name }) => name === 'FOB')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Costing SMV')).isVisible)" v-if="(availableColumn.find(({ name }) => name === 'FOB')).isVisible || (availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible||(availableColumn.find(({ name }) => name === 'Costing SMV')).isVisible">
                                     SMV
                                 </th>
-                                <th scope="col" class="t_head" :colspan="Number((availableColumn.find(({ name }) => name === 'Plan MP')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Target')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan WH')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan SAH')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Target Effi %')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Product CM ($)')).isVisible)" v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible||(availableColumn.find(({ name }) => name === 'Plan WH')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible||(availableColumn.find(({ name }) => name === 'Plan SAH')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Target Effi %')).isVisible||(availableColumn.find(({ name }) => name === 'Product CM ($)')).isVisible">
+                                <th scope="col" class="t_head" :colspan="Number((availableColumn.find(({ name }) => name === 'Plan MP')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Target')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan WH')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan SAH')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan SAH*')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Target Effi %')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Target Effi* %')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Product CM ($)')).isVisible)" v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible||(availableColumn.find(({ name }) => name === 'Plan WH')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible||(availableColumn.find(({ name }) => name === 'Plan SAH')).isVisible||(availableColumn.find(({ name }) => name === 'Plan SAH*')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Target Effi %')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Target Effi* %')).isVisible||(availableColumn.find(({ name }) => name === 'Product CM ($)')).isVisible">
                                     Plan
                                 </th>
                                 <th scope="col" class="t_head" :colspan="Number((availableColumn.find(({ name }) => name === 'MO')).isVisible) + Number((availableColumn.find(({ name }) => name === 'HP')).isVisible) + Number((availableColumn.find(({ name }) => name === 'IM')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Total Manpower')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Vs Present MP')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Day Working Hour')).isVisible)" v-if="(availableColumn.find(({ name }) => name === 'MO')).isVisible||(availableColumn.find(({ name }) => name === 'HP')).isVisible||(availableColumn.find(({ name }) => name === 'IM')).isVisible||(availableColumn.find(({ name }) => name === 'Total Manpower')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Vs Present MP')).isVisible||(availableColumn.find(({ name }) => name === 'Day Working Hour')).isVisible">
@@ -168,7 +168,9 @@
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Plan WH')).isVisible">Plan WH</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible">Plan Man Hour</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Plan SAH')).isVisible">Plan SAH</th>
+                                <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Plan SAH*')).isVisible">Plan SAH</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Plan Target Effi %')).isVisible">Plan Target Effi %</th>
+                                <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Plan Target Effi* %')).isVisible">Plan Target Effi %</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Product CM ($)')).isVisible">Precost CM ($)</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'MO')).isVisible">MO</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'HP')).isVisible">HP</th>
@@ -242,8 +244,21 @@
                                                                 parseFloat(item.plan_target))) / 60), 2, '.', ',')
                                                     }}
                                                 </td>
+                                                <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan SAH*')).isVisible">
+                                                    {{
+                                                        // numberFormat(parseFloat(item.plan_sah_star))
+                                                        numberFormat(parseFloat(((item.production_smv == null || isNaN(item.production_smv) ? 0 :
+                                                            parseFloat(item.production_smv)) *
+                                                            (item.plan_target == null || isNaN(item.plan_target) ? 0 :
+                                                                parseFloat(item.plan_target))) / 60), 2, '.', ',')
+                                                    }}
+                                                </td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan Target Effi %')).isVisible">
                                                     {{ item.plan_target_efficiency ? item.plan_target_efficiency + '%' : '' }}
+                                                </td>
+                                                <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan Target Effi* %')).isVisible">
+                                                    <!-- {{ item.plan_target_efficiency ? numberFormat(item.plan_target_efficiency_star, '.', ',') + '%' : '' }} -->
+                                                    {{ getPlanEffi(item) }}
                                                 </td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Product CM ($)')).isVisible">${{ item.cm }}</td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'MO')).isVisible">{{ item.mo }}</td>
@@ -373,8 +388,21 @@
                                                                 parseFloat(item.plan_target))) / 60), 2, '.', ',')
                                                     }}
                                                 </td>
+                                                <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan SAH*')).isVisible">
+                                                    {{
+                                                        numberFormat(parseFloat(((item.production_smv == null || isNaN(item.stl_smv) ? 0 :
+                                                            parseFloat(item.production_smv)) *
+                                                            (item.plan_target == null || isNaN(item.plan_target) ? 0 :
+                                                                parseFloat(item.plan_target))) / 60), 2, '.', ',')
+                                                    }}
+                                                    <!-- {{ item.plan_sah_star }} -->
+                                                </td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan Target Effi %')).isVisible">
                                                     {{ item.plan_target_efficiency ? item.plan_target_efficiency + '%' : '' }}
+                                                </td>
+                                                <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan Target Effi* %')).isVisible">
+                                                    <!-- {{ item.plan_target_efficiency ? item.plan_target_efficiency + '%' : '' }} -->
+                                                    {{ item.plan_efficiency_star + '%' }}
                                                 </td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Product CM ($)')).isVisible">${{ item.cm }}</td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'MO')).isVisible">{{ item.mo }}</td>
@@ -469,12 +497,14 @@
                                     <td :colspan="isDownload ? '8' : '3'">&nbsp;</td>
                                     <td v-text="totalCostingSMV(input_field.data)"></td>
                                     <td v-text="totalSewingSMV(input_field.data)"></td>
-                                    <td v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible" v-text="totalPlanManPower(input_field.data)"></td>
-                                    <td v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible" v-text="totalPlanTarget(input_field.data)"></td>
+                                    <td v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible" v-text="summary.number_worker"></td>
+                                    <td v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible" v-text="summary.plan_target"></td>
                                     <td v-text="totalPlanWorkingHour(input_field.data)"></td>
-                                    <td v-if="(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible" v-text="totalPlanManHour(input_field.data)"></td>
+                                    <td v-if="(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible" v-text="summary.plan_man_hrs"></td>
                                     <td v-if="(availableColumn.find(({ name }) => name === 'Plan SAH')).isVisible" v-text="totalPlanSah(input_field.data)"></td>
-                                    <td v-text="totalPlanTargetEfficiency(input_field.data)"></td>
+                                    <td v-if="(availableColumn.find(({ name }) => name === 'Plan SAH*')).isVisible" v-text="summary.plan_sah"></td>
+                                    <!-- <td v-text="totalPlanTargetEfficiency(input_field.data)"></td> -->
+                                    <td v-text="summary.plan_efficiency+'%'"></td>
                                     <td v-text="totalCM(input_field.data)"></td>
                                     <td v-text="totalMO(input_field.data)"></td>
                                     <td v-text="totalHP(input_field.data)"></td>
@@ -771,8 +801,10 @@ export default {
                 { sl: 13, name: "Plan Target", isVisible: true, isDisabled: false },
                 { sl: 14, name: "Plan WH", isVisible: true, isDisabled: false },
                 { sl: 15, name: "Plan Man Hour", isVisible: true, isDisabled: false },
-                { sl: 16, name: "Plan SAH", isVisible: true, isDisabled: false },
-                { sl: 17, name: "Plan Target Effi %", isVisible: true, isDisabled: false },
+                { sl: 16, name: "Plan SAH", isVisible: false, isDisabled: false },
+                { sl: 16, name: "Plan SAH*", isVisible: true, isDisabled: false },
+                { sl: 17, name: "Plan Target Effi %", isVisible: false, isDisabled: false },
+                { sl: 17, name: "Plan Target Effi* %", isVisible: true, isDisabled: false },
                 { sl: 18, name: "Product CM ($)", isVisible: true, isDisabled: false },
                 { sl: 19, name: "MO", isVisible: true, isDisabled: false },
                 { sl: 20, name: "HP", isVisible: true, isDisabled: false },
@@ -827,6 +859,13 @@ export default {
                 remarks: null,
             },
             isDownload: false,
+            summary: {
+                'number_worker': null,
+                'plan_efficiency': null,
+                'plan_sah': null,
+                'plan_man_hrs': null,
+                'plan_efficiency': null,
+            }
         };
     },
 
@@ -865,6 +904,17 @@ export default {
         }
     },
     methods: {
+        getPlanEffi(item) {
+            const smv = parseFloat(item.production_smv || 0);
+            const target = parseFloat(item.plan_target || 0);
+            const workers = parseFloat(item.number_worker || 0);
+            const hours = parseFloat(item.hour || 0);
+
+            if (workers === 0 || hours === 0) return '0.00%';
+
+            const effi = ((smv * target) / 60) / (workers * hours) * 100;
+            return this.numberFormat(effi, '.', ',') + '%';
+        },
         deleteRowFromSmvModal(key) {
             this.smvData.splice(key, 1); // assuming smvData is an array
         },
@@ -1637,6 +1687,13 @@ export default {
                         self.input_field.production_date = response.data.production_date;
                         self.input_field.unit_id = self.fields.unit_id;
                         self.input_field.data = response.data.value ? Object.values(response.data.value) : [];
+                        self.summary = response.data.summary ?? {
+                            'number_worker': null,
+                            'plan_efficiency': null,
+                            'plan_sah': null,
+                            'plan_man_hrs': null,
+                            'plan_efficiency': null,
+                        };
                     });
 
             }

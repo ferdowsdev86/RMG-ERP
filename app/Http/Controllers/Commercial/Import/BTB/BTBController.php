@@ -873,7 +873,12 @@ class BTBController extends Controller
                                                         'bill_rcv_id' => $billReceive->id,
                                                         'file_path'=> $file_path
                                                     ]);
-                                                    BillReceive::findOrFail($billReceive->id)->update(['subject_id'=>$insuranceData->id,'subject_type'=>'App\Models\Commercial\BTBChildInsurance']);
+                                                    BillReceive::findOrFail($billReceive->id)->update([
+                                                        'subject_id'=>$insuranceData->id,
+                                                        'subject_type'=>'App\Models\Commercial\BTBChildInsurance',
+                                                        'invoice_no' => $insurance['receipt_no'],
+                                                        'amount' => $insurance['insurance_charge']
+                                                    ]);
                                                 }else{
                                                     DB::rollBack();
                                                     $data['message'] = 'Please enter insurance amount data!';

@@ -30,6 +30,8 @@
         .line-bg { background: #d5ffc2; }
         .floor-bg { background: #d7f9ff; }
         .total-bg { background: #fffbd7; }
+        .teal-bg{background: #E0F2F1;}
+        .orange-bg{background: #FFF3E0;}
     </style>
 </head>
 <body>
@@ -38,9 +40,9 @@
     <table style="width: 100%;" border="0">
         <tr>
             <td style="width: 100%;text-align:center;">
-                <h3 style="text-text-transform: uppercase;font-size:14px;">{{$value['unit_name']}}</h3>
-                <h4 style="text-text-transform: uppercase;font-size:13px;">{{$data['title']}}</h4>
-                <h5 style="text-text-transform: uppercase;font-size:12px;">{{$data['date']}}</h5>
+                <h3 style="text-transform: uppercase;font-size:14px;">{{$value['unit_name']}}</h3>
+                <h4 style="text-transform: uppercase;font-size:13px;">{{$data['title']}}</h4>
+                <h5 style="text-transform: uppercase;font-size:12px;">{{$data['date']}}</h5>
             </td>
         </tr>
     </table>
@@ -76,12 +78,12 @@
                             <td style="text-align: center;white-space: nowrap;">{{ $po['po_ex_fty'] }}</td>
                             <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;">{{ $po['clr_name'] }}</td>
                             <td style="text-align: center;">{{ $po['po_qty'] }}</td>
-                            <td style="text-align: center;">{{ $po['day_in'] }}</td>
+                            <td style="text-align: center;"><b>{{ $po['day_in'] }}</b></td>
                             <td style="text-align: center;">{{ $po['total_in'] }}</td>
-                            <td style="text-align: center;">{{ $po['day_out'] }}</td>
+                            <td style="text-align: center;"><b>{{ $po['day_out'] }}</b></td>
                             <td style="text-align: center;">{{ $po['total_out'] }}</td>
                             <td style="text-align: center;">{{ $po['total_reject'] }}</td>
-                            <td style="text-align: center;">{{ $po['wip'] }}</td>
+                            <td style="text-align: center;"><b>{{ $po['wip'] }}</b></td>
                         </tr>
                     @endforeach
                     <tr>

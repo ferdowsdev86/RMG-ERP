@@ -871,7 +871,7 @@ class ShiftRoasterController extends Controller
         $emp->day_9   = $this->getDailyShift('9',$emp,$month);
         $emp->day_10  = $this->getDailyShift('10',$emp,$month);
         $emp->day_11  = $this->getDailyShift('11',$emp,$month);
-        $emp->day_12  = $this->getDailyShift('11',$emp,$month);
+        $emp->day_12  = $this->getDailyShift('12',$emp,$month);
         $emp->day_13  = $this->getDailyShift('13',$emp,$month);
         $emp->day_14  = $this->getDailyShift('14',$emp,$month);
         $emp->day_15  = $this->getDailyShift('15',$emp,$month);

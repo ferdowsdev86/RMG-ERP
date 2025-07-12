@@ -94,7 +94,8 @@
                                                 <td class="text-center table-active">Day</td>
                                                 <td class="text-center">{{ prod.daily_plan_target }}</td>
                                                 <td class="text-center">
-                                                    <strong><a target="_blank" :href="`/production/production-report?${urlEncode()}&opr=${opr}`" class="text-primary link-text">{{ prod.daily_prod_qty }}</a></strong>
+                                                    <strong class="text-primary link-text" style="cursor: pointer;" @click="showProductionDetails(opr)">{{ prod.daily_prod_qty }}</strong>
+                                                    <!-- <strong><a target="_blank" :href="`/production/production-report?${urlEncode()}&opr=${opr}`" class="text-primary link-text">{{ prod.daily_prod_qty }}</a></strong> -->
                                                 </td>
                                                 <td class="text-center">
                                                     <b :class="getShortfallClass(prod.daily_short)">
@@ -579,6 +580,8 @@
               </div>
             </div>
 
+
+            <ProductionDetails v-if="productionDetailsModal" :opr="productionOpr" @hideModal="productionDetailsModal = false" />
         </div>
     </div>
 </template>
@@ -589,12 +592,13 @@ import * as echarts from 'echarts/core';
 import { BarChart, PieChart, LineChart } from 'echarts/charts';
 import { TooltipComponent, GridComponent, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
+import ProductionDetails from './ProductionDetails.vue';
 echarts.use([BarChart, PieChart, LineChart, TooltipComponent, GridComponent, CanvasRenderer, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent ]);
 
 export default {
     name: "OverallGroupStatus",
     components: {
-        //
+        ProductionDetails
     },
     props: ["attributes"],
     data() {
@@ -666,6 +670,8 @@ export default {
                 short_access: 0
             },
             unit_check_all: true,
+            productionDetailsModal:false,
+            productionOpr:null
         };
     },
     created() {
@@ -726,6 +732,11 @@ export default {
         }
     },
     methods: {
+        showProductionDetails(opr)
+        {
+            this.productionOpr = opr;
+            this.productionDetailsModal = true;
+        },
         urlEncode(){
             const params = new URLSearchParams(this.fields);
             return params.toString();

@@ -359,9 +359,9 @@ Route::get('/production/overall-target-achieve-data', 'Production\GroupStatusCon
 Route::get('/production/buyer-wise-po-list', 'Production\GroupStatusController@byrData');
 Route::get('/production/production-report', 'Production\ProductionReportController@index');
 
-
-
-
+Route::get('ind_eng/top_sheet_data', 'MachineInventory\TopSheetController@getTopSheetData');
+Route::get('ind_eng/top_sheet_pdf_download', 'MachineInventory\TopSheetController@pdfDownload');
+Route::post('ind_eng/top_sheet_pdf_download', 'MachineInventory\TopSheetController@pdfDownload');
 
 
 

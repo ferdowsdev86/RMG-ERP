@@ -311,7 +311,7 @@ class CustomController extends Controller{
             }
 
             if($sup_id){
-                $arr[] = [
+                $arr[] = (object) [
                     'bills' => $bills,
                     'date' => $ftc->date,
                     'narration' => $ftc->narration,
@@ -330,18 +330,18 @@ class CustomController extends Controller{
         $ef = 0;
         if(count($arr) > 0){
             foreach($arr as $arrf){
-                $cq = SupplierLedgers::where('entry_id', $ftc->entry_id)
-                ->where('coa_id', $ftc->coa_id)
+                $cq = SupplierLedgers::where('entry_id', $arrf->entry_id)
+                ->where('coa_id', $arrf->coa_id)
                 ->exists();
                 if(!$cq){
                     $sl = new SupplierLedgers;
-                    $sl->date = $ftc->date;
-                    $sl->coa_id = $ftc->coa_id;
-                    $sl->entry_id = $ftc->entry_id;
-                    $sl->credit = $ftc->amount;
-                    $sl->supplier_id = $ftc->supplier_id;
+                    $sl->date = $arrf->date;
+                    $sl->coa_id = $arrf->coa_id;
+                    $sl->entry_id = $arrf->entry_id;
+                    $sl->credit = $arrf->amount;
+                    $sl->supplier_id = $arrf->supplier_id;
                     $sl->supplier_type = 2;
-                    $sl->notes = $ftc->narration;
+                    $sl->notes = $arrf->narration;
                     $sl->exchange_rate_id = 3;
                     $sl->payment_type = 'bank-transfer';
                     $sl->created_by = auth()->user()->id;

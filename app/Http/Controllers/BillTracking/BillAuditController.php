@@ -181,7 +181,7 @@ class BillAuditController extends Controller
                         array_push($item_data, [
                             'cost_centre_id' => $cost_center,
                             'sub_cost_center_id' => $sub_cost_center_id,
-                            'chart_of_account_id' => 181, //$inp['bill_receive_cr'],
+                            'chart_of_account_id' => 181,
                             'debit' => 0,
                             'credit' => $qry->amount,
                             'narration' => $qry->bill->bill_type." bill payable :: [Bill No. $qry->invoice_no]",
@@ -192,35 +192,36 @@ class BillAuditController extends Controller
                         $journalDateTime = date('Y-m-d H:i:s', strtotime($journalDate.' '.$currentHour));
                         $journal = $this->financeService->saveLedgerEntries(5, $journalDateTime, 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
 
-                        $supplier_type = '';
-                        if($qry->supplier_type == 'App\Models\Transport\TrSupplier'){
-                            $supplier_type = 3;
-                        } else if($qry->supplier_type == 'App\Models\PmsModels\Suppliers'){
-                            $supplier_type = 2;
-                        }
-
-                        //store in supplier ledger
-                        if($qry->supplier_id){
-                            $supplier_ledger = (object)[
-                                'supplier_id' => $qry->supplier_id,
-                                'date' => $journalDate,
-                                'debit' => 0,
-                                'credit' => $qry->amount,
-                                'payment_type' => '',
-                                'payment_details' => $qry->bill->bill_type.' Bill Settlement',
-                                'notes' => $qry->bill->bill_type." Bill Settlement :: [Bill NO:: ".$qry->invoice_no."]",
-                                'bank_account_id' => 0,
-                                'supplier_payment_id' => 0,
-                                'exchange_rate_id' =>  $exchangeRateId,
-                                'supplier_type'=> $supplier_type,
-                                'entry_id' => @$journal['entry']->id
-                            ];
-                            $this->financeService->saveSupplierLedger($supplier_ledger, $supplier_type);
-                        }
-
                         if($journal['success'] == true){
                             $qry->entry_id = $journal['entry']->id;
                             $qry->save();
+
+                            //supplier ledger hit
+                            $supplier_type = '';
+                            if($qry->supplier_type == 'App\Models\Transport\TrSupplier'){
+                                $supplier_type = 3;
+                            } else if($qry->supplier_type == 'App\Models\PmsModels\Suppliers'){
+                                $supplier_type = 2;
+                            }
+
+                            //store in supplier ledger
+                            if($qry->supplier_id){
+                                $supplier_ledger = (object)[
+                                    'supplier_id' => $qry->supplier_id,
+                                    'date' => $journalDate,
+                                    'debit' => 0,
+                                    'credit' => $qry->amount,
+                                    'payment_type' => '',
+                                    'payment_details' => $qry->bill->bill_type.' Bill Payable',
+                                    'notes' => $qry->bill->bill_type." Bill Payable :: [Bill NO:: ".$qry->invoice_no."]",
+                                    'bank_account_id' => 0,
+                                    'supplier_payment_id' => 0,
+                                    'exchange_rate_id' =>  $exchangeRateId,
+                                    'supplier_type'=> $supplier_type,
+                                    'entry_id' => @$journal['entry']->id
+                                ];
+                                $this->financeService->saveSupplierLedger($supplier_ledger, $supplier_type, 181);
+                            }
                         }
                     }
                 }

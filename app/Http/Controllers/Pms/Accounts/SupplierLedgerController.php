@@ -317,6 +317,27 @@ class SupplierLedgerController extends Controller
     }
 
     public function supplier_aging_report(){
+        $supplierTypes = [
+            '%Merch%' => 1,
+            '%PmsModels%' => 2,
+            '%TrSupplier%' => 3,
+            '%ShippingCompany%' => 4,
+            '%ExportForwarder%' => 5,
+            '%InsuranceCompanyName%' => 6,
+            '%TrVehicle%' => 7,
+            '%CnfAgent%' => 8,
+        ];
+
+        foreach ($supplierTypes as $pattern => $suptype) {
+            DB::table('mbm_bt.bill_receive')
+                ->where('supplier_type', 'like', $pattern)
+                ->where(function($q){
+                    $q->whereNull('suptype')
+                    ->orWhere('suptype', '');
+                })
+                ->update(['suptype' => $suptype]);
+        }
+
         $get_suppliers = $this->getSuppliers(1);
         // return $get_suppliers;
         $date = request()->has('date') ? request()->date : '';

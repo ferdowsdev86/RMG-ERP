@@ -407,6 +407,29 @@
                             </v-select>
                             <label for="report_type">Invoice Type </label>
                         </div>
+
+                        <div v-if="(['po_wise_ex_fty','po_wise_ex_bd']).includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize">
+                            <v-select
+                                v-model="fields.order_id"
+                                :options="order_list"
+                                label="order_code" @search="onOrderSearch"
+                                :reduce="(ord) => ord.order_id"
+                                placeholder="Choose Order No..."
+                            >
+                            </v-select>
+                            <label for="order_code">Order No </label>
+                        </div>
+                        <div v-if="(['po_wise_ex_fty','po_wise_ex_bd']).includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize">
+                            <v-select
+                                v-model="fields.po_id"
+                                :options="po_list" @search="onPOSearch"
+                                label="po_no"
+                                :reduce="(po) => po.po_id"
+                                placeholder="Choose PO No..."
+                            >
+                            </v-select>
+                            <label for="order_code">PO No </label>
+                        </div>
                         <!-- End :: Export Invoice Type Select Box -->
 
                         <!-- Start :: Available Columns Checkbox -->
@@ -1360,6 +1383,9 @@ export default {
             udAmendments: [],
             export_invoices:[],
             elc_list:[],
+            order_list:[],
+            po_list:[],
+            delayTimeout:null,
             fields: {
                 preference_criterion: null,
                 report_type: "import_bill_due_monitoring",
@@ -1373,6 +1399,8 @@ export default {
                 btb:[],
                 elc_id:'',
                 sc_id:'',
+                order_id:'',
+                po_id:'',
                 export_master_id: "",
                 export_invoice_type: 1,
                 shipping_company_id:[],
@@ -2670,6 +2698,46 @@ export default {
                 ) {
                     $.notify(`${fields.import_search_dates[i].to_key} must be greater than or equal ${fields.import_search_dates[i].from_key}`,"error");
                 }
+            }
+        },
+        onOrderSearch(search, loading) {
+            if (search.length) {
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    loading(true);
+                    this.order_list = [];
+                    axios.get(`/production/buyer-order-list?search_text=${search}&b_id=`)
+                        .then((response) => {
+                            this.order_list = response.data;
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                }, 1000);
+            }
+        },
+        onPOSearch(search, loading) {
+            if (search.length) {
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    loading(true);
+                    this.po_list = [];
+                    axios.get(`/production/po-list?search_text=${search}`)
+                        .then((response) => {
+                            this.po_list = response.data;
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                }, 1000);
             }
         },
         setFromDueDate() {

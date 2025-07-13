@@ -3412,6 +3412,12 @@ class ReportBuilderController extends Controller
         ->when(isset($input['file_no']) && count($input['file_no']) > 0,function($q) use ($input){
             $q->whereIn('e.file_id',$input['file_no']);
         })
+        ->when(isset($input['order_id']) && !empty($input['order_id']) ,function($q) use ($input){
+            $q->where('o.order_id',$input['order_id']);
+        })
+        ->when(isset($input['po_id']) && !empty($input['po_id']),function($q) use ($input){
+            $q->where('d.po_id',$input['po_id']);
+        })
         ->when(isset($input['erp_buyers']) && count($input['erp_buyers']) > 0,function($q) use ($input){
             $q->whereIn('e.buyer_id',$input['erp_buyers']);
         })

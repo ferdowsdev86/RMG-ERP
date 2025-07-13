@@ -103,7 +103,24 @@
                             <label for="unit">Unit</label>
                         </div>
                     </div>
-                    <div class="py-0 my-0" :class="fields.challan_type && [2,4,5].includes(parseInt(fields.challan_type)) ? 'col-6' : 'col-8'">
+                    <div class="col-2 py-0 my-0">
+                        <div class="form-group has-float-label select-search-group" >
+                            <v-select
+                                @search="onSearchOrder"
+                                v-model="fields.order_id"
+                                :options="ordersList"
+                                label="order_code"
+                                :reduce="(order) => order.order_id"
+                                placeholder="Choose Order...">
+                                <template slot="no-options">
+                                    Type to search Order No. ...
+                                </template>
+                            </v-select>
+                            <label for="order">Order</label>
+                        </div>
+                    </div>
+                    <!-- :class="fields.challan_type && [2,4,5].includes(parseInt(fields.challan_type)) ? 'col-6' : 'col-8'" -->
+                    <div class="col-2 py-0 my-0"  >
                         <div class="form-group text-center pull-right">
                             <button type="button" class="btn btn-success" @click="filter()">
                                 <i class="fa fa-search"></i> Generate
@@ -138,12 +155,14 @@ export default {
             ReportSection: false,
             challan_data: null,
             loader: true,
+            ordersList: [],
             fields: {
                 from_date: "",
                 to_date: "",
                 challan_no: "",
                 vehicle_no: "",
                 lock_no: "",
+                order_id: "",
                 buyer_id: [],
                 unit_id: [],
                 challan_type: null,
@@ -219,6 +238,31 @@ export default {
                     .catch((error) => {
                         console.log(error);
                     });
+            }
+        },
+        onSearchOrder(search, loading) {
+            if (search.length) {
+                search = search.trim()
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    loading(true);
+                    axios.get('/merch/search/get-order-search', {
+                        params: {
+                          keyword: search
+                        }
+                    })
+                    .then((response) => {
+                        // console.log(response);
+                        this.ordersList = response.data;
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    })
+                    .finally(() => {
+                        loading(false);
+                    });
+                }, 1000);
             }
         },
     },

@@ -17,6 +17,10 @@ class StStocks extends Model
         'created_at', 'updated_at'
     ];
 
+    protected static $logAttributes = ['stock','booking_qty'];
+    protected static $logName = 'st_stocks';
+    protected static $logOnlyDirty = true;
+
     const ITEM_TYPE_FABRIC = 1;
     const ITEM_TYPE_ACCESSORIES = 2;
 

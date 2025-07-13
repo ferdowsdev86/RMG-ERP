@@ -182,8 +182,8 @@ class BillReceiveController extends Controller
         $data['epzs'] = DB::table('mbmcomm.cm_epz')->select('id','name')->get();
 
         $data['merchandisers'] = User::whereHas('employee',function($q){
-            $q->where('as_department_id',53);
-        })->select('id',DB::raw("CONCAT(name,' | ',associate_id) as name"))->get()->toArray();        
+            $q->whereIn('as_department_id',[53,57,72]);
+        })->select('id',DB::raw("CONCAT(name,' | ',associate_id) as name"))->get()->toArray();
         $data['unitList'] = Unit::where('hr_unit_id','<>',5)->get();
         $data['currencies'] = DB::table('currencies')->get();
         $data['current_date'] = date('Y-m-d');
@@ -239,7 +239,7 @@ class BillReceiveController extends Controller
                 if(!isset($request->user_id)){
                     $query->where(function($q) use ($userId){
                         $q->where('author_id', $userId)->orWhere('created_by', $userId);
-                    }); 
+                    });
                 }
             } else {
                 $query->where(function($q) use ($userId){
@@ -290,7 +290,7 @@ class BillReceiveController extends Controller
         ->when(isset($request->user_id) && !empty($request->user_id),function($q) use ($request){
             $q->where('author_id',$request->user_id);
         })
-        ->when(isset($request->billStatus),function($q) use ($request){            
+        ->when(isset($request->billStatus),function($q) use ($request){
             $q->where('status', $request->billStatus);
         })
 
@@ -551,7 +551,7 @@ class BillReceiveController extends Controller
                         $input->supplier_id = $input->vehicle_id;
                         $input->vehicle_id = '';
                     }
-                    
+
                     if(empty($input->supplier_id))
                     {
                         $data["message"][] = 'This vehicle is required';
@@ -739,7 +739,7 @@ class BillReceiveController extends Controller
             {
                 $billReceive['freight_mode'] = $input->freight_mode;
             }
-            
+
             $result = BillReceive::create($billReceive);
 
             BillReceiveHistory::create([
@@ -1905,7 +1905,7 @@ class BillReceiveController extends Controller
             $satge = [
                 'Bill Approval Approver' => 'Sent To HOD Approve',
                 'Cost and Freight Bill Approver' => 'Sent To HOD Approve',
-                'TT RTGS Level One' => 'Sent To HOD Approve',                
+                'TT RTGS Level One' => 'Sent To HOD Approve',
                 'TT RTGS Level Two' => 'Sent To Re Approver',
                 'TT RTGS Level Three' => 'Sent To Management Approver',
                 'TT RTGS Level Four' => 'Sent To Final Approver',

@@ -2496,7 +2496,7 @@ export default {
                     loading(true);
                     this.order_list = [];
                     axios
-                        .get(`/production/buyer-order-list?search_text=${search}&b_id=${this.fields.b_id}`)
+                        .get(`/production/buyer-order-list?search_text=${search}&b_id=${this.fields.b_id}&unit_id=${this.fields.unit_id}`)
                         .then((response) => {
                             this.order_list = response.data;
                         })
@@ -2515,7 +2515,7 @@ export default {
             if (this.fields.stl_id) {
                 this.order_list = [];
                 await axios
-                    .get(`/production/style-order-list/${this.fields.stl_id}`)
+                    .get(`/production/style-order-list/${this.fields.stl_id}?unit_id=${this.fields.unit_id}`)
                     .then((response) => {
                         this.order_list = response.data;
                     })

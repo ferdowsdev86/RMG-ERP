@@ -821,7 +821,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
      */
     public function saveHroulyProductions(Request $request)
     {
-        // dd($request->has('os_order_id') && (int) $request->os_order_id > 0);
+        // dump($request->all());
         // $colorCondition = $request->has('with_color') && $request->with_color == 'true' ? true : false;
         $colorCondition = true;
         $validationRules = [
@@ -1031,7 +1031,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
 
             $avaliablePoIds = collect($availablePOs)->pluck('po_id')->unique()->toArray();
             $clrPoOrderStyle = $this->_getClrPoOrderStyleNoByPoId($avaliablePoIds);
-            // dump($clrPoOrderStyle);
+            // dd($clrPoOrderStyle);
 
             foreach ($availablePOs as &$po) {
                 if ($hourlyQtyLeft <= 0) break;
@@ -1061,7 +1061,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
                     'created_by' => auth()->user()->id,
                     'created_at' => now(),
                     'updated_at' => now(),
-                    'os_order_id' => ($request->has('os_order_id') && (int) $request->os_order_id > 0) ? $clrPoOrderStyle[$po['po_id']]->os_order_id : null,
+                    'os_order_id' => ($request->has('os_order_id') && (int) $request->os_order_id > 0) ? $request->os_order_id : null,
                 ];
                 // dd($insertingData);
 

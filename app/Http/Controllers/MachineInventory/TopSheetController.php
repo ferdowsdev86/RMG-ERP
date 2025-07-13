@@ -794,7 +794,12 @@ class TopSheetController extends Controller
         }
 
         $pdf = PDF::loadView('machine_inventory.top_sheet.pdf', compact('data', 'productionDate'), [], [
-                'format' => 'A4-L'
+                'format' => 'A4-L',
+                'defaultFont' => 'sans-serif',
+                'author' => 'MBM GROUP', // Update Author
+                'subject' => 'Production Efficiency Report', // Update Subject
+                'keywords' => 'TOP SHEET, Sewing, Production, Efficiency, Report',
+                'creator' => 'MBM GROUP ERP SYSTEM'
             ]);
                     // ->setPaper('a4', 'landscape') // Valid in v1.x
                     // ->setOptions(['defaultFont' => 'sans-serif']);

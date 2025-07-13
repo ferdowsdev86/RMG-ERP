@@ -42,7 +42,9 @@
                                 <td><input type="text" v-model="search_params.tex_name" class="form-control" /></td>
                                 <td></td>
                                 <td><input type="text" v-model="search_params.tex_type" class="form-control" /></td>
-                                <td colspan="3" class="text-right"><button type="button" class="btn btn-sm btn-danger" @click="resetSearch()"><i class="fa fa-undo"></i></button></td>
+                                <td class="text-right"><button type="button" class="btn btn-sm btn-danger" @click="resetSearch()"><i class="fa fa-undo"></i></button></td>
+                                <td class="text-right font-weight-bold"><b>{{ stockList.reduce((total,{stock}) => parseFloat(total)+parseFloat(stock||0),0) }}</b></td>
+                                <td class="text-right font-weight-bold"><b>{{ stockList.reduce((total,{booking_qty}) => parseFloat(total)+parseFloat(booking_qty||0),0) }}</b></td>
                             </tr>
                         </thead>
                         <tbody>

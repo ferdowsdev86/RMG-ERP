@@ -139,3 +139,4 @@ Vue.component("internal-roll-transfer", require("../components/Store-Inventory/R
 Vue.component("order-allocation-dashboard", require("../components/Store-Inventory/OrderAllocation/Dashboard.vue").default);
 Vue.component("gsl-challan", require("../components/Store-Inventory/GSLChallan/Index.vue").default);
 Vue.component("gsl-challan-receive", require("../components/Store-Inventory/GSLChallanReceive/Index.vue").default);
+Vue.component("thread-stock", require("../components/Store-Inventory/ThreadStock.vue").default);

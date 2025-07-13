@@ -14,7 +14,7 @@ class StInventory extends Model
         'created_at', 'updated_at'
     ];
 
-    protected static $logAttributes = ['ware_house_id','item_inspection_id','ware_house_id'];
+    protected static $logAttributes = ['ware_house_id','item_inspection_id','ware_house_id','remaining_qty'];
     protected static $logName = 'st_inventory';
     protected static $logOnlyDirty = true;
 

@@ -148,14 +148,14 @@ class ChallanController extends Controller
         // $pr_challan_child = DB::table('mbm_production.pr_challan_child')
         //     ->groupBy('pr_challan_master_id')
         //     ->select([
-        //         'pr_challan_master_id', 
-        //         'po_id', 
-        //         DB::raw("SUM(shift_qty) as total_shift_qty"), 
+        //         'pr_challan_master_id',
+        //         'po_id',
+        //         DB::raw("SUM(shift_qty) as total_shift_qty"),
         //         DB::raw("SUM(carton_qty) as total_carton_qty")
         //     ])
         //     ->get()
         //     ->keyBy('pr_challan_master_id');
-        
+
         // 0=export, 1=General,2=Wash,3=Store Inventory Transfer,4=Rewash,5=Outside Sewing Wash
 
         $pr_challan_child = DB::table('mbm_production.pr_challan_child as pcc')
@@ -169,7 +169,7 @@ class ChallanController extends Controller
             DB::raw('SUM(pcc.carton_qty) as total_carton_qty'),
         ])
         ->get()
-        ->keyBy('pr_challan_master_id');        
+        ->keyBy('pr_challan_master_id');
         $pr_challan_child = $pr_challan_child->map(function ($item) {
             $item->reference_nos = array_map('trim', explode(',', $item->reference_nos));
             return $item;
@@ -178,8 +178,8 @@ class ChallanController extends Controller
         $pr_challan_child_general = DB::table('mbm_production.pr_challan_child_general')
         ->groupBy('pr_challan_master_id')
         ->select([
-            'pr_challan_master_id', 
-            DB::raw("SUM(shift_qty) as total_shift_qty"), 
+            'pr_challan_master_id',
+            DB::raw("SUM(shift_qty) as total_shift_qty"),
             DB::raw("SUM(carton_qty) as total_carton_qty"),
             DB::raw("GROUP_CONCAT(DISTINCT po_no SEPARATOR ', ') as reference_nos"),
         ])
@@ -190,7 +190,7 @@ class ChallanController extends Controller
             return $item;
         });
 
-        
+
 
         $query = collect($pr_challan_master)->map(function ($q, $k) use ($pr_challan_child, $pr_challan_child_general, $request) {
             $q->challan_type_name = null;
@@ -1290,8 +1290,8 @@ class ChallanController extends Controller
                 ->where(function($c)use($unit_id){
                     $c->where('b.prod_unit', $unit_id)
                     ->orWhere('b.prod_unit', 16);
-                })
-                ->where('b.mr_buyer_b_id', $buyer_id);
+                });
+                // ->where('b.mr_buyer_b_id', $buyer_id);
 
             if (request()->has('po_no')) {
                 $query->where('a.po_no','LIKE', "%".request()->po_no."%");

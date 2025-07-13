@@ -443,6 +443,7 @@ class OrderPoBookingController extends Controller
                 'mbm.mr_buyer_b_id',
                 'mbm.booking_supplier_id',
                 'mbm.total_booking_qty',
+                'mbm.booking_ref_id',
                 'mbm.ref_date',
                 'mbm.delivery_date',
                 'mbm.created_by',

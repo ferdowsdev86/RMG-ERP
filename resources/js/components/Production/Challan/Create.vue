@@ -950,7 +950,7 @@ export default {
                 }
                 this.order = [];
             }
-            this.inputField.buyer = this.inputField.buyer === '44' ? this.inputField.buyer :  '186';
+            this.inputField.buyer = (['44','51']).includes(this.inputField.buyer) ? this.inputField.buyer :  '186';
         },
         addOrder() {
             if(this.inputField.challan_type && [2,4,5].includes(parseInt(this.inputField.challan_type)))

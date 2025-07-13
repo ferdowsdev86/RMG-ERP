@@ -92,9 +92,25 @@
         .page-break {
             page-break-after: always; /* Forces a page break after this element */
         }
+        .header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 0.5in; /* Matches top margin */
+            /* background-color: #f8f9fa;
+            border-bottom: 1px solid #dee2e6; */
+            padding: 5px;
+            box-sizing: border-box;
+            text-align: center;
+            font-size: 12px;
+        }
     </style>
 </head>
 <body>
+    <div class="header">
+        <p style="color: gray;">Top Sheet Report For : {{ $productionDate }}</p>
+    </div>
     <div class="dashboard">
         @foreach ($data as $key => $details_data)
         

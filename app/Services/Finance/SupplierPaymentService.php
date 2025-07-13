@@ -733,7 +733,7 @@ class SupplierPaymentService
                                         'entry_id' => $vat_journal['entry']->id,
                                         'created_by' => auth()->user()->id,
                                         'created_at' => date('Y-m-d H:i:s'),
-                                        'coa_id' => 586
+                                        'coa_id' => 181
                                     ];
                                 }
 

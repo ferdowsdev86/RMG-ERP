@@ -752,9 +752,11 @@ class TopSheetController extends Controller
                 throw new UserDisplayableException("Please specify a date.");
             }
 
+            $units = array_diff($request->unit_id, ['8']);
+
             $data = [];
 
-            foreach ($request->unit_id as $unitId) {
+            foreach ($units as $unitId) {
                 $data[$unitId] = $this->line_target_data((object)[
                     'unit_id' => $unitId,
                     'production_date' => $request->production_date,
@@ -782,10 +784,12 @@ class TopSheetController extends Controller
             throw new UserDisplayableException("Please specify a date.");
         }
 
+        $units = array_diff($request->unit_id, ['8']);
+
         $data = [];
         $productionDate = $request->production_date;
 
-        foreach ($request->unit_id as $unitId) {
+        foreach ($units as $unitId) {
             $data[$unitId] = $this->line_target_data((object)[
                 'unit_id' => $unitId,
                 'production_date' => $productionDate,

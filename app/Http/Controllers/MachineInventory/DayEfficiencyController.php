@@ -413,7 +413,9 @@ class DayEfficiencyController extends Controller
                     $as = 0;
                 $a = collect($a)->map(function ($r) use (&$totalPlanManPower, &$totalPlanTarget, &$totalPlanSah, &$totalPlanManHrs, $buyers, $color, $countDay, $line_loading_plan_l_s, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $wips, $style_wise_item, $avg_production_smv, &$expData, $as, $lineNDateWiseSMVs, $requestDate, $stlWisePlanCm) {
                     $d = collect($r[0])->except(['d_p_status', 'd_p_prod_qty']);
-                    $d['wip'] = !empty($wips[$d['hr_line_id']]) ? $wips[$d['hr_line_id']][$d['po_id']] : 0;
+                    $d['wip'] = (!empty($wips[$d['hr_line_id']]) && !empty($wips[$d['hr_line_id']][$d['po_id']])) 
+                                ? $wips[$d['hr_line_id']][$d['po_id']] 
+                                : 0;
                     // if ($d['po_id'] == 21976) dd($d['wip']);
                     // dd($d['po_id'], $d['hr_line_id'], $wips[$d['hr_line_id']][$d['po_id']]);
                     $status_wise_out_qty = $r->groupBy('d_p_status');

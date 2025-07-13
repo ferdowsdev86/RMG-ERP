@@ -60,213 +60,256 @@
                 <input type="date" v-model="fields.report_date" class="form-control top-search-month" @input="onChangeDate" />
             </div>
             <div class="top_section mb-3">
-
-                <div class="row">
-                    <div class="col">
-                        <div class="panel bg-success-subtle mb-0"><div class="panel-heading text-primary"><h4 class="text-white text-center">Production </h4></div></div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-sm-5 p-2">
-                        <div class="panel mb-0">
-                            <!-- <div class="panel-heading"><h4 class="">Production </h4></div> -->
-                            <div class="panel-body table-responsive pt-0">
-                                <table class="table table-sm table-bordered w-100 mb-1">
-                                    <thead>
-                                        <tr>
-                                            <th class="text-center bg-custom text-white">Opr</th>
-                                            <th class="text-center bg-custom text-white">Plan</th>
-                                            <th nowrap class="text-center bg-custom text-white">Achieve</th>
-                                            <th nowrap class="text-center bg-custom text-white">
-                                                <!-- Short/Excess -->
-                                                Short/Exc
-                                            </th>
-                                            <th nowrap class="text-center bg-custom text-white">Achieve(%)</th>
-
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <template v-for="(prod, opr) in load_prod.summary">
-                                            <tr>
-                                                <td :class="opr == 'cutting'?'table-indigo':opr == 'sewing'?'table-success':'table-warning'" class="text-left" colspan="5" style="border: 1px solid #ccc;"><h5 class="capitalize fwb">{{ opr }}</h5></td>
-                                            </tr>
-                                            <tr class="middle-tr">
-                                                <td class="text-center table-active">Day</td>
-                                                <td class="text-center">{{ prod.daily_plan_target }}</td>
-                                                <td class="text-center">
-                                                    <strong class="text-primary link-text" style="cursor: pointer;" @click="showProductionDetails(opr)">{{ prod.daily_prod_qty }}</strong>
-                                                    <!-- <strong><a target="_blank" :href="`/production/production-report?${urlEncode()}&opr=${opr}`" class="text-primary link-text">{{ prod.daily_prod_qty }}</a></strong> -->
-                                                </td>
-                                                <td class="text-center">
-                                                    <b :class="getShortfallClass(prod.daily_short)">
-                                                        {{ Math.abs(prod.daily_short) }}
-                                                    </b>
-                                                </td>
-                                                <td class="text-center">{{ calcAchievePercentage(prod.daily_plan_target, prod.daily_prod_qty) }}%</td>
-                                            </tr>
-                                            <tr>
-                                                <td nowrap class="text-center table-active">MTD</td>
-                                                <td class="text-center">{{ prod.mtd_plan_target }}</td>
-                                                <td class="text-center">
-                                                    <strong>{{ prod.mtd_prod_qty }}</strong>
-                                                </td>
-                                                <td class="text-center">
-                                                    <b :class="getShortfallClass(prod.mtd_short)">
-                                                        {{ Math.abs(prod.mtd_short) }}
-                                                    </b>
-                                                </td>
-                                                <td class="text-center">{{ calcAchievePercentage(prod.mtd_plan_target, prod.mtd_prod_qty) }}%</td>
-                                            </tr>
-                                            <tr v-if="opr != 'finishing'">
-                                                <td colspan="5" style="padding: 5.5px; border: 0px;"></td>
-                                            </tr>
-                                        </template>
-                                    </tbody>
-                                </table>
+                <template v-if="!(fields.unit.length === 1 && fields.unit[0] === '8')">
+                    <div class="row">
+                        <div class="col pl-2 pr-1">
+                            <!-- <div class="panel bg-success-subtle mb-0"><div class="panel-heading text-primary"><h4 class="text-white text-center">Production </h4></div></div> -->
+                            <div class="panel mb-1 mt-2">
+                                <div class="panel-heading nav-year-heading flex items-baseline gap-x-5">
+                                    <div class="bg-stroke block h-px flex-1"></div>
+                                    <h4 class="font-bold text-balance text-2xl text-white text-uppercase fwb">Production</h4>
+                                    <div class="bg-stroke block h-px flex-1"></div>
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <div class="col-sm-7 p-1">
-                        <div class="panel mb-0 relative_section">
-                            <div class="panel-heading" style="background: #0796a6; padding: 2px 15px;"><h4 class="text-white">
-                                Target VS Shipment
-                                <!-- - ({{ fields.prod_start_date }} TO {{ fields.prod_end_date }})  -->
-                                <a data-toggle="tooltip" @click="onSetDate('month')" data-placement="top" title="" data-original-title="Year Month"  class="nav-year nav-year-all" :class="fields.setModal == 'month'?'nav-year-active':''">
-                                    Month
-                                </a>
-                                <a data-toggle="tooltip" @click="onSetDate('range')"  data-placement="top" title="" data-original-title="Date Range"  class="nav-year nav-year-all nowrap" :class="fields.setModal == 'range'?'nav-year-active':''">
-                                    Date Range
-                                </a>
-                            </h4></div>
-                            <div class="panel-body" style="padding: 1px; padding-bottom: 5px !important;">
-                                <div style="width: 100%; height: 295px; overflow: auto;">
+                    <div class="row">
+                        <div class="col-sm-5 p-1">
+                            <div class="panel mb-0">
+                                <!-- <div class="panel-heading"><h4 class="">Production </h4></div> -->
+                                <div class="panel-body table-responsive pt-0 prod-min-height">
                                     <table class="table table-sm table-bordered w-100 mb-1">
-                                    <thead>
-                                          <tr class="sticky-head text-center">
-                                            <th class="text-center table-indigo text-black1">Buyer</th>
-                                            <th class="text-center table-indigo text-black1">Target</th>
-                                            <th class="text-center table-indigo text-black1">Ship</th>
-                                            <th nowrap class="text-center table-indigo text-black1">Balance</th>
-                                            <th nowrap class="text-center table-indigo text-black1">Early Ship</th>
-                                            <th nowrap class="text-center table-indigo text-black1">Late Ship</th>
-                                            <th nowrap class="text-center table-indigo text-black1">Ship Value</th>
-                                          </tr>
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th class="text-center text-white">Opr</th>
+                                                <th class="text-center text-white">Plan</th>
+                                                <th nowrap class="text-center text-white">Achieve</th>
+                                                <th nowrap class="text-center text-white">
+                                                    <!-- Short/Excess -->
+                                                    Short/Exc
+                                                </th>
+                                                <th nowrap class="text-center text-white">Achieve(%)</th>
+
+                                            </tr>
                                         </thead>
                                         <tbody>
-                                            <tr v-if="summarizedBuyers.length > 1" class="font-weight-bold bg-info sticky-head-sec bg-info">
-                                                <td class="text-center">Total</td>
-                                                <td class="text-center">{{ numberFormat(totalSummary.target_qty) }}</td>
-                                                <td class="text-center">{{ numberFormat(totalSummary.ship_qty) }}</td>
-                                                <td class="text-center">{{ numberFormat(totalSummary.balance_qty) }}</td>
-                                                <td class="text-center">{{ numberFormat(totalSummary.early_ship_qty) }}</td>
-                                                <td class="text-center">{{ numberFormat(totalSummary.late_ship_qty) }}</td>
-                                                <td class="text-center">${{ numberFormat(Math.round(totalSummary.total_value)) }}</td>
-                                            </tr>
-                                            <tr v-for="buyer in summarizedBuyers" :key="buyer.buyer_id">
-                                                <td class="table-active">{{ buyer.buyer_name }}</td>
-                                                <td class="text-center">{{ numberFormat(buyer.target_qty) }}</td>
-                                                <td class="text-center">{{ numberFormat(buyer.ship_qty) }}</td>
-                                                <td class="text-center" :class="buyer.balance_qty < 0?getShortfallClass(buyer.balance_qty):''">{{ numberFormat(Math.abs(buyer.balance_qty)) }}</td>
-                                                <td class="text-center">{{ numberFormat(buyer.early_ship_qty) }}</td>
-                                                <td class="text-center">{{ numberFormat(buyer.late_ship_qty) }}</td>
-                                                <td class="text-center">${{ numberFormat(Math.round(buyer.total_value)) }}</td>
-                                            </tr>
+                                            <template v-if="load_prod.summary && Object.keys(load_prod.summary).length > 0">
+                                                <template v-for="(prod, opr) in load_prod.summary">
+                                                    <tr>
+                                                        <td :class="opr == 'cutting'?'table-indigo':opr == 'sewing'?'table-success':'table-warning'" class="text-left" colspan="5" style="border: 1px solid #ccc;"><h5 class="capitalize fwb">{{ opr }}</h5></td>
+                                                    </tr>
+                                                    <tr class="middle-tr">
+                                                        <td class="text-center table-active">Day</td>
+                                                        <td class="text-center">{{ prod.daily_plan_target }}</td>
+                                                        <td class="text-center">
+                                                            <strong class="text-primary link-text" style="cursor: pointer;" @click="showProductionDetails(opr)">{{ prod.daily_prod_qty }}</strong>
+                                                            <!-- <strong><a target="_blank" :href="`/production/production-report?${urlEncode()}&opr=${opr}`" class="text-primary link-text">{{ prod.daily_prod_qty }}</a></strong> -->
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b :class="getShortfallClass(prod.daily_short)">
+                                                                {{ Math.abs(prod.daily_short) }}
+                                                            </b>
+                                                        </td>
+                                                        <td class="text-center">{{ calcAchievePercentage(prod.daily_plan_target, prod.daily_prod_qty) }}%</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td nowrap class="text-center table-active">MTD</td>
+                                                        <td class="text-center">{{ prod.mtd_plan_target }}</td>
+                                                        <td class="text-center">
+                                                            <strong>{{ prod.mtd_prod_qty }}</strong>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b :class="getShortfallClass(prod.mtd_short)">
+                                                                {{ Math.abs(prod.mtd_short) }}
+                                                            </b>
+                                                        </td>
+                                                        <td class="text-center">{{ calcAchievePercentage(prod.mtd_plan_target, prod.mtd_prod_qty) }}%</td>
+                                                    </tr>
+                                                    <tr v-if="opr != 'finishing'">
+                                                        <td colspan="5" style="padding: 5.5px; border: 0px;"></td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                            <template v-else>
+                                                <tr>
+                                                  <td colspan="5"><h4 class="text-center">No data found!</h4></td>
+                                                </tr>
+                                            </template>
                                         </tbody>
                                     </table>
                                 </div>
                             </div>
-                            <div v-if="load_tar_arch.loader" class="overlay"></div>
                         </div>
-                    </div>
-                    <!-- <div class="col-sm-4 p-2">
-                        <div class="panel mb-0">
-                            <div class="panel-body table-responsive">
-                                <div ref="shipmentBarChart" style="width: 100%; height: 320px; overflow-x:auto;"></div>
-                            </div>
-                        </div>
-                    </div> -->
-                </div>
-                <div class="row">
-                    <div class="col">
-                        <div class="panel bg-success-subtle mb-0"><div class="panel-heading text-primary"><h4 class="text-white text-center">Efficiency </h4></div></div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-sm-6 p-2">
-                        <div class="relative_section">
-                            <div class="panel efficiency-section" style="">
-                                <!-- <div class="panel-heading"><h4 class="">Efficiency </h4></div> -->
-                                <div class="panel-body table-responsive">
-                                    <table class="table table-sm table-bordered w-100 mb-1">
+                        <div class="col-sm-7 p-1">
+                            <div class="panel mb-0 relative_section">
+                                <div class="panel-heading" style="background: #343a40; padding: 2px 15px;"><h4 class="text-white">
+                                    Target VS Shipment
+                                    <!-- - ({{ fields.prod_start_date }} TO {{ fields.prod_end_date }})  -->
+                                    <a data-toggle="tooltip" @click="onSetDate('month')" data-placement="top" title="" data-original-title="Year Month"  class="nav-year nav-year-all" :class="fields.setModal == 'month'?'nav-year-active':''">
+                                        Month
+                                    </a>
+                                    <a data-toggle="tooltip" @click="onSetDate('range')"  data-placement="top" title="" data-original-title="Date Range"  class="nav-year nav-year-all nowrap" :class="fields.setModal == 'range'?'nav-year-active':''">
+                                        Date Range
+                                    </a>
+                                </h4></div>
+                                <div class="panel-body" style="padding: 1px; padding-bottom: 5px !important;">
+                                    <div style="width: 100%; height: 295px; overflow: auto;">
+                                        <table class="table table-sm table-bordered w-100 mb-1">
                                         <thead>
-                                            <tr>
-                                                <th class="text-center bg-custom text-white"></th>
-                                                <th class="text-center bg-custom text-white">ManPower</th>
-                                                <th nowrap class="text-center bg-custom text-white">Avg W. H</th>
-                                                <th nowrap class="text-center bg-custom text-white">Plan</th>
-                                                <th nowrap class="text-center bg-custom text-white">Achieve</th>
-                                                <th nowrap class="text-center bg-custom text-white">Man Hours</th>
-                                                <th nowrap class="text-center bg-custom text-white">Achieve SAH</th>
-                                                <!-- <th nowrap class="text-center bg-custom text-white">Avg SMV</th>
-                                                -->
-                                                <th nowrap class="text-center bg-custom text-white">
-                                                    <a data-toggle="tooltip" data-placement="top" title="Plan Efficiency (%)" data-original-title="Plan Efficiency (%)">Plan Eff.(%)</a>
-                                                </th>
-                                                <th nowrap class="text-center bg-custom text-white">
-                                                    <a data-toggle="tooltip" data-placement="top" title="Achieve Efficiency (%)" data-original-title="Achieve Efficiency (%)">Ach. Eff.(%)</a>
-                                                </th>
+                                              <tr class="sticky-head text-center">
+                                                <th class="text-center table-indigo text-black1">Buyer</th>
+                                                <th class="text-center table-indigo text-black1">Target</th>
+                                                <th class="text-center table-indigo text-black1">Ship</th>
+                                                <th nowrap class="text-center table-indigo text-black1">Balance</th>
+                                                <th nowrap class="text-center table-indigo text-black1">Early Ship</th>
+                                                <th nowrap class="text-center table-indigo text-black1">Late Ship</th>
+                                                <th nowrap class="text-center table-indigo text-black1">Ship Value</th>
+                                              </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-if="summarizedBuyers.length > 1" class="font-weight-bold bg-info sticky-head-sec bg-info">
+                                                    <td class="text-center">Total</td>
+                                                    <td class="text-center">{{ numberFormat(totalSummary.target_qty) }}</td>
+                                                    <td class="text-center">{{ numberFormat(totalSummary.ship_qty) }}</td>
+                                                    <td class="text-center">{{ numberFormat(totalSummary.balance_qty) }}</td>
+                                                    <td class="text-center">{{ numberFormat(totalSummary.early_ship_qty) }}</td>
+                                                    <td class="text-center">{{ numberFormat(totalSummary.late_ship_qty) }}</td>
+                                                    <td class="text-center">${{ numberFormat(Math.round(totalSummary.total_value)) }}</td>
+                                                </tr>
+                                                <tr v-for="buyer in summarizedBuyers" :key="buyer.buyer_id">
+                                                    <td class="table-active">{{ buyer.buyer_name }}</td>
+                                                    <td class="text-center">{{ numberFormat(buyer.target_qty) }}</td>
+                                                    <td class="text-center">{{ numberFormat(buyer.ship_qty) }}</td>
+                                                    <td class="text-center" :class="buyer.balance_qty < 0?getShortfallClass(buyer.balance_qty):''">{{ numberFormat(Math.abs(buyer.balance_qty)) }}</td>
+                                                    <td class="text-center">{{ numberFormat(buyer.early_ship_qty) }}</td>
+                                                    <td class="text-center">{{ numberFormat(buyer.late_ship_qty) }}</td>
+                                                    <td class="text-center">${{ numberFormat(Math.round(buyer.total_value)) }}</td>
+                                                </tr>
+                                                <tr v-if="summarizedBuyers.length === 0">
+                                                    <td colspan="7"><h4 class="text-center">No data found!</h4></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div v-if="load_tar_arch.loader" class="overlay"></div>
+                            </div>
+                        </div>
+                        <!-- <div class="col-sm-4 p-2">
+                            <div class="panel mb-0">
+                                <div class="panel-body table-responsive">
+                                    <div ref="shipmentBarChart" style="width: 100%; height: 320px; overflow-x:auto;"></div>
+                                </div>
+                            </div>
+                        </div> -->
+                    </div>
+                    <div class="row">
+                        <div class="col pl-2 pr-1">
+                            <!-- <div class="panel bg-success-subtle mb-0"><div class="panel-heading text-primary"><h4 class="text-white text-center">Efficiency </h4></div></div> -->
+                            <div class="panel mb-1 mt-2">
+                                <div class="panel-heading nav-year-heading flex items-baseline gap-x-5">
+                                    <div class="bg-stroke block h-px flex-1"></div>
+                                    <h4 class="font-bold text-balance text-2xl text-white text-uppercase fwb">Efficiency</h4>
+                                    <div class="bg-stroke block h-px flex-1"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-6 p-2">
+                            <div class="relative_section">
+                                <div class="panel efficiency-section" style="">
+                                    <!-- <div class="panel-heading"><h4 class="">Efficiency </h4></div> -->
+                                    <div class="panel-body table-responsive">
+                                        <table class="table table-sm table-bordered w-100 mb-1">
+                                            <thead class="table-dark">
+                                                <tr>
+                                                    <th class="text-center text-white"></th>
+                                                    <th class="text-center text-white">ManPower</th>
+                                                    <th nowrap class="text-center text-white">Avg W. H</th>
+                                                    <th nowrap class="text-center text-white">Plan</th>
+                                                    <th nowrap class="text-center text-white">Achieve</th>
+                                                    <th nowrap class="text-center text-white">Man Hours</th>
+                                                    <th nowrap class="text-center text-white">Achieve SAH</th>
+                                                    <!-- <th nowrap class="text-center text-white">Avg SMV</th>
+                                                    -->
+                                                    <th nowrap class="text-center text-white">
+                                                        <a data-toggle="tooltip" data-placement="top" title="Plan Efficiency (%)" data-original-title="Plan Efficiency (%)">Plan Eff.(%)</a>
+                                                    </th>
+                                                    <th nowrap class="text-center text-white">
+                                                        <a data-toggle="tooltip" data-placement="top" title="Achieve Efficiency (%)" data-original-title="Achieve Efficiency (%)">Ach. Eff.(%)</a>
+                                                    </th>
 
-                                            </tr>
-                                        </thead>
-                                        <tbody v-if="load_prod.summary != null && typeof load_prod.summary !== 'undefined'">
-                                            <tr>
-                                                <td class="text-center table-active">Day</td>
-                                                <td class="text-center">{{ eff_data.summary.daily_number_worker }}</td>
-                                                <td class="text-center">{{ eff_data.summary.daily_avg_w_h }}</td>
-                                                <td class="text-center">{{ load_prod.summary.sewing.daily_plan_target }}</td>
-                                                <td class="text-center">{{ load_prod.summary.sewing.daily_prod_qty }}</td>
-                                                <td class="text-center">{{ eff_data.summary.daily_man_hrs }}</td>
-                                                <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_sah).toFixed(2) }}</td>
-                                                <td class="text-center">{{ parseFloat(eff_data.summary.daily_plan_eff).toFixed(2) }}%</td>
-                                                <template v-if="parseFloat(eff_data.summary.daily_actual_eff) > 0">
-                                                     <td class="text-center" style="cursor: pointer;" @click="openTopSheetModal">{{ parseFloat(eff_data.summary.daily_actual_eff).toFixed(2) }}%</td>
-                                                </template>
-                                                <template v-else>
-                                                     <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_eff).toFixed(2) }}%</td>
-                                                </template>
-                                            </tr>
-                                            <tr>
-                                                <td class="text-center table-active">MTD</td>
-                                                <td class="text-center">{{ eff_data.summary.mtd_number_worker }}</td>
-                                                <td class="text-center">{{ eff_data.summary.mtd_avg_w_h }}</td>
-                                                <td class="text-center">{{ load_prod.summary.sewing.mtd_plan_target }}</td>
-                                                <td class="text-center">{{ load_prod.summary.sewing.mtd_prod_qty }}</td>
-                                                <td class="text-center">{{ eff_data.summary.mtd_man_hrs }}</td>
-                                                <td class="text-center">{{ parseFloat(eff_data.summary.mtd_actual_sah).toFixed(2) }}</td>
-                                                <td class="text-center">{{ parseFloat(eff_data.summary.mtd_plan_eff).toFixed(2) }}%</td>
-                                                <td class="text-center">{{ parseFloat(eff_data.summary.mtd_actual_eff).toFixed(2) }}%</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
+                                                </tr>
+                                            </thead>
+                                            <tbody v-if="load_prod.summary != null && typeof load_prod.summary !== 'undefined' && typeof load_prod.summary.sewing !== 'undefined'">
+                                                <tr>
+                                                    <td class="text-center table-active">Day</td>
+                                                    <td class="text-center">{{ eff_data.summary.daily_number_worker }}</td>
+                                                    <td class="text-center">{{ eff_data.summary.daily_avg_w_h }}</td>
+                                                    <td class="text-center">{{ load_prod.summary.sewing.daily_plan_target }}</td>
+                                                    <td class="text-center">{{ load_prod.summary.sewing.daily_prod_qty }}</td>
+                                                    <td class="text-center">{{ eff_data.summary.daily_man_hrs }}</td>
+                                                    <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_sah).toFixed(2) }}</td>
+                                                    <td class="text-center">{{ parseFloat(eff_data.summary.daily_plan_eff).toFixed(2) }}%</td>
+                                                    <template v-if="parseFloat(eff_data.summary.daily_actual_eff) > 0">
+                                                        <td class="text-center">
+                                                            <strong class="text-primary link-text" style="cursor: pointer;"  @click="openTopSheetModal">
+                                                                {{ parseFloat(eff_data.summary.daily_actual_eff).toFixed(2) }}%
+                                                            </strong>
+                                                        </td>
+                                                    </template>
+                                                    <template v-else>
+                                                         <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_eff).toFixed(2) }}%</td>
+                                                    </template>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-center table-active">MTD</td>
+                                                    <td class="text-center">{{ eff_data.summary.mtd_number_worker }}</td>
+                                                    <td class="text-center">{{ eff_data.summary.mtd_avg_w_h }}</td>
+                                                    <td class="text-center">{{ load_prod.summary.sewing.mtd_plan_target }}</td>
+                                                    <td class="text-center">{{ load_prod.summary.sewing.mtd_prod_qty }}</td>
+                                                    <td class="text-center">{{ eff_data.summary.mtd_man_hrs }}</td>
+                                                    <td class="text-center">{{ parseFloat(eff_data.summary.mtd_actual_sah).toFixed(2) }}</td>
+                                                    <td class="text-center">{{ parseFloat(eff_data.summary.mtd_plan_eff).toFixed(2) }}%</td>
+                                                    <td class="text-center">
+                                                        <strong>{{ parseFloat(eff_data.summary.mtd_actual_eff).toFixed(2) }}%</strong>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                            <tbody v-else>
+                                                <tr>
+                                                    <td colspan="8"><h4 class="text-center">No data found!</h4></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
                                 </div>
 
+                                <div v-if="eff_data.loader" class="overlay"></div>
                             </div>
-
-                            <div v-if="eff_data.loader" class="overlay"></div>
+                        </div>
+                        <div class="col-sm-6 p-2">
+                            <div class="panel">
+                                <div class="panel-body position-relative">
+                                    <div ref="EfficiencyLineChart" style="width: 100%; height: 214px;"></div>
+                                </div>
+                                <div v-if="eff_data.loader" class="overlay"></div>
+                            </div>
                         </div>
                     </div>
-                    <div class="col-sm-6 p-2">
-                        <div class="panel">
-                            <div class="panel-body position-relative">
-                                <div ref="EfficiencyLineChart" style="width: 100%; height: 214px;"></div>
-                            </div>
-                            <div v-if="eff_data.loader" class="overlay"></div>
-                        </div>
-                    </div>
-                </div>
+                </template>
                 <div class="row">
-                    <div class="col">
-                        <div class="panel bg-success-subtle mb-0"><div class="panel-heading text-primary"><h4 class="text-white text-center">Human Resource </h4></div></div>
+                    <div class="col pl-2 pr-1">
+                        <!-- <div class="panel bg-success-subtle mb-0"><div class="panel-heading text-primary"><h4 class="text-white text-center">Human Resource </h4></div></div> -->
+                        <div class="panel mb-1 mt-2">
+                            <div class="panel-heading nav-year-heading flex items-baseline gap-x-5">
+                                <div class="bg-stroke block h-px flex-1"></div>
+                                <h4 class="font-bold text-balance text-2xl text-white text-uppercase fwb">Human Resource</h4>
+                                <div class="bg-stroke block h-px flex-1"></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="row">
@@ -276,12 +319,12 @@
                             <div class="panel-body table-responsive">
                                 <div class="position-relative">
                                     <table class="table table-sm table-bordered w-100 mb-1">
-                                        <thead>
+                                        <thead class="table-dark">
                                             <tr>
-                                                <th class="text-center bg-custom text-white"></th>
-                                                <th class="text-center bg-custom text-white">Total</th>
-                                                <th nowrap class="text-center bg-custom text-white">Worker</th>
-                                                <th nowrap class="text-center bg-custom text-white">Staff</th>
+                                                <th class="text-center text-white"></th>
+                                                <th class="text-center text-white">Total</th>
+                                                <th nowrap class="text-center text-white">Worker</th>
+                                                <th nowrap class="text-center text-white">Staff</th>
 
                                             </tr>
                                         </thead>
@@ -332,12 +375,12 @@
                                         </tr>
                                     </table>
                                     <table class="table table-sm table-bordered w-100 mb-1">
-                                        <thead>
+                                        <thead class="table-dark">
                                             <tr>
-                                                <th class="text-center bg-custom text-white">OverTime</th>
-                                                <th class="text-center bg-custom text-white">Plan</th>
-                                                <th nowrap class="text-center bg-custom text-white">Actual</th>
-                                                <th nowrap class="text-center bg-custom text-white">Var AVG OT</th>
+                                                <th class="text-center text-white">OverTime</th>
+                                                <th class="text-center text-white">Plan</th>
+                                                <th nowrap class="text-center text-white">Actual</th>
+                                                <th nowrap class="text-center text-white">Var AVG OT</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -347,7 +390,7 @@
                                                 <td class="text-center">{{ load_data.summary.day_ot_hour }}</td>
                                                 <td class="text-center">
                                                     <b :class="getShortfallClass(parseInt(load_data.summary.day_ot_hour)-parseInt(load_data.summary.day_plan_ot_hour))">
-                                                        {{ load_data.summary.day_var_ot_hour }}
+                                                        {{ parseFloat(load_data.summary.day_var_ot_hour).toFixed(2) }}
                                                     </b>
                                                 </td>
                                             </tr>
@@ -357,7 +400,7 @@
                                                 <td class="text-center">{{ load_data.summary.mtd_ot_hour }}</td>
                                                 <td class="text-center">
                                                     <b :class="getShortfallClass(parseInt(load_data.summary.mtd_ot_hour)-parseInt(load_data.summary.mtd_plan_ot_hour))">
-                                                        {{ load_data.summary.mtd_var_ot_hour }}
+                                                        {{ parseFloat(load_data.summary.mtd_var_ot_hour).toFixed(2) }}
                                                     </b>
                                                 </td>
                                             </tr>
@@ -439,11 +482,11 @@
                             <div class="panel-body position-relative">
                                 <div style="width: 100%; height: 330px; overflow-auto">
                                     <table class="table table-sm table-bordered w-100 mb-1">
-                                        <thead>
+                                        <thead class="table-dark">
                                             <tr>
-                                                <th class="text-center bg-custom text-white">Date</th>
-                                                <th class="text-center bg-custom text-white">Total Absent</th>
-                                                <th nowrap class="text-center bg-custom text-white">Absent(%)</th>
+                                                <th class="text-center text-white">Date</th>
+                                                <th class="text-center text-white">Total Absent</th>
+                                                <th nowrap class="text-center text-white">Absent(%)</th>
 
                                             </tr>
                                         </thead>
@@ -623,12 +666,12 @@ export default {
                 data: [],
                 summary: {}
             },
-            unitList: [
+            /*unitList: [
                 { id: 1, name: 'MBM'},
                 { id: 2, name: 'CEIL'},
                 { id: 3, name: 'AQL'},
-            ],
-
+            ],*/
+            unitList: [],
             fields: {
                 report_date: '',
                 unit: [1,2,3],
@@ -688,6 +731,8 @@ export default {
         };
     },
     created() {
+        this.unitList = this.attributes.unit_list;
+        this.fields.unit = this.unitList.map(unit => Number(unit.id));
         if(typeof this.attributes.report_date !== 'undefined') {
             this.fields.report_date = this.attributes.report_date;
 
@@ -930,6 +975,8 @@ export default {
         onChangeDate() {
             this.fields.prod_end_date = this.fields.report_date;
             this.fields.prod_start_date = moment(this.fields.report_date).startOf('month').format('YYYY-MM-DD');
+            this.fields.unit = this.unitList.map(unit => Number(unit.id));
+            this.unit_check_all = true;
             this.loadProdData();
         },
         unitChange() {
@@ -947,7 +994,7 @@ export default {
                 this.fields.unit = [];
             } else {
                 this.unit_check_all = true;
-                this.fields.unit = [1,2,3];
+                this.fields.unit = this.unitList.map(unit => Number(unit.id));
             }
 
             this.loadUnitWiseData();
@@ -957,7 +1004,7 @@ export default {
 
             if (isChecked) {
                 this.unit_check_all = true;
-                this.fields.unit = [1,2,3];
+                this.fields.unit = this.unitList.map(unit => Number(unit.id));
 
             } else {
                 this.unit_check_all = false;
@@ -988,8 +1035,8 @@ export default {
         loadUnitProdWiseData() {
             if (this.fields.unit.length > 0) {
                 this.load_prod.summary = {};
-
-                this.fields.unit.forEach(unit => {
+                const validUnits = this.fields.unit.filter(v => v !== undefined && v !== 8);
+                validUnits.forEach(unit => {
                     const unitData = this.load_prod.data[unit] || {};
 
                     Object.keys(unitData).forEach(key => {
@@ -1081,9 +1128,9 @@ export default {
                         }
                     });
                 });
-
-                if (this.load_data.summary.mmr > 0 && this.fields.unit.length > 1) {
-                    this.load_data.summary.mmr = parseFloat(this.load_data.summary.mmr / this.fields.unit.length).toFixed(2);
+                const validUnits = this.fields.unit.filter(v => v !== undefined && v !== 8);
+                if (this.load_data.summary.mmr > 0 && validUnits.length > 1) {
+                    this.load_data.summary.mmr = parseFloat(this.load_data.summary.mmr / validUnits.length).toFixed(2);
                 }
 
             }
@@ -1128,9 +1175,9 @@ export default {
                         }
                     });
                 });
-
-                if (this.load_data.summary.mmr > 0 && this.fields.unit.length > 1) {
-                    this.load_data.summary.mmr = parseFloat(this.load_data.summary.mmr / this.fields.unit.length).toFixed(2);
+                const validUnits = this.fields.unit.filter(v => v !== undefined && v !== 8);
+                if (this.load_data.summary.mmr > 0 && validUnits.length > 1) {
+                    this.load_data.summary.mmr = parseFloat(this.load_data.summary.mmr / validUnits.length).toFixed(2);
                 }
                 if (this.load_data.summary.day_var_ot_hour > 0 && this.fields.unit.length > 1) {
                     this.load_data.summary.day_var_ot_hour = parseFloat(this.load_data.summary.day_var_ot_hour / this.fields.unit.length).toFixed(2);
@@ -1205,29 +1252,30 @@ export default {
                         this.eff_data.summary[key] += (unitData[key]);
                     });
                 });
-                if(this.eff_data.summary.daily_plan_eff > 0 && this.fields.unit.length > 1) {
-                    this.eff_data.summary.daily_plan_eff = (this.eff_data.summary.daily_plan_eff/this.fields.unit.length);
+                const validUnits = this.fields.unit.filter(v => v !== undefined && v !== 8);
+                if(this.eff_data.summary.daily_plan_eff > 0 && validUnits.length > 1) {
+                    this.eff_data.summary.daily_plan_eff = (this.eff_data.summary.daily_plan_eff/validUnits.length);
                 }
-                if(this.eff_data.summary.mtd_plan_eff > 0 && this.fields.unit.length > 1) {
-                    this.eff_data.summary.mtd_plan_eff = (this.eff_data.summary.mtd_plan_eff/this.fields.unit.length);
+                if(this.eff_data.summary.mtd_plan_eff > 0 && validUnits.length > 1) {
+                    this.eff_data.summary.mtd_plan_eff = (this.eff_data.summary.mtd_plan_eff/validUnits.length);
                 }
-                if(this.eff_data.summary.daily_actual_eff > 0 && this.fields.unit.length > 1) {
-                    this.eff_data.summary.daily_actual_eff = (this.eff_data.summary.daily_actual_eff/this.fields.unit.length);
+                if(this.eff_data.summary.daily_actual_eff > 0 && validUnits.length > 1) {
+                    this.eff_data.summary.daily_actual_eff = (this.eff_data.summary.daily_actual_eff/validUnits.length);
                 }
-                if(this.eff_data.summary.mtd_actual_eff > 0 && this.fields.unit.length > 1) {
-                    this.eff_data.summary.mtd_actual_eff = (this.eff_data.summary.mtd_actual_eff/this.fields.unit.length);
+                if(this.eff_data.summary.mtd_actual_eff > 0 && validUnits.length > 1) {
+                    this.eff_data.summary.mtd_actual_eff = (this.eff_data.summary.mtd_actual_eff/validUnits.length);
                 }
-                if(this.eff_data.summary.daily_avg_man_hrs > 0 && this.fields.unit.length > 1) {
-                    this.eff_data.summary.daily_avg_man_hrs = parseFloat(this.eff_data.summary.daily_avg_man_hrs/this.fields.unit.length).toFixed(2);
+                if(this.eff_data.summary.daily_avg_man_hrs > 0 && validUnits.length > 1) {
+                    this.eff_data.summary.daily_avg_man_hrs = parseFloat(this.eff_data.summary.daily_avg_man_hrs/validUnits.length).toFixed(2);
                 }
-                if(this.eff_data.summary.mtd_avg_man_hrs > 0 && this.fields.unit.length > 1) {
-                    this.eff_data.summary.mtd_avg_man_hrs = parseFloat(this.eff_data.summary.mtd_avg_man_hrs/this.fields.unit.length).toFixed(2);
+                if(this.eff_data.summary.mtd_avg_man_hrs > 0 && validUnits.length > 1) {
+                    this.eff_data.summary.mtd_avg_man_hrs = parseFloat(this.eff_data.summary.mtd_avg_man_hrs/validUnits.length).toFixed(2);
                 }
-                if(this.eff_data.summary.daily_avg_w_h > 0 && this.fields.unit.length > 1) {
-                    this.eff_data.summary.daily_avg_w_h = parseFloat(this.eff_data.summary.daily_avg_w_h/this.fields.unit.length).toFixed(2);
+                if(this.eff_data.summary.daily_avg_w_h > 0 && validUnits.length > 1) {
+                    this.eff_data.summary.daily_avg_w_h = parseFloat(this.eff_data.summary.daily_avg_w_h/validUnits.length).toFixed(2);
                 }
-                if(this.eff_data.summary.mtd_avg_w_h > 0 && this.fields.unit.length > 1) {
-                    this.eff_data.summary.mtd_avg_w_h = parseFloat(this.eff_data.summary.mtd_avg_w_h/this.fields.unit.length).toFixed(2);
+                if(this.eff_data.summary.mtd_avg_w_h > 0 && validUnits.length > 1) {
+                    this.eff_data.summary.mtd_avg_w_h = parseFloat(this.eff_data.summary.mtd_avg_w_h/validUnits.length).toFixed(2);
                 }
                 setTimeout(() => {
                       this.efficiencyLineChart();
@@ -1254,20 +1302,21 @@ export default {
                         actual_eff: 0,
                     };
                 }
-
-                this.fields.unit.forEach(unit => {
+                const validUnits = this.fields.unit.filter(v => v !== undefined && v !== 8);
+                validUnits.forEach(unit => {
                     const unitData = this.eff_data.date_wise_data[date][unit] || {};
                     this.eff_data.date_wise_summary[date].plan_eff += unitData.plan_eff || 0;
                     this.eff_data.date_wise_summary[date].actual_eff += unitData.actual_eff || 0;
                 });
 
-                const unitCount = this.fields.unit.length;
-                if (unitCount > 0) {
+                // const unitCount = this.fields.unit.length;
+                const unitCount = this.fields.unit.filter(v => v !== undefined && v !== 8);
+                if (unitCount.length > 0) {
                     this.eff_data.date_wise_summary[date].plan_eff = parseFloat(
-                        (this.eff_data.date_wise_summary[date].plan_eff / unitCount).toFixed(2)
+                        (this.eff_data.date_wise_summary[date].plan_eff / unitCount.length).toFixed(2)
                     );
                     this.eff_data.date_wise_summary[date].actual_eff = parseFloat(
-                        (this.eff_data.date_wise_summary[date].actual_eff / unitCount).toFixed(2)
+                        (this.eff_data.date_wise_summary[date].actual_eff / unitCount.length).toFixed(2)
                     );
                 }
             });
@@ -1751,7 +1800,13 @@ export default {
         flex: 0 0 35.65%;
         max-width: 35.65%;
     }
+    .prod-min-height {
+        min-height: 330px;
+    }
     @media (max-width: 479px) {
+        .prod-min-height {
+            min-height: 70px;
+        }
         .col-sm-3-5 {
             flex: 0 0 100%;
             max-width: 100%;
@@ -1789,7 +1844,7 @@ export default {
     }
     .nav-year {
         border-radius: 5px;
-        min-width: 60px;
+        min-width: 65px;
         text-align: center;
     }
     .table-head-menu {
@@ -1853,6 +1908,46 @@ export default {
     }
     .text-black1{
         color: #3d3d3d !important;
+    }
+
+    .text-uppercase {
+        text-transform: uppercase;
+    }
+
+    .gap-x-5 {
+        column-gap: calc(var(--spacing) * 5);
+    }
+    .items-baseline {
+        align-items: baseline;
+    }
+    .text-balance {
+        text-wrap: balance;
+    }
+    .bg-stroke {
+        background-color: #dddddd;
+    }
+    .flex-1 {
+        flex: 1;
+    }
+    .h-px {
+        height: 1px;
+    }
+    .block {
+        display: block;
+    }
+    .nav-year-heading {
+        border-radius: 5px;
+        width: 100%;
+        text-align: center;
+        border: 1px solid #a0b6b9;
+        box-shadow: 2px 2px 6px 2px #ccc;
+        background: #0db5c8;
+        background: -webkit-gradient(left top,right top,color-stop(0,#0db5c8),color-stop(100%,#089bab));
+        background: linear-gradient(to right, #0db5c8 0, #089bab 100%) !important;
+        color: #fff !important;
+    }
+    .nav-year-heading .text-balance {
+        color: #067581;
     }
 
 </style>

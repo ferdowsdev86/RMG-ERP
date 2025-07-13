@@ -30,7 +30,7 @@
                             <div class="form-group has-float-label has-required">
                                 <input type="date" v-model="fields.production_date"
                                     class="form-control" @input="onChangeOperation" id="incentive-date" required>
-                                <label for="incentive-date">Date</label>
+                                <label for="incentive-date">Production Date</label>
                             </div>
                         </div>
                         <div class="col-sm-2 col-xx-3 pb-0 pl-0">
@@ -396,7 +396,8 @@ export default {
     },
     created() {
         var now = moment(new Date());
-        this.fields.production_date = moment(now).format('YYYY-MM-DD');
+        // this.fields.production_date = moment(now).format('YYYY-MM-DD');
+        this.fields.production_date = null;
         this.loadAttributes();
     },
     methods: {

@@ -19,7 +19,9 @@ class ProductionReportController extends Controller
 
     public function index(Request $request)
     {
-        $units_ids = explode(',',$request->unit);
+        $units_ids = array_values(array_filter(explode(',', $request->unit), function ($id) {
+            return trim($id) != '8';
+        }));
         $productionDate = $request->report_date;
         $pdf = isset($request->pdf) && $request->pdf == 'download' ? true : false;
         $opr = $request->opr;

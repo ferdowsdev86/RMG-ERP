@@ -19,7 +19,6 @@ class ProductionReportController extends Controller
 
     public function index(Request $request)
     {
-        // $units_ids = explode(',',$request->unit);
         $units_ids = array_values(array_filter(explode(',', $request->unit), function ($id) {
             return trim($id) != '8';
         }));
@@ -99,8 +98,6 @@ class ProductionReportController extends Controller
 
         $productionData = collect($cuttingProductionData)->merge($sewingInproductionData);
 
-        //$poIds = $productionData->where('po_ex_fty','<','2025-01-01')->pluck('po_id')->unique()->filter()->all();
-        // dd(implode(',',$poIds));
         $clrIds = $productionData->pluck('clr_id')->unique()->filter()->all();
         $colors = DB::table('mr_material_color')->whereIn('clr_id',$clrIds)->pluck(DB::raw("(CASE WHEN clr_addt_name IS NOT NULL THEN CONCAT(clr_name,' (',clr_addt_name,')') ELSE clr_name END) as clr_name"),"clr_id")->toArray();
 

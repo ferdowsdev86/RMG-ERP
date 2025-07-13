@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Production;
 
 use App\Http\Controllers\Controller;
 use App\Models\Hr\Line;
+use App\Models\Hr\Unit;
 use App\Repository\Hr\AttendanceRepository;
 use App\Repository\Hr\EmployeeRepository;
 use App\Services\BaseService;
@@ -29,6 +30,19 @@ class GroupStatusController extends Controller
     public function index(Request $request)
     {
         $data['request'] = $request->all();
+        $unitList = [1,2,3,8];
+        $query = DB::table('hr_unit')
+            ->select('hr_unit_id as id', 'hr_unit_short_name as name')
+            ->whereIn('hr_unit_id', $unitList);
+
+        if (!isset($request->source) || $request->source !== 'mail') {
+            // check use login
+            if (!auth()->check()) {
+                return redirect()->guest(route('login'));
+            }
+            $query->whereIn('hr_unit_id', auth()->user()->unit_permissions());
+        }
+        $data['request']['unit_list'] = $query->get();
         return view('reports.index', $data);
     }
 
@@ -160,7 +174,7 @@ class GroupStatusController extends Controller
                         'total_holiday' => collect($q)->where('att_status', 'h')->count()??0,
                         'worker_holiday' => collect($q)->where('att_status', 'h')->where('as_ot', 1)->count()??0,
                         'staff_holiday' => collect($q)->where('att_status', 'h')->where('as_ot', 0)->count()??0,
-                        'mmr' => ($opr > 0 && count($mmrEmp) > 0)?round(count($mmrEmp)/$opr, 2):0,
+                        'mmr' => (($opr > 0 && count($mmrEmp) > 0) && $uk != 8)?round(count($mmrEmp)/$opr, 2):0,
                         'day_ot_hour' => round(collect($q)->sum('ot_hour'))??0,
                         'day_ot_amount' => round(collect($q)->sum('ot_amount'))??0,
                         'day_plan_ot_hour' => round(collect($q)->where('as_ot', 1)->count()*$getOtPlan[$uk]->avg_ot)??0,
@@ -231,7 +245,7 @@ class GroupStatusController extends Controller
             $date = date('Y-m-d', strtotime($request->report_date));
             $startDate = date('Y-m-01', strtotime($request->report_date));
             $endDate = $date;
-            $params['unit'] = [1, 2, 3];
+            $params['unit'] = $request->unit;
             // $params['excludes']['as_department_id'] = [67];
             // $params['excludes']['as_location'] = [12, 13];
             $getEmp = DB::table('hr_as_basic_info')
@@ -270,11 +284,22 @@ class GroupStatusController extends Controller
             $params['date'] = $date;
             $params['startDate'] = $startDate;
             $params['endDate'] = $endDate;
-            
-
-            $mbmData = $this->getAttendanceData('hr_attendance_mbm', $startDate, $date, 1);
-            $ceilData = $this->getAttendanceData('hr_attendance_ceil', $startDate, $date, 2);
-            $aqlData = $this->getAttendanceData('hr_attendance_aql', $startDate, $date, 3);
+            $mbmData = [];
+            $ceilData = [];
+            $aqlData = [];
+            $cewData = [];
+            if(in_array(1, $params['unit'])) {
+                $mbmData = $this->getAttendanceData('hr_attendance_mbm', $startDate, $date, 1);
+            }
+            if(in_array(2, $params['unit'])) {
+                $ceilData = $this->getAttendanceData('hr_attendance_ceil', $startDate, $date, 2);
+            }
+            if(in_array(3, $params['unit'])) {
+                $aqlData = $this->getAttendanceData('hr_attendance_aql', $startDate, $date, 3);
+            }
+            if(in_array(8, $params['unit'])) {
+                $cewData = $this->getAttendanceData('hr_attendance_cew', $startDate, $date, 3);
+            }
 
             $getOtPlan = DB::table('line_loading_hour_plan_edge as llhpe')
                 ->selectRaw('
@@ -292,7 +317,7 @@ class GroupStatusController extends Controller
             // dd($getOtPlan);
             $achieveLookup = [];
 
-            foreach ([1 => $mbmData, 2 => $ceilData, 3 => $aqlData] as $unitId => $unitData) {
+            foreach ([1 => $mbmData, 2 => $ceilData, 3 => $aqlData, 8 => $cewData] as $unitId => $unitData) {
                 foreach ($unitData['date_wise_att'] ?? [] as $date => $obj) {
                     $achieveLookup["$unitId|$date"] = $obj;
                 }
@@ -342,7 +367,7 @@ class GroupStatusController extends Controller
                     ];
                 });
             // dd($getOtDateUnitWise, $getOtMtdUnitWise);
-            collect($getEmp)->map(function($q)use($mbmData, $ceilData, $aqlData, $leave, $holidayOT, $benefit){
+            collect($getEmp)->map(function($q)use($mbmData, $ceilData, $aqlData, $cewData, $leave, $holidayOT, $benefit){
                 $workingHour = 0;
                 $otHour = 0;
                 $att_status = 'a';
@@ -358,6 +383,10 @@ class GroupStatusController extends Controller
                     $att_status = 'p';
                     $otHour = $aqlData['att'][$q->as_id]->ot_hour??0;
                     $workingHour = $aqlData['att'][$q->as_id]->working_hour??0;
+                }else if(!empty($cewData['att'][$q->as_id])) {
+                    $att_status = 'p';
+                    $otHour = $cewData['att'][$q->as_id]->ot_hour??0;
+                    $workingHour = $cewData['att'][$q->as_id]->working_hour??0;
                 }else if(!empty($leave[$q->associate_id])) {
                     $att_status = 'l';
                 }else if(!empty($holidayOT['ot'][$q->associate_id])) {
@@ -380,8 +409,8 @@ class GroupStatusController extends Controller
             // day absent
             // $getDateWiseAbsent = $this->getDatewiseAbsent($params);
             
-            $unitWiseData = collect($params['unit'])
-                ->map(function($uk)use($unitWiseEmpData, $mbmData, $ceilData, $aqlData, $getOtPlan, $params, $getOtDateUnitWise, $getOtMtdUnitWise){
+            /*$unitWiseData = collect($params['unit'])
+                ->map(function($uk)use($unitWiseEmpData, $mbmData, $ceilData, $aqlData, $cewData, $getOtPlan, $params, $getOtDateUnitWise, $getOtMtdUnitWise){
                     $q = $unitWiseEmpData[$uk]??[];
                     $mmrEmp = collect($q)->whereNotIn('as_department_id', [67])->whereNotIn('as_location', [12, 13]);
                     $groupSub = collect($mmrEmp)->groupBy('as_subsection_id', true)->map(function ($q) {
@@ -409,11 +438,11 @@ class GroupStatusController extends Controller
                         'mmr' => ($opr > 0 && count($mmrEmp) > 0)?round(count($mmrEmp)/$opr, 2):0,
                         'day_ot_hour' => round(collect($q)->sum('ot_hour'))??0,
                         'day_ot_amount' => round(collect($q)->sum('ot_amount'))??0,
-                        'day_plan_ot_hour' => round($getOtDateUnitWise[$params['date']][$uk]->plan_avg_ot*$getOtDateUnitWise[$params['date']][$uk]->ot_emp, 2)??0,
-                        'mtd_plan_ot_hour' => round($getOtMtdUnitWise[$uk]->avg_plan_avg_ot*$getOtMtdUnitWise[$uk]->total_achieve_ot_emp, 2)??0,
+                        'day_plan_ot_hour' => (isset($getOtDateUnitWise[$params['date']][$uk]) && isset($getOtDateUnitWise[$params['date']][$uk]))?(round($getOtDateUnitWise[$params['date']][$uk]->plan_avg_ot*$getOtDateUnitWise[$params['date']][$uk]->ot_emp, 2)??0):0,
+                        'mtd_plan_ot_hour' => (isset($getOtMtdUnitWise[$uk]) && isset($getOtMtdUnitWise[$uk]))?(round($getOtMtdUnitWise[$uk]->avg_plan_avg_ot*$getOtMtdUnitWise[$uk]->total_achieve_ot_emp, 2)??0):0,
                         'mtd_ot_hour' => 0,
-                        'day_var_ot_hour' => round($getOtDateUnitWise[$params['date']][$uk]->achieve_avg_ot - $getOtDateUnitWise[$params['date']][$uk]->plan_avg_ot, 2)??0,
-                        'mtd_var_ot_hour' => round($getOtMtdUnitWise[$uk]->avg_achieve_avg_ot - $getOtMtdUnitWise[$uk]->avg_plan_avg_ot, 2)??0,
+                        'day_var_ot_hour' => (isset($getOtDateUnitWise[$params['date']][$uk]) && isset($getOtDateUnitWise[$params['date']][$uk]))?(round($getOtDateUnitWise[$params['date']][$uk]->achieve_avg_ot - $getOtDateUnitWise[$params['date']][$uk]->plan_avg_ot, 2)??0):0,
+                        'mtd_var_ot_hour' => (isset($getOtMtdUnitWise[$uk]) && isset($getOtMtdUnitWise[$uk]))?(round($getOtMtdUnitWise[$uk]->avg_achieve_avg_ot - $getOtMtdUnitWise[$uk]->avg_plan_avg_ot, 2)??0):0,
                     ];
 
                     if($uk == 1) {
@@ -425,6 +454,9 @@ class GroupStatusController extends Controller
                     }else if($uk == 3) {
                         $data['mtd_ot_hour'] = $aqlData['cumulativeOt']??0;
                         $data['mtd_ot_amount'] = $aqlData['cumulativeOtAmount']??0;
+                    }else if($uk == 8) {
+                        $data['mtd_ot_hour'] = $cewData['cumulativeOt']??0;
+                        $data['mtd_ot_amount'] = $cewData['cumulativeOtAmount']??0;
                     }
                     
                     return $data;
@@ -439,6 +471,82 @@ class GroupStatusController extends Controller
             if(!empty($aqlData['date_wise_att'])) {
                 $unitAttDateOt[3] = $aqlData['date_wise_att'];
             }
+            if(!empty($aqlData['date_wise_att'])) {
+                $unitAttDateOt[8] = $cewData['date_wise_att'];
+            }*/
+            $operatorSubsections = [138, 214, 216, 219, 306, 353, 356, 378, 373, 472, 484];
+            $unitMtdDataMap = [
+                1 => $mbmData,
+                2 => $ceilData,
+                3 => $aqlData,
+                8 => $cewData
+            ];
+
+            // Map over units
+            $unitWiseData = collect($params['unit'])->map(function($uk) use (
+                $unitWiseEmpData, $getOtPlan, $params, $getOtDateUnitWise, 
+                $getOtMtdUnitWise, $unitMtdDataMap, $operatorSubsections
+            ) {
+                $q = $unitWiseEmpData[$uk] ?? [];
+
+                $mmrEmp = collect($q)->whereNotIn('as_department_id', [67])
+                                     ->whereNotIn('as_location', [12, 13]);
+
+                $groupSub = $mmrEmp->groupBy('as_subsection_id', true)->map->count();
+
+                // Calculate total operators from given subsection IDs
+                $opr = collect($operatorSubsections)->sum(function ($subId) use ($groupSub) {
+                    return $groupSub[$subId] ?? 0;
+                });
+
+                $data = [
+                    'unit_id' => $uk,
+                    'total_onroll'     => count($q),
+                    'worker_onroll'    => collect($q)->where('as_ot', 1)->count(),
+                    'staff_onroll'     => collect($q)->where('as_ot', 0)->count(),
+                    'total_present'    => collect($q)->where('att_status', 'p')->count(),
+                    'worker_present'   => collect($q)->where('att_status', 'p')->where('as_ot', 1)->count(),
+                    'staff_present'    => collect($q)->where('att_status', 'p')->where('as_ot', 0)->count(),
+                    'total_absent'     => collect($q)->where('att_status', 'a')->count(),
+                    'worker_absent'    => collect($q)->where('att_status', 'a')->where('as_ot', 1)->count(),
+                    'staff_absent'     => collect($q)->where('att_status', 'a')->where('as_ot', 0)->count(),
+                    'total_leave'      => collect($q)->where('att_status', 'l')->count(),
+                    'worker_leave'     => collect($q)->where('att_status', 'l')->where('as_ot', 1)->count(),
+                    'staff_leave'      => collect($q)->where('att_status', 'l')->where('as_ot', 0)->count(),
+                    'total_holiday'    => collect($q)->where('att_status', 'h')->count(),
+                    'worker_holiday'   => collect($q)->where('att_status', 'h')->where('as_ot', 1)->count(),
+                    'staff_holiday'    => collect($q)->where('att_status', 'h')->where('as_ot', 0)->count(),
+                    'mmr'              => ($opr > 0 && count($mmrEmp) > 0 && $uk != 8) ? round(count($mmrEmp) / $opr, 2) : 0,
+                    'day_ot_hour'      => round(collect($q)->sum('ot_hour')),
+                    'day_ot_amount'    => round(collect($q)->sum('ot_amount')),
+                    'day_plan_ot_hour' => isset($getOtDateUnitWise[$params['date']][$uk]) 
+                                            ? round($getOtDateUnitWise[$params['date']][$uk]->plan_avg_ot * $getOtDateUnitWise[$params['date']][$uk]->ot_emp, 2)
+                                            : 0,
+                    'mtd_plan_ot_hour' => isset($getOtMtdUnitWise[$uk]) 
+                                            ? round($getOtMtdUnitWise[$uk]->avg_plan_avg_ot * $getOtMtdUnitWise[$uk]->total_achieve_ot_emp, 2)
+                                            : 0,
+                    'mtd_ot_hour'      => 0,
+                    'day_var_ot_hour'  => isset($getOtDateUnitWise[$params['date']][$uk]) 
+                                            ? round($getOtDateUnitWise[$params['date']][$uk]->achieve_avg_ot - $getOtDateUnitWise[$params['date']][$uk]->plan_avg_ot, 2)
+                                            : 0,
+                    'mtd_var_ot_hour'  => isset($getOtMtdUnitWise[$uk]) 
+                                            ? round($getOtMtdUnitWise[$uk]->avg_achieve_avg_ot - $getOtMtdUnitWise[$uk]->avg_plan_avg_ot, 2)
+                                            : 0,
+                ];
+
+                // Add MTD OT hour and amount if available in map
+                if (isset($unitMtdDataMap[$uk])) {
+                    $data['mtd_ot_hour'] = $unitMtdDataMap[$uk]['cumulativeOt'] ?? 0;
+                    $data['mtd_ot_amount'] = $unitMtdDataMap[$uk]['cumulativeOtAmount'] ?? 0;
+                }
+
+                return $data;
+            })->keyBy('unit_id');
+
+            // Attendance date OT setup
+            $unitAttDateOt = collect($unitMtdDataMap)->mapWithKeys(function ($data, $unitId) {
+                return !empty($data['date_wise_att']) ? [$unitId => $data['date_wise_att']] : [];
+            })->toArray();
             // dd($getOtDateUnitWise);
             $data['type'] = 'success';
             $data['values'] = $unitWiseData;
@@ -457,7 +565,7 @@ class GroupStatusController extends Controller
             $date = date('Y-m-d', strtotime($request->report_date));
             $startDate = date('Y-m-01', strtotime($request->report_date));
             $endDate = $date;
-            $params['unit'] = [1, 2, 3];
+            $params['unit'] = $request->unit;
             
             $params['date'] = $date;
             $params['startDate'] = $startDate;
@@ -477,8 +585,7 @@ class GroupStatusController extends Controller
             $date = date('Y-m-d', strtotime($request->report_date));
             $startDate = date('Y-m-01', strtotime($request->report_date));
             $endDate = $date;
-            $params['unit'] = [1, 2, 3];
-            
+            $params['unit'] = array_diff($request->unit, ['8']);
             $params['date'] = $date;
             $params['startDate'] = $startDate;
             $params['endDate'] = $endDate;
@@ -545,6 +652,7 @@ class GroupStatusController extends Controller
             1 => 'hr_attendance_mbm',
             2 => 'hr_attendance_ceil',
             3 => 'hr_attendance_aql',
+            8 => 'hr_attendance_cew',
         ];
         $results = [];
 
@@ -1193,7 +1301,7 @@ class GroupStatusController extends Controller
             // dd($poList);
             $result_target_chart = [];
 
-            $units = [1, 2, 3];
+            $units = array_diff($request->unit, ['8']);
 
             foreach ($planPoList as $row) {
                 $buyer = $buyers[$row->buyer_id]??null;
@@ -1569,7 +1677,7 @@ class GroupStatusController extends Controller
             $reportDate = Carbon::parse($request->report_date);
             $startDate = $reportDate->copy()->startOfMonth()->toDateString();
             $endDate = $reportDate->toDateString();
-            $unitIds = [1, 2, 3];
+            $unitIds = array_diff($request->unit, ['8']);
             /*$dProductData = DB::table('pt_sewing_daily_line_targets as a')
                 ->join('daily_productions as d', 'd.pt_daily_line_target_id', '=', 'a.id')
                 ->leftJoin('mr_style as s', 's.stl_id', '=', 'd.stl_id')

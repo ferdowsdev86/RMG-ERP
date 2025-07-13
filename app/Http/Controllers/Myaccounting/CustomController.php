@@ -283,6 +283,79 @@ class CustomController extends Controller{
     }
 
     public function index(){
+        $mb = DB::table('pms.entries as e')
+        ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+        ->join('pms.bill_adjustment as ba', 'ba.id', 'e.subject_id')
+        ->where('e.subject_type', 'bill_vat_tax')
+        ->where('e.subject_id', '>', 0)
+        ->whereIn('ei.chart_of_account_id', [585, 586])
+        ->where('e.date', '>', '2024-10-30')
+        ->where('ei.debit_credit', 'C')
+        ->select(
+            'ba.bills',
+            'e.date', 
+            'ei.narration',
+            'ei.entry_id', 
+            'ei.chart_of_account_id as coa_id', 
+            'ei.amount'
+        )
+        ->get();
+        // return collect($mb)->sum('amount'); 
+
+        $arr = [];
+        foreach($mb as $ftc){
+            $bills = collect(json_decode($ftc->bills))->pluck('bill_id');
+            $sup_id = "";
+            if(count($bills) > 0){
+                $sup_id = BillingMaster::whereIn('id', $bills)->first();
+            }
+
+            if($sup_id){
+                $arr[] = (object) [
+                    'bills' => $bills,
+                    'date' => $ftc->date,
+                    'narration' => $ftc->narration,
+                    'entry_id' => $ftc->entry_id,
+                    'coa_id' => $ftc->coa_id,
+                    'amount' => $ftc->amount,
+                    'supplier_id' => $sup_id->supplier_id
+                ];    
+            }            
+        }
+
+        if(request()->has('nuk')){
+            return $arr;
+        }        
+
+        $ef = 0;
+        if(count($arr) > 0){
+            foreach($arr as $arrf){
+                $cq = SupplierLedgers::where('entry_id', $arrf->entry_id)
+                ->where('coa_id', $arrf->coa_id)
+                ->exists();
+                if(!$cq){
+                    $sl = new SupplierLedgers;
+                    $sl->date = $arrf->date;
+                    $sl->coa_id = $arrf->coa_id;
+                    $sl->entry_id = $arrf->entry_id;
+                    $sl->credit = $arrf->amount;
+                    $sl->supplier_id = $arrf->supplier_id;
+                    $sl->supplier_type = 2;
+                    $sl->notes = $arrf->narration;
+                    $sl->exchange_rate_id = 3;
+                    $sl->payment_type = 'bank-transfer';
+                    $sl->created_by = auth()->user()->id;
+                    $sl->payment_details = 'Vat & Tax';
+                    $sl->supplier_payment_id = 0;
+                    if($sl->save()){
+                        $ef++;
+                    }
+                }
+            }    
+        }
+        
+        return $ef;
+
         $br = DB::table('mbm_bt.bill_receive as br')
         ->join('pms.entries as e', 'e.subject_id', 'br.id')
         ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')

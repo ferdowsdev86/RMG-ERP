@@ -34,9 +34,10 @@ class ChallanController extends Controller
      */
     public function index()
     {
-        $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no')->orderByDesc('po_id')->take(200)->get();
+        $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no','po_qty')->orderByDesc('po_id')->take(200)->get();
         $data['order_list'] = DB::table('mr_order_entry')->select('order_id','order_code')->orderByDesc('order_id')->take(200)->get();
-        $data['style_list'] = DB::table('mr_style')->select('stl_id','stl_no')->orderByDesc('stl_id')->take(200)->get();
+        $data['style_list'] = DB::table('mr_style')->select('stl_id','stl_no')->orderByDesc('stl_id')->take(100)->get();
+        $data['clr_list'] = DB::table('mr_material_color')->select('clr_id','clr_name')->orderByDesc('clr_id')->take(200)->get();
 
         $data['unit'] = Unit::where('hr_unit_id','<>',5)->get();
         $data['buyer'] = buyer_4_select();
@@ -88,6 +89,7 @@ class ChallanController extends Controller
             ->leftJoin('mr_buyer as b','pcm.mr_buyer_b_id','b.b_id')
             ->leftJoin('users as user','pcm.dispatch_by','user.id')
             ->select('pcm.*','u.hr_unit_short_name as hr_unit_short_name','b.b_name as b_name','ssm.shipping_mode_name as shipping_mode_name','user.name as dispatch_by')
+            ->where('pcm.challan_type',1)
             ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Commercial Admin') && !auth()->user()->canany(['Export Challan']),function($q) use ($includeUsers){
                 $q->whereIn('pcm.created_by',$includeUsers);
             })
@@ -106,9 +108,9 @@ class ChallanController extends Controller
             ->when($request->filled('shipping_mode_name'), function ($q) use ($request) {
                 $q->where('ssm.shipping_mode_name', 'like', "%{$request->shipping_mode_name}%");
             })
-            ->when($request->filled('challan_type_name'), function ($q) use ($request) {
-                $q->where('pcm.challan_type', $request->challan_type_name);
-            })
+            // ->when($request->filled('challan_type_name'), function ($q) use ($request) {
+            //     $q->where('pcm.challan_type', $request->challan_type_name);
+            // })
             ->when($request->filled('from_date') && $request->filled('to_date'), function ($q) use ($request) {
                 $q->whereBetween('pcm.challan_date', [$request->from_date,$request->to_date]);
             })

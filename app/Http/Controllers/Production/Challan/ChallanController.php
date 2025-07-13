@@ -34,6 +34,10 @@ class ChallanController extends Controller
      */
     public function index()
     {
+        $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no')->orderByDesc('po_id')->take(200)->get();
+        $data['order_list'] = DB::table('mr_order_entry')->select('order_id','order_code')->orderByDesc('order_id')->take(200)->get();
+        $data['style_list'] = DB::table('mr_style')->select('stl_id','stl_no')->orderByDesc('stl_id')->take(200)->get();
+
         $data['unit'] = Unit::where('hr_unit_id','<>',5)->get();
         $data['buyer'] = buyer_4_select();
         $data['country'] = country_4_select();
@@ -68,6 +72,7 @@ class ChallanController extends Controller
         }
         $data['user_id'] = Auth::user()->id;
         $data['user_unit_id'] = Auth::user()->employee->as_unit_id;
+        // dd('ok');
         return view('production.challan.list', compact('data'));
     }
 
@@ -1287,10 +1292,11 @@ class ChallanController extends Controller
                 ->join('mbmcomm.export_master as em', 'epo.export_master_id', 'em.id')
                 // ->where('a.sent_commercial', 1)
                 // ->where('b.prod_unit', $unit_id)
-                ->where(function($c)use($unit_id){
-                    $c->where('b.prod_unit', $unit_id)
-                    ->orWhere('b.prod_unit', 16);
-                });
+                // ->where(function($c)use($unit_id){
+                //     $c->where('b.prod_unit', $unit_id)
+                //     ->orWhere('b.prod_unit', 16);
+                // })
+                ->where("b.mr_buyer_b_id",'<>',186);
                 // ->where('b.mr_buyer_b_id', $buyer_id);
 
             if (request()->has('po_no')) {

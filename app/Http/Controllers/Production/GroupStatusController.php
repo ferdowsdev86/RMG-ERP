@@ -32,7 +32,11 @@ class GroupStatusController extends Controller
         $data['request'] = $request->all();
         $unitList = [1,2,3,8];
         $query = DB::table('hr_unit')
-            ->select('hr_unit_id as id', 'hr_unit_short_name as name')
+            ->select(
+                'hr_unit_id as id', 
+                // 'hr_unit_short_name as name'
+                DB::raw("CASE WHEN hr_unit_short_name = 'CEW-1' THEN 'CEW' ELSE hr_unit_short_name END as name")
+            )
             ->whereIn('hr_unit_id', $unitList);
 
         if (!isset($request->source) || $request->source !== 'mail') {

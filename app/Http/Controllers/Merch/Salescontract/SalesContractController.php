@@ -1886,8 +1886,18 @@ class SalesContractController extends Controller
         ->select('cm_sales_contract_id', DB::raw('MAX(contract_qty) as contract_qty'))
         ->groupBy('cm_sales_contract_id')->pluck('contract_qty','cm_sales_contract_id');
 
+        // $contractValueSubquery = DB::table('cm_sales_contract_amend')
+        // ->select('cm_sales_contract_id', DB::raw('MAX(contract_value) as contract_value'))
+        // ->groupBy('cm_sales_contract_id')->pluck('contract_value','cm_sales_contract_id');
+
+        // last amend contract value
         $contractValueSubquery = DB::table('cm_sales_contract_amend')
-        ->select('cm_sales_contract_id', DB::raw('MAX(contract_value) as contract_value'))
+        ->select('cm_sales_contract_id', DB::raw('(
+            SELECT contract_value FROM cm_sales_contract_amend as t2
+            WHERE t2.cm_sales_contract_id = cm_sales_contract_amend.cm_sales_contract_id
+            ORDER BY t2.id DESC
+            LIMIT 1
+        ) as contract_value'))
         ->groupBy('cm_sales_contract_id')->pluck('contract_value','cm_sales_contract_id');
 
         $query = DB::table('cm_sales_contract AS co')

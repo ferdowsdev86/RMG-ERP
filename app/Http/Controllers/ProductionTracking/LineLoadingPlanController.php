@@ -489,7 +489,8 @@ class LineLoadingPlanController extends Controller
                     } 
                 } // end of second sheet contains production hour plan
             }
-             
+            
+            $targetHrs = [];
             if (count($targetHrs) > 0) {
                 // dd($targetHrs);
                 $targetHrsDetails = array_column($targetHrs, 'details');

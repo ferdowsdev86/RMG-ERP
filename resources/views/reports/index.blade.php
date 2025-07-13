@@ -35,6 +35,7 @@
             -size: 13px;
         }
     </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 
 <body class="@if(request()->segment(1) == 'production') sidebar-main-menu @endif">

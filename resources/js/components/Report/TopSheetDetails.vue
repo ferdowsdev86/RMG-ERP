@@ -7,7 +7,7 @@
                         <h4 class="font-weight-bold text-white">Sewing Production & Efficiency Dashboard</h4>
                     </div>
                     <div class="panel-body" style="border-radius:0 !important;">
-                        <div class="row" style="margin-left:-20px !important;margin-right:-20px !important;">
+                        <div class="row" style="margin-left:-20px !important;margin-right:-20px !important;" :id="`graph_content_${uk}`" :ref="`graph_content_${uk}`">
 
                             <div class="col-md-12">
                                 <div class="row">
@@ -308,7 +308,7 @@
 
     export default {
         name: 'TopSheetDetails',
-        props: [ 'details_data', 'uk' ],
+        props: [ 'details_data', 'uk', 'download_link'],
         data() {
             return {
                 loading:false,
@@ -366,6 +366,48 @@
             },
         },
         methods: {
+            getGraphElement() {
+                return this.$refs['graph_content_' + this.uk]; // Dynamic ref access
+            },
+            // takeSnapshot() {
+            //     const element = document.getElementById('graph_content_'+this.uk); // Target by ID
+            //     // OR use: const element = document.querySelector('.capture-content'); // Target by class
+            //     if (!element) {
+            //         console.error('Element not found');
+            //         return;
+            //     }
+
+            //     html2canvas(element, { scale: 2 }).then(canvas => {
+            //         const dataURL = canvas.toDataURL('image/png');
+            //         const formData = new FormData();
+            //         formData.append('production_date', '2025-07-12');
+            //         formData.append('unit_id[]', 1);
+            //         formData.append('unit_id[]', 2);
+            //         formData.append('unit_id[]', 3);
+            //         formData.append('snapshot', dataURL);
+
+            //         fetch('/ind_eng/top_sheet_pdf_download', {
+            //             method: 'POST',
+            //             body: formData,
+            //             headers: {
+            //                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '', // Laravel CSRF token
+            //             }
+            //         })
+            //         .then(response => response.blob())
+            //         .then(blob => {
+            //             const url = window.URL.createObjectURL(blob);
+            //             const a = document.createElement('a');
+            //             a.href = url;
+            //             a.download = 'snapshot-' + new Date().toISOString().slice(0, 10) + '.pdf';
+            //             document.body.appendChild(a);
+            //             a.click();
+            //             document.body.removeChild(a);
+            //             window.URL.revokeObjectURL(url);
+            //         })
+            //         .catch(error => console.error('Error:', error));
+            //     });
+            // },
+
             totalPresentManPower(data) {
                 return Object.values(data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.present_mp) && value.present_mp != null && value.present_mp != "" ? value.present_mp : 0), 0);
             },

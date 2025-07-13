@@ -260,7 +260,6 @@
 							</div>
 							<div class="col-sm-2">
 
-
 							  <div class="form-group ">
 								 <label  for="roles" ><b>Location</b> </label>
 								 <br>
@@ -281,6 +280,46 @@
 							  </div>
 
 							</div>
+							
+							<!-- GSL Unit Permission -->
+							<div class="col-sm-2">
+								<div class="form-group">
+									<label for="roles"><b>GSL Unit</b></label>
+
+									<!-- Check All -->
+									<div class="custom-control custom-checkbox custom-checkbox-color-check">
+										<input type="checkbox" class="custom-control-input bg-success" id="select_all_gsl">
+										<label class="custom-control-label" for="select_all_gsl">Check All</label>
+									</div>
+
+									<!-- Scrollable List -->
+									<div class="card card-body px-0 pt-0 mt-0" style="height: 260px; overflow:scroll;">
+										@php
+											$gsl_unit_permissions = [];
+											if ($user->gsl_unit_permissions) {
+												$gsl_unit_permissions = explode(",", $user->gsl_unit_permissions);
+											}
+										@endphp
+
+										@foreach($gsl_units as $gsl_unit)
+											<div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+												<input
+													type="checkbox"
+													class="custom-control-input bg-success select_data_gsl"
+													value="{{ $gsl_unit->id }}"
+													id="gsl_unit{{ $gsl_unit->id }}"
+													name="gsl_unit_permissions[]"
+													@if(in_array($gsl_unit->id, $gsl_unit_permissions)) checked @endif
+												>
+												<label class="custom-control-label" for="gsl_unit{{ $gsl_unit->id }}">
+													{{ $gsl_unit->unit_name }}
+												</label>
+											</div>
+										@endforeach
+									</div>
+								</div>
+							</div>
+							
 							<div class="col-sm-3">
 							  	<div class="form-group ">
 									<div class="">
@@ -308,7 +347,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="col-md-5">
+							<div class="col-md-3">
 								<div class="form-group col-md-12 has-float-label select-search-group" data-select2-id="3">
 								   <select name="team[]" id="team" multiple class="form-control capitalize select-search select2-hidden-accessible"
 								   data-select2-id="team" tabindex="-1" aria-hidden="true">
@@ -388,6 +427,7 @@ $(document).on('change', '#team', function(){
 // console.log(data);
 });
 function check_all() {
+	console.log('check_all');
     if($('#select_all:checked').length == 1){
         $('.select_data').prop('checked',true);
     }else{
@@ -397,10 +437,10 @@ function check_all() {
 }
 
 function on_check_all_item_checked_check_all(){
-    var total = $('.select_data').length; //count total checkbox
-    var total_checked =  $('.select_data:checked').length;//count total checked checkbox
-    (total == total_checked) ? $('#select_all').prop('checked',true) : $('#select_all').prop('checked',false);
-    getTeamData();
+	var total = $('.select_data').length; //count total checkbox
+	var total_checked =  $('.select_data:checked').length;//count total checked checkbox
+	(total == total_checked) ? $('#select_all').prop('checked',true) : $('#select_all').prop('checked',false);
+	getTeamData();
 }
 
 function getTeamData()
@@ -468,6 +508,46 @@ $("#departments").on("change", function (){
         $("#sections").html(options)
     })
 })
+
+// check_all function for gsl
+
+$(document).ready(function () {
+    // When "Check All" is clicked
+    $('#select_all_gsl').on('change', function () {
+        const isChecked = $(this).is(':checked');
+        $('.select_data_gsl').prop('checked', isChecked);
+        updateGslCheckAllStatus();
+    });
+
+    // When any individual checkbox is clicked
+    $(document).on('change', '.select_data_gsl', function () {
+        updateGslCheckAllStatus();
+    });
+
+    // Initial page load
+    updateGslCheckAllStatus();
+});
+
+function updateGslCheckAllStatus() {
+    const total = $('.select_data_gsl').length;
+    const checked = $('.select_data_gsl:checked').length;
+
+    $('#select_all_gsl').prop('checked', total === checked);
+
+    // Add or remove a hidden field to handle empty selection
+    if (checked === 0) {
+        if ($('#empty_gsl_unit_fallback').length === 0) {
+            $('<input>').attr({
+                type: 'hidden',
+                id: 'empty_gsl_unit_fallback',
+                name: 'gsl_unit_permissions[]',
+                value: ''
+            }).appendTo('form');
+        }
+    } else {
+        $('#empty_gsl_unit_fallback').remove();
+    }
+}
 
 </script>
 @endpush

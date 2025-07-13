@@ -1247,7 +1247,8 @@ class BillingController extends Controller
                     })
                     ->where('bill_type', $billType)
                     ->first();
-
+                
+                $credit_coa = (isset($model->relQuotation->relSuppliers->payable_account_id) && $model->relQuotation->relSuppliers->payable_account_id > 0 ? $model->relQuotation->relSuppliers->payable_account_id : accountDefaultSettings()['supplier_payable_account']);
                 $array = array([
                     'cost_centre_id' => $model->cost_centre_id,
                     'chart_of_account_id' => accountDefaultSettings()['grir_account'],
@@ -1258,7 +1259,7 @@ class BillingController extends Controller
                     'source' => $poBill->id
                 ], [
                     'cost_centre_id' => $model->cost_centre_id,
-                    'chart_of_account_id' => (isset($model->relQuotation->relSuppliers->payable_account_id) && $model->relQuotation->relSuppliers->payable_account_id > 0 ? $model->relQuotation->relSuppliers->payable_account_id : accountDefaultSettings()['supplier_payable_account']),
+                    'chart_of_account_id' => $credit_coa,
                     'debit' => 0,
                     'credit' => $amount,
                     'narration' => 'Bill Approval :: Supplier Payable Credit',
@@ -1277,10 +1278,9 @@ class BillingController extends Controller
                         'updated_at' => date('Y-m-d H:i:s')
                     ]);
 
-                    saveSupplierLedger($model->relQuotation->supplier_id, date('Y-m-d'), 0, $amount, '', '', 'Bill Approval :: Supplier Payable Credit', 0, 0, $model->relQuotation->exchange_rate_id);
+                    saveSupplierLedger($model->relQuotation->supplier_id, date('Y-m-d'), 0, $amount, '', '', 'Bill Approval :: Supplier Payable Credit', 0, 0, $model->relQuotation->exchange_rate_id, $entry['entry']->id, $credit_coa);
                 }
                 //GR/IR Process
-
 
                 $message = '<span class="notification-links" data-src="' . route('pms.purchase.order-list.show', $model->id) . '?view" data-title="Purchase Order Details">Reference No:' . $model->reference_no . '. Waiting for Payments.</span>';
                 CreateOrUpdateNotification('', getManagerInfo('Accounts'), $message, 'unread', 'send-to-accounts', '');

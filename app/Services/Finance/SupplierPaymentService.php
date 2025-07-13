@@ -311,6 +311,8 @@ class SupplierPaymentService
                     $bank_account = $bankAccount->chart_of_account_id ? $bankAccount->chart_of_account_id : $accountDefaultSettings['bank_account'];
                 }
 
+                // dd(@$bankAccount, @$credit_account, @$bank_account);
+
                 $adv_adj_acc = "";
                 $tp_acc_id = 181;
                 if($bill_type == 'PO Advance' || $bill_type == 'PO Bill'){
@@ -325,7 +327,6 @@ class SupplierPaymentService
                         $adv_adj_acc = (isset($supplier->advance_account_id_project) && $supplier->advance_account_id_project > 0 ? $supplier->advance_account_id_project : $accountDefaultSettings['supplier_advance_account_project']);
                         $tp_acc_id = 182;
                     }
-
                 } else {
                     $po_no = implode(', ',collect($request->bills)->pluck('invoice_no')->unique()->filter()->all());
                     $bill_no = 'Sub Contract Bill Paid :: [Bill NO:: '.$po_no.']';
@@ -630,14 +631,14 @@ class SupplierPaymentService
                         'source' => null
                     ];
                 }
-                // dd($items);
+                
                 $json_data->details[] = ['key'=> 'PAID AMOUNT','value'=> ($request->sub_total_amount + $request->vat_amount + $request->tax_amount)];
                 $json_data->details[] = ['key'=> 'DATE','value'=> date('d-M-Y',strtotime($request->date_time))];
                 //dd(collect($items)->sum('debit') .' - '. collect($items)->sum('credit'));
                 if(collect($items)->sum('debit') == collect($items)->sum('credit'))
                 {
                     $journal = saveLedgerEntries(4, date('Y-m-d',strtotime($request->date_time)), 1, '', 'Supplier Payment :: '.$request->notes, $items,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id),$json_data);
-                    // dd($journal);
+                    // dd($journal['entry']);
                     // dd($journal['entry']->id);
                     if($journal['success'] == true)
                     {
@@ -647,6 +648,7 @@ class SupplierPaymentService
                         ];
 
                         $data['entry'][] = $journal['entry']->id;
+                        $sl_vat_tax_create = [];
                         if($request->vat_amount > 0 || $request->tax_amount > 0)
                         {
                             $vat_tax_json_data = (object)[
@@ -701,7 +703,7 @@ class SupplierPaymentService
                                 ];
                                 $vat_tax_json_data->details[] = ['key'=> 'TAX AMOUNT','value'=> 'BDT '.number_format($request->tax_amount,2,'.',',')];
                             }
-                            // dd($vat_tax_json_data);
+                            // dd($vat_tax_data);
                             $vat_journal = saveLedgerEntries(5, date('Y-m-d',strtotime($request->date_time)), 1, '', 'Bill Vat & Tax', $vat_tax_data,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id),$vat_tax_json_data);
                             if($vat_journal['success'] == true)
                             {
@@ -710,6 +712,81 @@ class SupplierPaymentService
                                     'entry_id' => $vat_journal['entry']->id,
                                     'code' => $vat_journal['entry']->code
                                 ];
+
+                                //add to supplier ledger
+                                $sl_vat_tax_create = [];
+                                if($request->vat_amount > 0 || $request->tax_amount > 0){
+                                    $sl_vat_tax_create[] = [
+                                        'supplier_id' => $request->supplier_id,
+                                        'supplier_payment_id' => 0,
+                                        'date' => date('Y-m-d',strtotime($request->date_time)),
+                                        'exchange_rate_id' => $exchangeRateId,
+                                        'opening_balance' => 0,
+                                        'debit' => $vat_journal['entry']->debit,
+                                        'credit' => 0,
+                                        'closing_balance' => 0,
+                                        'payment_type' => strtolower(str_replace(' & ','-',$request->payment_type)),
+                                        'payment_details' => 'Supplier Payment',
+                                        'notes' => $request->notes,
+                                        'bank_account_id' => $request->bank_account_id ?? 0,
+                                        'supplier_type' => 2,
+                                        'entry_id' => $vat_journal['entry']->id,
+                                        'created_by' => auth()->user()->id,
+                                        'created_at' => date('Y-m-d H:i:s'),
+                                        'coa_id' => 586
+                                    ];
+                                }
+
+                                if($request->vat_amount > 0){
+                                    $sl_vat_tax_create[] = [
+                                        'supplier_id' => $request->supplier_id,
+                                        'supplier_payment_id' => 0,
+                                        'date' => date('Y-m-d',strtotime($request->date_time)),
+                                        'exchange_rate_id' => $exchangeRateId,
+                                        'opening_balance' => 0,
+                                        'debit' => 0,
+                                        'credit' => $request->vat_amount,
+                                        'closing_balance' => 0,
+                                        'payment_type' => strtolower(str_replace(' & ','-',$request->payment_type)),
+                                        'payment_details' => 'VAT Payable',
+                                        'notes' => $request->notes,
+                                        'bank_account_id' => 0,
+                                        'supplier_type' => 2,
+                                        'entry_id' => $vat_journal['entry']->id,
+                                        'created_by' => auth()->user()->id,
+                                        'created_at' => date('Y-m-d H:i:s'),
+                                        'coa_id' => 586
+                                    ];
+                                }
+
+                                if($request->tax_amount > 0){
+                                    $sl_vat_tax_create[] = [
+                                        'supplier_id' => $request->supplier_id,
+                                        'supplier_payment_id' => 0,
+                                        'date' => date('Y-m-d',strtotime($request->date_time)),
+                                        'exchange_rate_id' => $exchangeRateId,
+                                        'opening_balance' => 0,
+                                        'debit' => 0,
+                                        'credit' => $request->tax_amount,
+                                        'closing_balance' => 0,
+                                        'payment_type' => strtolower(str_replace(' & ','-',$request->payment_type)),
+                                        'payment_details' => 'Tax Payable',
+                                        'notes' => $request->notes,
+                                        'bank_account_id' => 0,
+                                        'supplier_type' => 2,
+                                        'entry_id' => $vat_journal['entry']->id,
+                                        'created_by' => auth()->user()->id,
+                                        'created_at' => date('Y-m-d H:i:s'),
+                                        'coa_id' => 585
+                                    ];
+                                }
+
+                                $sl_lgr_create = SupplierLedgers::insert($sl_vat_tax_create);
+                                if(!$sl_lgr_create){
+                                    DB::rollback();
+                                    $data['message'] = 'Failed to create supplier ledger for VAT/TAX';
+                                    return $data;
+                                }
                             }
 
                         }
@@ -830,7 +907,7 @@ class SupplierPaymentService
                                     $cbp = ChequeBookPage::find($cheque_book_page->id);
                                     $cbp->json_journal = json_encode($journal_ids);
                                     $cbp->save();
-
+                                    
                                     @EntryItem::where('chart_of_account_id', $bankAccount->chart_of_account_id)->whereEntryId($journal['entry']->id)->update([
                                         'narration' => 'Supplier Payment ('. $supplier_name .') :: Cheque Number - '. $cbp->page_number
                                     ]);
@@ -945,7 +1022,7 @@ class SupplierPaymentService
                                     $coa_id = $items ? $items->chart_of_account_id : '';
                                     $j_amount = $items ? $items->amount : 0;
                                 }
-
+                                
                                 if($bill_type == 'PO Bill' || $bill_type == 'PO Advance'){
                                     //dd($request->bank_account_id);
                                     $supplier_ledger = SupplierLedgers::updateOrCreate([

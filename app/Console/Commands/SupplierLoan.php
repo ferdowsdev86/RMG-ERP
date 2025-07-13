@@ -198,7 +198,7 @@ class SupplierLoan extends Command
                                         'exchange_rate_id' =>  $exchange_rate->id,
                                         'supplier_type'=>1,
                                     ];
-                                    $this->financeService->saveSupplierLedger($supplier_ledger,1);
+                                    $this->financeService->saveSupplierLedger($supplier_ledger, 1);
                                 }else{
                                     $message = "BL No $import_master failed to create loan journal Time ".date('Y-m-d H:i:s');
                                     $history = json_encode([]);

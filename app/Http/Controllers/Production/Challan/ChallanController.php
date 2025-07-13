@@ -139,7 +139,9 @@ class ChallanController extends Controller
             ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
                 $q->orderByDesc('id');
             })
-            ->where("pcm.unit_id", "!=", 16)
+            ->when(auth()->user()->id == 425, function ($q) {
+                $q->where("pcm.unit_id", 2);
+            })
             ->get();
 
             // dd($pr_challan_master);

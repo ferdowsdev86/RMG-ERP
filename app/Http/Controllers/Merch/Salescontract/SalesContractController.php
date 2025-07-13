@@ -1886,8 +1886,18 @@ class SalesContractController extends Controller
         ->select('cm_sales_contract_id', DB::raw('MAX(contract_qty) as contract_qty'))
         ->groupBy('cm_sales_contract_id')->pluck('contract_qty','cm_sales_contract_id');
 
+        // $contractValueSubquery = DB::table('cm_sales_contract_amend')
+        // ->select('cm_sales_contract_id', DB::raw('MAX(contract_value) as contract_value'))
+        // ->groupBy('cm_sales_contract_id')->pluck('contract_value','cm_sales_contract_id');
+
+        // last amend contract value
         $contractValueSubquery = DB::table('cm_sales_contract_amend')
-        ->select('cm_sales_contract_id', DB::raw('MAX(contract_value) as contract_value'))
+        ->select('cm_sales_contract_id', DB::raw('(
+            SELECT contract_value FROM cm_sales_contract_amend as t2
+            WHERE t2.cm_sales_contract_id = cm_sales_contract_amend.cm_sales_contract_id
+            ORDER BY t2.id DESC
+            LIMIT 1
+        ) as contract_value'))
         ->groupBy('cm_sales_contract_id')->pluck('contract_value','cm_sales_contract_id');
 
         $query = DB::table('cm_sales_contract AS co')
@@ -3752,20 +3762,22 @@ class SalesContractController extends Controller
                 }
                 
             }
-        }
 
-        $new_total_value = 0;
-        foreach ($sales_order as $new_item){
-            if(isset($new_item->lsa_status) && $new_item->lsa_status == 'LSA'){
-                $new_percentage = 3;
-                $new_calLess = ($new_percentage / 100) * $new_item->contract_fob;
-                $new_contractFob = number_format(($new_item->contract_fob - $new_calLess),2,'.',',');
-            }else{
-                $new_contractFob = number_format(($new_item->contract_fob),2,'.',',');
+            $new_total_value = 0;
+            foreach ($sales_order as $new_item){
+                if(isset($new_item->lsa_status) && $new_item->lsa_status == 'LSA'){
+                    $new_percentage = 3;
+                    $new_calLess = ($new_percentage / 100) * $new_item->contract_fob;
+                    $new_contractFob = number_format(($new_item->contract_fob - $new_calLess),2,'.',',');
+                }else{
+                    $new_contractFob = number_format(($new_item->contract_fob),2,'.',',');
+                }
+                
+                $new_total_value += (float)($new_contractFob * $new_item->order_qty);
             }
-            
-            $new_total_value += (float)($new_contractFob * $new_item->order_qty);
-        }        
+        } else {
+            $new_total_value = $sales->total_value;
+        }
 
         $replace_key_value = [
             $sales->lc_contract_no,

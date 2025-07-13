@@ -98,7 +98,7 @@
                                             {{-- @if ($buyer_id == 68)
                                                 {{$details->pc_nine}} <br>
                                             @endif --}}
-                                            @if (isset($details->crl_id))
+                                            @if (isset($color[$details->crl_id]) && !empty($color[$details->crl_id]->clr_addt_name))
                                                 @if ($color[$details->crl_id]->clr_addt_name != '')
                                                     {{$color[$details->crl_id]->clr_addt_name??''}} <br>
                                                     {{ $color[$details->crl_id]->clr_name??'' }}

@@ -46,6 +46,12 @@
                     <td>{{ date('d-M-y',strtotime($garment_exfactory_date??'')) }}</td>
 
                 </tr>
+                @if (!empty($po_numbers))
+                    <tr>
+                        <td><b>PO No:</b></td>
+                        <td colspan="3">{{ $po_numbers }}</td>
+                    </tr>
+                @endif
                 <tr>
                     <td ><b>Wash:</b></td>
                     <td colspan="{{$notify_unit ? '1' : '3'}}">{{ $styleWash }}</td>

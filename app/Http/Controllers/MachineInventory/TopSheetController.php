@@ -710,7 +710,19 @@ class TopSheetController extends Controller
         $data['unit_day_man_hrs'] = $unitHourAverage;
         $data['total_sah_for_efficienct'] = $totalSahForEfficiency;
         $data['value'] = $line_target_data;
-        $data['unit_name'] = isset($fields->unit_id) ? unit_by_id()[$fields->unit_id]['hr_unit_short_name'] : null;
+        $data['unit_name'] = '';
+        switch ($fields->unit_id) {
+            case 1: 
+                $data['unit_name'] = 'MBM';
+                break;
+            case 2:
+                $data['unit_name'] = 'CEIL';
+                break;
+            case 3:
+                $data['unit_name'] = 'AQL';
+                break;
+        }
+        // $data['unit_name'] = isset($fields->unit_id) ? unit_by_id()[$fields->unit_id]['hr_unit_short_name'] : null;
         $data['production_date'] = $fields->production_date;
 
         $data['total_day_plan_target'] = number_format(collect($line_target_data)->sum('plan_target'),2,'.','');
@@ -752,9 +764,11 @@ class TopSheetController extends Controller
                 throw new UserDisplayableException("Please specify a date.");
             }
 
+            $units = array_diff($request->unit_id, ['8']);
+
             $data = [];
 
-            foreach ($request->unit_id as $unitId) {
+            foreach ($units as $unitId) {
                 $data[$unitId] = $this->line_target_data((object)[
                     'unit_id' => $unitId,
                     'production_date' => $request->production_date,
@@ -769,6 +783,8 @@ class TopSheetController extends Controller
     }
     public function pdfDownload(Request $request)
     {
+        // Increase pcre.backtrack_limit dynamically
+        ini_set('pcre.backtrack_limit', '2000000'); // Set to 2,000,000 (adjust as needed)
         // dd($request->all());
         if (
             !$request->has('unit_id') ||
@@ -782,27 +798,33 @@ class TopSheetController extends Controller
             throw new UserDisplayableException("Please specify a date.");
         }
 
+        $units = array_diff($request->unit_id, ['8']);
+
         $data = [];
         $productionDate = $request->production_date;
 
-        foreach ($request->unit_id as $unitId) {
+        // $snapshotBase64 = $request->has('snapshot') ? $request->input('snapshot') : null;
+        foreach ($units as $key => $unitId) {
             $data[$unitId] = $this->line_target_data((object)[
                 'unit_id' => $unitId,
-                'production_date' => $productionDate,
+                'production_date' => $productionDate
             ]);
-            // if (count($data) == 1) break;
+            
+            $data[$unitId]['snapshot'] = $request->snapshot[$key];
         }
 
         $pdf = PDF::loadView('machine_inventory.top_sheet.pdf', compact('data', 'productionDate'), [], [
                 'format' => 'A4-L',
                 'defaultFont' => 'sans-serif',
+                'margin_left' => 5,   // 5mm left margin
+                'margin_right' => 5,  // 5mm right margin
+                'margin_top' => 5,    // 5mm top margin
+                'margin_bottom' => 5, // 5mm bottom margin
                 'author' => 'MBM GROUP', // Update Author
                 'subject' => 'Production Efficiency Report', // Update Subject
                 'keywords' => 'TOP SHEET, Sewing, Production, Efficiency, Report',
                 'creator' => 'MBM GROUP ERP SYSTEM'
             ]);
-                    // ->setPaper('a4', 'landscape') // Valid in v1.x
-                    // ->setOptions(['defaultFont' => 'sans-serif']);
 
         return $pdf->download("top-sheet-$request->production_date-".time().".pdf");
     }

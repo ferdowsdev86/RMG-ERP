@@ -783,16 +783,19 @@ class TopSheetController extends Controller
         }
 
         $data = [];
+        $productionDate = $request->production_date;
 
         foreach ($request->unit_id as $unitId) {
             $data[$unitId] = $this->line_target_data((object)[
                 'unit_id' => $unitId,
-                'production_date' => $request->production_date,
+                'production_date' => $productionDate,
             ]);
             // if (count($data) == 1) break;
         }
 
-        $pdf = PDF::loadView('machine_inventory.top_sheet.pdf', compact('data'));
+        $pdf = PDF::loadView('machine_inventory.top_sheet.pdf', compact('data', 'productionDate'), [], [
+                'format' => 'A4-L'
+            ]);
                     // ->setPaper('a4', 'landscape') // Valid in v1.x
                     // ->setOptions(['defaultFont' => 'sans-serif']);
 

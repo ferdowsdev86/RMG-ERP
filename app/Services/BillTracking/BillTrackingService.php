@@ -2597,12 +2597,16 @@ class BillTrackingService
 
         if($billReceive->supplier_id)
         {
-            if($billType->supplier_type == 1)
-            {
+            if($billType->supplier_type == 1){
                 $supplier = MrSupplier::findOrFail($billReceive->supplier_id);
                 $supplier_name = $supplier->sup_name." ($supplier->sup_code)";
                 $credit_account_id = $supplier->payable_account_id;
                 $stype = 1;
+            }elseif ($billType->supplier_type == 6) {
+                $pms_supplier = Suppliers::findOrFail($billReceive->supplier_id);
+                $supplier_name = $pms_supplier->name;
+                $credit_account_id = $pms_supplier->payable_account_id;
+                $stype = 2;
             }elseif ($billType->supplier_type == 2) {
                 if(optional($billReceive->tr_bill_type)->ledger_type == 1)
                 {
@@ -2636,11 +2640,6 @@ class BillTrackingService
                 $debit_account_id = $billType->section_type == 1 ? $insurance_company->import_coa_id : $insurance_company->export_coa_id;
                 $credit_account_id = $insurance_company->payable_account_id;
                 $stype = 6;
-            }elseif ($billType->supplier_type == 6) {
-                $pms_supplier = Suppliers::findOrFail($billReceive->supplier_id);
-                $supplier_name = $pms_supplier->name;
-                $credit_account_id = $pms_supplier->payable_account_id;
-                $stype = 2;
             }elseif ($billType->supplier_type == 7) {
                 $cnf_agent = CnfAgent::findOrFail($billReceive->supplier_id);
                 $supplier_name = $cnf_agent->agent_name;

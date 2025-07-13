@@ -932,14 +932,7 @@ class EntryController extends Controller
                         saveCheque($paymentInfo['bank_account_id'], $entry['entry']->id, $supplierLedger->id, $request->date, 'supplier-payment', $paymentInfo['payment_type'], $entry['entry']->number, 'C', $this->amount($request)['debit']);
                     }
                 }elseif(isset($request->form_type) && $request->form_type == 'without_po'){
-                    /*
-                    $paymentInfo = $this->checkPaymentType($request);
-                    $supplierLedger = saveSupplierLedger($request->wp_supplier_id, $request->date, $this->amount($request)['debit'], 0, $paymentInfo['payment_type'], $request->notes, $request->noets, $paymentInfo['bank_account_id']);
-
-                    if($paymentInfo['payment_type'] == 'cheque'){
-                        saveCheque($paymentInfo['bank_account_id'], $entry['entry']->id, $supplierLedger->id, date('Y-m-d H:i:s', strtotime($request->date.' '.$request->time)), 'supplier-payment', $paymentInfo['payment_type'], $entry['entry']->number, 'C', $this->amount($request)['debit']);
-                    }
-                    */
+                    
                 }
 
                 $iouData = '';

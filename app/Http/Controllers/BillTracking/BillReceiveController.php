@@ -71,14 +71,15 @@ class BillReceiveController extends Controller
         ini_set('zlib.output_compression', 1);
     }
 
+    //supplier types in supplier ledger type
     // 1=Merchandise Supplier,
     // 2=PMS Supplier,
     // 3=Transport Supplier,
     // 4=Shipping Company,
     // 5=Export Forwarder,
     // 6=Insurance Company,
-    // 7=Transport Vehicle,
-    // 8=CnfAgent,9=Buyer,
+    // 8=CnfAgent,
+    // 9=Buyer,
     // 10=Sub Contract,
     // 11=FCL Supplier,
     // 12=Utilities,
@@ -86,16 +87,49 @@ class BillReceiveController extends Controller
     // 14=Receivable Local Supplier,
     // 15=License Renewal Suppliers,
     // 16=MCon Trading Suppliers
+
+    //supplier type in bill type
+    // 1=Merchandising,
+    // 2=Transport,
+    // 3=Shipping Company,
+    // 4=Freight Forwarder,
+    // 5=Insurance Company,
+    // 6=Purchase,
+    // 10=Sub Contract
+    
     protected const SUPPLIER_TYPE = [
         1 => 'App\Models\Merch\Supplier',
         2 => 'App\Models\Transport\TrSupplier',
         3 => 'App\Models\Commercial\Setup\ShippingCompany',
         4 => 'App\Models\Commercial\Setup\ExportForwarder',
         5 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
-        // 6 => 'App\Models\Transport\TrVehicle',
         6 => 'App\Models\PmsModels\Suppliers',
         7 => 'App\Models\Commercial\Setup\CnfAgent',
+        9 => 'App\Models\Commercial\MrBuyer',
+        10 => 'App\Models\Merch\SubContractSupplier',
+        11 => 'App\Models\PmsModels\FCLCustomer',
+        12 => 'App\Models\PmsModels\Utilities',
+        13 => 'App\Models\PmsModels\OfficeFactoryRentSupplier',
+        15 => 'App\Models\PmsModels\LicenseRenewalSupplier',
     ];
+
+    // protected const SUPPLIER_TYPE = [
+    //     0 => 'App\User',
+    //     1 => 'App\Models\Merch\Supplier',
+    //     2 => 'App\Models\PmsModels\Suppliers',
+    //     3 => 'App\Models\Transport\TrSupplier',
+    //     4 => 'App\Models\Commercial\Setup\ShippingCompany',
+    //     5 => 'App\Models\Commercial\Setup\ExportForwarder',
+    //     6 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
+    //     7 => 'App\Models\Transport\TrVehicle',
+    //     8 => 'App\Models\Commercial\Setup\CnfAgent',
+    //     9 => 'App\Models\Commercial\MrBuyer',
+    //     10 => 'App\Models\Merch\SubContractSupplier',
+    //     11 => 'App\Models\PmsModels\FCLCustomer',
+    //     12 => 'App\Models\PmsModels\Utilities',
+    //     13 => 'App\Models\PmsModels\OfficeFactoryRentSupplier',
+    //     15 => 'App\Models\PmsModels\LicenseRenewalSupplier',
+    // ];
 
     /**
      * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\View\View

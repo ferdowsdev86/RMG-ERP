@@ -283,6 +283,52 @@ class CustomController extends Controller{
     }
 
     public function index(){
+        $br = DB::table('mbm_bt.bill_receive as br')
+        ->join('pms.entries as e', 'e.subject_id', 'br.id')
+        ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+        ->whereIn('ei.chart_of_account_id', [585, 586])
+        ->where('e.date', '>', '2024-10-30')
+        ->where('br.status', 16)
+        ->where('br.supplier_id', '>', 0)
+        ->where('br.suptype', '>', 0)
+        ->where('ei.debit_credit', 'C')
+        ->select(
+            'e.date', 
+            'ei.narration', 
+            'br.supplier_id', 
+            'br.suptype', 
+            'ei.entry_id', 
+            'ei.chart_of_account_id as coa_id', 
+            'ei.amount'
+        )
+        ->get();
+        // return $br;
+        $ef = 0;
+        foreach($br as $ftc){
+            $cq = SupplierLedgers::where('entry_id', $ftc->entry_id)
+            ->where('coa_id', $ftc->coa_id)
+            ->exists();
+            if(!$cq){
+                $sl = new SupplierLedgers;
+                $sl->date = $ftc->date;
+                $sl->coa_id = $ftc->coa_id;
+                $sl->entry_id = $ftc->entry_id;
+                $sl->credit = $ftc->amount;
+                $sl->supplier_id = $ftc->supplier_id;
+                $sl->supplier_type = $ftc->suptype;
+                $sl->notes = $ftc->narration;
+                $sl->exchange_rate_id = 3;
+                $sl->payment_type = 'bank-transfer';
+                $sl->created_by = auth()->user()->id;
+                $sl->payment_details = 'Vat & Tax';
+                $sl->supplier_payment_id = 0;
+                if($sl->save()){
+                    $ef++;
+                }
+            }            
+        }
+        return $ef;
+
         $entries = DB::table('pms.entries as payable')
         ->leftJoin('pms.entries as settlement', function ($join) {
             $join->on('payable.subject_id', '=', 'settlement.subject_id')

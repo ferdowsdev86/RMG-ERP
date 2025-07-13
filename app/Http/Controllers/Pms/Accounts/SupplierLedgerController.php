@@ -338,6 +338,10 @@ class SupplierLedgerController extends Controller
                 ->update(['suptype' => $suptype]);
         }
 
+        DB::table('mbm_bt.bill_receive')->where('suptype', 8)->whereIn('supplier_id', [2, 7, 8])->update([
+            'suptype' => NULL
+        ]);
+
         $get_suppliers = $this->getSuppliers(1);
         // return $get_suppliers;
         $date = request()->has('date') ? request()->date : '';

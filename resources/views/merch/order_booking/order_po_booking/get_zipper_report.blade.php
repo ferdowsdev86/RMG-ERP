@@ -95,7 +95,7 @@
                                         @else
 
                                             @if ($clr->clr_id)
-                                                @if ($color[$clr->clr_id]->clr_addt_name != '')
+                                                @if (isset($color[$clr->clr_id]->clr_addt_name) && !empty($color[$clr->clr_id]->clr_addt_name))
                                                     {{$color[$clr->clr_id]->clr_addt_name??''}} <br>
                                                     {{$color[$clr->clr_id]->clr_name??'' }}<br>
 

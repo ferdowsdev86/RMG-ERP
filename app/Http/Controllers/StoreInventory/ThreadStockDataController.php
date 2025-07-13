@@ -22,7 +22,12 @@ class ThreadStockDataController extends Controller
     {
         $stock = DB::table('mbm_store_inventory.st_stocks as ss')
         ->join('mbm_store_inventory.st_inventory as si',function($join){
-            $join->on('ss.order_id','=','si.order_id')->on('ss.shade_id','=','si.shade_id')->on('ss.tex_id','=','si.tex_id')->on('ss.thread_brand','=','si.thread_brand');
+            $join->on('ss.order_id','=','si.order_id')
+            ->on('ss.shade_id','=','si.shade_id')
+            ->on('ss.tex_id','=','si.tex_id')
+            ->on('ss.thread_brand','=','si.thread_brand')
+            ->where('si.inspection_type','=','Accessories')
+            ->where('si.roll_stage','=',2);
         })
         ->join('mr_buyer as b','si.buyer_id','b.b_id')
         ->join('mr_supplier as sup','si.sup_id','sup.sup_id')
@@ -31,7 +36,8 @@ class ThreadStockDataController extends Controller
         ->join('mr_tex_count as t','ss.tex_id','t.id')
         ->join('mr_thread_brand as tb','ss.thread_brand','tb.id')
         ->join('hr_unit as u','si.unit_id','u.hr_unit_id')
-        ->whereIn('u.hr_unit_id',auth()->user()->unit_permissions())
+        ->whereIn('u.hr_unit_id',[1])
+        ->where('ss.receive_stock','>',0)
         ->selectRaw("ss.id,ss.shade_id,ss.tex_id,ss.thread_brand,TRUNCATE(ss.stock,0) as stock,si.id as sinv_id,o.order_code,s.shade_name,t.tex_name,t.length,
         tb.name as thread_brand,TRUNCATE(ss.booking_qty,0) as booking_qty,si.buyer_id,b.b_name,sup.sup_name,t.tex_type,u.hr_unit_short_name as unit_name,'1' as status")
         ->orderBy('si.sup_id','asc')

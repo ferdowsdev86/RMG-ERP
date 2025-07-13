@@ -170,7 +170,7 @@
                                                                 &#8593; &#8595;
                                                             </span>
                                                         </template>
-                                                        <template v-else-if="column.orderable && index == 7">
+                                                        <!-- <template v-else-if="column.orderable && index == 7">
                                                             <v-select v-model="options.filter.challan_type_name"
                                                                 :options="challan_types"
                                                                 label="key"
@@ -188,7 +188,7 @@
                                                             <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
                                                                 &#8593; &#8595;
                                                             </span>
-                                                        </template>
+                                                        </template> -->
                                                         <template v-else-if="column.orderable && index == 8">
                                                             <input type="text" name="filter" id="filter_category" v-model="options.filter.destination"  @input="challanTypeChange()" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
                                                             <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
@@ -282,24 +282,24 @@
                                                                         <span class="text-black">View </span>
                                                                     </button>
 
-                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="clone(row.id)">
+                                                                    <!-- <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="clone(row.id)">
                                                                         <i class="ace-icon fa fa-clone bigger-120"></i>
                                                                         <span class="text-black">Clone</span>
-                                                                    </a>
+                                                                    </a> -->
 
                                                                     <template v-if="![2,4,5].includes(parseInt(row.challan_type))">
-                                                                        <a v-if="parseInt(row.dispatch_status) !== 1 && attributes.edit || attributes.user_id === row.created_by" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="edit(row.id)">
+                                                                        <!-- <a v-if="parseInt(row.dispatch_status) !== 1 && attributes.edit || attributes.user_id === row.created_by" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="edit(row.id)">
                                                                             <i class="ace-icon fa fa-pencil bigger-120"></i>
                                                                             <span class="text-black">Edit </span>
-                                                                        </a>
+                                                                        </a> -->
                                                                         <a  v-if="parseInt(row.dispatch_status) !== 1 && (attributes.delete || attributes.user_id === row.created_by)"  class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="deleteChallan(row.id,tableData.indexOf(row))">
                                                                             <i class="fa fa-trash text-danger"></i>
                                                                             <span class="text-black">Delete </span>
                                                                         </a>
-                                                                        <a  v-if="parseInt(row.dispatch_status) !== 1"  class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="dispatchChallan(row,tableData.indexOf(row))">
+                                                                        <!-- <a  v-if="parseInt(row.dispatch_status) !== 1"  class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="dispatchChallan(row,tableData.indexOf(row))">
                                                                             <i class="fa fa-check-square-o text-success" aria-hidden="true"></i>
                                                                             <span class="text-black">Challan Dispatch </span>
-                                                                        </a>
+                                                                        </a> -->
                                                                     </template>
                                                                 </div>
                                                             </div>
@@ -805,8 +805,8 @@ import moment from "moment-timezone";
                 console.log(this.poInfo);
                 // this.$set(this.expandedRows, index, !this.expandedRows[index]);
             },
-            getVisibleValues(row, index) {                
-                if (this.expandedRows[index]) {                    
+            getVisibleValues(row, index) {
+                if (this.expandedRows[index]) {
                     return row.po_numbers;
                 }
                 return row.po_numbers.slice(0, 2);

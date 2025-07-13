@@ -138,7 +138,9 @@ class ChallanController extends Controller
             })
             ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
                 $q->orderByDesc('id');
-            })->get();
+            })
+            ->where("pcm.unit_id", "!=", 16)
+            ->get();
 
             // dd($pr_challan_master);
         // $pr_challan_child = DB::table('mbm_production.pr_challan_child')

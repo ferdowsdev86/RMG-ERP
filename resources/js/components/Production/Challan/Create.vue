@@ -414,22 +414,34 @@
                                                             placeholder="Item..."></v-select>
                                                     </td>
                                                     <td class="p-1">
-                                                        <input type="text" v-model="order_item.po_no
+                                                        <v-select id="item" style="width: 135px" class="select-data"
+                                                            v-model="order_item.po_no" :options="Object.values($parent.attributes.po_list)"
+                                                            label="po_no" :reduce="(po) => po.po_no"
+                                                            placeholder="Po..."></v-select>
+                                                        <!-- <input type="text" v-model="order_item.po_no
                                                             " class="form-control p-0" style="
                                                                 text-align: center;
-                                                            " autocomplete="off" />
+                                                            " autocomplete="off" /> -->
                                                     </td>
                                                     <td class="p-1">
-                                                        <input type="text" v-model="order_item.order_code
+                                                        <v-select id="item" style="width: 135px" class="select-data"
+                                                            v-model="order_item.order_code" :options="Object.values($parent.attributes.order_list)"
+                                                            label="order_code" :reduce="(po) => po.order_code"
+                                                            placeholder="Order..."></v-select>
+                                                        <!-- <input type="text" v-model="order_item.order_code
                                                             " class="form-control p-0" style="
                                                                 text-align: center;
-                                                            " autocomplete="off" />
+                                                            " autocomplete="off" /> -->
                                                     </td>
                                                     <td class="p-1">
-                                                        <input type="text" v-model="order_item.stl_no
+                                                         <v-select id="item" style="width: 135px" class="select-data"
+                                                            v-model="order_item.stl_no" :options="Object.values($parent.attributes.style_list)"
+                                                            label="stl_no" :reduce="(po) => po.stl_no"
+                                                            placeholder="Order..."></v-select>
+                                                        <!-- <input type="text" v-model="order_item.stl_no
                                                             " class="form-control p-0" style="
                                                                 text-align: center;
-                                                            " autocomplete="off" />
+                                                            " autocomplete="off" /> -->
                                                     </td>
                                                     <td class="p-1">
                                                         <textarea class="p-0 remarks" v-model="order_item.stl_description
@@ -501,7 +513,7 @@
                                                         ">
                                                         <a type="button" class="btn btn-xs btn-danger btn-outline-danger"
                                                             @click="removeGeneralOrder(index)">
-                                                            <i class="ace-icon fa fa-trash">
+                                                            <i class="ace-icon fa fa-trash text-white">
                                                             </i>
                                                         </a>
                                                     </td>

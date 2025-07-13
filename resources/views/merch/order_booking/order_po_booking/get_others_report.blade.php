@@ -81,7 +81,10 @@ $totalBooking = 0;
                 <td>{{ isset($booking->mr_season_se_id) ? $getSeason[$booking->mr_season_se_id]->se_name : '' }}{{ '-'.$booking->stl_year??''}}</td>
                 @endif
                 <td>{{ $booking->item_name??''}}</td>
-                <td>{{ isset($booking->art_id) ? $article[$booking->art_id]->art_name : ''}}</td>
+                <td>
+                    {{ isset($booking->art_id, $article[$booking->art_id]) ? $article[$booking->art_id]->art_name : '' }}
+                </td>
+
                 <td>
                     @if($booking->carton_type_id != '' && $booking->carton_type_id != 0)
                         {{$carton_type[$booking->carton_type_id]->type}}
@@ -134,7 +137,7 @@ $totalBooking = 0;
                     {{-- @if ($buyer_id == 68)
                         {{$details->pc_nine}} <br>
                     @endif --}}
-                    @if (isset($booking->crl_id) && $booking->crl_id != '')
+                    @if (isset($booking->crl_id) && !empty($color[$booking->crl_id]->clr_addt_name))
                         @if ($color[$booking->crl_id]->clr_addt_name != '')
                             @if ($buyer_id == 68)
                             {{$color[$booking->crl_id]->clr_addt_name??''}}

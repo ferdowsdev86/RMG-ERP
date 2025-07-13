@@ -72,6 +72,11 @@ class Entry extends Model
         return $this->belongsTo(SupplierLedgers::class, 'id', 'entry_id');
     }
 
+    public function supplierLedgers()
+    {
+        return $this->hasMany(SupplierLedgers::class, 'entry_id', 'id');
+    }
+
     public function employeeLedger()
     {
         return $this->belongsTo(EmployeeLedger::class, 'id', 'entry_id');

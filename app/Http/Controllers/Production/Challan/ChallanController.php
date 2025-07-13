@@ -1473,7 +1473,7 @@ class ChallanController extends Controller
         try {
             $input = json_decode($request->fields);
             // dd($input);
-            $challan_master = DB::table('mbm_production.pr_challan_master as a')
+            $queryMaster = DB::table('mbm_production.pr_challan_master as a')
                 ->leftJoin('mr_buyer as b', 'a.mr_buyer_b_id', 'b.b_id')
                 ->leftJoin('mbmcomm.setup_shipping_mode as c', 'a.ship_mode_id', 'c.id')
                 ->when($input->from_date != '' && $input->to_date != '', function ($q) use ($input) {
@@ -1499,11 +1499,18 @@ class ChallanController extends Controller
                         $q->whereIn('a.unit_id',  $input->unit_id);
                     }
                 })
-                ->where('a.challan_type',  $input->challan_type)
-                ->select('a.*', 'b.b_shortname', 'c.shipping_mode_name')
+                ->where('a.challan_type',  $input->challan_type);
+            if($input->challan_type == 0 && !empty($input->order_id)) {
+                $queryMaster->leftJoin('mbm_production.pr_challan_child as pcc', 'a.id', 'pcc.pr_challan_master_id')
+                    ->leftJoin('mr_purchase_order as po', 'pcc.po_id', 'po.po_id')
+                    ->where('po.mr_order_entry_order_id',  $input->order_id)
+                    ->groupBy('a.id');
+            }
+
+            $challan_master = $queryMaster->select('a.*', 'b.b_shortname', 'c.shipping_mode_name')
                 ->orderBy('a.challan_date','asc')
                 ->get();
-
+            // dd($challan_master);
             $challan_master_ids = $challan_master->pluck('id')->all();
             if(!in_array($input->challan_type,[1,2,4,5]))
             {
@@ -1514,6 +1521,9 @@ class ChallanController extends Controller
                     ->leftJoin('mr_material_color as e', 'b.clr_id', 'e.clr_id')
                     ->leftJoin('mr_country as f', 'b.po_delivery_country', 'f.cnt_id')
                     ->whereIn('a.pr_challan_master_id', $challan_master_ids)
+                    ->when(!empty($input->order_id), function ($q) use ($input) {
+                        $q->where('c.order_id',  $input->order_id);
+                    })
                     ->select(
                         'a.*',
                         'b.po_no',

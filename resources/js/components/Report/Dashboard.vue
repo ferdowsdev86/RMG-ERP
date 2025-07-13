@@ -588,7 +588,7 @@
 
             <ProductionDetails v-if="productionDetailsModal" :opr="productionOpr" @hideModal="productionDetailsModal = false" />
         </div>
-        <TopSheetModal v-if="topSheetModalDisplay" :top_sheet_req_data="topSheetReqData" @hideModal="topSheetModalDisplay = false" />
+        <TopSheetModal v-if="topSheetModalDisplay" :top_sheet_req_data="topSheetReqData" :download_link="topSheetDownloadURL" @hideModal="topSheetModalDisplay = false" />
     </div>
 </template>
 
@@ -742,6 +742,14 @@ export default {
             this.totalSummary = total;
 
             return buyers;
+        },
+        topSheetDownloadURL() {
+            let reqData = {
+                unit_id: this.fields.unit,
+                production_date: this.fields.report_date
+            }
+            
+            return `${this.url}/ind_eng/top_sheet_pdf_download?${$.param(reqData)}`;
         }
     },
     methods: {

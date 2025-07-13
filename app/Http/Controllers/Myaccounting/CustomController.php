@@ -283,6 +283,7 @@ class CustomController extends Controller{
     }
 
     public function index(){
+        return 3;
         $mb = DB::table('pms.entries as e')
         ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
         ->join('pms.bill_adjustment as ba', 'ba.id', 'e.subject_id')
@@ -300,6 +301,7 @@ class CustomController extends Controller{
             'ei.amount'
         )
         ->get();
+        // return $mb;
         // return collect($mb)->sum('amount'); 
 
         $arr = [];
@@ -311,21 +313,39 @@ class CustomController extends Controller{
             }
 
             if($sup_id){
-                $arr[] = (object) [
-                    'bills' => $bills,
-                    'date' => $ftc->date,
-                    'narration' => $ftc->narration,
-                    'entry_id' => $ftc->entry_id,
-                    'coa_id' => $ftc->coa_id,
-                    'amount' => $ftc->amount,
-                    'supplier_id' => $sup_id->supplier_id
-                ];    
+                // $arr[] = [
+                //     'bills' => $bills,
+                //     'date' => $ftc->date,
+                //     'narration' => $ftc->narration,
+                //     'entry_id' => $ftc->entry_id,
+                //     'coa_id' => $ftc->coa_id,
+                //     'amount' => $ftc->amount,
+                //     'supplier_id' => $sup_id->supplier_id
+                // ]; 
+                
+                $cq = SupplierLedgers::where('entry_id', $ftc->entry_id)
+                ->where('coa_id', $ftc->coa_id)
+                ->exists();
+                if(!$cq){
+                    $sl = new SupplierLedgers;
+                    $sl->date = $ftc->date;
+                    $sl->coa_id = $ftc->coa_id;
+                    $sl->entry_id = $ftc->entry_id;
+                    $sl->credit = $ftc->amount;
+                    $sl->supplier_id = $sup_id->supplier_id;
+                    $sl->supplier_type = 2;
+                    $sl->notes = $ftc->narration;
+                    $sl->exchange_rate_id = 3;
+                    $sl->payment_type = 'bank-transfer';
+                    $sl->created_by = auth()->user()->id;
+                    $sl->payment_details = 'Vat & Tax';
+                    $sl->supplier_payment_id = 0;
+                    $sl->save();
+                }
             }            
         }
 
-        if(request()->has('nuk')){
-            return $arr;
-        }        
+        return $arr;
 
         $ef = 0;
         if(count($arr) > 0){

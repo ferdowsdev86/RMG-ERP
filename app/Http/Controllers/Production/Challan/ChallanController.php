@@ -34,10 +34,10 @@ class ChallanController extends Controller
      */
     public function index()
     {
-        $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no','po_qty')->orderByDesc('po_id')->take(200)->get();
-        $data['order_list'] = DB::table('mr_order_entry')->select('order_id','order_code')->orderByDesc('order_id')->take(200)->get();
-        $data['style_list'] = DB::table('mr_style')->select('stl_id','stl_no')->orderByDesc('stl_id')->take(100)->get();
-        $data['clr_list'] = DB::table('mr_material_color')->select('clr_id','clr_name')->orderByDesc('clr_id')->take(200)->get();
+        $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no','po_qty')->orderByDesc('po_id')->inRandomOrder()->take(500)->get();
+        $data['order_list'] = DB::table('mr_order_entry')->select('order_id','order_code')->orderByDesc('order_id')->inRandomOrder()->take(500)->get();
+        $data['style_list'] = DB::table('mr_style')->select('stl_id','stl_no')->orderByDesc('stl_id')->inRandomOrder()->take(300)->get();
+        $data['clr_list'] = DB::table('mr_material_color')->select('clr_id','clr_name')->orderByDesc('clr_id')->inRandomOrder()->take(300)->get();
 
         $data['unit'] = Unit::where('hr_unit_id','<>',5)->get();
         $data['buyer'] = buyer_4_select();

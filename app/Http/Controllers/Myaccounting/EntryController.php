@@ -575,7 +575,8 @@ class EntryController extends Controller
             return $a->name <=> $b->name;
         });
 
-        $entry = Entry::with(['supplierLedger', 'employeeLedger'])->findOrFail($id);
+        $entry = Entry::with(['items', 'supplierLedgers', 'employeeLedger'])->findOrFail($id);
+        // return $entry;
         // $fcl_customers = FCLCustomer::all();
         // $utilities = Utilities::all();
         $get_unit_id = request()->has('unit') ? request()->unit : $entry->items[0]->costCentre->hr_unit_id;
@@ -906,34 +907,34 @@ class EntryController extends Controller
             // dd($entry);
 
             if(isset($entry['success']) && $entry['success']){
-                if(isset($request->form_type) && $request->form_type == 'with_po'){
-                    $purchaseOrder = PurchaseOrder::findOrFail($request->purchase_order_id);
-                    $payment = SupplierPayment::create([
-                        'supplier_id' => $request->supplier_id,
-                        'purchase_order_id' => $request->purchase_order_id,
-                        'transection_date' => $request->date,
-                        'transection_type' => 'purchase',
-                        'exchange_rate_id' => $purchaseOrder->relQuotation->exchange_rate_id,
-                        'bill_number' => $purchaseOrder->reference_no,
-                        'bill_amount' => 0,
-                        'pay_amount' => $this->amount($request)['debit'],
-                        'pay_date' => $request->date,
-                        /*'bill_type' => ($request->is_advance == 1 ? 'po-advance' : 'po'),*/
-                        'bill_type' => 'po-advance',
-                        'status' => 'pending'
-                    ]);
+                // if(isset($request->form_type) && $request->form_type == 'with_po'){
+                //     $purchaseOrder = PurchaseOrder::findOrFail($request->purchase_order_id);
+                //     $payment = SupplierPayment::create([
+                //         'supplier_id' => $request->supplier_id,
+                //         'purchase_order_id' => $request->purchase_order_id,
+                //         'transection_date' => $request->date,
+                //         'transection_type' => 'purchase',
+                //         'exchange_rate_id' => $purchaseOrder->relQuotation->exchange_rate_id,
+                //         'bill_number' => $purchaseOrder->reference_no,
+                //         'bill_amount' => 0,
+                //         'pay_amount' => $this->amount($request)['debit'],
+                //         'pay_date' => $request->date,
+                //         /*'bill_type' => ($request->is_advance == 1 ? 'po-advance' : 'po'),*/
+                //         'bill_type' => 'po-advance',
+                //         'status' => 'pending'
+                //     ]);
 
-                    $paymentInfo = $this->checkPaymentType($request);
-                    $supplierLedger = saveSupplierLedger($request->supplier_id, $request->date, $this->amount($request)['debit'], 0, $paymentInfo['payment_type'], $request->notes, $request->notes, $paymentInfo['bank_account_id'], $payment->id, $purchaseOrder->relQuotation->exchange_rate_id);
-                    /*savePOEntry($entry, $request->supplier_id, $request->purchase_order_id, ($request->is_advance == 1 ? 'advance' : 'supplier-payment'));*/
-                    savePOEntry($entry, $request->supplier_id, $request->purchase_order_id, 'advance');
+                //     $paymentInfo = $this->checkPaymentType($request);
+                //     $supplierLedger = saveSupplierLedger($request->supplier_id, $request->date, $this->amount($request)['debit'], 0, $paymentInfo['payment_type'], $request->notes, $request->notes, $paymentInfo['bank_account_id'], $payment->id, $purchaseOrder->relQuotation->exchange_rate_id);
+                //     /*savePOEntry($entry, $request->supplier_id, $request->purchase_order_id, ($request->is_advance == 1 ? 'advance' : 'supplier-payment'));*/
+                //     savePOEntry($entry, $request->supplier_id, $request->purchase_order_id, 'advance');
 
-                    if($paymentInfo['payment_type'] == 'cheque'){
-                        saveCheque($paymentInfo['bank_account_id'], $entry['entry']->id, $supplierLedger->id, $request->date, 'supplier-payment', $paymentInfo['payment_type'], $entry['entry']->number, 'C', $this->amount($request)['debit']);
-                    }
-                }elseif(isset($request->form_type) && $request->form_type == 'without_po'){
+                //     if($paymentInfo['payment_type'] == 'cheque'){
+                //         saveCheque($paymentInfo['bank_account_id'], $entry['entry']->id, $supplierLedger->id, $request->date, 'supplier-payment', $paymentInfo['payment_type'], $entry['entry']->number, 'C', $this->amount($request)['debit']);
+                //     }
+                // }elseif(isset($request->form_type) && $request->form_type == 'without_po'){
                     
-                }
+                // }
 
                 $iouData = '';
                 $billAmount = $entry['entry']->credit;
@@ -1051,35 +1052,35 @@ class EntryController extends Controller
                     }
                 }
 
-                if(count($request->combine_supplier_id) > 0){
-                    for($fccc = 0; $fccc < count($request->combine_supplier_id); $fccc++) {
-                        if($request->combine_supplier_id[$fccc]){
-                            $combine_supplier_type = $request->combine_supplier_type[$fccc];
-                            $opening_balance = supplierOpeningBalance((int) $request->combine_supplier_id[$fccc], $combine_supplier_type);
-                            $v_debit = $request->debit[$fccc] ?? 0;
-                            $v_credit = $request->credit[$fccc] ?? 0;
-                            $closing_balance = ((($v_debit*-1)+$v_credit))+$opening_balance['balance'];
+                // foreach($request->chart_of_account_id as $coa_key => $lp_coa_id){
+                    if(count($request->combine_supplier_id) > 0){
+                        for($fccc = 0; $fccc < count($request->combine_supplier_id); $fccc++) {
+                            if($request->combine_supplier_id[$fccc]){
+                                $combine_supplier_type = $request->combine_supplier_type[$fccc];
+                                $v_debit = $request->debit[$fccc] ?? 0;
+                                $v_credit = $request->credit[$fccc] ?? 0;
 
-                            $qry = new SupplierLedgers;
-                            $qry->supplier_id = (int) $request->combine_supplier_id[$fccc];
-                            $qry->supplier_payment_id = 0;
-                            $qry->date = $request->date;
-                            $qry->exchange_rate_id = 3;
-                            $qry->payment_type = 'cash';
-                            $qry->payment_details = '';
-                            $qry->bank_account_id = 0;
-                            $qry->supplier_type = $combine_supplier_type;
-                            $qry->entry_id = $entry['entry']->id;
-                            $qry->opening_balance = $opening_balance['balance'];
-                            $qry->debit = $v_debit;
-                            $qry->credit = $v_credit;
-                            $qry->closing_balance = $closing_balance;
-                            $qry->notes = $request->notes;
-                            $qry->coa_id = $request->chart_of_account_id[$fccc];
-                            $qry->save();
+                                $qry = new SupplierLedgers;
+                                $qry->supplier_id = (int) $request->combine_supplier_id[$fccc];
+                                $qry->supplier_payment_id = 0;
+                                $qry->date = $request->date;
+                                $qry->exchange_rate_id = 3;
+                                $qry->payment_type = 'cash';
+                                $qry->payment_details = '';
+                                $qry->bank_account_id = 0;
+                                $qry->supplier_type = $combine_supplier_type;
+                                $qry->entry_id = $entry['entry']->id;
+                                $qry->debit = $v_debit;
+                                $qry->credit = $v_credit;
+                                $qry->notes = $request->notes;
+                                $qry->coa_id = $request->chart_of_account_id[$fccc];
+                                $qry->save();
+                            }
                         }
                     }
-                }
+                // }
+
+                
 
                 if(count($request->office_factory_rent_supplier_id) > 0){
                     for($ofrs = 0; $ofrs < count($request->office_factory_rent_supplier_id); $ofrs++) {
@@ -1154,11 +1155,8 @@ class EntryController extends Controller
 
                     for($gsi = 0; $gsi < count($request->general_supplier_id); $gsi++) {
                         if($request->general_supplier_id[$gsi]){
-                            $opening_balance = supplierOpeningBalance((int) $request->general_supplier_id[$gsi], $request->supplier_type[$gsi]);
                             $v_debit = $request->debit[$gsi] ?? 0;
                             $v_credit = $request->credit[$gsi] ?? 0;
-                            $op_balance = $opening_balance['balance'] ?? 0;
-                            $closing_balance = (($v_debit * -1) + $v_credit) + $op_balance;
 
                             $qry = new SupplierLedgers;
                             $qry->supplier_id = (int) $request->general_supplier_id[$gsi];
@@ -1170,10 +1168,8 @@ class EntryController extends Controller
                             $qry->bank_account_id = 0;
                             $qry->supplier_type = $request->supplier_type[$gsi];
                             $qry->entry_id = $entry['entry']->id;
-                            $qry->opening_balance = $opening_balance['balance'];
                             $qry->debit = $v_debit;
                             $qry->credit = $v_credit;
-                            $qry->closing_balance = $closing_balance;
                             $qry->notes = $request->notes;
                             $qry->coa_id = $request->chart_of_account_id[$gsi];
                             $qry->save();
@@ -1426,7 +1422,7 @@ class EntryController extends Controller
     {
         //dd($request->all());
         $entry = Entry::find($id);
-        if(request()->has('reverse')){            
+        if(request()->has('reverse')){
             if($entry->is_manual == 0 || $entry->is_reversed == 1){
                 return response()->json([
                     'success' => false,
@@ -1633,7 +1629,7 @@ class EntryController extends Controller
                             $sup_type = $get_sup_type[$rii];
                             //general suppliers
                             if($sup_type > 0){
-                                $ex_lgr_cq = SupplierLedgers::where('entry_id', $item->entry_id);
+                                $ex_lgr_cq = SupplierLedgers::where('entry_id', $item->entry_id)->where('coa_id', $request->old_coa[$rii]);
                                 $v_debit = $request->debit[$rii] ?? 0;
                                 $v_credit = $request->credit[$rii] ?? 0;
                                 if($ex_lgr_cq->exists()){

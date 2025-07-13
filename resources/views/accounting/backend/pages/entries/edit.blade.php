@@ -114,7 +114,10 @@
                                                 </select>
                                             </td>
                                             <td>
-                                                <select name="chart_of_account_id[]" class="form-control chart_of_account_id select2 select-account" data-selected-account="{{ $item->chart_of_account_id }}" onchange="Entries()">{!! $chartOfAccountsOptions !!}</select>
+                                                <select name="chart_of_account_id[]" class="form-control chart_of_account_id select2 select-account" data-selected-account="{{ $item->chart_of_account_id }}" onchange="Entries()">
+                                                    {!! $chartOfAccountsOptions !!}
+                                                </select>
+                                                <input type="hidden" name="old_coa[]" value="{{ $item->chart_of_account_id }}">
                                             </td>
                                             <td>
                                                 <div class="{{ in_array($item->chart_of_account_id, $dd) ? '' : 'd-none' }} supplier_id">
@@ -124,9 +127,14 @@
                                                             @foreach($suppliers as $supplier)
                                                             @php
                                                             $sup_selected = "";
-                                                            if($entry->supplierLedger){
-                                                                if($entry->supplierLedger->supplier_id == $supplier->id && $entry->supplierLedger->supplier_type == $supplier->stype && $item->chart_of_account_id == $entry->supplierLedger->coa_id){
-                                                                    $sup_selected = "selected";
+                                                            if(count($entry->supplierLedgers) > 0){
+                                                                foreach($entry->supplierLedgers as $supplier_ledgers_ftc){
+                                                                    $lgr_sup_tp = $supplier_ledgers_ftc->supplier_type;
+                                                                    $lgr_sup_id = $supplier_ledgers_ftc->supplier_id;
+                                                                    $lgr_coa_id = $supplier_ledgers_ftc->coa_id;
+                                                                    if($lgr_sup_id == $supplier->id && $lgr_sup_tp == $supplier->stype && $item->chart_of_account_id == $lgr_coa_id){
+                                                                        $sup_selected = "selected";
+                                                                    }
                                                                 }
                                                             }
                                                             @endphp

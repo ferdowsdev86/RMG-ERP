@@ -1,7 +1,7 @@
 <template>
     <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
         <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:95% !important;">
-            <div class="modal-content">
+            <div class="modal-content" style="position: relative;">
                 <div class="modal-header">
                     <div class="row">
                         <div class="col d-flex">
@@ -11,6 +11,11 @@
                             </a>
                             <h5 class="ml-3 font-weight-bold modal-head-mobile">TOP SHEET</h5>
                         </div>
+                        <!-- <div class="col"> -->
+                        <button class="btn btn-sm btn-danger pull-right" style="position: absolute; right: 30px;" @click="downloadTopSheet">
+                            <i style="font-size: 24px;" class="las la-file-pdf"></i>
+                        </button>
+                        <!-- </div> -->
                         <!-- <div class="col text-right">
                             <button type="button" class="btn btn-sm btn-warning hidden-print"
                                 @click="printReport()" data-toggle="tooltip" data-placement="top" title=""
@@ -71,7 +76,7 @@ import { http } from '@/http';
 import TopSheetData from './TopSheetDetails.vue';
 export default {
     name:'TopSheetModal',
-    props:['top_sheet_req_data'],
+    props:['top_sheet_req_data', 'download_link'],
     components: { TopSheetData },
     data() {
         return {
@@ -85,6 +90,9 @@ export default {
         this.getTopSheetData();
     },
     methods: {
+        downloadTopSheet() {
+            window.open(this.download_link, '_blank');
+        },
         async getTopSheetData() {
             await axios.get(`/ind_eng/top_sheet_data?${$.param(this.top_sheet_req_data)}`)
                         .then(res => {

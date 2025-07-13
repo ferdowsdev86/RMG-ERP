@@ -405,7 +405,13 @@ class UserController extends Controller
         $user = User::with('employee','user_team', 'priorities')->findOrFail($id);
         $roles = Role::get()->pluck('name', 'name');
         $units = Unit::get();
+        $gsl_units = DB::table('mbm_os.os_units')->select('id','shortcode as unit_name','address')->get()->keyBy('id');
+
+        // dd($gsl_units);
+
         $buyers = DB::table('mr_buyer')->get();
+
+        // dd($buyers);
         if(auth()->user()->hasRole('Super Admin'))
         {
             $teams = DB::table('mr_teams')->pluck('team_name','id');
@@ -426,7 +432,7 @@ class UserController extends Controller
 
         $user_assign_warehouse = $user->relUsersWarehouse->pluck('id');
 
-        return view('hr.adminstrator.edit-user', compact('user','roles', 'units','role','locations','buyers','teams',
+        return view('hr.adminstrator.edit-user', compact('user','roles', 'units','gsl_units','role','locations','buyers','teams',
             'departments', 'warehouses', 'cost_center', 'user_assign_departments', 'user_sections', 'user_assign_sections', 'user_assign_warehouse'));
     }
 
@@ -452,6 +458,9 @@ class UserController extends Controller
             }
             if(isset($request->location_permission)){
                 $input['location_permission'] = $request->location_permission?(implode(",", $request->location_permission)):null;
+            }
+            if(isset($request->gsl_unit_permissions)){
+                $input['gsl_unit_permissions'] = $request->gsl_unit_permissions?(implode(",", $request->gsl_unit_permissions)):null;
             }
             if(isset($request->buyer_permissions)){
                 $input['buyer_permissions'] = $request->buyer_permissions?(implode(",", $request->buyer_permissions)):null;

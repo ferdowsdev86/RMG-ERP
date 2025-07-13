@@ -1455,7 +1455,7 @@
                           </div>
                         @endif
 
-                        @if($user->canany(['Store Management Report', 'Order Allocation Dashboard','Fabric Dashboard','GSL Challan']))
+                        @if($user->canany(['Store Management Report', 'Order Allocation Dashboard','Fabric Dashboard','GSL Challan','Thread Stock Data']))
                           <div class="col-lg-12">
                            <div class="iq-card iq-accordion-block m-2">
                               <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -1500,11 +1500,25 @@
                                             <div class="col-sm-25  ml-4 mr-0">
                                                 <a href="{{ url('/store_inventory/gsl-challan') }}">
                                                   <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                                    <div class="feature-i-small iq-bg-info d-block mauto">
+                                                    <div class="feature-i-small iq-bg-success d-block mauto">
                                                       <i class="las la-file-alt"></i>
                                                     </div>
                                                       <div class="feature-icon-small">
                                                           <h5>GSL Challan</h5>
+                                                      </div>
+                                                  </div>
+                                                </a>
+                                              </div>
+                                              @endif
+                                            @if($user->can('Thread Stock Data'))
+                                            <div class="col-sm-25  ml-4 mr-0">
+                                                <a href="{{ url('/store_inventory/thread-stock') }}">
+                                                  <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                    <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                      <i class="las la-file-alt"></i>
+                                                    </div>
+                                                      <div class="feature-icon-small">
+                                                          <h5>Thread Stock</h5>
                                                       </div>
                                                   </div>
                                                 </a>

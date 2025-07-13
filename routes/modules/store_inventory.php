@@ -10,7 +10,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('/', 'DashboardController@index');
     Route::get('/attributes', 'DashboardController@attributes');
 
-    // Route::get('/thread-stock-format', 'ThreadStockDataController@index');
+    Route::get('/thread-stock', 'ThreadStockDataController@index');
+    Route::get('/thread-stock-report', 'ThreadStockDataController@reportData');
+    Route::post('/thread-stock-update', 'ThreadStockDataController@update');
     // Route::get('/download-thread-stock-data-format', 'ThreadStockDataController@downloadExcelFormat');
 
     Route::post('article-list', 'Reports\ReportBuilderController@articleList');
@@ -174,6 +176,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
             /** Shade Shrinkage */
             Route::get('/challan-invoice-seach', 'ShadeShrinkageController@challanSearch');
             Route::post('/save-as-file', 'ShadeShrinkageController@saveAsFile');
+            Route::post('/encrypted-payload', 'ShadeShrinkageController@encryptedPayload');
             Route::get('/list', 'ShadeShrinkageController@list');
             Route::post('/save-shade-shrinkage', 'ShadeShrinkageController@saveShadeShrinkage');
             Route::get('/get-colors-by-challans', 'ShadeShrinkageController@getColorsByChallans');

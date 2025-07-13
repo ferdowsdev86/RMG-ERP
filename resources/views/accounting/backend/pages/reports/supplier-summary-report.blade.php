@@ -124,7 +124,6 @@
                                         <th class="py-0" colspan="2">Opening Balanace</th>
                                         <th class="py-0" colspan="2">Transaction During the Period</th>
                                         <th class="py-0" colspan="2">Closing Balance</th>
-                                        <th class="py-0"></th>
                                     </tr>
                                     <tr class="text-center">
                                         <th class="py-0">Dr</th>
@@ -150,17 +149,24 @@
                                     @endphp
                                     <tr>
                                         <td class="text-center">{{ ++$sl }}</td>
-                                        <td>{{ $ftc['name'] }}</td>
-                                        <td class="text-right">{{ $ftc['ob'] > 0 ? number_format((int) $ftc['ob']) : 0 }}</td>
-                                        <td class="text-right">{{ $ftc['ob'] < 0 ? number_format((int) -$ftc['ob']) : 0}}</td>
+                                        <td>
+                                            <a href="/pms/accounts/supplier-ledgers?from_date={{ $fdt }}&to_date={{ $tdt }}&supplier_id_and_type={{ $ftc['id'] }}&coa={{ $coa }}">
+                                                {{ $ftc['name'] }}
+                                            </a>
+                                        </td>
+                                        <td class="text-right">
+                                            {{ $ftc['ob'] > 0 ? number_format((int) $ftc['ob']) : 0 }}
+                                        </td>
+                                        <td class="text-right">
+                                            {{ $ftc['ob'] < 0 ? number_format((int) -$ftc['ob']) : 0}}
+                                        </td>
                                         <td class="text-right">{{ number_format((int) $ftc['dr']) }}</td>
                                         <td class="text-right">{{ number_format((int) $ftc['cr']) }}</td>
-                                        <td class="text-right">{{ $ftc['cb'] > 0 ? number_format((int) $ftc['cb']) : 0 }}</td>
-                                        <td class="text-right">{{ $ftc['cb'] < 0 ? number_format((int) -$ftc['cb']) : 0 }}</td>
-                                        <td class="text-center">
-                                            <a href="/pms/accounts/supplier-ledgers?from_date={{$fdt}}&to_date={{$tdt}}&supplier_id_and_type={{ $ftc['id'] }}">
-                                                <i class="fa fa-eye"></i>
-                                            </a>
+                                        <td class="text-right">
+                                            {{ $ftc['cb'] > 0 ? number_format((int) $ftc['cb']) : 0 }}
+                                        </td>
+                                        <td class="text-right">
+                                            {{ $ftc['cb'] < 0 ? number_format((int) -$ftc['cb']) : 0 }}
                                         </td>
                                     </tr>
                                     @endforeach

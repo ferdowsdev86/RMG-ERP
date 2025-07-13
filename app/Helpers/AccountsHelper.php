@@ -1387,24 +1387,27 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
 }
 
 function saveSupplierLedger($supplier_id, $date, $debit, $credit, $payment_type = 'cash', $payment_details = '', $notes = '',
- $bank_account_id = 0, $supplier_payment_id = 0, $exchange_rate_id = false,$entry_id =null){
+ $bank_account_id = 0, $supplier_payment_id = 0, $exchange_rate_id = false,$entry_id =null, $get_coa_id = null){
     $opening_balance = supplierOpeningBalance($supplier_id);
     $closing_balance = ((($debit*-1)+$credit))+$opening_balance['balance'];
 
-    $coa_id = '';
-    if($entry_id){
-        $items = EntryItem::whereEntryId($entry_id);
-        if($debit > 0){
-            $items = $items->where('amount', $debit)->where('debit_credit', 'D');
-        }
+    $coa_id = $get_coa_id;
+    if($get_coa_id == null){
+        if($entry_id){
+            $items = EntryItem::whereEntryId($entry_id);
+            if($debit > 0){
+                $items = $items->where('amount', $debit)->where('debit_credit', 'D');
+            }
 
-        if($credit > 0){
-            $items = $items->where('amount', $credit)->where('debit_credit', 'C');
-        }
+            if($credit > 0){
+                $items = $items->where('amount', $credit)->where('debit_credit', 'C');
+            }
 
-        $items = $items->first();
-        $coa_id = $items ? $items->chart_of_account_id : '';
+            $items = $items->first();
+            $coa_id = $items ? $items->chart_of_account_id : '';
+        }    
     }
+    
 
     return \App\Models\PmsModels\SupplierLedgers::create([
         'supplier_id' => $supplier_id,

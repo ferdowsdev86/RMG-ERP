@@ -583,9 +583,7 @@ class GRNStockInController extends Controller
                         }
                     }
                 }
-
-                //saveSupplierLedger($goodsReceivedNote->relPurchaseOrder->relQuotation->supplier_id, date('Y-m-d'), 0, $credit, '', '', 'Supplier Liability Against GRN');
-
+                
                 //Notification
                 $message = '<span class="notification-links" data-src="' . route('pms.purchase.order-list.show', $grn->purchase_order_id) . '?view" data-title="Purchase Order Details">Reference No:' . $grn->relPurchaseOrder->reference_no . '. Waiting for the Billing.</span>';
 

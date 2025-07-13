@@ -946,7 +946,8 @@ class BillingMasterController extends BaseController
                             'type' => 'bill-approval',
                             'entry_id' => $entry['entry']->id,
                         ]);
-                        saveSupplierLedger($bill->supplier_id, date('Y-m-d'), 0, $bill->bill_amount, '', '', 'Bill Approval :: Supplier Payable Credit', 0, 0, $exchange_rate,$entry['entry']->id);
+
+                        saveSupplierLedger($bill->supplier_id, date('Y-m-d'), 0, $bill->bill_amount, '', '', 'Bill Approval :: Supplier Payable Credit', 0, 0, $exchange_rate, $entry['entry']->id, $payable_account_id);
                     }else{
                         DB::rollBack();
                         $data['status'] = 'error';
@@ -956,7 +957,7 @@ class BillingMasterController extends BaseController
                 }
                 DB::commit();
             }else{
-                $data['message'] = 'Bill related challan\'s grn not done!';
+                $data['message'] = "Bill related challan's grn not done!";
             }
 
         } catch (\Throwable $th) {

@@ -44,7 +44,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <!-- <template v-for="(export_info, export_index) in Object.keys(options.exports)">
+                                <template v-for="(export_info, export_index) in Object.keys(options.exports)">
                                     <a href="javascript:void(0)"
                                         v-if="export_info === 'csv'"
                                         @click.prevent="exportData('csv')"
@@ -58,7 +58,7 @@
                                         class="btn btn-outline-warning btn-sm">{{
                                             export_info.toUpperCase()
                                         }}</a>
-                                </template> -->
+                                </template>
                                 <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm"> <i class="la la-refresh"></i> Refresh </a>
                             </div>
                             <!-- <div class="col-md-12 text-right">
@@ -329,8 +329,7 @@
                 defaultOrder: "",
                 checkPerPage: "",
                 oldRowIndex: "",
-                challan_types:[{key:'Wash',value:2},{key:'Rewash',value:4}
-                ,{key:'GSL production',value:5}
+                challan_types:[{key:'Wash',value:2},{key:'Rewash',value:4},{key:'GSL production',value:5}
             ],
                 showPerPage: [10, 20, 30, 50, 100, "All"],
                 dataUrl: window.location.origin + "/production/challan/receive-list-data",
@@ -514,7 +513,7 @@
             async exportData(type) {
                 this.options.exports.excel = type === 'excel';
                 this.options.exports.csv = type === 'csv';
-                await axios.get("/production/challan/challan_list", { params: Object.assign(this.options.request, this.options.filter, this.options.exports) })
+                await axios.get("/production/challan/receive-list-data", { params: Object.assign(this.options.request, this.options.filter, this.options.exports) })
                     .then((response) => {
                         if (response.data.download) {
                             window.open(response.data.download, '_blank');

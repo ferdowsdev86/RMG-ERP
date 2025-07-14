@@ -776,13 +776,27 @@ class BillAuditController extends Controller
                                         if($billReceive->bill_receive_type == 115) //Sample Courier Document
                                         {
                                             $mbm_bt = DB::table('mbm_bt.bill_type')->find($billReceive->bill_receive_type);
-                                            $courir = DB::table('mbmcomm.setup_shipping_company_name')->find($billReceive->supplier_id);
+
+                                            $crr_name = '';
+                                            $payable_acc = 181;
+                                            $suptype = 4;
+                                            if($billReceive->suptype == 4){
+                                                $courier = ShippingCompany::find($billReceive->supplier_id);
+                                                $crr_name = $courier->short_name;
+                                                $payable_acc = $courier->payable_account_id;
+                                            } else if($billReceive->suptype == 5){
+                                                $courier = ExportForwarder::find($billReceive->supplier_id);
+                                                $crr_name = $courier->name;
+                                                $payable_acc = $courier->payable_account_id;
+                                                $suptype = 5;
+                                            }
+                                            
                                             //payable journal
                                             $json_data = (object)[
                                                 'source_point' => 'Courier Bill',
                                                 'show_json_data' => 1,
                                                 'details' => [
-                                                    ['key'=> 'Courier','value'=> $courir->short_name],
+                                                    ['key'=> 'Courier','value'=> $crr_name],
                                                     ['key'=> 'Invoice Number','value'=> $billReceive->invoice_no],
                                                     ['key'=> 'Amount','value'=> $billReceive->amount],
                                                     ['key'=> 'Date','value'=> $billReceive->bill_of_date]
@@ -795,24 +809,61 @@ class BillAuditController extends Controller
                                             $item_data = [];
                                             array_push($item_data, [
                                                 'cost_centre_id' => $billReceive->cost_center,
-                                                'chart_of_account_id' => $mbm_bt->coa_id, //5020214 - Courier Charge (Export)
+                                                'chart_of_account_id' => $mbm_bt->coa_id,
                                                 'debit' => $billReceive->amount,
                                                 'credit' => 0,
-                                                'narration' => "Courier Bill Payable :: Courier - ". $courir->short_name,
+                                                'narration' => "Courier Bill Payable :: Courier - ". $crr_name,
                                                 'type' => 'courier-bill-payable',
-                                                'source' => $courir->payable_account_id,
+                                                'source' => $billReceive->id,
                                             ]);
                                             array_push($item_data, [
                                                 'cost_centre_id' => $billReceive->cost_center,
-                                                'chart_of_account_id' => $courir->payable_account_id,
+                                                'chart_of_account_id' => $payable_acc,
                                                 'debit' => 0,
                                                 'credit' => $billReceive->amount,
-                                                'narration' => "Courier Bill :: Courier - ". $courir->short_name,
+                                                'narration' => "Courier Bill :: Courier - ". $crr_name,
                                                 'type' => 'courier-bill-payable',
-                                                'source' => $courir->payable_account_id,
+                                                'source' => $billReceive->id,
                                             ]);
 
-                                            $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'COURIER BILL', $item_data, 135, 0, 0, 0, '', $json_data);
+                                            $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'COURIER BILL', $item_data, 135, 0, 0, 0, '', $json_data);
+                                            // dd($journal);
+                                            if($journal['success'] == true){
+                                                $supplier_ledger = (object) [
+                                                    'supplier_id' => $billReceive->supplier_id,
+                                                    'date' => date('Y-m-d'),
+                                                    'debit' => 0,
+                                                    'credit' => $billReceive->amount,
+                                                    'payment_type' => 'bank-transfer',
+                                                    'payment_details' => 'Invoice No: '. $billReceive->invoice_no.' '. $billReceive->bill->bill_type.' Bill Payable',
+                                                    'notes' => "Courier Bill (".$billReceive->invoice_no.") Payable :: Courier - ". $crr_name,
+                                                    'bank_account_id' => 0,
+                                                    'supplier_payment_id' => 0,
+                                                    'exchange_rate_id' =>  $journal['entry']->exchange_rate_id,
+                                                    'supplier_type'=> $suptype,
+                                                    'entry_id' => $journal['entry']->id
+                                                ];
+                                                // dd($supplier_ledger);
+                                                $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger, $suptype, $payable_acc);
+                                                if($supplier_ledger_data){
+                                                    BillReceive::where('id', $billReceive->id)->update([
+                                                        'status' => 9,
+                                                        'audit_date' => now(),
+                                                        'audited_by' => auth()->user()->id,
+                                                        'audit_entry_id' => $journal['entry']->id
+                                                    ]);
+                                                } else {
+                                                    $data['type'] = 'error';
+                                                    $data['message'] = 'Unable to create Supplier Ledger. L854';
+                                                    DB::rollback();
+                                                    return response()->json($data);
+                                                }
+                                            } else {
+                                                $data['type'] = 'error';
+                                                $data['message'] = $journal['message'];
+                                                DB::rollback();
+                                                return response()->json($data);
+                                            }
                                         } else {
                                             if(str_replace('\\', '-', $billReceive->supplier_type) == 'App-Models-Transport-TrVehicle')
                                             {

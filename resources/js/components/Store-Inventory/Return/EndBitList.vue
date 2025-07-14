@@ -493,6 +493,7 @@ export default {
                     <tr>
                         <td class="text-center">${roll.roll_no}</td>
                         <td class="text-center">${roll.sup_roll_no}</td>
+                        <td class="text-center">${roll.order_code}</td>
                         <td class="text-center">${roll.shrinkage_group}</td>
                         <td class="text-center">${roll.shade}</td>
                         <td class="text-center">${roll.act_width}</td>
@@ -534,6 +535,7 @@ export default {
                             <tr class="text-center active">
                                 <th width="120">Roll</th>
                                 <th width="80">Sup Roll</th>
+                                <th width="80">Order No.</th>
                                 <th width="50">Shrinkage</th>
                                 <th width="50">Shade</th>
                                 <th width="80">A/Width</th>

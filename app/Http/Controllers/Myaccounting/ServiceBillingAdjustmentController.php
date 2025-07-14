@@ -220,7 +220,7 @@ class ServiceBillingAdjustmentController extends BaseController{
     {
         $query = MrCommonApproval::with(['subject','subject.vehicle_no','approver','creator'])
         ->whereIn('approval_name',['cf_bill','bill_approval','sub_contract_bill_approval','tt_rtgs_bill'])
-        ->whereIn('permission',['Cost and Freight Bill Finance Reviewer','Bill Approval Finance Reviewer','Cost and Freight Bill Finance','Bill Approval Finance','Cost and Freight Bill Settlement','Bill Approval Settlement','Courier Document Finance Settlement','Sub Contract Bill Finance Head'])
+        ->whereIn('permission',['Cost and Freight Bill Finance Reviewer','Bill Approval Finance Reviewer','Cost and Freight Bill Finance','Bill Approval Finance','Cost and Freight Bill Settlement','Bill Approval Settlement','Courier Document Finance Settlement','Courier Document Finance Approve','Sub Contract Bill Finance Head'])
         ->whereHasMorph('subject', '*')
         ->when(!auth()->user()->hasRole('Super Admin'),function($q){
             $q->where('status',0)->where('notified_id','LIKE',"%".auth()->user()->id."%");

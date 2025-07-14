@@ -654,7 +654,7 @@ class BillTrackingService
                         ['key'=> 'AMOUNT','value'=> 'BDT '.$billReceive->amount],
                         ['key'=> 'DATE','value'=> date('d-M-Y h:i:s A')],
                     ],
-                    'subject_id' => $billReceive->supplier_id,
+                    'subject_id' => $billReceive->id,
                     'subject_type' => 'courier-bill-payment',
                     'unit_id' => $billReceive->unit_id,
                     'random_code' => isset($request->random_code) ? $request->random_code : ""

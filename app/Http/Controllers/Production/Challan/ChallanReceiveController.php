@@ -73,25 +73,25 @@ class ChallanReceiveController extends Controller
 
         if($request->excel == true || $request->csv == true){
             if($request->excel == 'true'){
-                $filename = 'challan-report.xlsx';
+                $filename = 'challan-receive-report.xlsx';
             }else if($request->csv == 'true'){
-                $filename = 'challan-report.csv';
+                $filename = 'challan-receive-report.csv';
             }
-            $exportedFilePath = (new FastExcel($query))->export($filename, function($row) {
+            $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) {
                 return [
                     'Challan No.' => $row->challan_no,
-                    'Unit' => $row->hr_unit_short_name,
-                    'Buyer' => $row->b_name,
-                    'Ship Mode' => $row->shipping_mode_name,
-                    'Challan Type' => $row->challan_type_name,
-                    'Destination' => $row->destination,
-                    'Total Shipped Qty' => $row->total_shift_qty,
-                    'Total Carton Qty' => $row->total_carton_qty
+                    'Challan Date' => $row->challan_date,
+                    'From Unit' => $row->from_name,
+                    'To Unit' => $row->to_unit,
+                    'Total Qty' => $row->shift_qty,
+                    'Challan Type' => $row->challan_type == 2 ? 'Wash' : ($row->challan_type == 4 ? 'Rewash' : 'GSL Production'),
+                    'Send By' => $row->sender,
+
                 ];
             });
             $explodedPath = explode('/', $exportedFilePath);
             $fileName = $explodedPath[count($explodedPath) - 1];
-            return response()->json(['download' => config('app.url').'/'.$fileName]);
+            return response()->json(['download' => config('app.url').$fileName]);
         }
 
         if ($request->per_page == 'All' && $query->count() > 0) {

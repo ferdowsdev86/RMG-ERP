@@ -146,8 +146,8 @@ class FinanceService
         $closing_balance = ((($supplier_ledger->debit*-1)+$supplier_ledger->credit))+$opening_balance['balance'];
 
         $coa_id = $get_coa_id;
-        if($get_coa_id == null){
-            $entry_id = isset($supplier_ledger->entry_id) ? $supplier_ledger->entry_id : 0;
+        $entry_id = isset($supplier_ledger->entry_id) ? $supplier_ledger->entry_id : 0;
+        if($get_coa_id == null){            
             if($entry_id > 0){
                 $items = EntryItem::whereEntryId($entry_id);
                 if($supplier_ledger->debit > 0){

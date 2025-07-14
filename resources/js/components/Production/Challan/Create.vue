@@ -61,26 +61,26 @@
                                     <div class="form-group mb-0 has-float-label has-required">
                                         <v-select id="challan_type" class="select-data has-required"
                                             @input="changeChalanType" v-model="inputField.challan_type" :options="[
-                                                {
-                                                    value: 0,
-                                                    label: 'Export',
-                                                },
+                                                // {
+                                                //     value: 0,
+                                                //     label: 'Export',
+                                                // },
                                                 {
                                                     value: 1,
                                                     label: 'General',
                                                 },
-                                                {
-                                                    value: 2,
-                                                    label: [8,17].includes(parseInt($parent.attributes.user_unit_id)) ? 'Wash Plant' : 'Wash Factory',
-                                                },
-                                                {
-                                                    value: 4,
-                                                    label: [8,17].includes(parseInt($parent.attributes.user_unit_id)) ? 'Rewash Plant' : 'Rewash Factory',
-                                                },
-                                                {
-                                                    value: 5,
-                                                    label: 'GSL production',
-                                                }
+                                                // {
+                                                //     value: 2,
+                                                //     label: [8,17].includes(parseInt($parent.attributes.user_unit_id)) ? 'Wash Plant' : 'Wash Factory',
+                                                // },
+                                                // {
+                                                //     value: 4,
+                                                //     label: [8,17].includes(parseInt($parent.attributes.user_unit_id)) ? 'Rewash Plant' : 'Rewash Factory',
+                                                // },
+                                                // {
+                                                //     value: 5,
+                                                //     label: 'GSL production',
+                                                // }
                                             ]" label="label" :reduce="(label) => label.value"
                                             placeholder="Select Challan Type..."></v-select>
                                         <label for="challan_type">Challan Type</label>
@@ -383,11 +383,13 @@
                                             <thead>
                                                 <tr class="sticky-top" style="background: aliceblue;">
                                                     <th scope="col" style="width: 115px;">Item</th>
-                                                    <th scope="col" style="width: 110px">Po&nbsp;NO</th>
-                                                    <th scope="col" style="width: 110px">Order Code</th>
                                                     <th scope="col" style="width: 95px">Style No</th>
-                                                    <th scope="col" style="width: 110px">Description</th>
+                                                    <th scope="col" style="width: 110px">Order Code</th>
+                                                    <th scope="col" style="width: 110px">Po&nbsp;NO</th>
                                                     <th scope="col" style="width: 110px">Color</th>
+
+                                                    <th scope="col" style="width: 110px">Description</th>
+
                                                     <th scope="col" style="width: 110px">Po&nbsp;Qty</th>
                                                     <th scope="col" style="width: 82px">Ship Qty</th>
                                                     <th scope="col">UOM</th>
@@ -413,23 +415,46 @@
                                                             label="item_name" :reduce="(item_name) => item_name.id"
                                                             placeholder="Item..."></v-select>
                                                     </td>
-                                                    <td class="p-1">
-                                                        <input type="text" v-model="order_item.po_no
+
+                                                     <td class="p-1">
+                                                         <v-select id="item" style="width: 135px" class="select-data"
+                                                            v-model="order_item.stl_no" :options="Object.values($parent.attributes.style_list)"
+                                                            label="stl_no" :reduce="(po) => po.stl_no"
+                                                            placeholder="Order..."></v-select>
+                                                        <!-- <input type="text" v-model="order_item.stl_no
                                                             " class="form-control p-0" style="
                                                                 text-align: center;
-                                                            " autocomplete="off" />
+                                                            " autocomplete="off" /> -->
                                                     </td>
                                                     <td class="p-1">
-                                                        <input type="text" v-model="order_item.order_code
+                                                        <v-select id="item" style="width: 135px" class="select-data"
+                                                            v-model="order_item.order_code" :options="Object.values($parent.attributes.order_list)"
+                                                            label="order_code" :reduce="(po) => po.order_code"
+                                                            placeholder="Order..."></v-select>
+                                                        <!-- <input type="text" v-model="order_item.order_code
                                                             " class="form-control p-0" style="
                                                                 text-align: center;
-                                                            " autocomplete="off" />
+                                                            " autocomplete="off" /> -->
                                                     </td>
                                                     <td class="p-1">
-                                                        <input type="text" v-model="order_item.stl_no
+                                                        <v-select id="item" style="width: 135px" class="select-data"
+                                                            v-model="order_item.po_no" :options="Object.values($parent.attributes.po_list)"
+                                                            label="po_no" :reduce="(po) => po.po_no" @input="setPoQty(order_item)"
+                                                            placeholder="Po..."></v-select>
+                                                        <!-- <input type="text" v-model="order_item.po_no
                                                             " class="form-control p-0" style="
                                                                 text-align: center;
-                                                            " autocomplete="off" />
+                                                            " autocomplete="off" /> -->
+                                                    </td>
+                                                     <td class="p-1">
+                                                         <v-select id="item" style="width: 135px" class="select-data"
+                                                            v-model="order_item.clr_name" :options="Object.values($parent.attributes.clr_list)"
+                                                            label="clr_name" :reduce="(po) => po.clr_name"
+                                                            placeholder="Order..."></v-select>
+                                                        <!-- <input type="text" v-model="order_item.clr_name
+                                                            " class="form-control p-0" style="
+                                                                text-align: center;
+                                                            " autocomplete="off" /> -->
                                                     </td>
                                                     <td class="p-1">
                                                         <textarea class="p-0 remarks" v-model="order_item.stl_description
@@ -442,12 +467,7 @@
                                                                 border-color: #d7dbda;
                                                             " autocomplete="off" rows="1"></textarea>
                                                     </td>
-                                                    <td class="p-1">
-                                                        <input type="text" v-model="order_item.clr_name
-                                                            " class="form-control p-0" style="
-                                                                text-align: center;
-                                                            " autocomplete="off" />
-                                                    </td>
+
 
                                                     <td class="p-1">
                                                         <input type="number" v-model="order_item.po_qty
@@ -501,7 +521,7 @@
                                                         ">
                                                         <a type="button" class="btn btn-xs btn-danger btn-outline-danger"
                                                             @click="removeGeneralOrder(index)">
-                                                            <i class="ace-icon fa fa-trash">
+                                                            <i class="ace-icon fa fa-trash text-white">
                                                             </i>
                                                         </a>
                                                     </td>
@@ -768,6 +788,7 @@ export default {
     },
     created() {
         this.loader = false;
+        this.inputField.challan_type = 1;
         // this.resultData = [];
         // axios.get("/production/challan/list/create").then((response) => {
         //     // console.log(response.data.type)
@@ -786,7 +807,7 @@ export default {
             this.inputField.challan_date = moment().tz('Asia/Dhaka').format('YYYY-MM-DD');
         }
 
-
+        this.changeChalanType();
 
 
     },
@@ -804,6 +825,10 @@ export default {
 
     },
     methods: {
+        setPoQty(order_item)
+        {
+            order_item.po_qty = Object.values(this.$parent.attributes.po_list).find(po => po.po_no === order_item.po_no)?.po_qty;
+        },
         checkTransferQty(po){
             if(parseFloat(po.transfer_qty) > 0 && (parseFloat(po.transfer_qty) > parseFloat(po.wash_qty)))
             {
@@ -925,6 +950,7 @@ export default {
                 }
                 this.order = [];
             }
+            this.inputField.buyer = (['44','51']).includes(this.inputField.buyer) ? this.inputField.buyer :  '186';
         },
         addOrder() {
             if(this.inputField.challan_type && [2,4,5].includes(parseInt(this.inputField.challan_type)))

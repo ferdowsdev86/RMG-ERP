@@ -8,7 +8,7 @@ Route::group(['prefix' => 'production'], function () {
                 Route::get('data', 'Reports\ManagementReportBuilderController@report_data');
             });
         });
-        
+
         Route::get('cad-bulk-consumption', 'CADBulkConsumptionAssignController@index');
         Route::get('cad-bulk-consumption-data', 'CADBulkConsumptionAssignController@dataTable');
         Route::post('cad-bulk-consumption-update', 'CADBulkConsumptionAssignController@update');
@@ -95,6 +95,28 @@ Route::group(['prefix' => 'production'], function () {
             Route::get('/', 'ChallanController@report');
             Route::get('get_challan_data', 'ChallanController@get_challan_data');
         });
+
+
+    });
+    Route::group(['prefix' => 'newchallan', 'namespace' => 'Production\Challan'], function () {
+        Route::post('get-new-challan-no', 'NewChallanController@getChallanNo');
+        Route::get('dispatch/{id}', 'NewChallanController@challanDispatch');
+
+        Route::get('wash-transfer-po-list/{unit_id}', 'NewChallanController@wash_trasnsfer_po_list');
+        Route::resource('list', NewChallanController::class);
+        Route::get('challan_list','NewChallanController@dataTable');
+        Route::get('getPoOrder/{unit_id}/{buyer_id}', 'NewChallanController@getPoOrder');
+        Route::get('getCatItem', 'NewChallanController@getCatItem');
+        Route::get('getTransport/{unit_id}/{date}', 'NewChallanController@getTransport');
+        Route::get('getTransportSl/{unit_id}/{date}/{transport_name}', 'NewChallanController@getTransportSl');
+        Route::get('truck_receive', 'NewChallanController@truckReceiveList');
+        Route::post('truck_receive_apporve', 'NewChallanController@truckReceiveApporve');
+        Route::group(['prefix' => 'report'], function () {
+            Route::get('/', 'NewChallanController@report');
+            Route::get('get_challan_data', 'NewChallanController@get_challan_data');
+        });
+
+
     });
 
     // Route::resource('wash-sample-po', 'WashSamplePOController');
@@ -128,4 +150,6 @@ Route::group(['prefix' => 'production'], function () {
     });
     // pi review
     Route::get('review-pi-list', 'Merch\ProformaInvoice\ProformaInvoiceController@piReview');
+
+
 });

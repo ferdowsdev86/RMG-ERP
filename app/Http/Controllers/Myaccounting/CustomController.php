@@ -16,6 +16,7 @@ use App\Models\FixedAssets\DataImport;
 use App\Models\Merch\PurchaseOrder;
 use App\Models\PmsModels\Purchase\PurchaseOrder as PO;
 use App\Models\PmsModels\BillingMaster;
+use App\Models\PmsModels\Suppliers;
 
 class CustomController extends Controller{
     protected $financeService;
@@ -283,98 +284,139 @@ class CustomController extends Controller{
     }
 
     public function index(){
-        return 3;
         $mb = DB::table('pms.entries as e')
-        ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
-        ->join('pms.bill_adjustment as ba', 'ba.id', 'e.subject_id')
-        ->where('e.subject_type', 'bill_vat_tax')
-        ->where('e.subject_id', '>', 0)
-        ->whereIn('ei.chart_of_account_id', [585, 586])
-        ->where('e.date', '>', '2024-10-30')
-        ->where('ei.debit_credit', 'C')
-        ->select(
-            'ba.bills',
-            'e.date', 
-            'ei.narration',
-            'ei.entry_id', 
-            'ei.chart_of_account_id as coa_id', 
-            'ei.amount'
-        )
-        ->get();
+            ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+            // ->join('pms.bill_adjustment as ba', 'ba.id', 'e.subject_id')
+            ->where('e.subject_type', 'bill_vat_tax')
+            ->where('e.subject_id', 0)
+            ->where('e.date', '>', '2024-10-31')
+            ->where('e.json_details', 'like', '%po advance%')
+            ->whereNotIn('e.id', [147973, 149668])
+            ->select(
+                'e.date', 
+                'ei.narration',
+                'ei.entry_id', 
+                'ei.chart_of_account_id as coa_id', 
+                'ei.amount',
+                'ei.debit_credit as type'
+            )
+            ->get();
         // return $mb;
-        // return collect($mb)->sum('amount'); 
-
         $arr = [];
-        foreach($mb as $ftc){
-            $bills = collect(json_decode($ftc->bills))->pluck('bill_id');
-            $sup_id = "";
-            if(count($bills) > 0){
-                $sup_id = BillingMaster::whereIn('id', $bills)->first();
-            }
-
-            if($sup_id){
-                // $arr[] = [
-                //     'bills' => $bills,
-                //     'date' => $ftc->date,
-                //     'narration' => $ftc->narration,
-                //     'entry_id' => $ftc->entry_id,
-                //     'coa_id' => $ftc->coa_id,
-                //     'amount' => $ftc->amount,
-                //     'supplier_id' => $sup_id->supplier_id
-                // ]; 
-                
-                $cq = SupplierLedgers::where('entry_id', $ftc->entry_id)
-                ->where('coa_id', $ftc->coa_id)
-                ->exists();
-                if(!$cq){
-                    $sl = new SupplierLedgers;
-                    $sl->date = $ftc->date;
-                    $sl->coa_id = $ftc->coa_id;
-                    $sl->entry_id = $ftc->entry_id;
-                    $sl->credit = $ftc->amount;
-                    $sl->supplier_id = $sup_id->supplier_id;
-                    $sl->supplier_type = 2;
-                    $sl->notes = $ftc->narration;
-                    $sl->exchange_rate_id = 3;
-                    $sl->payment_type = 'bank-transfer';
-                    $sl->created_by = auth()->user()->id;
-                    $sl->payment_details = 'Vat & Tax';
-                    $sl->supplier_payment_id = 0;
-                    $sl->save();
-                }
-            }            
+        foreach($mb as $f){
+            $sup_exp = explode(" :: ", $f->narration);
+            $sup = DB::table('pms.suppliers')->where('name', $sup_exp[1]);
+            $arr[] =(object) [
+                'date' => $f->date,
+                'narration' => $f->narration,
+                'entry_id' => (int) $f->entry_id,
+                'type' => $f->type,
+                'coa_id' => (int) $f->coa_id,
+                'amount' => $f->amount,
+                'supplier_type' => 2,
+                'supplier_id' => $sup->exists() ? $sup->first()->id : ''
+            ];
         }
 
+        $gsl = 0;
+        foreach($arr as $arr_ftc){
+            $cq = SupplierLedgers::where('entry_id', $arr_ftc->entry_id)
+            ->where('coa_id', $arr_ftc->coa_id)
+            ->where('supplier_id', $arr_ftc->supplier_id)
+            ->where('supplier_type', 2)
+            ->exists();
+            if(!$cq){
+                $sl = new SupplierLedgers;
+                $sl->date = $arr_ftc->date;
+                $sl->coa_id = $arr_ftc->coa_id;
+                $sl->entry_id = $arr_ftc->entry_id;
+                $sl->credit = $arr_ftc->type == 'C' ? $arr_ftc->amount : 0;
+                $sl->debit = $arr_ftc->type == 'D' ? $arr_ftc->amount : 0;
+                $sl->supplier_id = $arr_ftc->supplier_id;
+                $sl->supplier_type = $arr_ftc->supplier_type;
+                $sl->notes = $arr_ftc->narration;
+                $sl->exchange_rate_id = 3;
+                $sl->payment_type = 'bank-transfer';
+                $sl->created_by = auth()->user()->id;
+                $sl->payment_details = 'Vat & Tax';
+                $sl->supplier_payment_id = 0;
+                $sl->save();
+                $gsl++;
+            }
+        }
+
+        return $gsl;
         return $arr;
 
-        $ef = 0;
-        if(count($arr) > 0){
-            foreach($arr as $arrf){
-                $cq = SupplierLedgers::where('entry_id', $arrf->entry_id)
-                ->where('coa_id', $arrf->coa_id)
-                ->exists();
-                if(!$cq){
-                    $sl = new SupplierLedgers;
-                    $sl->date = $arrf->date;
-                    $sl->coa_id = $arrf->coa_id;
-                    $sl->entry_id = $arrf->entry_id;
-                    $sl->credit = $arrf->amount;
-                    $sl->supplier_id = $arrf->supplier_id;
-                    $sl->supplier_type = 2;
-                    $sl->notes = $arrf->narration;
-                    $sl->exchange_rate_id = 3;
-                    $sl->payment_type = 'bank-transfer';
-                    $sl->created_by = auth()->user()->id;
-                    $sl->payment_details = 'Vat & Tax';
-                    $sl->supplier_payment_id = 0;
-                    if($sl->save()){
-                        $ef++;
-                    }
-                }
-            }    
+        // Step 1: Collect all bill_ids from all records
+        $allBillIds = [];
+
+        foreach($mb as $record) {
+            $bills = collect(json_decode($record->bills, true))->pluck('bill_id')->toArray();
+            $allBillIds = array_merge($allBillIds, $bills);
         }
-        
-        return $ef;
+
+        $allBillIds = array_unique($allBillIds);
+
+        // Step 2: Fetch all BillingMaster records once
+        $billingMasters = BillingMaster::whereIn('id', $allBillIds)->get()->keyBy('id');
+
+        // Step 3: Map supplier_id back into results
+        $arr = [];
+        foreach($mb as $record){
+            $bills = collect(json_decode($record->bills, true))->pluck('bill_id');
+            
+            // Find supplier_id for first matching bill_id
+            $supplier_id = null;
+            foreach($bills as $bill_id){
+                if(isset($billingMasters[$bill_id])){
+                    $supplier_id = $billingMasters[$bill_id]->supplier_id;
+                    break;
+                }
+            }
+
+            if($supplier_id !== null){
+                $arr[] =(object) [
+                    // 'bills' => $bills,
+                    'date' => $record->date,
+                    'narration' => $record->narration,
+                    'entry_id' => (int) $record->entry_id,
+                    'type' => $record->type,
+                    'coa_id' => (int) $record->coa_id,
+                    'amount' => $record->amount,
+                    'supplier_id' => (int) $supplier_id,
+                    'supplier_type' => 2
+                ];
+            }
+        }
+
+        $gsl = 0;
+        foreach($arr as $arr_ftc){
+            $cq = SupplierLedgers::where('entry_id', $arr_ftc->entry_id)
+            ->where('coa_id', $arr_ftc->coa_id)
+            ->where('supplier_id', $arr_ftc->supplier_id)
+            ->exists();
+            if(!$cq){
+                $sl = new SupplierLedgers;
+                $sl->date = $arr_ftc->date;
+                $sl->coa_id = $arr_ftc->coa_id;
+                $sl->entry_id = $arr_ftc->entry_id;
+                $sl->credit = $arr_ftc->type == 'C' ? $arr_ftc->amount : 0;
+                $sl->debit = $arr_ftc->type == 'D' ? $arr_ftc->amount : 0;
+                $sl->supplier_id = $arr_ftc->supplier_id;
+                $sl->supplier_type = $arr_ftc->supplier_type;
+                $sl->notes = $arr_ftc->narration;
+                $sl->exchange_rate_id = 3;
+                $sl->payment_type = 'bank-transfer';
+                $sl->created_by = auth()->user()->id;
+                $sl->payment_details = 'Vat & Tax';
+                $sl->supplier_payment_id = 0;
+                $sl->save();
+                $gsl++;
+            }
+        }
+
+        return $gsl;
 
         $br = DB::table('mbm_bt.bill_receive as br')
         ->join('pms.entries as e', 'e.subject_id', 'br.id')

@@ -34,6 +34,11 @@ class ChallanController extends Controller
      */
     public function index()
     {
+        $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no','po_qty')->orderByDesc('po_id')->inRandomOrder()->take(500)->get();
+        $data['order_list'] = DB::table('mr_order_entry')->select('order_id','order_code')->orderByDesc('order_id')->inRandomOrder()->take(500)->get();
+        $data['style_list'] = DB::table('mr_style')->select('stl_id','stl_no')->orderByDesc('stl_id')->inRandomOrder()->take(300)->get();
+        $data['clr_list'] = DB::table('mr_material_color')->select('clr_id','clr_name')->orderByDesc('clr_id')->inRandomOrder()->take(300)->get();
+
         $data['unit'] = Unit::where('hr_unit_id','<>',5)->get();
         $data['buyer'] = buyer_4_select();
         $data['country'] = country_4_select();
@@ -68,6 +73,7 @@ class ChallanController extends Controller
         }
         $data['user_id'] = Auth::user()->id;
         $data['user_unit_id'] = Auth::user()->employee->as_unit_id;
+        // dd('ok');
         return view('production.challan.list', compact('data'));
     }
 
@@ -83,6 +89,7 @@ class ChallanController extends Controller
             ->leftJoin('mr_buyer as b','pcm.mr_buyer_b_id','b.b_id')
             ->leftJoin('users as user','pcm.dispatch_by','user.id')
             ->select('pcm.*','u.hr_unit_short_name as hr_unit_short_name','b.b_name as b_name','ssm.shipping_mode_name as shipping_mode_name','user.name as dispatch_by')
+            ->where('pcm.challan_type',1)
             ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Commercial Admin') && !auth()->user()->canany(['Export Challan']),function($q) use ($includeUsers){
                 $q->whereIn('pcm.created_by',$includeUsers);
             })
@@ -101,9 +108,9 @@ class ChallanController extends Controller
             ->when($request->filled('shipping_mode_name'), function ($q) use ($request) {
                 $q->where('ssm.shipping_mode_name', 'like', "%{$request->shipping_mode_name}%");
             })
-            ->when($request->filled('challan_type_name'), function ($q) use ($request) {
-                $q->where('pcm.challan_type', $request->challan_type_name);
-            })
+            // ->when($request->filled('challan_type_name'), function ($q) use ($request) {
+            //     $q->where('pcm.challan_type', $request->challan_type_name);
+            // })
             ->when($request->filled('from_date') && $request->filled('to_date'), function ($q) use ($request) {
                 $q->whereBetween('pcm.challan_date', [$request->from_date,$request->to_date]);
             })
@@ -148,14 +155,14 @@ class ChallanController extends Controller
         // $pr_challan_child = DB::table('mbm_production.pr_challan_child')
         //     ->groupBy('pr_challan_master_id')
         //     ->select([
-        //         'pr_challan_master_id', 
-        //         'po_id', 
-        //         DB::raw("SUM(shift_qty) as total_shift_qty"), 
+        //         'pr_challan_master_id',
+        //         'po_id',
+        //         DB::raw("SUM(shift_qty) as total_shift_qty"),
         //         DB::raw("SUM(carton_qty) as total_carton_qty")
         //     ])
         //     ->get()
         //     ->keyBy('pr_challan_master_id');
-        
+
         // 0=export, 1=General,2=Wash,3=Store Inventory Transfer,4=Rewash,5=Outside Sewing Wash
 
         $pr_challan_child = DB::table('mbm_production.pr_challan_child as pcc')
@@ -169,7 +176,7 @@ class ChallanController extends Controller
             DB::raw('SUM(pcc.carton_qty) as total_carton_qty'),
         ])
         ->get()
-        ->keyBy('pr_challan_master_id');        
+        ->keyBy('pr_challan_master_id');
         $pr_challan_child = $pr_challan_child->map(function ($item) {
             $item->reference_nos = array_map('trim', explode(',', $item->reference_nos));
             return $item;
@@ -178,8 +185,8 @@ class ChallanController extends Controller
         $pr_challan_child_general = DB::table('mbm_production.pr_challan_child_general')
         ->groupBy('pr_challan_master_id')
         ->select([
-            'pr_challan_master_id', 
-            DB::raw("SUM(shift_qty) as total_shift_qty"), 
+            'pr_challan_master_id',
+            DB::raw("SUM(shift_qty) as total_shift_qty"),
             DB::raw("SUM(carton_qty) as total_carton_qty"),
             DB::raw("GROUP_CONCAT(DISTINCT po_no SEPARATOR ', ') as reference_nos"),
         ])
@@ -190,7 +197,7 @@ class ChallanController extends Controller
             return $item;
         });
 
-        
+
 
         $query = collect($pr_challan_master)->map(function ($q, $k) use ($pr_challan_child, $pr_challan_child_general, $request) {
             $q->challan_type_name = null;
@@ -1287,11 +1294,12 @@ class ChallanController extends Controller
                 ->join('mbmcomm.export_master as em', 'epo.export_master_id', 'em.id')
                 // ->where('a.sent_commercial', 1)
                 // ->where('b.prod_unit', $unit_id)
-                ->where(function($c)use($unit_id){
-                    $c->where('b.prod_unit', $unit_id)
-                    ->orWhere('b.prod_unit', 16);
-                })
-                ->where('b.mr_buyer_b_id', $buyer_id);
+                // ->where(function($c)use($unit_id){
+                //     $c->where('b.prod_unit', $unit_id)
+                //     ->orWhere('b.prod_unit', 16);
+                // })
+                ->where("b.mr_buyer_b_id",'<>',186);
+                // ->where('b.mr_buyer_b_id', $buyer_id);
 
             if (request()->has('po_no')) {
                 $query->where('a.po_no','LIKE', "%".request()->po_no."%");

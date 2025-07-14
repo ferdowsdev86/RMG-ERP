@@ -594,7 +594,7 @@ class CutPlanController extends Controller
     public function order_list(Request $request)
     {
         $unit_id = $request->unit_id ?? null;
-        
+
         if(isset($request->b_id) && !empty($request->b_id)) {
             if($request->b_id == 186) {
                  $query = DB::table('mr_order_entry as o')
@@ -3953,5 +3953,17 @@ class CutPlanController extends Controller
             $data['message'] = $e->getMessage();
         }
         return response()->json($data);
+    }
+
+    public function po_list(Request $request)
+    {
+        $query = DB::table('mr_purchase_order as po')
+        ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
+        ->leftjoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
+        ->leftJoin('mr_material_color as m','po.clr_id','=','m.clr_id')
+        ->where('po.po_no','LIKE',"%{$request->search_text}%")
+        ->selectRaw("po.po_id,CONCAT(po.po_no,' | Qty: ',po.po_qty,' | Ord: ',o.order_code,' | Cnt: ',c.cnt_name,' | Clr: ',m.clr_name) as po_no")
+        ->get();
+        return response()->json($query);
     }
 }

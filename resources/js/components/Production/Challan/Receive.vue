@@ -110,7 +110,7 @@
                                                                                 <label for="from" class="text-dark" style="font-weight: bold;">From:</label>
                                                                             </div>
                                                                             <div class="col-md-9 text-right">
-                                                                                <input type="date" id="from" name="from" v-model="options.filter.from_date" @change="dateRangeFrom($event)">
+                                                                                <input type="date" id="from" name="from" v-model="options.filter.from_date">
                                                                             </div>
                                                                         </div>
                                                                         <div class="row my-2">
@@ -126,15 +126,7 @@
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
-                                                                &#8595;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
-                                                                &#8593;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
-                                                                &#8593; &#8595;
-                                                            </span>
+
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 3">
                                                             <v-select
@@ -147,15 +139,7 @@
                                                 v-model="options.filter.from_unit"
                                             ></v-select>
                                                             <!-- <input type="text" name="filter" id="filter_category" v-model="options.filter.from_unit" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" /> -->
-                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
-                                                                &#8595;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
-                                                                &#8593;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
-                                                                &#8593; &#8595;
-                                                            </span>
+
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 4">
                                                             <v-select
@@ -168,15 +152,7 @@
                                                                 v-model="options.filter.to_unit"
                                                             ></v-select>
                                                             <!-- <input type="text" name="filter" id="filter_category" v-model="options.filter.to_unit" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" /> -->
-                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
-                                                                &#8595;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
-                                                                &#8593;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
-                                                                &#8593; &#8595;
-                                                            </span>
+
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 6">
                                                             <v-select v-model="options.filter.challan_type_name"
@@ -186,15 +162,7 @@
                                                                 placeholder="Select Challan Type"
                                                                 style="font-weight: normal;color: #758489;width: 150px;height: 39px;padding: 0;">
                                                             </v-select>
-                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
-                                                                &#8595;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
-                                                                &#8593;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
-                                                                &#8593; &#8595;
-                                                            </span>
+
                                                         </template>
                                                         <template v-else>
                                                             {{ column.title }}
@@ -343,7 +311,7 @@
                             title: "SL",
                             type: "sl",
                             isVisible: true,
-                            orderable: true,
+                            orderable: false,
                             textAlign: "center",
                         },
                         {
@@ -513,15 +481,48 @@
             async exportData(type) {
                 this.options.exports.excel = type === 'excel';
                 this.options.exports.csv = type === 'csv';
+                const newTab = window.open('', '_blank');
+
+                // Step 1: Show a loading message/spinner immediately in the new tab
+                newTab.document.write(`
+                <html>
+                    <head>
+                    <title>Loading...</title>
+                    <style>
+                        body {
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                        height: 100vh;
+                        font-family: Arial, sans-serif;
+                        font-size: 18px;
+                        }
+                    </style>
+                    </head>
+                    <body>
+                    <div>🔄 Please wait, your download is being prepared...</div>
+                    </body>
+                </html>
+                `);
+                newTab.document.close();
                 await axios.get("/production/challan/receive-list-data", { params: Object.assign(this.options.request, this.options.filter, this.options.exports) })
                     .then((response) => {
+                        // if (response.data.download) {
+                        //     window.open(response.data.download, '_blank');
+                        //     this.options.exports.excel = "";
+                        //     this.options.exports.csv = "";
+                        // }
                         if (response.data.download) {
-                            window.open(response.data.download, '_blank');
+                            newTab.location.href = response.data.download;
                             this.options.exports.excel = "";
                             this.options.exports.csv = "";
+                        } else {
+                            newTab.document.body.innerHTML = '<div style="color: red;">❌ Failed to load the download link.</div>';
                         }
                     })
                     .catch((error) => {
+                        newTab.document.body.innerHTML = '<div style="color: red;">❌ Something went wrong while preparing your file.</div>';
+                        //  newTab.close();
                         $(".app-loader").hide();
                         $.notify("Something wrong, please try again!", "error");
                         console.log(error);

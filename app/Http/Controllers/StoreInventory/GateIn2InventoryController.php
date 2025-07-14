@@ -3658,6 +3658,7 @@ class GateIn2InventoryController extends Controller
                         ->when(!is_null($searchablePis), function ($q) use ($searchablePis) {
                             $q->whereIn('pi.id', $searchablePis);
                         })
+                        // ->where('gi.challan_no', 39661)
                         ->where('gi.packing_status', 2)
                         ->where('f.inv_yds', '>', 0);
 
@@ -3702,181 +3703,6 @@ class GateIn2InventoryController extends Controller
                             "f.unit_id"
                         )
                         ->get();
-                        // dd($data->pluck('po_no')->unique()->toArray());
-            // dd(DB::getQueryLog());
-
-            // $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
-            //             ->select(
-            //                 "f.unit_id",
-            //                 DB::raw("CASE WHEN inv.unit_id = 1 THEN 'MBM' WHEN inv.unit_id = 2 THEN 'CEIL' WHEN inv.unit_id = 3 THEN 'AQL' ELSE '-' END as unit"),
-            //                 DB::raw("COALESCE(f.order_id, f.gi_order_id) as order_id"),
-            //                 // "bu1.b_id as mo_buyer_id",
-            //                 // "bu2.b_id as gi_buyer_id",
-            //                 // DB::raw("COALESCE(bu1.b_shortname, bu2.b_shortname) as b_shortname"),
-            //                 // DB::raw("COALESCE(bu1.b_id, bu2.b_id) as mr_buyer_b_id"),
-            //                 "bu.b_id as mr_buyer_b_id",
-            //                 "bu.b_shortname as b_shortname",
-            //                 "mo.order_id",
-            //                 "mo.order_code",
-            //                 "mo.order_month",
-            //                 "mo.order_year",
-            //                 "mo.order_qty",
-            //                 "mo.pcd",
-            //                 "mo.order_delivery_date as ex_factory_date",
-            //                 DB::raw("CASE WHEN mo.prod_unit = 1 THEN 'MBM' WHEN mo.prod_unit = 2 THEN 'CEIL' WHEN mo.prod_unit = 3 THEN 'AQL' ELSE '-' END as prod_unit"),
-            //                 "st.stl_no",
-            //                 "f.aw_clr_id as clr_id",
-            //                 "clr.clr_name",
-            //                 "clr.clr_addt_name",
-            //                 "a.id as art_id",
-            //                 // DB::raw("COALESCE(sup1.sup_id, sup2.sup_id) as sup_id"),
-            //                 // DB::raw("COALESCE(sup1.sup_name, sup2.sup_name) as sup_name"),
-            //                 "sup.sup_id as sup_id",
-            //                 "sup.sup_name as sup_name",
-            //                 "a.art_name",
-            //                 "a.composition",
-            //                 "a.construction",
-            //                 "i.id as item_id",
-            //                 "i.item_name",
-            //                 "f.unit_id as roll_unit_id",
-            //                 "gi.id as gi_id",
-            //                 "gi.receive_date",
-            //                 DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
-            //                 "gid.id as gi_child_id",
-            //                 DB::raw("CASE WHEN gi.id IS NULL THEN 'N/A' ELSE 'Yes' END as gate_in"),
-            //                 "pi.id as pi_id",
-            //                 "pi.pi_no",
-            //                 DB::raw("CASE WHEN pid.id IS NULL THEN 'N/A' ELSE 'Yes' END as pi"),
-            //                 DB::raw("SUM(CASE WHEN f.roll_type IN (1, 3) THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as receive"),
-            //                 DB::raw("SUM(CASE WHEN f.roll_type IN (1, 3) THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as inprocess_qty"),
-            //                 DB::raw("COUNT(CASE WHEN f.roll_type  IN (1, 3) THEN 1 END) as inprocess_rolls"),
-            //                 DB::raw("SUM(CASE WHEN f.roll_type = 2 THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as claimed_qty"),
-            //                 DB::raw("COUNT(CASE WHEN f.roll_type = 2 THEN 1 END) as claimed_rolls"),
-            //                 DB::raw("SUM(CASE WHEN f.roll_type = 4 THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as deleted_qty"),
-            //                 DB::raw("COUNT(CASE WHEN f.roll_type = 4 THEN 1 END) as deleted_rolls"),
-            //                 DB::raw("GROUP_CONCAT(DISTINCT gi.challan_no SEPARATOR ', ') as challan_no"),
-            //                 DB::raw("GROUP_CONCAT(DISTINCT gi.gate_in_code SEPARATOR ', ') as gate_in_code"),
-            //                 DB::raw("GROUP_CONCAT(DISTINCT gi.package SEPARATOR ', ') as package"),
-            //                 // "pi.foc_type"
-            //             )
-            //             ->join("mbm_store_inventory.gate_in as gi", "gi.id", "f.gi_id")
-            //             ->leftJoin("mbm_store_inventory.gate_in_details as gid", "gid.id", "f.gi_child_id")
-            //             ->leftJoin("mr_order_entry as mo", DB::raw("COALESCE(f.order_id, f.gi_order_id)"), "=", "mo.order_id")
-            //             ->leftJoin("mr_cat_item as i", function ($join) {
-            //                 $join->on(DB::raw("IF(gid.id IS NOT NULL, gid.mr_cat_item_id, f.item_id)"), '=', 'i.id');
-            //             })
-            //             ->leftJoin("mr_article as a", "a.id", "f.art_id")
-            //             ->leftJoin("mr_material_color as clr", "clr.clr_id", "f.aw_clr_id")
-            //             ->leftJoin("mbm_store_inventory.st_inventory as inv", "inv.roll", "f.roll_no")
-
-            //             // Suppliers
-            //             // ->leftJoin("mr_supplier as sup1", "sup1.sup_id", "a.mr_supplier_sup_id")
-            //             // ->leftJoin("mr_supplier as sup2", "sup2.sup_id", "gi.mr_supplier_id")
-
-            //             ->leftJoin("mr_supplier as sup", function ($join) {
-            //                 $join->on(DB::raw("IF(a.mr_supplier_sup_id IS NULL, gi.mr_supplier_id, a.mr_supplier_sup_id)"), '=', 'sup.sup_id');
-            //             })
-
-            //             // Buyers
-            //             // ->leftJoin("mr_buyer as bu1", "bu1.b_id", "mo.mr_buyer_b_id")
-            //             // ->leftJoin("mr_buyer as bu2", "bu2.b_id", "gi.mr_buyer_b_id")
-
-            //             ->leftJoin("mr_buyer as bu", function ($join) {
-            //                 $join->on(DB::raw("IF(f.order_id IS NULL, gi.mr_buyer_b_id, mo.mr_buyer_b_id)"), '=', 'bu.b_id');
-            //             })
-
-            //             // Styles
-            //             ->leftJoin("mr_style as st", "st.stl_id", "mo.mr_style_stl_id")
-
-            //             // PI
-            //             // ->leftJoin('cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
-            //             // ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
-            //             // PI Details: Join cm_pi_details conditionally
-            //             ->leftJoin('cm_pi_details as pid', function ($join) {
-            //                 $join->on(DB::raw("
-            //                     IF(
-            //                         f.gi_pi_id IS NOT NULL,
-            //                         f.gi_pi_id,
-            //                         IF(
-            //                             f.gi_child_id IS NOT NULL,
-            //                             gid.cm_pi_details_id,
-            //                             (
-            //                                 SELECT gid2.cm_pi_details_id 
-            //                                 FROM mbm_store_inventory.gate_in_details as gid2 
-            //                                 WHERE gid2.gate_in_id = f.gi_id LIMIT 1
-            //                             )
-            //                         )
-            //                     )
-            //                 "), '=', 'pid.id');
-            //             })
-
-            //             // PI Master: Join using resolved pid.pi_id
-            //             ->leftJoin('cm_pi_master as pi', 'pi.id', '=', 'pid.pi_id')
-
-
-            //             ->whereNull('inv.qty')
-            //             ->whereIn('f.roll_type', [1, 2, 3, 4])
-            //             ->where('f.unit_id', request()->unit)
-            //             ->when(!empty($searchableBuyer), function ($q) use ($searchableBuyer) {
-            //                 $q->where('gi.mr_buyer_b_id', (int) $searchableBuyer);
-            //             })
-            //             ->when(!empty($search->mill) && (int)$search->mill > 0, function ($q) use ($search) {
-            //                 $q->where('gi.mr_supplier_id', (int) $search->mill);
-            //             })
-            //             ->when(!empty($search->package) && (int)$search->package > 0, function ($q) use ($search) {
-            //                 $q->where('gi.package', (int) $search->package);
-            //             })
-            //             ->when(!empty($search->challan_no) && strlen($search->challan_no) > 0, function ($q) use ($search) {
-            //                 $q->where('gi.challan_no', 'LIKE', '%'.$search->challan_no.'%');
-            //             })
-            //             ->when(!is_null($searchableArticles), function ($q) use ($searchableArticles) {
-            //                 $q->whereIn('f.art_id', $searchableArticles);
-            //             })
-            //             ->when(!is_null($searchableStyles), function ($q) use ($searchableStyles) {
-            //                 // dump($searchableStyles);
-            //                 $q->whereIn('st.stl_id', $searchableStyles);
-            //             })
-            //             ->when(!is_null($searchableOrders), function ($q) use ($searchableOrders) {
-            //                 // dump($searchableOrders);
-            //                 $q->whereIn('f.order_id', $searchableOrders);
-            //             })
-            //             ->when(!is_null($searchableColors), function ($q) use ($searchableColors) {
-            //                 $q->whereIn('f.aw_clr_id', $searchableColors);
-            //             })
-            //             ->when(!is_null($searchableItems), function ($q) use ($searchableItems) {
-            //                 $q->whereIn('f.item_id', $searchableItems);
-            //             })
-            //             ->when(!empty($search->ex_fty_date), function ($q) use ($search) {
-            //                 $q->where('mo.order_delivery_date', $search->ex_fty_date);
-            //             })
-            //             ->when(!empty($search->odr_qty), function ($q) use ($search) {
-            //                 $q->where('mo.order_qty', $search->odr_qty);
-            //             })
-            //             ->when(!is_null($searchablePis), function ($q) use ($searchablePis) {
-            //                 $q->whereIn('pi.id', $searchablePis);
-            //             })->groupBy(
-            //                 DB::raw("COALESCE(f.order_id, f.gi_order_id)"),
-            //                 "bu.b_shortname",
-            //                 // "bu2.b_shortname",
-            //                 "mo.order_code",
-            //                 "st.stl_no",
-            //                 "f.aw_clr_id",
-            //                 "clr.clr_name",
-            //                 "clr.clr_addt_name",
-            //                 "sup.sup_name",
-            //                 // "sup2.sup_name",
-            //                 "a.id",
-            //                 "a.art_name",
-            //                 "a.composition",
-            //                 "a.construction",
-            //                 "i.id",
-            //                 "i.item_name",
-            //                 "f.unit_id"
-            //             )
-            //             ->get();
-        
-
-            // dd($data);
 
             foreach ($data as $row) {
                 $key = implode('-', [
@@ -3884,7 +3710,8 @@ class GateIn2InventoryController extends Controller
                     $row->clr_id ?? '-',
                     $row->art_id ?? '-',
                     $row->item_id ?? '-',
-                    $row->roll_unit_id ?? '-'
+                    $row->roll_unit_id ?? '-',
+                    $row->gi_ids
                 ]);
 
                 $serial++;
@@ -4117,6 +3944,7 @@ class GateIn2InventoryController extends Controller
                         ->when(!is_null($searchablePis), function ($q) use ($searchablePis) {
                             $q->whereIn('pi.id', $searchablePis);
                         })
+                        // ->where("gi.challan_no", 39661)
                         ->where("inv.inspection_type", 'Fabric')
                         ->where('gi.packing_status', 2);
                         // ->when(!empty(request()->report_type) && in_array(request()->report_type, [3, 4]) && isset($reportType),
@@ -4191,7 +4019,8 @@ class GateIn2InventoryController extends Controller
                     $row->clr_id ?? '-',
                     $row->art_id ?? '-',
                     $row->item_id ?? '-',
-                    $row->roll_unit_id ?? '-'
+                    $row->roll_unit_id ?? '-',
+                    $row->gi_ids,
                 ]);
 
                 if (!isset($groupedData[$key])) {
@@ -6196,6 +6025,7 @@ class GateIn2InventoryController extends Controller
 
             // Fetch data
             $getInventory = $inventoryQuery->orderBy('g.package')->get();
+            // dd($getInventory, DB::getQueryLog());
 
             $packages = null_clean_array($getInventory->pluck('package')->unique()->toArray());
             $data['packages'] = implode(', ', $packages);

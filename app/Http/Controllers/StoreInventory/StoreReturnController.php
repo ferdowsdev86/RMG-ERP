@@ -1180,8 +1180,9 @@ class StoreReturnController extends Controller
         $data['type'] = 'error';
         try {
             $getRoll = DB::table('mbm_store_inventory.st_inventory as si')
-                ->select('si.id as inv_id','fcr.roll_no', 'fcr.sup_roll_no', 'fcr.shrinkage_group', 'fcr.shade', 'si.laysheet_remaining_qty as qty', 'si.order_id', 'si.clr_id', 'fcr.art_id', 'si.unit_id', 'fcr.act_width')
+                ->select('si.id as inv_id','fcr.roll_no', 'fcr.sup_roll_no', 'o.order_code', 'fcr.shrinkage_group', 'fcr.shade', 'si.laysheet_remaining_qty as qty', 'si.order_id', 'si.clr_id', 'fcr.art_id', 'si.unit_id', 'fcr.act_width')
                 ->join('mbm_store_inventory.fabric_color_rolls as fcr', 'si.roll', 'fcr.roll_no')
+                ->leftJoin('mr_order_entry as o', 'o.order_id', 'si.order_id')
                 ->where('si.laysheet_remaining_qty', '>', 0)
                 ->where('si.unit_id', $request->unit_id)
                 ->where('si.order_id', $request->order_id)

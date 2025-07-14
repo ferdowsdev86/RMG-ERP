@@ -380,7 +380,7 @@
                                                 <th class="text-center text-white">OverTime</th>
                                                 <th class="text-center text-white">Plan</th>
                                                 <th nowrap class="text-center text-white">Actual</th>
-                                                <th nowrap class="text-center text-white">Var AVG OT</th>
+                                                <th nowrap class="text-center text-white">OT Diff.</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -390,7 +390,9 @@
                                                 <td class="text-center">{{ load_data.summary.day_ot_hour }}</td>
                                                 <td class="text-center">
                                                     <b :class="getShortfallClass(parseInt(load_data.summary.day_ot_hour)-parseInt(load_data.summary.day_plan_ot_hour))">
-                                                        {{ parseFloat(load_data.summary.day_var_ot_hour).toFixed(2) }}
+                                                        {{ parseFloat(Math.abs(load_data.summary.day_plan_ot_hour - load_data.summary.day_ot_hour)).toFixed(2) }}
+                                                        <!-- {{ parseFloat(load_data.summary.day_var_ot_hour).toFixed(2) }} -->
+                                                        
                                                     </b>
                                                 </td>
                                             </tr>
@@ -400,7 +402,8 @@
                                                 <td class="text-center">{{ load_data.summary.mtd_ot_hour }}</td>
                                                 <td class="text-center">
                                                     <b :class="getShortfallClass(parseInt(load_data.summary.mtd_ot_hour)-parseInt(load_data.summary.mtd_plan_ot_hour))">
-                                                        {{ parseFloat(load_data.summary.mtd_var_ot_hour).toFixed(2) }}
+                                                        {{ parseFloat(Math.abs(load_data.summary.mtd_plan_ot_hour - load_data.summary.mtd_ot_hour)).toFixed(2) }}
+                                                        <!-- {{ parseFloat(load_data.summary.mtd_var_ot_hour).toFixed(2) }} -->
                                                     </b>
                                                 </td>
                                             </tr>
@@ -412,7 +415,7 @@
                         </div>
                     </div>
 
-                    <div class="col-sm-6 position-relative p-2">
+                    <div class="col-sm-7 position-relative p-2">
                         <!-- <div class="row">
                             <div class="col-sm-4 pr-0">
                                 <div class="panel bg-warning-subtle">
@@ -459,43 +462,45 @@
                             </div>
                         </div> -->
                         <div class="row">
-                            <div class="col-sm-12 p-1">
+                            <div class="col-sm-7 p-1">
                                 <div class="panel mb-0">
                                     <div class="panel-body">
                                         <div v-if="load_data.date_wise_ot !== null" ref="otLineChart" style="width: 100%; height: 330px;"></div>
                                     </div>
                                 </div>
                             </div>
-                            <!-- <div class="col-sm-6 p-1">
+                            <div class="col-sm-5 p-1">
                                 <div class="panel mb-0">
                                     <div class="panel-body">
-                                        <div v-if="load_data.date_wise_ot !== null" ref="otLineChart" style="width: 100%; height: 330px;"></div>
+                                        <div v-if="load_data.date_wise_ot !== null" ref="otSectionLineChart" style="width: 100%; height: 330px;"></div>
                                     </div>
                                 </div>
-                            </div> -->
+                            </div>
                         </div>
                         <div v-if="load_data.loader" class="overlay"></div>
                     </div>
-                    <div class="col-sm-3 p-2">
+                    <div class="col-sm-2 p-2">
                         <div class="panel mb-0">
                             <!-- <div class="panel-heading"><h4 class="">Day Wise Absent </h4></div> -->
                             <div class="panel-body position-relative">
-                                <div style="width: 100%; height: 330px; overflow-auto">
+                                <div style="width: 100%; height: 330px; overflow: auto;">
                                     <table class="table table-sm table-bordered w-100 mb-1">
                                         <thead class="table-dark">
-                                            <tr>
+                                            <tr class="sticky-head-dark">
                                                 <th class="text-center text-white">Date</th>
-                                                <th class="text-center text-white">Total Absent</th>
+                                                <th class="text-center text-white">Absent</th>
                                                 <th nowrap class="text-center text-white">Absent(%)</th>
 
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr v-for="(abs, k) in load_absent_data.date_wise_absent_summary">
-                                                <td nowrap class="text-center table-active">{{ k }}</td>
-                                                <td class="text-center">{{ abs.absent_count }}</td>
-                                                <td class="text-center">{{ parseFloat(abs.absent_percent).toFixed(2) }}%</td>
-                                            </tr>
+                                            <template v-for="(abs, k) in load_absent_data.date_wise_absent_summary">
+                                                <tr>
+                                                    <td nowrap class="text-center table-active">{{ k }}</td>
+                                                    <td class="text-center">{{ abs.absent_count }}</td>
+                                                    <td class="text-center">{{ parseFloat(abs.absent_percent).toFixed(2) }}%</td>
+                                                </tr>
+                                            </template>
                                         </tbody>
                                     </table>
                                 </div>
@@ -659,6 +664,7 @@ export default {
             pageLoader: false,
             effiChart: null,
             otChart: null,
+            otSectionChart: null,
             targetChart: null,
             modal_result: {
                 loader: true,
@@ -685,7 +691,9 @@ export default {
                 data: {},
                 summary: {},
                 date_wise_ot: {},
+                section_wise_ot: {},
                 date_wise_ot_summary: {},
+                section_wise_ot_summary: {},
                 date_wise_absent: {},
                 date_wise_absent_summary: {},
             },
@@ -869,10 +877,12 @@ export default {
                 if(response.data.type === 'success'){
                     this.load_data.data = response.data.values;
                     this.load_data.date_wise_ot = response.data.date_ot;
+                    this.load_data.section_wise_ot = response.data.section_ot;
                     this.load_data.date_wise_absent = response.data.date_absent;
                     this.loadUnitLoadWiseData();
                     setTimeout(() => {
                       this.otLineChart();
+                      this.otSectionLineChart();
                     }, 1000);
                     this.load_data.loader = false;
                 }else{
@@ -940,10 +950,12 @@ export default {
                 if(response.data.type === 'success'){
                     this.load_data.data = response.data.values;
                     this.load_data.date_wise_ot = response.data.date_ot;
+                    this.load_data.section_wise_ot = response.data.section_ot;
                     // this.load_data.date_wise_absent = response.data.date_absent;
                     this.loadUnitLoadWiseData();
                     setTimeout(() => {
                       this.otLineChart();
+                      this.otSectionLineChart();
                     }, 1000);
                     this.load_data.loader = false;
                 }else{
@@ -1019,6 +1031,7 @@ export default {
             this.loadUnitLoadWiseData();
             this.loadUnitAbsentLoadWiseData();
             this.otLineChart();
+            this.otSectionLineChart();
             this.targetBarChart();
         },
         calcAchievePercentage(plan, target) {
@@ -1210,6 +1223,7 @@ export default {
                     );
                   }
                 });
+
             }
         },
         loadUnitShipWiseData() {
@@ -1511,6 +1525,107 @@ export default {
 
             chart.setOption(options);
             this.otChart = chart;
+            this.$nextTick(() => {
+                chart.resize();
+            });
+            window.addEventListener('resize', () => chart.resize());
+        },
+        otSectionLineChart() {
+            const otSectionChartContainer = this.$refs.otSectionLineChart;
+            if (!otSectionChartContainer) return;
+            if (this.otSectionChart) {
+              this.otSectionChart.dispose();
+            }
+            const chart = echarts.init(otSectionChartContainer);
+
+            this.load_data.section_wise_ot_summary = {};
+
+            Object.keys(this.load_data.section_wise_ot).forEach(section => {
+              if (!this.load_data.section_wise_ot_summary[section]) {
+                this.load_data.section_wise_ot_summary[section] = { plan_ot_hour: 0, achive_ot_hour: 0 };
+              }
+
+              this.fields.unit.forEach(unit => {
+                const unitData = this.load_data.section_wise_ot[section][unit] || {};
+                this.load_data.section_wise_ot_summary[section].plan_ot_hour += parseFloat(unitData.plan_ot_hour) || 0;
+                this.load_data.section_wise_ot_summary[section].achive_ot_hour += parseFloat(unitData.achive_ot_hour) || 0;
+              });
+
+              const unitCount = this.fields.unit.length;
+              if (unitCount > 0) {
+                this.load_data.section_wise_ot_summary[section].plan_ot_hour = parseFloat(
+                  (this.load_data.section_wise_ot_summary[section].plan_ot_hour / unitCount).toFixed(2)
+                );
+                this.load_data.section_wise_ot_summary[section].achive_ot_hour = parseFloat(
+                  (this.load_data.section_wise_ot_summary[section].achive_ot_hour / unitCount).toFixed(2)
+                );
+              }
+            });
+
+            const labels = Object.keys(this.load_data.section_wise_ot_summary).sort();
+
+            const planOtData = labels.map(section => this.load_data.section_wise_ot_summary[section].plan_ot_hour);
+            const actualOtData = labels.map(section => this.load_data.section_wise_ot_summary[section].achive_ot_hour);
+
+            const options = {
+              tooltip: {
+                trigger: 'axis',
+                formatter: params => {
+                  let tooltip = `${params[0].axisValue}<br/>`;
+                  params.forEach(item => {
+                    tooltip += `${item.marker} ${item.seriesName}: ${item.data}<br/>`;
+                  });
+                  return tooltip;
+                }
+              },
+              legend: {
+                data: ['Actual OT', 'Planned OT']
+              },
+              grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+              },
+              xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: labels,
+                axisLabel: {
+                    rotate: 60,
+                }
+              },
+              yAxis: {
+                type: 'value',
+                name: 'OT Value',
+                min: 0,
+                // interval: 1,
+                nameTextStyle: {
+                    padding: [10, 10, 10, 10] // [top, right, bottom, left]
+                }
+              },
+              series: [
+                {
+                    name: 'Actual OT',
+                    type: 'bar',
+                    data: actualOtData,
+                    smooth: true,
+                    lineStyle: { color: '#4CAF50' },
+                    itemStyle: { color: '#4CAF50' }
+                },
+                {
+                    name: 'Planned OT',
+                    type: 'bar',
+                    data: planOtData,
+                    smooth: true,
+                    lineStyle: { color: '#2196F3' },
+                    itemStyle: { color: '#2196F3' }
+                }
+              ]
+            };
+
+            chart.setOption(options);
+            this.otSectionChart = chart;
             this.$nextTick(() => {
                 chart.resize();
             });
@@ -1948,6 +2063,12 @@ export default {
     }
     .nav-year-heading .text-balance {
         color: #067581;
+    }
+    .sticky-head-dark {
+        position: sticky;
+        top: 0;
+        background: #343a40;
+        color: #fff;
     }
 
 </style>

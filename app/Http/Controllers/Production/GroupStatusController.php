@@ -250,8 +250,6 @@ class GroupStatusController extends Controller
             $startDate = date('Y-m-01', strtotime($request->report_date));
             $endDate = $date;
             $params['unit'] = $request->unit;
-            // $params['excludes']['as_department_id'] = [67];
-            // $params['excludes']['as_location'] = [12, 13];
             $getEmp = DB::table('hr_as_basic_info')
                 ->select('as_id', 'as_ot', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_section_id', 'as_subsection_id', 'as_department_id', 'as_designation_id', 'as_location', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id"))
                 ->whereIn('as_unit_id', $params['unit'])
@@ -270,6 +268,12 @@ class GroupStatusController extends Controller
                 ->cursor();
             $getEmp = collect($getEmp)->keyBy('as_id');
             $getUnitGroupEmp = collect($getEmp)->groupby('as_unit_id', true);
+            $unitWiseOtEmp = collect($getEmp)->where('as_ot', 1)->groupby('as_unit_id', true)
+                ->map(function($q){
+                    return [
+                        'ot_emp' => $q->count()
+                    ];
+                });
 
             $associates = collect($getEmp)->pluck('associate_id', 'as_id')->toArray();
             $holidayOT = $this->getDashHolidays($date, $getEmp, $associates);
@@ -293,16 +297,16 @@ class GroupStatusController extends Controller
             $aqlData = [];
             $cewData = [];
             if(in_array(1, $params['unit'])) {
-                $mbmData = $this->getAttendanceData('hr_attendance_mbm', $startDate, $date, 1);
+                $mbmData = $this->getAttendanceData('hr_attendance_mbm', $startDate, $date, 1, $unitWiseOtEmp[1]);
             }
             if(in_array(2, $params['unit'])) {
-                $ceilData = $this->getAttendanceData('hr_attendance_ceil', $startDate, $date, 2);
+                $ceilData = $this->getAttendanceData('hr_attendance_ceil', $startDate, $date, 2, $unitWiseOtEmp[2]);
             }
             if(in_array(3, $params['unit'])) {
-                $aqlData = $this->getAttendanceData('hr_attendance_aql', $startDate, $date, 3);
+                $aqlData = $this->getAttendanceData('hr_attendance_aql', $startDate, $date, 3, $unitWiseOtEmp[3]);
             }
             if(in_array(8, $params['unit'])) {
-                $cewData = $this->getAttendanceData('hr_attendance_cew', $startDate, $date, 3);
+                $cewData = $this->getAttendanceData('hr_attendance_cew', $startDate, $date, 8, $unitWiseOtEmp[8]);
             }
 
             $getOtPlan = DB::table('line_loading_hour_plan_edge as llhpe')
@@ -320,10 +324,13 @@ class GroupStatusController extends Controller
                 ->get();
             // dd($getOtPlan);
             $achieveLookup = [];
-
+            $achieveSectionOt = [];
             foreach ([1 => $mbmData, 2 => $ceilData, 3 => $aqlData, 8 => $cewData] as $unitId => $unitData) {
                 foreach ($unitData['date_wise_att'] ?? [] as $date => $obj) {
                     $achieveLookup["$unitId|$date"] = $obj;
+                }
+                foreach ($unitData['section_ot'] ?? [] as $section => $obj) {
+                    $achieveSectionOt[$section][$unitId] = $obj;
                 }
             }
 
@@ -342,6 +349,7 @@ class GroupStatusController extends Controller
                         ];
                     });
                 });
+            // dd($achieveLookup, $getOtDateUnitWise);
 
             $getOtMtdUnitWise = collect($getOtPlan)
                 ->groupBy('unit_id')
@@ -370,7 +378,7 @@ class GroupStatusController extends Controller
                         'total_achieve_ot_emp' => $achieveEmpTotal,
                     ];
                 });
-            // dd($getOtDateUnitWise, $getOtMtdUnitWise);
+            // dd($getOtMtdUnitWise);
             collect($getEmp)->map(function($q)use($mbmData, $ceilData, $aqlData, $cewData, $leave, $holidayOT, $benefit){
                 $workingHour = 0;
                 $otHour = 0;
@@ -489,7 +497,7 @@ class GroupStatusController extends Controller
             // Map over units
             $unitWiseData = collect($params['unit'])->map(function($uk) use (
                 $unitWiseEmpData, $getOtPlan, $params, $getOtDateUnitWise, 
-                $getOtMtdUnitWise, $unitMtdDataMap, $operatorSubsections
+                $getOtMtdUnitWise, $unitMtdDataMap, $operatorSubsections, $cewData
             ) {
                 $q = $unitWiseEmpData[$uk] ?? [];
 
@@ -537,7 +545,10 @@ class GroupStatusController extends Controller
                                             ? round($getOtMtdUnitWise[$uk]->avg_achieve_avg_ot - $getOtMtdUnitWise[$uk]->avg_plan_avg_ot, 2)
                                             : 0,
                 ];
-
+                if($uk == 8) {
+                    $data['day_plan_ot_hour'] = collect($q)->where('as_ot', 1)->count()*3;
+                    $data['mtd_plan_ot_hour'] = (collect($q)->where('as_ot', 1)->count()*count($cewData['date_wise_att']))*3;
+                }
                 // Add MTD OT hour and amount if available in map
                 if (isset($unitMtdDataMap[$uk])) {
                     $data['mtd_ot_hour'] = $unitMtdDataMap[$uk]['cumulativeOt'] ?? 0;
@@ -551,10 +562,11 @@ class GroupStatusController extends Controller
             $unitAttDateOt = collect($unitMtdDataMap)->mapWithKeys(function ($data, $unitId) {
                 return !empty($data['date_wise_att']) ? [$unitId => $data['date_wise_att']] : [];
             })->toArray();
-            // dd($getOtDateUnitWise);
+
             $data['type'] = 'success';
             $data['values'] = $unitWiseData;
             $data['date_ot'] = $getOtDateUnitWise;
+            $data['section_ot'] = $achieveSectionOt;
             // $data['date_absent'] = $getDateWiseAbsent;
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
@@ -670,8 +682,10 @@ class GroupStatusController extends Controller
 
         $results = [];
         foreach ($period as $date) {
-            $d = $date->toDateString();
+            array_unshift($dateRange, $date->toDateString());
+        }
 
+        foreach ($dateRange as $d) {
             // Preload once per day for all units
             $dailyAttendance = [];
             foreach ($unitTables as $unitId => $attTable) {
@@ -734,8 +748,8 @@ class GroupStatusController extends Controller
                     elseif ($isLeave) $leave++;
                     else $absent++;
                 }
-
-                $results[$d][$unitId] = [
+                $dateFormat = date('M-d', strtotime($d));
+                $results[$dateFormat][$unitId] = [
                     'unit_id'       => $unitId,
                     'total_count'   => $total,
                     'present_count' => $present,
@@ -746,6 +760,7 @@ class GroupStatusController extends Controller
                 ];
             }
         }
+
         return $results;
         /*foreach ($period as $date) {
             $d = $date->toDateString();
@@ -1130,8 +1145,9 @@ class GroupStatusController extends Controller
             ->keyBy('as_id');
     }
 
-    public function getAttendanceData($tableName, $startDate, $date, $unitId)
+    public function getAttendanceData($tableName, $startDate, $date, $unitId, $otEmp = 0)
     {
+        // 1. Get cumulative data (total hours, OT hours, OT amount)
         $data = DB::table("$tableName as m")
             ->selectRaw("
                 ROUND(SUM((TIMESTAMPDIFF(MINUTE, m.in_time, m.out_time) - m.break_minute) / 60), 2) as hours,
@@ -1142,9 +1158,14 @@ class GroupStatusController extends Controller
             ->leftJoin('hr_benefits as ben', 'b.associate_id', '=', 'ben.ben_as_id')
             ->whereBetween('m.in_date', [$startDate, $date])
             ->first();
-        
+
+        // 2. Date-wise attendance data
         $dateWiseAtt = DB::table($tableName.' as m')
-            ->selectRaw('in_date, ROUND(SUM((TIMESTAMPDIFF(MINUTE, in_time, out_time) - break_minute) / 60), 2) as hours, SUM(ot_hour) as ot_hour, AVG(ot_hour) as avg_ot, count(*) as ot_emp')
+            ->selectRaw('in_date, 
+                ROUND(SUM((TIMESTAMPDIFF(MINUTE, in_time, out_time) - break_minute) / 60), 2) as hours, 
+                SUM(ot_hour) as ot_hour, 
+                AVG(ot_hour) as avg_ot, 
+                count(*) as ot_emp')
             ->leftJoin('hr_as_basic_info as b', 'm.as_id', 'b.as_id')
             ->whereBetween('in_date', [$startDate, $date])
             ->where('b.as_ot', 1)
@@ -1152,23 +1173,107 @@ class GroupStatusController extends Controller
             ->get()
             ->keyBy('in_date');
 
+        // 3. Get section data for OT calculations
+        $getSection = collect(section_by_id())->pluck('hr_section_name', 'hr_section_id');
+
+        // 4. Section-wise OT (achieved and planned)
+        if($unitId == 8) {
+            $sectionWiseOt['WASHING'] = [
+                'name' => 'WASHING',
+                'plan_ot_hour' => 3,
+                'achive_ot_hour' => $dateWiseAtt[$date]->avg_ot ?? 0
+            ];
+        } else {
+            $resultSecOt = DB::table($tableName.' as m')
+                ->selectRaw('
+                    b.as_section_id, 
+                    SUM(ot_hour) as ot_hour,
+                    AVG(CASE WHEN b.as_ot = 1 THEN m.ot_hour END) as avg_ot,
+                    CASE 
+                        WHEN b.as_section_id IN (170,124) THEN 124
+                        WHEN b.as_section_id IN (126,168) THEN 126
+                        WHEN b.as_section_id IN (131,210,173) THEN 131
+                        WHEN b.as_section_id IN (230,143,169,147,144) THEN 147
+                        WHEN b.as_section_id IN (127,171) THEN 127
+                        ELSE 12
+                    END as section_id
+                ')
+                ->leftJoin('hr_as_basic_info as b', 'm.as_id', 'b.as_id')
+                ->where('in_date', $date)
+                ->where('b.as_ot', 1)
+                ->groupBy(DB::raw("
+                    CASE 
+                        WHEN b.as_section_id IN (170,124) THEN 124
+                        WHEN b.as_section_id IN (126,168) THEN 126
+                        WHEN b.as_section_id IN (131,210,173) THEN 131
+                        WHEN b.as_section_id IN (230,143,169,147,144) THEN 147
+                        WHEN b.as_section_id IN (127,171) THEN 127
+                        ELSE 12
+                    END
+                "))
+                ->get();
+
+            $planSectionOt = DB::table('line_loading_hour_plan_edge as llhpe')
+                ->selectRaw("
+                    SUM(llhte.ot_hour) as plan_ot_hour,
+                    SUM(llhte.ot_hour)/SUM(llhpe.man_power) as avg_ot_hour,
+                    CASE 
+                        WHEN llhpe.opr_id = 1 THEN 124
+                        WHEN llhpe.opr_id = 2 THEN 126
+                        WHEN llhpe.opr_id = 11 THEN 131
+                        WHEN llhpe.opr_id = 10 THEN 147
+                        WHEN llhpe.opr_id = 3 THEN 127
+                        ELSE 12
+                    END as section_id
+                ")
+                ->leftJoin('line_loading_hour_target_edge as llhte', 'llhpe.id', '=', 'llhte.line_loading_hour_plan_id')
+                ->where('llhte.plan_date', $date)
+                ->where('llhpe.unit_id', $unitId)
+                ->groupBy(DB::raw("
+                    CASE 
+                        WHEN llhpe.opr_id = 1 THEN 124
+                        WHEN llhpe.opr_id = 2 THEN 126
+                        WHEN llhpe.opr_id = 11 THEN 131
+                        WHEN llhpe.opr_id = 10 THEN 147
+                        WHEN llhpe.opr_id = 3 THEN 127
+                        ELSE 12
+                    END
+                "))
+                ->pluck('avg_ot_hour', 'section_id');
+
+            $sectionWiseOt = $resultSecOt->groupBy('section_id')->mapWithKeys(function ($section, $sectionKey) use ($getSection, $planSectionOt) {
+                $sectionName = $getSection[$sectionKey] ?? 'Others';
+
+                return [
+                    $sectionName => [
+                        'name' => $sectionName,
+                        'achive_ot_hour' => $section->sum('avg_ot'),
+                        'plan_ot_hour' => floatval($planSectionOt[$sectionKey] ?? 0),
+                    ]
+                ];
+            })->sortByDesc('achive_ot_hour');
+        }
+
+        // 5. Final data to return
         $cumulativeOt = $data->ot_hour??0;
         $cumulativeWorking = $data->hours??0;
         $cumulativeOtAmount = $data->ot_amount??0;
-        
+
         $att = DB::table($tableName)
             ->select('as_id', 'ot_hour', DB::raw('ROUND(((TIMESTAMPDIFF(MINUTE, in_time, out_time) - break_minute) / 60), 2) as working_hour'))
             ->where('in_date', $date)
             ->get()
             ->keyBy('as_id');
-        
+
         return [
             'cumulativeOt' => round($cumulativeOt),
             'cumulativeOtAmount' => round($cumulativeOtAmount),
             'cumulativeWorking' => $cumulativeWorking,
             'date_wise_att' => $dateWiseAtt,
-            'att' => $att
+            'att' => $att,
+            'section_ot' => $sectionWiseOt
         ];
+
     }
 
     public function getProdData($params)
@@ -1682,54 +1787,6 @@ class GroupStatusController extends Controller
             $startDate = $reportDate->copy()->startOfMonth()->toDateString();
             $endDate = $reportDate->toDateString();
             $unitIds = array_diff($request->unit, ['8']);
-            /*$dProductData = DB::table('pt_sewing_daily_line_targets as a')
-                ->join('daily_productions as d', 'd.pt_daily_line_target_id', '=', 'a.id')
-                ->leftJoin('mr_style as s', 's.stl_id', '=', 'd.stl_id')
-                ->leftJoin('hr_line as line', 'a.hr_line_id', 'line.hr_line_id')
-                ->select(
-                    'line.hr_line_name',
-                    'a.id',
-                    's.stl_id',
-                    'a.hr_floor_id',
-                    'd.prod_unit_id',
-                    'a.production_date',
-                    'a.total_man_hrs',
-                    'a.number_worker',
-                    DB::raw('SUM(d.prod_qty) as su_prod_qty'),
-                    's.production_smv',
-                    DB::raw("
-                        CASE d.prod_unit_id
-                            WHEN 1 THEN COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_production_smv, '$.mbm')) AS DECIMAL(10,2)), 0)
-                            WHEN 2 THEN COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_production_smv, '$.ceil')) AS DECIMAL(10,2)), 0)
-                            WHEN 3 THEN COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_production_smv, '$.aql')) AS DECIMAL(10,2)), 0)
-                            ELSE 0
-                        END as production_smv_ex
-                    "),
-                    DB::raw('a.total_man_hrs / NULLIF(a.number_worker, 0) as avg_w_h'),
-                    DB::raw("
-                        (
-                            (
-                                SUM(d.prod_qty) * 
-                                CASE d.prod_unit_id
-                                    WHEN 1 THEN COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_production_smv, '$.mbm')) AS DECIMAL(10,2)), 0)
-                                    WHEN 2 THEN COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_production_smv, '$.ceil')) AS DECIMAL(10,2)), 0)
-                                    WHEN 3 THEN COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_production_smv, '$.aql')) AS DECIMAL(10,2)), 0)
-                                    ELSE 0
-                                END
-                            ) / 60
-                        ) / NULLIF(a.total_man_hrs, 0) * 100 as efficiency
-                    ")
-                )
-                ->where('d.mr_operation_type_id', Line::OPR_SEWING)
-                ->where('d.status', 'Out')
-                ->whereBetween('d.prod_date', [$startDate, $endDate])
-                ->whereIn('d.prod_unit_id', $unitIds)
-                ->where('d.prod_date', $endDate)
-                ->whereIn('d.prod_unit_id', [1])
-                ->where('d.prod_qty', '>', 0)
-                ->whereNotIn('a.hr_line_id', [406, 644, 645, 646, 655, 314, 407, 408])
-                ->groupBy('a.id', 'd.prod_unit_id', 'a.production_date', 'a.total_man_hrs', 'a.number_worker')
-                ->get();*/
 
             $smvJsonKeys = [1 => '$.mbm', 2 => '$.ceil', 3 => '$.aql'];
             $smvProdCase = collect($smvJsonKeys)->map(function ($key, $unit) {
@@ -1744,8 +1801,8 @@ class GroupStatusController extends Controller
             $params['startDate'] = $startDate;
             $params['endDate'] = $endDate;
             $params['unit'] = $unitIds;
-            $getPlanEff = $this->getEffPlan($params);
-            // dd($getPlanEff);
+            $planDateUnit = [];
+            /*$getPlanEff = $this->getEffPlan($params);
             $planDateUnit = collect($getPlanEff)
                 ->groupBy('unit_date', true)
                 ->map(function ($group) {
@@ -1761,7 +1818,8 @@ class GroupStatusController extends Controller
                         'cal_plan_eff'=> $group->avg('plan_eff'),
                         'plan_eff'    => $totalManWH > 0 ? round(($totalSah / $totalManWH) * 100, 2) : 0,
                     ];
-                });
+                });*/
+            
             // dd($planDateUnit);
             
             $productData = DB::table('pt_sewing_daily_line_targets as a')
@@ -1786,8 +1844,12 @@ class GroupStatusController extends Controller
                             ELSE 0 
                         END as sah
                     "),
-                    DB::raw("a.total_man_hrs / NULLIF(a.number_worker, 0) as avg_w_h"),
+                    DB::raw('(a.mo+a.helper+a.iron_man) as actual_man_power'),
+                    DB::raw("a.total_man_hrs / NULLIF(a.mo+a.helper+a.iron_man, 0) as avg_w_h"),
                     // DB::raw("((SUM(d.prod_qty) * ($smvProdCaseSql)) / 60) / NULLIF(a.total_man_hrs, 0) * 100 as efficiency")
+                    DB::raw('(plan_target) as plan_target'),
+                    DB::raw("a.number_worker * COALESCE(a.hour, 0) as plan_man_w_h"),
+                    DB::raw("((plan_target*AVG($smvProdCaseSql)))/60 as plan_sah"),
                 )
                 ->where('a.opr_id', Line::OPR_SEWING)
                 // ->where('d.status', 'Out')
@@ -1795,13 +1857,12 @@ class GroupStatusController extends Controller
                 ->whereIn('a.hr_unit_id', $unitIds)
                 // ->where('a.production_date', $endDate)
                 // ->where('a.hr_line_id', 446)
-                // ->whereIn('a.hr_unit_id', [2])
+                // ->whereIn('a.hr_unit_id', [1])
                 ->where('a.hour', '>', 0)
                 ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
                 ->groupBy('a.id', 'a.hr_unit_id', 'a.production_date', 'a.total_man_hrs', 'a.number_worker')
                 ->get();
-            // dd($productData, collect($productData)->sum('sah'), collect($productData)->pluck('sah', 'hr_line_name'), collect($productData)->pluck('production_smv', 'hr_line_name'));
-
+            // dd($productData, $planDateUnit);
             $groupData = function ($data, $planData = null, $isMtd = false, $date = null) {
                 return $data->groupBy('prod_unit_id', true)->map(function ($group, $unitId) use ($planData, $isMtd, $date) {
                     $totalManHrs = $group->sum('total_man_hrs');
@@ -1810,37 +1871,39 @@ class GroupStatusController extends Controller
                     $planEff = 0;
                     $planTarget = 0;
 
-                    if ($planData) {
-                        if ($isMtd) {
-                            // For MTD: aggregate all available plan data for the unit
-                            $unitPlans = $planData->where('unit_id', $unitId);
-                            $planManWH = $unitPlans->sum('man_w_h');
-                            $planSah = $unitPlans->sum('sah');
+                    // if ($planData) {
+                    //     if ($isMtd) {
+                    //         // For MTD: aggregate all available plan data for the unit
+                    //         $unitPlans = $planData->where('unit_id', $unitId);
+                    //         $planManWH = $unitPlans->sum('man_w_h');
+                    //         $planSah = $unitPlans->sum('sah');
 
-                            $planEff = $planManWH > 0 ? round(($planSah / $planManWH) * 100, 2) : 0;
-                            $planTarget = $unitPlans->sum('plan_target');
-                        } elseif ($date) {
-                            // For daily: use unitId_date key
-                            $planKey = "{$unitId}_{$date}";
-                            $plan = $planData[$planKey] ?? null;
+                    //         $planEff = $planManWH > 0 ? round(($planSah / $planManWH) * 100, 2) : 0;
+                    //         $planTarget = $unitPlans->sum('plan_target');
+                    //     } elseif ($date) {
+                    //         // For daily: use unitId_date key
+                    //         $planKey = "{$unitId}_{$date}";
+                    //         $plan = $planData[$planKey] ?? null;
 
-                            $planEff = $plan['plan_eff'] ?? 0;
-                            $planTarget = $plan['plan_target'] ?? 0;
-                        }
-                    }
+                    //         $planEff = $plan['plan_eff'] ?? 0;
+                    //         $planTarget = $plan['plan_target'] ?? 0;
+                    //     }
+                    // }
 
                     return [
                         'total_man_hrs'     => round($totalManHrs),
                         'avg_w_h'           => round($group->avg('avg_w_h'), 2),
                         'avg_man_hrs'       => round($group->avg('total_man_hrs')),
-                        'number_worker'     => round($group->sum('number_worker')),
-                        'avg_number_worker' => round($group->avg('number_worker'), 2),
-                        'line_actual_eff'   => round($group->avg('efficiency'), 2),
+                        'number_worker'     => round($group->sum('actual_man_power')),
+                        'avg_number_worker' => round($group->avg('avg_w_h'), 2),
+                        // 'line_actual_eff'   => round($group->avg('efficiency'), 2),
                         'sah'               => $totalSah,
                         'prod_qty'          => $group->sum('total_prod_qty'),
                         'actual_eff'        => $totalManHrs > 0 ? round(($totalSah / $totalManHrs) * 100, 2) : 0,
-                        'plan_eff'          => $planEff,
-                        'plan_target'       => $planTarget,
+                        'plan_sah'          => round($group->sum('plan_sah'), 2),
+                        'plan_man_w_h'          => round($group->sum('plan_man_w_h'), 2),
+                        'plan_eff'          => $group->sum('plan_sah')>0&&$group->sum('plan_man_w_h')?(round(($group->sum('plan_sah')/$group->sum('plan_man_w_h'))*100, 2)):0,
+                        'plan_target'       => round($group->sum('plan_target'), 2),
                     ];
                 });
             };
@@ -1853,7 +1916,7 @@ class GroupStatusController extends Controller
                 false,
                 $endDate
             );
-
+            // dd($day, $planDateUnit);
             $mtd = $groupData(
                 $productData,
                 $planDateUnit,
@@ -1931,15 +1994,17 @@ class GroupStatusController extends Controller
 
         $smvStlCaseSql = "
             CASE o.unit_id
-                WHEN 1 THEN COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_stl_smv, '$.mbm')) AS DECIMAL(10,2)), 0)
-                WHEN 2 THEN COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_stl_smv, '$.ceil')) AS DECIMAL(10,2)), 0)
-                WHEN 3 THEN COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_stl_smv, '$.aql')) AS DECIMAL(10,2)), 0)
+                WHEN 1 THEN COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_production_smv, '$.mbm')) AS DECIMAL(10,2)), 0)
+                WHEN 2 THEN COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_production_smv, '$.ceil')) AS DECIMAL(10,2)), 0)
+                WHEN 3 THEN COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_production_smv, '$.aql')) AS DECIMAL(10,2)), 0)
                 ELSE 0
             END
         ";
 
         $ptHourSubquery = DB::table('pt_sewing_daily_line_targets as pt')
-            ->select('pt.hour')
+            ->select('pt.hour'
+                // , DB::raw('(pt.mo+pt.helper+pt.iron_man) as actual_man_power')
+            )
             ->whereColumn('pt.hr_unit_id', 'llpe.unit_id')
             ->whereColumn('pt.production_date', 'llte.plan_date')
             ->whereColumn('pt.hr_line_id', 'llpe.line_id')
@@ -1951,19 +2016,15 @@ class GroupStatusController extends Controller
             ->distinct();
 
         $mrStyle = DB::table('mr_style')
-            ->select('stl_id', 'unit_wise_stl_smv')
+            ->select('stl_id', 'unit_wise_production_smv')
             ->distinct();
 
         $data = DB::table('line_loading_plan_edge as llpe')
             ->select(
                 // 'llpe.line',
-                // 'llpe.line_id',
                 'llpe.unit_id',
                 'llte.plan_date',
-                // DB::raw("({$ptHourSubquery->toSql()}) as hour"),
-                // DB::raw("($smvStlCaseSql) as style_smv"),
                 DB::raw('SUM(plan_target) as plan_target'),
-                // DB::raw('AVG(manpower) as man_power'),
                 DB::raw("manpower * COALESCE(({$ptHourSql}), 0) as man_w_h"),
                 DB::raw("(SUM(plan_target) *AVG($smvStlCaseSql))/60 as sah"),
                 DB::raw("((SUM(plan_target) *($smvStlCaseSql))/60)/(manpower * COALESCE(({$ptHourSql}), 0))*100 as plan_eff"),
@@ -1974,25 +2035,26 @@ class GroupStatusController extends Controller
             ->leftJoinSub($mrOrder, 'o', 'llpe.order_no', '=', 'o.order_code')
             ->leftJoinSub($mrStyle, 's', 'o.mr_style_stl_id', '=', 's.stl_id')
             ->whereIn('llpe.unit_id', $unitIds)
-            // ->where('llpe.unit_id', 1)
-            // ->where('llte.plan_date', '2025-07-01')
             ->whereBetween('llte.plan_date', [$startDate, $endDate])
             ->whereNotIn('llpe.line_id', [406, 644, 645, 646])
             ->groupBy('llpe.unit_id', 'llte.plan_date', 'llpe.line_id')
             ->get();
-        $planDateUnit = collect($data)->groupby('unit_date', true)
-                ->map(function($q){
-                    return [
-                        'unit_id' => $q->pluck('unit_id')->first(),
-                        'plan_date' => $q->pluck('plan_date')->first(),
-                        'man_w_h' => $q->sum('man_w_h'),
-                        'sah' => $q->sum('sah'),
-                        'plan_target' => $q->sum('plan_target'),
-                        'cal_plan_eff' => $q->avg('plan_eff'),
-                        'plan_eff' => round(($q->sum('sah')/$q->sum('man_w_h'))*100, 2),
-                    ];
-                });
         return $data;
+        // dd($data);
+        $planDateUnit = collect($data)->groupby('unit_date', true)
+            ->map(function($q){
+                return [
+                    'unit_id' => $q->pluck('unit_id')->first(),
+                    'plan_date' => $q->pluck('plan_date')->first(),
+                    'man_w_h' => $q->sum('man_w_h'),
+                    'sah' => $q->sum('sah'),
+                    'plan_target' => $q->sum('plan_target'),
+                    'cal_plan_eff' => $q->avg('plan_eff'),
+                    'plan_eff' => round(($q->sum('sah')/$q->sum('man_w_h'))*100, 2),
+                ];
+            });
+
+        return $planDateUnit;
     }
 
     public function getPlanData($params)

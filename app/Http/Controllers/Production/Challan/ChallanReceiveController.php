@@ -91,7 +91,7 @@ class ChallanReceiveController extends Controller
             });
             $explodedPath = explode('/', $exportedFilePath);
             $fileName = $explodedPath[count($explodedPath) - 1];
-            return response()->json(['download' => config('app.url').'/'.$fileName]);
+            return response()->json(['download' => config('app.url').$fileName]);
         }
 
         if ($request->per_page == 'All' && $query->count() > 0) {

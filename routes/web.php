@@ -275,6 +275,7 @@ Route::group(['middleware' => 'auth'], function(){
     include('modules/os.php');
     include('modules/mcontrading.php');
     include('modules/wash.php');
+    include('modules/audit.php');
     // include('modules/cutting.php');
 
 

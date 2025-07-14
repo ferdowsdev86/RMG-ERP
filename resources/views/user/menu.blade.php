@@ -141,6 +141,12 @@
          </li>
          @endif
 
+         @if($user->hasRole('Super Admin'))
+         <li>
+            <a href="{{ url('/audit') }}" class="iq-waves-effect"><i class="las la-image"></i><span>Audit</span></a>
+         </li>
+         @endif
+
 
          @if($user->hasRole('Super Admin') || auth()->user()->can('Bank Setup'))
          <li class="menu-level @if(in_array($segment1,['bank_account','bank-interest','psf','bf-dad','others-withdraw','uom_convertion','bank-coa','monthly-expense'])) active @endif">

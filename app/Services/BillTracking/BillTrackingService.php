@@ -689,6 +689,7 @@ class BillTrackingService
                     return $data;
                 }
                 $journal = $this->financeService->saveLedgerEntries(5, $journal_date, 1, '', 'Courier ('.$crr_name.') Bill Payment :: Bill No - '. $billReceive->invoice_no . $bank_name . $supplier_name, $items,  $exchangeRateId , 0, 0, 0, 0, $json_data);
+                // dd($journal);
                 if($journal['success'] == true){
                     $data['entry'] = $journal['entry'];
                     if($billReceive->supplier_id > 0){
@@ -801,6 +802,7 @@ class BillTrackingService
                     $data['vat_tax_entry'] = $vat_tax_journal['entry'];
                     $data['entry'] = $vat_tax_journal['entry'];
                     $data['random_code'] = $vat_tax_journal['random_code'];
+                    // dd($data);
                     if($vat_tax_journal['success'] == true)
                     {
                         $supplier_ledger = (object)[

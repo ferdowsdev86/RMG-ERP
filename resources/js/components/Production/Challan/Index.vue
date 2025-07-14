@@ -445,13 +445,13 @@ import moment from "moment-timezone";
                     title: "Custom Datatable",
                     responseData: [],
                     columns: [
-                        {
+                        /*{
                             title: "SL",
                             type: "sl",
                             isVisible: true,
                             orderable: true,
                             textAlign: "center",
-                        },
+                        },*/
                         {
                             title: "Challan NO",
                             type: "text",

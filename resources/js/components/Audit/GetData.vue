@@ -112,7 +112,7 @@
                                     </tr>
                                     <tr v-else v-for="(dt, i) in entryData" :key="i">
                                         <td class="text-center">{{ i+1 }}</td>
-                                        <td>
+                                        <td class="text-center">
                                             <a v-if="attributes.entry_edit" :href="`/audit/entries/${dt.id}/edit`" class="btn btn-sm btn-outline-primary">
                                                 <i class="fa fa-edit"></i>
                                             </a>

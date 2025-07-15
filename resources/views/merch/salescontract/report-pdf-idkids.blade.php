@@ -182,6 +182,7 @@
                         <td width="50%" style="border-bottom: 0 !important;  padding-bottom: 0 !important;">
                             <br />
                             <p ><b>SUPPLIER'S BANK</b></p>
+                            @if($sales->season_id < 233)
                             <p>BANK DETAILS</p>
                             <p>Dhaka Bank Ltd</p> 
                             <p>CPC Trade Operations,Holding No:71, Road No :13</p>
@@ -189,6 +190,11 @@
                             <p>Acc no. 2231000005891</p>
                             <p>Swift Code DHBLBDDH</p>
                             <p>Bank Code BIN No. 000449599-0103</p>
+                            @else
+                            <p>BANK DETAILS</p>
+                            <p>THE HSBC LTD.</p>
+                            <p>186 BIR UTTAM MIR SHAWKAT ALI ROAD, TEJGAON I/A, DHAKA-1208, BANGLADESH </p>
+                            @endif
                         </td>
                         <td width="15%" style="border-bottom: 0 !important; text-align: right; padding-bottom: 0 !important;"></td>
                         <td width="35%" style="border-bottom: 0 !important; text-align: left; padding-top: 30px !important; padding-bottom: 0 !important;">

@@ -256,7 +256,7 @@ export default {
     methods: {
         async getEntryList(url){
             this.dataLoading = true;
-            this.entryData = [];
+            this.entryData = []; 
             await axios.get((url ? url : '/accounting/get-entry-list'), { params: Object.assign(this.options.request, this.options.filter) })
             .then((rsp) => {
                 console.log(rsp);

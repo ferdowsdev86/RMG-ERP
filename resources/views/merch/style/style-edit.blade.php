@@ -114,6 +114,13 @@
         transition: left 0.7s;
         -webkit-transition: left 2s;
     }
+    .remove-stone-type{
+        position: absolute;
+        top: -15px;
+        right: -10px;
+        z-index: 99999;
+        color: #FF0000;
+    }
 </style>
 @endpush
 @section('main-content')
@@ -590,9 +597,16 @@
                                  <div id="show_selected_stone_type" class="mb-3">
                                     <h4 class="border-bottom mb-2"> List of Stone Type </h4>
                                     <div class='row'>
-                                    @foreach($selectedStones as $selectedStone)
-                                        <div class="col-lg-6 stone-type-remove"><div class="d-flex align-items-center justify-content-between border-1 px-2 py-1">{{ $selectedStone->stone_name }}<input type="hidden" name="stone[]" class="stoneType" value="{{ $selectedStone->mr_cat_item_id }}"><i class="fa fa-times-circle remove-stone-type float-right fa-2x"></i></div></div>
-                                    @endforeach
+                                        @foreach($selectedStones as $selectedStone)
+                                        <div class="col-lg-6 stone-type-remove mb-4">
+                                            <div class="border-1 px-3 py-1">
+                                                {{ $selectedStone->sub_cat_name }}
+                                                <span class="float-right">{{ $selectedStone->stone_name }}</span>
+                                                <input type="hidden" name="stone[]" class="stoneType" value="{{ $selectedStone->mr_cat_item_id }}">
+                                                <i class="fa fa-times-circle remove-stone-type float-right fa-2x"></i>
+                                            </div>
+                                        </div>
+                                        @endforeach
                                     </div>
                                  </div>
                                 <!-- selected stone data end -->
@@ -868,7 +882,7 @@
                             @endif
                         <li>
                             <label class="mb-0">
-                                <input type="checkbox" name="stone_types[]" class="stone_types stone_types_{{ $item['id'] }}" value="{{ $item['id'] }}" label="{{ $item['name'] }}" {{ $selectedStoneType }}> {{ $item['name'] }}
+                                <input type="checkbox" name="stone_types[]" class="stone_types stone_types_{{ $item['id'] }}" value="{{ $item['id'] }}" sub_cat="{{ $stone_type['sub_cat'] }}" label="{{ $item['name'] }}" {{ $selectedStoneType }}> {{ $item['name'] }}
                             </label>
                         </li>
                         @endforeach
@@ -899,7 +913,7 @@
     $(document).on("click", "#stoneTypeSelections", function(){
         var cont = "";
         $(".stone_types:checked").each(function(){
-            cont += '<div class="col-lg-6 stone-type-remove"><div class="d-flex align-items-center justify-content-between border-1 px-2 py-1">'+$(this).attr('label')+'<input type="hidden" name="stone[]" class="stoneType" value="'+$(this).val()+'"><i class="fa fa-times-circle remove-stone-type float-right fa-2x"></i></div></div>';
+            cont += '<div class="col-lg-6 stone-type-remove mb-4"><div class="border-1 px-2 py-1">'+$(this).attr('sub_cat')+' <span class="float-right">'+$(this).attr('label')+'</span><input type="hidden" name="stone[]" class="stoneType" value="'+$(this).val()+'"><i class="fa fa-times-circle remove-stone-type float-right fa-2x"></i></div></div>';
         });
         
         $("#stoneTypeModal").modal("hide");

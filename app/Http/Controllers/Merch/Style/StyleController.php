@@ -564,12 +564,14 @@ class StyleController extends Controller
 
         $selectedStones = DB::table("mr_stl_stone_type AS s")
             ->leftJoin("mr_cat_item AS w", "w.id", "s.mr_cat_item_id")
+            ->leftJoin("mr_material_sub_cat AS sub_cat", "sub_cat.msubcat_id", "w.mr_material_sub_cat_id")
             ->where("s.mr_style_stl_id", $id)
             ->select([
                 "s.id",
                 "s.mr_cat_item_id",
                 "w.item_name as stone_name",
                 "w.id as stone_id",
+                'sub_cat.msubcat_name as sub_cat_name'
             ])
             ->get();
 
@@ -5369,12 +5371,14 @@ class StyleController extends Controller
             //stone types
             $selectedStones = DB::table("mr_stl_stone_type AS s")
             ->leftJoin("mr_cat_item AS w", "w.id", "s.mr_cat_item_id")
+            ->leftJoin("mr_material_sub_cat AS sub_cat", "sub_cat.msubcat_id", "w.mr_material_sub_cat_id")
             ->where("s.mr_style_stl_id", $id)
             ->select([
                 "s.id",
                 "s.mr_cat_item_id",
                 "w.item_name as stone_name",
                 "w.id as stone_id",
+                'sub_cat.msubcat_name as sub_cat_name'
             ])
             ->get();  
 

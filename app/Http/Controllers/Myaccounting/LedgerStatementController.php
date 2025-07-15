@@ -581,6 +581,8 @@ class LedgerStatementController extends Controller{
         $title = 'Ledger Statement - Report';
 
         $chart_of_account_id = request()->has('chart_of_account_id') ? request()->get('chart_of_account_id') : 0;
+        $supplier_id = request()->has('supplier_id') ? request()->get('supplier_id') : 0;
+        // dd(3);
         $hr_unit_id = request()->has('hr_unit_id') ? request()->get('hr_unit_id') : 0;
         $currency_id = request()->has('currency_id') ? request()->get('currency_id') : 0;
         $report_type = request()->has('report_type') ? request()->report_type : '';
@@ -639,7 +641,8 @@ class LedgerStatementController extends Controller{
                 'entryType',
                 'items.chartOfAccount.accountGroup.accountClass',
                 'items.costCentre',
-                'items.costCentre.unit'
+                'items.costCentre.unit',
+                'supplierLedgers'
             ])
             ->whereBetween('date', [$from, $to])
             ->whereHas('items', function($query) use($chart_of_account_id, $cost_centres){
@@ -648,6 +651,14 @@ class LedgerStatementController extends Controller{
                     $query->whereIn('cost_centre_id', $cost_centres)
                     ->orWhereIn('sub_cost_center_id', $cost_centres);
                 }
+            })
+            ->when($supplier_id, function($q) use($supplier_id){
+                $q->whereHas('supplierLedgers', function($p) use($supplier_id){
+                    // dd($supplier_id);
+                    $sup_exp = explode("_", $supplier_id);
+                    $p->where('supplier_id', $sup_exp[0])
+                    ->where('supplier_type', $sup_exp[1]);
+                });
             })
             ->whereIn('unit_id', $hr_unit_id);
             // ->whereHas('items.costCentre.unit', function($query) use($hr_unit_id){

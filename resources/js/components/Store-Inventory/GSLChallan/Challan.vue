@@ -134,14 +134,14 @@
                             <table class="table table-bordered table-sm" style="width: 25%;float: left;">
                                 <tbody>
                                     <tr>
-                                        <td><b>Shrinkage</b></td>
-                                        <td><b>No. off Rolls</b></td>
-                                        <td><b>Qty (Yds)</b></td>
+                                        <td style="text-align: center;"><b>Shrinkage</b></td>
+                                        <td style="text-align: center;"><b>No. off Rolls</b></td>
+                                        <td style="text-align: center;"><b>Qty (Yds)</b></td>
                                     </tr>
                                     <tr v-for="(sg,i) in shrinkage_group" :key="i">
-                                        <td>{{ sg.sg }}</td>
-                                        <td>{{ sg.roll }}</td>
-                                        <td>{{ sg.qty }}</td>
+                                        <td style="text-align: center;">{{ sg.sg }}</td>
+                                        <td style="text-align: center;">{{ sg.roll }}</td>
+                                        <td style="text-align: right;">{{ sg.qty }}</td>
                                     </tr>
                                 </tbody>
                             </table>

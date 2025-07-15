@@ -328,7 +328,7 @@ class TopSheetController extends Controller
         //     throw new UserDisplayableException("Plan missing on date: " . $fields->production_date);
         // }
 
-        $currentDaysPlan = $dateWisePlan[$fields->production_date] ? $dateWisePlan[$fields->production_date]->groupBy(['line_id', 'style_no']) : [];
+        $currentDaysPlan = isset($dateWisePlan[$fields->production_date]) ? $dateWisePlan[$fields->production_date]->groupBy(['line_id', 'style_no']) : [];
 
         $stlWisePlanCm = $planEdge->groupBy('style_no')->map(function ($q) {
             return $q->first()->cm;

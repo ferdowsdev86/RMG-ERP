@@ -1051,6 +1051,31 @@ class SupplierLedgerController extends Controller
     //14=Receivable Local Supplier,
     //15=License Renewal Suppliers,
     //16=MCon Trading Suppliers
+
+    public function getLedgerSuppliers($coa_id){
+        $qry = SupplierLedgers::where('coa_id', $coa_id)
+        ->where('entry_id', '>', 0)
+        ->select(
+            'supplier_id',
+            'supplier_type',
+            DB::raw("CONCAT(supplier_id, '_', supplier_type) as sup_group")
+        )
+        ->groupBy(DB::raw("CONCAT(supplier_id, '_', supplier_type)"))
+        ->get()
+        ->keyBy('sup_group');
+        $sups = $this->getSuppliers2();
+        $arr = [];
+        foreach($qry as $ftc){
+            if(isset($sups[$ftc->sup_group]) && $sups[$ftc->sup_group]['id'] == $ftc->sup_group){
+                $arr[] = [
+                    'id' => $ftc->sup_group,
+                    'name' => $sups[$ftc->sup_group]['name']
+                ];
+            }
+        }
+        return $arr;
+    }
+
     public function getSuppliers2($fcl = null){
         $sup1 = DB::table('mr_supplier as s')
             ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.sup_id')

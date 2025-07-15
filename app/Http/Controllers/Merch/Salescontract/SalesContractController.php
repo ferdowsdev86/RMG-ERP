@@ -3411,7 +3411,8 @@ class SalesContractController extends Controller
             ->where("cm_sales_contract_amend_id",$last_amend_id)
             ->where("order_type",'!=', 2)
             ->get();
-
+            
+            // dd($sales_order_info);
             $amend_info = DB::table("cm_sales_contract_amend")
             ->where("id",$last_amend_id)
             ->first();
@@ -3503,6 +3504,13 @@ class SalesContractController extends Controller
 
             $sales->total_qty = collect($sales_order)->sum("total_po_qty");
             $sales->total_value = collect($sales_order)->sum("contract_value");
+            $sales->season_id = 0;
+            $getOrder = collect($sales_order)->whereNotNull('mr_order_entry_order_id')->pluck("mr_order_entry_order_id")->first();
+            if(!empty($getOrder)) {
+                $seasonIds = DB::table('mr_order_entry')->where('order_id', $getOrder)->pluck('mr_season_se_id')->first();
+                $sales->season_id = $seasonIds;
+            }
+            // dd($sales_order);
 
         }
         elseif ($sales->mr_buyer_b_id == 49) {
@@ -4388,6 +4396,8 @@ class SalesContractController extends Controller
             $colorList = material_color_by_id();
             $po_list = array_column($sales_order_info->toArray(), "po_info");
 
+            // dd(po_list);
+
             $po_info = [];
             $poData = [];
 
@@ -4838,6 +4848,7 @@ class SalesContractController extends Controller
         }
         elseif ($sales->mr_buyer->b_id == 134)
         {
+            // dd($sales);
             $pdf = PDF::loadView("merch.salescontract.report-pdf-idkids",compact("sales", "sales_order"));
             $pdf->output();
             $dom_pdf = $pdf->getDomPDF();

@@ -99,10 +99,13 @@
                                                             
                                                         </button>
                                                         <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                                            <!-- <a class="dropdown-item"  :href="`/wash/booking/${dt.id}/edit`">
+                                                            <a v-if="dt.cm_pi_master_id == null" class="dropdown-item" :href="`/wash/booking/${dt.id}/edit`" target="_blank">
                                                                 <i class="fa fa-edit"></i> Edit
-                                                            </a> -->
-                                                            <a class="dropdown-item" :href="`/wash/booking-pi/create/${dt.id}`">
+                                                            </a>
+                                                            <a class="dropdown-item" :href="`/wash/booking/${dt.id}`" target="_blank">
+                                                                <i class="fa fa-eye"></i> View
+                                                            </a>
+                                                            <a v-if="dt.cm_pi_master_id == null" class="dropdown-item" :href="`/wash/booking-pi/create/${dt.id}`">
                                                                 <i class="fa fa-plus-circle"></i> PI Create
                                                             </a>
                                                         </div>

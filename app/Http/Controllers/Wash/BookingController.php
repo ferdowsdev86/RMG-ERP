@@ -15,6 +15,15 @@ class BookingController extends Controller{
     	return view('wash.booking.index');
     }
 
+    public function show($id){
+        return 'show - '. $id;
+    }
+
+    public function edit($id){
+        $data['info'] = BookingMaster::find($id);
+        return view ('wash.booking.edit');
+    }
+
     public function create(Request $req){
         if($req && $req->req_data){
             $booking_status = $req->booking_status;
@@ -155,6 +164,7 @@ class BookingController extends Controller{
             'bm.booking_no',
             'bm.booking_qty as qty',
             'bm.booking_value as value',
+            'bm.cm_pi_master_id',
             'unit.hr_unit_short_name as unit',
             'buyer.b_name as buyer',
             'supplier.sup_name as supplier',

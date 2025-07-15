@@ -1092,7 +1092,9 @@ class StoreIssueController extends Controller
                                         $q->where('r.item_type', 2);
                                     }
                                 case 'requisition_category':
-                                    if($value == 4){
+                                    if($value == 5){
+                                        $q->where('r.requisition_type', 5);
+                                    } else if($value == 4){
                                         $q->where('r.requisition_type', 4);
                                     }elseif($value == 3){
                                         $q->where('r.requisition_type', 3);
@@ -1128,7 +1130,9 @@ class StoreIssueController extends Controller
             $filename = 'Pending-issue-list.xlsx';
             $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($buyer, $itemCat, $user) {
                 $requisition_category = 'Bulk';
-                if ($row->requisition_type == 4) {
+                if ($row->requisition_type == 5) {
+                    $requisition_category = 'Sample';
+                }else if ($row->requisition_type == 4) {
                     $requisition_category = 'FTL';
                 }else if ($row->requisition_type == 3) {
                     $requisition_category = 'Size Side';
@@ -1236,7 +1240,9 @@ class StoreIssueController extends Controller
                 $q->delivery_status = 1;
             }
             $q->requisition_category = 'Bulk';
-            if ($q->requisition_type == 4) {
+            if ($q->requisition_type == 5) {
+                $q->requisition_category = 'Sample';
+            }else if ($q->requisition_type == 4) {
                 $q->requisition_category = 'FTL/Initial';
             }else if ($q->requisition_type == 3) {
                 $q->requisition_category = 'Size Side';

@@ -97,7 +97,10 @@ if(!function_exists('compliance_sub_category_by_id')){
 
 if(!function_exists('requisition_category_by_type')){
     function requisition_category_by_type($type) {
-        if($type == 4){
+        if ($type == 5) {
+            $requisition_category = 'Sample';
+        }
+        else if($type == 4){
             $requisition_category = 'FTL';
         }else if($type == 3){
             $requisition_category = 'Size Side';

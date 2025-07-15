@@ -710,6 +710,7 @@ class FabricInitialInventoryController extends Controller
                 $colors = collect($request->colors)->where('deletable', true)->all();
                 $total_color = count($colors);
                 $dataTest = [];
+                $rollId = [];
                 foreach ($colors as $key => $value) {
 
                     $color = FabricColor::updateOrCreate(['id' => $value['id']], [
@@ -1074,6 +1075,7 @@ class FabricInitialInventoryController extends Controller
                 // }
 
                 // dd($gateIn->pi_type == 1);
+                // dd($rollId);
                 if($gateIn->pi_type == 1) {   /// this block only for Used FOC
                     $this->FOCGatInDataStore($request,  $gateIn, $rollId);
                 }
@@ -1113,6 +1115,12 @@ class FabricInitialInventoryController extends Controller
 
     public function FOCGatInDataStore(Request $request, $gateIn = null, $rollId = null)  /// this block only for Used FOC
     {
+        $rolls = [];
+        foreach($request->colors as $color) {
+            foreach ($color['rolls'] as $roll) {
+                $rolls[] = $roll['roll_no'];
+            }
+        }
         $input = $request->all();
         // dd($input);
         $data['type'] = 'error';
@@ -1120,8 +1128,9 @@ class FabricInitialInventoryController extends Controller
         $data['type'] = 'error';
         $ware_houses = DB::table('mbm_store_inventory.st_warehouse')->select('id', 'name')->get()->keyBy('unit_id');
         $bins = DB::table('mbm_store_inventory.st_bin')->select('name', 'id','warehouse_id')->get()->keyBy('warehouse_id');
-        $rollId = collect($rollId)->pluck('id');
-        $rollInfo = FabricColorRoll::wherein('id',$rollId)->get();
+        // $rollId = collect($rollId)->pluck('id');
+        $rollInfo = FabricColorRoll::whereIn('roll_no',$rolls)->get();
+        // dd($rollInfo);
 
         $gateIn = DB::table('mbm_store_inventory.gate_in')->where('id',collect($rollInfo)->first()['gi_id'])->first();
 

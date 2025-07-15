@@ -36,7 +36,7 @@
                 <form action="{{ url('accounting/ledger-statement') }}" method="get" accept-charset="utf-8" id="report-form">
                     <input type="hidden" name="report_type" id="report_type" value="report">
                     <div class="row">
-                        <div class="col-md-4 col-sm-6">
+                        <div class="col-md-2 col-sm-6">
                             <select name="hr_unit_id[]" id="hr_unit_id" style="width: 100%" class="form-control" multiple>
                                 <option value="">Select Please</option>
                                 <option value="all">Select All</option>
@@ -48,7 +48,7 @@
                             </select>
                             <label for="type" class="custom-input-label"><strong>{{ __('Unit') }}:</strong></label>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <div class="form-group" id="cost_centers">
                                 <select name="cost_centre" id="cost_center_id" class="form-control"></select>
                                 <label class="custom-input-label"><strong>Cost Center</strong></label>
@@ -67,6 +67,11 @@
                                     {{-- json_encode(getAllGroupAndLedgers2()) --}}
                                 </select>
                                 <label for="chart_of_account_id" class="custom-input-label"><strong>Ledger Account</strong></label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group" id="get_ledger_suppliers">
+                                <select class='form-control' name="supplier_id" id='supplier_id'></select>
                             </div>
                         </div>
                     </div>
@@ -189,14 +194,38 @@ $(document).on("change", "#hr_unit_id", function(){
     });
 });
 
-$(document).on('click','#printBtn',function()
-    {
-        var base_url = window.location.origin;
-        var print = new SimplePrint({
-            styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/finance/journal.css"],
-        });
-
-        print.render(document.getElementById("printArea"));
+$(document).on('click','#printBtn',function(){
+    var base_url = window.location.origin;
+    var print = new SimplePrint({
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/finance/journal.css"],
     });
+
+    print.render(document.getElementById("printArea"));
+});
+
+$(document).on("change", "#chart_of_account_id", function(){
+    var selected_coa = $("#chart_of_account_id option:selected").val();
+    console.log(selected_coa);
+    $.ajax({
+        url: "{{ url('accounting/get-ledger-suppliers') }}/"+selected_coa,
+        method: "GET",
+        beforeSend: function(){
+
+        },
+        success: function(rsp){
+            console.log(rsp);
+            var get_suppliers = "<option value=''>Select</option>";
+            $(rsp).each(function(){
+                console.log(this.id+', '+this.name);
+                get_suppliers += "<option value='"+this.id+"'>"+ this.name + "</option>";
+            });
+            
+            $("#supplier_id").html(get_suppliers);
+        },
+        error: function(err){
+            console.log(err);
+        }
+    });
+});
 </script>
 @endpush

@@ -523,10 +523,10 @@ class DayEfficiencyController extends Controller
                     // dump('--');
                     // dd($line_loading_plan_l_s[$r[0]->hr_line_id][$r[0]->stl_no]->sum('plan_target')??0, $r, $d);
                     // dd($d['production_smv'] ?? 0 * $d['plan_target']??0);
-                    
-                    $d['plan_target'] = (!empty($line_loading_plan_l_s[$r[0]->hr_line_id]) && !empty($line_loading_plan_l_s[$r[0]->hr_line_id][$r[0]->stl_no])) 
+                    // dd($d);
+                    /*$d['plan_target'] = (!empty($line_loading_plan_l_s[$r[0]->hr_line_id]) && !empty($line_loading_plan_l_s[$r[0]->hr_line_id][$r[0]->stl_no])) 
                                             ? $line_loading_plan_l_s[$r[0]->hr_line_id][$r[0]->stl_no]->sum('plan_target')
-                                            : 0;
+                                            : 0;*/
 
                     if (!isset($totalPlanTarget[$d['hr_line_id']])) {
                         $totalPlanTarget[$d['hr_line_id']] = [];

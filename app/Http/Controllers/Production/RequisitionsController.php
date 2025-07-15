@@ -36,6 +36,7 @@ class RequisitionsController extends Controller
         )->get();
         $data["units"] = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
         $data["types"] = 2;
+        $data['is_foc'] = true;
         return view("production.foc-requisition.requisition_list", compact("data"));
     }
 
@@ -151,9 +152,9 @@ class RequisitionsController extends Controller
             $totalReqQty = 0;
             foreach ($request->items as $items) {
                 foreach ($items['values'] as $key => $value) {
-                    if($request->requisition_type == 2){
+                    if($request->requisition_type == 2 || $request->requisition_type == 5){
                         $reqGarment = collect($value['shrinkage_width'])->sum('qty')??0;
-                    }else{
+                    } else {
                         $reqGarment = collect($value['shrinkage_width'])->sum('pcs')??0;
                     }
 

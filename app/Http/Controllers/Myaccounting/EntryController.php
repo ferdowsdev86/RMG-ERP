@@ -242,6 +242,11 @@ class EntryController extends Controller
                 $r->where('code', $e->ledger_code);
             });
         })
+        ->when($e->coa_id, function($q) use ($e){
+            $q->whereHas('items', function($r) use ($e){
+                $r->whereIn('chart_of_account_id', $e->coa_id);
+            });
+        })
         ->when($e->cheque_no, function($q) use ($e){
             $q->where('notes', 'like', '%'.$e->cheque_no.'%');
             $q->whereHas('items', function($r) use ($e){
@@ -262,6 +267,9 @@ class EntryController extends Controller
         })
         ->when($e->from_date && $e->date, function($q) use ($e){
             $q->whereBetween('date', [$e->from_date, $e->to_date]);
+        })
+        ->when(isset($e->is_audit), function($q) use ($e){
+            $q->where('tr_to_audit', 0);
         })
         ->orderBy('date', 'desc');
 

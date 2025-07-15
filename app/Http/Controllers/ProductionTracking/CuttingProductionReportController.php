@@ -12,6 +12,7 @@ use App\Http\Controllers\Controller;
 use App\Exports\DailyProduction\CuttingProductionReportExcel;
 use App\Models\Hr\Unit;
 use App\Models\ProductionTracking\Laysheet;
+use Illuminate\Support\Facades\Cache;
 
 class CuttingProductionReportController extends Controller
 {
@@ -73,10 +74,183 @@ class CuttingProductionReportController extends Controller
                 ->first()->hr_floor_name;
             }
 
-            $headerData =  ['unit_name'=>$unitName, 'production_date'=>date("d-M-y", strtotime($request->production_date)),'floor_name'=>$floorName];
+            $buyers = Cache::remember("buyers", now()->addHours(24), function () {
+                return DB::table('mr_buyer')->pluck('b_name', 'b_id')->toArray();
+            });
 
+            $productionDate = $request->production_date;
 
-            $operations = DB::table('mr_operation')->pluck('opr_name','opr_id');
+            $cuttingProductionData = DB::table('daily_productions as dp')
+            ->select('dp.prod_date','dp.clr_qty',
+            'o.mr_buyer_b_id as b_id','dp.order_id','o.order_code', 'p.po_id', 'p.po_no', 'p.po_qty',
+            'dp.os_order_id','os.os_order_code','dp.e_stl_no as stl_no','dp.prod_unit_id',
+            'p.po_ex_fty','dp.clr_id','dp.stl_id', 'dp.prod_qty','dp.reject_qty', 'dp.status','dp.mr_operation_type_id',
+            DB::raw("CONCAT(p.po_id,'_',dp.order_id,'_',IFNULL(dp.os_order_id,0)) as po_order_os_order"),
+            DB::raw("CONCAT(dp.order_id,'_',IFNULL(dp.os_order_id,0)) as order_key"),
+            DB::raw("REPLACE(dp.e_stl_no,' ','-') as stl_key"),
+              DB::raw("CONCAT(dp.prod_unit_id,'_',REPLACE(dp.e_stl_no,' ','-'),'_',dp.order_id,'_',IFNULL(dp.os_order_id,0),'_',dp.po_id) as group_key")
+            )
+            ->leftJoin('pt_sewing_daily_line_targets as pt','dp.pt_daily_line_target_id', 'pt.id')
+            ->leftJoin('mr_order_entry as o', 'o.order_id', 'dp.order_id')
+            ->leftJoin('mbm_os.os_orders as os', 'dp.os_order_id', 'os.id')
+            ->leftJoin('mr_purchase_order as p', 'p.po_id', 'dp.po_id')
+            ->when($request->unit_id, function($q) use ($request){
+                $q->where('dp.prod_unit_id',$request->unit_id);
+            })
+            ->when($request->buyer_id, function($q) use ($request){
+                if($request->buyer_id == 186)
+                {
+                    $q->where('os.buyer_id',16)->whereNotNull('dp.os_order_id');
+                }else{
+                    $q->where('o.mr_buyer_b_id',$request->buyer_id)->whereNull('dp.os_order_id');
+                }
+            })
+            ->when($request->stl_id, function($q) use ($request){
+                $q->where('dp.stl_id',$request->stl_id);
+            })
+            ->when($request->order_id, function($q) use ($request){
+                $q->where('dp.order_id',$request->order_id);
+            })
+            ->when($request->os_order_id, function($q) use ($request){
+                $q->where('dp.os_order_id',$request->os_order_id);
+            })
+            ->when($request->po_no, function($q) use ($request){
+                $q->where('po.po_no','LIKE',"%{$request->po_no}%");
+            })
+            ->when($productionDate, function($q) use ($productionDate){
+                $q->where('dp.prod_date', '<=', $productionDate);
+            })
+            ->when($request->floor_id, function($q) use ($request){
+                $q->where('pt.hr_floor_id',$request->floor_id);
+            })
+            ->when($request->from_delivery_date && $request->to_delivery_date, function($q) use ($request){
+                $q->where('po.po_ex_fty',[$request->from_delivery_date,$request->to_delivery_date]);
+            })
+            ->when(count($request->stl_ids) > 0, function($q) use ($request){
+                $q->whereIn('dp.stl_id',$request->stl_ids);
+            })
+            ->where('dp.mr_operation_type_id', 1)
+            ->where('dp.status','Out')
+            ->where('p.cutting_close_status', false)
+            ->orderBy('o.mr_buyer_b_id','asc')
+            ->orderBy('o.order_id','asc')
+            ->get();
+
+            $sewingInproductionData = DB::table('daily_productions as dp')
+            ->select('dp.prod_date','dp.clr_qty',
+            'o.mr_buyer_b_id as b_id','dp.order_id','o.order_code', 'p.po_id', 'p.po_no', 'p.po_qty',
+            'dp.os_order_id','os.os_order_code','dp.e_stl_no as stl_no','dp.prod_unit_id',
+            'p.po_ex_fty','dp.clr_id','dp.stl_id', 'dp.prod_qty','dp.reject_qty', 'dp.status','dp.mr_operation_type_id',
+            // 'sc.is_'.$opr.'_close',
+            // DB::raw("DATE_FORMAT(sc.".$opr."_close_at,'%Y-%m-%d') as close_date"),
+            DB::raw("CONCAT(p.po_id,'_',dp.order_id,'_',IFNULL(dp.os_order_id,0)) as po_order_os_order"),
+            DB::raw("CONCAT(dp.order_id,'_',IFNULL(dp.os_order_id,0)) as order_key"),
+            DB::raw("REPLACE(dp.e_stl_no,' ','-') as stl_key"),
+            DB::raw("CONCAT(dp.prod_unit_id,'_',REPLACE(dp.e_stl_no,' ','-'),'_',dp.order_id,'_',IFNULL(dp.os_order_id,0),'_',dp.po_id) as group_key")
+            )
+            ->leftJoin('mr_order_entry as o', 'o.order_id', 'dp.order_id')
+            ->leftJoin('mbm_os.os_orders as os', 'dp.os_order_id', 'os.id')
+            ->leftJoin('mr_purchase_order as p', 'p.po_id', 'dp.po_id')
+            ->when($request->unit_id, function($q) use ($request){
+                $q->where('dp.prod_unit_id',$request->unit_id);
+            })
+            ->when($request->buyer_id, function($q) use ($request){
+                    if($request->buyer_id == 186)
+                {
+                    $q->where('os.buyer_id',16)->whereNotNull('dp.os_order_id');
+                }else{
+                    $q->where('o.mr_buyer_b_id',$request->buyer_id)->whereNull('dp.os_order_id');
+                }
+            })
+            ->when($request->stl_id, function($q) use ($request){
+                $q->where('dp.stl_id',$request->stl_id);
+            })
+            ->when($request->order_id, function($q) use ($request){
+                $q->where('dp.order_id',$request->order_id);
+            })
+            ->when($request->os_order_id, function($q) use ($request){
+                $q->where('dp.os_order_id',$request->os_order_id);
+            })
+            ->when($request->po_no, function($q) use ($request){
+                $q->where('po.po_no','LIKE',"%{$request->po_no}%");
+            })
+            ->when($request->from_delivery_date && $request->to_delivery_date, function($q) use ($request){
+                $q->where('po.po_ex_fty',[$request->from_delivery_date,$request->to_delivery_date]);
+            })
+            ->when($productionDate, function($q) use ($productionDate){
+                $q->where('dp.prod_date', '<=', $productionDate);
+            })
+            ->when(count($request->stl_ids) > 0, function($q) use ($request){
+                $q->whereIn('dp.stl_id',$request->stl_ids);
+            })
+            ->where('dp.mr_operation_type_id', 2)
+            ->where('dp.status','In')
+            ->where('p.cutting_close_status', false)
+            ->get();
+
+            $productionData = collect($cuttingProductionData)->merge($sewingInproductionData);
+
+            $clrIds = $productionData->pluck('clr_id')->unique()->filter()->all();
+            $colors = DB::table('mr_material_color')->whereIn('clr_id',$clrIds)->pluck(DB::raw("(CASE WHEN clr_addt_name IS NOT NULL THEN CONCAT(clr_name,' (',clr_addt_name,')') ELSE clr_name END) as clr_name"),"clr_id")->toArray();
+
+            $unit_data = [
+                'unit_name'=>$unitName,
+                'date'=>date("d-M-y", strtotime($productionDate)),
+                'floor_name'=>$floorName,
+                'po_list'    => [],
+                'po_qty'                 => 0,
+                'cut_plan_qty'           => 0,
+                'cut_plan_pct'           => 0,
+                'day_cut_qty'            => 0,
+                'cut_qty'                => 0,
+                'balance_cut_qty'        => 0,
+                'cut_pct'                => 0,
+                'day_sewing_in_qty'      => 0,
+                'sewing_in_qty'          => 0,
+                'sewing_in_balance_qty'  => 0,
+            ];
+            $plan_pct                 = 103;
+            $po_list = collect($productionData)->groupBy('group_key')->map(function($q) use ($buyers,$colors,$productionDate,$plan_pct){
+                $po_data        = $q->first();
+                $day_cut        = $q->where('prod_date',$productionDate)->where('mr_operation_type_id',1)->sum('prod_qty');
+                $total_cut      = $q->where('mr_operation_type_id',1)->sum('prod_qty');
+                $sewing_in          = $q->where('prod_date',$productionDate)->where('mr_operation_type_id',2)->sum('prod_qty');
+                $total_sewing_in    = $q->where('mr_operation_type_id',2)->sum('prod_qty');
+                $po                             = [];
+                $po['id']                       = $po_data->po_id;
+                $po['po_no']                    = $po_data->po_no;
+                $po['b_id']                     = $po_data->b_id;
+                $po['b_name']                   = $buyers[$po_data->b_id] ?? null;
+                $po['stl_no']                   = $po_data->stl_no;
+                $po['order_no']                 = $po_data->order_code;
+                $po['os_order_no']              = $po_data->os_order_code;
+                $po['clr_name']                 = $colors[$po_data->clr_id] ?? null;
+                $po['po_qty']                   = $po_data->os_order_code ? $po_data->clr_qty : $po_data->po_qty;
+                $po['po_ex_fty']                = $po_data->po_ex_fty;
+                $po['cut_plan_qty']             = ceil($po['po_qty'] * ($plan_pct/100));
+                $po['cut_plan_pct']             = $plan_pct;
+                $po['day_cut_qty']              = $day_cut;
+                $po['cut_qty']                  = $total_cut;
+                $po['balance_cut_qty']          = $total_cut-$po['cut_plan_qty'];
+                $po['cut_pct']                  = $po['po_qty'] > 0 ? number_format(($total_cut/$po['po_qty'])*100,2,'.','') : 0;
+                $po['day_sewing_in_qty']        = $sewing_in;
+                $po['sewing_in_qty']            = $total_sewing_in;
+                $po['sewing_in_balance_qty']    = $total_cut - $total_sewing_in;
+                return $po;
+            })->filter()->values()->sortBy('b_id')->all();
+            $unit_data['po_list'] = $po_list;
+            $unit_data['po_qty']                 = collect($po_list)->sum('po_qty');
+            $unit_data['cut_plan_qty']           = collect($po_list)->sum('cut_plan_qty');
+            $unit_data['cut_plan_pct']           = $plan_pct;
+            $unit_data['day_cut_qty']            = collect($po_list)->sum('day_cut_qty');
+            $unit_data['cut_qty']                = collect($po_list)->sum('cut_qty');
+            $unit_data['balance_cut_qty']        =  $unit_data['cut_qty'] - $unit_data['cut_plan_qty'];
+            $unit_data['cut_pct']                = $unit_data['po_qty'] > 0 ? number_format(($unit_data['cut_qty']/$unit_data['po_qty'])*100,2,'.','') : 0;
+            $unit_data['day_sewing_in_qty']      = collect($po_list)->sum('day_sewing_in_qty');
+            $unit_data['sewing_in_qty']          = collect($po_list)->sum('sewing_in_qty');
+            $unit_data['sewing_in_balance_qty']  = $unit_data['cut_qty'] - $unit_data['sewing_in_qty'];
+            return response()->json($unit_data);
+            dd($unit_data);
             // dd($purchase_orders);
             // Cutting Production Query Start
             $dailyProductionReport = DB::table('daily_productions as p')
@@ -100,7 +274,7 @@ class CuttingProductionReportController extends Controller
                                         DB::raw("COALESCE(os.id,p.stl_id) as stl_id"),
                                         DB::raw("COALESCE(p.os_order_id,p.order_id) as order_id"),
                                         'po.po_no','po.po_ex_fty',
-                                        DB::raw("CONCAT_WS('-',COALESCE(os.id,p.stl_id),COALESCE(p.os_order_id,p.order_id),p.po_id,p.clr_id,p.clr_qty) as group_key"))
+                                        DB::raw("CONCAT(REPLACE(p.e_stl_no,' ','-'),'_',p.order_id,'_',IFNULL(p.os_order_id,0),'_',p.po_id) as group_key"))
                                         ->when($request->unit_id, function($q) use ($request){
                                             $q->where('p.prod_unit_id',$request->unit_id);
                                         })
@@ -165,7 +339,7 @@ class CuttingProductionReportController extends Controller
                                                 DB::raw("COALESCE(p.os_order_id,p.order_id) as order_id"),
                                                 // 'op.opr_name',
                                                 'po.po_no','po.po_ex_fty',
-                                                DB::raw("CONCAT_WS('-',COALESCE(os.id,p.stl_id),COALESCE(p.os_order_id,p.order_id),p.po_id,p.clr_id,p.clr_qty) as group_key"))
+                                                DB::raw("CONCAT(REPLACE(p.e_stl_no,' ','-'),'_',p.order_id,'_',IFNULL(p.os_order_id,0),'_',p.po_id) as group_key"))
                                                 ->when($request->unit_id, function($q) use ($request){
                                                     $q->where('p.prod_unit_id',$request->unit_id);
                                                 })
@@ -225,6 +399,7 @@ class CuttingProductionReportController extends Controller
             unset($dailyProductionAllData);
 
             $dataList = collect($dailyProductionReport->get())->merge($dailyProductionSewingReport->get());
+            // dd($dataList);
             // dd($dataList->where('prod_date', $request->production_date));
 
             $allPOs = $dataList->pluck('po_id')->unique()->toArray();

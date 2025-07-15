@@ -551,6 +551,7 @@
         },
         props: ["attributes"],
         created() {
+            
             this.buyerList = this.attributes.buyerList;
             this.uomList = this.attributes.uomList;
             this.unitList = this.attributes.unitList;
@@ -559,6 +560,21 @@
             this.fields.unit_id = this.attributes.unit_id;
             this.fields.buyer_id = this.attributes.buyer_id;
             this.fields.req_type = this.attributes.req_type;
+        },
+        mounted() {
+            if (window.location.href.split('/')[5] == 'foc-requisitions') {
+                this.requisition_type = [
+                    {key:"Sample", value:5}
+                ]
+                this.fields.requisition_type = 5
+            } else {
+                this.requisition_type = [
+                    {key:"Bulk", value:2},
+                    {key:"Size Side", value:3},
+                    {key:"FTL", value:4}
+                ]
+                this.fields.requisition_type = 2
+            }
         },
         methods: {
             dataChange(type){

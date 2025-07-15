@@ -110,7 +110,7 @@
                                                 {{ options.meta.current_page > 1 ? options.meta.per_page * (options.meta.current_page - 1) + i + 1 : i + 1 }}
                                             </td>
                                             <td class="text-center">
-                                                <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                <div v-if="parseFloat(dt.wash_status) == 0" class="custom-control custom-checkbox custom-control-inline move-checkbox">
                                                     <input type="checkbox" class="custom-control-input" :id="'item-'+dt.id" v-model="selectedItems" :value="dt" @input="allItemChecked" @change="itemOnChange(dt, $event)">
                                                     <label class="custom-control-label control-labelbox" :for="'item-'+dt.id"></label>
                                                 </div>

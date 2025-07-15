@@ -1247,7 +1247,9 @@ class DailyProductionController extends Controller
                         $query = $query->whereBetween('p.po_ex_fty', [$start_date, $end_date]);
                         $getPo = $query->orderBy('p.po_ex_fty', 'asc')->limit(10)->get();
                     } else {
-                        $query = $query->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id');
+                        $query = $query->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')
+                                        ->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id')
+                                        ->where('o.prod_unit', $request->input['unit_id']);
                         $query->where(function ($q) use ($request) {
                             $q->whereNull('p.closing_date')->orWhere('p.closing_date', '>=', $request->input['production_date']);
                         });
@@ -1352,7 +1354,9 @@ class DailyProductionController extends Controller
                                 // dd("p.closing_date IS NULL OR p.closing_date >= " . $request->input['production_date']);
                     // $query = $query->whereRaw("p.closing_date IS NULL OR p.closing_date >= " . $request->input['production_date']);
 
-                    $query = $query->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id');
+                    $query = $query->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')
+                                ->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id')
+                                ->where('o.prod_unit', $request->input['unit_id']);
                     if($poIds != '') {
                         $query->whereNotIn('p.po_id', $poIds);
                     }

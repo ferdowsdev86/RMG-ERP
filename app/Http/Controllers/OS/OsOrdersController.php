@@ -558,7 +558,6 @@ class OsOrdersController extends Controller
         return $stlCode . $formattedCode;
     }
 
-
     public function orderProcessForApproval($ordId, $ordCode)
     {
         $getProcess = OsOrder::getApprovalProcess();
@@ -664,18 +663,35 @@ class OsOrdersController extends Controller
     public function update(Request $request, $id)
     {
         // dd($request->all(), $id);
+        DB::beginTransaction();
         try {
             $ordInfo = $request->order_data;
             $ord = OsOrder::findOrFail($id);
+            if($ord->os_unit_id != $ordInfo['os_unit_id']) {
+                // check daily production exists
+                $checkProd = DB::table('mbm_os.os_daily_productions')
+                    ->where('os_order_id', $ordInfo['os_order_id'])
+                    ->exists();
+                if($checkProd) {
+                    return $this->response->jsonRespond([], 'This order has already been entered into production.', 'error', 500);
+                }
+                // change unit
+                DB::table('mbm_os.os_order_color')
+                    ->where('os_order_id', $ordInfo['os_order_id'])
+                    ->update(['os_unit_id' => $ordInfo['os_unit_id']]);
+            }
             $ord->update([
                 'type' => $ordInfo['type'],
                 'odd' => $ordInfo['odd'],
                 'cm' => $ordInfo['cm'],
+                'os_unit_id' => $ordInfo['os_unit_id'],
                 'updated_by' => auth()->user()->id
             ]);
+            DB::commit();
             $data = [];
             return $this->response->jsonRespond($data, 'Successfully Update Order');
         } catch (\Exception $e) {
+            DB::rollback();
             return $this->response->jsonRespond([], $e->getMessage(), 'error', 500);
         }
     }

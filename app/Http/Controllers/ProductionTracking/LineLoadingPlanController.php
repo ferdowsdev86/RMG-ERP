@@ -1240,7 +1240,8 @@ class LineLoadingPlanController extends Controller
                 } // end of second sheet contains production hour plan
             }
             $hasMonth = false;
-             
+            $targetHrs = [];
+            
             if (count($targetHrs) > 0) {
 
                 // dd($targetHrs);

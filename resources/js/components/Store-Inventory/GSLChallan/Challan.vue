@@ -79,19 +79,21 @@
                                 Delivery Challan
                             </p>
 
-                            <table class="w-100 border-none" style="width: 100%;">
+                            <table class="border-none" style="width: 75%;float: left;">
                                 <tr>
                                     <td style="font-weight: 800;">
                                         Challan No :
                                         {{ item.challan_no }}
                                     </td>
-                                    <td style="font-weight: 800;">
-
+                                    <td>
+                                        Challan Date :
+                                        {{ item.challan_datetime }}
                                     </td>
                                     <td>
                                         Driver Name :
                                         {{ item.driver_name }}
                                     </td>
+
                                 </tr>
                                 <tr>
                                     <td>
@@ -103,39 +105,45 @@
                                         {{ item.licence_no }}
                                     </td>
                                     <td>
-                                        Challan Date :
-                                        {{ item.challan_datetime }}
+                                       Driver Contact No :
+                                        {{ item.contact }}
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td>
-                                        Driver Contact No :
-                                        {{ item.contact }}
-                                    </td>
                                     <td>
                                         Vechicle No :
                                         {{ item.vehicle_no }}
                                     </td>
-                                    <td></td>
-                                </tr>
-                                <tr>
-                                    <td>
+                                    <td colspan="2">
                                         Order No. :
                                         {{ item.order_code }}
                                     </td>
-
+                                </tr>
+                                <tr>
                                     <td>
                                         Style No. :
                                         {{ item.style_no }}
                                     </td>
-                                    <td colspan="2">
+                                    <td>
                                         Color:
                                         {{ item.clr_name }}
                                     </td>
-                                </tr>
-                                <tr>
                                     <td>Article: {{item.art_name}}</td>
                                 </tr>
+                            </table>
+                            <table class="table table-bordered table-sm" style="width: 25%;float: left;">
+                                <tbody>
+                                    <tr>
+                                        <td><b>Shrinkage</b></td>
+                                        <td><b>No. off Rolls</b></td>
+                                        <td><b>Qty (Yds)</b></td>
+                                    </tr>
+                                    <tr v-for="(sg,i) in shrinkage_group" :key="i">
+                                        <td>{{ sg.sg }}</td>
+                                        <td>{{ sg.roll }}</td>
+                                        <td>{{ sg.qty }}</td>
+                                    </tr>
+                                </tbody>
                             </table>
                             <table class="table table-sm table-bordered mt-2" style="width:100%;" border="1">
                                 <thead>
@@ -208,6 +216,7 @@ export default {
         return {
             loader: true,
             rolls: [],
+            shrinkage_group: [],
             unit:{},
             view_type:'print'
         };
@@ -223,7 +232,8 @@ export default {
             .get("/store_inventory/gsl-challan/" + this.item.id)
             .then((response) => {
                 this.loader = false;
-                this.rolls = response.data;
+                this.rolls = response.data.rolls;
+                this.shrinkage_group = response.data.shrinkage_group;
             });
         },
         printFunction() {

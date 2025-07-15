@@ -1610,6 +1610,7 @@ export default {
                     type: 'bar',
                     data: actualOtData,
                     smooth: true,
+                    barWidth: 5,
                     lineStyle: { color: '#4CAF50' },
                     itemStyle: { color: '#4CAF50' }
                 },
@@ -1618,6 +1619,7 @@ export default {
                     type: 'bar',
                     data: planOtData,
                     smooth: true,
+                    barWidth: 5,
                     lineStyle: { color: '#2196F3' },
                     itemStyle: { color: '#2196F3' }
                 }

@@ -59,13 +59,16 @@ class RequisitionController extends Controller
         } else if ($request->types == 2){
             $req_type = 1;
         }
-
+        
         // Initial query to fetch the requisitions
         $query = DB::table('mbm_store_inventory.st_requisition as sr')
             ->select('sr.*')
             ->orderBy('sr.id', 'desc')
-            ->when(!empty($req_type), function ($q) use ($req_type) {
-                return $q->where('sr.req_type', $req_type);
+            ->when((!empty($req_type) && empty($request->is_foc)), function ($q) use ($req_type) {
+                return $q->where('sr.req_type', $req_type)->where('sr.requisition_type', '!=', 5);
+            })
+            ->when((!empty($request->is_foc) && $request->is_foc == 'true'), function ($q){
+                return $q->where('sr.requisition_type', 5);
             })
             ->when($request->filled('search'), function ($q) use ($request, $searchStyleId, $searchOrderId, $searchUserId) {
                 if ($searchStyleId->isNotEmpty()) {

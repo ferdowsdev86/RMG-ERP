@@ -1938,6 +1938,8 @@ class GroupStatusController extends Controller
                 foreach ($units as $unitId => $unitGroup) {
                     $totalManHrs = $unitGroup->sum('total_man_hrs');
                     $totalSah    = $unitGroup->sum('sah');
+                    $totalPlanManHrs = $unitGroup->sum('plan_man_w_h');
+                    $totalPlanSah    = $unitGroup->sum('plan_sah');
 
                     $actualEff = $totalManHrs > 0
                         ? round(($totalSah / $totalManHrs) * 100, 2)
@@ -1946,8 +1948,8 @@ class GroupStatusController extends Controller
                     $planKey = "{$unitId}_{$date}";
                     $plan = $planDateUnit[$planKey] ?? null;
 
-                    $planEff = $plan && ($plan['man_w_h'] ?? 0) > 0
-                        ? round(($plan['sah'] / $plan['man_w_h']) * 100, 2)
+                    $planEff = $totalPlanManHrs > 0
+                        ? round(($totalPlanSah / $totalPlanManHrs) * 100, 2)
                         : 0;
 
                     $dateUnitWiseEff[$date][$unitId] = [

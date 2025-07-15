@@ -690,8 +690,8 @@ class BillAuditController extends Controller
 
                         if($request->invoice_no && $billReceive->invoice_no != $request->invoice_no){
                             $billReceive->invoice_no = $request->invoice_no;
-                        }                        
-
+                        }
+                        
                         $billReceive->update();
                         $users =  User::permission($nextProcess['permission'])->get();
 

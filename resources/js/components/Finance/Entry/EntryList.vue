@@ -65,7 +65,7 @@
                                 <input class="form-control" placeholder="To Date" type="date" v-model.lazy="options.filter.to_date">
                             </div>
                         </div>
-                        <div class="col-md-8 text-right">
+                        <div class="col-md-6 text-right">
                             <div class="btn-group" role="group">
                                 <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}

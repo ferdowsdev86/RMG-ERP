@@ -39,7 +39,7 @@ class FinanceService
                     $entry_check = Entry::whereRandomCode($json_data->random_code)->exists();
                 }
 
-                //dd($json_data);
+                // dd($entry_check);
 
                 if(!$entry_check){
                     $entry = Entry::create([

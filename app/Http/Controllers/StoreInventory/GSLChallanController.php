@@ -190,7 +190,7 @@ class GSLChallanController extends Controller
             return [
                 'sg' => $sg ? $sg : '-',
                 'roll' => count($q),
-                'qty' => $q->sum('inv_yds')
+                'qty' => number_format($q->sum('inv_yds'),2,'.','')
             ];
         })->values()->toArray();
 

@@ -9,6 +9,7 @@ use App\Models\StoreInventory\FabricColorRoll;
 use App\Models\StoreInventory\GSLChallan;
 use App\Models\StoreInventory\GSLChallanRoll;
 use App\Models\StoreInventory\StInventory;
+use App\Models\StoreInventory\StStocks;
 
 class GSLChallanController extends Controller
 {
@@ -128,9 +129,41 @@ class GSLChallanController extends Controller
                     GSLChallanRoll::insert($gsl_challan_rolls);
 
                     FabricColorRoll::whereIn('id',$fcr_ids)->update(['unit_id' => 16]);
+
                     if(count($st_inv_ids))
                     {
-                       StInventory::whereIn('id',$st_inv_ids)->update(['unit_id' => 16,'remaining_qty' => 0]);
+                        $stockGroups = StInventory::whereIn('id',$st_inv_ids)
+                        ->selectRaw("order_id,clr_id,art_id,item_id,SUM(remaining_qty) as qty,roll_stage")
+                        ->groupBy('order_id','clr_id','art_id','item_id','roll_stage')
+                        ->get();
+
+                        if(!$stockGroups->isEmpty())
+                        {
+                            foreach ($stockGroups as $stock) {
+                                $stStock = StStocks::where([
+                                    'order_id' => $stock->order_id,
+                                    'clr_id' => $stock->clr_id,
+                                    'art_id' => $stock->art_id,
+                                    'item_id' => $stock->item_id
+                                ])->first();
+                                if($stStock)
+                                {
+                                    if($stock->roll_stage == 1)
+                                    {
+                                        $stStock->qty = $stStock->qty - $stock->qty;
+                                    }elseif ($stock->roll_stage == 2) {
+                                        $stStock->stock = $stStock->stock - $stock->qty;
+                                    }elseif ($stock->roll_stage == 3) {
+                                        $stStock->leftover_qty = $stStock->leftover_qty - $stock->qty;
+                                    }
+                                    $stStock->save();
+                                }
+
+                            }
+                        }
+                        StInventory::whereIn('id',$st_inv_ids)->update(['unit_id' => 16,'remaining_qty' => 0]);
+
+
                     }
                 }
 
@@ -140,7 +173,7 @@ class GSLChallanController extends Controller
             }else{
                 $data['message'] = 'Failed to create challan!';
             }
-
+            // dd('ok');
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();
@@ -153,7 +186,15 @@ class GSLChallanController extends Controller
     {
         $rolls = DB::table('mbm_store_inventory.gsl_challan_rolls')
         ->where('gc_id',$id)->orderBy('id')->get();
-        return response()->json($rolls);
+        $shrinkage_group = $rolls->groupBy('shrinkage_group')->map(function($q,$sg){
+            return [
+                'sg' => $sg ? $sg : '-',
+                'roll' => count($q),
+                'qty' => number_format($q->sum('inv_yds'),2,'.','')
+            ];
+        })->values()->toArray();
+
+        return response()->json(compact('rolls','shrinkage_group'));
     }
     public function edit(int $id)
     {
@@ -214,6 +255,34 @@ class GSLChallanController extends Controller
                     FabricColorRoll::whereIn('id',$fcr_ids)->update(['unit_id' => 16]);
                     if(count($st_inv_ids))
                     {
+                        $stockGroups = StInventory::whereIn('id',$st_inv_ids)
+                        ->selectRaw("order_id,clr_id,art_id,item_id,SUM(remaining_qty) as qty,roll_stage")
+                        ->groupBy('order_id','clr_id','art_id','item_id','roll_stage')
+                        ->get();
+                        if(!$stockGroups->isEmpty())
+                        {
+                            foreach ($stockGroups as $stock) {
+                                $stStock = StStocks::where([
+                                    'order_id' => $stock->order_id,
+                                    'clr_id' => $stock->clr_id,
+                                    'art_id' => $stock->art_id,
+                                    'item_id' => $stock->item_id
+                                ])->first();
+                                if($stStock)
+                                {
+                                    if($stock->roll_stage == 1)
+                                    {
+                                        $stStock->qty = $stStock->qty - $stock->qty;
+                                    }elseif ($stock->roll_stage == 2) {
+                                        $stStock->stock = $stStock->stock - $stock->qty;
+                                    }elseif ($stock->roll_stage == 3) {
+                                        $stStock->leftover_qty = $stStock->leftover_qty - $stock->qty;
+                                    }
+                                    $stStock->save();
+                                }
+
+                            }
+                        }
                        StInventory::whereIn('id',$st_inv_ids)->update(['unit_id' => 16,'remaining_qty' => 0]);
                     }
                 }
@@ -223,6 +292,30 @@ class GSLChallanController extends Controller
                     foreach ($removedRollsData as $roll) {
                         FabricColorRoll::where('id',$roll->fcr_id)->update(['unit_id' => $roll->unit_id]);
                         StInventory::where('id',$roll->st_inv_id)->update(['unit_id' => $roll->unit_id,'remaining_qty' => $roll->st_inv_remaining_qty]);
+                        $stock = StInventory::where('id',$roll->st_inv_id)
+                        ->selectRaw("order_id,clr_id,art_id,item_id,remaining_qty as qty,roll_stage")
+                        ->first();
+
+                        $stStock = StStocks::where([
+                            'order_id' => $stock->order_id,
+                            'clr_id' => $stock->clr_id,
+                            'art_id' => $stock->art_id,
+                            'item_id' => $stock->item_id
+                        ])->first();
+                        if($stStock)
+                        {
+                            if($stock->roll_stage == 1)
+                            {
+                                $stStock->qty = $stStock->qty + $stock->qty;
+                            }elseif ($stock->roll_stage == 2) {
+                                $stStock->stock = $stStock->stock + $stock->qty;
+                            }elseif ($stock->roll_stage == 3) {
+                                $stStock->leftover_qty = $stStock->leftover_qty + $stock->qty;
+                            }
+                            $stStock->save();
+                        }
+
+
                     }
                     GSLChallanRoll::whereIn('id',$oldRolls->whereIn('fcr_id',$removeRollIds)->pluck('id')->all())->delete();
                 }
@@ -267,7 +360,7 @@ class GSLChallanController extends Controller
         })
         ->where('type','LIKE',"C%")
         ->where("os_unit_id",$request->os_unit_id)
-        ->selectRaw("id,CONCAT(mr_order_code,' (',os_order_code,')') as order_code,os_order_code")
+        ->selectRaw("id,CONCAT(mr_order_code,' (',os_order_code,')') as order_code,os_order_code,style,season")
         ->get();
         return response()->json($orders);
     }
@@ -277,30 +370,23 @@ class GSLChallanController extends Controller
 
         $rolls = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
         ->leftJoin('mbm_store_inventory.st_inventory as inv','fcr.roll_no','inv.roll')
-        ->leftJoin('mbm_os.os_orders as gio','fcr.gi_order_id','gio.mr_order_id')
-        ->leftJoin('mbm_os.os_orders as o','fcr.order_id','o.mr_order_id')
+        ->leftJoin('mr_order_entry as o','fcr.order_id','o.order_id')
+        ->leftJoin('mr_order_entry as gio','fcr.gi_order_id','gio.order_id')
         ->leftJoin('mbm_store_inventory.gate_in as g','fcr.gi_id','g.id')
         ->selectRaw("fcr.id as fcr_id,fcr.gi_id,fcr.unit_id,fcr.roll_no,fcr.sup_roll_no,fcr.act_yds,fcr.inv_yds,g.challan_no,COALESCE(inv.art_id,fcr.art_id) as art_id,
         COALESCE(inv.qty,fcr.act_yds,fcr.inv_yds) as transfer_qty,inv.qty as st_inv_qty,inv.remaining_qty as st_inv_remaining_qty,
         fcr.order_id,fcr.gi_order_id,fcr.aw_clr_id,fcr.gi_clr_id,COALESCE(fcr.aw_clr_id,fcr.gi_clr_id) as final_clr_id,
-        COALESCE(gio.mr_order_id,o.mr_order_id) as final_order_id,COALESCE(gio.style,o.style) as style,
-        COALESCE(gio.os_order_code,o.os_order_code) as os_order_code, COALESCE(gio.modify_style,o.modify_style) as stl_no,
-         COALESCE(gio.id,o.id) as os_order_id,COALESCE(gio.season,o.season) as season,
-        COALESCE(gio.mr_order_code,o.mr_order_code) as order_code,
+        COALESCE(o.order_id,gio.order_id) as final_order_id,null as style,COALESCE(o.mr_style_stl_id,gio.mr_style_stl_id) as stl_id,
+        null as os_order_id,null as os_order_code,
+        null as season,
+        COALESCE(o.order_code,gio.order_code) as order_code,
         fcr.wash_shrinkage_status,fcr.fp_status,fcr.bin_id,fcr.shade,fcr.shrinkage_group,
         inv.id as st_inv_id,g.package,g.mr_buyer_b_id as buyer_id")
-        // ->when(!empty($request->os_order_code),function($q) use ($request){
-        //     $q->whereRaw("COALESCE(gio.os_order_code,o.os_order_code) LIKE ? ",["%".$request->os_order_code."%"])
-        //     ->orWhereRaw("COALESCE(gio.mr_order_code,o.mr_order_code) LIKE ? ",["%".$request->os_order_code."%"]);
-        // })
-
-        ->when(!empty($request->os_order_code), function($q) use ($request){
+        ->when(!empty($request->order_code), function($q) use ($request){
             $q->where(function($sub) use ($request){
-                $sub->whereRaw("COALESCE(o.os_order_code,gio.os_order_code) LIKE ?", ["%".$request->os_order_code."%"])
-                    ->orWhereRaw("COALESCE(o.mr_order_code,gio.mr_order_code) LIKE ?", ["%".$request->os_order_code."%"]);
+                $sub->whereRaw("COALESCE(o.order_code,gio.order_code) LIKE ?", ["%".$request->order_code."%"]);
             });
         })
-
         ->when(!empty($request->challan_no),function($q) use ($request){
             $q->where('g.challan_no','LIKE',"%".$request->challan_no."%");
         })
@@ -313,22 +399,22 @@ class GSLChallanController extends Controller
         ->when(!empty($request->sup_roll_no),function($q) use ($request){
             $q->where('fcr.sup_roll_no','LIKE',"%".$request->sup_roll_no."%");
         })
-        ->when(!auth()->user()->hasRole('Super Admin'),function($q) use ($request){
+        ->when(!empty($request->unit_id),function($q) use ($request){
             $q->where('fcr.unit_id',$request->unit_id);
         })
-        ->whereRaw("COALESCE(o.os_unit_id,gio.os_unit_id) = ? ",[$request->os_unit_id])
-        ->whereRaw("COALESCE(o.type, gio.type) LIKE ?", ['C%'])
         ->get();
-
 
         $articleIds = $rolls->pluck('art_id')->unique()->all();
         $colorIds = $rolls->pluck('final_clr_id')->unique()->all();
+        $stl_ids = $rolls->pluck('stl_id')->unique()->all();
+        $styles = DB::table('mr_style')->whereIn('stl_id',$stl_ids)->pluck("stl_no","stl_id")->toArray();
         $articles = DB::table('mr_article')->whereIn('id',$articleIds)->pluck("art_name","id")->toArray();
         $colors = DB::table('mr_material_color')->whereIn('clr_id',$colorIds)->selectRaw("clr_id,CASE WHEN clr_addt_name THEN CONCAT(clr_name,' (',clr_addt_name,')') ELSE clr_name END as clr_name")->get()->keyBy('clr_id');
-        $rolls = $rolls->unique('roll_no')->map(function($q) use ($colors, $articles){
+        $rolls = $rolls->unique('roll_no')->map(function($q) use ($colors, $articles,$styles){
             $q->clr_name = $colors[$q->final_clr_id]->clr_name ?? null;
             $q->inv_mtr = number_format($q->transfer_qty * 0.9144,2,'.','');
             $q->art_name =  $articles[$q->art_id] ?? null;
+            $q->stl_no =  $styles[$q->stl_id] ?? null;
             return $q;
         })->sortBy('clr_id')->values();
         return response()->json($rolls);

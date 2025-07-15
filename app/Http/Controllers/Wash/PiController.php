@@ -235,6 +235,11 @@ class PiController extends Controller{
                 }
 
                 if(count($booking_details) > 0){
+                    if($req['id'] > 0){
+                        $old_pids = CmPiDetail::where('pi_id', $pim->id)->get();
+                        $old_pids = collect($old_pids)->pluck('id');    
+                    }
+
                     foreach($booking_details as $stn_dt){
                         $bdQry = BookingDetails::find($stn_dt->id);
                         $bdQry->hs_code         = $stn_dt->hs_code;
@@ -242,9 +247,6 @@ class PiController extends Controller{
                         $bdQry->pi_unit_price   = $stn_dt->pi_unit_price;
                         $bdQry->updated_by      = auth()->user()->id;
                         if($bdQry->save()){
-                            $old_pids = CmPiDetail::where('pi_id', $pim->id)->get();
-                            $old_pids = collect($old_pids)->pluck('id');
-
                             $pid = new CmPiDetail;
                             $pid->pi_id = $pim->id;
                             $pid->hs_code = $stn_dt->hs_code;
@@ -265,8 +267,6 @@ class PiController extends Controller{
                             $pid->bom_type      = 'wash-stone-type';
                             $pid->uom           = $stn_dt->uom_id;
                             $pid->save();
-
-                            CmPiDetail::whereIn('id', $old_pids)->delete();
                         } else {
                             DB::rollback();
                             $data['error'] = true;
@@ -274,6 +274,10 @@ class PiController extends Controller{
                             return response()->json($data);
                         }
                     }
+
+                    if($req['id'] > 0){
+                        CmPiDetail::whereIn('id', $old_pids)->delete();
+                    }                    
                 }
 
                 DB::commit();

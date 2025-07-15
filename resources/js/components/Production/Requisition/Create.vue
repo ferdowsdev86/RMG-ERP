@@ -566,12 +566,14 @@
                 this.requisition_type = [
                     {key:"Sample", value:5}
                 ]
+                this.fields.requisition_type = 5
             } else {
                 this.requisition_type = [
                     {key:"Bulk", value:2},
                     {key:"Size Side", value:3},
                     {key:"FTL", value:4}
                 ]
+                this.fields.requisition_type = 2
             }
         },
         methods: {

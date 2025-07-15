@@ -284,6 +284,79 @@ class CustomController extends Controller{
     }
 
     public function index(){
+        //bill payable check
+        $cq = DB::table('mbm_bt.bill_receive as br')
+        ->join('pms.entries as e', 'e.subject_id', 'br.id')
+        ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+        ->leftJoin('pms.supplier_ledgers as sl', 'sl.entry_id', 'e.id')
+        ->where('e.subject_type', 'Bill Payable')
+        ->where('br.bill_receive_type', 115)
+        ->where('ei.debit_credit', 'C')
+        ->where('e.sts', 0)
+        ->whereIn('br.status', [7, 9, 16])
+        ->whereNull('sl.entry_id')
+        ->select(
+            'e.date',
+            'br.supplier_id', 
+            'br.suptype', 
+            'e.id as entry_id',
+            'ei.chart_of_account_id as coa_id',
+            'ei.amount',
+            'ei.narration',
+            'e.notes'
+        )
+        ->get();
+
+        $arr = [];
+        foreach($cq as $f){
+            $arr[] =(object) [
+                'date' => $f->date,
+                'narration' => $f->narration,
+                'entry_id' => (int) $f->entry_id,
+                'coa_id' => (int) $f->coa_id,
+                'amount' => $f->amount,
+                'supplier_type' => $f->suptype,
+                'supplier_id' => $f->supplier_id,
+                'notes' => $f->notes
+            ];
+        }
+
+        $gsl = 0;
+        foreach($arr as $arr_ftc){
+            $cq = SupplierLedgers::where('entry_id', $arr_ftc->entry_id)
+            ->where('coa_id', $arr_ftc->coa_id)
+            ->where('supplier_id', $arr_ftc->supplier_id)
+            ->where('supplier_type', $arr_ftc->supplier_type)
+            ->exists();
+            if(!$cq){
+                $sl = new SupplierLedgers;
+                $sl->date = $arr_ftc->date;
+                $sl->coa_id = $arr_ftc->coa_id;
+                $sl->entry_id = $arr_ftc->entry_id;
+                $sl->credit = $arr_ftc->amount;
+                $sl->supplier_id = $arr_ftc->supplier_id;
+                $sl->supplier_type = $arr_ftc->supplier_type;
+                $sl->notes = $arr_ftc->notes;
+                $sl->exchange_rate_id = 3;
+                $sl->payment_type = 'bank-transfer';
+                $sl->created_by = auth()->user()->id;
+                $sl->payment_details = $arr_ftc->narration;
+                $sl->supplier_payment_id = 0;
+                if($sl->save()){
+                    Entry::where('id', $arr_ftc->entry_id)->update([
+                        'sts' => 1
+                    ]);
+
+                    $gsl++;
+                }
+            }
+        }
+        return $gsl;
+
+        return collect($cq)->sum('amount');
+        return collect($cq)->pluck('entry_id');
+
+        //
         $mb = DB::table('pms.entries as e')
             ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
             // ->join('pms.bill_adjustment as ba', 'ba.id', 'e.subject_id')
@@ -291,6 +364,7 @@ class CustomController extends Controller{
             ->where('e.subject_id', 0)
             ->where('e.date', '>', '2024-10-31')
             ->where('e.json_details', 'like', '%po advance%')
+            ->where('sts', 0)
             ->whereNotIn('e.id', [147973, 149668])
             ->select(
                 'e.date', 
@@ -300,8 +374,8 @@ class CustomController extends Controller{
                 'ei.amount',
                 'ei.debit_credit as type'
             )
-            ->get();
-        // return $mb;
+            ->paginate(10);
+
         $arr = [];
         foreach($mb as $f){
             $sup_exp = explode(" :: ", $f->narration);
@@ -317,6 +391,8 @@ class CustomController extends Controller{
                 'supplier_id' => $sup->exists() ? $sup->first()->id : ''
             ];
         }
+
+        return collect($arr)->pluck('entry_id')->unique()->values();
 
         $gsl = 0;
         foreach($arr as $arr_ftc){
@@ -340,8 +416,13 @@ class CustomController extends Controller{
                 $sl->created_by = auth()->user()->id;
                 $sl->payment_details = 'Vat & Tax';
                 $sl->supplier_payment_id = 0;
-                $sl->save();
-                $gsl++;
+                if($sl->save()){
+                    Entry::where('id', $arr_ftc->entry_id)->update([
+                        'sts' => 1
+                    ]);
+
+                    $gsl++;
+                }
             }
         }
 

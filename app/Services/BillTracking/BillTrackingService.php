@@ -657,12 +657,12 @@ class BillTrackingService
                     'subject_id' => $billReceive->id,
                     'subject_type' => 'courier-bill-payment',
                     'unit_id' => $billReceive->unit_id,
-                    'random_code' => isset($request->random_code) ? $request->random_code : ""
+                    'random_code' => isset($request->random_code) ? $request->random_code : auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid()
                 ];
 
                 $items[] = [
                     'cost_centre_id' => $billReceive->cost_center,
-                    'chart_of_account_id' => $payable_acc, //5020214 - Courier Charge (Export),
+                    'chart_of_account_id' => (int) $payable_acc, //5020214 - Courier Charge (Export),
                     'debit' => $billReceive->amount,
                     'credit' => 0,
                     'narration' => 'Courier Bill Payment :: Courier - '. $crr_name,
@@ -679,6 +679,7 @@ class BillTrackingService
                     'type' => 'courier-bill-payment',
                     'source' => $billReceive->id
                 ];
+                
                 $debitSum = number_format(collect($items)->sum('debit'), 2, '.', '');
                 $creditSum = number_format(collect($items)->sum('credit'), 2, '.', '');
 
@@ -688,8 +689,9 @@ class BillTrackingService
                     return $data;
                 }
                 $journal = $this->financeService->saveLedgerEntries(5, $journal_date, 1, '', 'Courier ('.$crr_name.') Bill Payment :: Bill No - '. $billReceive->invoice_no . $bank_name . $supplier_name, $items,  $exchangeRateId , 0, 0, 0, 0, $json_data);
-
+                // dd($journal);
                 if($journal['success'] == true){
+                    $data['entry'] = $journal['entry'];
                     if($billReceive->supplier_id > 0){
                         $supplier_ledger = (object)[
                             'supplier_id' => $billReceive->supplier_id,
@@ -714,6 +716,7 @@ class BillTrackingService
                 $debit_acc_id = $payable_acc;
                 //vat and tax
                 $vat_tax_item = [];
+                // dd($vat_amount, $tax_amount);
                 if($vat_amount > 0 || $tax_amount > 0){
 
                     $json_details = [];
@@ -799,6 +802,7 @@ class BillTrackingService
                     $data['vat_tax_entry'] = $vat_tax_journal['entry'];
                     $data['entry'] = $vat_tax_journal['entry'];
                     $data['random_code'] = $vat_tax_journal['random_code'];
+                    // dd($data);
                     if($vat_tax_journal['success'] == true)
                     {
                         $supplier_ledger = (object)[

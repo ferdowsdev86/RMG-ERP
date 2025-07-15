@@ -287,6 +287,7 @@ export default {
             errors:{},
             os_units:[],
             buyers:[],
+            units:[],
             user_unit_id:null,
             approve_permission:false,
             editIndex:'',
@@ -506,6 +507,7 @@ export default {
         loadAttributes() {
             this.os_units = [];
             this.buyers = [];
+            this.units = [];
             this.user_unit_id = null;
             this.approve_permission = false;
             axios.get(`/store_inventory/gsl-challan-attributes`)
@@ -515,6 +517,7 @@ export default {
                     this.buyers = response.data.buyers;
                     this.approve_permission = response.data.approve_permission;
                     this.user_id = response.data.user_id;
+                    this.units = response.data.units;
             })
             .catch((error) => {
                 console.log(error);

@@ -3,7 +3,7 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="panel-body approval-list">
-                    <DataTable
+                    <DataTable v-if="loadDataTable"
                         :dataUrl="dataUrl"
                         :columns="columns"
                         ref="inside"
@@ -372,11 +372,34 @@
                     { text: "Actions", value: "actions", width: "10%", align: "center", sortable: false, divider: true },
                 ],
                 tableData: [],
+                loadDataTable: false,
             };
         },
         props: ["attributes"],
         mounted() {
-            // console.log('hi');
+            // console.log(this.attributes.is_foc);
+            if (this.attributes.is_foc != undefined) {
+                console.log(this.attributes.is_foc)
+                this.dataUrl = `/store_inventory/requisition-store-data?types=${this.attributes.types ?? 0}&is_foc=${this.attributes.is_foc}`;
+                let idx = this.columns.findIndex(item => item.key == 'requisition_category');
+                if (idx != -1) {
+                    this.columns[idx].options = [
+                            { value: 5, label: 'Sample' }
+                        ];
+                }
+                this.loadDataTable = true;
+            } else {
+                let idx = this.columns.findIndex(item => item.key == 'requisition_category');
+                if (idx != -1) {
+                    this.columns[idx].options = [
+                            // { value: 5, label: 'Sample' },
+                            { value: 4, label: 'FTL' },
+                            { value: 3, label: 'Size Side' },
+                            { value: 2, label: 'Bulk' },
+                        ]
+                }
+                this.loadDataTable = true
+            }
         },
         created() {
             this.tableData = this.attributes.requisition;
@@ -384,6 +407,7 @@
             if (unitColumn) {
                 unitColumn.options = Object.keys(this.attributes.units).map(key => ({ value: key, label: this.attributes.units[key] }));
             }
+            
         },
         watch: {
             options: {
@@ -438,11 +462,13 @@
                 }
             },
             renderCategory(row) {
-                if (row.requisition_type == '4') {
+                if (row.requisition_type == '5') {
+                    return `<span class="badge badge-danger">Sample</span>`;
+                } else if (row.requisition_type == '5') {
                     return `<span class="badge badge-success">FTL</span>`;
-                }else if (row.requisition_type == '3') {
+                } else if (row.requisition_type == '3') {
                     return `<span class="badge badge-warning">Size Side</span>`;
-                }else if (row.requisition_type == '2') {
+                } else if (row.requisition_type == '2') {
                     return `<span class="badge badge-primary">Bulk</span>`;
                 } else {
                     return `<span class="badge badge-primary">Others</span>`;

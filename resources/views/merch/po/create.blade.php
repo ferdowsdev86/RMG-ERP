@@ -121,7 +121,7 @@
             @if(isset($order) && $order != null)
                 @if(auth()->user()->canany(['Manage Po']))
                 <div class="iq-accordion career-style mat-style  ">
-                    @if($order->costing_status == 1)
+                    @if($order->costing_status == 1 || in_array($order->order_type, [2,10]))
                     @if(in_array($order->mr_buyer_b_id, $existBuyer))
                     <div class="iq-card iq-accordion-block accordion-active">
                        <div class="active-mat clearfix">

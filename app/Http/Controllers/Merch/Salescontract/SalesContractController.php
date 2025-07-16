@@ -3772,16 +3772,22 @@ class SalesContractController extends Controller
             }
 
             $new_total_value = 0;
-            foreach ($sales_order as $new_item){
-                if(isset($new_item->lsa_status) && $new_item->lsa_status == 'LSA'){
-                    $new_percentage = 3;
-                    $new_calLess = ($new_percentage / 100) * $new_item->contract_fob;
-                    $new_contractFob = number_format(($new_item->contract_fob - $new_calLess),2,'.',',');
-                }else{
-                    $new_contractFob = number_format(($new_item->contract_fob),2,'.',',');
+            if(isset($type) &&  $type == 'lsa_sales_contract'){
+                foreach ($sales_order as $new_item){
+                    if(isset($new_item->lsa_status) && $new_item->lsa_status == 'LSA'){
+                        $percentage = 3;
+                        $calLess = ($percentage / 100) * $new_item->contract_fob;
+                        $new_contractFob = number_format(($new_item->contract_fob - $calLess),2,'.',',');
+                    }else{
+                        $new_contractFob = number_format(($new_item->contract_fob),2,'.',',');
+                    }
+                    
+                    $new_total_value += (float)($new_contractFob * $new_item->order_qty);
                 }
-                
-                $new_total_value += (float)($new_contractFob * $new_item->order_qty);
+            } else {
+                foreach ($sales_order as $new_item){                
+                    $new_total_value += $new_item->contract_value;
+                }
             }
         } else {
             $new_total_value = $sales->total_value;

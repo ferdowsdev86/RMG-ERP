@@ -34,7 +34,7 @@
                         <td>Order Unit : <b>{{ $getUnit[$order->unit_id]['hr_unit_short_name']??'' }}</b></td>
                         <td>Prod Unit : <b>{{ $getUnit[$order->prod_unit]['hr_unit_short_name']??'' }}</b></td>
                         <td>Delivery Date: <b>{{ custom_date_format($order->order_delivery_date) }}</b></td>
-                        <td>Season : <b>{!! $getSeason[$order->style->mr_season_se_id]->se_name !!} - {{ $order->style->stl_year??'' }}</b></td>
+                        <td>Season : <b>{!! isset($getSeason[$order->style->mr_season_se_id])?$getSeason[$order->style->mr_season_se_id]->se_name:'' !!} - {{ $order->style->stl_year??'' }}</b></td>
                         <td>Style No : <b>{!! $order->style->stl_no??'' !!}</b></td>
                       </tr>
 

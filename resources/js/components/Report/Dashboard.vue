@@ -649,8 +649,9 @@ import * as echarts from 'echarts/core';
 import { BarChart, PieChart, LineChart } from 'echarts/charts';
 import { TooltipComponent, GridComponent, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
-import ProductionDetails from './ProductionDetails.vue';
 echarts.use([BarChart, PieChart, LineChart, TooltipComponent, GridComponent, CanvasRenderer, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent ]);
+
+import ProductionDetails from './ProductionDetails.vue';
 import TopSheetModal from "./TopSheetModal";
 
 export default {
@@ -1306,10 +1307,14 @@ export default {
                 if(this.eff_data.summary.mtd_avg_w_h > 0 && validUnits.length > 1) {
                     this.eff_data.summary.mtd_avg_w_h = parseFloat(this.eff_data.summary.mtd_avg_w_h/validUnits.length).toFixed(2);
                 }
-                setTimeout(() => {
+                /*setTimeout(() => {
                       this.efficiencyLineChart();
-                }, 1500);
-
+                }, 1500);*/
+                this.$nextTick(() => {
+                    setTimeout(() => {
+                      this.efficiencyLineChart();
+                    }, 1200);
+                });
             }
         },
         efficiencyLineChart() {
@@ -1430,13 +1435,36 @@ export default {
                     smooth: true,
                     lineStyle: { color: '#2196F3' },
                     itemStyle: { color: '#2196F3' }
+                },
+                {
+                    name: 'Target 80%',
+                    type: 'line',
+                    data: new Array(labels.length).fill(80),  // constant value
+                    lineStyle: {
+                      color: 'red',
+                      type: 'dashed',
+                      width: 2
+                    },
+                    symbol: 'none',
+                    label: {
+                      show: true,
+                      position: 'end',
+                      formatter: 'Target 80%',
+                      color: 'red',
+                      fontWeight: 'bold'
+                    },
+                    tooltip: {
+                      show: false
+                    },
+                    z: 1
                 }
               ]
             };
 
             chart.setOption(options);
+            // this.effiChart = chart;
+            setTimeout(() => chart.resize(), 100);
             this.effiChart = chart;
-
             window.addEventListener('resize', () => chart.resize());
         },
         otLineChart() {
@@ -1491,7 +1519,7 @@ export default {
                 data: ['Actual AVG OT', 'Planned AVG OT']
               },
               grid: {
-                left: '3%',
+                left: '5%',
                 right: '4%',
                 bottom: '3%',
                 containLabel: true
@@ -1513,6 +1541,7 @@ export default {
                 type: 'value',
                 name: 'OT AVG Value',
                 min: 0,
+                // max: 10,
                 // interval: 1,
                 nameTextStyle: {
                     padding: [0, 0, 0, 10] // [top, right, bottom, left]
@@ -1525,7 +1554,27 @@ export default {
                     data: actualOtData,
                     smooth: true,
                     lineStyle: { color: '#4CAF50' },
-                    itemStyle: { color: '#4CAF50' }
+                    itemStyle: { color: '#4CAF50' },
+                    markLine: {
+                    silent: false,
+                    symbol: 'none',
+                    data: [
+                      {
+                        yAxis: 4,
+                        lineStyle: {
+                          color: 'red',
+                          type: 'dashed',
+                          width: 2
+                        },
+                        label: {
+                          formatter: 'Varier 4',
+                          position: 'end',
+                          color: 'red',
+                          fontWeight: 'bold'
+                        }
+                      }
+                    ]
+                  }
                 },
                 {
                     name: 'Planned AVG OT',
@@ -1534,6 +1583,28 @@ export default {
                     smooth: true,
                     lineStyle: { color: '#2196F3' },
                     itemStyle: { color: '#2196F3' }
+                },
+                {
+                    name: 'Varier',
+                    type: 'line',
+                    data: new Array(labels.length).fill(4),  // constant value
+                    lineStyle: {
+                      color: 'red',
+                      type: 'dashed',
+                      width: 2
+                    },
+                    symbol: 'none',
+                    label: {
+                      show: true,
+                      position: 'end',
+                      formatter: 'Varier 4',
+                      color: 'red',
+                      fontWeight: 'bold'
+                    },
+                    tooltip: {
+                      show: false
+                    },
+                    z: 1
                 }
               ]
             };
@@ -1597,7 +1668,7 @@ export default {
                 data: ['Actual OT', 'Planned OT']
               },
               grid: {
-                left: '3%',
+                left: '8%',
                 right: '4%',
                 bottom: '3%',
                 containLabel: true
@@ -1637,6 +1708,28 @@ export default {
                     barWidth: 5,
                     lineStyle: { color: '#2196F3' },
                     itemStyle: { color: '#2196F3' }
+                },
+                {
+                    name: 'Varier',
+                    type: 'line',
+                    data: new Array(labels.length).fill(4),  // constant value
+                    lineStyle: {
+                      color: 'red',
+                      type: 'dashed',
+                      width: 2
+                    },
+                    symbol: 'none',
+                    label: {
+                      show: true,
+                      position: 'end',
+                      formatter: 'Varier 4',
+                      color: 'red',
+                      fontWeight: 'bold'
+                    },
+                    tooltip: {
+                      show: false
+                    },
+                    z: 1
                 }
               ]
             };

@@ -582,6 +582,7 @@ class LedgerStatementController extends Controller{
 
         $chart_of_account_id = request()->has('chart_of_account_id') ? request()->get('chart_of_account_id') : 0;
         $supplier_id = request()->has('supplier_id') ? request()->get('supplier_id') : 0;
+        $supplier_name = request()->has('supplier_name') ? request()->get('supplier_name') : 0;
         // dd(3);
         $hr_unit_id = request()->has('hr_unit_id') ? request()->get('hr_unit_id') : 0;
         $currency_id = request()->has('currency_id') ? request()->get('currency_id') : 0;
@@ -652,18 +653,15 @@ class LedgerStatementController extends Controller{
                     ->orWhereIn('sub_cost_center_id', $cost_centres);
                 }
             })
-            ->when($supplier_id, function($q) use($supplier_id){
-                $q->whereHas('supplierLedgers', function($p) use($supplier_id){
-                    // dd($supplier_id);
-                    $sup_exp = explode("_", $supplier_id);
-                    $p->where('supplier_id', $sup_exp[0])
-                    ->where('supplier_type', $sup_exp[1]);
+            ->when($supplier_id, function ($q) use ($supplier_name) {
+                $q->where(function ($p) use ($supplier_name) {
+                    $p->where('json_details', 'like', '%' . $supplier_name . '%')
+                    ->orWhereHas('items', function ($query) use ($supplier_name) {
+                        $query->where('narration', 'like', '%' . $supplier_name . '%');
+                    });
                 });
             })
             ->whereIn('unit_id', $hr_unit_id);
-            // ->whereHas('items.costCentre.unit', function($query) use($hr_unit_id){
-            //     $query->whereIn('hr_unit_id', $hr_unit_id);
-            // });
 
             $entries1 = $entries1->orderBy('date','asc')->get();
             //return $entries1;
@@ -779,7 +777,7 @@ class LedgerStatementController extends Controller{
                 'cost_center_id' => $cost_center,
                 'openingBalances' => $opBalances,
                 'grand_closing_balance' => $grand_closing_balance,
-                'units' => Unit::select('hr_unit_name', 'hr_unit_id')->where('hr_unit_id','<>',5)->get(),
+                'units' => Unit::select('hr_unit_name', 'hr_unit_short_name', 'hr_unit_id')->where('hr_unit_id','<>',5)->orderBy('hr_unit_short_name', 'asc')->get(),
                 'pdf_link' => url('accounting/ledger-statement?report_type=pdf&cost_centre='.$cost_center.'&sub_cost_center_id='.$sub_cost_center_id.'&currency_id='.$currency_id.'&chart_of_account_id='.$chart_of_account_id.'&from='.$from.'&to='.$to.'&hr_unit_id='. rtrim($unit_ids, ','))
             ];
 

@@ -842,6 +842,135 @@
                 </div>
             </div>
             <!-- End :: Import History Report -->
+             <!-- Start :: Import History Report -->
+            <div v-else-if="fields.report_type === 'import_delivery_not_done'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row pt-5">
+                    <div class="col-sm-12" id="printImportDeliveryNotDoneArea">
+                        <div class="panel">
+                            <div class="panel-body" id="report-section">
+                                <div class="report-section-fixed">
+                                    <table class="table table-borderless" style="width:100%;margin:0 !important;">
+                                        <tbody>
+                                            <tr>
+                                                <td style="width:20%;">
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-sm btn-warning hidden-print"
+                                                        @click="printImportMonitoringReport()"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Print Report"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="las la-print"></i>
+                                                    </button>
+                                                    <button @click="import_delivery_not_done_excel" target="_blank"
+                                                        type="button"
+                                                        class="btn btn-sm btn-success hidden-print"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Excel Download"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="fa fa-file-excel-o"></i>
+                                                    </button>
+                                                </td>
+                                                <td style="text-align:center;width:60%;" class="report-head">
+                                                    <h5
+                                                    style="
+                                                        margin: 0;
+                                                        font-weight: bold;
+                                                        text-align: center;
+                                                        text-transform: capitalize;
+                                                    "
+                                                >
+                                                    {{ reportName }} Report
+                                                </h5>
+                                                </td>
+                                                <td style="width:20%;"></td>
+                                            </tr><tr>
+                                                <td style="text-align: center;" colspan="3"><b>Total Value: </b>{{ parseFloat(resultData.total_value).toFixed(2) }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <br>
+                                    <table class="table table-bordered table-sm" style="width:100%;margin:0 !important;" border="1">
+                                        <tbody>
+                                            <tr>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>SL.</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Unit</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Bank</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>File No</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>ILC No</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Supplier</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>BL No</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>BL Date</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Pkg</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Value</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Fabric Qty</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Shipping Company</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Bill Of Entry</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Bill Of Entry Date</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Item</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>HS Code</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Acceptance Date</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Bank Bill No</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Due Date</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Supplier Due Date</b></td>
+                                            </tr>
+                                            <tr v-for="(data, k) in Object.values(resultData.imports)" :key="k">
+                                                <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ k+1 }}</td>
+                                                <td style="white-space:nowrap;text-align:left;vertical-align:top !important;">{{ data.unit }}</td>
+                                                <td style="white-space:nowrap;text-align:left;vertical-align:top !important;">{{ data.bank }}</td>
+                                                <td style="white-space:nowrap;text-align:left;vertical-align:top !important;">{{ data.file_no }}</td>
+                                                <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.ilc_number }}</td>
+                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.supplier_name }}</td>
+                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.bl_no }}</td>
+                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.bl_date }}</td>
+                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.pkg }}</td>
+                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.value }}</td>
+                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.fabric_qty }}</td>
+                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.company }}</td>
+                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.ben }}</td>
+                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.bed }}</td>
+                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.item }}</td>
+                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.hscode }}</td>
+                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.acceptance_date }}</td>
+                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.bank_bill_no }}</td>
+                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.due_date }}</td>
+                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.supplier_due_date }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End :: Import History Report -->
 
             <!-- Start :: Chiles Certificate Of Origin Report -->
             <div v-else-if="fields.report_type === 'chiles_certificate_of_origin'">
@@ -4536,6 +4665,7 @@ export default {
                 "chiles_certificate_of_origin",
                 "dad_transaction",
                 "import_history",
+                "import_delivery_not_done",
                 "fcy_transaction",
                 "GSP",
                 "B255E",
@@ -4936,6 +5066,17 @@ export default {
             document.body.appendChild(a);
             a.href = url;
             a.download = "Import-History.xls";
+            a.click();
+            //adding some delay in removing the dynamically created link solved the problem in FireFox
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+        },
+        import_delivery_not_done_excel() {
+            var myBlob =  new Blob( [$("#printImportDeliveryNotDoneArea").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = "Import-Delivery-Not-Done.xls";
             a.click();
             //adding some delay in removing the dynamically created link solved the problem in FireFox
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);

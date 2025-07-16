@@ -236,7 +236,7 @@
                             </div>
                             <!--End :: Buyer Wise Daily Production -->
                             <!--Start :: Production Month Wise Buyer Production -->
-                            <div class="col-md-6 col-sm-12 col-xs-12" >
+                            <div class="col-md-6 col-sm-12 col-xs-12 table-responsive" >
                             <!-- <div style="display: flex; flex-direction: column; overflow-y: scroll;"> -->
 
                                 <div class="d-flex justify-content-between align-items-center my-2">

@@ -529,11 +529,14 @@ class DailyProductionController extends Controller
     public function store(Request $request)
     {
         try {
+            $user = auth()->user();
+            $special_entry = $user ? $user->can('Special Production Entry') : false;
+
             if ($request->has('input')
                 && isset($request->input['unit_id'])
                 && isset($request->input['opr_id'])
                 && (int)$request->input['unit_id'] == Unit::MBM
-                && (int)$request->input['opr_id'] == Line::OPR_CUTTING)
+                && (int)$request->input['opr_id'] == Line::OPR_CUTTING && !$special_entry)
             {
                 throw new UserDisplayableException("Cutting operation with Daily Production Entry service is not allowed!");
             }
@@ -625,11 +628,12 @@ class DailyProductionController extends Controller
                 if (!$request->has('input')) {
                     throw new UserDisplayableException('Bad requrest with out input.');
                 }
-
+                $user = auth()->user();
+                $special_entry = $user ? $user->can('Special Production Entry') : false;
                 if (isset($request->input['unit_id'])
                     && isset($request->input['opr_id'])
                     && (int)$request->input['unit_id'] == Unit::MBM
-                    && (int)$request->input['opr_id'] == Line::OPR_CUTTING)
+                    && (int)$request->input['opr_id'] == Line::OPR_CUTTING && !$special_entry)
                 {
                     throw new UserDisplayableException("PO can not be displayed for cutting production!");
                 }
@@ -1208,11 +1212,14 @@ class DailyProductionController extends Controller
                 if (!$request->has('input')) {
                     throw new UserDisplayableException('Bad requrest with out input.');
                 }
+                $user = auth()->user();
+                $special_entry = $user ? $user->can('Special Production Entry') : false;
 
                 if (isset($request->input['unit_id']) 
                     && isset($request->input['opr_id']) 
                     && (int)$request->input['unit_id'] == Unit::MBM 
-                    && (int)$request->input['opr_id'] == Line::OPR_CUTTING) 
+                    && (int)$request->input['opr_id'] == Line::OPR_CUTTING
+                    && !$special_entry) 
                 {
                     throw new UserDisplayableException("PO can not be displayed for cutting production!");
                 }

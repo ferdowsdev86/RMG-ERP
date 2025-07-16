@@ -1076,7 +1076,7 @@ class FabricInitialInventoryController extends Controller
 
                 // dd($gateIn->pi_type == 1);
                 // dd($rollId);
-                if($gateIn->pi_type == 1) {   /// this block only for Used FOC
+                if($gateIn->pi_type == 1 && $request->type == 1) {   /// this block only for Used FOC
                     $this->FOCGatInDataStore($request,  $gateIn, $rollId);
                 }
                 // dd($dataTest);

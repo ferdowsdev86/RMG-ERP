@@ -501,7 +501,7 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
-            } elseif ($input['report_type'] == 'export_commercial_history' || $input['report_type'] == 'export_sms_and_photo_sample_history' || $input['report_type'] == 'export_outstanding') {
+            } elseif ($input['report_type'] == 'export_commercial_history' || $input['report_type'] == 'export_sms_and_photo_sample_history' || $input['report_type'] == 'export_outstanding' || $input['report_type'] == 'export_xbd_not_done') {
                 $data =  $this->export_commercial_history_report($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
@@ -4083,7 +4083,7 @@ class ReportBuilderController extends Controller
             'e.statement_date'
             )
             ->where('e.is_hub','<>',1)
-            ->when(in_array($input['report_type'],['export_commercial_history','export_outstanding']),function($q){
+            ->when(in_array($input['report_type'],['export_commercial_history','export_outstanding','export_xbd_not_done']),function($q){
                 $q->whereIn('e.lc_type',[1,2]);//1=Sales Contract,2=ELC
             })
             ->when($input['report_type'] == 'export_sms_and_photo_sample_history',function($q){
@@ -4104,8 +4104,18 @@ class ReportBuilderController extends Controller
             ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
                 $q->whereRaw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) IN (?)",$input['bank']);
             });
+            if($input['report_type'] == 'export_xbd_not_done')
+                {
+                    $exports = $exports->whereNotNull('e.ex_factory_date')
+                    ->whereNull('e.vessel_sail')
+                    ->when(isset($input['from_date']) && isset($input['to_date']) && !empty($input['from_date']) && !empty($input['to_date']),function($q) use ($input){
+                        $q->whereBetween('e.ex_factory_date',[$input['from_date'],$input['to_date']]);
+                    });
+
+                }
             if(isset($input['export_search_dates']) && count($input['export_search_dates']) > 0)
             {
+
                 foreach ($input['export_search_dates'] as $value) {
                     // dd($value);
                     if(isset($input['export']) && $input['export'] == 'excel')
@@ -4128,6 +4138,8 @@ class ReportBuilderController extends Controller
 
                     });
                 }
+
+
             }
 
             $exports = $exports->orderBy('e.id','asc')

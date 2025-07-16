@@ -1,8 +1,7 @@
 <template>
     <div class="table-wrapper">
-        <div class="col-md-12 px-0 " style="overflow-x: auto;">
-            <table class="table table-bordered table-fixed table-head table-sm table-quick" style="width: auto;transform: scale(0.84);
-    transform-origin: top left;">
+        <div class="col-md-12 px-0 table-responsive">
+            <table class="table table-bordered table-fixed table-head table-sm table-quick">
                 <thead>
                     <tr class="text-center sticky-head">
                         <th class="bg-primary text-white">Color</th>

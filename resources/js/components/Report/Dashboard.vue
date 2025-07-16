@@ -57,7 +57,7 @@
         </div>
         <div v-else>
             <div class="month_selection">
-                <input type="date" v-model="fields.report_date" class="form-control top-search-month" @input="onChangeDate" />
+                <input type="date" v-model="fields.report_date" class="form-control top-search-month" @input="onChangeDate" style="font-size: 18px; font-weight: bold;" />
             </div>
             <div class="top_section mb-3">
                 <template v-if="!(fields.unit.length === 1 && fields.unit[0] === '8')">

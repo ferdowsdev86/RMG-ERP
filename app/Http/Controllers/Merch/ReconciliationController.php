@@ -240,7 +240,7 @@ class ReconciliationController extends Controller
                 ->whereIn('a.unit_id', auth()->user()->unit_permissions())
                 ->whereIn('a.mr_buyer_b_id', auth()->user()->buyer_permissions());
             if(isset($request->mode) && $request->mode == 'list'){
-                $queryOrder->where('a.order_status', 'Closed');
+                $queryOrder->whereIn('a.order_status', ['Closed', 'Completed']);
             }
             $queryOrder->when(isset($input['unit']) && count($input['unit']) > 0, function ($q) use ($input) {
                     $q->whereIn('a.unit_id', $input['unit']);

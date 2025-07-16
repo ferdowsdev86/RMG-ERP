@@ -198,7 +198,7 @@
                                                 
                                                 <div class="col-sm-2 pr-0">
                                                     <div class="form-group has-required has-float-label select-search-group">
-                                                        <v-select v-model="order_transfer.order_info.os_unit_id" :options="attributes.unit_select_list" label="shortcode" :reduce="(unit) => unit.id" placeholder="Choose GSL unit..." id="gsl-unit" disabled></v-select>
+                                                        <v-select v-model="order_transfer.order_info.os_unit_id" :options="attributes.unit_select_list" label="shortcode" :reduce="(unit) => unit.id" placeholder="Choose GSL unit..." id="gsl-unit"></v-select>
                                                         <label for="gsl-unit"> GSL Unit </label>
                                                     </div>
                                                 </div>
@@ -633,17 +633,6 @@ export default {
                     textAlign: 'center',
                     width: '90px',
                 },
-                // {
-                //     title: "Type",
-                //     type: "custom-html",
-                //     key: "order_type",
-                //     isVisible: true,
-                //     isFilter: true,
-                //     orderable: false,
-                //     textAlign: 'center',
-                //     render: this.renderOrderType,
-                //     width: '60px',
-                // },
                 
                 {
                     title: "Action",
@@ -709,19 +698,14 @@ export default {
         this.loadAttributes();
     },
     computed: {
-        orderTypeMap() {
-            return this.order_type.reduce((map, item) => {
-                map[item.value] = item.key;
-                return map;
-            }, {});
-        }
+        // 
     },
     methods: {
         loadAttributes() {
             this.pageLoader = true;
             axios.get(`/os-orders-list-attributes`)
             .then((response) => {
-                console.log(response.data)
+                // console.log(response.data)
                 if(response.data.type == 'success'){
                     this.attributes = response.data.values;
                     this.loadHeaderItem();
@@ -754,18 +738,7 @@ export default {
             }
             
         },
-        renderOrderType(row) {
-            // const orderTypeMap = {
-            //     "1": "Bulk",
-            //     "2": "Sample",
-            //     "3": "Combine",
-            //     "4": "Chemical",
-            //     "5": "SMS",
-            //     "7": "2nd Quality"
-            // };
-            // return orderTypeMap[row.order_type] || 'Unknown';
-            return this.orderTypeMap[row.order_type] || 'Unknown';
-        },
+        
         renderOrderNo(row) {
             let bgClr = row.master_order_id !== null ? 'text-warning-color' : '';
             let masterText = row.master_order_id !== null ? `<br> M>${row.master_order_code}` : '';
@@ -835,7 +808,9 @@ export default {
                 if(response.data.type === 'success'){
                     this.order_transfer.other_info = response.data.data;
                     this.order_transfer.loader = false;
-
+                    if(this.order_transfer.category == 'edit') {
+                        this.onChangeType();
+                    }
                 }else{
                     $.notify(response.data.message, response.data.type);
                 }
@@ -932,7 +907,7 @@ export default {
         },
         async onChangeType() {
             this.transferTypeLoader = true;
-            if(this.order_transfer.other_info.trans_order.type != null){
+            if(this.order_transfer.other_info.trans_order.type != null || this.order_transfer.category == 'edit'){
                 await axios.get(this.base_url+'/os-orders-transfer-color-info', {
                     params: {
                         // os_order_id: this.order_transfer.order_info.os_order_id,

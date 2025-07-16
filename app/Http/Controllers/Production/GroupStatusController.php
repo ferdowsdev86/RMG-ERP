@@ -1519,6 +1519,7 @@ class GroupStatusController extends Controller
                         'early_ship_qty' => 0,
                         'early_ship_value' => 0,
                         'late_ship_qty' => 0,
+                        'total_ship' => 0,
                         'late_ship_value' => 0,
                         'balance_qty' => 0,
                         'total_value' => 0,
@@ -1555,6 +1556,7 @@ class GroupStatusController extends Controller
 
                 // Final calculations
                 $data['balance_qty'] = $data['target_qty'] - $data['ship_qty'];
+                $data['total_ship'] = ($data['ship_qty']??0) + ($data['early_ship_qty']??0) + ($data['late_ship_qty']??0);
                 $data['total_value'] = $data['ship_value'] + $data['early_ship_value'] + $data['late_ship_value'];
             }
             $buyerWiseUnitData = collect();
@@ -1572,6 +1574,7 @@ class GroupStatusController extends Controller
                         'early_ship_qty' => 0,
                         'early_ship_value' => 0,
                         'late_ship_qty' => 0,
+                        'total_ship' => 0,
                         'late_ship_value' => 0,
                         'total_value' => 0,
                     ];

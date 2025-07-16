@@ -163,6 +163,7 @@
                                                 <th nowrap class="text-center table-indigo text-black1">Balance</th>
                                                 <th nowrap class="text-center table-indigo text-black1">Early Ship</th>
                                                 <th nowrap class="text-center table-indigo text-black1">Late Ship</th>
+                                                <th nowrap class="text-center table-indigo text-black1">Total Ship</th>
                                                 <th nowrap class="text-center table-indigo text-black1">Ship Value</th>
                                               </tr>
                                             </thead>
@@ -174,6 +175,7 @@
                                                     <td class="text-center">{{ numberFormat(totalSummary.balance_qty) }}</td>
                                                     <td class="text-center">{{ numberFormat(totalSummary.early_ship_qty) }}</td>
                                                     <td class="text-center">{{ numberFormat(totalSummary.late_ship_qty) }}</td>
+                                                    <td class="text-center">{{ numberFormat(totalSummary.total_ship) }}</td>
                                                     <td class="text-center">${{ numberFormat(Math.round(totalSummary.total_value)) }}</td>
                                                 </tr>
                                                 <tr v-for="buyer in summarizedBuyers" :key="buyer.buyer_id">
@@ -183,10 +185,11 @@
                                                     <td class="text-center" :class="buyer.balance_qty < 0?getShortfallClass(buyer.balance_qty):''">{{ numberFormat(Math.abs(buyer.balance_qty)) }}</td>
                                                     <td class="text-center">{{ numberFormat(buyer.early_ship_qty) }}</td>
                                                     <td class="text-center">{{ numberFormat(buyer.late_ship_qty) }}</td>
+                                                    <td class="text-center">{{ numberFormat(buyer.total_ship) }}</td>
                                                     <td class="text-center">${{ numberFormat(Math.round(buyer.total_value)) }}</td>
                                                 </tr>
                                                 <tr v-if="summarizedBuyers.length === 0">
-                                                    <td colspan="7"><h4 class="text-center">No data found!</h4></td>
+                                                    <td colspan="8"><h4 class="text-center">No data found!</h4></td>
                                                 </tr>
                                             </tbody>
                                         </table>

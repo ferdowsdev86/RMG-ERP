@@ -106,11 +106,17 @@ class DailyProductionController extends Controller
                 }
 
             } else {
-                if (isset($request->unit_id)
-                    && isset($request->opr_id)
-                    && (int)$request->unit_id == Unit::MBM
-                    && (int)$request->opr_id == Line::OPR_CUTTING)
-                {
+                $user = auth()->user();
+
+                $special_entry = $user ? $user->can('Special Production Entry') : false;
+
+                if (
+                    isset($request->unit_id) &&
+                    isset($request->opr_id) &&
+                    (int)$request->unit_id === Unit::MBM &&
+                    (int)$request->opr_id === Line::OPR_CUTTING &&
+                    !$special_entry
+                ) {
                     throw new UserDisplayableException("Cutting operation with Daily Production Entry service is not allowed!");
                 }
 

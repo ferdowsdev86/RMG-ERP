@@ -62,6 +62,7 @@
                                                 || fields.report_type === 'import_export_performance'
                                                 || fields.report_type === 'import_bank_charge_monitoring'
                                                 || fields.report_type === 'import_history'
+                                                || fields.report_type === 'import_delivery_not_done'
                                                 || fields.report_type === 'export_apparel_history'
 
                                             "
@@ -239,6 +240,7 @@
                                                 fields.report_type === 'fcy_transaction'
                                                 || fields.report_type === 'po_wise_ex_fty'
                                                 || fields.report_type === 'import_history'
+                                                || fields.report_type === 'import_delivery_not_done'
                                                 || fields.report_type === 'po_wise_ex_bd'
                                                 || fields.report_type === 'consignment_import_monitoring'"
                                             v-model="fields.bank"
@@ -505,6 +507,7 @@
                                  || fields.report_type === 'import_vat_report'
                                  || fields.report_type === 'export_vat_report'
                                  || fields.report_type === 'import_history'
+                                 || fields.report_type === 'import_delivery_not_done'
                                   "
                             >
                                 <v-select
@@ -549,7 +552,10 @@
                                 <label for="buyer"> Buyer </label>
                             </div>
                             <div class="form-group has-float-label select-search-group"
-                                v-if="fields.report_type === 'import_monitoring' || fields.report_type === 'import_payment_monitoring' || fields.report_type === 'import_history'"
+                                v-if="fields.report_type === 'import_monitoring' || fields.report_type === 'import_payment_monitoring'
+                                || fields.report_type === 'import_history'
+                                || fields.report_type === 'import_delivery_not_done'
+                                "
                             >
                                 <v-select
                                     v-model="fields.erp_suppliers" multiple
@@ -899,6 +905,15 @@
                                                 >From Ex-Factory Date</label
                                             >
                                         </template>
+                                        <template
+                                            v-else-if="
+                                                fields.report_type ===
+                                                    'import_delivery_not_done'"
+                                        >
+                                            <label for="from_date"
+                                                >From Acceptance Date</label
+                                            >
+                                        </template>
                                         <template v-else>
                                             <label for="from_date"
                                                 >From Date</label
@@ -949,6 +964,16 @@
                                         >
                                             <label for="to_date"
                                                 >To Ex-Factory Date</label
+                                            >
+                                        </template>
+                                        <template
+                                            v-else-if="
+                                                fields.report_type ===
+                                                    'import_delivery_not_done'
+                                            "
+                                        >
+                                            <label for="to_date"
+                                                >To Acceptance Date</label
                                             >
                                         </template>
                                         <template v-else>
@@ -1593,6 +1618,7 @@ export default {
                 { key: "File Wise Sales Contract Monitoring", value: "file_wise_sales_contract_monitoring" },
                 { key: "Import History", value: "import_history" },
                 { key: "Import Monitoring", value: "import_monitoring" },
+                { key: "Import Delivery Not Done", value: "import_delivery_not_done" },
                 { key: "File Wise Import Monitoring", value: "file_wise_import_monitoring" },
                 { key: "Import Payment Monitoring", value: "import_payment_monitoring" },
                 { key: "Import Bank Charge Monitoring", value: "import_bank_charge_monitoring" },
@@ -2116,6 +2142,9 @@ export default {
                 this.columnSection = false;
             }
             else if (this.fields.report_type === "import_history") {
+                this.columnSection = false;
+            }
+            else if (this.fields.report_type === "import_delivery_not_done") {
                 this.columnSection = false;
             }
             else if (this.fields.report_type === "proceeds_realization_certificate") {

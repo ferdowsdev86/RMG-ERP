@@ -39,8 +39,9 @@ class DailyProductionController extends Controller
         }else{
             $saveFlag = 0;
         }
+
         $data = [
-            'units' => collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,9,16])->sortByDesc('hr_unit_name')->values(),
+            'units' => collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,9,16,10])->sortByDesc('hr_unit_name')->values(),
             // 'operation_types' => Operation::query()->select('opr_id', 'opr_name')->whereIn('opr_id', [1,2,3,9])->orderBy('opr_id', 'asc')->get(),
             // 'status' => ['in'=>'In', 'out'=>'Out'],
             'current_date' => now()->format('Y-m-d'),
@@ -54,6 +55,7 @@ class DailyProductionController extends Controller
             $data['operation_types'] = Operation::query()->select('opr_id', 'opr_name')->whereIn('opr_id', [2])->orderBy('opr_id', 'asc')->get();
             $data['status'] = ['in'=>'In'];
         }
+        $data['special_entry'] = auth()->user()->can('Special Production Entry');
         //return view('production_tracking.daily-production.index', compact('data'));
         return view('production.daily-production.index', compact('data'));
     }

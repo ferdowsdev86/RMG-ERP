@@ -793,8 +793,8 @@ export default {
 
             // Save final total
             this.totalSummary = total;
-
-            return buyers;
+            return buyers.sort((a, b) => (b.target_qty || 0) - (a.target_qty || 0));
+            // return buyers;
         },
         topSheetDownloadURL() {
             let reqData = {

@@ -1295,7 +1295,7 @@ class OrderController extends Controller
                 'moe.product_no',
                 DB::raw("CONCAT(moe.order_year, '-', LPAD(moe.order_month, 2, '0')) as yr_mon")
             )
-            ->whereNoTNull('moe.order_delivery_date')
+            // ->whereNoTNull('moe.order_delivery_date')
             ->whereNoTNull('ms.stl_no')
             ->whereIn('moe.mr_buyer_b_id', auth()->user()->buyer_permissions())
             ->orderBy('order_delivery_date', 'DESC')
@@ -1373,7 +1373,7 @@ class OrderController extends Controller
         if ($request->export == 'excel') {
             return $this->exportToExcel($query);
         }
-
+        
         $perPage = $request->input('per_page', 20);
         $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
         $ordIds = collect($results->items())->pluck('order_id')->toArray();

@@ -1,6 +1,7 @@
 Vue.component('daily-line-target-setup', require('../components/ProductionTracking/DailyLineTargetSetup.vue').default);
 Vue.component('daily-production-list', require('../components/ProductionTracking/DailyProductionList.vue').default);
 Vue.component('daily-production-manage', require('../components/ProductionTracking/DailyProductionManage.vue').default);
+Vue.component('sample-daily-production-manage', require('../components/ProductionTracking/SampleDailyProductionManage.vue').default);
 Vue.component('daily-production-status', require('../components/ProductionTracking/DailyProductionStatus.vue').default);
 Vue.component('daily-production-status-new', require('../components/ProductionTracking/DailyProductionStatusNew.vue').default);
 Vue.component('sewing-wip-report', require('../components/ProductionTracking/SewingWIPReport.vue').default);

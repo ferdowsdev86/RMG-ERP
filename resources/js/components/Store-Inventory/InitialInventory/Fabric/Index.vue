@@ -31,7 +31,9 @@
                                     data-original-title="Freight Certificate">
                                     <i class="las la-chevron-left"></i>
                                 </a>
-                                <h5 class="modal-title right-modal-title capitalize" id="modal-title-right">Initial Inventory
+                                <h5 class="modal-title right-modal-title capitalize" id="modal-title-right">
+                                    Initial Inventory
+                                    <span class="badge bg-primary" v-if="fields.pi_type_label != undefined && fields.pi_type_label != null">{{ fields.pi_type_label }}</span>
                                 </h5>
                             </div>
                             <div class="col-md-7 d-flex p-0" style="justify-content: end;">
@@ -1573,6 +1575,10 @@ export default {
                     }
                     formData.warehouse_id = this.w_fields.warehouse_id;
                     formData.bin_id = this.w_fields.bin_id;
+                    if (this.fields.pi_type_label == 'Sample') {
+                        formData.auto_bin = true;
+                    }
+                    console.log(formData)
                     axios
                         .post("/store_inventory/initial-inventory-fabric-packing-data-store", formData)
                         .then((response) => {

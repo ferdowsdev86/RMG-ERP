@@ -62,6 +62,7 @@
                                                 || fields.report_type === 'import_export_performance'
                                                 || fields.report_type === 'import_bank_charge_monitoring'
                                                 || fields.report_type === 'import_history'
+                                                || fields.report_type === 'import_delivery_not_done'
                                                 || fields.report_type === 'export_apparel_history'
 
                                             "
@@ -239,6 +240,7 @@
                                                 fields.report_type === 'fcy_transaction'
                                                 || fields.report_type === 'po_wise_ex_fty'
                                                 || fields.report_type === 'import_history'
+                                                || fields.report_type === 'import_delivery_not_done'
                                                 || fields.report_type === 'po_wise_ex_bd'
                                                 || fields.report_type === 'consignment_import_monitoring'"
                                             v-model="fields.bank"
@@ -249,7 +251,7 @@
                                         ></v-select>
 
                                         <v-select
-                                            v-else-if="['import_monitoring','export_commercial_history','export_history','export_apparel_history','export_hub_monitoring','import_payment_monitoring','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring','import_bank_charge_monitoring'].includes(fields.report_type)"
+                                            v-else-if="['import_monitoring','export_commercial_history','export_history','export_xbd_not_done','export_apparel_history','export_hub_monitoring','import_payment_monitoring','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring','import_bank_charge_monitoring'].includes(fields.report_type)"
                                             v-model="fields.bank" multiple
                                             :options="attributes.erp_banks"
                                             label="bank_name"
@@ -272,7 +274,7 @@
                             <!-- End :: File No. Select Box -->
 
                             <!-- Start :: Invoice No. Select Box -->
-                            <div class="row" v-if="['export_commercial_history','export_history','export_apparel_history','export_hub_monitoring','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_sms_and_photo_sample_history'].includes(fields.report_type)">
+                            <div class="row" v-if="['export_commercial_history','export_history','export_apparel_history','export_xbd_not_done','export_hub_monitoring','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_sms_and_photo_sample_history'].includes(fields.report_type)">
                                 <div class="col-sm-3">
                                     <button
                                         class="btn btn-sm w-100p btn-outline-primary"
@@ -499,11 +501,13 @@
                                  || fields.report_type === 'export_history'
                                  || fields.report_type === 'export_hub_monitoring'
                                  || fields.report_type === 'export_outstanding'
+                                 || fields.report_type === 'export_xbd_not_done'
                                  || fields.report_type === 'export_sms_and_photo_sample_history'
                                  || fields.report_type === 'export_epp_charge'
                                  || fields.report_type === 'import_vat_report'
                                  || fields.report_type === 'export_vat_report'
                                  || fields.report_type === 'import_history'
+                                 || fields.report_type === 'import_delivery_not_done'
                                   "
                             >
                                 <v-select
@@ -530,6 +534,7 @@
                                   || fields.report_type === 'export_hub_monitoring'
                                   || fields.report_type === 'export_epp_charge'
                                   || fields.report_type === 'export_outstanding'
+                                  || fields.report_type === 'export_xbd_not_done'
                                   || fields.report_type === 'erp_oracle_export_monitoring'
                                   || fields.report_type === 'export_sms_and_photo_sample_history'
                                   || fields.report_type === 'sales_contract_monitoring'
@@ -547,7 +552,10 @@
                                 <label for="buyer"> Buyer </label>
                             </div>
                             <div class="form-group has-float-label select-search-group"
-                                v-if="fields.report_type === 'import_monitoring' || fields.report_type === 'import_payment_monitoring' || fields.report_type === 'import_history'"
+                                v-if="fields.report_type === 'import_monitoring' || fields.report_type === 'import_payment_monitoring'
+                                || fields.report_type === 'import_history'
+                                || fields.report_type === 'import_delivery_not_done'
+                                "
                             >
                                 <v-select
                                     v-model="fields.erp_suppliers" multiple
@@ -888,6 +896,24 @@
                                                 >From Expected Date</label
                                             >
                                         </template>
+                                        <template
+                                            v-else-if="
+                                                fields.report_type ===
+                                                    'export_xbd_not_done'"
+                                        >
+                                            <label for="from_date"
+                                                >From Ex-Factory Date</label
+                                            >
+                                        </template>
+                                        <template
+                                            v-else-if="
+                                                fields.report_type ===
+                                                    'import_delivery_not_done'"
+                                        >
+                                            <label for="from_date"
+                                                >From Acceptance Date</label
+                                            >
+                                        </template>
                                         <template v-else>
                                             <label for="from_date"
                                                 >From Date</label
@@ -928,6 +954,26 @@
                                         >
                                             <label for="to_date"
                                                 >To Expected Date</label
+                                            >
+                                        </template>
+                                        <template
+                                            v-else-if="
+                                                fields.report_type ===
+                                                    'export_xbd_not_done'
+                                            "
+                                        >
+                                            <label for="to_date"
+                                                >To Ex-Factory Date</label
+                                            >
+                                        </template>
+                                        <template
+                                            v-else-if="
+                                                fields.report_type ===
+                                                    'import_delivery_not_done'
+                                            "
+                                        >
+                                            <label for="to_date"
+                                                >To Acceptance Date</label
                                             >
                                         </template>
                                         <template v-else>
@@ -1572,6 +1618,7 @@ export default {
                 { key: "File Wise Sales Contract Monitoring", value: "file_wise_sales_contract_monitoring" },
                 { key: "Import History", value: "import_history" },
                 { key: "Import Monitoring", value: "import_monitoring" },
+                { key: "Import Delivery Not Done", value: "import_delivery_not_done" },
                 { key: "File Wise Import Monitoring", value: "file_wise_import_monitoring" },
                 { key: "Import Payment Monitoring", value: "import_payment_monitoring" },
                 { key: "Import Bank Charge Monitoring", value: "import_bank_charge_monitoring" },
@@ -1589,6 +1636,7 @@ export default {
                 { key: "Export History (Commercial)", value: "export_commercial_history" },
                 { key: "Export History (Apparel)", value: "export_apparel_history" },
                 { key: "Export Outstanding", value: "export_outstanding" },
+                { key: "Export XBD Not Done", value: "export_xbd_not_done" },
                 { key: "Export SMS And Photo Sample History", value: "export_sms_and_photo_sample_history" },
                 { key: "File Wise Export Monitoring", value: "file_wise_export_monitoring" },
                 { key: "Export EPP Charge", value: "export_epp_charge" },
@@ -2096,6 +2144,9 @@ export default {
             else if (this.fields.report_type === "import_history") {
                 this.columnSection = false;
             }
+            else if (this.fields.report_type === "import_delivery_not_done") {
+                this.columnSection = false;
+            }
             else if (this.fields.report_type === "proceeds_realization_certificate") {
                 this.columnSection = false;
             }
@@ -2420,7 +2471,7 @@ export default {
             {
                 this.columnSection = false;
             }
-            if(['export_commercial_history','export_sms_and_photo_sample_history','export_outstanding'].includes(this.fields.report_type))
+            if(['export_commercial_history','export_sms_and_photo_sample_history','export_outstanding','export_xbd_not_done'].includes(this.fields.report_type))
             {
                 this.columnSection = true;
                 this.availableColumn = [
@@ -2498,7 +2549,7 @@ export default {
                         { sl: 72, name: "ex_rate" },
                         { sl: 73, name: "rdt" },
                     ];
-                this.fields.columns = this.availableColumn.filter(column => [1,2,3,4,5,6,14,18,19,20,21,22,23,35,36,37,40,49,50,51,52,63,64,65,66,67,68,69,70,71,72,73].includes(column.sl));
+                this.fields.columns = this.availableColumn.filter(column => [1,2,3,4,5,6,14,18,19,20,21,22,23,24,35,36,37,40,49,50,51,52,63,64,65,66,67,68,69,70,71,72,73].includes(column.sl));
             }
             if(this.fields.report_type === 'export_history')
             {

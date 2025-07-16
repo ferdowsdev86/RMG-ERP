@@ -38,7 +38,7 @@
                                 <div class="form-group my-auto pt-2">
                                     <!-- <label>Status : </label> -->
                                     <div class="ml-3 d-flex">
-                                        <div class="form-check form-check-inline">
+                                        <div class="form-check form-check-inline" v-if="parseInt(fields.opr_id) !== 1">
                                             <input v-model="fields.status" @input="onSearch" class="form-check-input"
                                                 type="radio" id="In" :value="'In'" :disabled="in_disable">
                                             <label class="form-check-label" for="In">

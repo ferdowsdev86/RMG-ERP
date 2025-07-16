@@ -386,11 +386,11 @@
                                         <tbody>
                                             <tr>
                                                 <td class="text-center table-active">Day</td>
-                                                <td class="text-center">{{ parseFloat(load_data.summary.day_plan_ot_hour).toFixed(2) }}</td>
-                                                <td class="text-center">{{ load_data.summary.day_ot_hour }}</td>
+                                                <td class="text-center">{{ parseFloat(load_data.summary.day_avg_ot_plan).toFixed(2) }}</td>
+                                                <td class="text-center">{{ parseFloat(load_data.summary.day_avg_ot_achive).toFixed(2) }}</td>
                                                 <td class="text-center">
-                                                    <b :class="getShortfallClass(parseInt(load_data.summary.day_ot_hour)-parseInt(load_data.summary.day_plan_ot_hour))">
-                                                        {{ parseFloat(Math.abs(load_data.summary.day_plan_ot_hour - load_data.summary.day_ot_hour)).toFixed(2) }}
+                                                    <b :class="getShortfallClass(parseInt(load_data.summary.day_avg_ot_achive)-parseInt(load_data.summary.day_avg_ot_plan))">
+                                                        {{ parseFloat(Math.abs(load_data.summary.day_avg_ot_plan - load_data.summary.day_avg_ot_achive)).toFixed(2) }}
                                                         <!-- {{ parseFloat(load_data.summary.day_var_ot_hour).toFixed(2) }} -->
                                                         
                                                     </b>
@@ -398,11 +398,11 @@
                                             </tr>
                                             <tr>
                                                 <td class="text-center table-active">MTD</td>
-                                                <td class="text-center">{{ parseFloat(load_data.summary.mtd_plan_ot_hour).toFixed(2) }}</td>
-                                                <td class="text-center">{{ load_data.summary.mtd_ot_hour }}</td>
+                                                <td class="text-center">{{ parseFloat(load_data.summary.mtd_avg_ot_plan).toFixed(2) }}</td>
+                                                <td class="text-center">{{ parseFloat(load_data.summary.mtd_avg_ot_achive).toFixed(2) }}</td>
                                                 <td class="text-center">
-                                                    <b :class="getShortfallClass(parseInt(load_data.summary.mtd_ot_hour)-parseInt(load_data.summary.mtd_plan_ot_hour))">
-                                                        {{ parseFloat(Math.abs(load_data.summary.mtd_plan_ot_hour - load_data.summary.mtd_ot_hour)).toFixed(2) }}
+                                                    <b :class="getShortfallClass(parseInt(load_data.summary.mtd_avg_ot_achive)-parseInt(load_data.summary.mtd_avg_ot_plan))">
+                                                        {{ parseFloat(Math.abs(load_data.summary.mtd_avg_ot_plan - load_data.summary.mtd_avg_ot_achive)).toFixed(2) }}
                                                         <!-- {{ parseFloat(load_data.summary.mtd_var_ot_hour).toFixed(2) }} -->
                                                     </b>
                                                 </td>
@@ -1197,6 +1197,18 @@ export default {
                 }
                 if (this.load_data.summary.mtd_var_ot_hour > 0 && this.fields.unit.length > 1) {
                     this.load_data.summary.mtd_var_ot_hour = parseFloat(this.load_data.summary.mtd_var_ot_hour / this.fields.unit.length).toFixed(2);
+                }
+                if (this.load_data.summary.day_avg_ot_achive > 0 && this.fields.unit.length > 1) {
+                    this.load_data.summary.day_avg_ot_achive = parseFloat(this.load_data.summary.day_avg_ot_achive / this.fields.unit.length).toFixed(2);
+                }
+                if (this.load_data.summary.day_avg_ot_plan > 0 && this.fields.unit.length > 1) {
+                    this.load_data.summary.day_avg_ot_plan = parseFloat(this.load_data.summary.day_avg_ot_plan / this.fields.unit.length).toFixed(2);
+                }
+                if (this.load_data.summary.mtd_avg_ot_achive > 0 && this.fields.unit.length > 1) {
+                    this.load_data.summary.mtd_avg_ot_achive = parseFloat(this.load_data.summary.mtd_avg_ot_achive / this.fields.unit.length).toFixed(2);
+                }
+                if (this.load_data.summary.mtd_avg_ot_plan > 0 && this.fields.unit.length > 1) {
+                    this.load_data.summary.mtd_avg_ot_plan = parseFloat(this.load_data.summary.mtd_avg_ot_plan / this.fields.unit.length).toFixed(2);
                 }
             }
         },

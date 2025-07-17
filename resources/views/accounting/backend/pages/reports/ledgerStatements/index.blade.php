@@ -121,7 +121,7 @@
                             @endcan
                         </div>
                     </div>
-                    <div class="row">
+                    <!-- <div class="row">
                         <div class="col-lg-12">
                             <label class="font-weight-bold"><input type="radio" name="ledger_hit" value=""> Show All</label>    
                             <label class="font-weight-bold">
@@ -131,7 +131,7 @@
                                 Show No Ledger Hits
                             </label>
                         </div>
-                    </div>
+                    </div> -->
                 </form>
             </div>
         </div>

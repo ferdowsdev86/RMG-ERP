@@ -73,6 +73,7 @@ if(isset($selected_supplier->name)){
 											<div class="input-group input-group-md mb-3 d-">
 												<select id="unit_id" multiple class="form-control" onchange="getSelectedValues()">
 													<option value="">Select</option>
+													<option value="all">All</option>
 													@foreach($units as $unit)
 													<option value="{{ $unit->hr_unit_id }}" @if($unit_ids && in_array($unit->hr_unit_id, $unit_ids)) selected @endif>{{ $unit->hr_unit_short_name }}</option>
 													@endforeach

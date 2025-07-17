@@ -16,7 +16,20 @@ use App\Models\FixedAssets\DataImport;
 use App\Models\Merch\PurchaseOrder;
 use App\Models\PmsModels\Purchase\PurchaseOrder as PO;
 use App\Models\PmsModels\BillingMaster;
+use App\Models\Commercial\MrBuyer;
 use App\Models\PmsModels\Suppliers;
+use App\Models\Transport\TrVehicle;
+use App\Models\Inventory\MrSupplier;
+use App\Models\Transport\TrSupplier;
+use App\Models\Commercial\Setup\CnfAgent;
+use App\Models\Commercial\InsuranceCompany;
+use App\Models\Commercial\Setup\ExportForwarder;
+use App\Models\Commercial\Setup\ShippingCompany;
+use App\Models\Merch\SubContractSupplier;
+use App\Models\PmsModels\FCLCustomer;
+use App\Models\PmsModels\Utilities;
+use App\Models\PmsModels\OfficeFactoryRentSupplier;
+use App\Models\PmsModels\LicenseRenewalSupplier;
 
 class CustomController extends Controller{
     protected $financeService;
@@ -284,6 +297,91 @@ class CustomController extends Controller{
     }
 
     public function index(){
+        $sups = $this->getSuppliers(1);
+        // return $sups;
+        $qry = DB::table('pms.supplier_ledgers')
+        ->select(
+            'id',
+            'supplier_id', 
+            'supplier_type', 
+            'entry_id', 
+            'debit',
+            'credit',
+            DB::raw("CONCAT_WS('_',supplier_id,supplier_type) as sup_group")
+        )
+        ->where('date', '>', '2024-10-30')
+        ->where('supplier_id', '>', 0)
+        ->where('entry_id', '>', 0)
+        ->where('supplier_type', '<>', 7)
+        ->where('supplier_type', '>', 0)
+        ->where('hit_s', 0)
+        ->orderBy('id', 'asc')
+        ->get();
+
+        $sl2 = 1;
+        foreach($qry as $ftc){
+            $supplier_name = isset($sups[$ftc->sup_group]) ? $sups[$ftc->sup_group]['name'] : "";
+            $ei = DB::table('pms.entry_items')
+            ->where('entry_id', $ftc->entry_id)
+            ->whereNull('supplier_id')
+            ->whereNull('supplier_type');
+            if($ei->exists()){
+                if($ftc->debit > 0){
+                    $ei = $ei->where('amount', $ftc->debit);
+                } else if($ftc->credit > 0){
+                    $ei = $ei->where('amount', $ftc->credit);
+                }
+
+                $first = $ei->orderBy('id', 'asc')->first();
+                if($first){
+                    $q = EntryItem::find($first->id);
+                    $q->narration = $q->narration . ($supplier_name ? ' | ' .$supplier_name : '');
+                    $q->supplier_id = $ftc->supplier_id;
+                    $q->supplier_type = $ftc->supplier_type;
+                    $q->updated_at = $q->updated_at;
+                    $q->save();
+
+                    $sl = SupplierLedgers::find($ftc->id);
+                    $sl->hit_s = 1;
+                    $sl->updated_at = $sl->updated_at;
+                    $sl->save();
+
+                    $sl2++;
+                }
+            }
+        }
+        
+        return $sl2;
+
+        $kk = [];
+        foreach($qry as $k => $ftc){            
+            $supplier_name = isset($sups[$k]) ? $sups[$k]['name'] : "";
+            if($supplier_name){
+                $entry_cq = Entry::find($ftc->entry_id);
+                if($entry_cq){
+                    $entry_cq->notes = $entry_cq->notes.' '.$supplier_name.', ';
+                    $entry_cq->updated_at = $entry_cq->updated_at;
+                    $entry_cq->save();
+
+                    DB::table('pms.supplier_ledgers')->where('entry_id', $entry_cq->id)->update([
+                        'hit_s' => 1
+                    ]);
+                }
+            }
+        }
+        return 'Done';
+
+        $sups = ['A Razzak','ACI Foods Ltd.','ACI Logistics Ltd.','Chaldal Limited','Csd Bhaban Dhaka Cantonment','Fakrudding Store','Green Food Products (Unimert)','Jannat Trading & Co.','Jim Trading and Agro Products','M.A. Khalek & Sons','M/S. Salma Trading','M/S Mukit and Tuba Enterprise','Nilabali Hotel','Sanam Enterprise','Shaheen Traders Jhalukathi'];
+        for($i = 1; $i < count($sups); $i++){
+            $cq = DB::table('pythondb.contact_customer')->where('name', $sups[$i]);
+            if(!$cq->exists()){
+                DB::table('pythondb.contact_customer')->insert([
+                    'name' => $sups[$i],
+                    'opening_balance' => 0
+                ]);
+            }
+        }
+        return 'done';
         //bill payable check
         $cq = DB::table('mbm_bt.bill_receive as br')
         ->join('pms.entries as e', 'e.subject_id', 'br.id')
@@ -701,5 +799,38 @@ class CustomController extends Controller{
         //     }
         // }
         // return $arr;
+    }
+
+    public function getSuppliers($type = null){
+        $sup1 = MrSupplier::select('sup_id as id', 'sup_name as name', DB::raw("CONCAT_WS('_',sup_id,1) as sup_group"))->selectRaw("'1' AS stype")->get()->toArray();
+        $sup2 = Suppliers::select('id', 'name', DB::raw("CONCAT_WS('_',id,2) as sup_group"))->selectRaw("'2' AS stype")->get()->toArray();
+        $sup3 = TrSupplier::select('id', 'name', DB::raw("CONCAT_WS('_',id,3) as sup_group"))->selectRaw("'3' AS stype")->get()->toArray();
+        $sup4 = ShippingCompany::select('id', 'short_name as name', DB::raw("CONCAT_WS('_',id,4) as sup_group"))->selectRaw("'4' AS stype")->get()->toArray();
+        $sup5 = ExportForwarder::select('id', 'name', DB::raw("CONCAT_WS('_',id,5) as sup_group"))->selectRaw("'5' AS stype")->get()->toArray();
+        $sup6 = InsuranceCompany::select('id', 'company_name as name', DB::raw("CONCAT_WS('_',id,6) as sup_group"))->selectRaw("'6' AS stype")->get()->toArray();
+        $sup7 = TrVehicle::select('id', 'vehicle_no as name', DB::raw("CONCAT_WS('_',id,7) as sup_group"))->selectRaw("'7' AS stype")->get()->toArray();
+        $sup8 = CnfAgent::select('id', 'agent_name as name', DB::raw("CONCAT_WS('_',id,8) as sup_group"))->selectRaw("'8' AS stype")->get()->toArray();
+        $sup9 = MrBuyer::select('b_id as id', 'b_name as name', DB::raw("CONCAT_WS('_',b_id,9) as sup_group"))->selectRaw("'9' AS stype")->get()->toArray();
+        $sup10 = SubContractSupplier::select('id', 'sup_name as name', DB::raw("CONCAT_WS('_',id,10) as sup_group"))->selectRaw("'10' AS stype")->get()->toArray();
+        $sup11 = FCLCustomer::select('id', 'name', DB::raw("CONCAT_WS('_',id,11) as sup_group"))->selectRaw("'11' AS stype")->get()->toArray();
+        $sup12 = Utilities::select('id', 'name', DB::raw("CONCAT_WS('_',id,12) as sup_group"))->selectRaw("'12' AS stype")->get()->toArray();
+        $sup13 = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("CONCAT_WS('_',id,13) as sup_group"))->selectRaw("'13' AS stype")->get()->toArray();
+        $sup15 = LicenseRenewalSupplier::select('id', 'name', DB::raw("CONCAT_WS('_',id,15) as sup_group"))->selectRaw("'15' AS stype")->get()->toArray();
+        $rslt = array_merge($sup1,$sup2,$sup3,$sup4,$sup5,$sup6,$sup7,$sup8+$sup9,$sup10,$sup11,$sup12,$sup13,$sup15);
+        $arr = [];
+        foreach($rslt as $k => $f){
+            if($type){
+                $arr[$f['sup_group']] = [
+                    'id' => $f['sup_group'],
+                    'name' => rtrim($f['name'], ' '),
+                ];    
+            } else {
+                $arr[] = [
+                    'id' => $f['sup_group'],
+                    'name' => rtrim($f['name'], ' '),
+                ];
+            }            
+        }
+        return $arr;
     }
 }

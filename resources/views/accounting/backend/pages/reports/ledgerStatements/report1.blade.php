@@ -79,7 +79,7 @@
     </tr>
     @php $sl = 1; @endphp
     @foreach($entry->entries as $item)
-    <tr>
+    <tr class="{{ $item->supplier_hit === 0 ? 'text-danger' : '' }} cl-{{$item->supplier_hit}}">
         <td class="text-center">{{ $sl++ }}</td>
         <td class="text-center">{{ $item->date }}</td>
         <td>{{ $item->cost_center }}<br>[{{ $item->cost_center_code }}]</td>

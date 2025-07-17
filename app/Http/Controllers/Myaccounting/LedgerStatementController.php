@@ -662,9 +662,9 @@ class LedgerStatementController extends Controller{
                     });
                 });
             })
-            ->whereIn('unit_id', $hr_unit_id);
-
-            $entries1 = $entries1->orderBy('date','asc')->get();
+            ->whereIn('unit_id', $hr_unit_id)
+            ->orderBy('date','asc')
+            ->get();
             // return $entries1;
 
             $entries = [];

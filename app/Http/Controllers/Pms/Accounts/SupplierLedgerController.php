@@ -193,12 +193,14 @@ class SupplierLedgerController extends Controller
             $suppliers = array_merge($merch_supplier, $pms_suppliers, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder,$vehicles,$cnf_agents+$buyers, $sub_contract_suppliers, $fcl_customers, $utlity_bills, $office_factory_rent_suppliers, $LicenseRenewalSupplier);
 
             //group by unit section start
-            $entryIds = DB::table('pms.supplier_ledgers as sl')
+            $entryIds = DB::table('pms.supplier_ledgers')
             ->where('supplier_id', $supplier_id)
             ->where('supplier_type', $supplier_type)
             ->whereBetween('date', [$from_date, $to_date])
             ->where('date', '>=', '2024-10-31')
-            ->pluck('entry_id');
+            ->distinct()
+            ->pluck('entry_id')
+            ->toArray();
 
             $entries = DB::table('pms.entries as e')            
             ->join('pms.entry_items as ei', 'e.id', 'ei.entry_id')
@@ -213,7 +215,7 @@ class SupplierLedgerController extends Controller
                 $q->where('ei.chart_of_account_id', (int) $coa);
             })
             ->when($unit_ids && !empty($unit_ids), function($q) use ($unit_ids){
-                $q->whereIn('ei.unit_id', $unit_ids);
+                $q->whereIn('e.unit_id', $unit_ids);
             })
             ->select(
                 'e.id as entry_id', 
@@ -224,23 +226,25 @@ class SupplierLedgerController extends Controller
                 'e.json_details', 
                 'e.entry_type_id',                
                 'et.name as entry_type',
+                'ei.id as entry_item_id',
                 'ei.chart_of_account_id',
                 'ei.debit_credit',
-                // 'sl.debit',
-                // 'sl.credit',
-                'sl.notes',
+                'sl.id as sup_ledger_id',
+                'sl.supplier_id',
+                'sl.supplier_type',
+                'sl.notes','ei.amount',
                 'unit.hr_unit_short_name as unit',
+                DB::raw("CONCAT(e.id,'_',sl.id,'_',ei.chart_of_account_id,'_',ei.id,'_',e.unit_id,'_',sl.supplier_id,'_',sl.supplier_type,'_',ei.amount,'_',sl.debit,'_',sl.credit) as gkey"),                
                 DB::raw("case when sl.debit > 0 and ei.debit_credit = 'D' then sl.debit else 0 end as debit"),
                 DB::raw("case when sl.credit > 0 and ei.debit_credit = 'C' then sl.credit else 0 end as credit")
             )
+            ->groupBy('gkey')
             ->get();
-
-            // if($coa){
-            //     $entries = $entries->unique('entry_id');
-            // }
-
-            $entries = $entries->groupBy('unit_id');
-            // return $entries;
+            $entries= collect($entries)->groupBy('entry_id')->map(function($q){
+                return $q->filter(function($f){
+                    return $f->amount == $f->debit || $f->amount == $f->credit; 
+                });
+            })->flatMap(fn($m) => $m)->groupBy('unit_id');
 
             $units = Unit::get(['hr_unit_id', 'hr_unit_short_name'])->keyBy('hr_unit_id');
             $unit_wise_qry = [];

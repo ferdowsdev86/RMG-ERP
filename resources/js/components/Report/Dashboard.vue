@@ -1372,7 +1372,7 @@ export default {
                 }
               },
               legend: {
-                data: ['Actual Efficiency', 'Planned Efficiency']
+                data: ['Planned Efficiency', 'Actual Efficiency']
               },
               grid: {
                 left: '3%',
@@ -1400,6 +1400,15 @@ export default {
                 max: 100
               },
               series: [
+                
+                {
+                    name: 'Planned Efficiency',
+                    type: 'line',
+                    data: planData,
+                    smooth: true,
+                    lineStyle: { color: '#2196F3' },
+                    itemStyle: { color: '#2196F3' }
+                },
                 {
                   name: 'Actual Efficiency',
                   type: 'line',
@@ -1429,19 +1438,11 @@ export default {
                   }
                 },
                 {
-                    name: 'Planned Efficiency',
-                    type: 'line',
-                    data: planData,
-                    smooth: true,
-                    lineStyle: { color: '#2196F3' },
-                    itemStyle: { color: '#2196F3' }
-                },
-                {
                     name: 'Target 80%',
                     type: 'line',
                     data: new Array(labels.length).fill(80),  // constant value
                     lineStyle: {
-                      color: 'red',
+                      color: '#ffe000',
                       type: 'dashed',
                       width: 2
                     },
@@ -1450,7 +1451,7 @@ export default {
                       show: true,
                       position: 'end',
                       formatter: 'Target 80%',
-                      color: 'red',
+                      color: '#ffe000',
                       fontWeight: 'bold'
                     },
                     tooltip: {
@@ -1516,7 +1517,7 @@ export default {
                 }
               },
               legend: {
-                data: ['Actual AVG OT', 'Planned AVG OT']
+                data: ['Planned AVG OT', 'Actual AVG OT']
               },
               grid: {
                 left: '5%',
@@ -1549,6 +1550,14 @@ export default {
               },
               series: [
                 {
+                    name: 'Planned AVG OT',
+                    type: 'line',
+                    data: planOtData,
+                    smooth: true,
+                    lineStyle: { color: '#2196F3' },
+                    itemStyle: { color: '#2196F3' }
+                },
+                {
                     name: 'Actual AVG OT',
                     type: 'line',
                     data: actualOtData,
@@ -1575,14 +1584,6 @@ export default {
                       }
                     ]
                   }
-                },
-                {
-                    name: 'Planned AVG OT',
-                    type: 'line',
-                    data: planOtData,
-                    smooth: true,
-                    lineStyle: { color: '#2196F3' },
-                    itemStyle: { color: '#2196F3' }
                 },
                 {
                     name: 'Varier',
@@ -1665,7 +1666,7 @@ export default {
                 }
               },
               legend: {
-                data: ['Actual OT', 'Planned OT']
+                data: ['Planned OT', 'Actual OT']
               },
               grid: {
                 left: '8%',
@@ -1692,15 +1693,6 @@ export default {
               },
               series: [
                 {
-                    name: 'Actual OT',
-                    type: 'bar',
-                    data: actualOtData,
-                    smooth: true,
-                    barWidth: 5,
-                    lineStyle: { color: '#4CAF50' },
-                    itemStyle: { color: '#4CAF50' }
-                },
-                {
                     name: 'Planned OT',
                     type: 'bar',
                     data: planOtData,
@@ -1708,6 +1700,15 @@ export default {
                     barWidth: 5,
                     lineStyle: { color: '#2196F3' },
                     itemStyle: { color: '#2196F3' }
+                },
+                {
+                    name: 'Actual OT',
+                    type: 'bar',
+                    data: actualOtData,
+                    smooth: true,
+                    barWidth: 5,
+                    lineStyle: { color: '#4CAF50' },
+                    itemStyle: { color: '#4CAF50' }
                 },
                 {
                     name: 'Varier',

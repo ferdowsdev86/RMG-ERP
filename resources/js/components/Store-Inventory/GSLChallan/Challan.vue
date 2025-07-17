@@ -12,7 +12,7 @@
                         Challan View
                     </h5>
                     <v-spacer></v-spacer>
-                    <button type="button" class="btn btn-sm btn-primary" @click="printFunction()" data-toggle="tooltip"
+                    <!-- <button type="button" class="btn btn-sm btn-primary" @click="printFunction()" data-toggle="tooltip"
                         data-placement="top" title="" data-original-title="Print Report" style="font-size: 14px">
                         <i class="las la-print"></i>
                     </button>
@@ -20,7 +20,7 @@
                     <button type="button" class="btn btn-sm btn-success" @click="printExcelFunction()" data-toggle="tooltip"
                         data-placement="top" title="Print Excel Report" data-original-title="Print Excel Report" style="font-size: 14px; margin-left: 6px;">
                         <i class="las la-file-excel"></i>
-                    </button>
+                    </button> -->
 
                     <button type="button" data-dismiss="modal" aria-label="Close" class="close"
                         @click="$emit('hideModal', '')">
@@ -225,7 +225,20 @@ export default {
         this.fetchRolls();
     },
     computed: {},
+    mounted() {
+        window.addEventListener("keydown", this.preventPrintShortcut);
+    },
+    beforeDestroy() { // use beforeUnmount in Vue 3
+        window.removeEventListener("keydown", this.preventPrintShortcut);
+    },
     methods: {
+        preventPrintShortcut(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+            e.preventDefault();
+            e.stopPropagation();
+            $.notify("Printing is disabled on this page.","error");
+            }
+        },
         async fetchRolls()
         {
             axios
@@ -236,36 +249,36 @@ export default {
                 this.shrinkage_group = response.data.shrinkage_group;
             });
         },
-        printFunction() {
-            this.view_type= 'print';
-            var base_url = window.location.origin;
-            var print = new SimplePrint({
-                styles: [
-                    base_url + "/assets/css/bootstrap-5-2-0.css",
-                    // base_url + "/assets/css/fontawesome.css",
-                    base_url + "/assets/css/print/production/challanview.css",
-                ],
-            });
-            print.render(document.getElementById("printArea"));
-        },
+        // printFunction() {
+        //     this.view_type= 'print';
+        //     var base_url = window.location.origin;
+        //     var print = new SimplePrint({
+        //         styles: [
+        //             base_url + "/assets/css/bootstrap-5-2-0.css",
+        //             // base_url + "/assets/css/fontawesome.css",
+        //             base_url + "/assets/css/print/production/challanview.css",
+        //         ],
+        //     });
+        //     print.render(document.getElementById("printArea"));
+        // },
 
-        printExcelFunction()
-        {
-            this.view_type= 'excel';
-            var location = 'data:application/vnd.ms-excel;base64,';
-            var excelTemplate = '<html> ' +
-                '<head> ' +
-                '<meta http-equiv="content-type" content="text/plain; charset=UTF-8"/> ' +
-                '</head> ' +
-                '<body> ' +
-                document.getElementById("excelArea").innerHTML +
-                '</body> ' +
-                '</html>'
-            window.location.href = location + window.btoa(excelTemplate);
+        // printExcelFunction()
+        // {
+        //     this.view_type= 'excel';
+        //     var location = 'data:application/vnd.ms-excel;base64,';
+        //     var excelTemplate = '<html> ' +
+        //         '<head> ' +
+        //         '<meta http-equiv="content-type" content="text/plain; charset=UTF-8"/> ' +
+        //         '</head> ' +
+        //         '<body> ' +
+        //         document.getElementById("excelArea").innerHTML +
+        //         '</body> ' +
+        //         '</html>'
+        //     window.location.href = location + window.btoa(excelTemplate);
 
-            this.view_type= 'print';
+        //     this.view_type= 'print';
 
-        },
+        // },
 
     },
 };

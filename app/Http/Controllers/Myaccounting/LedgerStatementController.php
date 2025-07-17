@@ -656,6 +656,7 @@ class LedgerStatementController extends Controller{
             ->when($supplier_id, function ($q) use ($supplier_name) {
                 $q->where(function ($p) use ($supplier_name) {
                     $p->where('json_details', 'like', '%' . $supplier_name . '%')
+                    ->orWhere('notes', 'like', '%' . $supplier_name . '%')
                     ->orWhereHas('items', function ($query) use ($supplier_name) {
                         $query->where('narration', 'like', '%' . $supplier_name . '%');
                     });

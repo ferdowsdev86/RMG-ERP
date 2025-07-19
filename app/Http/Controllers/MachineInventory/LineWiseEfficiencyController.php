@@ -389,8 +389,8 @@ class LineWiseEfficiencyController extends Controller
                 }
                 // dd($lineWiseEfficiency);
                 // dd($style_wise_item->flatten(1)->where('production_smv', '>', 0)->groupBy('stl_id')->count());
-                $d['production_smv'] = $production_smv / $style_wise_item->flatten(1)->where('production_smv', '>', 0)->groupBy('stl_id')->count() ?? 0;
-
+                $d['production_smv'] = $style_wise_item->flatten(1)->where('production_smv', '>', 0)->groupBy('stl_id')->count() > 0 ? $production_smv / $style_wise_item->flatten(1)->where('production_smv', '>', 0)->groupBy('stl_id')->count() : 0;
+                
                 $status_wise_out_qty = $a->groupBy('d_p_status');
                 $d['output_qty'] = isset($status_wise_out_qty['Out']) ? $status_wise_out_qty['Out']->sum('d_p_prod_qty') : null;
 

@@ -744,10 +744,11 @@ class LedgerStatementController extends Controller{
                 $sl = 0;
 
                 $unit_entries = collect($unit_entries);
-                if($ledger_hit){
+                $ledger_hit = (int) $ledger_hit;
+                if($ledger_hit === 0 || $ledger_hit === 1){
                     $unit_entries = $unit_entries->where('supplier_hit', $ledger_hit);
                 }
-                
+
                 //if(count($unit_entries) > 0){
                     $entries[] = (object) [
                         'unit' => $opBalance->unit,

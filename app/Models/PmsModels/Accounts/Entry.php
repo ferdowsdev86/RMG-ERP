@@ -62,6 +62,10 @@ class Entry extends Model
         'meta' => 'array'
     ];
 
+    public function billReceive(){
+        return $this->belongsTo(BillReceive::class, 'subject_id', 'id')->where('supplier_id', '>', 0);
+    }
+
     public function unit()
     {
         return $this->belongsTo(Unit::class, 'unit_id', 'hr_unit_id');

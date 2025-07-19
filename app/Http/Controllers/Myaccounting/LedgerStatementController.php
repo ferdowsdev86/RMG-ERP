@@ -745,7 +745,7 @@ class LedgerStatementController extends Controller{
                             'credit_items' => $entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.name')->implode(', ').'['.$entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.code')->implode(', ').']'
                         ];
 
-                        if(in_array($ledger_hit, [0, 1])){
+                        if($ledger_hit && in_array($ledger_hit, [0, 1])){
                             $unit_entries = collect($unit_entries)->where('supplier_hit', $ledger_hit);
                         }
 

@@ -108,7 +108,6 @@ class NewChallanController extends Controller
                 $q->whereBetween('pcm.challan_date', [$request->from_date,$request->to_date]);
             })
             ->when($request->filled('po_no'), function ($q) use ($request) {
-                dd('ok');
                 $matchingMasterId1 = DB::table('mbm_production.pr_challan_child as pcc')
                     ->leftJoin('mr_purchase_order as po', 'pcc.po_id', 'po.po_id')
                     ->where('po.po_no', 'like', "%{$request->po_no}%")

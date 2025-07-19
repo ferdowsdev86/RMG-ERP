@@ -3554,6 +3554,7 @@ class GateIn2InventoryController extends Controller
                             "mo.pcd",
                             "mo.order_delivery_date as ex_factory_date",
                             DB::raw("CASE WHEN mo.prod_unit = 1 THEN 'MBM' WHEN mo.prod_unit = 2 THEN 'CEIL' WHEN mo.prod_unit = 3 THEN 'AQL' ELSE '-' END as prod_unit"),
+                            "mo.order_type as order_type_id",
                             DB::raw("CASE WHEN mo.order_type = 1 THEN 'Bulk' 
                                                 WHEN mo.order_type = 2 THEN 'Sample' 
                                                 WHEN mo.order_type = 3 THEN 'Combine' 
@@ -3770,6 +3771,7 @@ class GateIn2InventoryController extends Controller
                     'pcd'                       => $row->pcd,
                     'ex_factory_date'           => $row->ex_factory_date,
                     'prod_unit'                 => $row->prod_unit,
+                    'order_type_id'             => $row->order_type_id,
                     'order_type'                => $row->order_type,
                     'stl_no'                    => $row->stl_no,
                     'sup_id'                    => $row->sup_id,
@@ -3840,6 +3842,7 @@ class GateIn2InventoryController extends Controller
                             "mo.pcd",
                             "mo.order_delivery_date as ex_factory_date",
                             DB::raw("CASE WHEN mo.prod_unit = 1 THEN 'MBM' WHEN mo.prod_unit = 2 THEN 'CEIL' WHEN mo.prod_unit = 3 THEN 'AQL' ELSE '-' END as prod_unit"),
+                            "mo.order_type as order_type_id",
                             DB::raw("CASE WHEN mo.order_type = 1 THEN 'Bulk' 
                                                 WHEN mo.order_type = 2 THEN 'Sample' 
                                                 WHEN mo.order_type = 3 THEN 'Combine' 
@@ -4101,6 +4104,7 @@ class GateIn2InventoryController extends Controller
                         'pcd'                   => $row->pcd,
                         'prod_unit'             => $row->prod_unit,
                         'ex_factory_date'       => $row->ex_factory_date,
+                        'order_type_id'         => $row->order_type_id,
                         'order_type'            => $row->order_type,
                         'stl_no'                => $row->stl_no,
                         'sup_id'                => $row->sup_id,
@@ -4153,7 +4157,7 @@ class GateIn2InventoryController extends Controller
         }
 
         // $orders = collect($groupedData)->pluck('order_id')->unique()->values()->toArray();
-        // dump($orders);
+        // // dump($orders);
 
         // $issueData = DB::table(DB::raw('(SELECT DISTINCT issue_details_id, roll_no FROM mbm_store_inventory.st_issue_roll) as unique_rolls'))
         //     ->join('mbm_store_inventory.st_issue_details as sid', 'unique_rolls.issue_details_id', '=', 'sid.id')
@@ -4172,6 +4176,8 @@ class GateIn2InventoryController extends Controller
         //     ->whereIn('sid.order_id', $orders)
         //     ->groupBy('sid.order_id', 'sid.clr_id', 'si.art_id', 'si.item_id', 'si.unit_id')
         //     ->get();
+
+        // dd($issueData);
 
         // foreach ($issueData as $row) {
         //     dump($row);
@@ -4242,6 +4248,10 @@ class GateIn2InventoryController extends Controller
 
         $itemIds = $collectionOfGrpData->whereNotIn("item_id", [227, 739, 620])->pluck('item_id')->unique()->values()->toArray();
         $items = DB::table("mr_cat_item")->select("id as value", "item_name as label")->whereIn("id", $itemIds)->get();
+
+        $orderTypes = null_clean_array($collectionOfGrpData->pluck('order_type_id')->unique()->values()->toArray());
+        $orderTypesAttributes = $this->_getOrderTypeAttributes($orderTypes);
+        // dd($orderTypesAttributes);
         // dd($items);
         // dd($unitsFromGrpData);
 
@@ -4386,7 +4396,8 @@ class GateIn2InventoryController extends Controller
             'summary_by_buyer'  => $summary_by_buyer,
             'prev_request'      => request()->all(),
             'execution_time'    => "Execution time: " . round($executionTime, 4) . " seconds",
-            'items'             => $items
+            'items'             => $items,
+            'order_types'       => $orderTypesAttributes,
         ];
        
         return response()->json($result, 200);
@@ -4401,6 +4412,83 @@ class GateIn2InventoryController extends Controller
         // echo "Execution time: " . round($executionTime, 4) . " seconds";
     }
 
+    private function _getOrderTypeAttributes(array $orderTypeIds)
+    {
+        $orderTypeAttributes = [];
+        foreach ($orderTypeIds as $typeId)
+        {
+            switch ($typeId) {
+                case "1":
+                    $orderTypeAttributes[] = [
+                        'label' => 'Bulk',
+                        'value' => 1
+                    ];
+                    break;
+                case "2":
+                    $orderTypeAttributes[] = [
+                        'label' => 'Sample',
+                        'value' => 2
+                    ];
+                    break;
+                case "3":
+                    $orderTypeAttributes[] = [
+                        'label' => 'Combine',
+                        'value' => 3
+                    ];
+                    break;
+                case "4":
+                    $orderTypeAttributes[] = [
+                        'label' => 'Chemical',
+                        'value' => 4
+                    ];
+                    break;
+                case "5":
+                    $orderTypeAttributes[] = [
+                        'label' => 'SMS',
+                        'value' => 5
+                    ];
+                    break;
+                case "6":
+                    $orderTypeAttributes[] = [
+                        'label' => 'Sample Courier',
+                        'value' => 6
+                    ];
+                    break;
+                case "7":
+                    $orderTypeAttributes[] = [
+                        'label' => '2nd Quality',
+                        'value' => 7
+                    ];
+                    break;
+                case "8":
+                    $orderTypeAttributes[] = [
+                        'label' => 'Liability',
+                        'value' => 8
+                    ];
+                    break;
+                case "9":
+                    $orderTypeAttributes[] = [
+                        'label' => 'Excess Quantity',
+                        'value' => 9
+                    ];
+                    break;
+                case "10":
+                    $orderTypeAttributes[] = [
+                        'label' => 'Replenishment',
+                        'value' => 10
+                    ];
+                    break;
+                case "99":
+                    $orderTypeAttributes[] = [
+                        'label' => 'Dummy',
+                        'value' => 99
+                    ];
+                    break;
+            }
+        }
+
+        return $orderTypeAttributes;
+    }
 
     public function getStocksReport(Request $request)
     {

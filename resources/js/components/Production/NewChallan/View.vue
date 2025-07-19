@@ -95,7 +95,25 @@
                                     </template>
                                     <template v-else>
                                         To Address : <br />
-                                      {{ resultData.master_data.to_address }}
+                                        <template v-if="parseInt(resultData.master_data.challan_type) === 1">
+                                            <template v-if="parseInt(resultData.master_data.to_unit_id) === -1">
+                                            {{ resultData.master_data.to_address }}
+                                            </template>
+                                            <template v-else>
+                                                {{
+                                                resultData.master_data.destination_unit
+                                                }}
+                                                <br />
+                                                {{
+                                                        resultData.master_data.destination_address
+                                                }}
+                                                <br />
+                                                {{
+                                                        resultData.master_data.destination_telephone
+                                                }}
+                                            </template>
+                                        </template>
+
                                     </template>
 
                                 </td>
@@ -249,76 +267,70 @@
                             class="table table-sm table-bordered table-hover mt-2" style="display: table" >
                             <thead>
                                 <tr style="background: aliceblue">
-                                    <th scope="col">SL#</th>
-                                    <th scope="col">Item</th>
-                                    <th scope="col">Order No</th>
-                                    <th scope="col">Buyer</th>
-                                    <th scope="col">Style No</th>
-                                    <th scope="col">Description</th>
-                                    <th scope="col">Po NO</th>
-                                    <th scope="col">Color</th>
-                                    <th scope="col">Country</th>
-                                    <th scope="col">Shipped Qty</th>
-                                    <th scope="col">UOM</th>
-                                    <th scope="col">Carton Qty</th>
-                                    <th scope="col">UOM</th>
-                                    <th scope="col">Remarks</th>
+
+                                    <th scope="col" style="text-align:center;">SL#</th>
+                                    <template v-for="(column,i) in challan_table_columns">
+                                        <th scope="col" :key="i" v-if="column.isVisible" :style="{textAlign: column.textAlign}">{{ column.title }}</th>
+                                    </template>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td colspan="14" style="text-align: center"
+                                    <td :colspan="totalColspan+5" style="text-align: center"
                                         v-if="resultData.child_data.length == 0">
                                         No Po Found
                                     </td>
                                 </tr>
-                                <tr v-for="(
-                                        order_item, index
-                                    ) in resultData.child_data" :key="index">
-                                    <td>{{ index + 1 }}</td>
-                                    <td>
-                                        {{ order_item.item_name }}
-                                    </td>
-                                    <td>
-                                        {{ order_item.order_code }}
-                                    </td>
+                                <tr v-for="( order_item, index) in resultData.child_data" :key="index">
+                                    <td style="text-align:center;">{{ index + 1 }}</td>
+                                    <template v-for="(column,i) in challan_table_columns">
+                                        <td v-if="column.key === 'item' && column.isVisible" :key="`${index}_${i}`"  :style="{textAlign: column.textAlign}">
+                                            {{ order_item.item_name }}
+                                        </td>
+                                        <td v-if="column.key === 'buyer_id' && column.isVisible" :key="`${index}_${i}`" :style="{textAlign: column.textAlign}">
+                                            {{ order_item.buyer ? order_item.buyer : order_item.b_name }}
+                                        </td>
+                                        <td v-if="column.key === 'stl_no' && column.isVisible" :key="`${index}_${i}`" :style="{textAlign: column.textAlign}">{{ order_item.stl_no }}</td>
+                                        <td v-if="column.key === 'order_code' && column.isVisible" :key="`${index}_${i}`" :style="{textAlign: column.textAlign}">
+                                            {{ order_item.order_code }}
+                                        </td>
 
-                                    <td>
-                                        {{ resultData.master_data.b_name }}
-                                    </td>
-                                    <td>{{ order_item.stl_no }}</td>
-                                    <td>{{ order_item.stl_description }}</td>
-                                    <td>{{ order_item.po_no }}</td>
-                                    <td>
-                                        {{ order_item.clr_name }}
-                                    </td>
-                                    <td>
-                                        {{ order_item.cnt_name }}
-                                    </td>
+                                        <td v-if="column.key === 'po_no' && column.isVisible" :key="`${index}_${i}`" :style="{textAlign: column.textAlign}">{{ order_item.po_no }}</td>
+                                        <td v-if="column.key === 'stl_description' && column.isVisible" :key="`${index}_${i}`" :style="{textAlign: column.textAlign}">{{ order_item.stl_description }}</td>
+                                        <td v-if="column.key === 'clr_name' && column.isVisible" :key="`${index}_${i}`" :style="{textAlign: column.textAlign}">
+                                            {{ order_item.clr_name }}
+                                        </td>
 
-                                    <td>
-                                        {{ order_item.shift_qty }}
-                                    </td>
-                                    <td>
-                                        {{ order_item.shift_uom_name }}
-                                    </td>
-                                    <td>
-                                        {{ order_item.carton_qty }}
-                                    </td>
-                                    <td>
-                                        {{ order_item.carton_uom_name }}
-                                    </td>
-                                    <td>
-                                        {{ order_item.remarks }}
-                                    </td>
+                                        <td v-if="column.key === 'po_qty' && column.isVisible" :key="`${index}_${i}`" :style="{textAlign: column.textAlign}">
+                                            {{ order_item.po_qty }}
+                                        </td>
+                                        <td v-if="column.key === 'shift_qty' && column.isVisible" :key="`${index}_${i}`" :style="{textAlign: column.textAlign}">
+                                            {{ order_item.shift_qty }}
+                                        </td>
+                                        <td v-if="column.key === 'shift_uom_id' && column.isVisible" :key="`${index}_${i}`" :style="{textAlign: column.textAlign}">
+                                            {{ order_item.shift_uom_name }}
+                                        </td>
+                                        <td v-if="column.key === 'carton_qty' && column.isVisible" :key="`${index}_${i}`" :style="{textAlign: column.textAlign}">
+                                            {{ order_item.carton_qty }}
+                                        </td>
+                                        <td v-if="column.key === 'uom' && column.isVisible" :key="`${index}_${i}`" :style="{textAlign: column.textAlign}">
+                                            {{ order_item.carton_uom_name }}
+                                        </td>
+                                        <td v-if="column.key === 'invoice' && column.isVisible" :key="`${index}_${i}`" :style="{textAlign: column.textAlign}">
+                                            {{ order_item.invoice }}
+                                        </td>
+                                        <td v-if="column.key === 'rmks' && column.isVisible" :key="`${index}_${i}`" :style="{textAlign: column.textAlign}">
+                                            {{ order_item.remarks }}
+                                        </td>
+                                    </template>
+
                                 </tr>
                                 <tr>
-                                    <td colspan="8"></td>
-                                    <td style="font-weight: 600 !important;" >Total</td>
-                                    <td style="font-weight: 600 !important;">{{ total_shift_qty }}</td>
+                                    <td style="font-weight: 600 !important;text-align: right;" :colspan="totalColspan+1">Total</td>
+                                    <td style="font-weight: 600 !important;text-align: center;">{{ total_shift_qty }}</td>
                                     <td></td>
-                                    <td style="font-weight: 600 !important;">{{ total_carton_qty }}</td>
-                                    <td colspan="2"></td>
+                                    <td style="font-weight: 600 !important;text-align: center;" v-if="parseFloat(total_carton_qty) > 0">{{ total_carton_qty }}</td>
+                                    <td :colspan="parseFloat(total_carton_qty) > 0 ? 2  : 1 "></td>
                                 </tr>
                             </tbody>
                         </table>
@@ -471,7 +483,23 @@ export default {
             resultData: null,
             total_shift_qty: null,
             total_carton_qty: null,
-            view_type:'print'
+            view_type:'print',
+            challan_table_columns: [
+                { key: 'item', title: 'Item', isVisible: true,textAlign:'left' },
+                { key: 'buyer_id', title: 'Buyer', isVisible: false,textAlign:'left' },
+                { key: 'stl_no', title: 'Style', isVisible: false,textAlign:'left' },
+                { key: 'order_code', title: 'Order Code', isVisible: false,textAlign:'center' },
+                { key: 'po_no', title: 'PO No', isVisible: false,textAlign:'center' },
+                { key: 'stl_description', title: 'Description', isVisible: true,textAlign:'left' },
+                { key: 'clr_name', title: 'Color', isVisible: false,textAlign:'left' },
+                { key: 'po_qty', title: 'PO Qty', isVisible: false,textAlign:'center' },
+                { key: 'shift_qty', title: 'Shift Qty', isVisible: true,textAlign:'center'  },
+                { key: 'shift_uom_id', title: 'Shift UOM', isVisible: true,textAlign:'center'  },
+                { key: 'carton_qty', title: 'Carton Qty', isVisible: false,textAlign:'center' },
+                { key: 'uom', title: 'PKG UOM', isVisible: false,textAlign:'center' },
+                { key: 'invoice', title: 'Invoice', isVisible: false,textAlign:'left' },
+                { key: 'rmks', title: 'Remarks', isVisible: true,textAlign:'left'  }
+            ]
         };
     },
     created() {
@@ -486,6 +514,8 @@ export default {
                                 id: value.id,
                                 item: value.mr_cat_item_id,
                                 item_name: value.item_name,
+                                b_name: value.b_name ? value.b_name : null,
+                                buyer: value.buyer ? value.buyer : null,
                                 po_no: value.po_no,
                                 order_code: value.order_code,
                                 stl_no: value.stl_no,
@@ -514,11 +544,56 @@ export default {
                             }
                         );
                     }
+                    if(parseInt(this.resultData.master_data.challan_type) === 1)
+                    {
+                        const keyFieldMap = {
+                            // item: 'item_name',
+                            buyer_id: (d) => d.buyer || d.b_name,
+                            stl_no: 'stl_no',
+                            order_code: 'order_code',
+                            po_no: 'po_no',
+                            // stl_description: 'stl_description',
+                            clr_name: 'clr_name',
+                            po_qty: 'po_qty',
+                            // shift_qty: 'shift_qty',
+                            // shift_uom_id: 'shift_uom_name',
+                            carton_qty: 'carton_qty',
+                            uom: 'carton_uom_name',
+                            invoice: 'invoice',
+                            // rmks: 'remarks',
+                        };
+
+                        this.challan_table_columns.forEach(col => {
+                            const field = keyFieldMap[col.key];
+
+                            if (typeof field === 'function') {
+                                col.isVisible = this.resultData.child_data.some(field);
+                            } else if (typeof field === 'string') {
+                                col.isVisible = this.resultData.child_data.some(d => !!d[field]);
+                            } else {
+                                col.isVisible = true;
+                            }
+                        });
+                                            }
                     this.loader = false;
                 }
             });
     },
-    computed: {},
+    computed: {
+        totalColspan()
+        {
+            let total = 0;
+            this.challan_table_columns.forEach(col => {
+                if(!['shift_qty','shift_uom_id','carton_qty','uom','invoice','rmks'].includes(col.key) && col.isVisible)
+                {
+                    console.log(col.key);
+
+                    total++;
+                }
+            });
+            return total;
+        }
+    },
     methods: {
         printFunction() {
             this.view_type= 'print';

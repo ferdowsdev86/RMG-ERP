@@ -50,6 +50,22 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
 
     $router->get('get-exchange-data', 'DailyProductionController@getExchangeData');
     $router->post('save-exchange-data', 'DailyProductionController@saveExchangeData');
+    //Sample Daily Production
+    // Sample Daily Production
+    $router->prefix('sample')->group(function (Router $sampleRouter) {
+        $sampleRouter->resource('daily-production', 'SampleDailyProductionController');
+        $sampleRouter->post('daily-production/delete-pos', 'SampleDailyProductionController@deletePos');
+        $sampleRouter->post('daily-production/dps', 'SampleDailyProductionController@deleteDailyProductions');
+        $sampleRouter->post('daily-production-po', 'SampleDailyProductionController@getPo');
+        $sampleRouter->post('daily-production-size-qty', 'DailyProductionListController@getDailyProductionSizeQty');
+        $sampleRouter->post('daily-outside-production', 'SampleDailyProductionController@storeDailyOutsideProduction');
+        $sampleRouter->post('out-status-change', 'SampleDailyProductionController@outStatusChange');
+        $sampleRouter->post('total-out-quantity', 'SampleDailyProductionController@totalOutQuantity');
+        $sampleRouter->get('production-line-loading-check', 'SampleDailyProductionController@lineLoadCheck');
+        $sampleRouter->get('get-exchange-data', 'SampleDailyProductionController@getExchangeData');
+        $sampleRouter->post('save-exchange-data', 'SampleDailyProductionController@saveExchangeData');
+    });
+
 
 
     // Finish production entry

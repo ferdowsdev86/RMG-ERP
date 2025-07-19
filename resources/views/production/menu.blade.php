@@ -238,6 +238,13 @@ $segment5 = request()->segment(5);
                 </a>
             </li>
         @endif
+        @if (auth()->user()->canany(['Sample Daily Production Create']))
+            <li class="{{ $segment2 == 'sample' && $segment3 == 'daily-production' ? 'active' : '' }}">
+                <a href="{{ url('production-tracking/sample/daily-production') }}" class="iq-waves-effect">
+                    <i class="las la-plus-circle"></i><span>Sample Daily Production Entry </span>
+                </a>
+            </li>
+        @endif
 
         @if (auth()->user()->canany(['Hourly Production Entry']))
             <!-- <li class="{{ $segment2 == 'hourly-production' ? 'active' : '' }}">
@@ -265,7 +272,7 @@ $segment5 = request()->segment(5);
                 <i class="las la-plus-circle"></i><span>Finish Hourly Production Entry </span>
             </a>
         </li> -->
-        
+
         <!-- @if (auth()->user()->canany(['Hourly Production Output']))
             <li class="{{ $segment2 == 'hourly-production-outputs' ? 'active' : '' }}">
                 <a href="{{ url('/production-tracking/hourly-production-outputs') }}" class="iq-waves-effect">

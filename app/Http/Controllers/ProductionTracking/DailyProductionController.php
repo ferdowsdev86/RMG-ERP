@@ -39,8 +39,9 @@ class DailyProductionController extends Controller
         }else{
             $saveFlag = 0;
         }
+
         $data = [
-            'units' => collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,9,16])->sortByDesc('hr_unit_name')->values(),
+            'units' => collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,9,16,10])->sortByDesc('hr_unit_name')->values(),
             // 'operation_types' => Operation::query()->select('opr_id', 'opr_name')->whereIn('opr_id', [1,2,3,9])->orderBy('opr_id', 'asc')->get(),
             // 'status' => ['in'=>'In', 'out'=>'Out'],
             'current_date' => now()->format('Y-m-d'),
@@ -54,6 +55,7 @@ class DailyProductionController extends Controller
             $data['operation_types'] = Operation::query()->select('opr_id', 'opr_name')->whereIn('opr_id', [2])->orderBy('opr_id', 'asc')->get();
             $data['status'] = ['in'=>'In'];
         }
+        $data['special_entry'] = auth()->user()->can('Special Production Entry');
         //return view('production_tracking.daily-production.index', compact('data'));
         return view('production.daily-production.index', compact('data'));
     }
@@ -104,11 +106,17 @@ class DailyProductionController extends Controller
                 }
 
             } else {
-                if (isset($request->unit_id)
-                    && isset($request->opr_id)
-                    && (int)$request->unit_id == Unit::MBM
-                    && (int)$request->opr_id == Line::OPR_CUTTING)
-                {
+                $user = auth()->user();
+
+                $special_entry = $user ? $user->can('Special Production Entry') : false;
+
+                if (
+                    isset($request->unit_id) &&
+                    isset($request->opr_id) &&
+                    (int)$request->unit_id === Unit::MBM &&
+                    (int)$request->opr_id === Line::OPR_CUTTING &&
+                    !$special_entry
+                ) {
                     throw new UserDisplayableException("Cutting operation with Daily Production Entry service is not allowed!");
                 }
 
@@ -521,11 +529,14 @@ class DailyProductionController extends Controller
     public function store(Request $request)
     {
         try {
+            $user = auth()->user();
+            $special_entry = $user ? $user->can('Special Production Entry') : false;
+
             if ($request->has('input')
                 && isset($request->input['unit_id'])
                 && isset($request->input['opr_id'])
                 && (int)$request->input['unit_id'] == Unit::MBM
-                && (int)$request->input['opr_id'] == Line::OPR_CUTTING)
+                && (int)$request->input['opr_id'] == Line::OPR_CUTTING && !$special_entry)
             {
                 throw new UserDisplayableException("Cutting operation with Daily Production Entry service is not allowed!");
             }
@@ -617,11 +628,12 @@ class DailyProductionController extends Controller
                 if (!$request->has('input')) {
                     throw new UserDisplayableException('Bad requrest with out input.');
                 }
-
+                $user = auth()->user();
+                $special_entry = $user ? $user->can('Special Production Entry') : false;
                 if (isset($request->input['unit_id'])
                     && isset($request->input['opr_id'])
                     && (int)$request->input['unit_id'] == Unit::MBM
-                    && (int)$request->input['opr_id'] == Line::OPR_CUTTING)
+                    && (int)$request->input['opr_id'] == Line::OPR_CUTTING && !$special_entry)
                 {
                     throw new UserDisplayableException("PO can not be displayed for cutting production!");
                 }
@@ -1200,11 +1212,14 @@ class DailyProductionController extends Controller
                 if (!$request->has('input')) {
                     throw new UserDisplayableException('Bad requrest with out input.');
                 }
+                $user = auth()->user();
+                $special_entry = $user ? $user->can('Special Production Entry') : false;
 
                 if (isset($request->input['unit_id']) 
                     && isset($request->input['opr_id']) 
                     && (int)$request->input['unit_id'] == Unit::MBM 
-                    && (int)$request->input['opr_id'] == Line::OPR_CUTTING) 
+                    && (int)$request->input['opr_id'] == Line::OPR_CUTTING
+                    && !$special_entry) 
                 {
                     throw new UserDisplayableException("PO can not be displayed for cutting production!");
                 }
@@ -1248,8 +1263,8 @@ class DailyProductionController extends Controller
                         $getPo = $query->orderBy('p.po_ex_fty', 'asc')->limit(10)->get();
                     } else {
                         $query = $query->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')
-                                        ->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id')
-                                        ->where('o.prod_unit', $request->input['unit_id']);
+                                        ->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id');
+                                        // ->where('o.prod_unit', $request->input['unit_id']);
                         $query->where(function ($q) use ($request) {
                             $q->whereNull('p.closing_date')->orWhere('p.closing_date', '>=', $request->input['production_date']);
                         });
@@ -1355,8 +1370,8 @@ class DailyProductionController extends Controller
                     // $query = $query->whereRaw("p.closing_date IS NULL OR p.closing_date >= " . $request->input['production_date']);
 
                     $query = $query->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')
-                                ->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id')
-                                ->where('o.prod_unit', $request->input['unit_id']);
+                                ->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id');
+                                // ->where('o.prod_unit', $request->input['unit_id']);
                     if($poIds != '') {
                         $query->whereNotIn('p.po_id', $poIds);
                     }

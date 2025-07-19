@@ -181,7 +181,7 @@
 
         <div class="report-section bg-white" id="report-section-container">
             <div class="section border-top mt-1 pt-3">
-                <template v-if="['cutting_daily_production','wash_send_receive'].includes(fields.report_type)">
+                <template v-if="['wash_send_receive'].includes(fields.report_type)">
                     <div v-if="loading" class="animationLoading w-100" id="report">
                         <div id="container-loader">
                             <div id="one"></div>
@@ -201,6 +201,9 @@
                             <div class="col-md-12 pt-0" v-html="renderHtml" style="font-family: Poppins, sans-serif;"></div>
                         </div>
                     </div>
+                </template>
+                <template v-else-if="fields.report_type === 'cutting_daily_production'">
+                    <CuttingReport :tableData="tableData" :fields="fields" ref="cutting" />
                 </template>
                 <template v-else-if="fields.report_type === 'sewing_line_wise'">
                     <SewingWIPReport :tableData="tableData" :fields="fields" ref="sewing" />
@@ -242,6 +245,7 @@ import Report from "./Report";
 import SewingWIPReport from "./SewingWIPReport";
 import FinishingWIPReport from "./FinishingWIPReport";
 import ShipmentStatus from "./ShipmentStatus";
+import CuttingReport from "./CuttingReport";
 import MonthlyShipmentStatus from "./MonthlyShipmentStatus";
 const router = new VueRouter({
     mode: "history",
@@ -262,7 +266,7 @@ VueRouter.prototype.push = function push(location) {
 export default {
     name: "ProductionManagementReport",
     components:{
-        SewingWIPReport,FinishingWIPReport,ShipmentStatus,MonthlyShipmentStatus
+        SewingWIPReport,FinishingWIPReport,ShipmentStatus,MonthlyShipmentStatus,CuttingReport
     },
     data() {
         return {
@@ -476,15 +480,16 @@ export default {
             this.filterSection = false;
             this.fields.action = 'web';
             var query = $.param(this.fields);
-            if(['cutting_daily_production','wash_send_receive'].includes(this.fields.report_type))
+            if(['wash_send_receive'].includes(this.fields.report_type))
             {
                 let url = '';
                 let excel_url = '';
-                if(this.fields.report_type === 'cutting_daily_production')
-                {
-                    url = "/production-tracking/cutting_production_report";
-                    excel_url = "/production-tracking/cutting_production_excel_report?";
-                }else if(this.fields.report_type === 'wash_send_receive')
+                // if(this.fields.report_type === 'cutting_daily_production')
+                // {
+                //     url = "/production-tracking/cutting_production_report";
+                //     excel_url = "/production-tracking/cutting_production_excel_report?";
+                // }else
+                 if(this.fields.report_type === 'wash_send_receive')
                 {
                     url = "/production-tracking/wash_send_receive_status";
                     excel_url = "/production-tracking/wash_send_receive_excel_report?";
@@ -502,6 +507,22 @@ export default {
                             });
                         }
                     }).catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    });
+            }else if(this.fields.report_type === 'cutting_daily_production'){
+                this.loading = true;
+                axios
+                    .post("/production-tracking/cutting_production_report", this.fields)
+                    .then((response) => {
+                            this.tableData = response.data;
+                            this.loading = false;
+                            window.scrollTo({
+                                top: 300,
+                                behavior: 'smooth'
+                            });
+                    })
+                    .catch((error) => {
                         console.log(error);
                         this.errors = true;
                     });

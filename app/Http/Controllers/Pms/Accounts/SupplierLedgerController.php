@@ -24,7 +24,7 @@ use App\Models\PmsModels\FCLCustomer;
 use App\Models\PmsModels\Utilities;
 use App\Models\PmsModels\OfficeFactoryRentSupplier;
 use App\Models\PmsModels\LicenseRenewalSupplier;
-
+use \App\Models\PmsModels\Accounts\Entry;
 // use Illuminate\Database\Eloquent\Builder;
 use App\Models\PmsModels\SupplierPayment;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
@@ -120,6 +120,13 @@ class SupplierLedgerController extends Controller
         try {
             $from_date = request()->has('from_date') && !empty(request()->get('from_date')) ? date("Y-m-d", strtotime(request()->get('from_date'))) : date("Y-m-d", strtotime(date('Y-m-01')));
             $to_date = request()->has('to_date') && !empty(request()->get('to_date')) ? date("Y-m-d", strtotime(request()->get('to_date'))) : date("Y-m-d", strtotime(date('Y-m-t')));
+            if($from_date < '2024-10-31'){
+                $from_date = '2024-10-31';
+            }
+            if($to_date < '2024-10-31'){
+                $to_date = '2024-10-31';
+            }
+            
             $coa = request()->has('coa') ? request()->coa : '';
             $supplier_id_and_type = request()->has('supplier_id_and_type') ? request()->get('supplier_id_and_type') : null;
             $supplier_id = explode('_', $supplier_id_and_type)[0] ?? null;
@@ -127,44 +134,14 @@ class SupplierLedgerController extends Controller
             $unit_ids = request()->has('unit_ids') ? request()->unit_ids : "";
             $get_units = "";
             if($unit_ids){
+                if($unit_ids == 'all'){
+                    $unit_ids = Unit::pluck('hr_unit_id')->implode(',');
+                }
+
                 $unit_ids = explode(",", $unit_ids);
                 sort($unit_ids);
                 $get_units = Unit::whereIn('hr_unit_id', $unit_ids)->orderBy('hr_unit_short_name', 'asc')->pluck('hr_unit_short_name')->implode(', ');
             }
-
-            $queries = SupplierLedgers::with(['entry.unit'])
-            ->when($unit_ids && !empty($unit_ids), function($q) use ($unit_ids){
-                $q->whereHas('entry', function($p) use ($unit_ids){
-                    $p->whereIn('unit_id', $unit_ids);
-                });
-            })
-            ->where('supplier_id', $supplier_id)
-            ->where('supplier_type', $supplier_type)
-            ->whereBetween('date', [$from_date, $to_date])
-            ->orderBy('date','asc')
-            ->get()
-            ->map(function($q){
-                return (Object)[
-                    'date' => $q->date,
-                    'debit' => $q->debit,
-                    'credit' => $q->credit,
-                    'unit' => $q->entry && isset($q->entry->unit) ? $q->entry->unit->hr_unit_short_name : '',
-                    'entry_id' => $q->entry_id,
-                    'notes' => $q->notes,
-                    'code' => $q->entry ? $q->entry->code : '',
-                    'subject_type' => $q->entry ? $q->entry->subject_type : '',
-                    'json_details' => $q->entry ? $q->entry->json_details : '',
-                    'entry_type' => isset($q->entry->entryType) ? $q->entry->entryType->name : ''
-                ];
-            })
-            ->sortBy('unit_id')->groupBy('unit_id')->map(function($q){
-                return (Object)[
-                    'unit' => $q ? $q->first()->unit : '',
-                    'items' => $q ? collect($q)->sortBy('date') : '',
-                    'debit' => $q ? $q->sum('debit') : '',
-                    'credit' => $q ? $q->sum('credit') : ''
-                ];
-            });
 
             $supplier_ob = 0;
             if ($supplier_type == "1") {
@@ -215,29 +192,332 @@ class SupplierLedgerController extends Controller
             //return $utlity_bills;
             $suppliers = array_merge($merch_supplier, $pms_suppliers, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder,$vehicles,$cnf_agents+$buyers, $sub_contract_suppliers, $fcl_customers, $utlity_bills, $office_factory_rent_suppliers, $LicenseRenewalSupplier);
 
-            $ledgers = SupplierLedgers::with(['entry', 'entry.unit', 'entry.entryType'])
-            ->when($unit_ids && !empty($unit_ids), function($q) use ($unit_ids){
-                $q->whereHas('entry', function($p) use ($unit_ids){
-                    $p->whereIn('unit_id', $unit_ids);
-                });
-            })
+            //group by unit section start
+            $entryIds = DB::table('pms.supplier_ledgers')
             ->where('supplier_id', $supplier_id)
+            ->where('supplier_type', $supplier_type)
+            ->whereBetween('date', [$from_date, $to_date])
             ->where('date', '>=', '2024-10-31')
-            ->where('entry_id', '>', 0)
-            ->where('supplier_type', $supplier_type);
-            if($coa){
-                $ledgers = $ledgers->where('coa_id', $coa);
-            }
+            ->distinct()
+            ->pluck('entry_id')
+            ->toArray();
 
-            if($from_date <= '2024-10-31'){
-                $from_date = '2024-10-31';
-            }
-
-            $ledgers = $ledgers->whereBetween('date', [$from_date, $to_date])
-            ->orderBy('date', 'asc')
+            $entries = DB::table('pms.entries as e')            
+            ->join('pms.entry_items as ei', 'e.id', 'ei.entry_id')
+            ->join('pms.supplier_ledgers as sl', 'e.id', 'sl.entry_id')
+            ->join('cuttingedgedb.hr_unit as unit', 'unit.hr_unit_id', 'e.unit_id')           
+            ->leftJoin('pms.entry_types as et', 'e.entry_type_id', 'et.id')
+            ->whereIn('e.id', $entryIds)
+            ->where('ei.amount', '>', 0)
+            ->where('sl.supplier_id', $supplier_id)
+            ->where('sl.supplier_type', $supplier_type)
+            ->when($coa, function($q) use ($coa){
+                $q->where('ei.chart_of_account_id', (int) $coa);
+            })
+            ->when($unit_ids && !empty($unit_ids), function($q) use ($unit_ids){
+                $q->whereIn('e.unit_id', $unit_ids);
+            })
+            ->select(
+                'e.id as entry_id', 
+                'e.date', 
+                'e.unit_id', 
+                'e.code', 
+                'e.subject_type', 
+                'e.json_details', 
+                'e.entry_type_id',                
+                'et.name as entry_type',
+                'ei.id as entry_item_id',
+                'ei.chart_of_account_id',
+                'ei.debit_credit',
+                'sl.id as sup_ledger_id',
+                'sl.supplier_id',
+                'sl.supplier_type',
+                'sl.notes','ei.amount',
+                'unit.hr_unit_short_name as unit',
+                DB::raw("CONCAT(e.id,'_',sl.id,'_',ei.chart_of_account_id,'_',ei.id,'_',e.unit_id,'_',sl.supplier_id,'_',sl.supplier_type,'_',ei.amount,'_',sl.debit,'_',sl.credit) as gkey"),                
+                DB::raw("case when sl.debit > 0 and ei.debit_credit = 'D' then sl.debit else 0 end as debit"),
+                DB::raw("case when sl.credit > 0 and ei.debit_credit = 'C' then sl.credit else 0 end as credit")
+            )
+            ->groupBy('gkey')
             ->get();
+            $entries= collect($entries)->groupBy('entry_id')->map(function($q){
+                return $q->filter(function($f){
+                    return $f->amount == $f->debit || $f->amount == $f->credit; 
+                });
+            })->flatMap(fn($m) => $m)->groupBy('unit_id');
 
-            $ledgerHeads = SupplierLedgers::with('coa')->select('coa_id')->where('coa_id', '>', 0)->groupBy('coa_id')->get();
+            $units = Unit::get(['hr_unit_id', 'hr_unit_short_name'])->keyBy('hr_unit_id');
+            $unit_wise_qry = [];
+            foreach ($entries as $unit => $groupedEntries) {
+                $items = [];
+                foreach ($groupedEntries as $entry) {
+                    $items[] = $entry;
+                }
+                $unit_wise_qry[] = (object) [
+                    'unit' => $units[$unit]['hr_unit_short_name'],
+                    'items' => $items,
+                    'debit' => collect($items)->sum('debit'),
+                    'credit' => collect($items)->sum('credit')
+                ];
+            }
+            // return $unit_wise_qry;
+
+            // $entries = $entries->map(function($q){
+            //     $f = $q->first();
+                
+            //     $isDebit = $f->debit > 0 ?? 0;
+            //     $isCredit = $f->credit > 0 ?? 0;
+            //     $isNotes = $f->notes;
+
+            //     // $coa_codes = collect($q->items)
+            //     //     ->where('debit_credit', $isDebit ? 'C' : ($isCredit ? 'D' : null))
+            //     //     ->pluck('chart_of_account.code')
+            //     //     ->implode(', ');
+
+            //     return (object)[
+            //         'date' => $q->date,
+            //         'debit' => $isDebit,
+            //         'credit' => $isCredit,
+            //         'unit_id' => $q->unit_id,
+            //         'unit' => $q->unit,
+            //         'entry_id' => $q->id,
+            //         'notes' => $isNotes,
+            //         'code' => $q->code,
+            //         // 'coa_codes' => $coa_codes,
+            //         'subject_type' => $q->subject_type,
+            //         'json_details' => $q->json_details,
+            //         'entry_type' => $q->entry_type,
+            //     ];
+            // });
+            //http://127.0.0.1:8000/pms/accounts/supplier-ledgers?coa=181&from_date=2025-07-01&supplier_id_and_type=178_2&to_date=2025-07-31&unit_ids=all
+
+            
+
+            // $unit_wise_qry = $entries->sortBy('unit')->groupBy('unit_id')->map(function($q){
+            //     $qF = $q->first();
+            //     return (object)[
+            //         'unit' => $qF && $qF->unit ?? '',
+            //         'items' => $q->sortBy('date'),
+            //         'debit' => $q->sum('debit'),
+            //         'credit' => $q->sum('credit'),
+            //     ];
+            // });
+
+            // return $unit_wise_qry;
+            // return $unit_ids;
+            // $entries = Entry::with(['entryType', 'items.chartOfAccount', 'supplierLedgers', 'unit'])
+            // ->select('id', 'date', 'unit_id', 'code', 'subject_type', 'json_details', 'entry_type_id')
+            // ->whereIn('id', $matchedEntryIds)
+            // ->when($coa, function($q) use ($coa){
+            //     $q->whereHas('items', function($q) use($coa){
+            //         $q->amount('amount', '>', 0)->where('chart_of_account_id', $coa);
+            //     });
+            // })
+            // ->when($unit_ids && !empty($unit_ids), function($q) use ($unit_ids){
+            //     $q->whereIn('unit_id', $unit_ids);
+            // })
+            // ->get();
+            // return $entries;
+
+            // $entries = $entries->map(function($q){
+            //     $supplierLedger = $q->supplierLedgers->first();
+                
+            //     $isDebit = $supplierLedger && $supplierLedger->debit > 0 ? $supplierLedger->debit : 0;
+            //     $isCredit = $supplierLedger && $supplierLedger->credit > 0 ? $supplierLedger->credit : 0;
+            //     $isNotes = $supplierLedger ? $supplierLedger->notes : '';
+
+            //     $coa_codes = collect($q->items)
+            //         ->where('debit_credit', $isDebit ? 'C' : ($isCredit ? 'D' : null))
+            //         ->pluck('chart_of_account.code')
+            //         ->implode(', ');
+
+            //     return (object)[
+            //         'date' => $q->date,
+            //         'debit' => $isDebit,
+            //         'credit' => $isCredit,
+            //         'unit_id' => $q->unit_id,
+            //         'unit' => $q->unit->hr_unit_short_name ?? '',
+            //         'entry_id' => $q->id,
+            //         'notes' => $isNotes,
+            //         'code' => $q->code,
+            //         'coa_codes' => $coa_codes,
+            //         'subject_type' => $q->subject_type,
+            //         'json_details' => $q->json_details,
+            //         'entry_type' => $q->entryType->name ?? '',
+            //     ];
+            // });
+
+            // $unit_wise_qry = $entries->sortBy('unit')->groupBy('unit_id')->map(function($q){
+            //     $qF = $q->first();
+            //     return (object)[
+            //         'unit' => $qF && $qF->unit ?? '',
+            //         'items' => $q->sortBy('date'),
+            //         'debit' => $q->sum('debit'),
+            //         'credit' => $q->sum('credit'),
+            //     ];
+            // });
+
+            // $entries1 = Entry::select('id', 'date', 'unit_id', 'code', 'subject_type', 'json_details', 'entry_type_id')
+            // ->with([
+            //     'entryType',
+            //     'items.chartOfAccount',
+            //     'supplierLedgers',
+            //     'unit'
+            // ])
+            // ->whereHas('items', function($q) use($coa){
+            //     $q->where('amount', '>', 0)->where('chart_of_account_id', $coa);
+            // })
+            // ->whereHas('supplierLedgers', function($q) use($supplier_id, $from_date, $to_date){
+            //     $sup_exp = explode("_", $supplier_id);
+            //     $q->where('supplier_id', $sup_exp[0])
+            //     ->where('supplier_type', $sup_exp[1])
+            //     ->whereBetween('date', [$from_date, $to_date])
+            //     ->where('date', '>=', '2024-10-31')
+            //     ->where('entry_id', '>', 0);
+            // })
+            // ->when($unit_ids && !empty($unit_ids), function($q) use ($unit_ids){
+            //     $q->whereIn('unit_id', $unit_ids);
+            // })
+            // ->get()
+            // ->map(function($q){
+            //     $supplierLedger = $q->supplierLedgers->first();
+            //     $coa_codes = '';
+            //     if($supplierLedger && $supplierLedger->debit > 0){
+            //         $coa_codes = collect($q->items)->where('debit_credit', 'C')->pluck('chart_of_account.code')->implode(', ');
+            //     } else if($supplierLedger && $supplierLedger->credit > 0){
+            //         $coa_codes = collect($q->items)->where('debit_credit', 'D')->pluck('chart_of_account.code')->implode(', ');
+            //     }
+                
+            //     return (Object)[
+            //         'date' => $q->date,
+            //         'debit' => $supplierLedger ? $supplierLedger->debit : 0,
+            //         'credit' => $supplierLedger ? $supplierLedger->credit : 0,
+            //         'unit_id' => $q->unit_id,
+            //         'unit' => isset($q->unit) ? $q->unit->hr_unit_short_name : '',
+            //         'entry_id' => $q->id,
+            //         'notes' => $supplierLedger ? $supplierLedger->notes : '',
+            //         'code' => $q->code,
+            //         'coa_codes' => rtrim($coa_codes, ", "),
+            //         'subject_type' => $q->subject_type,
+            //         'json_details' => $q->json_details,
+            //         'entry_type' => isset($q->entryType) ? $q->entryType->name : ''
+            //     ];
+            // })
+            // ->sortBy('unit')->groupBy('unit_id')->map(function($q){
+            //     return (Object)[
+            //         'unit' => $q ? $q->first()->unit : '',
+            //         'items' => $q ? collect($q)->sortBy('date') : '',
+            //         'debit' => $q ? $q->sum('debit') : '',
+            //         'credit' => $q ? $q->sum('credit') : ''
+            //     ];
+            // });
+            
+            // $queries = SupplierLedgers::with(['entry.items', 'entry.items.chartOfAccount', 'entry.items.costCentre.unit'])
+            // ->when($unit_ids && !empty($unit_ids), function($q) use ($unit_ids){
+            //     $q->whereHas('entry', function($p) use ($unit_ids){
+            //         $p->whereIn('unit_id', $unit_ids);
+            //     });
+            // })
+            // ->when($coa, function($q) use ($coa){
+            //     $q->whereHas('entry.items', function($p) use ($coa){
+            //         $p->where('chart_of_account_id', $coa);
+            //     });
+            // })
+            // ->where('supplier_id', $supplier_id)
+            // ->where('supplier_type', $supplier_type)
+            // ->whereBetween('date', [$from_date, $to_date])
+            // ->where('date', '>=', '2024-10-31')
+            // ->where('entry_id', '>', 0)
+            // ->orderBy('date','asc')
+            // ->get()
+            // ->map(function($q){
+            //     $coa_codes = '';
+            //     // if(count($q->entry->items) > 0){
+            //         if($q->credit > 0){
+            //             $coa_codes = collect($q->entry->items)->where('debit_credit', 'C')->pluck('chart_of_account.code')->implode(', ');
+            //         } else if($q->debit > 0){
+            //             $coa_codes = collect($q->entry->items)->where('debit_credit', 'D')->pluck('chart_of_account.code')->implode(', ');
+            //         }
+            //     // }
+            //     return (Object)[
+            //         'date' => $q->date,
+            //         'debit' => $q->debit,
+            //         'credit' => $q->credit,
+            //         'unit_id' => isset($q->entry) ? $q->entry->unit_id : '',
+            //         'unit' => $q->entry && isset($q->entry->unit) ? $q->entry->unit->hr_unit_short_name : '',
+            //         'entry_id' => $q->entry_id,
+            //         'notes' => $q->notes,
+            //         'code' => $q->entry ? $q->entry->code : '',
+            //         'coa_codes' => rtrim($coa_codes, ", "),
+            //         'subject_type' => $q->entry ? $q->entry->subject_type : '',
+            //         'json_details' => $q->entry ? $q->entry->json_details : '',
+            //         'entry_type' => isset($q->entry->entryType) ? $q->entry->entryType->name : '',
+            //         // 'items' => $q->entry->items
+            //     ];
+            // })
+            // ->sortBy('unit')->groupBy('unit_id')->map(function($q){
+            //     return (Object)[
+            //         'unit' => $q ? $q->first()->unit : '',
+            //         'items' => $q ? collect($q)->sortBy('date') : '',
+            //         'debit' => $q ? $q->sum('debit') : '',
+            //         'credit' => $q ? $q->sum('credit') : ''
+            //     ];
+            // });
+
+            // $unit_wise_qry = [];
+            // foreach($queries as $qFtc){
+            //     $unit_wise_items = [];
+            //     foreach($qFtc->items as $k => $itemFtc){
+            //         $cb = 0;
+            //         if($k == 0){
+            //             $cb = $itemFtc->debit - $itemFtc->credit;
+            //         } else {
+            //             $cb += $itemFtc->debit - $itemFtc->credit;
+            //         }
+            //         $unit_wise_items[] = (object) [
+            //             'date' => $itemFtc->date,
+            //             'code' => $itemFtc->code,
+            //             'notes' => $itemFtc->notes,
+            //             'debit' => $itemFtc->debit,
+            //             'credit' => $itemFtc->credit,
+            //             'entry_id' => $itemFtc->entry_id,
+            //             'entry_type' => $itemFtc->entry_type,
+            //             'subject_type' => $itemFtc->subject_type,
+            //             'coa_codes' => $itemFtc->coa_codes,
+            //             'cb' => $cb
+            //         ];
+            //     }
+            //     $unit_wise_qry[] = (object) [
+            //         'unit' => $qFtc->unit,
+            //         'debit' => $qFtc->debit,
+            //         'credit' => $qFtc->credit,
+            //         'items' => $unit_wise_items
+            //     ];
+            // }
+            //group by unit section end
+
+            // $ledgers = SupplierLedgers::with(['entry', 'entry.unit', 'entry.entryType'])
+            // ->when($unit_ids && !empty($unit_ids), function($q) use ($unit_ids){
+            //     $q->whereHas('entry', function($p) use ($unit_ids){
+            //         $p->whereIn('unit_id', $unit_ids);
+            //     });
+            // })
+            // ->where('supplier_id', $supplier_id)
+            // ->where('date', '>=', '2024-10-31')
+            // ->where('entry_id', '>', 0)
+            // ->where('supplier_type', $supplier_type);
+            // if($coa){
+            //     $ledgers = $ledgers->where('coa_id', $coa);
+            // }
+
+            // $ledgers = $ledgers->whereBetween('date', [$from_date, $to_date])
+            // ->orderBy('date', 'asc')
+            // ->get();
+
+            $ledgerHeads = SupplierLedgers::with('coa')
+                ->select('coa_id')
+                ->where('coa_id', '>', 0)
+                ->groupBy('coa_id')->get();
             //return $ledgerHeads;
             $ledger_balance = SupplierLedgers::with(['entry', 'entry.unit'])
             ->when($unit_ids && !empty($unit_ids), function($q) use ($unit_ids){
@@ -258,33 +538,33 @@ class SupplierLedgerController extends Controller
             $ledger_balance_collects = collect($ledger_balance);
             $supplier_ob = $ledger_balance_collects->sum('debit') - $ledger_balance_collects->sum('credit') + $supplier_ob;
             //return $ledgers;
-            $arr = [];
-            $total_debit = $total_credit = $cb = 0;
-            foreach($ledgers as $k => $ledger){
-                $total_debit += $ledger->debit;
-                $total_credit += $ledger->credit;
-                if($k == 0){
-                    $cb = $supplier_ob + $ledger->debit - $ledger->credit;
-                } else {
-                    $cb += $ledger->debit - $ledger->credit;
-                }
-                $arr[] = (object) [
-                    'date' => $ledger->date,
-                    'debit' => $ledger->debit,
-                    'credit' => $ledger->credit,
-                    'unit' => $ledger->entry && isset($ledger->entry->unit) ? $ledger->entry->unit->hr_unit_short_name : '',
-                    'entry_id' => $ledger->entry_id,
-                    'notes' => $ledger->notes,
-                    'code' => $ledger->entry ? $ledger->entry->code : '',
-                    'subject_type' => $ledger->entry ? $ledger->entry->subject_type : '',
-                    'json_details' => $ledger->entry ? $ledger->entry->json_details : '',
-                    'entry_type' => isset($ledger->entry->entryType) ? $ledger->entry->entryType->name : '',
-                    'cb' => $cb
-                ];
-            }
+            // $arr = [];
+            // $total_debit = $total_credit = $cb = 0;
+            // foreach($ledgers as $k => $ledger){
+            //     $total_debit += $ledger->debit;
+            //     $total_credit += $ledger->credit;
+            //     if($k == 0){
+            //         $cb = $supplier_ob + $ledger->debit - $ledger->credit;
+            //     } else {
+            //         $cb += $ledger->debit - $ledger->credit;
+            //     }
+            //     $arr[] = (object) [
+            //         'date' => $ledger->date,
+            //         'debit' => $ledger->debit,
+            //         'credit' => $ledger->credit,
+            //         'unit' => $ledger->entry && isset($ledger->entry->unit) ? $ledger->entry->unit->hr_unit_short_name : '',
+            //         'entry_id' => $ledger->entry_id,
+            //         'notes' => $ledger->notes,
+            //         'code' => $ledger->entry ? $ledger->entry->code : '',
+            //         'subject_type' => $ledger->entry ? $ledger->entry->subject_type : '',
+            //         'json_details' => $ledger->entry ? $ledger->entry->json_details : '',
+            //         'entry_type' => isset($ledger->entry->entryType) ? $ledger->entry->entryType->name : '',
+            //         'cb' => $cb
+            //     ];
+            // }
 
             //return $arr;
-            $closing_balance = $supplier_ob + $total_debit - $total_credit;
+            $closing_balance = $supplier_ob;// + $total_debit - $total_credit;
 
             $units = Unit::where('hr_unit_id', '<>', 5)->orderBy('hr_unit_short_name', 'asc')->get(['hr_unit_id', 'hr_unit_short_name']);
             // return $units;
@@ -297,19 +577,20 @@ class SupplierLedgerController extends Controller
                 'supplier_id_and_type' => $supplier_id_and_type,
                 'chooseSuppliers' => $suppliers,
                 'selected_supplier' => $selected_supplier,
-                'headerColumns' => $this->headerColumns(),
-                'ledgers' => $arr,
-                'queries' => $queries,
+                // 'headerColumns' => $this->headerColumns(),
+                // 'ledgers' => $arr,
+                'unit_wise_qry' => $unit_wise_qry,
                 'supplier_ob' => $supplier_ob,
-                'total_debit' => $total_debit,
-                'total_credit' => $total_credit,
+                'total_debit' => 0, //$total_debit,
+                'total_credit' => 0, //$total_credit,
                 'closing_balance' => $closing_balance,
                 'ledgerHeads' => $ledgerHeads,
                 'units' => $units,
                 'get_units' => $get_units,
                 'unit_ids' => $unit_ids
             ];
-            // return $data;
+
+            return view('pms.backend.pages.accounts.unit-wise-supplier-ledger', $data);
             return view('pms.backend.pages.accounts.supplier-ledger-list', $data);
         } catch (\Throwable $th) {
             return $this->backWithError($th->getMessage());

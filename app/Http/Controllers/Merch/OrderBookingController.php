@@ -2354,6 +2354,7 @@ class OrderBookingController extends Controller
                         ->get()->groupBy('group_key')->map(function($q){
                             return json_decode($q->first()->color_data);
                         });
+                        // dd($style_supplier_thread_data);
                     }
                 }
                 if($color_shades->isEmpty())
@@ -2688,6 +2689,7 @@ class OrderBookingController extends Controller
                                 if ($bd->item_name == 'Thread' || $bd->item_name == 'D-CORE') {
                                     $shades = [];
                                     $additional_shades = [];
+                                    $style_shades = [];
                                     $supplier_id = $booking_supplier_id == $bd->mr_supplier_sup_id ? $bd->mr_supplier_sup_id : $booking_supplier_id;
 
                                     if($libraryType == 1)
@@ -3046,7 +3048,8 @@ class OrderBookingController extends Controller
                                             'stock_booking_qty' => 0,
                                         ];
                                     }else{
-                                        $shades = $style_supplier_thread_data[$bd->mr_style_stl_id.'_'.$supplier_id.'_'.$cs->clr_id] ?? [];
+
+                                        $style_shades = $style_supplier_thread_data[$bd->mr_style_stl_id.'_'.$supplier_id.'_'.$cs->clr_id] ?? [];
                                         $shade_tex = isset($getTexCount[$supplier_id]) ? collect($getTexCount[$supplier_id])->keyBy('id') : [];
                                         $qty = $mr_costing_booking->count() ? 0 : $cs->qty;
                                         // $gStarPctRange =  [
@@ -3057,9 +3060,12 @@ class OrderBookingController extends Controller
                                         //     ['min' => 3001, 'max' => 5000, 'pct' => 0.18],
                                         //     ['min' => 5001, 'max' => null, 'pct' => 0.18],
                                         // ];
-                                        if(count($shades) > 0)
+                                        // dump($style_shades);
+                                        if(count($style_shades) > 0)
                                         {
-                                            $shades = collect($shades)->map(function($q) use ($bd,$qty,$shade_tex){
+                                            $shadesData = collect($style_shades)->values();
+                                            $shadesData = collect($shadesData)->map(function($s) use ($bd,$qty,$shade_tex){
+                                                $q = clone $s;
                                                 $q->shade_id = (int) $q->shade_id;
                                                 $q->texes = collect($q->texes)->map(function($t) use ($bd,$qty,$shade_tex){
                                                     $tex = (Object)[];
@@ -3084,12 +3090,12 @@ class OrderBookingController extends Controller
                                                 });
                                                 return $q;
                                             });
-                                            $cs->shades = $shades;
+                                            $cs->shades = $shadesData;
                                             $bd->error_msg = "";
                                         }else{
-                                            $shades = (Object)[];
-                                            $shades->shade_id = null;
-                                            $shades->texes[] = (Object)[
+                                            $shadesData = (Object)[];
+                                            $shadesData->shade_id = null;
+                                            $shadesData->texes[] = (Object)[
                                                 'brand'  => $bd->thread_brand == 'D-CORE' ? 9 : null,
                                                 'tex_id'  => null,
                                                 'length'  => null,
@@ -3106,10 +3112,9 @@ class OrderBookingController extends Controller
                                                 'stock_qty' => 0,
                                                 'stock_booking_qty' => 0,
                                             ];
-                                            $cs->shades[] = $shades;
+                                            $cs->shades[] = $shadesData;
                                             $bd->error_msg = "{$bd->stl_no} thread IE library missing";
                                         }
-
                                         $additional_shades = (Object)[];
                                         $additional_shades->shade_id = null;
                                         $additional_shades->texes[] = (Object)[
@@ -3142,6 +3147,7 @@ class OrderBookingController extends Controller
                                     }
 
                                     $cs->checked = true;
+
                                 }
                                 $colorPo = collect($cns)->pluck('po_id');
                                 $poSizeGroup = [];

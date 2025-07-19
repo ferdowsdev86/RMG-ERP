@@ -36,13 +36,13 @@
                 <form action="{{ url('accounting/ledger-statement') }}" method="get" accept-charset="utf-8" id="report-form">
                     <input type="hidden" name="report_type" id="report_type" value="report">
                     <div class="row">
-                        <div class="col-md-2 col-sm-6">
+                        <div class="col-md-5 col-sm-6">
                             <select name="hr_unit_id[]" id="hr_unit_id" style="width: 100%" class="form-control" multiple>
                                 <option value="">Select Please</option>
                                 <option value="all">Select All</option>
                                 @if(!$units->isEmpty())
                                 @foreach($units as $unit)
-                                    <option value="{{ $unit->hr_unit_id }}">{{ $unit->hr_unit_name }}</option>
+                                    <option value="{{ $unit->hr_unit_id }}">{{ $unit->hr_unit_short_name }}</option>
                                 @endforeach
                                 @endif
                             </select>
@@ -69,11 +69,6 @@
                                 <label for="chart_of_account_id" class="custom-input-label"><strong>Ledger Account</strong></label>
                             </div>
                         </div>
-                        <div class="col-md-3">
-                            <div class="form-group" id="get_ledger_suppliers">
-                                <select class='form-control' name="supplier_id" id='supplier_id'></select>
-                            </div>
-                        </div>
                     </div>
                     <div class="row d-none">
                         <div class="col-md-4 col-sm-6">
@@ -81,7 +76,14 @@
                         </div>
                     </div>
                     <div class="row mt-3">
-                        <div class="col-md-2">
+                        <div class="col-md-3">
+                            <div class="form-group" id="get_ledger_suppliers">
+                                <input type="hidden" name="supplier_name" id="supplier_name">
+                                <select class='form-control' name="supplier_id" id='supplier_id'></select>
+                                <label class="custom-input-label"><strong>Supplier</strong></label>
+                            </div>
+                        </div>
+                        <div class="col-md-2 d-none">
                             <div class="form-group">
                                 <select name="currency_id" id="currency_id" class="form-control">
                                     @if(isset($currencyTypes[0]))
@@ -111,12 +113,25 @@
                                 <label for="to" class="custom-input-label"><strong>End Date</strong></label>
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-5">
                             @can('ledger-statement-excel')
                                 @include('accounting.backend.pages.reports.buttons', [
                                     'url' => url('accounting/ledger-statement?cost_centre='.request()->get('cost_centre').'&chart_of_account_id='.request()->get('chart_of_account_id').'&from='.request()->get('from').'&to='.request()->get('to').'&hr_unit_id='.request()->get('hr_unit_id')),
                                 ])
                             @endcan
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <label class="font-weight-bold text-primary">
+                                <input type="radio" name="ledger_hit" value=""> Show All
+                            </label>    
+                            <label class="font-weight-bold">
+                                <input type="radio" name="ledger_hit" value="yes"> Show <span class="text-success">Hits</span> on Supplier Ledger
+                            </label>    
+                            <label class="font-weight-bold"><input type="radio" name="ledger_hit" value="no"> 
+                                Show <span class="text-danger">No Hits</span> on Supplier Ledger
+                            </label>
                         </div>
                     </div>
                 </form>
@@ -203,6 +218,10 @@ $(document).on('click','#printBtn',function(){
     print.render(document.getElementById("printArea"));
 });
 
+$(document).on("change", "#supplier_id", function(){
+    var stxt = $("#supplier_id :selected").text();
+    $("#supplier_name").val(stxt);
+});
 $(document).on("change", "#chart_of_account_id", function(){
     var selected_coa = $("#chart_of_account_id option:selected").val();
     console.log(selected_coa);

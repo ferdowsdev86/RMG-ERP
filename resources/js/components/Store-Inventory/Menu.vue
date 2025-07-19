@@ -193,7 +193,7 @@
                     </router-link> -->
                     <li v-if="canAny(['Manage Store Issue'])" :class="{ active: isActive('cutting-end-bits') }">
                         <a class="iq-waves-effect" :href="`${url}/store_inventory/cutting-end-bits`">
-                            <i class="las la-list-ol"></i>Cutting End Bits
+                            <i class="las la-list-ol"></i>End Bits
                         </a>
                     </li>
                     <li v-if="canAny(['Manage Store Issue'])" :class="{ active: isActive('store-return/create') }">

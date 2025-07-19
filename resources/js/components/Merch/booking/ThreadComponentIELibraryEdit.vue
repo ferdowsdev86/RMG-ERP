@@ -1,9 +1,6 @@
 <template>
-    <div class="table-wraper" style="overflow-x: auto;
-  max-width: 100%;">
-        <div class="col-md-12 px-0 " style="display: inline-block; /* Ensure width wraps the scaled table */
-  transform: scale(0.9);
-  transform-origin: top left;">
+    <div class="table-wraper">
+        <div class="col-md-12 px-0 ">
             <table class="table table-bordered table-fixed table-head table-sm table-quick" >
                 <thead>
                     <tr class="text-center sticky-head">

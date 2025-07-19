@@ -272,6 +272,17 @@ class FabricInitialInventoryController extends Controller
             ->where('gi.id', $id)
             ->first();
         $gate_in_data->color_source = (int) ($gate_in_data->color_source ?? 1);
+
+        $piType = DB::table("mbm_store_inventory.direct_gate_in_master as m")
+                ->select(DB::raw("CASE WHEN c.pi_type = 1 THEN 'Replenishment' WHEN c.pi_type = 2 THEN 'Sample' END as pi_type"))
+                ->leftJoin("mbm_store_inventory.direct_gate_in_child as c", "c.d_gate_in_master_id", "m.id")
+                ->where("challan_no", $gate_in_data->challan_no)->first();
+        if (!is_null($piType)) {
+            $gate_in_data->pi_type_label = $piType->pi_type;
+        } else {
+            $gate_in_data->pi_type_label = null;
+        }
+
         return response()->json($gate_in_data);
     }
 
@@ -638,6 +649,7 @@ class FabricInitialInventoryController extends Controller
 
     public function packingDataStore(Request $request)
     {
+        // dd($request->all());
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
@@ -698,6 +710,7 @@ class FabricInitialInventoryController extends Controller
                 $colors = collect($request->colors)->where('deletable', true)->all();
                 $total_color = count($colors);
                 $dataTest = [];
+                $rollId = [];
                 foreach ($colors as $key => $value) {
 
                     $color = FabricColor::updateOrCreate(['id' => $value['id']], [
@@ -1061,8 +1074,9 @@ class FabricInitialInventoryController extends Controller
 
                 // }
 
-
-                if($gateIn->pi_type == 1){   /// this block only for Used FOC
+                // dd($gateIn->pi_type == 1);
+                // dd($rollId);
+                if($gateIn->pi_type == 1 && $request->type == 1) {   /// this block only for Used FOC
                     $this->FOCGatInDataStore($request,  $gateIn, $rollId);
                 }
                 // dd($dataTest);
@@ -1101,14 +1115,22 @@ class FabricInitialInventoryController extends Controller
 
     public function FOCGatInDataStore(Request $request, $gateIn = null, $rollId = null)  /// this block only for Used FOC
     {
+        $rolls = [];
+        foreach($request->colors as $color) {
+            foreach ($color['rolls'] as $roll) {
+                $rolls[] = $roll['roll_no'];
+            }
+        }
         $input = $request->all();
+        // dd($input);
         $data['type'] = 'error';
         $input = $request->all();
         $data['type'] = 'error';
         $ware_houses = DB::table('mbm_store_inventory.st_warehouse')->select('id', 'name')->get()->keyBy('unit_id');
         $bins = DB::table('mbm_store_inventory.st_bin')->select('name', 'id','warehouse_id')->get()->keyBy('warehouse_id');
-        $rollId = collect($rollId)->pluck('id');
-        $rollInfo = FabricColorRoll::wherein('id',$rollId)->get();
+        // $rollId = collect($rollId)->pluck('id');
+        $rollInfo = FabricColorRoll::whereIn('roll_no',$rolls)->get();
+        // dd($rollInfo);
 
         $gateIn = DB::table('mbm_store_inventory.gate_in')->where('id',collect($rollInfo)->first()['gi_id'])->first();
 
@@ -1119,7 +1141,7 @@ class FabricInitialInventoryController extends Controller
 
         DB::beginTransaction();
         try {
-            if($gateIn->pi_type == 1){
+            if($gateIn->pi_type == 1 && $request->auto_bin){
                 $stInvData = [];
                 $invInsert = [];
                 $invUpdate = [];
@@ -1136,9 +1158,10 @@ class FabricInitialInventoryController extends Controller
                     ->whereIn('id',$getPiIds)
                     ->get()->keyBy('id');
 
+                $rolls = [];
                 if($gateIn->mr_cat_id == '1'){
                     foreach ($selectItem as $key => $row) {
-
+                        $rolls[] = $row['roll_no'];
 
                         $pi_details_info = $piInfo[$row['gi_pi_id']]??(object)[];
                         $pi_consumption= isset($pi_details_info->consumption) ? $pi_details_info->consumption : 0;
@@ -1176,20 +1199,28 @@ class FabricInitialInventoryController extends Controller
                                 'stock_qty' => $prev_stock_qty,
                                 'remaining_qty' => $row['inv_yds'],
                                 'inspection_type' => 'Fabric',
-                                'created_by' => auth()->user()->id
+                                'created_by' => auth()->user()->id,
+                                'unit_id' => $request->unit_id
                             ];
-                            $invInsert[] = $p;
+
+                            // dd(DB::table("mbm_store_inventory.st_inventory as s")->where("roll", $p['roll'])->exists());
+                            if (!DB::table("mbm_store_inventory.st_inventory as s")->where("roll", $p['roll'])->exists()) {
+                                $invInsert[] = $p;
+                            }
+
+                            // dd($p);
 
                             $p['groupKey'] = $request->unit_id.'-'.$row['gi_order_id'] ?? $row['order_id'].'-'.$row['item_id'].'-'.$row['aw_clr_id'].'-'.$row['art_id'];
                             $p['pi_consumption'] = $pi_consumption;
                             $p['garment_qty'] = $row['garments_qty'];
                             $p['order_qty'] = $row['item_order_qty'] ?? 0;
                             $p['bom_id'] = $row['bom_id'] ?? 0;
-                            $p['unit_id'] = $request->unit_id;
                             $stInvData[] = $p;
 
 
                     }
+
+                    // dd($invInsert);
                     // stock update
                     // dd($stInvData);
                     if(count($stInvData) > 0){
@@ -1204,7 +1235,6 @@ class FabricInitialInventoryController extends Controller
                         $stBomId = $stQuery->groupBy('unit_bom_id', true);
                         // dd($stBomId);
                         $stItemClr = $stQuery->groupBy('unit_item_clr', true);
-                        // dd($clrWiseStock, $stItemClr);
                         foreach ($clrWiseStock as $key => $value) {
                             $p = $value->first();
 
@@ -1224,7 +1254,7 @@ class FabricInitialInventoryController extends Controller
                             $st['created_by'] = auth()->user()->id;
                             $st['qty'] = $value->sum('qty')??0;
                             $st['receive_qty'] = $value->sum('qty')??0;
-
+                            // dd($st);
 
                             if(isset($stItemClr[$key])){
                                 $preStock = $stItemClr[$key]->first();
@@ -1251,10 +1281,25 @@ class FabricInitialInventoryController extends Controller
                 }else{
 
                 }
+
+                // dd($selectItem);
+
+                // UPDATE fabric_color_rolls
+                // SET order_id = gi_order_id
+                // WHERE roll_no IN (?, ?, ?)
+                // AND order_id IS NULL;
+                // DB::enableQueryLog();
+                DB::table("mbm_store_inventory.fabric_color_rolls as f")
+                    ->whereIn("f.roll_no", $rolls)
+                    ->whereNull("f.order_id")
+                    ->update(['order_id' => DB::raw('gi_order_id')]);
+                // dd(DB::getQueryLog());
+                // dd("insert", $invInsert, "Update", $invUpdate);
                 // inventory insert
                 if(count($invInsert) > 0){
                     $chunk = collect($invInsert)->chunk(70);
                     foreach ($chunk as $key => $n) {
+                        // dd($n);
                         DB::table('mbm_store_inventory.st_inventory')->insertOrIgnore(collect($n)->toArray());
                     }
                 }

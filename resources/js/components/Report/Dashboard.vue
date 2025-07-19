@@ -57,7 +57,7 @@
         </div>
         <div v-else>
             <div class="month_selection">
-                <input type="date" v-model="fields.report_date" class="form-control top-search-month" @input="onChangeDate" />
+                <input type="date" v-model="fields.report_date" class="form-control top-search-month" @input="onChangeDate" style="font-size: 18px; font-weight: bold;" />
             </div>
             <div class="top_section mb-3">
                 <template v-if="!(fields.unit.length === 1 && fields.unit[0] === '8')">
@@ -163,6 +163,7 @@
                                                 <th nowrap class="text-center table-indigo text-black1">Balance</th>
                                                 <th nowrap class="text-center table-indigo text-black1">Early Ship</th>
                                                 <th nowrap class="text-center table-indigo text-black1">Late Ship</th>
+                                                <th nowrap class="text-center table-indigo text-black1">Total Ship</th>
                                                 <th nowrap class="text-center table-indigo text-black1">Ship Value</th>
                                               </tr>
                                             </thead>
@@ -174,6 +175,7 @@
                                                     <td class="text-center">{{ numberFormat(totalSummary.balance_qty) }}</td>
                                                     <td class="text-center">{{ numberFormat(totalSummary.early_ship_qty) }}</td>
                                                     <td class="text-center">{{ numberFormat(totalSummary.late_ship_qty) }}</td>
+                                                    <td class="text-center">{{ numberFormat(totalSummary.total_ship) }}</td>
                                                     <td class="text-center">${{ numberFormat(Math.round(totalSummary.total_value)) }}</td>
                                                 </tr>
                                                 <tr v-for="buyer in summarizedBuyers" :key="buyer.buyer_id">
@@ -183,10 +185,11 @@
                                                     <td class="text-center" :class="buyer.balance_qty < 0?getShortfallClass(buyer.balance_qty):''">{{ numberFormat(Math.abs(buyer.balance_qty)) }}</td>
                                                     <td class="text-center">{{ numberFormat(buyer.early_ship_qty) }}</td>
                                                     <td class="text-center">{{ numberFormat(buyer.late_ship_qty) }}</td>
+                                                    <td class="text-center">{{ numberFormat(buyer.total_ship) }}</td>
                                                     <td class="text-center">${{ numberFormat(Math.round(buyer.total_value)) }}</td>
                                                 </tr>
                                                 <tr v-if="summarizedBuyers.length === 0">
-                                                    <td colspan="7"><h4 class="text-center">No data found!</h4></td>
+                                                    <td colspan="8"><h4 class="text-center">No data found!</h4></td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -386,11 +389,11 @@
                                         <tbody>
                                             <tr>
                                                 <td class="text-center table-active">Day</td>
-                                                <td class="text-center">{{ parseFloat(load_data.summary.day_plan_ot_hour).toFixed(2) }}</td>
-                                                <td class="text-center">{{ load_data.summary.day_ot_hour }}</td>
+                                                <td class="text-center">{{ parseFloat(load_data.summary.day_avg_ot_plan).toFixed(2) }}</td>
+                                                <td class="text-center">{{ parseFloat(load_data.summary.day_avg_ot_achive).toFixed(2) }}</td>
                                                 <td class="text-center">
-                                                    <b :class="getShortfallClass(parseInt(load_data.summary.day_ot_hour)-parseInt(load_data.summary.day_plan_ot_hour))">
-                                                        {{ parseFloat(Math.abs(load_data.summary.day_plan_ot_hour - load_data.summary.day_ot_hour)).toFixed(2) }}
+                                                    <b :class="getShortfallClass(parseInt(load_data.summary.day_avg_ot_achive)-parseInt(load_data.summary.day_avg_ot_plan))">
+                                                        {{ parseFloat(Math.abs(load_data.summary.day_avg_ot_plan - load_data.summary.day_avg_ot_achive)).toFixed(2) }}
                                                         <!-- {{ parseFloat(load_data.summary.day_var_ot_hour).toFixed(2) }} -->
                                                         
                                                     </b>
@@ -398,11 +401,11 @@
                                             </tr>
                                             <tr>
                                                 <td class="text-center table-active">MTD</td>
-                                                <td class="text-center">{{ parseFloat(load_data.summary.mtd_plan_ot_hour).toFixed(2) }}</td>
-                                                <td class="text-center">{{ load_data.summary.mtd_ot_hour }}</td>
+                                                <td class="text-center">{{ parseFloat(load_data.summary.mtd_avg_ot_plan).toFixed(2) }}</td>
+                                                <td class="text-center">{{ parseFloat(load_data.summary.mtd_avg_ot_achive).toFixed(2) }}</td>
                                                 <td class="text-center">
-                                                    <b :class="getShortfallClass(parseInt(load_data.summary.mtd_ot_hour)-parseInt(load_data.summary.mtd_plan_ot_hour))">
-                                                        {{ parseFloat(Math.abs(load_data.summary.mtd_plan_ot_hour - load_data.summary.mtd_ot_hour)).toFixed(2) }}
+                                                    <b :class="getShortfallClass(parseInt(load_data.summary.mtd_avg_ot_achive)-parseInt(load_data.summary.mtd_avg_ot_plan))">
+                                                        {{ parseFloat(Math.abs(load_data.summary.mtd_avg_ot_plan - load_data.summary.mtd_avg_ot_achive)).toFixed(2) }}
                                                         <!-- {{ parseFloat(load_data.summary.mtd_var_ot_hour).toFixed(2) }} -->
                                                     </b>
                                                 </td>
@@ -646,8 +649,9 @@ import * as echarts from 'echarts/core';
 import { BarChart, PieChart, LineChart } from 'echarts/charts';
 import { TooltipComponent, GridComponent, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
-import ProductionDetails from './ProductionDetails.vue';
 echarts.use([BarChart, PieChart, LineChart, TooltipComponent, GridComponent, CanvasRenderer, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent ]);
+
+import ProductionDetails from './ProductionDetails.vue';
 import TopSheetModal from "./TopSheetModal";
 
 export default {
@@ -793,8 +797,8 @@ export default {
 
             // Save final total
             this.totalSummary = total;
-
-            return buyers;
+            return buyers.sort((a, b) => (b.target_qty || 0) - (a.target_qty || 0));
+            // return buyers;
         },
         topSheetDownloadURL() {
             let reqData = {
@@ -1198,6 +1202,18 @@ export default {
                 if (this.load_data.summary.mtd_var_ot_hour > 0 && this.fields.unit.length > 1) {
                     this.load_data.summary.mtd_var_ot_hour = parseFloat(this.load_data.summary.mtd_var_ot_hour / this.fields.unit.length).toFixed(2);
                 }
+                if (this.load_data.summary.day_avg_ot_achive > 0 && this.fields.unit.length > 1) {
+                    this.load_data.summary.day_avg_ot_achive = parseFloat(this.load_data.summary.day_avg_ot_achive / this.fields.unit.length).toFixed(2);
+                }
+                if (this.load_data.summary.day_avg_ot_plan > 0 && this.fields.unit.length > 1) {
+                    this.load_data.summary.day_avg_ot_plan = parseFloat(this.load_data.summary.day_avg_ot_plan / this.fields.unit.length).toFixed(2);
+                }
+                if (this.load_data.summary.mtd_avg_ot_achive > 0 && this.fields.unit.length > 1) {
+                    this.load_data.summary.mtd_avg_ot_achive = parseFloat(this.load_data.summary.mtd_avg_ot_achive / this.fields.unit.length).toFixed(2);
+                }
+                if (this.load_data.summary.mtd_avg_ot_plan > 0 && this.fields.unit.length > 1) {
+                    this.load_data.summary.mtd_avg_ot_plan = parseFloat(this.load_data.summary.mtd_avg_ot_plan / this.fields.unit.length).toFixed(2);
+                }
             }
         },
         loadUnitAbsentLoadWiseData() {
@@ -1291,10 +1307,14 @@ export default {
                 if(this.eff_data.summary.mtd_avg_w_h > 0 && validUnits.length > 1) {
                     this.eff_data.summary.mtd_avg_w_h = parseFloat(this.eff_data.summary.mtd_avg_w_h/validUnits.length).toFixed(2);
                 }
-                setTimeout(() => {
+                /*setTimeout(() => {
                       this.efficiencyLineChart();
-                }, 1500);
-
+                }, 1500);*/
+                this.$nextTick(() => {
+                    setTimeout(() => {
+                      this.efficiencyLineChart();
+                    }, 1200);
+                });
             }
         },
         efficiencyLineChart() {
@@ -1339,7 +1359,10 @@ export default {
 
             const actualData = labels.map(date => this.eff_data.date_wise_summary[date].actual_eff);
             const planData = labels.map(date => this.eff_data.date_wise_summary[date].plan_eff);
-
+            let targetValue = 80;
+            if (this.fields.unit[0] === '2' || this.fields.unit[0] === '3') {
+              targetValue = 60;
+            }
             const options = {
               tooltip: {
                 trigger: 'axis',
@@ -1352,7 +1375,14 @@ export default {
                 }
               },
               legend: {
-                data: ['Actual Efficiency', 'Planned Efficiency']
+                // data: ['Planned Efficiency', 'Actual Efficiency', 'Target Benchmark']
+                data: [
+                    'Planned Efficiency',
+                    'Actual Efficiency',
+                    {
+                      name: 'Target Benchmark',
+                    }
+                ],
               },
               grid: {
                 left: '3%',
@@ -1380,6 +1410,15 @@ export default {
                 max: 100
               },
               series: [
+                
+                {
+                    name: 'Planned Efficiency',
+                    type: 'line',
+                    data: planData,
+                    smooth: true,
+                    lineStyle: { color: '#2196F3' },
+                    itemStyle: { color: '#2196F3' }
+                },
                 {
                   name: 'Actual Efficiency',
                   type: 'line',
@@ -1409,19 +1448,90 @@ export default {
                   }
                 },
                 {
-                    name: 'Planned Efficiency',
-                    type: 'line',
-                    data: planData,
-                    smooth: true,
-                    lineStyle: { color: '#2196F3' },
-                    itemStyle: { color: '#2196F3' }
+                  name: `Target Benchmark`,
+                  type: 'line',
+                  data: new Array(labels.length).fill(targetValue),
+                  lineStyle: {
+                    // color: '#ffcc00',
+                    color: '#FFD700',
+                    type: 'dashed',
+                    width: 2,
+                    shadowColor: 'rgba(255, 204, 0, 0.7)',
+                    shadowBlur: 6
+                  },
+                  itemStyle: { color: '#ffcc00' },
+                  symbol: 'none',
+                  label: {
+                    show: true,
+                    position: 'end',
+                    formatter: params => params.dataIndex === labels.length - 1 ? `Target ${targetValue}%` : '',
+                    color: '#ff0000',
+                    fontWeight: 'bold',
+                    fontSize: 12,
+                    backgroundColor: 'rgba(255, 255, 0, 0.8)',
+                    padding: [2, 5],
+                    borderRadius: 3
+                  },
+                  tooltip: { show: false },
+                  z: 10
                 }
+                // {
+                //     name: 'Target 80%',
+                //     type: 'line',
+                //     data: new Array(labels.length).fill(80),  // constant value
+                //     lineStyle: {
+                //       color: '#ffe000',
+                //       type: 'dashed',
+                //       width: 2
+                //     },
+                //     symbol: 'none',
+                //     label: {
+                //       show: true,
+                //       position: 'end',
+                //       formatter: 'Target 80%',
+                //       color: '#ffe000',
+                //       fontWeight: 'bold'
+                //     },
+                //     tooltip: {
+                //       show: false
+                //     },
+                //     z: 1
+                // }
+                // {
+                //   name: `Target ${targetValue}%`,
+                //   type: 'line',
+                //   data: new Array(labels.length).fill(targetValue),
+                //   lineStyle: {
+                //     color: '#ffe000',
+                //     type: 'dashed',
+                //     width: 2
+                //   },
+                //   symbol: 'none',
+                //   symbolSize: 1,
+                //   label: {
+                //     show: true,
+                //     // position: [2, -5],
+                //     position: 'end',
+                //     formatter: (params) => {
+                //       return params.dataIndex === labels.length - 1 ? `Target ${targetValue}%` : '';
+                //     },
+                //     color: 'red',
+                //     fontWeight: 'bold',
+                //     fontSize: 12,
+                //     rotate: 75
+                //   },
+                //   tooltip: {
+                //     show: false
+                //   },
+                //   z: 10
+                // }
               ]
             };
 
             chart.setOption(options);
+            // this.effiChart = chart;
+            setTimeout(() => chart.resize(), 100);
             this.effiChart = chart;
-
             window.addEventListener('resize', () => chart.resize());
         },
         otLineChart() {
@@ -1473,10 +1583,10 @@ export default {
                 }
               },
               legend: {
-                data: ['Actual AVG OT', 'Planned AVG OT']
+                data: ['Planned AVG OT', 'Actual AVG OT', 'Red Alert']
               },
               grid: {
-                left: '3%',
+                left: '5%',
                 right: '4%',
                 bottom: '3%',
                 containLabel: true
@@ -1498,6 +1608,7 @@ export default {
                 type: 'value',
                 name: 'OT AVG Value',
                 min: 0,
+                // max: 10,
                 // interval: 1,
                 nameTextStyle: {
                     padding: [0, 0, 0, 10] // [top, right, bottom, left]
@@ -1505,20 +1616,69 @@ export default {
               },
               series: [
                 {
-                    name: 'Actual AVG OT',
-                    type: 'line',
-                    data: actualOtData,
-                    smooth: true,
-                    lineStyle: { color: '#4CAF50' },
-                    itemStyle: { color: '#4CAF50' }
-                },
-                {
                     name: 'Planned AVG OT',
                     type: 'line',
                     data: planOtData,
                     smooth: true,
                     lineStyle: { color: '#2196F3' },
                     itemStyle: { color: '#2196F3' }
+                },
+                {
+                    name: 'Actual AVG OT',
+                    type: 'line',
+                    data: actualOtData,
+                    smooth: true,
+                    lineStyle: { color: '#4CAF50' },
+                    itemStyle: { color: '#4CAF50' },
+                    markLine: {
+                    silent: false,
+                    symbol: 'none',
+                    data: [
+                      {
+                        yAxis: 4,
+                        lineStyle: {
+                          color: 'red',
+                          type: 'dashed',
+                          width: 2
+                        },
+                        label: {
+                          formatter: 'Varier 4',
+                          position: 'end',
+                          color: 'red',
+                          fontWeight: 'bold'
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                    name: 'Red Alert',
+                    type: 'line',
+                    data: new Array(labels.length).fill(4),  // constant value
+                    lineStyle: {
+                      color: 'red',
+                      type: 'dashed',
+                      width: 2
+                    },
+                    itemStyle: { color: 'red' },
+                    symbol: 'none',
+                    // symbol: 'circle',
+                    symbolSize: 1,
+                    label: {
+                        show: true,
+                        position: 'right',
+                        formatter: (params) => {
+                          return params.dataIndex === labels.length - 1 ? `Varier ${params.value}` : '';
+                        },
+                        color: 'red',
+                        fontWeight: 'bold',
+                        fontSize: 10,
+                        rotate: 75
+                    },
+                    tooltip: {
+                      show: false
+                    },
+                    z: 1
                 }
               ]
             };
@@ -1579,10 +1739,10 @@ export default {
                 }
               },
               legend: {
-                data: ['Actual OT', 'Planned OT']
+                data: ['Planned OT', 'Actual OT', 'Red Alert']
               },
               grid: {
-                left: '3%',
+                left: '8%',
                 right: '4%',
                 bottom: '3%',
                 containLabel: true
@@ -1606,6 +1766,15 @@ export default {
               },
               series: [
                 {
+                    name: 'Planned OT',
+                    type: 'bar',
+                    data: planOtData,
+                    smooth: true,
+                    barWidth: 5,
+                    lineStyle: { color: '#2196F3' },
+                    itemStyle: { color: '#2196F3' }
+                },
+                {
                     name: 'Actual OT',
                     type: 'bar',
                     data: actualOtData,
@@ -1615,13 +1784,35 @@ export default {
                     itemStyle: { color: '#4CAF50' }
                 },
                 {
-                    name: 'Planned OT',
-                    type: 'bar',
-                    data: planOtData,
-                    smooth: true,
-                    barWidth: 5,
-                    lineStyle: { color: '#2196F3' },
-                    itemStyle: { color: '#2196F3' }
+                    name: 'Red Alert',
+                    type: 'line',
+                    data: new Array(labels.length).fill(4),  // constant value
+                    lineStyle: {
+                      color: 'red',
+                      type: 'dashed',
+                      width: 2
+                    },
+                    itemStyle: { color: 'red' },
+                    symbol: 'none',
+                    // symbol: 'circle',
+                    symbolSize: 1,
+                    label: {
+                        show: true,
+                        // position: 'end',
+                        // formatter: 'Varier 4',
+                        position: 'right',
+                        formatter: (params) => {
+                          return params.dataIndex === labels.length - 1 ? `Varier ${params.value}` : '';
+                        },
+                        color: 'red',
+                        fontWeight: 'bold',
+                        fontSize: 10,
+                        rotate: 75
+                    },
+                    tooltip: {
+                      show: false
+                    },
+                    z: 1
                 }
               ]
             };

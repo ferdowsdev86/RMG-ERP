@@ -1759,7 +1759,7 @@ export default {
             return resultArray;
         },
         allowedoperations() {
-            if (this.fields.unit_id != undefined && this.fields.unit_id == 1) {
+            if (this.fields.unit_id != undefined && this.fields.unit_id == 1 && !this.attributes.special_entry) {
                 return [{'label': 'Sewing', 'value': 2}, {'label': 'Finishing', 'value': 3}]
             }
 

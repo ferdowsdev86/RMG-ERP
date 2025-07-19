@@ -780,7 +780,7 @@ class BankAcceptanceEntryController extends Controller
                                 'source_point' => $entry->source_point,
                                 'show_json_data' => 1,
                                 'details' => $entry->json_details,
-                                'subject_id' => $btb_master->id,
+                                'subject_id' => $entry->subject_id,
                                 'subject_type' => 'acceptance_commission_reverse',
                                 'is_reversed' => 1
                             ];
@@ -792,7 +792,7 @@ class BankAcceptanceEntryController extends Controller
                                     'credit' => $entry_item->debit_credit == 'D' ? $entry_item->amount : 0,
                                     'narration' => $entry_item->narration.". Reversed For Update",
                                     'type' => 'acceptance_commission',
-                                    'source' => $value['id'],
+                                    'source' => $entry_item->source,
                                 ]);
                             }
                             $this->financeService->saveLedgerEntries(5,date('Y-m-d H:i:s',strtotime($entry->date)), 1, '', 'GIT', $reverse_items, $entry->exchange_rate_id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $reverse_json_data);

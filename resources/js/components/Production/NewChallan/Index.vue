@@ -243,7 +243,7 @@
                                                                 {{ row.to_unit_id ? attributes.unit.find(item => parseInt(item.hr_unit_id) === parseInt(row.to_unit_id))?.hr_unit_short_name : row[column.key] }}
                                                             </template>
                                                             <template v-if="column.key === 'dispatch_by'">
-                                                                {{ row.dispatch_by }} <br> {{ dateTime(row.dispatch_datetime) }}
+                                                                {{ row.dispatch_datetime ? dateTime(row.dispatch_datetime) : null }}
                                                             </template>
                                                             <template v-if="column.key === 'po_numbers'">
                                                                 <span v-for="(val, i) in getVisibleValues(row, row_index)" :key="i">

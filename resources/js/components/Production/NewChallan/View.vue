@@ -113,6 +113,9 @@
                                                 }}
                                             </template>
                                         </template>
+                                        <template v-else>
+                                            {{ resultData.master_data.to_address }}
+                                        </template>
 
                                     </template>
 

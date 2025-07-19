@@ -104,14 +104,14 @@
                                         <label for="unit">To Unit</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1" v-if="inputField.challan_type && ![1,2,4].includes(parseInt(inputField.challan_type))">
+                                <div class="col-md-3 pb-1" v-if="parseInt(inputField.challan_type) >= 0 && ![1,2,4].includes(parseInt(inputField.challan_type))">
                                     <div class="form-group mb-0 has-float-label">
                                         <input id="destination" class="form-control" v-model="inputField.destination"
                                             placeholder="Enter Destination..."  autocomplete="off" />
                                         <label for="destination">Destination</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1" v-if="inputField.challan_type && ![1,2,4].includes(parseInt(inputField.challan_type))">
+                                <div class="col-md-3 pb-1" v-if="parseInt(inputField.challan_type) >= 0 && ![1,2,4].includes(parseInt(inputField.challan_type))">
                                     <div class="form-group mb-0 has-float-label">
                                         <input id="to_address" v-model="inputField.to_address"
                                             placeholder="Enter To Address..." class="form-control" />

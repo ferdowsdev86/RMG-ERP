@@ -474,12 +474,12 @@
                                                             text-align: center;
                                                         ">
                                                         <a type="button"
-                                                            class="btn btn-xs btn-danger btn-outline-danger" @click="
+                                                            class="btn btn-xs btn-danger btn-danger" @click="
                                                                 removeGeneralOrder(
                                                                     index
                                                                 )
                                                             ">
-                                                            <i class="ace-icon fa fa-trash">
+                                                            <i class="ace-icon fa fa-trash text-white">
                                                             </i>
                                                         </a>
                                                     </td>
@@ -649,8 +649,8 @@ export default {
 
                     let master_data = this.resultData.master_data;
 
-                    this.inputField.unit = master_data.unit_id;
-                    this.inputField.to_unit = master_data.to_unit_id ?? null;
+                    this.inputField.unit = master_data.unit_id ? parseInt(master_data.unit_id) : null;
+                    this.inputField.to_unit = master_data.to_unit_id ? parseInt(master_data.to_unit_id) : null;
                     this.inputField.buyer = master_data.mr_buyer_b_id ?? null;
                     this.inputField.challan_no = master_data.challan_no ?? null;
                     this.inputField.challan_date_time = master_data.challan_date ?? null;
@@ -753,6 +753,10 @@ export default {
 
             return filteredPo;
         },
+        toUnits()
+        {
+            return this.inputField.challan_type !== 1 ? this.$parent.attributes.unit : [...this.$parent.attributes.unit,{hr_unit_id:-1,hr_unit_short_name:'Others'}]
+        }
     },
     methods: {
         resetColumnHide()

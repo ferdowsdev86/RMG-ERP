@@ -3058,7 +3058,7 @@ class ReportBuilderController extends Controller
                 ->filter()
                 ->flatMap(fn($item) => $item)
                 ->groupBy('roll')
-                ->map(fn($group) => collect($group)->last()['remaining_qty'])
+                ->map(fn($group) => collect($group)->last()['issuing_qty'] ?? collect($group)->last()['remaining_qty'])
                 ->toArray();
 
             $dateRangeRollWarehouseBuyer = DB::table("mbm_store_inventory.fabric_color_rolls as fcr")

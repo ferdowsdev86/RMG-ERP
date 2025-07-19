@@ -69,14 +69,14 @@
                                         <label for="unit">To Unit</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1" v-if="inputField.challan_type && ![1,2,4].includes(parseInt(inputField.challan_type))">
+                                <div class="col-md-3 pb-1" v-if="parseInt(inputField.challan_type) >= 0 && ![1,2,4].includes(parseInt(inputField.challan_type))">
                                     <div class="form-group mb-0 has-float-label">
                                         <input id="destination" class="form-control" v-model="inputField.destination"
                                             placeholder="Enter Destination..."  autocomplete="off" />
                                         <label for="destination">Destination</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1" v-if="inputField.challan_type && ![1,2,4].includes(parseInt(inputField.challan_type))">
+                                <div class="col-md-3 pb-1" v-if="parseInt(inputField.challan_type) >= 0 && ![1,2,4].includes(parseInt(inputField.challan_type))">
                                     <div class="form-group mb-0 has-float-label">
                                         <input id="to_address" v-model="inputField.to_address"
                                             placeholder="Enter To Address..." class="form-control" />
@@ -755,6 +755,25 @@ export default {
         },
     },
     methods: {
+        resetColumnHide()
+        {
+            this.challan_table_columns = [
+                { key: 'item', title: 'Item', isVisible: true },
+                { key: 'buyer_id', title: 'Buyer', isVisible: false },
+                { key: 'stl_no', title: 'Style', isVisible: false },
+                { key: 'order_code', title: 'Order Code', isVisible: false },
+                { key: 'po_no', title: 'PO No', isVisible: false },
+                { key: 'stl_description', title: 'Description', isVisible: true },
+                { key: 'clr_name', title: 'Color', isVisible: false },
+                { key: 'po_qty', title: 'PO Qty', isVisible: false },
+                { key: 'shift_qty', title: 'Shift Qty', isVisible: true },
+                { key: 'shift_uom_id', title: 'Shift UOM', isVisible: true },
+                { key: 'carton_qty', title: 'Carton Qty', isVisible: false },
+                { key: 'uom', title: 'PKG UOM', isVisible: false },
+                { key: 'invoice', title: 'Invoice', isVisible: false },
+                { key: 'rmks', title: 'Remarks', isVisible: true }
+            ]
+        },
         toggleChk(order) {
             let index = this.selectedOrder.findIndex(odr => {
                 return odr.po_id == order.po_id

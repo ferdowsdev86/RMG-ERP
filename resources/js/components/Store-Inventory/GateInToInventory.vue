@@ -921,9 +921,10 @@
                                                                 </th>
                                                                 <th class="vertical-align" rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn.find(({ name }) => name === 'Order Qty.')).isVisible">
                                                                     <v-select
+                                                                        v-if="order_types != null"
                                                                         v-model="search.order_type"
                                                                         class="custom-select"
-                                                                        :options="attributes.order_type"
+                                                                        :options="order_types"
                                                                         label="label"
                                                                         :reduce="item => item.value"
                                                                         id="order_type"
@@ -1871,6 +1872,7 @@
                 loadingFixNowPost: false,
                 enablePrintStyle: false,
                 items: null,
+                order_types: null,
                 // display_with_remaining_checkbox: false,
                 // items: [{'value': 23, 'label': 'Shell'}]
             };
@@ -1937,6 +1939,8 @@
             'fields.unit': function (n, p) {
                 this.items = null;
                 this.search.item_id = null;
+                this.order_types = null;
+                this.search.order_type = null;
 
                 
                 //     this.tableData = [];
@@ -1955,6 +1959,8 @@
             'fields.report_type': function (n, p) {
                 this.items = null;
                 this.search.item_id = null;
+                this.order_types = null;
+                this.search.order_type = null;
 
             },
         },
@@ -2337,6 +2343,12 @@
                                             if (res.data.items && res.data.items.length > 0) {
                                                 this.items = res.data.items;
                                             } 
+                                        }
+
+                                        if (this.order_types == null) {
+                                            if (res.data.order_types && res.data.order_types.length > 0) {
+                                                this.order_types = res.data.order_types;
+                                            }
                                         }
                                         
                                         // else {

@@ -99,13 +99,13 @@
                                             <td>{{ item.total_man_hrs }}</td>
                                             <td>
                                                 <!-- smv: {{ item.stl_smv }} | target: {{ item.plan_target }} -->
-                                                <!-- {{
+                                                {{
                                                     parseFloat(((item.production_smv == null || isNaN(item.production_smv) ? 0 :
                                                         parseFloat(item.production_smv)) *
                                                         (item.plan_target == null || isNaN(item.plan_target) ? 0 :
                                                             parseFloat(item.plan_target))) / 60).toFixed(2)
-                                                }} -->
-                                                {{ summary.line_sah[item.hr_line_id] }}
+                                                }}
+                                                <!-- {{ summary.line_sah[item.hr_line_id] }} -->
                                             </td>
                                             <td>
                                                 <!-- smv: {{ item.production_smv }} | target: {{ item.plan_target }} -->
@@ -118,11 +118,39 @@
                                                 }} -->
                                             </td>
                                             <td>
-                                                {{ numberFormat((summary.line_sah[item.hr_line_id] / (item.number_worker * item.hour)) * 100, 2, '.', ',') }}%
+                                                <!-- {{ numberFormat((summary.line_sah[item.hr_line_id] / (item.number_worker * item.hour)) * 100, 2, '.', ',') }}% -->
                                                 <!-- {{ item.plan_target_efficiency ? item.plan_target_efficiency + '%' : '' }} -->
+                                                <!-- {{
+                                                    parseFloat(((item.production_smv == null || isNaN(item.production_smv) ? 0 :
+                                                        parseFloat(item.production_smv)) *
+                                                        (item.plan_target == null || isNaN(item.plan_target) ? 0 :
+                                                            parseFloat(item.plan_target))) / 60).toFixed(2)
+                                                }} / {{
+                                                    parseFloat((item.number_worker == null || isNaN(item.number_worker) ? 0 :
+                                                        parseFloat(item.number_worker)) *
+                                                        (item.hour == null || isNaN(item.hour) ? 0 :
+                                                            parseFloat(item.hour))).toFixed(2)
+                                                }} * 100 -->
+                                                {{
+                                                    (
+                                                    (
+                                                        (
+                                                        parseFloat(item.production_smv || 0) *
+                                                        parseFloat(item.plan_target || 0)
+                                                        ) / 60
+                                                    ) /
+                                                    (
+                                                        parseFloat(item.number_worker || 0) *
+                                                        parseFloat(item.hour || 0)
+                                                    ) * 100
+                                                    ).toFixed(2)
+                                                }}%
                                             </td>
                                             <td>{{ item.efficiency_percentage }}%</td>
-                                            <td>{{ summary.line_plan_target[item.hr_line_id] }}</td>
+                                            <td>
+                                                <!-- {{ summary.line_plan_target[item.hr_line_id] }} -->
+                                                {{ item.plan_target }}
+                                            </td>
                                             <td>{{ item.output_qty }}</td>
                                             <td>{{ item.remarks }}</td>
                                         </tr>
@@ -138,13 +166,13 @@
                                             </td>
                                             <td>{{ item.total_man_hrs }}</td>
                                             <td>
-                                                <!-- {{
-                                                    parseFloat(((item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
-                                                        parseFloat(item.stl_smv)) *
+                                                {{
+                                                    parseFloat(((item.production_smv == null || isNaN(item.production_smv) ? 0 :
+                                                        parseFloat(item.production_smv)) *
                                                         (item.plan_target == null || isNaN(item.plan_target) ? 0 :
                                                             parseFloat(item.plan_target))) / 60).toFixed(2)
-                                                }} -->
-                                                {{ summary.line_sah[item.hr_line_id] }}
+                                                }}
+                                                <!-- {{ summary.line_sah[item.hr_line_id] }} -->
                                             </td>
                                             <td>
                                                 {{ numberFormat(item.actual_sah, 2, '.', ',') }}
@@ -157,10 +185,27 @@
                                             </td>
                                             <td>
                                                 <!-- {{ item.plan_target_efficiency ? item.plan_target_efficiency + '%' : '' }} -->
-                                                {{ numberFormat((summary.line_sah[item.hr_line_id] / (item.number_worker * item.hour)) * 100, 2, '.', ',') }}%
+                                                <!-- {{ numberFormat((summary.line_sah[item.hr_line_id] / (item.number_worker * item.hour)) * 100, 2, '.', ',') }}% -->
+                                                {{
+                                                    (
+                                                    (
+                                                        (
+                                                        parseFloat(item.production_smv || 0) *
+                                                        parseFloat(item.plan_target || 0)
+                                                        ) / 60
+                                                    ) /
+                                                    (
+                                                        parseFloat(item.number_worker || 0) *
+                                                        parseFloat(item.hour || 0)
+                                                    ) * 100
+                                                    ).toFixed(2)
+                                                }}%
                                             </td>
                                             <td>{{ item.efficiency_percentage }}%</td>
-                                            <td>{{ summary.line_plan_target[item.hr_line_id] }}</td>
+                                            <td>
+                                                <!-- {{ summary.line_plan_target[item.hr_line_id] }} -->
+                                                {{ item.plan_target }}
+                                            </td>
                                             <td>
                                                 {{ item.output_qty }}
                                             </td>
@@ -173,11 +218,14 @@
                                         <th scope="row" class="t-total" colspan="2">Total/Avg</th>
                                         <td class="t-total" v-html="calculate_plan_man_hours(line_data)"></td>
                                         <td class="t-total" v-html="calculate_actual_man_hours(line_data)"></td>
-                                        <td class="t-total" v-html="summary.floor_sah[line_data[0].hr_floor_id]"></td>
+                                        <!-- <td class="t-total" v-html="summary.floor_sah[line_data[0].hr_floor_id]"></td> -->
+                                        <td class="t-total" v-html="calculate_plan_sah(line_data)"></td>
                                         <td class="t-total" v-html="calculate_actual_sah(line_data)"></td>
-                                        <td class="t-total" v-html="numberFormat((summary.floor_sah[line_data[0].hr_floor_id]/calculate_plan_man_hours(line_data)) * 100, 2, '.', ',') + '%'"></td>
+                                        <!-- <td class="t-total" v-html="numberFormat((summary.floor_sah[line_data[0].hr_floor_id]/calculate_plan_man_hours(line_data)) * 100, 2, '.', ',') + '%'"></td> -->
+                                        <td class="t-total" v-html="calculate_plan_efficiency(line_data)"></td>
                                         <td class="t-total" v-html="calculate_efficiency(line_data, true, true)"></td>
-                                        <td class="t-total" v-html="summary.floor_plan_target[line_data[0].hr_floor_id]"></td>
+                                        <!-- <td class="t-total" v-html="summary.floor_plan_target[line_data[0].hr_floor_id]"></td> -->
+                                        <td class="t-total" v-html="calculate_plan_target(line_data)"></td>
                                         <td class="t-total" v-html="calculate_actual_output(line_data)"></td>
                                         <td class="t-total"></td>
                                     </tr>
@@ -186,11 +234,14 @@
                                     <th scope="row" class="t-total" colspan="2">{{ input_field.unit_name }} Total/Avg</th>
                                     <td class="t-total" v-html="calculate_grant_plan_man_hours(input_field.data)"></td>
                                     <td class="t-total" v-html="calculate_grant_actual_man_hours(input_field.data)"></td>
-                                    <td class="t-total" v-html="summary.total_sah"></td>
+                                    <!-- <td class="t-total" v-html="summary.total_sah"></td> -->
+                                    <td class="t-total" v-html="calculate_grant_plan_sah(input_field.data)"></td>
                                     <td class="t-total" v-html="calculate_grant_actual_sah(input_field.data)"></td>
-                                    <td class="t-total" v-html="numberFormat((summary.total_sah/calculate_grant_plan_man_hours(input_field.data)) * 100, 2, '.', ',') + '%'"></td>
+                                    <!-- <td class="t-total" v-html="numberFormat((summary.total_sah/calculate_grant_plan_man_hours(input_field.data)) * 100, 2, '.', ',') + '%'"></td> -->
+                                    <td class="t-total" v-html="calculate_grant_plan_efficiency(input_field.data)"></td>
                                     <td class="t-total" v-html="calculate_grant_efficiency(input_field.data, true, true)"></td>
-                                    <td class="t-total" v-html="summary.total_plan_target"></td>
+                                    <!-- <td class="t-total" v-html="summary.total_plan_target"></td> -->
+                                    <td class="t-total" v-html="calculate_grant_plan_target(input_field.data)"></td>
                                     <td class="t-total" v-html="calculate_grant_actual_output(input_field.data)"></td>
                                     <td class="t-total"></td>
                                 </tr>
@@ -223,14 +274,14 @@ export default {
                 unit_id: null,
                 data: [],
             },
-            summary: {
-                line_plan_target: null,
-                floor_plan_target: null,
-                total_plan_target: null,
-                line_sah: null,
-                floor_sah: null,
-                total_sah: null,
-            },
+            // summary: {
+            //     line_plan_target: null,
+            //     floor_plan_target: null,
+            //     total_plan_target: null,
+            //     line_sah: null,
+            //     floor_sah: null,
+            //     total_sah: null,
+            // },
         };
     },
 
@@ -271,14 +322,14 @@ export default {
                         self.input_field.production_date = response.data.production_date;
                         self.input_field.unit_id = self.fields.unit_id;
                         self.input_field.data = response.data.value ? Object.values(response.data.value) : [];
-                        self.summary = response.data.summary ?? {
-                            line_plan_target: null,
-                            floor_plan_target: null,
-                            total_plan_target: null,
-                            line_sah: null,
-                            floor_sah: null,
-                            total_sah: null,
-                        };
+                        // self.summary = response.data.summary ?? {
+                        //     line_plan_target: null,
+                        //     floor_plan_target: null,
+                        //     total_plan_target: null,
+                        //     line_sah: null,
+                        //     floor_sah: null,
+                        //     total_sah: null,
+                        // };
                     });
 
             }
@@ -380,23 +431,38 @@ export default {
             return actual_sah;
             // return parseFloat(actual_sah).toFixed(2);
         },
+        // calculate_plan_efficiency(line_data) {
+        //     let plan_man_hours = this.calculate_plan_man_hours(line_data);
+        //     let plan_sah = this.calculate_plan_sah(line_data);
+
+        //     let total = 0;
+        //     let count = line_data.length;
+        //     line_data.map(data => {
+        //         total += parseFloat(data.plan_target_efficiency);
+        //     });
+
+        //     return isFinite(total/count) ? (total/count).toFixed(2) + '%' : '0%';
+
+        //     // return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
+        // },
         calculate_plan_efficiency(line_data) {
-            let plan_man_hours = this.calculate_plan_man_hours(line_data);
-            let plan_sah = this.calculate_plan_sah(line_data);
+            const plan_man_hours = this.calculate_plan_man_hours(line_data);
+            const plan_sah = this.calculate_plan_sah(line_data);
 
-            let total = 0;
-            let count = line_data.length;
-            line_data.map(data => {
-                total += parseFloat(data.plan_target_efficiency);
-            });
+            if (!plan_man_hours || !plan_sah || isNaN(plan_man_hours) || isNaN(plan_sah)) {
+                return '0%';
+            }
 
-            return isFinite(total/count) ? (total/count).toFixed(2) + '%' : '0%';
+            const efficiency = (plan_sah / plan_man_hours) * 100;
 
-            // return isFinite(plan_man_hours / plan_sah) ? parseFloat(plan_man_hours / plan_sah).toFixed(2) + '%' : '0%';
+            return isFinite(efficiency) ? efficiency.toFixed(2) + '%' : '0%';
         },
+
         calculate_grant_plan_efficiency(data) {
             let plan_man_hours = this.calculate_grant_plan_man_hours(data);
             let plan_sah = this.calculate_grant_plan_sah(data);
+
+            return ((plan_sah/plan_man_hours)*100).toFixed(2) + '%';
 
             let total = 0;
             let count = 0;

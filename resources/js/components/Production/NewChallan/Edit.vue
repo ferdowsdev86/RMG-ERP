@@ -69,14 +69,14 @@
                                         <label for="unit">To Unit</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1" v-if="inputField.challan_type && ![1,2,4].includes(parseInt(inputField.challan_type))">
+                                <div class="col-md-3 pb-1" v-if="parseInt(inputField.challan_type) >= 0 && ![1,2,4].includes(parseInt(inputField.challan_type))">
                                     <div class="form-group mb-0 has-float-label">
                                         <input id="destination" class="form-control" v-model="inputField.destination"
                                             placeholder="Enter Destination..."  autocomplete="off" />
                                         <label for="destination">Destination</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1" v-if="inputField.challan_type && ![1,2,4].includes(parseInt(inputField.challan_type))">
+                                <div class="col-md-3 pb-1" v-if="parseInt(inputField.challan_type) >= 0 && ![1,2,4].includes(parseInt(inputField.challan_type))">
                                     <div class="form-group mb-0 has-float-label">
                                         <input id="to_address" v-model="inputField.to_address"
                                             placeholder="Enter To Address..." class="form-control" />
@@ -474,12 +474,12 @@
                                                             text-align: center;
                                                         ">
                                                         <a type="button"
-                                                            class="btn btn-xs btn-danger btn-outline-danger" @click="
+                                                            class="btn btn-xs btn-danger btn-danger" @click="
                                                                 removeGeneralOrder(
                                                                     index
                                                                 )
                                                             ">
-                                                            <i class="ace-icon fa fa-trash">
+                                                            <i class="ace-icon fa fa-trash text-white">
                                                             </i>
                                                         </a>
                                                     </td>
@@ -649,8 +649,8 @@ export default {
 
                     let master_data = this.resultData.master_data;
 
-                    this.inputField.unit = master_data.unit_id;
-                    this.inputField.to_unit = master_data.to_unit_id ?? null;
+                    this.inputField.unit = master_data.unit_id ? parseInt(master_data.unit_id) : null;
+                    this.inputField.to_unit = master_data.to_unit_id ? parseInt(master_data.to_unit_id) : null;
                     this.inputField.buyer = master_data.mr_buyer_b_id ?? null;
                     this.inputField.challan_no = master_data.challan_no ?? null;
                     this.inputField.challan_date_time = master_data.challan_date ?? null;
@@ -753,8 +753,31 @@ export default {
 
             return filteredPo;
         },
+        toUnits()
+        {
+            return this.inputField.challan_type !== 1 ? this.$parent.attributes.unit : [...this.$parent.attributes.unit,{hr_unit_id:-1,hr_unit_short_name:'Others'}]
+        }
     },
     methods: {
+        resetColumnHide()
+        {
+            this.challan_table_columns = [
+                { key: 'item', title: 'Item', isVisible: true },
+                { key: 'buyer_id', title: 'Buyer', isVisible: false },
+                { key: 'stl_no', title: 'Style', isVisible: false },
+                { key: 'order_code', title: 'Order Code', isVisible: false },
+                { key: 'po_no', title: 'PO No', isVisible: false },
+                { key: 'stl_description', title: 'Description', isVisible: true },
+                { key: 'clr_name', title: 'Color', isVisible: false },
+                { key: 'po_qty', title: 'PO Qty', isVisible: false },
+                { key: 'shift_qty', title: 'Shift Qty', isVisible: true },
+                { key: 'shift_uom_id', title: 'Shift UOM', isVisible: true },
+                { key: 'carton_qty', title: 'Carton Qty', isVisible: false },
+                { key: 'uom', title: 'PKG UOM', isVisible: false },
+                { key: 'invoice', title: 'Invoice', isVisible: false },
+                { key: 'rmks', title: 'Remarks', isVisible: true }
+            ]
+        },
         toggleChk(order) {
             let index = this.selectedOrder.findIndex(odr => {
                 return odr.po_id == order.po_id

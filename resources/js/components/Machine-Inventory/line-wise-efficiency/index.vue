@@ -371,7 +371,7 @@ export default {
             });
             return parseFloat(actual_man_hours).toFixed(2);
         },
-        calculate_plan_sah(line_data) {
+        calculate_plan_sah(line_data, fixed = true) {
             let plan_sah = 0;
             Object.values(line_data).forEach((item) => {
                 plan_sah += parseFloat(((item.production_smv == null || isNaN(item.production_smv) ? 0 :
@@ -379,9 +379,17 @@ export default {
                     (item.plan_target == null || isNaN(item.plan_target) ? 0 :
                         parseFloat(item.plan_target))) / 60);
             });
-            return parseFloat(plan_sah).toFixed(2);
+            if (fixed) {
+                return parseFloat(plan_sah).toFixed(2);
+            }
+            return parseFloat(plan_sah);
         },
         calculate_grant_plan_sah(data) {
+            let totalPlanSah = 0;
+            data.map(floorWise => {
+                totalPlanSah += this.calculate_plan_sah(floorWise, false)
+            });
+            return totalPlanSah.toFixed(2);
             let plan_sah = 0;
             Object.values(data).forEach((line_data) => {
                 Object.values(line_data).forEach((item) => {

@@ -663,6 +663,133 @@ class GroupStatusController extends Controller
         $start = microtime(true);
         $dayEarliy = date('Y-m-d', strtotime('-1 day', strtotime($params['endDate'])));
         $end = $dayEarliy;
+
+        if ($params['startDate'] > $dayEarliy) {
+            return [];
+        }
+
+        // Prepare date range
+        $period = CarbonPeriod::create($params['startDate'], $dayEarliy);
+        $dateRange = collect($period)->map(fn($d) => $d->toDateString())->reverse()->values();
+
+        $unitTables = [
+            1 => 'hr_attendance_mbm',
+            2 => 'hr_attendance_ceil',
+            3 => 'hr_attendance_aql',
+            8 => 'hr_attendance_cew',
+        ];
+
+        // Step 1: Load all employee data, grouped by unit
+        $allEmployees = DB::table('hr_as_basic_info')
+            ->whereIn('as_unit_id', array_keys($unitTables))
+            ->select('as_id', 'associate_id', 'as_unit_id', 'as_doj', 'as_status', 'as_status_date', 'shift_roaster_status')
+            ->whereNotIn('as_status', [0])
+            ->get()
+            ->groupBy('as_unit_id');
+
+        // Step 2: Preload all attendance data for all units and date range
+        $allAttendance = [];
+        foreach ($unitTables as $unitId => $table) {
+            $attendanceData = DB::table($table)
+                ->whereBetween('in_date', [$params['startDate'], $dayEarliy])
+                ->select('as_id', 'in_date')
+                ->get()
+                ->groupBy('in_date');
+
+            foreach ($attendanceData as $date => $records) {
+                $allAttendance[$date][$unitId] = $records->pluck('as_id')->toArray();
+            }
+        }
+
+        // Step 3: Preload all holiday and leave data
+        $holidayData = DB::table('holiday_roaster')
+            ->whereBetween('date', [$params['startDate'], $dayEarliy])
+            ->whereIn('remarks', ['OT', 'Holiday'])
+            ->select('date', 'as_id')
+            ->get()
+            ->groupBy('date');
+
+        $yearlyHolidays = DB::table('hr_yearly_holiday_planner')
+            ->whereBetween('hr_yhp_dates_of_holidays', [$params['startDate'], $dayEarliy])
+            ->where('hr_yhp_open_status', 0)
+            ->pluck('hr_yhp_dates_of_holidays')
+            ->toArray();
+        $yearlyHolidayLookup = array_flip($yearlyHolidays);
+
+        $leaveData = DB::table('hr_leave')
+            ->where('leave_from', '<=', $dayEarliy)
+            ->where('leave_to', '>=', $params['startDate'])
+            ->select('leave_ass_id', 'leave_from', 'leave_to')
+            ->get();
+
+        // Step 4: Build results
+        $results = [];
+
+        foreach ($dateRange as $d) {
+            $dailyHoliday = collect($holidayData[$d] ?? [])->pluck('as_id')->toArray();
+            $isYearlyHoliday = isset($yearlyHolidayLookup[$d]);
+
+            // Build leave lookup for this day
+            $leaveLookup = [];
+            foreach ($leaveData as $leave) {
+                if ($leave->leave_from <= $d && $leave->leave_to >= $d) {
+                    $leaveLookup[$leave->leave_ass_id] = true;
+                }
+            }
+
+            foreach ($unitTables as $unitId => $table) {
+                $employees = $allEmployees[$unitId] ?? collect();
+
+                // Filter valid employees once per date
+                $valid = $employees->filter(function ($e) use ($d) {
+                    return $e->as_doj <= $d && (
+                        $e->as_status == 1 || 
+                        (in_array($e->as_status, [2,3,4,5,6,7,8]) && $e->as_status_date > $d)
+                    );
+                })->values();
+
+                $total = $valid->count();
+                if ($total === 0) {
+                    $results[date('M-d', strtotime($d))][$unitId] = [
+                        'unit_id' => $unitId,
+                        'total_count' => 0,
+                        'present_count' => 0,
+                        'holiday_count' => 0,
+                        'leave_count' => 0,
+                        'absent_count' => 0,
+                        'absent_percent' => 0,
+                    ];
+                    continue;
+                }
+
+                $present = $holiday = $leave = $absent = 0;
+                $presentList = $allAttendance[$d][$unitId] ?? [];
+
+                foreach ($valid as $e) {
+                    $isPresent = in_array($e->as_id, $presentList);
+                    $isHoliday = in_array($e->associate_id, $dailyHoliday) || ($e->shift_roaster_status == 0 && $isYearlyHoliday);
+                    $isLeave = isset($leaveLookup[$e->associate_id]);
+
+                    if ($isPresent) $present++;
+                    elseif ($isHoliday) $holiday++;
+                    elseif ($isLeave) $leave++;
+                    else $absent++;
+                }
+
+                $results[date('M-d', strtotime($d))][$unitId] = [
+                    'unit_id' => $unitId,
+                    'total_count' => $total,
+                    'present_count' => $present,
+                    'holiday_count' => $holiday,
+                    'leave_count' => $leave,
+                    'absent_count' => $absent,
+                    'absent_percent' => round(($absent / $total) * 100, 2),
+                ];
+            }
+        }
+        return $results;
+        /*$dayEarliy = date('Y-m-d', strtotime('-1 day', strtotime($params['endDate'])));
+        $end = $dayEarliy;
         if($params['startDate'] > $dayEarliy) {
             return [];
         }
@@ -681,6 +808,7 @@ class GroupStatusController extends Controller
         $allEmployees = DB::table('hr_as_basic_info')
             ->whereIn('as_unit_id', array_keys($unitTables))
             ->select('as_id', 'associate_id', 'as_unit_id', 'as_doj', 'as_status', 'as_status_date', 'shift_roaster_status')
+            ->whereNotIn('as_status', [0])
             ->get()
             ->groupBy('as_unit_id');
 
@@ -763,9 +891,8 @@ class GroupStatusController extends Controller
                     'absent_percent'=> round(($absent / $total) * 100, 2),
                 ];
             }
-        }
+        }*/
 
-        return $results;
         /*foreach ($period as $date) {
             $d = $date->toDateString();
             foreach ($unitTables as $unitId => $attTable) {

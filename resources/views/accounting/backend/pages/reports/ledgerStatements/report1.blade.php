@@ -52,7 +52,7 @@
     @endphp
 
     <tr class="bg-lightgreen">   
-        <td colspan="6">
+        <td colspan="7">
             <h4 class="py-2 font-weight-bold">
                 <label class="float-right font-weight-bold">Grand Opening</label>
             </h4>
@@ -71,7 +71,7 @@
     $grand_credit += $entry->op_bal < 0 ? -$entry->op_bal : 0; 
     @endphp
     <tr class="bg-aliceblue">   
-        <td colspan="4"><strong>{{ $entry->unit_full_name }}</strong></td>
+        <td colspan="5"><strong>{{ $entry->unit_full_name }}</strong></td>
         <td colspan="2" class="text-right">Opening Balance ({{ $entry->unit }})</td>
         <td class="text-right">{{ $entry->op_bal > 0 ? systemMoneyFormat($entry->op_bal) : 0 }}</td>
         <td class="text-right">{{ $entry->op_bal < 0 ? systemMoneyFormat(-$entry->op_bal) : 0 }}</td>
@@ -79,11 +79,12 @@
     </tr>
     @php $sl = 1; @endphp
     @foreach($entry->entries as $item)
-    <tr>
+    <tr class="{{ $item->supplier_hit === 0 ? 'text-danger' : '' }} cl-{{$item->supplier_hit}}">
         <td class="text-center">{{ $sl++ }}</td>
         <td class="text-center">{{ $item->date }}</td>
         <td>{{ $item->cost_center }}<br>[{{ $item->cost_center_code }}]</td>
         <td class="text-center">{{ $item->code }}</td>
+        <td class="text-center">{{ $item->supplier_hit == 1 ? 'Yes' : 'No' }}</td>
         <td>
             <a class="text-primary" onclick="getShortDetails($(this))" data-id="{{ $item->id }}" data-entry-type="{{ $item->entry_type }}" data-code="{{ $item->code }}">
                 <p>Debit: {{ $item->debit_items }}</p>
@@ -111,7 +112,7 @@
     $closing_balance = $entry->op_bal + $entry->total_debit - $entry->total_credit;
     @endphp
     <tr>
-        <td colspan="6" class="text-right"><strong>Closing Balance - [{{ $entry->unit }}]</strong></td>
+        <td colspan="7" class="text-right"><strong>Closing Balance - [{{ $entry->unit }}]</strong></td>
         <td class="text-right"><strong>{{ systemMoneyFormat($entry->total_debit) }}</strong></td>
         <td class="text-right"><strong>{{ systemMoneyFormat($entry->total_credit) }}</strong></td>
         <td class="text-right">
@@ -126,13 +127,13 @@
     $grand_closing_balance1 = $grand_debit - $grand_credit;
     @endphp
     <tr>
-        <td colspan="6" class="text-right"><strong>Grand Total</strong></td>
+        <td colspan="7" class="text-right"><strong>Grand Total</strong></td>
         <td class="text-right"><strong>{{ systemMoneyFormat($grand_debit) }}</strong></td>
         <td class="text-right"><strong>{{ systemMoneyFormat($grand_credit) }}</strong></td>
         <td></td>
     </tr>
     <tr>
-        <td colspan="6" class="text-right"><strong>Total Closing Balance</strong></td>
+        <td colspan="7" class="text-right"><strong>Total Closing Balance</strong></td>
         <td class="text-right"><strong>{{ $grand_closing_balance1 > 0 ? systemMoneyFormat($grand_closing_balance1) : 0 }}</strong></td>
         <td class="text-right"><strong>{{ $grand_closing_balance1 < 0 ? systemMoneyFormat(-$grand_closing_balance1) : 0 }}</strong></td>
         <td></td>

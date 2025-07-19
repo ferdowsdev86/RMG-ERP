@@ -300,17 +300,59 @@ class CustomController extends Controller{
         $sups = $this->getSuppliers(1);
         // return $sups;
         $qry = DB::table('pms.supplier_ledgers')
-        ->select('supplier_id', 'supplier_type', 'entry_id', DB::raw("CONCAT_WS('_',supplier_id,supplier_type) as sup_group"))
-        ->where('date', '>', '2024-10-31')
+        ->select(
+            'id',
+            'supplier_id', 
+            'supplier_type', 
+            'entry_id', 
+            'debit',
+            'credit',
+            DB::raw("CONCAT_WS('_',supplier_id,supplier_type) as sup_group")
+        )
+        ->where('date', '>', '2024-10-30')
         ->where('supplier_id', '>', 0)
         ->where('entry_id', '>', 0)
         ->where('supplier_type', '<>', 7)
         ->where('supplier_type', '>', 0)
         ->where('hit_s', 0)
-        ->groupBy(['supplier_id', 'supplier_type', 'entry_id'])
-        // ->limit(100)
-        ->get()
-        ->keyBy('sup_group');
+        ->orderBy('id', 'asc')
+        ->get();
+
+        $sl2 = 1;
+        foreach($qry as $ftc){
+            $supplier_name = isset($sups[$ftc->sup_group]) ? $sups[$ftc->sup_group]['name'] : "";
+            $ei = DB::table('pms.entry_items')
+            ->where('entry_id', $ftc->entry_id)
+            ->whereNull('supplier_id')
+            ->whereNull('supplier_type');
+            if($ei->exists()){
+                if($ftc->debit > 0){
+                    $ei = $ei->where('amount', $ftc->debit);
+                } else if($ftc->credit > 0){
+                    $ei = $ei->where('amount', $ftc->credit);
+                }
+
+                $first = $ei->orderBy('id', 'asc')->first();
+                if($first){
+                    $q = EntryItem::find($first->id);
+                    $q->narration = $q->narration . ($supplier_name ? ' | ' .$supplier_name : '');
+                    $q->supplier_id = $ftc->supplier_id;
+                    $q->supplier_type = $ftc->supplier_type;
+                    $q->updated_at = $q->updated_at;
+                    $q->save();
+
+                    $sl = SupplierLedgers::find($ftc->id);
+                    $sl->hit_s = 1;
+                    $sl->updated_at = $sl->updated_at;
+                    $sl->save();
+
+                    $sl2++;
+                }
+            }
+        }
+        
+        return $sl2;
+
         $kk = [];
         foreach($qry as $k => $ftc){            
             $supplier_name = isset($sups[$k]) ? $sups[$k]['name'] : "";
@@ -324,17 +366,9 @@ class CustomController extends Controller{
                     DB::table('pms.supplier_ledgers')->where('entry_id', $entry_cq->id)->update([
                         'hit_s' => 1
                     ]);
-
-                    // $kk[] = [
-                    //     'sup_group' => $k,
-                    //     'supplier_name' => isset($sups[$k]) ? $sups[$k]['name'] : "",
-                    //     'notes' => $entry_cq ? $entry_cq->notes : ''
-                    // ];     
                 }
             }
         }
-        return 'Done';
-
         return 'Done';
 
         $sups = ['A Razzak','ACI Foods Ltd.','ACI Logistics Ltd.','Chaldal Limited','Csd Bhaban Dhaka Cantonment','Fakrudding Store','Green Food Products (Unimert)','Jannat Trading & Co.','Jim Trading and Agro Products','M.A. Khalek & Sons','M/S. Salma Trading','M/S Mukit and Tuba Enterprise','Nilabali Hotel','Sanam Enterprise','Shaheen Traders Jhalukathi'];

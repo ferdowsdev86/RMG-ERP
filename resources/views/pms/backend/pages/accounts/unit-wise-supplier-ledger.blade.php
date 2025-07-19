@@ -172,7 +172,7 @@ if(isset($selected_supplier->name)){
 										</tr>
 									</table>
 									@endif
-									<table class="table table-bordered" id="table_data">
+									<table class="table table-bordered w-100" id="table_data">
 										<thead>
 											<tr class="text-center bg-azure">
 												<th class="py-1">Sl</th>

@@ -113,6 +113,9 @@
                                                 }}
                                             </template>
                                         </template>
+                                        <template v-else>
+                                            {{ resultData.master_data.to_address }}
+                                        </template>
 
                                     </template>
 
@@ -173,11 +176,11 @@
 
                             </tr>
                             <tr>
-                                <td colspan="2">
+                                <td colspan="2" v-if="parseInt(resultData.master_data.challan_type) === 0">
                                     Destination :
                                     {{ resultData.master_data.destination }}
                                 </td>
-                                <td>
+                                <td :colspan="parseInt(resultData.master_data.challan_type) === 0 ? 1 : 3">
                                     Vechicle No :
                                     {{ resultData.master_data.vehicle_no }}
                                 </td>

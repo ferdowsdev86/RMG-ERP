@@ -101,6 +101,7 @@ class LineWiseEfficiencyController extends Controller
                     ->where('a.hr_unit_id', $fields->unit_id)
                     ->where('a.production_date', $fields->production_date)
                     ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
+                    // ->where('a.hr_line_id', 444)
                     ->orderBy('b.serial', 'ASC')
                     ->orderBy('c.serial', 'ASC')
                     // ->orderByRaw('CAST(c.hr_line_name AS UNSIGNED) ASC')
@@ -165,6 +166,7 @@ class LineWiseEfficiencyController extends Controller
                                                     ->where('a.hr_unit_id', $fields->unit_id)
                                                     // ->where('a.production_date', $fields->production_date)
                                                     ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
+                                                    // ->where('a.hr_line_id', 444)
                                                     // ->where('a.hr_line_id', 441)
                                                     ->whereIn('a.hr_line_id', $lineMissingInProduction) // Only include missing lines
                                                     ->where('a.production_date', $fields->production_date)
@@ -183,6 +185,8 @@ class LineWiseEfficiencyController extends Controller
                                 return $a->floor_serial <=> $b->floor_serial;
                             })
                             ->values(); // Reset index after sort
+
+            // dump($query);
         }
 
         
@@ -230,63 +234,63 @@ class LineWiseEfficiencyController extends Controller
                 // LINE SCOPE
                 // dd($a);
 
-                $a->map(function ($dp) use (&$totalPlanEffi, &$totalPlanEffiFloor, &$totalPlanTarget, &$totalPlanTargetFloor, &$totalSahFloor, &$totalSah, $line_loading_plan_l_s) { // DAILY PROD SCOPE
-                    $planTarget = (!empty($line_loading_plan_l_s[$dp->hr_line_id]) && !empty($line_loading_plan_l_s[$dp->hr_line_id][$dp->stl_no])) 
-                                            ? $line_loading_plan_l_s[$dp->hr_line_id][$dp->stl_no]->sum('plan_target')
-                                            : 0;
+                // $a->map(function ($dp) use (&$totalPlanEffi, &$totalPlanEffiFloor, &$totalPlanTarget, &$totalPlanTargetFloor, &$totalSahFloor, &$totalSah, $line_loading_plan_l_s) { // DAILY PROD SCOPE
+                //     $planTarget = (!empty($line_loading_plan_l_s[$dp->hr_line_id]) && !empty($line_loading_plan_l_s[$dp->hr_line_id][$dp->stl_no])) 
+                //                             ? $line_loading_plan_l_s[$dp->hr_line_id][$dp->stl_no]->sum('plan_target')
+                //                             : 0;
 
-                    if (!isset($totalPlanTargetFloor[$dp->hr_floor_id])) {
-                        $totalPlanTargetFloor[$dp->hr_floor_id] = [];
-                    }
-                    if (!isset($totalPlanTargetFloor[$dp->hr_floor_id][$dp->hr_line_id])) {
-                        $totalPlanTargetFloor[$dp->hr_floor_id][$dp->hr_line_id] = [];
-                        // echo $dp->hr_floor_id.'=='.$dp->hr_line_id.'<br>';
-                    }
-                    if (!isset($totalPlanTargetFloor[$dp->hr_floor_id][$dp->hr_line_id][$dp->stl_no])) {
-                        // echo $dp->hr_floor_id.'=='.$dp->hr_line_id.'=='.$dp->stl_no.'='.$planTarget.'<br>';
-                        $totalPlanTargetFloor[$dp->hr_floor_id][$dp->hr_line_id][$dp->stl_no] = $planTarget;
-                    }
-                    if (!isset($totalPlanTarget[$dp->hr_line_id])) {
-                        $totalPlanTarget[$dp->hr_line_id] = [];
-                    }
-                    if (!isset($totalPlanTarget[$dp->hr_line_id][$dp->stl_no])) {
-                        $totalPlanTarget[$dp->hr_line_id][$dp->stl_no] = $planTarget;
-                    }
+                //     if (!isset($totalPlanTargetFloor[$dp->hr_floor_id])) {
+                //         $totalPlanTargetFloor[$dp->hr_floor_id] = [];
+                //     }
+                //     if (!isset($totalPlanTargetFloor[$dp->hr_floor_id][$dp->hr_line_id])) {
+                //         $totalPlanTargetFloor[$dp->hr_floor_id][$dp->hr_line_id] = [];
+                //         // echo $dp->hr_floor_id.'=='.$dp->hr_line_id.'<br>';
+                //     }
+                //     if (!isset($totalPlanTargetFloor[$dp->hr_floor_id][$dp->hr_line_id][$dp->stl_no])) {
+                //         // echo $dp->hr_floor_id.'=='.$dp->hr_line_id.'=='.$dp->stl_no.'='.$planTarget.'<br>';
+                //         $totalPlanTargetFloor[$dp->hr_floor_id][$dp->hr_line_id][$dp->stl_no] = $planTarget;
+                //     }
+                //     if (!isset($totalPlanTarget[$dp->hr_line_id])) {
+                //         $totalPlanTarget[$dp->hr_line_id] = [];
+                //     }
+                //     if (!isset($totalPlanTarget[$dp->hr_line_id][$dp->stl_no])) {
+                //         $totalPlanTarget[$dp->hr_line_id][$dp->stl_no] = $planTarget;
+                //     }
                     
-                    $sm = ((float)$dp->production_smv * $planTarget);
+                //     $sm = ((float)$dp->production_smv * $planTarget);
 
-                    if (!isset($totalSahFloor[$dp->hr_floor_id])) {
-                        $totalSahFloor[$dp->hr_floor_id] = [];
-                    }
-                    if (!isset($totalSahFloor[$dp->hr_floor_id][$dp->hr_line_id])) {
-                        $totalSahFloor[$dp->hr_floor_id][$dp->hr_line_id] = [];
-                    }
-                    if (!isset($totalSahFloor[$dp->hr_floor_id][$dp->hr_line_id][$dp->stl_no])) {
-                        $totalSahFloor[$dp->hr_floor_id][$dp->hr_line_id][$dp->stl_no] = $sm;
-                    }
+                //     if (!isset($totalSahFloor[$dp->hr_floor_id])) {
+                //         $totalSahFloor[$dp->hr_floor_id] = [];
+                //     }
+                //     if (!isset($totalSahFloor[$dp->hr_floor_id][$dp->hr_line_id])) {
+                //         $totalSahFloor[$dp->hr_floor_id][$dp->hr_line_id] = [];
+                //     }
+                //     if (!isset($totalSahFloor[$dp->hr_floor_id][$dp->hr_line_id][$dp->stl_no])) {
+                //         $totalSahFloor[$dp->hr_floor_id][$dp->hr_line_id][$dp->stl_no] = $sm;
+                //     }
 
-                    if (!isset($totalSah[$dp->hr_line_id])) {
-                        $totalSah[$dp->hr_line_id] = [];
-                    }
+                //     if (!isset($totalSah[$dp->hr_line_id])) {
+                //         $totalSah[$dp->hr_line_id] = [];
+                //     }
 
-                    if (!isset($totalSah[$dp->hr_line_id][$dp->stl_no])) {
-                        $totalSah[$dp->hr_line_id][$dp->stl_no] = $sm;
-                    }
+                //     if (!isset($totalSah[$dp->hr_line_id][$dp->stl_no])) {
+                //         $totalSah[$dp->hr_line_id][$dp->stl_no] = $sm;
+                //     }
 
-                    // if (!isset($totalPlanEffi[$dp->hr_line_id])) {
-                    //     // dd($dp->number_worker * $dp->hour);
-                    //     $totalPlanEffi[$dp->hr_line_id] = ($dp->number_worker * $dp->hour) > 0 ? (($sm/60) / ($dp->number_worker * $dp->hour)) * 100 : 0;
-                    // }
+                //     // if (!isset($totalPlanEffi[$dp->hr_line_id])) {
+                //     //     // dd($dp->number_worker * $dp->hour);
+                //     //     $totalPlanEffi[$dp->hr_line_id] = ($dp->number_worker * $dp->hour) > 0 ? (($sm/60) / ($dp->number_worker * $dp->hour)) * 100 : 0;
+                //     // }
 
-                    // if (!isset($totalPlanEffiFloor[$dp->hr_floor_id])) {
-                    //     $totalPlanEffiFloor[$dp->hr_floor_id] = 0;
-                    // }
+                //     // if (!isset($totalPlanEffiFloor[$dp->hr_floor_id])) {
+                //     //     $totalPlanEffiFloor[$dp->hr_floor_id] = 0;
+                //     // }
 
-                    // if (!isset($totalPlanEffiFloor[$dp->hr_floor_id][$dp->hr_line_id])) {
-                    //     $totalPlanEffiFloor[$dp->hr_floor_id][$dp->hr_line_id] = ($sm / ($dp->number_worker * $dp->hour)) * 100;;
-                    // }
+                //     // if (!isset($totalPlanEffiFloor[$dp->hr_floor_id][$dp->hr_line_id])) {
+                //     //     $totalPlanEffiFloor[$dp->hr_floor_id][$dp->hr_line_id] = ($sm / ($dp->number_worker * $dp->hour)) * 100;;
+                //     // }
 
-                });
+                // });
                 
 
                 // if (!isset($totalSah[$a['hr_line_id']])) {
@@ -384,7 +388,8 @@ class LineWiseEfficiencyController extends Controller
                     }
                 }
                 // dd($lineWiseEfficiency);
-                $d['production_smv'] = $production_smv / $style_wise_item->count() ?? 0;
+                // dd($style_wise_item->flatten(1)->where('production_smv', '>', 0)->groupBy('stl_id')->count());
+                $d['production_smv'] = $production_smv / $style_wise_item->flatten(1)->where('production_smv', '>', 0)->groupBy('stl_id')->count() ?? 0;
 
                 $status_wise_out_qty = $a->groupBy('d_p_status');
                 $d['output_qty'] = isset($status_wise_out_qty['Out']) ? $status_wise_out_qty['Out']->sum('d_p_prod_qty') : null;
@@ -432,39 +437,40 @@ class LineWiseEfficiencyController extends Controller
         // dd($totalPlanEffi);
 
         // dump($totalPlanTarget);
-        $totalPlanTarget = collect($totalPlanTarget)->map(function ($q) {
-            return array_sum($q);
-        });
-        // dump($totalPlanTarget);
-        // dump($totalPlanTargetFloor);
+        // $totalPlanTarget = collect($totalPlanTarget)->map(function ($q) {
+        //     return array_sum($q);
+        // });
+        // // dump($totalPlanTarget);
+        // // dump($totalPlanTargetFloor);
 
-        $totalPlanTargetFloor = collect($totalPlanTargetFloor)->map(function($q) {
-            return collect($q)->map(function ($_q) {
-                return array_sum($_q);
-            })->sum();
-        });
-        // dd($totalPlanTargetFloor);
+        // $totalPlanTargetFloor = collect($totalPlanTargetFloor)->map(function($q) {
+        //     return collect($q)->map(function ($_q) {
+        //         return array_sum($_q);
+        //     })->sum();
+        // });
+        // // dd($totalPlanTargetFloor);
 
-        $totalSahFloor = collect($totalSahFloor)->map(function ($q) {
-            return round(collect($q)->map(function ($_q) {
-                return array_sum($_q) / 60;
-            })->sum(), 2);
-        });
-        // dd($totalSahFloor);
+        // $totalSahFloor = collect($totalSahFloor)->map(function ($q) {
+        //     return round(collect($q)->map(function ($_q) {
+        //         return array_sum($_q) / 60;
+        //     })->sum(), 2);
+        // });
+        // // dd($totalSahFloor);
 
-        $totalSah = collect($totalSah)->map(function ($q) {
-            return round(array_sum($q) / 60, 2);
-        });
+        // $totalSah = collect($totalSah)->map(function ($q) {
+        //     return round(array_sum($q) / 60, 2);
+        // });
 
         // dd($totalSah);
-        $data['summary'] = [
-            'line_plan_target' => $totalPlanTarget,
-            'floor_plan_target' => $totalPlanTargetFloor,
-            'total_plan_target' => $totalPlanTarget->sum(),
-            'line_sah' => $totalSah,
-            'floor_sah' => $totalSahFloor,
-            'total_sah' => round($totalSah->sum(), 2),
-        ];
+        // $data['summary'] = [
+        //     'line_plan_target' => $totalPlanTarget,
+        //     'floor_plan_target' => $totalPlanTargetFloor,
+        //     'total_plan_target' => $totalPlanTarget->sum(),
+        //     'line_sah' => $totalSah,
+        //     'floor_sah' => $totalSahFloor,
+        //     'total_sah' => round($totalSah->sum(), 2),
+        // ];
+        // dd($line_target_data);
         $data['value'] = $line_target_data;
         $data['unit_name'] = isset($fields->unit_id) ? unit_by_id()[$fields->unit_id]['hr_unit_short_name'] : null;
         $data['production_date'] = $fields->production_date;

@@ -585,6 +585,14 @@ class LedgerStatementController extends Controller{
         $supplier_id = request()->has('supplier_id') ? request()->get('supplier_id') : 0;
         $supplier_name = request()->has('supplier_name') ? request()->get('supplier_name') : 0;
         $ledger_hit = request()->has('ledger_hit') ? request()->get('ledger_hit') : '';
+        if($ledger_hit){
+            if($ledger_hit == 'yes'){
+                $ledger_hit = 1;
+            } else if($ledger_hit == 'no'){
+                $ledger_hit = 0;
+            }
+        }
+
         $hr_unit_id = request()->has('hr_unit_id') ? request()->get('hr_unit_id') : 0;
         $currency_id = request()->has('currency_id') ? request()->get('currency_id') : 0;
         $report_type = request()->has('report_type') ? request()->report_type : '';
@@ -736,7 +744,11 @@ class LedgerStatementController extends Controller{
                             'debit_items' => $entry->items->where('debit_credit', 'D')->pluck('chartOfAccount.name')->implode(', ').'['.$entry->items->where('debit_credit', 'D')->pluck('chartOfAccount.code')->implode(', ').']',
                             'credit_items' => $entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.name')->implode(', ').'['.$entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.code')->implode(', ').']'
                         ];
-                        
+
+                        if($ledger_hit && in_array($ledger_hit, [0, 1])){
+                            $unit_entries = collect($unit_entries)->where('supplier_hit', $ledger_hit);
+                        }
+
                         $sl++;
                     }                    
                 }
@@ -744,12 +756,6 @@ class LedgerStatementController extends Controller{
                 $grand_closing_balance += $unit_closing_balance;
                 //return $unit_entries;
                 $sl = 0;
-                
-                if($ledger_hit && in_array($ledger_hit, ['yes', 'no'])){
-                    $ledger_hit = $ledger_hit == 'yes' ? 1 : 0;
-                    $unit_entries = collect($unit_entries)->where('supplier_hit', (int) $ledger_hit);
-                    // dd($unit_entries);
-                }
 
                 //if(count($unit_entries) > 0){
                     $entries[] = (object) [
@@ -761,11 +767,10 @@ class LedgerStatementController extends Controller{
                         'entries' => $unit_entries,
                         'total_debit' => $total_debit,
                         'total_credit' => $total_credit,
-                    ];    
-                //}                
+                    ];
+                //}
             }
             
-            //return $entries;
             if($account->type == 'D' && $grand_closing_balance > 0){
                 $grand_closing_balance += $account->opening_balance;
             } else if($account->type == 'D' && $grand_closing_balance < 0){

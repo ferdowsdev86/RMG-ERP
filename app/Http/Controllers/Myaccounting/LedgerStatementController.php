@@ -585,14 +585,6 @@ class LedgerStatementController extends Controller{
         $supplier_id = request()->has('supplier_id') ? request()->get('supplier_id') : 0;
         $supplier_name = request()->has('supplier_name') ? request()->get('supplier_name') : 0;
         $ledger_hit = request()->has('ledger_hit') ? request()->get('ledger_hit') : '';
-        if($ledger_hit){
-            if($ledger_hit == 'yes'){
-                $ledger_hit = 1;
-            } else if($ledger_hit == 'no'){
-                $ledger_hit = 0;
-            }
-        }
-
         $hr_unit_id = request()->has('hr_unit_id') ? request()->get('hr_unit_id') : 0;
         $currency_id = request()->has('currency_id') ? request()->get('currency_id') : 0;
         $report_type = request()->has('report_type') ? request()->report_type : '';
@@ -745,7 +737,13 @@ class LedgerStatementController extends Controller{
                             'credit_items' => $entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.name')->implode(', ').'['.$entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.code')->implode(', ').']'
                         ];
 
-                        if($ledger_hit && in_array($ledger_hit, [0, 1])){
+                        if($ledger_hit){
+                            if($ledger_hit == 'yes'){
+                                $ledger_hit = 1;
+                            } else if($ledger_hit == 'no'){
+                                $ledger_hit = 0;
+                            }
+                                
                             $unit_entries = collect($unit_entries)->where('supplier_hit', $ledger_hit);
                         }
 

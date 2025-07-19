@@ -190,9 +190,9 @@ class IOU extends BaseModel
             }else{
                 $includeUsers = User::with('employee')->whereHas('employee',function($q){
                     $q->where('reporting_to',auth()->user()->associate_id);
-                    if(auth()->user()->id == 367){
-                        $q->orWhere('associate_id', '21E020033C');
-                    }
+                    // if(auth()->user()->id == 367){
+                    //     $q->orWhere('associate_id', '21E020033C');
+                    // }
                 })->pluck('id')->toArray();
                 array_push($includeUsers,auth()->user()->id);
                 $query->where(function($q)  use ($includeUsers){

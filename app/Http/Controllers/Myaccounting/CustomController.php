@@ -312,8 +312,7 @@ class CustomController extends Controller{
         ->where('date', '>', '2024-10-30')
         ->where('supplier_id', '>', 0)
         ->where('entry_id', '>', 0)
-        ->where('supplier_type', '<>', 7)
-        ->where('supplier_type', '>', 0)
+        ->whereNotIn('supplier_type', [0, 7])
         ->where('hit_s', 0)
         ->orderBy('id', 'asc')
         ->get();

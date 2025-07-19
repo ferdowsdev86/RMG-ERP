@@ -40,12 +40,19 @@
 
 
                 <th width="10%">Tape Color</th>
-                @if ($buyer_id == 49)
+                @if (in_array($buyer_id, [49, 51]))
                     <th width="10%">Teeth Color</th>
                     <th width="10%">Puller Color</th>
                 @endif
                 <th width="5%">Size</th>
-                <th width="5%">Mesurement <br> (in {{$zipper_uom}})</th>
+                <th width="5%">
+                    Measurement <br>
+                    @if ($buyer_id == 51)
+                        ( cm )
+                    @else
+                        ( in )
+                    @endif
+                </th>
                 <th width="5%">Booking qty<br> (in Piece)</th>
 
                 @if ($buyer_id != 47)
@@ -110,7 +117,7 @@
                                     </td>
 
                                     <td rowspan="{{$tape->rowSpan}}">{{ isset($tape->tape_id) ? $tape_color[$tape->tape_id]->tape_color : '' }}</td>
-                                    @if ($buyer_id == 49)
+                                    @if (in_array($buyer_id, [49, 51]))
                                         <td rowspan="{{$clr->rowSpan}}">{{$clr->teeth_color??''}}
                                             <br>{{$clr->teeth_color_reference??''}}</td>
                                         <td rowspan="{{$clr->rowSpan}}">{{$clr->puller_color??''}}

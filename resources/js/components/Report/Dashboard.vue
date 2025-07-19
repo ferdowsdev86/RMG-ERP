@@ -1359,7 +1359,10 @@ export default {
 
             const actualData = labels.map(date => this.eff_data.date_wise_summary[date].actual_eff);
             const planData = labels.map(date => this.eff_data.date_wise_summary[date].plan_eff);
-
+            let targetValue = 80;
+            if (this.fields.unit[0] === '2' || this.fields.unit[0] === '3') {
+              targetValue = 60;
+            }
             const options = {
               tooltip: {
                 trigger: 'axis',
@@ -1372,7 +1375,14 @@ export default {
                 }
               },
               legend: {
-                data: ['Planned Efficiency', 'Actual Efficiency']
+                // data: ['Planned Efficiency', 'Actual Efficiency', 'Target Benchmark']
+                data: [
+                    'Planned Efficiency',
+                    'Actual Efficiency',
+                    {
+                      name: 'Target Benchmark',
+                    }
+                ],
               },
               grid: {
                 left: '3%',
@@ -1438,27 +1448,83 @@ export default {
                   }
                 },
                 {
-                    name: 'Target 80%',
-                    type: 'line',
-                    data: new Array(labels.length).fill(80),  // constant value
-                    lineStyle: {
-                      color: '#ffe000',
-                      type: 'dashed',
-                      width: 2
-                    },
-                    symbol: 'none',
-                    label: {
-                      show: true,
-                      position: 'end',
-                      formatter: 'Target 80%',
-                      color: '#ffe000',
-                      fontWeight: 'bold'
-                    },
-                    tooltip: {
-                      show: false
-                    },
-                    z: 1
+                  name: `Target Benchmark`,
+                  type: 'line',
+                  data: new Array(labels.length).fill(targetValue),
+                  lineStyle: {
+                    // color: '#ffcc00',
+                    color: '#FFD700',
+                    type: 'dashed',
+                    width: 2,
+                    shadowColor: 'rgba(255, 204, 0, 0.7)',
+                    shadowBlur: 6
+                  },
+                  itemStyle: { color: '#ffcc00' },
+                  symbol: 'none',
+                  label: {
+                    show: true,
+                    position: 'end',
+                    formatter: params => params.dataIndex === labels.length - 1 ? `Target ${targetValue}%` : '',
+                    color: '#ff0000',
+                    fontWeight: 'bold',
+                    fontSize: 12,
+                    backgroundColor: 'rgba(255, 255, 0, 0.8)',
+                    padding: [2, 5],
+                    borderRadius: 3
+                  },
+                  tooltip: { show: false },
+                  z: 10
                 }
+                // {
+                //     name: 'Target 80%',
+                //     type: 'line',
+                //     data: new Array(labels.length).fill(80),  // constant value
+                //     lineStyle: {
+                //       color: '#ffe000',
+                //       type: 'dashed',
+                //       width: 2
+                //     },
+                //     symbol: 'none',
+                //     label: {
+                //       show: true,
+                //       position: 'end',
+                //       formatter: 'Target 80%',
+                //       color: '#ffe000',
+                //       fontWeight: 'bold'
+                //     },
+                //     tooltip: {
+                //       show: false
+                //     },
+                //     z: 1
+                // }
+                // {
+                //   name: `Target ${targetValue}%`,
+                //   type: 'line',
+                //   data: new Array(labels.length).fill(targetValue),
+                //   lineStyle: {
+                //     color: '#ffe000',
+                //     type: 'dashed',
+                //     width: 2
+                //   },
+                //   symbol: 'none',
+                //   symbolSize: 1,
+                //   label: {
+                //     show: true,
+                //     // position: [2, -5],
+                //     position: 'end',
+                //     formatter: (params) => {
+                //       return params.dataIndex === labels.length - 1 ? `Target ${targetValue}%` : '';
+                //     },
+                //     color: 'red',
+                //     fontWeight: 'bold',
+                //     fontSize: 12,
+                //     rotate: 75
+                //   },
+                //   tooltip: {
+                //     show: false
+                //   },
+                //   z: 10
+                // }
               ]
             };
 
@@ -1517,7 +1583,7 @@ export default {
                 }
               },
               legend: {
-                data: ['Planned AVG OT', 'Actual AVG OT']
+                data: ['Planned AVG OT', 'Actual AVG OT', 'Red Alert']
               },
               grid: {
                 left: '5%',
@@ -1586,7 +1652,7 @@ export default {
                   }
                 },
                 {
-                    name: 'Varier',
+                    name: 'Red Alert',
                     type: 'line',
                     data: new Array(labels.length).fill(4),  // constant value
                     lineStyle: {
@@ -1594,13 +1660,20 @@ export default {
                       type: 'dashed',
                       width: 2
                     },
+                    itemStyle: { color: 'red' },
                     symbol: 'none',
+                    // symbol: 'circle',
+                    symbolSize: 1,
                     label: {
-                      show: true,
-                      position: 'end',
-                      formatter: 'Varier 4',
-                      color: 'red',
-                      fontWeight: 'bold'
+                        show: true,
+                        position: 'right',
+                        formatter: (params) => {
+                          return params.dataIndex === labels.length - 1 ? `Varier ${params.value}` : '';
+                        },
+                        color: 'red',
+                        fontWeight: 'bold',
+                        fontSize: 10,
+                        rotate: 75
                     },
                     tooltip: {
                       show: false
@@ -1666,7 +1739,7 @@ export default {
                 }
               },
               legend: {
-                data: ['Planned OT', 'Actual OT']
+                data: ['Planned OT', 'Actual OT', 'Red Alert']
               },
               grid: {
                 left: '8%',
@@ -1711,7 +1784,7 @@ export default {
                     itemStyle: { color: '#4CAF50' }
                 },
                 {
-                    name: 'Varier',
+                    name: 'Red Alert',
                     type: 'line',
                     data: new Array(labels.length).fill(4),  // constant value
                     lineStyle: {
@@ -1719,13 +1792,22 @@ export default {
                       type: 'dashed',
                       width: 2
                     },
+                    itemStyle: { color: 'red' },
                     symbol: 'none',
+                    // symbol: 'circle',
+                    symbolSize: 1,
                     label: {
-                      show: true,
-                      position: 'end',
-                      formatter: 'Varier 4',
-                      color: 'red',
-                      fontWeight: 'bold'
+                        show: true,
+                        // position: 'end',
+                        // formatter: 'Varier 4',
+                        position: 'right',
+                        formatter: (params) => {
+                          return params.dataIndex === labels.length - 1 ? `Varier ${params.value}` : '';
+                        },
+                        color: 'red',
+                        fontWeight: 'bold',
+                        fontSize: 10,
+                        rotate: 75
                     },
                     tooltip: {
                       show: false

@@ -507,7 +507,7 @@
                                     <td v-if="(availableColumn.find(({ name }) => name === 'Plan SAH*')).isVisible" v-text="totalPlanSah2(input_field.data)"></td>
                                     <!-- <td v-text="totalPlanTargetEfficiency(input_field.data)"></td> -->
                                     <!-- <td v-text="summary.plan_efficiency+'%'"></td> -->
-                                    <td v-text="(totalPlanSah2(input_field.data, false) / summary.plan_man_hrs) * 100"></td>
+                                    <td v-text="((totalPlanSah2(input_field.data, false) / summary.plan_man_hrs) * 100).toFixed(2) + '%'"></td>
                                     <td v-text="totalCM(input_field.data)"></td>
                                     <td v-text="totalMO(input_field.data)"></td>
                                     <td v-text="totalHP(input_field.data)"></td>
@@ -533,6 +533,8 @@
 
                         </tbody>
                     </table>
+
+                    <!-- <button class="btn btn-sm btn-primary" @click="populateInsertableDataset">Set Data</button> -->
                 </div>
 
             </div>
@@ -868,7 +870,8 @@ export default {
                 'plan_sah': null,
                 'plan_man_hrs': null,
                 'plan_efficiency': null,
-            }
+            },
+            // insertableDataset: null,
         };
     },
 
@@ -907,6 +910,71 @@ export default {
         }
     },
     methods: {
+        // populateInsertableDataset() {
+        //     let data = this.input_field.data
+        //     this.insertableDataset = [];
+        //     data.map(item => {
+        //         if (item.length > 0) {
+        //             item.map(_item => {
+        //                 if (_item.length > 0) {
+        //                     _item.map(__item => {
+        //                         this.insertableDataset.push({
+        //                             'type': 1,
+        //                             'floor_id': '',
+        //                             'floor_name': '',
+        //                             'line_id': __item.hr_line_id,
+        //                             'line_name': __item.hr_line_name,
+        //                             'style_id': '',
+        //                             'style_no': '',
+        //                             'order_id': '',
+        //                             'order_code': '',
+        //                             'po_id': '',
+        //                             'po_no': '',
+        //                             'color_id': '',
+        //                             'color_name': '',
+        //                             'buyer': '',
+        //                             'product_category': '',
+        //                             'fob': '',
+        //                             'costing_smv': '',
+        //                             'sewing_smv': '',
+        //                             'plan_manpower': '',
+        //                             'plan_target': '',
+        //                             'plan_working_hour': '',
+        //                             'plan_man_hour': '',
+        //                             'plan_sah': '',
+        //                             'plan_target_efficiency': '',
+        //                             'precost_cm': '',
+        //                             'man_power': '',
+        //                             'helper': '',
+        //                             'iron_man': '',
+        //                             'total_manpower': '',
+        //                             'plan_vs_present_manpower': '',
+        //                             'day_working_hour': '',
+        //                             'input_qty': '',
+        //                             'output_qty': '',
+        //                             'wip': '',
+        //                             'sewing_start_date': '',
+        //                             'running_days': '',
+        //                             'man_hours_per_po': '',
+        //                             'total_day_man_hrs': '',
+        //                             'day_sah': '',
+        //                             'efficiency': '',
+        //                             'line_efficiency': '',
+        //                             'cpm': '',
+        //                             'line_cost_as_per_cm': '',
+        //                             'line_earn_as_per_cm': '',
+        //                             'profit_vs_loss': '',
+        //                             'remarks': ''
+        //                         })
+        //                         console.log(__item)
+        //                     })
+        //                 }
+        //             })
+        //         }
+        //     });
+        //     // console.log(data);
+        //     // console.table(this.insertableDataset);
+        // },
         getPlanEffi(item) {
             const smv = parseFloat(item.production_smv || 0);
             const target = parseFloat(item.plan_target || 0);
@@ -1154,15 +1222,20 @@ export default {
             let averagePerGroup = data.map(group => {
                 const items = group.flat(1).filter(item => parseFloat(item.plan_sah_star) > 0);
 
-                const total = items.reduce((sum, item) => sum + parseFloat(item.plan_sah_star), 0);
-                const avg = items.length > 0 ? (total / items.length).toFixed(2) : '0.00';
+                if (items.length > 0) {
+                    const total = items.reduce((sum, item) => sum + parseFloat(item.plan_sah_star), 0);
+                    const avg = (total / items.length).toFixed(2);
 
-                return {
-                    'line': items[0].hr_line_name,
-                    'avg': parseFloat(avg)
-                };
-                // return {`${items[0].hr_line_name}`: parseFloat(avg)};
-            });
+                    return {
+                        line: items[0].hr_line_name || 'Unknown',
+                        avg: parseFloat(avg)
+                    };
+                }
+
+                return false; // filter out later
+            })
+            .filter(Boolean); // removes all `false`, `null`, `undefined`
+
 
             console.log(averagePerGroup);
 

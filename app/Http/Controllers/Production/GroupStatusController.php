@@ -1960,6 +1960,7 @@ class GroupStatusController extends Controller
                 ->leftJoin('mr_style as s', 's.stl_id', '=', 'd.stl_id')
                 // ->leftJoin('hr_line as line', 'a.hr_line_id', 'line.hr_line_id')
                 ->select(
+                    // 'd.pt_daily_line_target_id',
                     // 'line.hr_line_name',
                     'a.hr_line_id',
                     'a.hr_unit_id as prod_unit_id', 
@@ -1982,20 +1983,30 @@ class GroupStatusController extends Controller
                     // DB::raw("((SUM(d.prod_qty) * ($smvProdCaseSql)) / 60) / NULLIF(a.total_man_hrs, 0) * 100 as efficiency")
                     DB::raw('(plan_target) as plan_target'),
                     DB::raw("a.number_worker * COALESCE(a.hour, 0) as plan_man_w_h"),
-                    DB::raw("((plan_target*AVG($smvProdCaseSql)))/60 as plan_sah"),
+                    // DB::raw("((plan_target*($smvProdCaseSql))/60) as plan_sah"),
+                    DB::raw("AVG($smvProdCaseSql) as plan_smv"),
+                    // DB::raw("((plan_target*AVG($smvProdCaseSql))/60) as plan_sah"),
+                    // DB::raw("AVG((plan_target*($smvProdCaseSql))/60) as plan_sah"),
+                    DB::raw("AVG(CASE WHEN $smvProdCaseSql > 0 THEN (plan_target * ($smvProdCaseSql)) / 60 ELSE NULL END) as plan_sah")
+                    // DB::raw("
+                    //     (plan_target * AVG(CASE WHEN d.status = 'Out' THEN ($smvProdCaseSql) ELSE 0 END)) / 60 as plan_sah
+                    // ")
                 )
                 ->where('a.opr_id', Line::OPR_SEWING)
                 // ->where('d.status', 'Out')
                 ->whereBetween('a.production_date', [$startDate, $endDate])
                 ->whereIn('a.hr_unit_id', $unitIds)
                 // ->where('a.production_date', $endDate)
-                // ->where('a.hr_line_id', 446)
-                // ->whereIn('a.hr_unit_id', [1])
+                // ->where('a.hr_line_id', 359) // 359
+                // ->where('line.hr_line_name', '33')
+                // ->whereIn('a.hr_unit_id', [2])
                 ->where('a.hour', '>', 0)
                 ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
-                ->groupBy('a.id', 'a.hr_unit_id', 'a.production_date', 'a.total_man_hrs', 'a.number_worker')
+                ->groupBy('a.id', 'a.hr_unit_id', 'a.production_date', 'a.total_man_hrs', 'a.number_worker'
+                    // , 'd.id'
+                )
                 ->get();
-            // dd($productData, $planDateUnit);
+            // dd(collect($productData), collect($productData)->pluck('plan_sah', 'hr_line_name'), collect($productData)->pluck('total_man_hrs', 'hr_line_name'));
             $groupData = function ($data, $planData = null, $isMtd = false, $date = null) {
                 return $data->groupBy('prod_unit_id', true)->map(function ($group, $unitId) use ($planData, $isMtd, $date) {
                     $totalManHrs = $group->sum('total_man_hrs');

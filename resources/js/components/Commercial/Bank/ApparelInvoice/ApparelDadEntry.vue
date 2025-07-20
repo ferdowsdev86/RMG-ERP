@@ -376,6 +376,7 @@ export default {
         this.fields.tt_charge =  this.item?.tt_charge;
         this.fields.tt_value =  this.item?.tt_value;
         this.fields.payment_gateway =  this.item?.payment_gateway;
+        this.fields.apparel_dad_date =  this.item?.apparel_dad_date;
         this.fields.invoices =  [];
         this.getInvoices();
     },

@@ -24,6 +24,7 @@ class EntryItem extends Model
         'type',
         'source',
         'deleted_at',
+        'supplier_id','supplier_type'
     ];
 
     protected $dates = [

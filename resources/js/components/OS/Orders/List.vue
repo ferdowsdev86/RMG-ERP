@@ -163,7 +163,7 @@
                                                     <div class="col-sm-2 pr-0">
                                                         <div class="form-group has-required has-float-label">
                                                             <div v-if="!transferTypeLoader" class="info-box1 has-float-text">
-                                                                <a v-if="order_transfer.other_info.trans_order.type !== null" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show" class="number fwb" @click="onClickOrderSplit">{{ order_transfer.other_info.trans_order.order_qty }}</a>
+                                                                <a v-if="order_transfer.other_info.trans_order.type !== null" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show" class="number fwb" @click="onClickOrderSplit(order_transfer.clr_info, order_transfer.order_info, 'master')">{{ order_transfer.other_info.trans_order.order_qty }}</a>
                                                                 <a v-else class="number fwb"> - </a>
                                                                 <p>Order Quantity</p>
                                                             </div>
@@ -174,13 +174,7 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div class="col-sm-2 pr-0">
-                                                        <div v-if="parseInt(order_transfer.other_info.trans_order.order_qty) > 0" class="form-group">
-                                                            <button @click="updateTransferOrder" class="btn btn-outline-success pull-right" type="button">
-                                                                <i class="fa fa-save"></i> Update
-                                                            </button>
-                                                        </div>
-                                                    </div>
+                                                    
                                                 </div>
                                             </template>
 
@@ -261,7 +255,7 @@
                                                 <div class="col-sm-2 pr-0">
                                                     <div class="form-group has-required has-float-label">
                                                         <div class="info-box1 has-float-text">
-                                                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show" class="number fwb">{{ order_transfer.order_info.order_qty }}</a>
+                                                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show" class="number fwb" @click="onClickOrderSplit(order_transfer.clr_info, order_transfer.order_info, 'master')">{{ order_transfer.order_info.order_qty }}</a>
                                                             <p>Order Quantity</p>
                                                         </div>
                                                     </div>
@@ -276,7 +270,112 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <div v-if="parseInt(order_transfer.order_info.order_qty) != parseInt(order_transfer.order_info.previous_qty)" class="create_new_order">
+                                    <hr>
+                                    <div class="panel panel-info border-panel">
+                                        <div class="panel-heading">
+                                            <div class="row">
+                                                <div class="col text-left pa-7">
+                                                    <a @click="addNewBucket('new')" type="button" class="btn btn-sm btn-outline-primary"> <i class="fa fa-plus"></i> Add New</a>
+                                                    
+                                                    &nbsp; &nbsp; <a class="text-primary">Remaining Qty : {{ remainingLiability }}</a>
+                                                    <!-- &nbsp; &nbsp;
+                                                    <a class="text-red">Adjust Liability: {{ parseInt(adjustLiability) }}</a>
+                                                    &nbsp; &nbsp;
+                                                    <a class="text-red" v-if="liability_flag == 1">Adjust Qty is not equal!</a> -->
+                                                    
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="panel-body" v-if="remaining_bucket.length > 0" style="height: calc(70vh)">
+                                            <div v-for="(ord, i) in remaining_bucket" class="panel panel-success mb-0">
+                                                <div class="panel-heading text-capitalize">
+                                                    <button class="btn btn-sm btn-outline-danger" @click="removeBucket(i)"><i class="las la-trash f-16"></i> Remove Order</button>
+                                                </div>
+                                                <div class="panel-body">
+                                                    <div class="offset-1 col-10">
+                                                        <div class="row">
+                                                            <div class="col-sm-2 pr-0">
+                                                                <div class="form-group has-required has-float-label select-search-group">
+                                                                    <v-select v-model="ord.type" :options="order_transfer.other_info.order_stage" placeholder="Choose Type..." id="transfer-type" disabled></v-select>
+                                                                    <label for="transfer-type" > Transfer Type </label>
+                                                                </div>
+                                                            </div>
+                                                            
+                                                            <div class="col-sm-2 pr-0">
+                                                                <div class="form-group has-float-label">
+                                                                    <input type="text" class="form-control" id="os_style" placeholder="Style No" :value="ord.style" readonly />
+                                                                    <label for="os_style" >Style No </label>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-sm-2 pr-0">
+                                                                <div class="form-group has-float-label">
+                                                                    <input type="text" class="form-control" id="original_os_style" placeholder="Style No" :value="ord.style" readonly />
+                                                                    <label for="original_os_style" >Original Style No </label>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-sm-2 pr-0">
+                                                                <div class="form-group has-float-label">
+                                                                    <input type="text" class="form-control" id="seanson-name" placeholder="Season Name" v-model="ord.season" autocomplete="off" readonly />
+                                                                    <label for="seanson-name" > Season </label>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-sm-2 pr-0">
+                                                                <div class="form-group has-float-label">
+                                                                    <input type="text" class="form-control" id="product-number" v-model="ord.product_type" placeholder="Product" autocomplete="off" readonly />
+                                                                    <label for="product-number" > Product </label>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-sm-2 pr-0">
+                                                                <div class="form-group has-float-label">
+                                                                    <input type="date" id="mr-pcd" placeholder="Enter PCD" class="form-control" autocomplete="off" v-model="ord.pcd" readonly />
+                                                                    <label for="mr-pcd" > PCD </label>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-sm-3 pr-0">
+                                                                <div class="form-group has-required has-float-label select-search-group">
+                                                                    <v-select v-model="ord.os_unit_id" :options="attributes.unit_select_list" label="shortcode" :reduce="(unit) => unit.id" placeholder="Choose GSL unit..." id="gsl-unit"></v-select>
+                                                                    <label for="gsl-unit"> GSL Unit </label>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-sm-2 pr-0">
+                                                                <div class="form-group has-required has-float-label">
+                                                                    <input type="month" class="form-control" id="gsl-year-month-order" v-model="ord.month_year" placeholder=" Month-Year" required="required" autocomplete="off" :min="ord.min_month_year" :max="ord.max_month_year" />
+                                                                    <label for="gsl-year-month-order" > GSL Prod Month </label>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-sm-3 pr-0">
+                                                                <div class="form-group has-required has-float-label">
+                                                                    <input type="date" class="form-control" id="gsl-delivery-ex-factory" placeholder="Order Delivery/Ex-factory Date" required="required" v-model="ord.odd" autocomplete="off" />
+                                                                    <label for="gsl-delivery-ex-factory" > GSL Delivery Date</label>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-sm-2 pr-0">
+                                                                <div class="form-group has-required has-float-label">
+                                                                    <input type="number" id="gsl-cm" placeholder="Enter GSL CM" class="form-control" autocomplete="off" v-model="ord.cm" required />
+                                                                    <label for="gsl-cm" > GSL CM </label>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-sm-2 pr-0">
+                                                                <div class="form-group has-required has-float-label">
+                                                                    <div class="info-box1 has-float-text">
+                                                                        <a v-if="ord.os_unit_id != null" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show" class="number fwb" @click="onClickOrderSplit(ord.po_info, ord, 'child')">{{ ord.order_qty }}</a>
+                                                                        <a v-else class="number fwb"> - </a>
+                                                                        <p>Order Quantity</p>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                                 </template>
+                                
                                 <div class="">
                                     <hr>
                                     <div class="panel panel-info border-panel">
@@ -357,9 +456,9 @@
             <div class="modal fade apps-modal apps-data-modal" id="orderClrModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
                 <div class="modal-dialog modal-dialog-centered" role="document" v-if="order_transfer.clr_info && order_transfer.clr_info.length > 0">
                     <div class="modal-content" style="height:auto;left:5%;width: 65%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                        <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button> -->
                         <div class="content-area p-4">
-                            <h4 class="font-weight-bold text-center"> Order Split - {{ order_transfer.order_info.os_order_code }}</h4>
+                            <h4 class="font-weight-bold text-center"> Order Split - {{ po_breakdown.info.os_order_code }}</h4>
                             <hr>
                             <div class="item_section row">
                                 <div class='col quick-bom-table table-custom-scrollbar' id="po-list-section">
@@ -372,25 +471,30 @@
                                                 <th nowrap="">Qty</th>
                                                 <th nowrap="">Already Transfer</th>
                                                 <th nowrap="">Available Qty</th>
-                                                <th nowrap="">Transfer Qty</th>
+                                                <th nowrap="">
+                                                    {{ order_transfer.category == 'edit' ?'PO': 'Transfer' }} 
+                                                Qty</th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <template v-if="typeof order_transfer.clr_info !== 'undefined' && order_transfer.clr_info.length > 0">
-                                                <tr v-for="clr in order_transfer.clr_info">
+                                            <template v-if="typeof po_breakdown.data !== 'undefined' && po_breakdown.data.length > 0">
+                                                <tr v-for="(clr, index) in po_breakdown.data">
                                                     <td nowrap="">{{ clr.po_no }}</td>
                                                     <td nowrap="">{{ clr.delivery_date }}</td>
                                                     <td nowrap="">{{ attributes.color_list[clr.clr_id] }}</td>
                                                     <td>{{ clr.clr_qty }}</td>
                                                     <td>{{ clr.already_transfer }}</td>
-                                                    <td>{{ clr.max_transfer_qty }}</td>
                                                     <td>
-                                                        <input type="number" v-model="clr.remaining_transfer" @input="onChangeTransQty(order_transfer.clr_info)" :disabled="clr.max_transfer_qty > 0 ? false : true" class="form-control" />
+                                                        <a v-if="clr.max_transfer_qty > 0 && po_breakdown.category === 'child'" @click="fillPOQty(index)" style="cursor: pointer; color: blue;">{{ clr.max_transfer_qty }}</a>
+                                                        <p v-else>{{ clr.max_transfer_qty }}</p>
+                                                    </td>
+                                                    <td>
+                                                        <input type="number" v-model.lazy="clr.remaining_transfer" @change="onChangeTransQty(po_breakdown.data, po_breakdown.info)" :disabled="clr.max_transfer_qty > 0 ? false : true" class="form-control" />
                                                     </td>
                                                 </tr>
                                                 <tr class="tsticky-bottom">
                                                     <td colspan="6"><h4 class="text-center">Total</h4></td>
-                                                    <td><h4>{{ order_transfer.other_info.trans_order.order_qty }}</h4></td>
+                                                    <td><h4>{{ po_breakdown.info.order_qty }}</h4></td>
                                                 </tr>
                                             </template>
                                             <tr v-else>
@@ -431,10 +535,19 @@ export default {
             pageLoader: false,
             transferTypeLoader: false,
             dialog: false,
+            updateBtn: false,
             modalType:'Add',
             modalTitle:'',
             order_po_list:[],
+            adjustLiability:0,
+            remainingLiability:0,
+            liability_flag:1,
             role:'Developer',
+            po_breakdown: {
+                category: '',
+                info: {},
+                data:[]
+            }, 
             order_transfer:{
                 loader: false,
                 category: 'transfer',
@@ -442,6 +555,7 @@ export default {
                 other_info:{},
                 clr_info:[],
             },
+            remaining_bucket:[],
             order_edit:{
                 loader: false,
                 order_info: {},
@@ -882,6 +996,8 @@ export default {
                 await axios.post(this.base_url+'/os-orders/' + this.order_transfer.order_info.os_order_id, {
                     _method: 'PUT',
                     order_data: this.order_transfer.order_info,
+                    order_po_info: this.order_transfer.clr_info,
+                    bucket: this.remaining_bucket
                 })
                 .then(response => {
                     $('.app-loader').hide();
@@ -900,6 +1016,9 @@ export default {
         },
         okModal(){
             $('#orderClrModal').modal('hide');
+            if(this.order_transfer.category == 'edit') {
+                this.onChangeQty();
+            }
         },
         orderEdit(row) {
             this.order_transfer.category = 'edit';
@@ -934,28 +1053,135 @@ export default {
                 })
             }
         },
-        onClickOrderSplit() {
+        onClickOrderSplit(data, info, category) {
+            this.po_breakdown = { category, info, data };
+
+            if (category === 'child') {
+                const clrInfo = this.order_transfer.clr_info;
+
+                this.po_breakdown.data.forEach((value, index) => {
+                    const clr = clrInfo[index] || {};
+
+                    const maxTransfer = Number(clr.max_transfer_qty) || 0;
+                    const remainingTransfer = Number(clr.remaining_transfer) || 0;
+                    const bucketTransfer = Number(clr.bucket_transfer_qty) || 0;
+                    const valueRemaining = Number(value.remaining_transfer) || 0;
+                    value.max_transfer_qty = (maxTransfer + valueRemaining) - (remainingTransfer + bucketTransfer);
+                });
+            }
             $('#orderClrModal').modal('show');
+
         },
         transfer_reset() {
             this.transferTypeLoader = false;
         },
-        onChangeTransQty(clrData) {
+        onChangeTransQty(clrData, ord_info) {
             let total = 0;
-
             clrData.forEach(val => {
                 let transferQty = Number(val.remaining_transfer) || 0;
-                let maxTransferQty = Number(val.max_transfer_qty) || 0;
+                let maxTransferQty = this.po_breakdown.category === 'master'
+                    ? (Number(val.max_transfer_qty) || 0) - (Number(val.bucket_transfer_qty) || 0)
+                    : Number(val.max_transfer_qty) || 0;
 
-                if (transferQty > 0) {
-                  if (transferQty > maxTransferQty && maxTransferQty > 0) {
+                if (transferQty > maxTransferQty && maxTransferQty > 0) {
                     transferQty = maxTransferQty;
                     val.remaining_transfer = transferQty;
-                  }
-                  total += transferQty;
+                }
+
+                if (transferQty > 0) {
+                    total += transferQty;
                 }
             });
-            this.order_transfer.other_info.trans_order.order_qty = total;
+
+            if (this.po_breakdown.category === 'child') {
+                const po_wise_qty = {};
+
+                this.remaining_bucket.forEach(po => {
+                    po.po_info.forEach(value => {
+                        if (!po_wise_qty[value.po_id]) {
+                            po_wise_qty[value.po_id] = 0;
+                        }
+                        po_wise_qty[value.po_id] += parseInt(value.remaining_transfer);
+                    });
+                });
+                // console.log(po_wise_qty)
+                this.order_transfer.clr_info.forEach(value => {
+                    if (po_wise_qty[value.po_id] || po_wise_qty[value.po_id] == 0) {
+                        value.bucket_transfer_qty = po_wise_qty[value.po_id];
+                    }
+                });
+            } else {
+                this.order_transfer.other_info.trans_order.order_qty = total;
+            }
+
+            ord_info.order_qty = total;
+        },
+
+        onChangeQty(){
+            let liability = parseInt(this.order_transfer.order_info.order_qty) + parseInt(this.order_transfer.order_info.liability_qty);
+            let remainingLiability = liability - parseInt(this.order_transfer.order_info.previous_qty);
+            this.remainingLiability = remainingLiability;
+            if(remainingLiability > 0){
+                this.updateBtn = false;
+                this.remainingFlag = true;
+            }else{
+                this.remainingFlag = false;
+                this.updateBtn = true;
+            }
+        },
+        addNewBucket(type) {
+            let order_info = JSON.parse(JSON.stringify(this.order_transfer.order_info));
+            order_info.order_qty = 0;
+            order_info.os_unit_id = null;
+            let poInfo = JSON.parse(JSON.stringify(this.order_transfer.clr_info));
+            poInfo.map(function(value) {
+                let maxQty = parseInt(value.max_transfer_qty) - (parseInt(value.remaining_transfer) + parseInt(value.bucket_transfer_qty));
+                value.remaining_transfer = 0;
+                value.max_transfer_qty = maxQty;
+            });
+            order_info.po_info = poInfo;
+            this.remaining_bucket.push(order_info);
+            // this.onChangeTransQty(poInfo, order_info)
+        },
+        removeBucket(index) {
+            if (index > -1 && index < this.remaining_bucket.length) {
+                this.remaining_bucket.splice(index, 1);
+            }
+            this.onChangeNewQty();
+            const po_wise_qty = {};
+            this.remaining_bucket.forEach(po => {
+                po.po_info.forEach(value => {
+                    if (!po_wise_qty[value.po_id]) {
+                        po_wise_qty[value.po_id] = 0;
+                    }
+                    po_wise_qty[value.po_id] += parseInt(value.remaining_transfer);
+                });
+            });
+            // console.log(po_wise_qty)
+            this.order_transfer.clr_info.forEach(value => {
+                if (po_wise_qty[value.po_id]) {
+                    value.bucket_transfer_qty = po_wise_qty[value.po_id];
+                }
+            });
+        },
+        onChangeNewQty(){
+            let adjust = 0;
+            $.each(this.remaining_bucket, function(key, val){
+                adjust += parseInt(val.order_qty) > 0?parseInt(val.order_qty):0;
+            });
+            this.adjustLiability = adjust;
+            if(this.adjustLiability < this.remainingLiability){
+                this.liability_flag = 1;
+            }else{
+                this.liability_flag = 0;
+            }
+        },
+        fillPOQty(index) {
+            const selected = this.po_breakdown.data[index];
+            if (selected && selected.max_transfer_qty > 0) {
+              this.po_breakdown.data[index].remaining_transfer = selected.max_transfer_qty;
+              this.onChangeTransQty(this.po_breakdown.data, this.po_breakdown.info);
+            }
         },
     }
 };

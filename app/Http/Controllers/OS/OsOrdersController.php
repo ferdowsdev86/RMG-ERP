@@ -65,7 +65,8 @@ class OsOrdersController extends Controller
         $query = DB::table('mbm_os.os_orders as ord')
             // ->leftJoin('mr_order_entry as moe', 'ord.mr_order_id', '=', 'moe.order_id')
             ->select(
-                'ord.mr_order_code as ref_order_no', 'ord.master_order_code', 'ord.master_order_id', 'ord.os_order_code', 'ord.style', 'ord.mr_style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ord.id as os_order_id', 'ord.order_status', 'ord.type', 'ord.modify_style'
+                'ord.mr_order_code as ref_order_no', 'ord.master_order_code', 'ord.master_order_id', 'ord.os_order_code', 'ord.style', 'ord.mr_style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ord.id as os_order_id', 'ord.order_status', 'ord.type', 'ord.modify_style', 'ord.order_qty as previous_qty',
+                DB::raw("'0' as liability_qty")
             )
             ->orderBy('ord.id', 'DESC')
             ->when($request->filled('search'), function ($q) use ($request) {
@@ -662,34 +663,132 @@ class OsOrdersController extends Controller
      */
     public function update(Request $request, $id)
     {
-        // dd($request->all(), $id);
+        // dd($request->all());
         DB::beginTransaction();
         try {
             $ordInfo = $request->order_data;
+            $poInfo = $request->order_po_info ?? [];
+            $newOrders = $request->bucket ?? [];
+
             $ord = OsOrder::findOrFail($id);
-            if($ord->os_unit_id != $ordInfo['os_unit_id']) {
-                // check daily production exists
-                $checkProd = DB::table('mbm_os.os_daily_productions')
+
+            // Prevent update if production already started
+            if (($ord->os_unit_id != $ordInfo['os_unit_id']) || ((int)$ordInfo['previous_qty'] != (int)$ordInfo['order_qty'])) {
+                $productionExists = DB::table('mbm_os.os_daily_productions')
                     ->where('os_order_id', $ordInfo['os_order_id'])
                     ->exists();
-                if($checkProd) {
+
+                if ($productionExists) {
                     return $this->response->jsonRespond([], 'This order has already been entered into production.', 'error', 500);
                 }
-                // change unit
-                DB::table('mbm_os.os_order_color')
-                    ->where('os_order_id', $ordInfo['os_order_id'])
-                    ->update(['os_unit_id' => $ordInfo['os_unit_id']]);
+
+                // Update unit ID if changed
+                if ($ord->os_unit_id != $ordInfo['os_unit_id']) {
+                    DB::table('mbm_os.os_order_color')
+                        ->where('os_order_id', $ordInfo['os_order_id'])
+                        ->update(['os_unit_id' => $ordInfo['os_unit_id']]);
+                }
+
+                // Update PO qty if changed
+                $updatePoData = [];
+                if ((int)$ordInfo['previous_qty'] != (int)$ordInfo['order_qty'] && count($poInfo)) {
+                    foreach ($poInfo as $po) {
+                        $updatePoData[] = [
+                            'data' => [
+                                'clr_qty' => $po['remaining_transfer'] ?? 0,
+                                // 'updated_by' => auth()->id()
+                            ],
+                            'keyval' => $po['id']
+                        ];
+                    }
+                }
+
+                // Validate and insert new orders
+                $insertNewOrdPo = [];
+                foreach ($newOrders as $order) {
+                    if ((int)$order['order_qty'] === 0) continue;
+
+                    if (empty($order['os_unit_id']) || empty($order['month_year']) || empty($order['odd']) || empty($order['cm'])) {
+                        DB::rollBack();
+                        return $this->response->jsonRespond([], 'Some fields are required for new orders', 'error', 500);
+                    }
+
+                    $insOrd = collect($order)->only([
+                        'os_unit_id', 'mr_order_id', 'buyer_id', 'style', 'season',
+                        'product_type', 'order_qty', 'month_year', 'pcd', 'cm',
+                        'order_fob', 'odd', 'mr_style', 'modify_style', 'type'
+                    ])->merge([
+                        'mr_order_code' => $order['ref_order_no'],
+                        'status' => 1,
+                        'order_status' => 'Active',
+                        'created_by' => auth()->id(),
+                    ]);
+
+                    $orderCodeNo = $this->getOrderCode($order);
+                    $insOrd['os_order_code'] = $orderCodeNo['order_no'];
+                    $insOrd['order_sl'] = $orderCodeNo['order_sl'];
+
+                    $ordId = OsOrder::create($insOrd->toArray())->id;
+
+                    foreach ($order['po_info'] ?? [] as $po) {
+                        if ($po['remaining_transfer'] > 0) {
+                            $insertNewOrdPo[] = [
+                                'delivery_date' => $po['delivery_date'],
+                                'po_no' => $po['po_no'],
+                                'po_id' => $po['po_id'],
+                                'clr_id' => $po['clr_id'],
+                                'os_order_id' => $ordId,
+                                'os_unit_id' => $order['os_unit_id'],
+                                'mr_order_id' => $order['mr_order_id'],
+                                'clr_qty' => $po['remaining_transfer'],
+                                // 'created_by' => auth()->id()
+                            ];
+                        }
+                    }
+                }
             }
+
+            // Update main os order record
             $ord->update([
                 'type' => $ordInfo['type'],
                 'odd' => $ordInfo['odd'],
                 'cm' => $ordInfo['cm'],
+                'order_qty' => $ordInfo['order_qty'],
                 'os_unit_id' => $ordInfo['os_unit_id'],
-                'updated_by' => auth()->user()->id
+                'updated_by' => auth()->id()
             ]);
+
+            // Perform PO bulk update
+            if (!empty($updatePoData)) {
+                (new QueryExtra)
+                    ->table('mbm_os.os_order_color')
+                    ->whereKey('id')
+                    ->bulkup($updatePoData);
+            }
+
+            // Insert new PO records
+            if (!empty($insertNewOrdPo)) {
+                DB::table('mbm_os.os_order_color')->insert($insertNewOrdPo);
+            }
+
+            // Update MR Order Entry Summary
+            $osOrderQty = DB::table('mbm_os.os_orders')
+                ->where('mr_order_id', $ordInfo['mr_order_id'])
+                ->whereNull('master_order_id')
+                ->sum('order_qty');
+
+            $mrOrderQty = DB::table('mr_order_entry')
+                ->where('order_id', $ordInfo['mr_order_id'])
+                ->value('order_qty') ?? 0;
+
+            $osStatus = $osOrderQty === 0 ? 0 : ($osOrderQty != $mrOrderQty ? 2 : 1);
+
+            DB::table('mr_order_entry')
+                ->where('order_id', $ordInfo['mr_order_id'])
+                ->update(['os_status' => $osStatus, 'os_qty' => $osOrderQty]);
+
             DB::commit();
-            $data = [];
-            return $this->response->jsonRespond($data, 'Successfully Update Order');
+            return $this->response->jsonRespond([], 'Successfully Updated Order');
         } catch (\Exception $e) {
             DB::rollback();
             return $this->response->jsonRespond([], $e->getMessage(), 'error', 500);
@@ -1022,6 +1121,7 @@ class OsOrdersController extends Controller
                         'clr_id'             => $item->clr_id,
                         'clr_qty'            => $item->clr_qty,
                         'already_transfer'   => $alreadyTransferred,
+                        'bucket_transfer_qty' => 0,
                         'remaining_transfer' => $remaining,
                         'max_transfer_qty'   => $remaining,
                     ];

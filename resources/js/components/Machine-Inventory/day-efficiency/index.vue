@@ -498,13 +498,16 @@
                                     <td v-text="totalCostingSMV(input_field.data)"></td>
                                     <td v-text="totalSewingSMV(input_field.data)"></td>
                                     <td v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible" v-text="summary.number_worker"></td>
-                                    <td v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible" v-text="summary.plan_target"></td>
+                                    <!-- <td v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible" v-text="summary.plan_target"></td> -->
+                                    <td v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible" v-text="totalPlanTarget(input_field.data)"></td>
                                     <td v-text="totalPlanWorkingHour(input_field.data)"></td>
                                     <td v-if="(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible" v-text="summary.plan_man_hrs"></td>
                                     <td v-if="(availableColumn.find(({ name }) => name === 'Plan SAH')).isVisible" v-text="totalPlanSah(input_field.data)"></td>
-                                    <td v-if="(availableColumn.find(({ name }) => name === 'Plan SAH*')).isVisible" v-text="summary.plan_sah"></td>
+                                    <!-- <td v-if="(availableColumn.find(({ name }) => name === 'Plan SAH*')).isVisible" v-text="summary.plan_sah"></td> -->
+                                    <td v-if="(availableColumn.find(({ name }) => name === 'Plan SAH*')).isVisible" v-text="totalPlanSah2(input_field.data)"></td>
                                     <!-- <td v-text="totalPlanTargetEfficiency(input_field.data)"></td> -->
-                                    <td v-text="summary.plan_efficiency+'%'"></td>
+                                    <!-- <td v-text="summary.plan_efficiency+'%'"></td> -->
+                                    <td v-text="(totalPlanSah2(input_field.data, false) / summary.plan_man_hrs) * 100"></td>
                                     <td v-text="totalCM(input_field.data)"></td>
                                     <td v-text="totalMO(input_field.data)"></td>
                                     <td v-text="totalHP(input_field.data)"></td>
@@ -530,6 +533,8 @@
 
                         </tbody>
                     </table>
+
+                    <!-- <button class="btn btn-sm btn-primary" @click="populateInsertableDataset">Set Data</button> -->
                 </div>
 
             </div>
@@ -865,7 +870,8 @@ export default {
                 'plan_sah': null,
                 'plan_man_hrs': null,
                 'plan_efficiency': null,
-            }
+            },
+            // insertableDataset: null,
         };
     },
 
@@ -904,6 +910,9 @@ export default {
         }
     },
     methods: {
+        // populateInsertableDataset() {
+        //     console.log(this.insertableDataset);
+        // },
         getPlanEffi(item) {
             const smv = parseFloat(item.production_smv || 0);
             const target = parseFloat(item.plan_target || 0);
@@ -1143,6 +1152,62 @@ export default {
             }
 
             return total;
+        },
+        totalPlanSah2(data, isNumberFormat = true) {
+            // let flattenData = data.map(item => {
+            //     return item.flat(1).filter(item => parseFloat(item.plan_sah_star) > 0);
+            // });
+            let averagePerGroup = data.map(group => {
+                const items = group.flat(1).filter(item => parseFloat(item.plan_sah_star) > 0);
+
+                const total = items.reduce((sum, item) => sum + parseFloat(item.plan_sah_star), 0);
+                const avg = items.length > 0 ? (total / items.length).toFixed(2) : '0.00';
+
+                if (items.length > 0) {
+                    return {
+                        'line': items[0].hr_line_name,
+                        'avg': parseFloat(avg)
+                    };
+                }
+                
+                // return {`${items[0].hr_line_name}`: parseFloat(avg)};
+            });
+
+            console.log(averagePerGroup);
+
+            let totalAverageSum = averagePerGroup.reduce((sum, val) => sum + val.avg, 0);
+            if (isNumberFormat) {
+                return this.numberFormat(totalAverageSum, 2, '.', ',');
+            }
+
+            console.log(totalAverageSum);
+            return totalAverageSum;
+            // console.log(averagePerGroup);
+            // let planSah = [];
+            // data.map(a => {
+            //     a.map(b => {
+            //         b.map(c => {
+            //             planSah[c.stl_id] = {
+            //                 'stl_smv': c.stl_smv,
+            //                 'plan_target': c.plan_target,
+            //                 'sah': (parseFloat(c.production_smv) * parseFloat(c.plan_target)) / 60,
+            //             };
+            //         });
+            //     });
+            // });
+            // // planSah = planSah.map(plan => {
+            // //     plan.sah = (parseFloat(plan.stl_smv) * parseFloat(plan.plan_target)) / 60;
+
+            // //     return plan;
+            // // })
+
+            // let total = planSah.reduce((accumulator, currentValue) => { return accumulator + parseFloat(currentValue.sah); }, 0)
+
+            // if (isNumberFormat) {
+            //     return this.numberFormat(total, 2, '.', ',');
+            // }
+
+            // return total;
         },
         totalInputQty(data, isNumberFormat = true) {
             let total = 0;

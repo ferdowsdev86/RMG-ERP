@@ -211,7 +211,7 @@ class RequisitionsController extends Controller
                     }
                 }
             }
-            // dd($details);
+            // dd($totalReqQty, $details);
             if($totalReqQty > 0){
                 StoreInventoryRequisition::where('id', $requisition->id)->update(['requisition_qty'=>$totalReqQty]);
             }
@@ -232,10 +232,9 @@ class RequisitionsController extends Controller
                             $require_garment += $requireGarment;
                             $n1['approved_consumption'] = $n1['unit_consumption'];
                             $n1['require_garment'] = $requireGarment;
-                            $n1['total_require_qty'] = $qtys;
-                            $n1['total_require_qty'] = $qtys;
-                            $n1['qty'] = $qtys;
-                            $requisition_qty += $qtys;
+                            $n1['total_require_qty'] = $n1['qty'];
+                            $n1['qty'] = $n1['qty'];
+                            $requisition_qty += $n1['qty'];
                         }
 
                         DB::table('mbm_store_inventory.st_requisition_details')->insertOrIgnore($n1);
@@ -246,6 +245,7 @@ class RequisitionsController extends Controller
                     }
 
                 }
+
                 // $requisition->id
                 // approve_by
                 if($request->req_type == 1){  /// this block only for Used FOC Requisitions
@@ -257,7 +257,7 @@ class RequisitionsController extends Controller
                     ]);
                 }
             }
-
+            
             DB::commit();
             $data['type'] = 'success';
             $data['url'] = url("/store_inventory/requisition/requisition-operation/$requisition->id?send=requisition");

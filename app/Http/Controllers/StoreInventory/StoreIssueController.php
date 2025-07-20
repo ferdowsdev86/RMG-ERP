@@ -1109,6 +1109,10 @@ class StoreIssueController extends Controller
                                         $q->where('r.delivery_status', '!=', 0);
                                     }
                                     break;
+                                case 'order_qty':
+                                    $q->where('o.order_qty', $value)
+                                        ->orWhere('os.order_qty', $value);
+                                    break;
                                 default:
                                     $q->where($name, 'like', "%{$value}%");
                                     break;
@@ -2501,7 +2505,6 @@ class StoreIssueController extends Controller
                 ->get();
 
             $reqShrinkageGroup = collect($requisitions)->groupBy('shrinkage_width', true);
-
             $issueData = [];
             $rollsData = [];
             // dd($reqShrinkageGroup, $issueShrinkageGroup);
@@ -2734,6 +2737,7 @@ class StoreIssueController extends Controller
 
                 // update requisition
                 $reqTotalQty = $requisition['req_issue_qty'] + $totalIssueQty;
+
                 $deliveryStatus = 2;
                 if($reqTotalQty >= $requisition['requisition_qty']){
                    $deliveryStatus = 1;
@@ -2801,13 +2805,13 @@ class StoreIssueController extends Controller
             //     ->update(['remaining_qty'=>0]);
             // re check and update requisition delivery status
             $totalIssueQty = $request->total_issue_qty+$masterIssueQty;
-            if($totalIssueQty >= $request->total_req_qty){
-                $reqIds = collect($requisitions)->pluck('requisition_id')->unique()->values();
-                DB::table('mbm_store_inventory.st_requisition')
-                    ->whereIn('id', $reqIds)
-                    ->update(['delivery_status'=>1]);
+            // if($totalIssueQty >= $request->total_req_qty){
+            //     $reqIds = collect($requisitions)->pluck('requisition_id')->unique()->values();
+            //     DB::table('mbm_store_inventory.st_requisition')
+            //         ->whereIn('id', $reqIds)
+            //         ->update(['delivery_status'=>1]);
 
-            }
+            // }
             // insert issue details
             if(count($details_roll) > 0){
                 $chunk = collect($details_roll)->values()->chunk(20);
@@ -2815,7 +2819,7 @@ class StoreIssueController extends Controller
                     DB::table('mbm_store_inventory.st_issue_roll')->insertOrIgnore(collect($n)->toArray());
                 }
             }
-
+            
             $data["url"] = url("/store_inventory/store-issue");
             $data["type"] = "success";
             $data["message"] = "Data Saved Successfully";

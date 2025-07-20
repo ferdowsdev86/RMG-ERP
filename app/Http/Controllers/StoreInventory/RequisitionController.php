@@ -1249,7 +1249,19 @@ class RequisitionController extends Controller
                 }
             }
 
-            StoreInventoryRequisition::where('id', $requisition['id'])->update(['status'=>1, 'approve_by'=>auth()->user()->id, 'updated_by'=>auth()->user()->id, 'requisition_qty' => $totalReqQty, 'require_garment' => $totalReqGarment]);
+            // StoreInventoryRequisition::where('id', $requisition['id'])->update(['status'=>1, 'approve_by'=>auth()->user()->id, 'updated_by'=>auth()->user()->id, 'requisition_qty' => $totalReqQty, 'require_garment' => $totalReqGarment]);
+            $updateData = [
+                'status' => 1,
+                'approve_by' => auth()->user()->id,
+                'updated_by' => auth()->user()->id,
+                'require_garment' => $totalReqGarment,
+            ];
+
+            if ($totalReqQty > 0) {
+                $updateData['requisition_qty'] = $totalReqQty;
+            }
+
+            StoreInventoryRequisition::where('id', $requisition['id'])->update($updateData);
 
             DB::commit();
             $data['type'] = 'success';

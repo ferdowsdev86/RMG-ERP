@@ -533,6 +533,8 @@
 
                         </tbody>
                     </table>
+
+                    <!-- <button class="btn btn-sm btn-primary" @click="populateInsertableDataset">Set Data</button> -->
                 </div>
 
             </div>
@@ -868,7 +870,8 @@ export default {
                 'plan_sah': null,
                 'plan_man_hrs': null,
                 'plan_efficiency': null,
-            }
+            },
+            // insertableDataset: null,
         };
     },
 
@@ -907,6 +910,9 @@ export default {
         }
     },
     methods: {
+        // populateInsertableDataset() {
+        //     console.log(this.insertableDataset);
+        // },
         getPlanEffi(item) {
             const smv = parseFloat(item.production_smv || 0);
             const target = parseFloat(item.plan_target || 0);
@@ -1157,10 +1163,13 @@ export default {
                 const total = items.reduce((sum, item) => sum + parseFloat(item.plan_sah_star), 0);
                 const avg = items.length > 0 ? (total / items.length).toFixed(2) : '0.00';
 
-                return {
-                    'line': items[0].hr_line_name,
-                    'avg': parseFloat(avg)
-                };
+                if (items.length > 0) {
+                    return {
+                        'line': items[0].hr_line_name,
+                        'avg': parseFloat(avg)
+                    };
+                }
+                
                 // return {`${items[0].hr_line_name}`: parseFloat(avg)};
             });
 

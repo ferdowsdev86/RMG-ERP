@@ -95,6 +95,8 @@ class FinanceService
                                 'narration' => isset($item['narration']) ? $item['narration'] : '',
                                 'type' => isset($item['type']) ? $item['type'] : '',
                                 'source' => isset($item['source']) ? $item['source'] : '',
+                                'supplier_id' => isset($item['supplier_id']) ? $item['supplier_id'] : '',
+                                'supplier_type' => isset($item['supplier_type']) ? $item['supplier_type'] : '',
                                 'unit_id' => isset($json_data->unit_id) ? $json_data->unit_id : null,
                             ]);
                         }
@@ -118,13 +120,13 @@ class FinanceService
                         'message' => "Entry Has been saved successfully.",
                         'entry' => $entry,
                         'random_code' => auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid()
-                    ];    
+                    ];
                 } else {
                     DB::rollback();
                     return [
                         'success' => false,
                         'message' => 'Something wrong. l-124'
-                    ]; 
+                    ];
                 }
             } catch (\Exception $th) {
                 DB::rollback();
@@ -147,7 +149,7 @@ class FinanceService
 
         $coa_id = $get_coa_id;
         $entry_id = isset($supplier_ledger->entry_id) ? $supplier_ledger->entry_id : 0;
-        if($get_coa_id == null){            
+        if($get_coa_id == null){
             if($entry_id > 0){
                 $items = EntryItem::whereEntryId($entry_id);
                 if($supplier_ledger->debit > 0){
@@ -160,7 +162,7 @@ class FinanceService
 
                 $items = $items->first();
                 $coa_id = $items ? $items->chart_of_account_id : '';
-            }    
+            }
         }
 
         return SupplierLedgers::create([

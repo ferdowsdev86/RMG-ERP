@@ -116,7 +116,7 @@
 					</div>
 
 
-					<div class="panel-body">
+					<div class="panel-body table-responsive">
 						 @include('yajra.datatable')
 					</div>
 				</div>

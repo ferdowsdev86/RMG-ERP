@@ -32,14 +32,8 @@
                                 </div>
                                 <div class="col-md-3">
                                     <div class="form-group has-float-label has-required">
-                                        <input type="number" v-model="fields.tt_charge" @input="setTotalValue()" id="tt_charge" class="form-control text-right">
-                                        <label for="tt_charge">TT Charge</label>
-                                    </div>
-                                </div>
-                                <div class="col-md-3">
-                                    <div class="form-group has-float-label has-required">
-                                        <input type="number" v-model="fields.total_value" id="total_value" class="form-control text-right">
-                                        <label for="total_value">Total Apparel Receive Value</label>
+                                        <input type="number" v-model="fields.tt_value" id="total_value" class="form-control text-right">
+                                        <label for="total_value">TT Value</label>
                                     </div>
                                 </div>
                                 <div class="col-md-3">
@@ -47,6 +41,18 @@
                                         <input type="date" v-model="fields.payment_due_date" id="payment_due_date"
                                             class="form-control">
                                         <label for="payment_due_date">Date</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group has-float-label has-required">
+                                        <label for="payment_due_date">Payment Gateway</label>
+                                        <div class="custom-input-div">
+                                            <template v-for="(pg,i) in payment_gateways">
+                                                <input type="radio" :id="`pg_${i}`" :style="i !== 0 ? 'margin-left:7px;margin-right:2px;' : 'margin-right:2px;'"
+                                                    v-model="fields.payment_gateway" :value="pg.value"  :key="`pg_${i}`">
+                                                {{ pg.key }}
+                                            </template>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -64,17 +70,20 @@
                                                 <th class="bg-primary">Unit</th>
                                                 <th class="bg-primary">Buyer</th>
                                                 <th class="bg-primary">Apparel <br>Bank</th>
-                                                <th class="bg-primary">Bank</th>
+                                                <th class="bg-primary">Lien Bank</th>
                                                 <th class="bg-primary">Invoice No</th>
                                                 <th class="bg-primary">Country</th>
                                                 <th class="bg-primary">Claimed <br>Value</th>
-                                                <th class="bg-primary">Inc. (+)/Dec. (-)</th>
+                                                <th class="bg-primary">Price Inc. (+)/Dec. (-)</th>
                                                 <th class="bg-primary">Buyer Adjustment <br>Value</th>
+                                                <th class="bg-primary">Price Adjustment</th>
+                                                <th class="bg-primary">VCOM Charge</th>
+                                                <th class="bg-primary">Penalty</th>
                                                 <th class="bg-primary">Buyer Approved <br>Value</th>
-                                                <th class="bg-primary">IFC Release <br> Value</th>
-                                                <th class="bg-primary">IFC Charge <br>Value</th>
-                                                <th class="bg-primary">Apparel <br>Value</th>
-                                                <th class="bg-primary">Inc. (+)/Dec. (-)</th>
+                                                <th class="bg-primary">{{ parseInt(fields.payment_gateway) === 1 ? 'IFC' : 'Bank' }} Receive <br> Value</th>
+                                                <th class="bg-primary">{{ parseInt(fields.payment_gateway) === 1 ? 'EPP' : 'FCC' }} Charge <br>Value</th>
+                                                <th class="bg-primary">Apparel Custom <br>Value</th>
+                                                <th class="bg-primary">Price Inc. (+)/Dec. (-)</th>
                                                 <th class="bg-primary">Apparel <br>Adjustment Value</th>
                                                 <th class="bg-primary">RIM Value</th>
                                             </tr>
@@ -108,7 +117,15 @@
                                                         id="cnt_name" v-model="search_params.cnt_name"
                                                         autocomplete="off" /> -->
                                                 </td>
-                                                <td colspan="3"></td>
+                                                <td class="sticky-head2">
+                                                    <!-- <input type="text" class="form-control bg-white" style="width:100%;"
+                                                        id="cnt_name" v-model="search_params.cnt_name"
+                                                        autocomplete="off" /> -->
+                                                </td>
+                                                <td colspan="2"></td>
+                                                <td class="text-center"><button type="button" class="btn btn-sm btn-warning" @click="copyBuyerAdjustment(1)"><i class="fa fa-files-o"></i></button></td>
+                                                <td class="text-center"><button type="button" class="btn btn-sm btn-warning" @click="copyBuyerAdjustment(2)"><i class="fa fa-files-o"></i></button></td>
+                                                <td class="text-center"><button type="button" class="btn btn-sm btn-warning" @click="copyBuyerAdjustment(3)"><i class="fa fa-files-o"></i></button></td>
                                                 <td class="sticky-head2">
                                                     <textarea rows="1" style="height: 30px;width:100%;overflow: hidden;"
                                                         id="buyer_approved_value" v-model="buyer_approved_value"
@@ -123,7 +140,7 @@
                                             </tr>
                                             <template v-if="$parent.loader">
                                                 <tr>
-                                                    <td colspan="18" class="text-center"><i
+                                                    <td colspan="20" class="text-center"><i
                                                             class="fa fa-spinner fa-spin fa-3x text-primary"></i></td>
                                                 </tr>
                                             </template>
@@ -155,6 +172,15 @@
                                                             <input type="text" class="text-right form-control bg-white" @input="rowBuyerAdjustment(inv)" style="width: 95px;" :id="`buyer_adjustment_value_${i}`" v-model="inv.buyer_adjustment_value">
                                                         </td>
                                                         <td class="text-right">
+                                                            <input type="text" class="text-right form-control bg-white" style="width: 95px;" :id="`buyer_price_adjustment_${i}`" v-model="inv.buyer_price_adjustment">
+                                                        </td>
+                                                        <td class="text-right">
+                                                            <input type="text" class="text-right form-control bg-white" style="width: 95px;" :id="`buyer_vcom_value_${i}`" v-model="inv.buyer_vcom_value">
+                                                        </td>
+                                                        <td class="text-right">
+                                                            <input type="text" class="text-right form-control bg-white" style="width: 95px;" :id="`buyer_penalty_value_${i}`" v-model="inv.buyer_penalty_value">
+                                                        </td>
+                                                        <td class="text-right">
                                                             <input type="text" class="text-right form-control bg-white" @input="rowBuyerApproved(inv)" style="width: 95px;"  :id="`buyer_approved_value_${i}`" v-model="inv.buyer_approved_value">
                                                         </td>
                                                         <td class="text-right">
@@ -181,7 +207,9 @@
                                                     <tr class="sticky-footer">
                                                         <td colspan="8" class="text-right"><b>Total</b></td>
                                                         <td class="text-right"><b>{{ totalClaimedValue }}</b></td>
-                                                        <td colspan="2"></td>
+                                                        <td colspan="3"></td>
+                                                        <td class="text-right"><b>{{ totalBuyerVcomValue }}</b></td>
+                                                        <td class="text-right"><b>{{ totalBuyerPenaltyValue }}</b></td>
                                                         <td class="text-right"><b>{{ totalBuyerApprovedValue }}</b></td>
                                                         <td class="text-right"><b>{{ totalIfcReleasedValue }}</b></td>
                                                         <td class="text-right"><b>{{ totalIfcChargeValue }}</b></td>
@@ -218,9 +246,12 @@ export default {
                 id:null,
                 code:null,
                 payment_due_date:null,
-                total_value:null,
+                tt_value:null,
                 tt_charge:null,
+                payment_gateway:1,
                 claimed_value:null,
+                buyer_vcom_value:null,
+                buyer_penalty_value:null,
                 buyer_approved_value:null,
                 ifc_received_value:null,
                 ifc_charge_value:null,
@@ -237,6 +268,10 @@ export default {
             invoice_no:null,
             buyer_approved_value:null,
             ifc_received_value:null,
+            payment_gateways:[
+                {key:'IFC',value:1},
+                {key:'Bank',value:2}
+            ]
         }
     },
     computed:{
@@ -276,7 +311,7 @@ export default {
                             inv.buyer_adjustment_type = parseFloat(buyer_adjustment_value) >= 0 ? '2' : '1';
                             inv.buyer_adjustment_value = Math.abs(buyer_adjustment_value);
                             inv.ifc_charge_value = parseFloat(inv.ifc_received_value) > 0 ? (parseFloat(inv.buyer_approved_value||0) - parseFloat(inv.ifc_received_value || 0)).toFixed(2) : 0;
-                            const apparel_adjustment_value = parseFloat(inv.buyer_adjustment_value||0)+([80,230,55,110,384,44,99,167].includes(parseInt(inv.country_id)) ? (inv.total_invoice_value*0.03) : 0);
+                            const apparel_adjustment_value = (parseInt(inv.buyer_adjustment_type) === 1 ? 0 : parseFloat(inv.buyer_adjustment_value||0))+([80,230,55,110,384,44,99,167].includes(parseInt(inv.country_id)) ? (inv.total_invoice_value*0.03) : 0);
                             inv.apparel_adjustment_type = '2';
                             inv.apparel_adjustment_value = apparel_adjustment_value.toFixed(2);
                             inv.apparel_paid_value = (parseFloat(inv.total_invoice_value) - parseFloat(inv.apparel_adjustment_value||0)).toFixed(2);
@@ -333,6 +368,18 @@ export default {
             this.fields.claimed_value = total;
             return total;
         },
+        totalBuyerVcomValue()
+        {
+            const total =  this.invoiceListData.length > 0 ? this.invoiceListData.filter(inv => inv.checked).reduce((total,{buyer_vcom_value}) => parseFloat(total)+parseFloat(buyer_vcom_value||0),0).toFixed(2) : '0.00';
+            this.fields.buyer_vcom_value = total;
+            return total;
+        },
+        totalBuyerPenaltyValue()
+        {
+            const total =  this.invoiceListData.length > 0 ? this.invoiceListData.filter(inv => inv.checked).reduce((total,{buyer_penalty_value}) => parseFloat(total)+parseFloat(buyer_penalty_value||0),0).toFixed(2) : '0.00';
+            this.fields.buyer_penalty_value = total;
+            return total;
+        },
         totalBuyerApprovedValue()
         {
             const total =  this.invoiceListData.length > 0 ? this.invoiceListData.filter(inv => inv.checked).reduce((total,{buyer_approved_value}) => parseFloat(total)+parseFloat(buyer_approved_value||0),0).toFixed(2) : '0.00';
@@ -375,6 +422,23 @@ export default {
         this.getInvoices();
     },
     methods: {
+        copyBuyerAdjustment(type)
+        {
+            this.invoiceListData.forEach(inv => {
+                if(inv.checked)
+                {
+                    if(type === 1)
+                    {
+                        inv.buyer_price_adjustment = inv.buyer_adjustment_value;
+                    }else if(type===2){
+                        inv.buyer_vcom_value = inv.buyer_adjustment_value;
+                    }else{
+                        inv.buyer_penalty_value = inv.buyer_adjustment_value;
+                    }
+                }
+
+            });
+        },
         closeModal()
         {
             if(confirm("Are you sure to close this?"))
@@ -407,6 +471,7 @@ export default {
             this.rowIfcReceive(inv);
             this.apparelAdjustment(inv);
         },
+
         rowBuyerApproved(inv)
         {
             if(parseFloat(inv.buyer_approved_value) > 0)
@@ -438,7 +503,7 @@ export default {
         },
         apparelAdjustment(inv)
         {
-            const apparel_adjustment_value = parseFloat(inv.buyer_adjustment_value||0)+([80,230,55,110,384,44,99,167].includes(parseInt(inv.country_id)) ? (inv.total_invoice_value*0.03) : 0);
+            const apparel_adjustment_value = (parseInt(inv.buyer_adjustment_type) === 1 ? 0 : parseFloat(inv.buyer_adjustment_value||0))+([80,230,55,110,384,44,99,167].includes(parseInt(inv.country_id)) ? (inv.total_invoice_value*0.03) : 0);
             inv.apparel_adjustment_type = '2';
             inv.apparel_adjustment_value = apparel_adjustment_value.toFixed(2);
             this.rowApparelAdjustment(inv);
@@ -539,7 +604,7 @@ export default {
                 flag = true;
                 $.notify('The reference code is required','error');
             }
-            if(!this.fields.total_value)
+            if(!this.fields.tt_value)
             {
                 flag = true;
                 $.notify('The ttl value is required','error');
@@ -548,6 +613,11 @@ export default {
             {
                 flag = true;
                 $.notify('The date is required','error');
+            }
+            if(!this.fields.payment_gateway)
+            {
+                flag = true;
+                $.notify('The payment gateway is required','error');
             }
             if(this.invoices.filter(inv => inv.checked).length === 0)
             {
@@ -678,5 +748,12 @@ input:checked+.slider:before {
 
 .slider.round:before {
     border-radius: 50%;
+}
+.custom-input-div {
+    border: 1px solid #d7dbda;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    padding: 5px;
 }
 </style>

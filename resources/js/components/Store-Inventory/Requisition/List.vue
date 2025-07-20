@@ -143,6 +143,27 @@
                 </v-card>
             </v-dialog>
             <!-- delete modal -->
+            <!-- delivery status change modal -->
+            <v-dialog v-model="deliveryStatusChangeModal" max-width="600px">
+                <v-card>
+                    <v-card-title class="font-weight-bold text-center">
+                        You are changing delivery status of requisition number#{{ dsChange.requisition_no }}
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <label class="font-weight-bold"><input type="radio" v-model="dsChange.val" :value="2"> Partial</label>
+                                <label class="font-weight-bold"><input type="radio" v-model="dsChange.val" :value="1"> Complete</label>
+                            </div>
+                        </div>
+                    </v-card-title>
+                    <v-card-actions>
+                        <v-spacer></v-spacer>
+                        <v-btn class="btn btn-primary text-white" @click="deliveryStatusChangeModal = false">Cancel</v-btn>
+                        <v-btn class="btn btn-danger text-white" text @click="dsChangeConfirm">OK</v-btn>
+                        <v-spacer></v-spacer>
+                    </v-card-actions>
+                </v-card>
+            </v-dialog>
+            <!-- delivery status change modal -->
         </div>
     </div>
     <!-- /.page-content -->
@@ -172,6 +193,11 @@
                 filterDepartmentInput: "",
                 filterInvoiceInput: "",
                 dialogDelete: false,
+                deliveryStatusChangeModal: false,
+                dsChange: {
+                    id: "",
+                    val: ""
+                },
                 // dialog: false,
                 itemDelete: {
                     id: "",
@@ -343,6 +369,12 @@
                                 label: "Delete",
                                 icon: "fa-trash",
                                 action: this.deleteIssue,
+                                disabled: row => false
+                            },
+                            {
+                                label: "Change Delivery Status",
+                                icon: "fa-edit",
+                                action: this.changeDeliveryStatus,
                                 disabled: row => false
                             },
                         ]
@@ -526,6 +558,30 @@
                         console.log(error);
                     });
             },
+            changeDeliveryStatus(data, k){
+                this.deliveryStatusChangeModal = true;
+                this.dsChange.id = data.id;
+                this.dsChange.requisition_no = data.requisition_no;
+            },
+            dsChangeConfirm(){
+                console.log(this.dsChange);
+
+                try {
+                    axios.post(this.url + "/store_inventory/requisition/update-delivery-status", {params: this.dsChange})
+                    .then((rsp) => {
+                        if (rsp.data === 1) {
+                            this.deliveryStatusChangeModal = false;
+                            this.$refs.inside.reset();
+                            $.notify('Delivery status successfully updated', 'success');
+                        } else {
+                            $.notify('Unable to update the record', 'error');
+                        }
+                    });
+                } catch (e) {
+                    console.log(e);
+                }
+            },
+
             deleteIssue(data, k) {
                 this.dialogDelete = true;
                 this.itemDelete.id = data.id;

@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Rap2hpoutre\FastExcel\FastExcel;
 use App\Models\Commercial\ExportMaster;
+use App\Models\PmsModels\Accounts\Entry;
 use App\Services\Finance\FinanceService;
 use App\Models\Commercial\ExportChildPOInfo;
 use App\Models\Commercial\ApparelInvoiceTracking;
@@ -324,6 +325,8 @@ class ApparelInvoiceController extends Controller
                     return !$accounts->isEmpty() ? collect($accounts)->where('unit_id', 21)->sortBy('bat_id')->groupBy('bat_id')->map->first()->toArray() : [];
                 })->toArray();
 
+                $maxValueInvoiceId = collect($request->invoices)->sortByDesc('total_actual_invoice_value')->first()['id'];
+
                 foreach ($request->invoices as $key => $inv) {
                     ExportMaster::findOrFail($inv['id'])->update(collect($inv)->only(['buyer_adjustment_value','buyer_approved_value','ifc_received_value','ifc_charge_value',
                     'apparel_adjustment_value','apparel_paid_value','buyer_adjustment_type','apparel_adjustment_type','buyer_price_adjustment','buyer_vcom_value','buyer_penalty_value'])->merge([
@@ -342,7 +345,7 @@ class ApparelInvoiceController extends Controller
                     }
                     if($inv['buyer_vcom_value'] > 0 || $inv['buyer_penalty_value'] > 0)
                     {
-                        $buyerChargeOrPenaltyAdjustmentJournal = $this->buyerChargeOrPenaltyAdjustmentJournal($request,$inv,$costCenterId,$companyId,$exchange_rate,$default_coa['vcom_charge_acc_id'],$default_coa['penalty_acc_id'],$default_coa['tre_acc_id']);
+                        $buyerChargeOrPenaltyAdjustmentJournal = $this->buyerChargeOrPenaltyAdjustmentJournal($request,$inv,$costCenterId,$companyId,$exchange_rate,$default_coa['vcom_charge_acc_id'],$default_coa['penalty_acc_id'],$default_coa['tre_acc_id'],$default_coa['currency_gain_loss_account']);
                         if($buyerChargeOrPenaltyAdjustmentJournal['status'] == 'error')
                         {
                             DB::rollBack();
@@ -352,7 +355,7 @@ class ApparelInvoiceController extends Controller
                     }
                     if($inv['ifc_received_value'] > 0)
                     {
-                        $paymentReceivedJournal = $this->paymentReceivedJournal($request,$inv,$costCenterId,$companyId,$exchange_rate,$default_coa['tre_acc_id'],$bankCoa[$inv['apparel_bank_id']] ?? null, $bankAccounts[$inv['apparel_bank_id']] ?? []);
+                        $paymentReceivedJournal = $this->paymentReceivedJournal($request,$inv,$costCenterId,$companyId,$exchange_rate,$default_coa['tre_acc_id'],$bankCoa[$inv['apparel_bank_id']] ?? null, $bankAccounts[$inv['apparel_bank_id']] ?? [],$default_coa['currency_gain_loss_account'],($maxValueInvoiceId == $inv['id'] ? $request->tt_charge : 0));
                         if($paymentReceivedJournal['status'] == 'error')
                         {
                             DB::rollBack();
@@ -365,6 +368,7 @@ class ApparelInvoiceController extends Controller
                         return response()->json($data);
                     }
                 }
+                // dd('ok');
                 DB::commit();
                 $data['status'] = 'success';
                 $data['message'] = 'Data hsa been saved';
@@ -381,7 +385,15 @@ class ApparelInvoiceController extends Controller
 
     private function priceAdjustmentJournal($request,$invoice,$costCenterId,$companyId,$exchangeRate,$tre_acc_id,$re_acc_id)
     {
-        $total_amount = number_format($invoice['buyer_price_adjustment'] * $exchangeRate->selling_rate,2,'.','');
+        $invoice_receivable = Entry::with('exchangeRate')->where(['source_point'=>'TRE to RE','subject_id'=>$invoice['id'],'unit_id'=>21,'subject_type'=>'export_receivable'])->where('debit','>',0)->orderBy('id','asc')->first();
+        if(!$invoice_receivable)
+        {
+            return ['status' => 'error','message'=>$invoice['invoice_no'].' receivable journal is missing.'];
+        }
+        $exchange_rate_id   = $invoice_receivable->exchange_rate_id;
+        $exhange_rate = collect(json_decode($invoice_receivable->exchangeRate->rates))->all()[2]->selling_rate;
+
+        $total_amount = number_format($invoice['buyer_price_adjustment'] * $exhange_rate,2,'.','');
         $salesType = $invoice['buyer_adjustment_type'] === 1 ? 'Decrease' : 'Increase';
         $json_details = [
             ['key' => 'TT Reference Code', 'value' => $request->code],
@@ -390,7 +402,7 @@ class ApparelInvoiceController extends Controller
             ['key' => 'Buyer', 'value' => $invoice['b_name']],
             ['key' => 'Invoice No', 'value' => $invoice['invoice_no']],
             ['key' => "Price $salesType Value", 'value' => 'USD' . $invoice['buyer_price_adjustment']],
-            ['key' => 'EXCHANGE RATE', 'value' => 'BDT ' . $exchangeRate->selling_rate],
+            ['key' => 'EXCHANGE RATE', 'value' => 'BDT ' . $exhange_rate],
         ];
 
         $json_data = (object)[
@@ -408,7 +420,7 @@ class ApparelInvoiceController extends Controller
             'chart_of_account_id' => $invoice['buyer_adjustment_type'] === 2 ? $tre_acc_id : $re_acc_id,
             'debit' => $invoice['buyer_adjustment_type'] === 2 ? $total_amount : 0,
             'credit' => $invoice['buyer_adjustment_type'] === 2 ? 0 : $total_amount,
-            'narration' => "Sales $salesType ".$invoice['b_name'].", $".$invoice['buyer_price_adjustment']."@$exchangeRate->selling_rate Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
+            'narration' => "Sales $salesType ".$invoice['b_name'].", $".$invoice['buyer_price_adjustment']."@$exhange_rate Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
             'type' => 'export_receivable_price_adjustment',
             'source' => $invoice['id'],
             'supplier_id' => $invoice['buyer_id'],
@@ -420,14 +432,14 @@ class ApparelInvoiceController extends Controller
             'chart_of_account_id' => $invoice['buyer_adjustment_type'] === 2 ? $re_acc_id : $tre_acc_id,
             'debit' => $invoice['buyer_adjustment_type'] === 2 ? 0 : $total_amount,
             'credit' => $invoice['buyer_adjustment_type'] === 2 ? $total_amount : 0,
-            'narration' =>"Sales $salesType ".$invoice['b_name'].", $".$invoice['buyer_price_adjustment']."@$exchangeRate->selling_rate Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
+            'narration' =>"Sales $salesType ".$invoice['b_name'].", $".$invoice['buyer_price_adjustment']."@$exhange_rate Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
             'type' => 'export_receivable_price_adjustment',
             'source' => $invoice['id'],
             'supplier_id' => $invoice['buyer_id'],
             'supplier_type' => 9
         ]);
 
-        $journal = $this->financeService->saveLedgerEntries(5, ($request->apparel_dad_date ? date('Y-m-d H:i:s',strtotime($request->apparel_dad_date)) : date('Y-m-d H:i:s')), 1, '', 'TRE to RE', $item_data, $exchangeRate->id, 0, 0, 0, $companyId, $json_data);
+        $journal = $this->financeService->saveLedgerEntries(5, ($request->apparel_dad_date ? date('Y-m-d H:i:s',strtotime($request->apparel_dad_date)) : date('Y-m-d H:i:s')), 1, '', 'TRE to RE', $item_data, $exchange_rate_id, 0, 0, 0, $companyId, $json_data);
 
         if($journal['success'] == true)
         {
@@ -441,7 +453,7 @@ class ApparelInvoiceController extends Controller
                 'notes' => "Sales $salesType ".$invoice['invoice_no'],
                 'bank_account_id' => 0,
                 'supplier_payment_id' => 0,
-                'exchange_rate_id' =>  $exchangeRate->id,
+                'exchange_rate_id' =>  $exchange_rate_id,
                 'supplier_type'=> 9, //buyer
                 'entry_id' => $journal['entry']->id
             ];
@@ -455,8 +467,18 @@ class ApparelInvoiceController extends Controller
         return $data;
     }
 
-    private function buyerChargeOrPenaltyAdjustmentJournal($request,$invoice,$costCenterId,$companyId,$exchangeRate,$vcom_charge_acc_id,$penalty_acc_id,$tre_acc_id)
+    private function buyerChargeOrPenaltyAdjustmentJournal($request,$invoice,$costCenterId,$companyId,$exchangeRate,$vcom_charge_acc_id,$penalty_acc_id,$tre_acc_id,$currency_gain_loss_acc_id)
     {
+        $invoice_receivable = Entry::with('exchangeRate')->where(['source_point'=>'TRE to RE','subject_id'=>$invoice['id'],'unit_id'=>21,'subject_type'=>'export_receivable'])->where('debit','>',0)->orderBy('id','asc')->first();
+        if(!$invoice_receivable)
+        {
+            return ['status' => 'error','message'=>$invoice['invoice_no'].' receivable journal is missing.'];
+        }
+        $receivable_exhange_rate = collect(json_decode($invoice_receivable->exchangeRate->rates))->all()[2]->selling_rate;
+
+        $receivable_vcom_charge_amount = number_format($invoice['buyer_vcom_value'] * $receivable_exhange_rate,2,'.','');
+        $receivable_penalty_amount = number_format($invoice['buyer_penalty_value'] * $receivable_exhange_rate,2,'.','');
+
         $vcom_charge_amount = number_format($invoice['buyer_vcom_value'] * $exchangeRate->selling_rate,2,'.','');
         $penalty_amount = number_format($invoice['buyer_penalty_value'] * $exchangeRate->selling_rate,2,'.','');
         $total_amount = $vcom_charge_amount + $penalty_amount;
@@ -488,26 +510,26 @@ class ApparelInvoiceController extends Controller
             array_push($item_data, [
                 'cost_centre_id' => $costCenterId,
                 'chart_of_account_id' => $vcom_charge_acc_id,
-                'debit' => $vcom_charge_amount,
+                'debit' => $receivable_vcom_charge_amount,
                 'credit' => 0,
-                'narration' => "Sales VCOM charge adjustment ".$invoice['b_name'].", $".$invoice['buyer_vcom_value']."@$exchangeRate->selling_rate Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
+                'narration' => "Sales VCOM charge adjustment ".$invoice['b_name'].", $".$invoice['buyer_vcom_value']."@$receivable_exhange_rate Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
                 'type' => 'export_buyer_adjustment',
                 'source' => $invoice['id'],
             ]);
-            $debitSum += $vcom_charge_amount;
+            $debitSum += $receivable_vcom_charge_amount;
         }
         if($invoice['buyer_penalty_value'] > 0 && $vcom_charge_acc_id)
         {
             array_push($item_data, [
                 'cost_centre_id' => $costCenterId,
                 'chart_of_account_id' => $penalty_acc_id,
-                'debit' => $penalty_amount,
+                'debit' => $receivable_penalty_amount,
                 'credit' => 0,
-                'narration' => "Sales Penalty adjustment ".$invoice['b_name'].", $".$invoice['buyer_penalty_value']."@$exchangeRate->selling_rate Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
+                'narration' => "Sales Penalty adjustment ".$invoice['b_name'].", $".$invoice['buyer_penalty_value']."@$receivable_exhange_rate Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
                 'type' => 'export_buyer_adjustment',
                 'source' => $invoice['id'],
             ]);
-            $debitSum += $penalty_amount;
+            $debitSum += $receivable_penalty_amount;
         }
 
         array_push($item_data, [
@@ -521,8 +543,31 @@ class ApparelInvoiceController extends Controller
             'supplier_id' => $invoice['buyer_id'],
             'supplier_type' => 9
         ]);
-
         $creditSum += $total_amount;
+        $gain = $loss = 0;
+        if($total_amount > $debitSum)
+        {
+            $loss = number_format($total_amount - $debitSum,2,'.','');
+        }elseif($total_amount < $debitSum){
+            $gain = number_format($debitSum - $total_amount ,2,'.','');
+        }
+
+        if($currency_gain_loss_acc_id && ($gain > 0 || $loss > 0))
+        {
+            array_push($item_data, [
+                'cost_centre_id' => $costCenterId,
+                'chart_of_account_id' => $currency_gain_loss_acc_id,
+                'debit' => $loss > 0 ? $loss : 0,
+                'credit' => $gain > 0 ? $gain : 0,
+                'narration' => 'Exchange '. ($gain > 0 ? 'gain' : 'loss').' for $'.(($invoice['buyer_vcom_value']??0)+($invoice['buyer_penalty_value']??0))." Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
+                'type' => 'export_buyer_adjustment',
+                'source' => $invoice['id'],
+            ]);
+
+            $debitSum += $loss;
+            $creditSum += $gain;
+        }
+
         if ($debitSum != $creditSum) {
             $data['status'] = 'error';
             $data['message'] = 'Adjustment Journal debit and credit balance mismatch';
@@ -557,13 +602,16 @@ class ApparelInvoiceController extends Controller
         return $data;
     }
 
-    private function paymentReceivedJournal($request,$invoice,$costCenterId,$companyId,$exchangeRate,$tre_acc_id,$bank_coa, $bank_accounts)
+    private function paymentReceivedJournal($request,$invoice,$costCenterId,$companyId,$exchangeRate,$tre_acc_id,$bank_coa, $bank_accounts,$currency_gain_loss_acc_id,$tt_charge = 0)
     {
-        $received_amount    = number_format($invoice['ifc_received_value'] * $exchangeRate->selling_rate,2,'.','');
+        $total_received_amount_usd = ($invoice['ifc_received_value']-$tt_charge) + $invoice['ifc_charge_value'] + $tt_charge;
+        $received_amount    = number_format(($invoice['ifc_received_value']-$tt_charge) * $exchangeRate->selling_rate,2,'.','');
         $charge_amount      = number_format($invoice['ifc_charge_value'] * $exchangeRate->selling_rate,2,'.','');
-        $total_amount       = $received_amount + $charge_amount;
+        $tt_charge_amount   = number_format($tt_charge * $exchangeRate->selling_rate,2,'.','');
+        $total_amount       = $received_amount + $charge_amount + $tt_charge_amount;
         $paymentGateway     = $request->payment_gateway;
         $charge_acc_id      = $paymentGateway == 1 ? ($bank_coa->epp_acc_id ?? 0) : ($bank_coa->fcc_acc_id ?? 0);
+        $bank_charge_acc_id = $bank_coa->bank_charge_acc ?? 0;
         $json_details = [
             ['key' => 'TT Reference Code', 'value' => $request->code],
             ['key' => 'Bank', 'value' => $invoice['apparel_bank_name']],
@@ -572,6 +620,7 @@ class ApparelInvoiceController extends Controller
             ['key' => 'Invoice No', 'value' => $invoice['invoice_no']],
             ['key' => ($paymentGateway == 1 ? 'IFC' : 'Bank') . ' Received Value', 'value' => 'USD' . $invoice['ifc_received_value'] ?? 0],
             ['key' => ($paymentGateway == 1 ? 'EPP' : 'FCC') . ' Charge Value', 'value' => 'USD' . $invoice['ifc_charge_value'] ?? 0],
+            ['key' => 'Bank Charge Value', 'value' => 'USD' . $tt_charge],
             ['key' => 'EXCHANGE RATE', 'value' => 'BDT ' . $exchangeRate->selling_rate],
         ];
 
@@ -612,18 +661,65 @@ class ApparelInvoiceController extends Controller
             ]);
             $debitSum += $charge_amount;
         }
+        if($tt_charge_amount > 0 && $bank_charge_acc_id)
+        {
+            array_push($item_data, [
+                'cost_centre_id' => $costCenterId,
+                'chart_of_account_id' => $bank_charge_acc_id,
+                'debit' => $tt_charge_amount,
+                'credit' => 0,
+                'narration' => "Transfer to bank charge general account ".$invoice['b_name'].", $".$tt_charge."@$exchangeRate->selling_rate Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
+                'type' => 'export_apparel_payment_received',
+                'source' => $invoice['id'],
+            ]);
+            $debitSum += $tt_charge_amount;
+        }
 
+        $invoice_receivable = Entry::with('exchangeRate')->where(['source_point'=>'TRE to RE','subject_id'=>$invoice['id'],'unit_id'=>21,'subject_type'=>'export_receivable'])->where('debit','>',0)->orderBy('id','asc')->first();
+        if(!$invoice_receivable)
+        {
+            return ['status' => 'error','message'=>$invoice['invoice_no'].' receivable journal is missing.'];
+        }
+        $exchange_rate_id   = $invoice_receivable->exchange_rate_id;
+        $exhange_rate = collect(json_decode($invoice_receivable->exchangeRate->rates))->all()[2]->selling_rate;
+        $receivable_amount = number_format($total_received_amount_usd * $exhange_rate,2,'.','');
+        $creditSum += $receivable_amount;
         array_push($item_data, [
             'cost_centre_id' => $costCenterId,
             'chart_of_account_id' => $tre_acc_id,
             'debit' => 0,
-            'credit' => $total_amount,
-            'narration' =>"Payment received from ".$invoice['b_name'].", $".(($invoice['ifc_received_value']??0)+($invoice['ifc_charge_value']??0))."@$exchangeRate->selling_rate Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
+            'credit' => $receivable_amount,
+            'narration' => "Payment received from ".$invoice['b_name'].", $".$receivable_amount."@$exhange_rate Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
             'type' => 'export_apparel_payment_received',
             'source' => $invoice['id'],
             'supplier_id' => $invoice['buyer_id'],
             'supplier_type' => 9
         ]);
+
+        $gain = $loss = 0;
+        if($receivable_amount > $debitSum)
+        {
+            $loss = number_format($receivable_amount - $debitSum,2,'.','');
+        }elseif($total_amount < $debitSum){
+            $gain = number_format($debitSum - $receivable_amount ,2,'.','');
+        }
+
+        if($currency_gain_loss_acc_id && ($gain > 0 || $loss > 0))
+        {
+            array_push($item_data, [
+                'cost_centre_id' => $costCenterId,
+                'chart_of_account_id' => $currency_gain_loss_acc_id,
+                'debit' => $loss > 0 ? $loss : 0,
+                'credit' => $gain > 0 ? $gain : 0,
+                'narration' => 'Exchange '. ($gain > 0 ? 'gain' : 'loss').' for $'.(($invoice['buyer_vcom_value']??0)+($invoice['buyer_penalty_value']??0))." Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
+                'type' => 'export_buyer_adjustment',
+                'source' => $invoice['id'],
+            ]);
+
+            $debitSum += $loss;
+            $creditSum += $gain;
+        }
+
 
         $creditSum += $total_amount;
         if ($debitSum != $creditSum) {
@@ -631,7 +727,7 @@ class ApparelInvoiceController extends Controller
             $data['message'] = 'Payment received journal debit and credit balance mismatch';
             return $data;
         }
-        // dd($json_data,$item_data);
+
         $journal = $this->financeService->saveLedgerEntries(5, ($request->apparel_dad_date ? date('Y-m-d H:i:s',strtotime($request->apparel_dad_date)) : date('Y-m-d H:i:s')), 1, '', 'Export Apparel Payment Received', $item_data, $exchangeRate->id, 0, 0, 0, $companyId, $json_data);
 
         if($journal['success'] == true)
@@ -640,13 +736,13 @@ class ApparelInvoiceController extends Controller
                 'supplier_id' => $invoice['buyer_id'],
                 'date' => $request->apparel_dad_date,
                 'debit' => 0,
-                'credit' => number_format($total_amount,2,'.',''),
+                'credit' => $receivable_amount,
                 'payment_type' => 'bank-transfer',
                 'payment_details' => 'Trade Receivable',
                 'notes' => $invoice['invoice_no']." payment received",
                 'bank_account_id' => 0,
                 'supplier_payment_id' => 0,
-                'exchange_rate_id' =>  $exchangeRate->id,
+                'exchange_rate_id' =>  $exchange_rate_id,
                 'supplier_type'=> 9, //buyer
                 'entry_id' => $journal['entry']->id
             ];

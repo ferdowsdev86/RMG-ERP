@@ -221,7 +221,7 @@
                                                     ></v-select>
                                                 </td>
                                                 <td><input type="text" v-model="acc.acceptance_comm" @input="removeCdAmountComma(acc)" class="form-control text-right" :id="`acceptance_comm${i}`" /></td>
-                                                <td><input type="date" v-model="acc.acceptance_comm_date" class="form-control text-right" :id="`acceptance_comm_date${i}`" /></td>
+                                                <td><input type="date" :max="$parent.currentDate" v-model="acc.acceptance_comm_date" class="form-control text-right" :id="`acceptance_comm_date${i}`" /></td>
                                                 <td class="text-center"><button v-if="i !== 0" type="button" class="btn btn-sm btn-danger" @click="fields.acceptance_commission_accounts.splice(i,1)"><i class="fa fa-trash"></i></button></td>
                                             </tr>
                                         </tbody>

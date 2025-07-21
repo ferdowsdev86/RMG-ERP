@@ -672,7 +672,7 @@ class FabricInitialInventoryController extends Controller
             if (auth()->user()->can('Save as Fabric on Initial Inventory [if not fabric]')) {
                 $fallBackItemId = 23;
             }
-            // dd($fallBackItemId);
+            // dd($request->all());
             // if($gateIn->pi_type == 1){
             //     $this->FOCGatInDataStore($request,  $gateIn);
             // }else{
@@ -711,6 +711,7 @@ class FabricInitialInventoryController extends Controller
                 $total_color = count($colors);
                 $dataTest = [];
                 $rollId = [];
+                $piWiseItem = [];
                 foreach ($colors as $key => $value) {
 
                     $color = FabricColor::updateOrCreate(['id' => $value['id']], [
@@ -898,7 +899,11 @@ class FabricInitialInventoryController extends Controller
                             if(is_array($orderData)){
                                 $orderData = array_values($orderData);
                             }
-                            // dd($orderData);
+                            if(count($pi_wise_order_color) > 0) {
+                                $fallBackItemId = collect($pi_wise_order_color)->pluck('item_id')->first()??$fallBackItemId;
+                                $piWiseItem = collect($pi_wise_order_color)->pluck('item_id', 'pi_id');
+                            }
+
                             // $clrOrderData = isset($orderData[])
                             if (collect($orderData)->sum('remaining_qty') > 0) {
                                 // $piInfo = DB::table('cm_pi_details')->select('uom', 'gsm')->where('pi_id', $piId)->first();
@@ -960,21 +965,29 @@ class FabricInitialInventoryController extends Controller
                                                     $gi_pi_id =  $orderData[$currentIndex]['pi_id'];
                                                     $gi_order_id =  $orderData[$currentIndex]['order_id'];
                                                     $gi_clr_id =  $orderData[$currentIndex]['clr_id'];
-                                                    $item_name = $orderData[$currentIndex]['item_id']??$fallBackItemId;
+                                                    $item_name = $orderData[$currentIndex]['item_id']??null;
                                                 }
                                             }
                                             if ($gi_order_id === null && isset($orderData[$lastIndex])) {
                                                 $gi_pi_id = $orderData[$lastIndex]['pi_id'];
                                                 $gi_order_id = $orderData[$lastIndex]['order_id'];
                                                 $gi_clr_id = $orderData[$lastIndex]['clr_id'];
-                                                $item_name = $orderData[$lastIndex]['item_id']??$fallBackItemId;
+                                                $item_name = $orderData[$lastIndex]['item_id']??null;
                                             }
                                         } else {
                                             if ($gi_order_id === null && isset($orderData[$lastIndex])) {
                                                 $gi_pi_id = $orderData[$lastIndex]['pi_id'];
                                                 $gi_order_id = $orderData[$lastIndex]['order_id'];
                                                 $gi_clr_id = $orderData[$lastIndex]['clr_id'];
-                                                $item_name = $orderData[$lastIndex]['item_id']??$fallBackItemId;
+                                                $item_name = $orderData[$lastIndex]['item_id']??null;
+                                            }
+                                        }
+                                        if($item_name == null) {
+                                            if(isset($piWiseItem[$gi_pi_id])) {
+                                                $item_name = $piWiseItem[$gi_pi_id];
+                                                $fallBackItemId = $item_name;
+                                            } else{
+                                                $item_name = $fallBackItemId;
                                             }
                                         }
                                     }
@@ -1068,9 +1081,6 @@ class FabricInitialInventoryController extends Controller
                     }
                 }
 
-
-
-                                    // dd('--');
 
                 // }
 

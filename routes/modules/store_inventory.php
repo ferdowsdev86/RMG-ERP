@@ -305,6 +305,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::group(['prefix' => 'requisition'], function () {
         Route::get('/requisition-pending', 'RequisitionPendingController@index');
         Route::resource('/requisition-operation', RequisitionController::class);
+        Route::post('/update-delivery-status', 'RequisitionController@deliveryStatusChange');
         Route::get('/filter_data', 'RequisitionController@filterData');
         Route::get('/stock-item-list', 'RequisitionController@orderStockItemList');
         Route::get('requisition-list', 'RequisitionController@list');

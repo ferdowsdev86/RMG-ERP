@@ -28,6 +28,16 @@ class RequisitionController extends Controller
         return view("store_inventory.requisition_list", compact("data"));
     }
 
+    public function deliveryStatusChange(Request $req){
+        $req = $req->params;
+        $qry = StoreInventoryRequisition::find($req['id']);
+        $qry->delivery_status = $req['val'];
+        if($qry->save()){
+            return 1;
+        }
+        return 0;
+    }
+
     public function storeRequisitionList(Request $request)
     {
         $searchStyleId = collect();

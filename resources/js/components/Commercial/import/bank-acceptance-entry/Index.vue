@@ -561,7 +561,7 @@
                                                     ></v-select>
                                                 </td>
                                                 <td><input type="text" v-model="acc.acceptance_comm" @input="removeCdAmountComma(acc)" class="form-control text-right" :id="`acceptance_comm${i}`" /></td>
-                                                <td><input type="date" v-model="acc.acceptance_comm_date" class="form-control text-right" :id="`acceptance_comm_date${i}`" /></td>
+                                                <td><input type="date" :max="currentDate" v-model="acc.acceptance_comm_date" class="form-control text-right" :id="`acceptance_comm_date${i}`" /></td>
                                                 <td class="text-center"><button v-if="i !== 0" type="button" class="btn btn-sm btn-danger" @click="fields.acceptance_commission_accounts.splice(i,1)"><i class="fa fa-trash"></i></button></td>
                                             </tr>
                                         </tbody>
@@ -796,7 +796,7 @@
                                         <div class="form-group has-float-label has-required">
                                             <input
                                                 type="date"
-                                                v-model="inputPaymentBillField.date"
+                                                v-model="inputPaymentBillField.date" :max="currentDate"
                                                 class="datepicker form-control text-right"
                                                 id="date"
                                                 autocomplete="off"
@@ -1154,6 +1154,7 @@ export default {
             checkedInvoice:[],
             isCheckAll:false,
             searchValue:"",
+            currentDate:null
         };
     },
     props: ["attributes"],
@@ -1162,6 +1163,7 @@ export default {
         this.tableData = this.attributes.bank_acceptance;
         this.resultData = this.attributes;
         this.editIndex = "";
+        this.currentDate = moment().format('YYYY-MM-DD');
     },
     watch:{
         "inputPaymentBillField.interest_rate": function (value) {

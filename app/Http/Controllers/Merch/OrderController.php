@@ -221,7 +221,7 @@ class OrderController extends Controller
             return response()->json($data);
         }
         // check production lead time
-        if (!in_array($input['order_type'], [5,9])) {
+        if (!in_array($input['order_type'], [5,9,11])) {
             $prodLeadTime = Carbon::parse(date('Y-m-d',strtotime($input["pcd"])))->diffInDays(Carbon::parse($input["order_delivery_date"]));
             if(abs($prodLeadTime) < 21){
                 $data['message'] = 'As per the policy, the production lead time is a minimum of 21 days, while the lead time is '.$prodLeadTime.' days based on your input.';
@@ -247,7 +247,7 @@ class OrderController extends Controller
             $order = OrderEntry::getResIdWiseOrder($input["res_id"]);
 
             $orderQty = $order->sum ?? 0;
-            if ($input['order_type'] != '2') {
+            if (!in_array($input['order_type'], ['2', '11'])) {
                 $input["res_quantity"] = $input["res_quantity"] + $orderQty;
                 // check reservation exists
                 if(isset($request->new_prd_type_id) && $request->new_prd_type_id != ''){
@@ -288,7 +288,7 @@ class OrderController extends Controller
             }
 
             // check order qty > reservation qty
-            if ($input['order_type'] != '2') {
+            if (!in_array($input['order_type'], ['2', '11'])) {
                 if ($input["mr_buyer_b_id"] != '140' && $input["order_qty"] > $input["res_quantity"]) {
                     DB::rollback();
                     $data["message"] =
@@ -316,7 +316,7 @@ class OrderController extends Controller
             }
             $style = Style::find($input["mr_style_stl_id"]);
             $input["mr_team_id"] = $style->mr_team_id ?? null;
-            if ($input['order_type'] == '2') {
+            if ($input['order_type'] == '2' || $input['order_type'] == '11') {
                 $input['costing_status'] = 1;
                 $input['bom_status'] = 1;
             }

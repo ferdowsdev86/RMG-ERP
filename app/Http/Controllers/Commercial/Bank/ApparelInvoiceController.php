@@ -569,7 +569,7 @@ class ApparelInvoiceController extends Controller
             $creditSum += $gain;
         }
         // dd($item_data);
-        if ($debitSum != $creditSum) {
+        if (number_format($debitSum,2,'.','') != number_format($creditSum,2,'.','')) {
             $data['status'] = 'error';
             $data['message'] = 'Adjustment Journal debit and credit balance mismatch';
             return $data;
@@ -722,7 +722,9 @@ class ApparelInvoiceController extends Controller
         }
 
 
-        if ((float) $debitSum != (float) $creditSum) {
+
+        if (number_format($debitSum,2,'.','') != number_format($creditSum,2,'.','')) {
+
             $data['status'] = 'error';
             $data['message'] = 'debit and credit balance mismatch';
             return $data;

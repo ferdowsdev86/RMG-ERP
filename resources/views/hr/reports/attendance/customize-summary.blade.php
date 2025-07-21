@@ -103,7 +103,7 @@
 		<p class="flex"> <b class="subhead-left-text">	Date : </b>
     			<b class="subhead-right-text"> {{date('d F, Y', strtotime($date))}}</b>
     		</p>
-    		
+    		@if(isset($request['location']))
     		<p class="flex"> <b class="subhead-left-text">	Location : </b> <span class="subhead-right-text">
     				@php
     					if($request['location'] != null){
@@ -117,9 +117,9 @@
     				@endphp
     			</span>
     		</p>
-
+    		@endif
     	
-    		@if($request['otnonot'] != null)
+    		@if(isset($request['otnonot']) && $request['otnonot'] != null)
     		<p class="flex"> 
     			<b class="subhead-left-text"> OT/Non-OT : </b>
     			<span class="subhead-right-text">
@@ -127,7 +127,7 @@
     			</span>
     		</p>
     		@endif
-    		@if($request['floor_id'] != null)
+    		@if(isset($request['floor_id']) && $request['floor_id'] != null)
     		<p class="flex"> 
     			<b class="subhead-left-text">	Floor : </b>
     			<span class="subhead-right-text">
@@ -135,13 +135,13 @@
 	    		</span>
     		</p>
     		@endif
-    		@if($request['line_id'] != null)
+    		@if(isset($request['line_id']) && $request['line_id'] != null)
     		<p class="flex"> <b class="subhead-left-text">	Line : </b><span class="subhead-right-text"> 
     			{{($line[$request['line_id']]['hr_line_name']??'')}}
     			</span>
     		</p>
     		@endif
-    		@if($request['area'] != null)
+    		@if(isset($request['area']) && $request['area'] != null)
     		<p class="flex"> <b class="subhead-left-text">	Area : </b><span class="subhead-right-text"> 
     			{{($libArea[$request['area']]['hr_area_name']??'')}}
     			</span>
@@ -158,7 +158,7 @@
     					@endforeach
     				</span>
     			</p>
-    		@elseif($request['department'] != null)
+    		@elseif(isset($request['department']) && $request['department'] != null)
     		<p class="flex"> <b class="subhead-left-text"> Department : </b><span class="subhead-right-text">
     			{{($libDepartment[$request['department']]['hr_department_name']??'')}}
     			</span>
@@ -176,7 +176,7 @@
     					@endforeach
     				</span>
     			</p>
-    		@elseif($request['section'] != null)
+    		@elseif(isset($request['section']) && $request['section'] != null)
     		<p class="flex"> <b class="subhead-left-text"> Section : </b><span class="subhead-right-text">
     			{{($libSection[$request['section']]['hr_section_name']??'')}}
     			</span>
@@ -193,7 +193,7 @@
     					@endforeach
     				</span>
     			</p>
-    		@elseif($request['subSection'] != null)
+    		@elseif(isset($request['subSection']) && $request['subSection'] != null)
     		<p class="flex"> <b class="subhead-left-text"> Sub-section : </b><span class="subhead-right-text"> 
     			{{($libSubSection[$request['subSection']]['hr_subsec_name']??'')}}
     			</span>
@@ -201,6 +201,7 @@
     		@endif
     		@php
 				$tp = $attSummary->sum('p');
+				$tp_emp = $attSummary->sum('mmr_emp');
 				$tt = $attSummary->sum('t');
 				$tu = $attSummary->sum('u');
 				$ab = $attSummary->sum('a');
@@ -211,10 +212,10 @@
 				}else {
 					$tperot = round(($ab/($otu == 0?1:$otu))*100,2);
 				}
-				if($tp == 0 && $presentOp == 0) {
+				if($tp_emp == 0 && $presentOp == 0) {
 					$mmrOld = 0;
 				}else {
-					$mmrOld = round($tp/($empOp == 0?1:$presentOp),2);
+					$mmrOld = number_format($tp_emp / ($empOp == 0 ? 1 : $empOp), 3, '.', '');
 				}
 				if($tt == 0 && $empOp == 0) {
 					$mmr = 0;
@@ -227,8 +228,8 @@
     		{{-- <p class="flex"><b class="subhead-left-text">Enrolled Shift : </b> <span class="subhead-right-text">{{ implode(", ",$runningShift) }} </span> </p> --}}
     		@endif
     		<p class="flex"><b class="subhead-left-text">Total Operator : </b> <span class="subhead-right-text text-primary"> {{ $empOp }} </span> </p>
-    		<p class="flex"><b class="subhead-left-text">MMR Enroll : </b> <span class="subhead-right-text text-primary"> {{ $mmr }} </span> </p>
-    		<p class="flex"><b class="subhead-left-text">MMR Present : </b> <span class="subhead-right-text text-primary mmr-click"> {{ $mmrOld }} </span> </p>
+    		<!-- <p class="flex"><b class="subhead-left-text">MMR Enroll : </b> <span class="subhead-right-text text-primary"> {{ $mmr }} </span> </p> -->
+    		<p class="flex"><b class="subhead-left-text">MMR : </b> <span class="subhead-right-text text-primary mmr-click"> {{ $mmrOld }}</span> </p>
 	</div>
 	<div style="width:60%">
 		<table class="table table-bordered" style="border:none;">

@@ -985,7 +985,8 @@ class ReportBuilderController extends Controller
             //     });
             // });
             $data[$_unit]['value'] = $line_target_data;
-            $data[$_unit]['unit_name'] = isset($fields['unit']) ? unit_by_id()[(int)$fields['unit']]['hr_unit_short_name'] : null;
+            
+            $data[$_unit]['unit_name'] = isset($fields['unit']) ? unit_by_id()[(int)$_unit]['hr_unit_short_name'] : null;
             $data[$_unit]['production_date'] = $fields['from_date'] ?? '';
         });
 

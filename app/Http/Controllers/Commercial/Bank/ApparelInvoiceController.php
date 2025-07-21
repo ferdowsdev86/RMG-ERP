@@ -721,12 +721,10 @@ class ApparelInvoiceController extends Controller
             $creditSum += $gain;
         }
 
-        // dd($debitSum,$creditSum,$item_data);
 
-        $creditSum += $total_amount;
-        if ($debitSum != $creditSum) {
+        if ((float) $debitSum != (float) $creditSum) {
             $data['status'] = 'error';
-            $data['message'] = 'Payment received journal debit and credit balance mismatch';
+            $data['message'] = 'debit and credit balance mismatch';
             return $data;
         }
 

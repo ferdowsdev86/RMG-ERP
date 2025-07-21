@@ -490,8 +490,8 @@ class ApparelInvoiceController extends Controller
             ['key' => 'File No.', 'value' => $invoice['file_no']],
             ['key' => 'Buyer', 'value' => $invoice['b_name']],
             ['key' => 'Invoice No', 'value' => $invoice['invoice_no']],
-            ['key' => 'VCOM Charge Value', 'value' => 'USD' . $invoice['buyer_vcom_value'] ?? 0],
-            ['key' => 'Penalty Value', 'value' => 'USD' . $invoice['buyer_penalty_value'] ?? 0],
+            ['key' => 'VCOM Charge Value', 'value' => 'USD ' . $invoice['buyer_vcom_value'] ?? 0],
+            ['key' => 'Penalty Value', 'value' => 'USD ' . $invoice['buyer_penalty_value'] ?? 0],
             ['key' => 'EXCHANGE RATE', 'value' => 'BDT ' . $exchangeRate->selling_rate],
         ];
 
@@ -619,9 +619,9 @@ class ApparelInvoiceController extends Controller
             ['key' => 'File No.', 'value' => $invoice['file_no']],
             ['key' => 'Buyer', 'value' => $invoice['b_name']],
             ['key' => 'Invoice No', 'value' => $invoice['invoice_no']],
-            ['key' => ($paymentGateway == 1 ? 'IFC' : 'Bank') . ' Received Value', 'value' => 'USD' . $invoice['ifc_received_value'] ?? 0],
-            ['key' => ($paymentGateway == 1 ? 'EPP' : 'FCC') . ' Charge Value', 'value' => 'USD' . $invoice['ifc_charge_value'] ?? 0],
-            ['key' => 'Bank Charge Value', 'value' => 'USD' . $tt_charge],
+            ['key' => ($paymentGateway == 1 ? 'IFC' : 'Bank') . ' Received Value', 'value' => 'USD ' . $invoice['ifc_received_value'] ?? 0],
+            ['key' => ($paymentGateway == 1 ? 'EPP' : 'FCC') . ' Charge Value', 'value' => 'USD ' . $invoice['ifc_charge_value'] ?? 0],
+            ['key' => 'Bank Charge Value', 'value' => 'USD ' . $tt_charge],
             ['key' => 'EXCHANGE RATE', 'value' => 'BDT ' . $exchangeRate->selling_rate],
         ];
 
@@ -712,7 +712,7 @@ class ApparelInvoiceController extends Controller
                 'chart_of_account_id' => $currency_gain_loss_acc_id,
                 'debit' => $loss > 0 ? $loss : 0,
                 'credit' => $gain > 0 ? $gain : 0,
-                'narration' => 'Exchange '. ($gain > 0 ? 'gain' : 'loss').' for $'.(($invoice['buyer_vcom_value']??0)+($invoice['buyer_penalty_value']??0))." Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
+                'narration' => 'Exchange '. ($gain > 0 ? 'gain' : 'loss').' for $'.$invoice['total_actual_invoice_value']." Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
                 'type' => 'export_buyer_adjustment',
                 'source' => $invoice['id'],
             ]);

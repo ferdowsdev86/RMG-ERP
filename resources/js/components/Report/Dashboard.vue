@@ -372,7 +372,10 @@
                                     </table>
                                     <table class="table table-sm table-bordered w-100 mb-1">
                                         <tr>
-                                            <td colspan="4" class="text-center">
+                                            <td>
+                                                <a @click="onClickAttDetails" class="btn btn-sm btn-outline-primary">Attendance Report</a>
+                                            </td>
+                                            <td colspan="2" class="text-center">
                                                 <h4 class="text-success">MMR - {{ load_data.summary.mmr }}</h4>
                                             </td>
                                         </tr>
@@ -640,6 +643,7 @@
             <ProductionDetails v-if="productionDetailsModal" :opr="productionOpr" @hideModal="productionDetailsModal = false" />
         </div>
         <TopSheetModal v-if="topSheetModalDisplay" :top_sheet_req_data="topSheetReqData" :download_link="topSheetDownloadURL" @hideModal="topSheetModalDisplay = false" />
+        <HrAttDetails v-if="hrReportModal" :fields="fields" @hideModal="hrReportModal = false" />
     </div>
 </template>
 
@@ -653,11 +657,13 @@ echarts.use([BarChart, PieChart, LineChart, TooltipComponent, GridComponent, Can
 
 import ProductionDetails from './ProductionDetails.vue';
 import TopSheetModal from "./TopSheetModal";
+import HrAttDetails from "./HrAttDetails";
 
 export default {
     name: "OverallGroupStatus",
     components: {
         TopSheetModal,
+        HrAttDetails,
         ProductionDetails
     },
     props: ["attributes"],
@@ -666,6 +672,7 @@ export default {
             url: window.location.origin,
             modalLoading:false,
             pageLoader: false,
+            hrReportModal: false,
             effiChart: null,
             otChart: null,
             otSectionChart: null,
@@ -933,9 +940,9 @@ export default {
                     this.load_tar_arch.buyer_list = response.data.data.buyer_list;
                     this.load_tar_arch.target_data = response.data.data.target_chart;
                     this.loadUnitShipWiseData();
-                    setTimeout(() => {
-                        this.targetBarChart();
-                    }, 1500);
+                    // setTimeout(() => {
+                    //     this.targetBarChart();
+                    // }, 1500);
                     this.load_tar_arch.loader = false;
                 }else{
                     console.log(response.data.type);
@@ -1036,7 +1043,7 @@ export default {
             this.loadUnitAbsentLoadWiseData();
             this.otLineChart();
             this.otSectionLineChart();
-            this.targetBarChart();
+            // this.targetBarChart();
         },
         calcAchievePercentage(plan, target) {
             if (plan > 0 && target > 0) {
@@ -2009,6 +2016,10 @@ export default {
                 }
             }
             this.loadShipment('change');
+        },
+        onClickAttDetails() {
+            this.hrReportModal = true;
+            // $("#hr-report-content").modal('show');
         }
     },
 };

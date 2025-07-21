@@ -501,16 +501,22 @@ class GroupStatusController extends Controller
             ) {
                 $q = $unitWiseEmpData[$uk] ?? [];
 
-                $mmrEmp = collect($q)->whereNotIn('as_department_id', [67])
-                                     ->whereNotIn('as_location', [12, 13]);
+                // $mmrEmp = collect($q)
+                //     ->whereNotIn('as_department_id', [67])
+                //     ->whereNotIn('as_location', [12, 13]);
+                if(isset($unitMtdDataMap[$uk]['att'])) {
+                    $mmrEmp = collect($unitMtdDataMap[$uk]['att'])
+                        ->whereNotIn('as_department_id', [67])
+                        ->whereNotIn('as_location', [12, 13]);
+                }
 
                 $groupSub = $mmrEmp->groupBy('as_subsection_id', true)->map->count();
-
+                // dd($groupSub, $unitMtdDataMap[$uk]['att'], $unitWiseEmpData[$uk]);
                 // Calculate total operators from given subsection IDs
                 $opr = collect($operatorSubsections)->sum(function ($subId) use ($groupSub) {
                     return $groupSub[$subId] ?? 0;
                 });
-
+                
                 $data = [
                     'unit_id' => $uk,
                     'total_onroll'     => count($q),
@@ -1390,8 +1396,9 @@ class GroupStatusController extends Controller
         $cumulativeWorking = $data->hours??0;
         $cumulativeOtAmount = $data->ot_amount??0;
 
-        $att = DB::table($tableName)
-            ->select('as_id', 'ot_hour', DB::raw('ROUND(((TIMESTAMPDIFF(MINUTE, in_time, out_time) - break_minute) / 60), 2) as working_hour'))
+        $att = DB::table($tableName.' as m')
+            ->select('m.as_id', 'ot_hour', 'b.as_subsection_id', 'b.as_department_id', 'b.as_location', DB::raw('ROUND(((TIMESTAMPDIFF(MINUTE, in_time, out_time) - break_minute) / 60), 2) as working_hour'))
+            ->leftJoin('hr_as_basic_info as b', 'm.as_id', 'b.as_id')
             ->where('in_date', $date)
             ->get()
             ->keyBy('as_id');

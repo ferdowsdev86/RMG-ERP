@@ -33,32 +33,44 @@ class LaysheetController extends Controller
 
     public function index()
     {
-        //   $bundle_cut_size = DB::table('mbm_production.bundle_cut_size as bcs')
-        //     ->join('mbm_production.bundle_cut_master as bcm','bcs.bcm_id','bcm.id')
-        //     ->whereIn('bcm.st_marker_id',[133137])
-        //     ->selectRaw("SUM(bcs.bundle_qty) as cut_qty,bcs.po_id")
-        //     ->groupBy('bcs.po_id')
-        //     ->get();
+//           $bundle_cut_size = DB::table('mbm_production.bundle_cut_size as bcs')
+//             ->join('mbm_production.bundle_cut_master as bcm','bcs.bcm_id','bcm.id')
+//             ->whereIn('bcm.st_marker_id',[134250])
+//             ->selectRaw("SUM(bcs.bundle_qty) as cut_qty,bcs.po_id")
+//             ->groupBy('bcs.po_id')
+//             ->get();
+//             // dd($bundle_cut_size);
+//          foreach ($bundle_cut_size as $key => $value) {
+//             $production = DailyProduction::where(['po_id'=>$value->po_id,'prod_unit_id' => 1, 'mr_operation_type_id' => 1 ,'prod_date' => '2025-07-17'])->first();
+//             // dd($production);
+//             if($production)
+//             {
+//                 if($production->prod_qty >= $value->cut_qty)
+//                 {
+//                     $production->prod_qty = $production->prod_qty -  $value->cut_qty;
+//                     $production->update();
+//                 }
+//             }
+//         }
+// dd('ok');
+        //     $bundle_cut_size = collect(DB::table("mbm_production.bundle_cut_size_shade")
+        //             ->where('bcm_id',21542)
+        //             ->selectRaw("po_info")
+        //             ->orderBy('id','asc')
+        //             ->get())->map(function($q){
+        //                 return json_decode($q->po_info,true);
+        //             })->flatMap(function ($item) {
+        //                 return $item;
+        //             })->groupBy('po_id')->values();
 
-        //     // $bundle_cut_size = collect(DB::table("mbm_production.bundle_cut_size_shade")
-        //     //         ->where('bcm_id',20356)
-        //     //         ->selectRaw("po_info")
-        //     //         ->orderBy('id','asc')
-        //     //         ->get())->map(function($q){
-        //     //             return json_decode($q->po_info,true);
-        //     //         })->flatMap(function ($item) {
-        //     //             return $item;
-        //     //         })->groupBy('po_id')->values();
-        //     // dd($bundle_cut_size );
-        // foreach ($bundle_cut_size as $key => $value) {
-        //     // dd($value);
-        //     $production = DailyProduction::where(['po_id'=>$value->po_id,'prod_unit_id' => 1, 'mr_operation_type_id' => 1 ,'prod_date' => '2025-07-07'])->first();
-        //     // dd($production);
+        // foreach ($bundle_cut_size[0] as $key => $value) {
+        //     $production = DailyProduction::where(['po_id'=>$value['po_id'],'prod_unit_id' => 2, 'mr_operation_type_id' => 1 ,'prod_date' => '2025-07-15'])->first();
+        //     dd($production);
         //     if($production)
         //     {
-        //         if($production->prod_qty >= $value->cut_qty)
+        //         if($production->prod_qty >= $value['qty'])
         //         {
-        //             $production->prod_qty = $production->prod_qty -  $value->cut_qty;
+        //             $production->prod_qty = $production->prod_qty -  $value['qty'];
         //             $production->update();
         //         }
         //     }

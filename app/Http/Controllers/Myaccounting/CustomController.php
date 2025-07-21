@@ -301,7 +301,7 @@ class CustomController extends Controller{
         $qry = DB::table('pms.supplier_ledgers')
         ->where('date', '>', '2024-10-30')
         ->where('entry_id', '>', 0)
-        ->where('supplier_id' > 0)
+        ->where('supplier_id', '>', 0)
         ->whereNotIn('supplier_type', [0, 7])
         ->whereNull('coa_id')
         ->select('entry_id', 'id', 'debit', 'credit', 'coa_id')

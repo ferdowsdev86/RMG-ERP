@@ -360,8 +360,9 @@ class AttendanceRepository
 		        'count' => $group->sum('count'),
 		    ];
 		});
-		$empOp = collect($this->employees)->whereIn('as_designation_id', $degOper)->count();
-		// dd($empOp);
+		// $empOp = collect($this->employees)->whereIn('as_designation_id', $degOper)->count();
+		$empOp = collect($att)->whereIn('as_subsection_id', $operator)->whereNotIn('as_unit_id', [8])->where('status', 'P')->count();;
+		// dd($empOp, $oprWiseCount, $presentOp);
 		if(isset($request['report_format'])){
 
 			// if status exist filter
@@ -378,6 +379,7 @@ class AttendanceRepository
 			}
 			return view('hr.reports.attendance.employee_view',compact('att','date','request'))->render();
 		}
+		// dd(collect($att)->whereIn('as_subsection_id', $operator)->where('status', 'P')->groupBy('as_unit_id'));
 		// 126 = sewing, 127 = finishing, 99 = admin/HRD&M
 		$secGroupKey = [126, 127, 99];
 		$sectionWise = collect($att)->where('as_ot', 1)->whereIn('as_section_id', $secGroupKey);
@@ -387,7 +389,7 @@ class AttendanceRepository
 		$att = collect($att)->sortByDesc('as_ot')->groupBy('as_ot', true);
 
 		$attSummary = $this->makeAttSummary($att);
-
+		// dd($attSummary);
 		$attDetails = $this->makeGroupedAttendanceBySection($att);
 		
 		if(isset($request['export'])){
@@ -773,6 +775,7 @@ class AttendanceRepository
 			return (object)[
 				't' => collect($q)->count(),
 				'p' => collect($q)->where('status', 'P')->count(),
+				'mmr_emp' => collect($q)->whereNotIn('as_unit_id', [8])->whereNotIn('as_department_id', [67])->whereNotIn('as_location', [12, 13])->where('status', 'P')->count(),
 				'a' => collect($q)->where('status', 'A')->count(),
 				'h' => collect($q)->where('status', 'H')->count(),
 				'l' => collect($q)->where('status', 'L')->count(),

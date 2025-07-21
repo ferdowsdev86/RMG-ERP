@@ -297,60 +297,117 @@ class CustomController extends Controller{
     }
 
     public function index(){
-        $sups = $this->getSuppliers(1);
-        // return $sups;
+        //entry_id > 0 and coa_id is null and `date` > '2024-10-30' and supplier_id > 0 and supplier_type not in (0, 7)
         $qry = DB::table('pms.supplier_ledgers')
-        ->select(
-            'id',
-            'supplier_id', 
-            'supplier_type', 
-            'entry_id', 
-            'debit',
-            'credit',
-            DB::raw("CONCAT_WS('_',supplier_id,supplier_type) as sup_group")
-        )
         ->where('date', '>', '2024-10-30')
-        ->where('supplier_id', '>', 0)
         ->where('entry_id', '>', 0)
+        ->where('supplier_id', '>', 0)
         ->whereNotIn('supplier_type', [0, 7])
-        ->where('hit_s', 0)
+        ->whereNull('coa_id')
+        ->select('entry_id', 'id', 'debit', 'credit', 'coa_id')
         ->orderBy('id', 'asc')
         ->get();
-
-        $sl2 = 1;
+        // return $qry;
         foreach($qry as $ftc){
-            $supplier_name = isset($sups[$ftc->sup_group]) ? $sups[$ftc->sup_group]['name'] : "";
-            $ei = DB::table('pms.entry_items')
-            ->where('entry_id', $ftc->entry_id)
-            ->whereNull('supplier_id')
-            ->whereNull('supplier_type');
-            if($ei->exists()){
-                if($ftc->debit > 0){
-                    $ei = $ei->where('amount', $ftc->debit);
-                } else if($ftc->credit > 0){
-                    $ei = $ei->where('amount', $ftc->credit);
-                }
+            $ent = DB::table('pms.entry_items')->where('entry_id', $ftc->entry_id);
+            if($ftc->debit > 0){
+                $ent = $ent->where('debit_credit', 'D')->where('amount', $ftc->debit);
+            }
 
-                $first = $ei->orderBy('id', 'asc')->first();
-                if($first){
-                    $q = EntryItem::find($first->id);
-                    $q->narration = $q->narration . ($supplier_name ? ' | ' .$supplier_name : '');
-                    $q->supplier_id = $ftc->supplier_id;
-                    $q->supplier_type = $ftc->supplier_type;
-                    $q->updated_at = $q->updated_at;
-                    $q->save();
-
-                    $sl = SupplierLedgers::find($ftc->id);
-                    $sl->hit_s = 1;
-                    $sl->updated_at = $sl->updated_at;
-                    $sl->save();
-
-                    $sl2++;
-                }
+            if($ftc->credit > 0){
+                $ent = $ent->where('debit_credit', 'C')->where('amount', $ftc->credit);
+            }
+            
+            $ent = $ent->orderBy('id', 'asc')->first();
+            if($ent && $ent->chart_of_account_id){
+                DB::table('pms.supplier_ledgers')->where('id', $ftc->id)->update([
+                    'coa_id' => $ent->chart_of_account_id
+                ]);
             }
         }
+
+        return 1;
+
+        $qry = DB::table('pms.entries as e')
+        ->join('pms.billing_master as bm', 'bm.id', 'e.subject_id')
+        ->where('e.date', '<', '2024-10-31')
+        ->where('e.subject_type', 'po-bill')
+        ->select(
+            'bm.id as bmid',
+            'e.date',
+            'e.code',
+            'e.debit',
+            'e.credit'
+        )
+        ->orderBy('e.subject_type', 'desc')
+        ->get();
+
+        // $qry = collect($qry)->pluck('bmid')->implode(', ');
+        // 5508, 1494, 4452, 4492, 4337, 4689, 4742, 5286, 5251, 4255, 5247, 5239, 6685, 4633
+        return $qry;
+
+        $narration = EntryItem::where('narration', 'like', '%| LEVI STRAUSS & CO%')->where('narration', 'like', '%bank%');
+        foreach($narration->get() as $ftc){
+            $up = EntryItem::find($ftc->id);
+            $up->narration = str_replace('| LEVI STRAUSS & CO', '', $up->narration);
+            $up->save();
+        }
+        return $narration->count();
+        return 2;
+        $sups = $this->getSuppliers(1);
+        // return $sups;
+        // $qry = DB::table('pms.supplier_ledgers')
+        // ->select(
+        //     'id',
+        //     'supplier_id', 
+        //     'supplier_type', 
+        //     'entry_id', 
+        //     'debit',
+        //     'credit',
+        //     DB::raw("CONCAT_WS('_',supplier_id,supplier_type) as sup_group")
+        // )
+        // ->where('date', '>', '2024-10-30')
+        // ->where('supplier_id', '>', 0)
+        // ->where('entry_id', '>', 0)
+        // ->whereNotIn('supplier_type', [0, 7])
+        // ->where('hit_s', 0)
+        // ->orderBy('id', 'asc')
+        // ->get();
+
+        // $sl2 = 1;
+        // foreach($qry as $ftc){
+        //     $supplier_name = isset($sups[$ftc->sup_group]) ? $sups[$ftc->sup_group]['name'] : "";
+        //     $ei = DB::table('pms.entry_items')
+        //     ->where('entry_id', $ftc->entry_id)
+        //     ->whereNull('supplier_id')
+        //     ->whereNull('supplier_type');
+        //     if($ei->exists()){
+        //         if($ftc->debit > 0){
+        //             $ei = $ei->where('amount', $ftc->debit);
+        //         } else if($ftc->credit > 0){
+        //             $ei = $ei->where('amount', $ftc->credit);
+        //         }
+
+        //         $first = $ei->orderBy('id', 'asc')->first();
+        //         if($first){
+        //             $q = EntryItem::find($first->id);
+        //             $q->narration = $q->narration . ($supplier_name ? ' | ' .$supplier_name : '');
+        //             $q->supplier_id = $ftc->supplier_id;
+        //             $q->supplier_type = $ftc->supplier_type;
+        //             $q->updated_at = $q->updated_at;
+        //             $q->save();
+
+        //             $sl = SupplierLedgers::find($ftc->id);
+        //             $sl->hit_s = 1;
+        //             $sl->updated_at = $sl->updated_at;
+        //             $sl->save();
+
+        //             $sl2++;
+        //         }
+        //     }
+        // }
         
-        return $sl2;
+        // return $sl2;
 
         $kk = [];
         foreach($qry as $k => $ftc){            

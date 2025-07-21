@@ -116,7 +116,7 @@
 					</div>
 
 
-					<div class="panel-body table-responsive">
+					<div class="panel-body modal-body">
 						 @include('yajra.datatable')
 					</div>
 				</div>
@@ -499,3 +499,14 @@ function save()
 }
 </script>
 @endsection
+
+<style>
+/* For mobile view (max-width 768px) */
+@media (max-width: 968px) {
+    .modal-body {
+		overflow-x: auto;
+		max-height: 50vh;
+    }
+}
+</style>
+

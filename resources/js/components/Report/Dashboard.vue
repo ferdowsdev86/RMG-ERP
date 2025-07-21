@@ -373,7 +373,7 @@
                                     <table class="table table-sm table-bordered w-100 mb-1">
                                         <tr>
                                             <td>
-                                                <a @click="onClickAttDetails" class="btn btn-sm btn-outline-primary">Attendance Report</a>
+                                                <a @click="onClickAttDetails" class="btn btn-sm btn-primary">Details Report</a>
                                             </td>
                                             <td colspan="2" class="text-center">
                                                 <h4 class="text-success">MMR - {{ load_data.summary.mmr }}</h4>

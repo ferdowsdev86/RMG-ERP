@@ -14,6 +14,7 @@ use App\Models\PmsModels\Accounts\AccountDefaultSettings;
 class IOUController extends BaseController
 {
     protected $model;
+    private const ALLOWED_USERS = [220];
     public function __construct(IOU $model)
     {
         $this->model = $model;
@@ -103,7 +104,7 @@ class IOUController extends BaseController
                 }else{
                     $row[] = optional($value->employee)->name.' <br>('.optional($value->employee)->associate_id.')';
                 }
-                
+
                 if(auth()->user()->hasRole('Super Admin'))
                 {
                     $row[] = "<select class='form-control iou_approval_status' id='iou_approval_status_.$value->id.' onchange='ChangeApprovalStatus(this.value,$value->id,`$value->iou_code`)'>
@@ -113,6 +114,12 @@ class IOUController extends BaseController
                     </select>";
                 }elseif(auth()->user()->canany(['IOU Approve']) && $value->iou_approval_status == 0){
                     if(auth()->user()->canany(['IOU Self Approve']) && $value->total_amount <= 50000){
+                        $row[] = "<select class='form-control iou_approval_status' id='iou_approval_status_.$value->id.' onchange='ChangeApprovalStatus(this.value,$value->id,`$value->iou_code`)'>
+                        <option value='0' data-id='$value->id'>Pending</option>
+                        <option value='1' data-id='$value->id'>Approve</option>
+                        <option value='2' data-id='$value->id'>Reject</option>
+                        </select>";
+                    }elseif(auth()->user()->canany(['IOU Self Approve']) && in_array(auth()->user()->id,self::ALLOWED_USERS)){
                         $row[] = "<select class='form-control iou_approval_status' id='iou_approval_status_.$value->id.' onchange='ChangeApprovalStatus(this.value,$value->id,`$value->iou_code`)'>
                         <option value='0' data-id='$value->id'>Pending</option>
                         <option value='1' data-id='$value->id'>Approve</option>
@@ -285,7 +292,7 @@ class IOUController extends BaseController
                 }
                 $iou_code = $this->generateLoanIOUNO($iouCode);
                 $cost_center = CostCentre::where(['hr_unit_id'=>$request->hr_unit_id,'hr_department_id'=>auth()->user()->employee->as_department_id])->first();
-                
+
                 $iou = IOU::create(collect($request->all())->only(['iou_date','remarks'])->merge([
                     'iou_code'=>$iou_code,
                     'hr_unit_id'=>$request->hr_unit_id,
@@ -295,7 +302,7 @@ class IOUController extends BaseController
                     'employee_id'=>$request->id,
                     'iou_category'=>$iouCategory,
                 ])->all());
-                
+
                 if(empty($request->update_id))
                 {
                     $reportingID = auth()->user()->employee->reporting_to;
@@ -311,8 +318,8 @@ class IOUController extends BaseController
                 }
                 $data['status'] = 'success';
                 $data['message'] = 'Data Has Been Saved';
-            } 
-            
+            }
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -350,7 +357,7 @@ class IOUController extends BaseController
         try {
             $status = $request->status;
             $iou = IOU::find($id);
-            
+
             if($iou->iou_category == 0){
                 $user_due = employee_due($iou->created_by);
                 $iou_limit = User::find($iou->created_by)->iou_limit ?? 0;
@@ -366,7 +373,7 @@ class IOUController extends BaseController
                     return response()->json($data);
                 }
             }
-            
+
             $iou->iou_approval_status = $status;
             $iou->iou_approved_by = auth()->user()->id;
             if($iou->iou_approval_status == 1)
@@ -380,7 +387,7 @@ class IOUController extends BaseController
                     $iou->approved_by = auth()->user()->id;
                 }
             }
-            
+
             if($iou->update())
             {
                 if(!auth()->user()->canany(['Finance IOU Approve']))
@@ -461,7 +468,7 @@ class IOUController extends BaseController
                     $query->where('b.associate_id', 'LIKE', '%' . $input['keyvalue'] . '%')
                         ->orWhere('b.as_name', 'LIKE', '%' . $input['keyvalue'] . '%');
                 });
-            
+
             $getEmployee = $queryData->limit(10)->get();
             // dd($getEmployee);
             $getDepartment = department_by_id();

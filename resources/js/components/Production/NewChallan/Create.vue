@@ -80,6 +80,10 @@
                                                 {
                                                     value: 5,
                                                     label: 'GSL production',
+                                                },
+                                                {
+                                                    value: 6,
+                                                    label: 'Outside Wash',
                                                 }
                                             ]" label="label" :reduce="(label) => label.value"
                                             placeholder="Select Challan Type..."></v-select>
@@ -125,7 +129,7 @@
                                         <label for="to_address">To Address</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1" v-if="![1,2,4,5].includes(parseInt(inputField.challan_type))">
+                                <div class="col-md-3 pb-1" v-if="![1,2,4,5,6].includes(parseInt(inputField.challan_type))">
                                     <div class="form-group mb-0 has-required has-float-label">
                                         <v-select id="buyer" class="select-data" v-model="inputField.buyer"
                                             @input="refreshOrder" :options="Object.values($parent.attributes.buyer)
@@ -535,7 +539,7 @@
                                     </div>
                                 </div>
                             </template>
-                            <template v-else-if="[2,4,5].includes(parseInt(inputField.challan_type))">
+                            <template v-else-if="[2,4,5,6].includes(parseInt(inputField.challan_type))">
                                 <div class="col-md-12 text-right p-0 mb-4">
                                     <a class="btn btn-primary btn-sm" @click="addOrder" style="color: white">
                                         <i class="las la-plus-circle"></i> Add Order
@@ -618,21 +622,21 @@
                                     <div class="col-md-12 pt-3" style="padding-bottom: 60px;">
                                         <div class="row">
 
-                                            <div class="col-md-3" v-if="[2,4,5].includes(parseInt(inputField.challan_type))">
+                                            <div class="col-md-3" v-if="[2,4,5,6].includes(parseInt(inputField.challan_type))">
                                                 <input type="text"
                                                     v-model="search_style_no"
                                                     @keyup.enter="addOrder"
                                                     class="form-control"
                                                     placeholder="Search Style No...">
                                             </div>
-                                            <div class="col-md-3" v-if="[2,4,5].includes(parseInt(inputField.challan_type))">
+                                            <div class="col-md-3" v-if="[2,4,5,6].includes(parseInt(inputField.challan_type))">
                                                 <input type="text"
                                                     v-model="search_order_no"
                                                     @keyup.enter="addOrder"
                                                     class="form-control"
                                                     placeholder="Search Order No...">
                                             </div>
-                                            <div class="col-md-3" v-if="[2,4,5].includes(parseInt(inputField.challan_type))">
+                                            <div class="col-md-3" v-if="[2,4,5,6].includes(parseInt(inputField.challan_type))">
                                                 <input type="text"
                                                     v-model="search_clr"
                                                     @keyup.enter="addOrder"
@@ -640,7 +644,7 @@
                                                     placeholder="Search Color...">
 
                                             </div>
-                                            <div class="col-md-3" :class="![2,4,5].includes(parseInt(inputField.challan_type)) ? 'offset-md-9':''">
+                                            <div class="col-md-3" :class="![2,4,5,6].includes(parseInt(inputField.challan_type)) ? 'offset-md-9':''">
                                                 <input type="text"
                                                     v-model="search_po_no"
                                                     @keyup.enter="addOrder"
@@ -685,23 +689,23 @@
                                                                  />
                                                         </th>
                                                         <th class="text-center sticky-head" scope="col">Unit</th>
-                                                        <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && [2,4,5].includes(parseInt(inputField.challan_type))">Buyer</th>
+                                                        <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && [2,4,5,6].includes(parseInt(inputField.challan_type))">Buyer</th>
                                                         <th class="text-center sticky-head" scope="col">PO NO</th>
                                                         <th class="text-center sticky-head" scope="col">Order Code</th>
                                                         <th class="text-center sticky-head" scope="col">Style No</th>
                                                         <th class="text-center sticky-head" scope="col">Country</th>
                                                         <th class="text-center sticky-head" scope="col">Ex-Fty</th>
-                                                        <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && ![2,4,5].includes(parseInt(inputField.challan_type))">Description</th>
+                                                        <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && ![2,4,5,6].includes(parseInt(inputField.challan_type))">Description</th>
                                                         <th class="text-center sticky-head" scope="col">Color</th>
                                                         <th class="text-center sticky-head" scope="col">Po Qty</th>
-                                                        <th class="text-center sticky-head" scope="col" v-if="![2,4,5].includes(parseInt(inputField.challan_type))">Invoice No</th>
-                                                        <th class="text-center sticky-head" scope="col" v-if="![2,4,5].includes(parseInt(inputField.challan_type))">Invoice Qty</th>
+                                                        <th class="text-center sticky-head" scope="col" v-if="![2,4,5,6].includes(parseInt(inputField.challan_type))">Invoice No</th>
+                                                        <th class="text-center sticky-head" scope="col" v-if="![2,4,5,6].includes(parseInt(inputField.challan_type))">Invoice Qty</th>
                                                         <!-- <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && [2,4,5].includes(parseInt(inputField.challan_type))">Transferable Qty</th> -->
                                                     </tr>
                                                 </thead>
                                                 <tbody>
                                                     <tr>
-                                                        <td :colspan="inputField.challan_type && [2,4,5].includes(parseInt(inputField.challan_type)) ? 11 : 8" style="text-align: center" v-if="order.length == 0">
+                                                        <td :colspan="inputField.challan_type && [2,4,5,6].includes(parseInt(inputField.challan_type)) ? 11 : 8" style="text-align: center" v-if="order.length == 0">
                                                             No Po Found
                                                         </td>
                                                     </tr>
@@ -998,7 +1002,7 @@ export default {
             }
         },
         addOrder() {
-            if(this.inputField.challan_type && [2,4,5].includes(parseInt(this.inputField.challan_type)))
+            if(this.inputField.challan_type && [2,4,5,6].includes(parseInt(this.inputField.challan_type)))
             {
                 if (this.inputField.unit == null) {
                     $.notify("Provide From Unit First!", "error");
@@ -1106,7 +1110,7 @@ export default {
             } else if (!this.inputField.to_unit && parseInt(this.inputField.challan_type) === 1) {
                 flag = true;
                 $.notify("To unit is required!", "error");
-            } else if (this.inputField.buyer == null && ![1,2,4,5].includes(parseInt(this.inputField.challan_type))) {
+            } else if (this.inputField.buyer == null && ![1,2,4,5,6].includes(parseInt(this.inputField.challan_type))) {
                 flag = true;
                 $.notify("Provide Buyer First!", "error");
             } else if (this.inputField.challan_type == null) {
@@ -1116,7 +1120,7 @@ export default {
                 if (this.inputField.challan_type == 1) {
                     this.inputField.tracking_id = null;
                 }
-                if([2,4,5].includes(parseInt(this.inputField.challan_type)))
+                if([2,4,5,6].includes(parseInt(this.inputField.challan_type)))
                 {
                     if(!this.inputField.to_unit && !this.inputField.destination)
                     {

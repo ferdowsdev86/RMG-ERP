@@ -3482,12 +3482,12 @@ class GateIn2InventoryController extends Controller
             } else if ($itemId == 58) {
                 $itemId = [58, 620, 175];
             }  else if ($itemId == 24) {
-                $itemId = [24, 67];
+                $itemId = [24, 67, 94, 95];
             } else {
                 $itemId = [$itemId];
             }
         }
-        $itemIdNotIn = [227, 739, 620, 175, 67];
+        $itemIdNotIn = [227, 739, 620, 175, 67, 94, 95];
         $searchablePis = null;
         if (!empty($search['pi'])) {
             $search['pi'] = trim($search['pi']);

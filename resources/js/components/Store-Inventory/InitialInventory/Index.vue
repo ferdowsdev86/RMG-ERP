@@ -7,7 +7,7 @@
                         <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
                     </div>
                 </div>
-            </div>  
+            </div>
         </div>
         <div v-else class="row">
             <div class="col-sm-12">
@@ -1399,7 +1399,7 @@
                                                         {{ fields.pi_or_color_wise === 'package' ? 'Next' : 'Save' }}
                                                     </v-btn>
                                                 </template>
-                                                
+
                                             </template>
                                             <template v-else>
                                                 <template v-if="parseInt(fields.receive_status) !== 1">
@@ -1470,7 +1470,9 @@ export default {
             url: window.location.origin,
             data:[],
             pageLoader: false,
+            grn_btn_disable: false,
             grn_btn_loader: false,
+            grn_id:null,
             allPrint: false,
             colorLoader: false,
             color_roll_dialog: false,
@@ -1988,7 +1990,7 @@ export default {
                 color.colors[index].existing_roll_count = color_data.existing_roll_count;
                 color.colors[index].existing_roll_yds = color_data.existing_roll_yds;
             }
-            
+
 
             let total_inv_qty = 0;
             if(color.colors.length > 0)
@@ -2617,10 +2619,12 @@ export default {
                     }
                 });
         },
-        grn_modal(gate_in_id)
+        grn_modal(gate_in_id,challan_no)
         {
-            if (confirm(`Are you sure for GRN?`)) {
-                this.grn_btn_loader = true;
+            if(this.grn_btn_disable) return;
+            if (confirm(`Are you sure for Challan No. ${challan_no} GRN?`)) {
+                this.grn_btn_disable = this.grn_btn_loader = true;
+                this.grn_id = gate_in_id;
                 axios
                 .get(
                     this.url +
@@ -2628,9 +2632,10 @@ export default {
                     gate_in_id
                 )
                 .then((response) => {
-                    this.grn_btn_loader = false;
+                    this.grn_btn_disable = this.grn_btn_loader = false;
                     $.notify(response.data.message,response.data.status);
                     if (response.data.status == "success") {
+                        this.grn_id = null;
                         this.getListData();
                     }
                 });

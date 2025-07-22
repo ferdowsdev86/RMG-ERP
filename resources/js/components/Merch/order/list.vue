@@ -638,7 +638,7 @@ export default {
                 order: {},
                 style: {}
             },
-            order_type: [{key:"Bulk",value:'1'},{key:"Sample",value:'2'},{key:"Combined",value:'3'},{key:"SMS",value:'5'},{key:"2nd Quality",value:'7'},{key:"Liability",value:'8'},{key:"Excess Quantity",value:'9'},,{key:"Replenishment",value:'10'},],
+            order_type: [{key:"Bulk",value:'1'},{key:"Sample",value:'2'},{key:"Combined",value:'3'},{key:"SMS",value:'5'},{key:"2nd Quality",value:'7'},{key:"Liability",value:'8'},{key:"Excess Quantity",value:'9'},{key:"Replenishment",value:'10'},{key:"Development",value:'11'}],
             updateBtn: true,
             dialog: false,
             modalType:'Add',

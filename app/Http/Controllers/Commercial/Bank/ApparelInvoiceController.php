@@ -690,7 +690,7 @@ class ApparelInvoiceController extends Controller
             'chart_of_account_id' => $tre_acc_id,
             'debit' => 0,
             'credit' => $receivable_amount,
-            'narration' => "Payment received from ".$invoice['b_name'].", $".$receivable_amount."@$exhange_rate Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
+            'narration' => "Payment received from ".$invoice['b_name'].", $".$total_received_amount_usd."@$exhange_rate Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
             'type' => 'export_apparel_payment_received',
             'source' => $invoice['id'],
             'supplier_id' => $invoice['buyer_id'],
@@ -698,12 +698,14 @@ class ApparelInvoiceController extends Controller
         ]);
 
         $gain = $loss = 0;
+
         if($receivable_amount > $debitSum)
         {
             $loss = number_format($receivable_amount - $debitSum,2,'.','');
-        }elseif($total_amount < $debitSum){
+        }elseif($receivable_amount < $debitSum){
             $gain = number_format($debitSum - $receivable_amount ,2,'.','');
         }
+
 
         if($currency_gain_loss_acc_id && ($gain > 0 || $loss > 0))
         {
@@ -720,8 +722,6 @@ class ApparelInvoiceController extends Controller
             $debitSum += $loss;
             $creditSum += $gain;
         }
-
-        dd(number_format($debitSum,2,'.',''), number_format($creditSum,2,'.',''),$item_data);
 
         if (number_format($debitSum,2,'.','') != number_format($creditSum,2,'.','')) {
 

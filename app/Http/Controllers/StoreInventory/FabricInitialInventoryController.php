@@ -100,7 +100,7 @@ class FabricInitialInventoryController extends Controller
                 'gi.status as gate_in_status',
                 'gi.grn_status',
                 'gi.packing_status',
-                'gi.color_source'
+                'gi.color_source','gi.id as gi_id'
             )
             ->leftJoin('mbmcomm.import_master AS im', 'im.id', 'gi.import_master_id')
             ->where('gi.status', '>', 0)
@@ -1486,7 +1486,7 @@ class FabricInitialInventoryController extends Controller
 
                 return $roll;
             })->groupBy('aw_clr_code');
-            
+
         $filename = $rolls_data->first()->first()->package . '-pkg-' . preg_replace('/[\/\\\\&$@#,.]/', '', $rolls_data->first()->first()->challan_no) . '-head-cut';
         $filename .= '.xlsx';
 
@@ -1537,15 +1537,47 @@ class FabricInitialInventoryController extends Controller
         DB::beginTransaction();
         try {
             $gateIn = DB::table('mbm_store_inventory.gate_in as g')
-            ->join('mbmcomm.import_master as m','g.import_master_id','m.id')
-            ->join('mbmcomm.btb_master as b','m.btb_master_id','b.id')
-            ->join('mr_supplier as s','b.mr_supplier_id','s.sup_id')
-            ->selectRaw("g.id,g.challan_no,g.unit_id,g.import_master_id,g.receive_date,g.package,g.pkg_uom_id,m.transp_doc_no1 as bl_no,b.lc_number,
-            s.sup_name,m.provision_data,m.delivery,m.transp_doc_date as bl_date,m.acceptance_amount")
+            ->join('mr_supplier as s','g.mr_supplier_id','s.sup_id')
+            ->selectRaw("g.id,g.challan_no,g.unit_id,g.import_master_id,g.receive_date,g.package,g.pkg_uom_id, s.sup_name")
             ->where('g.id',$id)
             ->first();
 
-            $provision_cnf_charges = $gateIn->provision_data ? json_decode($gateIn->provision_data) : [];
+            if($gateIn->import_master_id)
+            {
+                $import_data = DB::table('mbmcomm.import_master as m')
+                ->leftJoin('mbmcomm.btb_master as b','m.btb_master_id','b.id')
+                ->leftJoin('mbmcomm.cm_bank_acceptance_imp as i','m.cm_bank_acpt_id','i.id')
+                ->where('m.id',$gateIn->import_master_id)
+                ->selectRaw("m.transp_doc_no1 as bl_no,b.lc_number,m.delivery,m.transp_doc_date as bl_date,m.acceptance_amount,i.acceptance_comm,m.btb_master_id")
+                ->first();
+
+                $import_child_pi = DB::table('mbmcomm.import_child as ic')
+                ->join('mbmcomm.import_child_pi as icp','icp.import_child_id','ic.id')
+                ->join('mr_cat_item as mci','icp.mr_cat_item_id','mci.id')
+                ->join('cm_pi_details as cpd','icp.cm_pi_details_id','cpd.id')
+                ->where('ic.import_id',$gateIn->import_master_id)
+                ->select('icp.imp_value','icp.qty','icp.cm_pi_details_id','icp.mr_cat_item_id','cpd.order_id','cpd.mr_order_bom_costing_booking_id','cpd.bom_type',
+                'icp.cm_pi_master_id',DB::raw("CASE WHEN icp.mr_cat_item_mcat_id = 1 THEN 1 ELSE 2 END as mr_cat_item_mcat_id"),'mci.inventory_account_id','cpd.consumption')
+                ->get();
+
+                $pi_ids = $import_child_pi->pluck('cm_pi_master_id')->unique()->all();
+
+                $lc_charges = DB::table('mbmcomm.btb_child_pi as bcp')
+                ->join('mbmcomm.btb_child as bc','bcp.btb_child_id','bc.id')
+                ->whereIn('bcp.cm_pi_master_id',$pi_ids)
+                ->where('bcp.btb_master_id',$import_data->btb_master_id)
+                ->groupBy('bcp.btb_child_id')
+                ->pluck('lc_charge','bcp.btb_child_id')
+                ->toArray();
+
+                $total_insurance_charge = DB::table('mbmcomm.btb_child_insurance')->whereIn('btb_child_id',array_keys($lc_charges))->sum('insurance_charge');
+                $total_lc_charge = array_sum(array_values($lc_charges));
+
+
+            }else{
+
+            }
+
             $document_amount = $gateIn->acceptance_amount;
 
             $gateInRolls = DB::table('mbm_store_inventory.fabric_color_rolls')->where('gi_id',$id)->selectRaw("inv_yds,gi_order_id,gi_clr_id,gi_pi_id,CONCAT_WS('_',gi_order_id,gi_clr_id,gi_pi_id) as group_key")->get();
@@ -1557,7 +1589,7 @@ class FabricInitialInventoryController extends Controller
             // ->selectRaw("")
             // ->get();
 
-
+// dd('ok');
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();
@@ -1634,4 +1666,6 @@ class FabricInitialInventoryController extends Controller
             return response()->json(['status' => 'error', 'message' => $exception->getMessage()], 400);
         }
     }
+
+
 }

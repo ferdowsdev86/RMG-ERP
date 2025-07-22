@@ -721,7 +721,7 @@ class ApparelInvoiceController extends Controller
             $creditSum += $gain;
         }
 
-
+        dd(number_format($debitSum,2,'.',''), number_format($creditSum,2,'.',''),$item_data);
 
         if (number_format($debitSum,2,'.','') != number_format($creditSum,2,'.','')) {
 

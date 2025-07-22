@@ -95,7 +95,7 @@
                                     </template>
                                     <template v-else>
                                         To Address : <br />
-                                        <template v-if="parseInt(resultData.master_data.challan_type) === 1">
+                                        <template v-if="parseInt(resultData.master_data.challan_type) === 1 || parseInt(resultData.master_data.challan_type) === 5">
                                             <template v-if="parseInt(resultData.master_data.to_unit_id) === -1">
                                             {{ resultData.master_data.to_address }}
                                             </template>
@@ -112,6 +112,9 @@
                                                         resultData.master_data.destination_telephone
                                                 }}
                                             </template>
+                                        </template>
+                                        <template v-if="parseInt(resultData.master_data.challan_type) === 6">
+                                            {{ resultData.master_data.destination_address }}
                                         </template>
                                         <template v-else>
                                             {{ resultData.master_data.to_address }}
@@ -337,7 +340,7 @@
                                 </tr>
                             </tbody>
                         </table>
-                        <table v-if="[2,4,5].includes(parseInt(resultData.master_data.challan_type))"
+                        <table v-if="[2,4,5,6].includes(parseInt(resultData.master_data.challan_type))"
                             class="table table-sm table-bordered table-hover mt-2" style="display: table" >
                             <thead>
                                 <tr style="background: aliceblue">

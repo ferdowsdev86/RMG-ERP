@@ -251,7 +251,7 @@
                                                                 </span>
 
                                                                 <!-- Show "..." if not expanded and there's more -->
-                                                                <span v-if="!expandedRows[row_index] && row.po_numbers.length > 2">
+                                                                <span v-if="!expandedRows[row_index] && row.po_numbers?.length > 2">
                                                                     <a href="#" @click="toggleRow(row)"> ...</a>
                                                                 </span>
 
@@ -287,7 +287,7 @@
                                                                         <span class="text-black">Clone</span>
                                                                     </a>
 
-                                                                    <template v-if="![2,4,5].includes(parseInt(row.challan_type))">
+                                                                    <template v-if="![2,4,5,6].includes(parseInt(row.challan_type))">
                                                                         <a v-if="parseInt(row.dispatch_status) !== 1 && attributes.edit || attributes.user_id === row.created_by" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="edit(row.id)">
                                                                             <i class="ace-icon fa fa-pencil bigger-120"></i>
                                                                             <span class="text-black">Edit </span>
@@ -435,7 +435,7 @@ import moment from "moment-timezone";
                 checkPerPage: "",
                 oldRowIndex: "",
                 challan_types:[{key:'Export', value:0},{key:'General',value:1},{key:'Wash',value:2},{key:'Rewash',value:4}
-                ,{key:'GSL production',value:5}
+                ,{key:'GSL production',value:5},{key:'Outside Wash',value:6}
             ],
                 showPerPage: [10, 20, 30, 50, 100, "All"],
                 dataUrl: window.location.origin + "/production/newchallan/challan_list",
@@ -806,10 +806,16 @@ import moment from "moment-timezone";
                 // this.$set(this.expandedRows, index, !this.expandedRows[index]);
             },
             getVisibleValues(row, index) {
+                // if (this.expandedRows[index]) {
+                //     return row.po_numbers;
+                // }
+                // return row.po_numbers.slice(0, 2);
+                const poNumbers = Array.isArray(row.po_numbers) ? row.po_numbers : [];
+
                 if (this.expandedRows[index]) {
-                    return row.po_numbers;
+                    return poNumbers;
                 }
-                return row.po_numbers.slice(0, 2);
+                return poNumbers.slice(0, 2);
             },
             poModalClose(){
                 this.poNumbersModal = false;

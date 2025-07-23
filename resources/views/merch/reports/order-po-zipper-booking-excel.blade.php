@@ -135,7 +135,7 @@
         @endif
         <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Size</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Measurement <br>
-            @if (buyer_id == 51)
+            @if ($buyer_id == 51)
                 ( cm ) 
             @else
                 ( in )

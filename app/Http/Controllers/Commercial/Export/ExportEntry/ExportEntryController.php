@@ -370,6 +370,13 @@ class ExportEntryController extends Controller
                     $total_actual_invoice_value = $request->total_actual_invoice_value;
                 }
             }
+            $type = null;
+            if($request->buyer_id == 68 && in_array($request->country_id,[283,30,99,167,223])) //68=Levis and BRASIL,Brazil,India,Pakistan,Turkey
+            {
+                $type=1;
+            }elseif (in_array($request->buyer_id,[51,157,159])) {//OVS,ITX,UCB
+               $type=1;
+            }
             $collection = collect($request->all())->only([
                  "invoice_date", "exp_no", "exp_date", "ship_mode_id", "port_of_loading", "inco_term_id", "country_id",
                 "fabric_description", "garment_description", "mr_port_id", "total_po_qty", "pli_discount", "spl_discount", "total_discount_amount","discount_remarks",
@@ -391,6 +398,7 @@ class ExportEntryController extends Controller
                 'ref_unit_id' => $ref_unit_id,
                 'actual_invoice_value' => $actual_invoice_value,
                 'total_actual_invoice_value' => $total_actual_invoice_value,
+                'type' => $type
 
             ])->all();
 
@@ -805,6 +813,13 @@ class ExportEntryController extends Controller
 
                     }
                 }
+                $type = null;
+                if($request->buyer_id == 68 && in_array($request->country_id,[283,30,99,167,223])) //68=Levis and BRASIL,Brazil,India,Pakistan,Turkey
+                {
+                    $type=1;
+                }elseif (in_array($request->buyer_id,[51,157,159])) {//OVS,ITX,UCB
+                $type=1;
+                }
                 $collection = collect($request->all())->only([
                     "invoice_date", "exp_no", "exp_date", "ship_mode_id", "inco_term_id", "country_id", "port_of_loading",
                     "fabric_description", "garment_description", "mr_port_id", "total_po_qty", "pli_discount", "spl_discount", "total_discount_amount","discount_remarks",
@@ -822,6 +837,7 @@ class ExportEntryController extends Controller
                     'ref_unit_id' => $ref_unit_id,
                     'actual_invoice_value' => $actual_invoice_value,
                     'total_actual_invoice_value' => $total_actual_invoice_value,
+                     'type' => $type
                 ])->all();
                 // $export_old_po = collect($export->export_po)->pluck('mr_purchase_order_id')->all();
                 if ($export->update($collection)) {

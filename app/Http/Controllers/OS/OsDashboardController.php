@@ -15,36 +15,71 @@ class OsDashboardController extends Controller
         try {
             // as off
             $ordQuery = DB::table('mbm_os.os_order_color as oc')
-                ->select('o.mr_order_code', 'o.os_order_code', 'o.os_unit_id', 'o.order_qty', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty'
+                ->select(
+                    'o.mr_order_code', 'o.os_order_code', 'o.os_unit_id',
+                    'o.order_qty', 'o.category',
+                    'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty',
+                    'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty',
+                    'oc.packing_qty', 'oc.ship_qty'
                 )
-                ->leftJoin('mbm_os.os_orders as o', 'o.id', 'oc.os_order_id')
+                ->leftJoin('mbm_os.os_orders as o', 'o.id', '=', 'oc.os_order_id')
                 ->where('oc.status', 1)
                 ->where('o.status', 1);
-            if(isset($request->month_year) && $request->month_year != ''){
+
+            // Optional month/year filter
+            if (!empty($request->month_year)) {
                 $ordQuery->where('o.month_year', $request->month_year);
             }
-            $getOrd = $ordQuery->cursor();
 
-            $collection = collect($getOrd);
-            
-            // as off order wise summary
-            $summary = $this->generateSummary($collection);
-            // dd($summary);
-            $buyerNames = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
-            $unitNames  = DB::table('mbm_os.os_units')->pluck('shortcode', 'id');
-            
-            $groupedData = $collection->groupBy('os_unit_id')->mapWithKeys(function ($unitOrders, $unitId) use ($unitNames) {
-                return [$unitId => [
-                    'name'    => $unitNames[$unitId] ?? null,
-                    'unit_id' => $unitId,
-                    'summary' => $this->generateSummary($unitOrders)
-                ]];
+            // Fetch data
+            $orders = collect($ordQuery->get());
+
+            // Overall summary
+            $summary = $this->generateSummary($orders);
+
+            // Unit names
+            $unitNames = DB::table('mbm_os.os_units')->pluck('shortcode', 'id');
+
+            // Prepare default categories
+            $defaultCategories = collect([
+                1 => 'UnOfficial',
+                2 => 'Official'
+            ]);
+
+            // Group by category, fallback to empty if not exists
+            $categoryWiseData = $defaultCategories->map(function ($categoryName, $catId) use ($orders, $unitNames) {
+                $groupedOrders = $orders->where('category', $catId);
+
+                // Group by unit
+                $unitData = $groupedOrders->groupBy('os_unit_id')->map(function ($unitOrders, $unitId) use ($unitNames) {
+                    return [
+                        'name'    => $unitNames[$unitId] ?? 'Unknown Unit',
+                        'unit_id' => $unitId,
+                        'summary' => $this->generateSummary($unitOrders),
+                    ];
+                })->values();
+
+                return [
+                    'name'    => $categoryName,
+                    'cat_id'  => $catId,
+                    'data'    => $unitData,
+                    'summary' => $this->generateSummary($groupedOrders),
+                ];
             })->values();
+
+            // dd($categoryWiseData);
+            // $groupedData = $collection->groupBy('os_unit_id')->mapWithKeys(function ($unitOrders, $unitId) use ($unitNames) {
+            //     return [$unitId => [
+            //         'name'    => $unitNames[$unitId] ?? null,
+            //         'unit_id' => $unitId,
+            //         'summary' => $this->generateSummary($unitOrders)
+            //     ]];
+            // })->values();
 
             $data['type'] = 'success';
             $data['values'] = [
                 'summary' => $summary,
-                'data' => $groupedData->values(),
+                'data' => $categoryWiseData,
             ];
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();   
@@ -57,34 +92,63 @@ class OsDashboardController extends Controller
         $data['type'] = 'error';
         try {
             $ordQuery = DB::table('mbm_os.os_daily_productions as oc')
-                ->select('o.mr_order_code', 'o.os_order_code', 'o.os_unit_id', 'o.order_qty', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty'
+                ->select('o.mr_order_code', 'o.os_order_code', 'o.os_unit_id', 'o.order_qty', 'o.category', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty'
                 )
                 ->leftJoin('mbm_os.os_orders as o', 'o.id', 'oc.os_order_id')
                 ->where('o.status', 1);
             if(isset($request->prod_date) && $request->prod_date != ''){
                 $ordQuery->where('oc.prod_date', $request->prod_date);
             }
-            $getOrd = $ordQuery->cursor();
 
-            $collection = collect($getOrd);
-            // as off order wise summary
-            $summary = $this->generateSummary($collection);
-            
-            $buyerNames = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
-            $unitNames  = DB::table('mbm_os.os_units')->pluck('shortcode', 'id');
-            
-            $groupedData = $collection->groupBy('os_unit_id')->mapWithKeys(function ($unitOrders, $unitId) use ($unitNames) {
+            // Fetch data
+            $orders = collect($ordQuery->get());
+
+            // Overall summary
+            $summary = $this->generateSummary($orders);
+
+            // Unit names
+            $unitNames = DB::table('mbm_os.os_units')->pluck('shortcode', 'id');
+
+            // Prepare default categories
+            $defaultCategories = collect([
+                1 => 'UnOfficial',
+                2 => 'Official'
+            ]);
+
+            // Group by category, fallback to empty if not exists
+            $categoryWiseData = $defaultCategories->map(function ($categoryName, $catId) use ($orders, $unitNames) {
+                $groupedOrders = $orders->where('category', $catId);
+
+                // Group by unit
+                $unitData = $groupedOrders->groupBy('os_unit_id')->map(function ($unitOrders, $unitId) use ($unitNames) {
+                    return [
+                        'name'    => $unitNames[$unitId] ?? 'Unknown Unit',
+                        'unit_id' => $unitId,
+                        'summary' => $this->generateSummary($unitOrders),
+                    ];
+                })->values();
+
+                return [
+                    'name'    => $categoryName,
+                    'cat_id'  => $catId,
+                    'data'    => $unitData,
+                    'summary' => $this->generateSummary($groupedOrders),
+                ];
+            })->values();
+            // dd($categoryWiseData);
+            /*$groupedData = $collection->groupBy('os_unit_id')->mapWithKeys(function ($unitOrders, $unitId) use ($unitNames) {
                 return [$unitId => [
                     'name'    => $unitNames[$unitId] ?? null,
                     'unit_id' => $unitId,
                     'summary' => $this->generateSummary($unitOrders)
                 ]];
-            })->values();
+            })->values();*/
 
             $data['type'] = 'success';
             $data['values'] = [
                 'summary' => $summary,
-                'data' => $groupedData->values(),
+                'data' => $categoryWiseData,
+                // 'data' => $groupedData->values(),
             ];
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();   
@@ -99,13 +163,15 @@ class OsDashboardController extends Controller
         try {
             $ordQuery = DB::table('mbm_os.os_orders as o')
                 ->select(
-                    'o.id as order_id', 'o.os_unit_id', 'o.os_order_code', 'o.mr_order_code', 'o.buyer_id', 'o.style', 'o.season', 'o.product_type', 'o.order_qty', 'o.month_year', 'o.odd', 'o.pcd', 'o.cm', 'o.type', 'o.order_fob', 'oc.delivery_date', 'oc.clr_id', 'oc.po_no', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty',
+                    'o.id as order_id', 'o.os_unit_id', 'o.os_order_code', 'o.category', 'o.mr_order_code', 'o.buyer_id', 'o.style', 'o.season', 'o.product_type', 'o.order_qty', 'o.month_year', 'o.odd', 'o.pcd', 'o.cm', 'o.type', 'o.order_fob', 'oc.delivery_date', 'oc.clr_id', 'oc.po_no', 'oc.clr_qty', 'oc.cutting_qty', 'oc.sewing_qty', 'oc.wash_send', 'oc.wash_qty', 'oc.finish_qty', 'oc.packing_qty', 'oc.ship_qty',
                     DB::raw('o.order_qty * o.order_fob as fob'),
                     DB::raw('o.order_qty * o.cm as ord_cm'),
                     DB::raw("CONCAT(o.id, '-', oc.clr_id, '-', 'oc.po_id') as ord_clr")
                 )
                 ->leftJoin('mbm_os.os_order_color as oc', 'o.id', '=', 'oc.os_order_id')
-                ->where('o.status', 1);
+                ->where('o.status', 1)
+                ->where('oc.status', 1)
+                ->where('o.category', $request->category);
 
             if (!empty($request->unit_id)) {
                 $ordQuery->where('o.os_unit_id', $request->unit_id);

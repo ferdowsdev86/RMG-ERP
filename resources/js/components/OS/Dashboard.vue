@@ -114,7 +114,64 @@
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-6 pr-0">
+                <div v-if="result.data.length > 0" v-for="categoryData in result.data" class="col p-1">
+                    <div class="panel">
+                        <div class="panel-heading"><h4 class="">{{ categoryData.name }} Production Status As Off Today</h4></div>
+                        <div class="panel-body table-responsive">
+                            <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100 mb-1">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center bg-custom text-white">SL</th>
+                                        <th class="text-center bg-custom text-white">GSL Unit</th>
+                                        <th nowrap class="text-center bg-custom text-white">Order Qty</th>
+                                        <th nowrap class="text-center bg-custom text-white">Color Qty</th>
+                                        <th class="text-center bg-custom text-white">Cutting</th>
+                                        <th class="text-center bg-custom text-white">Sewing</th>
+                                        <th class="text-center bg-custom text-white">Wash Send</th>
+                                        <th class="text-center bg-custom text-white">Wash Receive</th>
+                                        <th class="text-center bg-custom text-white">Finishing</th>
+                                        <th class="text-center bg-custom text-white">Packing</th>
+                                        <th class="text-center bg-custom text-white">Shipment</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    <template v-if="categoryData.data.length > 0">
+                                        <tr v-for="(item, index) in categoryData.data" :key="index">
+                                            <td data-label="SL" class="text-center">{{ ++index }}</td>
+                                            <td data-label="Buyer" class="nowrap text-center">{{ item.name }}</td>
+                                            <td data-label="Cutting" class="text-center cursor-pointer text-primary" @click="onClickDetails(categoryData.cat_id, item.unit_id)">{{ item.summary.total_order }}</td>
+                                            <td data-label="Cutting" class="text-center cursor-pointer text-primary" @click="onClickDetails(categoryData.cat_id, item.unit_id)">{{ item.summary.total_clr_qty }}</td>
+                                            <td data-label="Cutting" class="text-center cursor-pointer text-primary" @click="onClickDetails(categoryData.cat_id, item.unit_id)">{{ item.summary.total_cutting }}</td>
+                                            <td data-label="Sewing" class="text-center cursor-pointer text-primary" @click="onClickDetails(categoryData.cat_id, item.unit_id)">{{ item.summary.total_sewing }}</td>
+                                            <td data-label="Wash Send" class="text-center cursor-pointer text-primary" @click="onClickDetails(categoryData.cat_id, item.unit_id)">{{ item.summary.total_wash_send }}</td>
+                                            <td data-label="Wash Receive" class="text-center cursor-pointer text-primary" @click="onClickDetails(categoryData.cat_id, item.unit_id)">{{ item.summary.total_wash }}</td>
+                                            <td data-label="Finishing" class="text-center cursor-pointer text-primary" @click="onClickDetails(categoryData.cat_id, item.unit_id)">{{ item.summary.total_finish }}</td>
+                                            <td data-label="Shipment" class="text-center cursor-pointer text-primary" @click="onClickDetails(categoryData.cat_id, item.unit_id)">{{ item.summary.total_packing }}</td>
+                                            <td data-label="Shipment" class="text-center cursor-pointer text-primary" @click="onClickDetails(categoryData.cat_id, item.unit_id)">{{ item.summary.total_ship }}</td>
+                                        </tr>
+                                        <tr v-if="categoryData.data.length > 1">
+                                            <td colspan="2" class="font-weight-bold">Total</td>
+                                            <td data-label="Cutting" @click="onClickDetails(categoryData.cat_id)" class="text-center cursor-pointer text-primary font-weight-bold">{{ categoryData.summary.total_order }}</td>
+                                            <td data-label="Cutting" @click="onClickDetails(categoryData.cat_id)" class="text-center cursor-pointer text-primary font-weight-bold">{{ categoryData.summary.total_clr_qty }}</td>
+                                            <td data-label="Sewing" @click="onClickDetails(categoryData.cat_id)" class="text-center cursor-pointer text-primary font-weight-bold">{{ categoryData.summary.total_cutting }}</td>
+                                            <td data-label="Washing" @click="onClickDetails(categoryData.cat_id)" class="text-center cursor-pointer text-primary font-weight-bold">{{ categoryData.summary.total_sewing }}</td>
+                                            <td data-label="Finishing" @click="onClickDetails(categoryData.cat_id)" class="text-center cursor-pointer text-primary font-weight-bold">{{ categoryData.summary.total_wash_send }}</td>
+                                            <td data-label="Finishing" @click="onClickDetails(categoryData.cat_id)" class="text-center cursor-pointer text-primary font-weight-bold">{{ categoryData.summary.total_wash }}</td>
+                                            <td data-label="Shipment" @click="onClickDetails(categoryData.cat_id)" class="text-center cursor-pointer text-primary font-weight-bold">{{ categoryData.summary.total_finish }}</td>
+                                            <td data-label="Shipment" @click="onClickDetails(categoryData.cat_id)" class="text-center cursor-pointer text-primary font-weight-bold">{{ categoryData.summary.total_packing }}</td>
+                                            <td data-label="Shipment" @click="onClickDetails(categoryData.cat_id)" class="text-center cursor-pointer text-primary font-weight-bold">{{ categoryData.summary.total_ship }}</td>
+                                        </tr>
+                                    </template>
+                                    <tr v-else>
+                                        <td colspan="11" class="text-center">No data found!</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="col pr-0">
                     <div class="panel">
                         <div class="panel-heading"><h4 class="">Production Status As Off Today</h4></div>
                         <div class="panel-body table-responsive">
@@ -136,34 +193,7 @@
                                 </thead>
 
                                 <tbody>
-                                    <template v-if="result.data.length > 0">
-                                        <tr v-for="(item, index) in result.data" :key="index">
-                                            <td data-label="SL" class="text-center">{{ ++index }}</td>
-                                            <td data-label="Buyer" class="nowrap text-center">{{ item.name }}</td>
-                                            <td data-label="Cutting" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_order }}</td>
-                                            <td data-label="Cutting" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_clr_qty }}</td>
-                                            <td data-label="Cutting" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_cutting }}</td>
-                                            <td data-label="Sewing" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_sewing }}</td>
-                                            <td data-label="Wash Send" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_wash_send }}</td>
-                                            <td data-label="Wash Receive" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_wash }}</td>
-                                            <td data-label="Finishing" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_finish }}</td>
-                                            <td data-label="Shipment" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_packing }}</td>
-                                            <td data-label="Shipment" class="text-center cursor-pointer text-primary" @click="onClickDetails(item.unit_id)">{{ item.summary.total_ship }}</td>
-                                        </tr>
-                                        <tr v-if="result.data.length > 1">
-                                            <td colspan="2" class="font-weight-bold">Total</td>
-                                            <td data-label="Cutting" @click="onClickDetails()" class="text-center cursor-pointer text-primary font-weight-bold">{{ result.summary.total_order }}</td>
-                                            <td data-label="Cutting" @click="onClickDetails()" class="text-center cursor-pointer text-primary font-weight-bold">{{ result.summary.total_clr_qty }}</td>
-                                            <td data-label="Sewing" @click="onClickDetails()" class="text-center cursor-pointer text-primary font-weight-bold">{{ result.summary.total_cutting }}</td>
-                                            <td data-label="Washing" @click="onClickDetails()" class="text-center cursor-pointer text-primary font-weight-bold">{{ result.summary.total_sewing }}</td>
-                                            <td data-label="Finishing" @click="onClickDetails()" class="text-center cursor-pointer text-primary font-weight-bold">{{ result.summary.total_wash_send }}</td>
-                                            <td data-label="Finishing" @click="onClickDetails()" class="text-center cursor-pointer text-primary font-weight-bold">{{ result.summary.total_wash }}</td>
-                                            <td data-label="Shipment" @click="onClickDetails()" class="text-center cursor-pointer text-primary font-weight-bold">{{ result.summary.total_finish }}</td>
-                                            <td data-label="Shipment" @click="onClickDetails()" class="text-center cursor-pointer text-primary font-weight-bold">{{ result.summary.total_packing }}</td>
-                                            <td data-label="Shipment" @click="onClickDetails()" class="text-center cursor-pointer text-primary font-weight-bold">{{ result.summary.total_ship }}</td>
-                                        </tr>
-                                    </template>
-                                    <tr v-else>
+                                    <tr>
                                         <td colspan="11" class="text-center">No data found!</td>
                                     </tr>
                                 </tbody>
@@ -171,9 +201,11 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-sm-6">
+            </div>
+            <div class="row">
+                <div v-if="result.data.length > 0" v-for="categoryData in today_result.data"  class="col p-1">
                     <div class="panel">
-                        <div class="panel-heading"><h4 class="">Production Status Today({{ daily_prod_date }})</h4></div>
+                        <div class="panel-heading"><h4 class="">{{ categoryData.name }} Production Status Today({{ daily_prod_date }})</h4></div>
                         <div class="panel-body table-responsive">
                             <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100 mb-1">
                                 <thead>
@@ -196,8 +228,8 @@
                                     <tr v-if="today_result.loader">
                                         <td colspan="11"><h4 class="text-center">Loading...</h4></td>
                                     </tr>
-                                    <template v-else-if="today_result.data.length > 0">
-                                        <tr v-for="(item, index) in today_result.data" :key="index">
+                                    <template v-else-if="categoryData.data.length > 0">
+                                        <tr v-for="(item, index) in categoryData.data" :key="index">
                                             <td data-label="SL" class="text-center">{{ ++index }}</td>
                                             <td data-label="Buyer" class="nowrap text-center">{{ item.name }}</td>
                                             <td data-label="Cutting" class="text-center">{{ item.summary.total_order }}</td>
@@ -210,20 +242,50 @@
                                             <td data-label="Shipment" class="text-center">{{ item.summary.total_packing }}</td>
                                             <td data-label="Shipment" class="text-center">{{ item.summary.total_ship }}</td>
                                         </tr>
-                                        <tr v-if="today_result.data.length > 1">
+                                        <tr v-if="categoryData.data.length > 1">
                                             <td colspan="2" class="font-weight-bold">Total</td>
-                                            <td data-label="Cutting" class="text-center font-weight-bold">{{ today_result.summary.total_order }}</td>
-                                            <td data-label="Cutting" class="text-center font-weight-bold">{{ today_result.summary.total_clr_qty }}</td>
-                                            <td data-label="Sewing" class="text-center font-weight-bold">{{ today_result.summary.total_cutting }}</td>
-                                            <td data-label="Washing" class="text-center font-weight-bold">{{ today_result.summary.total_sewing }}</td>
-                                            <td data-label="Finishing" class="text-center font-weight-bold">{{ today_result.summary.total_wash_send }}</td>
-                                            <td data-label="Finishing" class="text-center font-weight-bold">{{ today_result.summary.total_wash }}</td>
-                                            <td data-label="Shipment" class="text-center font-weight-bold">{{ today_result.summary.total_finish }}</td>
-                                            <td data-label="Shipment" class="text-center font-weight-bold">{{ today_result.summary.total_packing }}</td>
-                                            <td data-label="Shipment" class="text-center font-weight-bold">{{ today_result.summary.total_ship }}</td>
+                                            <td data-label="Cutting" class="text-center font-weight-bold">{{ categoryData.summary.total_order }}</td>
+                                            <td data-label="Cutting" class="text-center font-weight-bold">{{ categoryData.summary.total_clr_qty }}</td>
+                                            <td data-label="Sewing" class="text-center font-weight-bold">{{ categoryData.summary.total_cutting }}</td>
+                                            <td data-label="Washing" class="text-center font-weight-bold">{{ categoryData.summary.total_sewing }}</td>
+                                            <td data-label="Finishing" class="text-center font-weight-bold">{{ categoryData.summary.total_wash_send }}</td>
+                                            <td data-label="Finishing" class="text-center font-weight-bold">{{ categoryData.summary.total_wash }}</td>
+                                            <td data-label="Shipment" class="text-center font-weight-bold">{{ categoryData.summary.total_finish }}</td>
+                                            <td data-label="Shipment" class="text-center font-weight-bold">{{ categoryData.summary.total_packing }}</td>
+                                            <td data-label="Shipment" class="text-center font-weight-bold">{{ categoryData.summary.total_ship }}</td>
                                         </tr>
                                     </template>
                                     <tr v-else>
+                                        <td colspan="11" class="text-center">No data found!</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="col">
+                    <div class="panel">
+                        <div class="panel-heading"><h4 class="">Production Status Today({{ daily_prod_date }})</h4></div>
+                        <div class="panel-body table-responsive">
+                            <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100 mb-1">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center bg-custom text-white">SL</th>
+                                        <th class="text-center bg-custom text-white">GSL Unit</th>
+                                        <th nowrap class="text-center bg-custom text-white">Order Qty</th>
+                                        <th nowrap class="text-center bg-custom text-white">Color Qty</th>
+                                        <th class="text-center bg-custom text-white">Cutting</th>
+                                        <th class="text-center bg-custom text-white">Sewing</th>
+                                        <th class="text-center bg-custom text-white">Wash Send</th>
+                                        <th class="text-center bg-custom text-white">Wash Receive</th>
+                                        <th class="text-center bg-custom text-white">Finishing</th>
+                                        <th class="text-center bg-custom text-white">Packing</th>
+                                        <th class="text-center bg-custom text-white">Shipment</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    <tr>
                                         <td colspan="11" class="text-center">No data found!</td>
                                     </tr>
                                 </tbody>
@@ -465,13 +527,14 @@ export default {
                 $('.app-loader').hide(); 
             })
         },
-        async onClickDetails(unit_id = null){
+        async onClickDetails(category, unit_id = null, date = null){
             // console.log(unit_id);
             $("#right_modal_common").modal('show');
             this.modalLoading = true;
             let data = {
-                'unit_id': unit_id,
-                'month_year': this.fields.month_year,
+                category: category,
+                unit_id: unit_id,
+                month_year: this.fields.month_year,
             };
 
             await axios.get(this.url + '/os-dashboard-details-data', {

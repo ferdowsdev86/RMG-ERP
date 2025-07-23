@@ -1382,7 +1382,7 @@ class BundleCutController extends Controller
             $pdf = Pdf::loadView('production_tracking.report.bundle-cut-statement-pdf', compact('stData', 'sizes', 'po_data', 'bundle'))
                 ->setPaper('A4', 'landscape');
 
-            return $pdf->stream('cutting-statement-'.$bundle->code.'.pdf');
+            return $pdf->download('cutting-statement-'.$bundle->code.'.pdf');
         } catch (\Exception $e) {
             return response()->json([
                 'type' => 'error',

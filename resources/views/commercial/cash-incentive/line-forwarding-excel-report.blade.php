@@ -10,6 +10,7 @@
             <td style="text-align:center;font-weight:bold;border:1px solid black;">SL</td>
             <td style="text-align:center;font-weight:bold;border:1px solid black;">Invoice No.</td>
             <td style="text-align:center;font-weight:bold;border:1px solid black;">Invoice Dt.</td>
+            <td style="text-align:center;font-weight:bold;border:1px solid black;">Style No.</td>
             <td style="text-align:center;font-weight:bold;border:1px solid black;">Shipping mode</td>
             <td style="font-weight:bold;border:1px solid black;">Forwarder</td>
             <td style="font-weight:bold;border:1px solid black;">BL No.</td>
@@ -25,6 +26,7 @@
             <td style="text-align:center;border:1px solid black;">{{ $key+1 }}</td>
             <td style="text-align:center;border:1px solid black;">{{ $invoice->invoice_no }}</td>
             <td style="text-align:center;border:1px solid black;">{{ $invoice->invdt }}</td>
+            <td style="text-align:left;border:1px solid black;">{{ $invoice->style_name }}</td>
             <td style="text-align:center;border:1px solid black;">{{ $invoice->shipping_mode }}</td>
             <td style="border:1px solid black;">{{ $invoice->forwarder_name }}</td>
             <td style="border:1px solid black;">{{ $invoice->bl_no }}</td>

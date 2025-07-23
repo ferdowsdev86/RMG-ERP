@@ -788,33 +788,35 @@
                                             <thead>
                                                 <tr>
                                                     <td style="text-align:center;font-weight:bold;">SL</td>
-                                                    <td style="text-align:center;font-weight:bold;">Invoice No.</td>
-                                                    <td style="text-align:center;font-weight:bold;">Invoice Dt.</td>
-                                                    <td style="text-align:center;font-weight:bold;">Shipping mode</td>
-                                                    <td style="text-align:center;font-weight:bold;">Forwarder</td>
-                                                    <td style="text-align:center;font-weight:bold;">BL No.</td>
-                                                    <td style="text-align:center;font-weight:bold;">ELC No.</td>
-                                                    <td style="text-align:center;font-weight:bold;">VSL Sail</td>
-                                                    <td style="text-align:center;font-weight:bold;">Shipping Company</td>
-                                                    <td style="text-align:center;font-weight:bold;">Container No.</td>
-                                                    <td style="text-align:center;font-weight:bold;">SB No</td>
-                                                    <td style="text-align:center;font-weight:bold;">SB Date</td>
+                                                    <td style="text-align:center;font-weight:bold;white-space: nowrap;">Invoice No.</td>
+                                                    <td style="text-align:center;font-weight:bold;white-space: nowrap;">Invoice Dt.</td>
+                                                    <td style="text-align:center;font-weight:bold;white-space: nowrap;">Style No.</td>
+                                                    <td style="text-align:center;font-weight:bold;white-space: nowrap;">Shipping mode</td>
+                                                    <td style="text-align:center;font-weight:bold;white-space: nowrap;">Forwarder</td>
+                                                    <td style="text-align:center;font-weight:bold;white-space: nowrap;">BL No.</td>
+                                                    <td style="text-align:center;font-weight:bold;white-space: nowrap;">ELC No.</td>
+                                                    <td style="text-align:center;font-weight:bold;white-space: nowrap;">VSL Sail</td>
+                                                    <td style="text-align:center;font-weight:bold;white-space: nowrap;">Shipping Company</td>
+                                                    <td style="text-align:center;font-weight:bold;white-space: nowrap;">Container No.</td>
+                                                    <td style="text-align:center;font-weight:bold;white-space: nowrap;">SB No</td>
+                                                    <td style="text-align:center;font-weight:bold;white-space: nowrap;">SB Date</td>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <tr v-for="(invoice, i) in viewData.invoices" :key="i">
-                                                    <td style="text-align:center;">{{ i+1 }}</td>
-                                                    <td style="text-align:center;">{{ invoice.invoice_no }}</td>
-                                                    <td style="text-align:center;">{{ invoice.invdt }}</td>
-                                                    <td style="text-align:center;">{{ invoice.shipping_mode }}</td>
-                                                    <td>{{ invoice.forwarder_name }}</td>
-                                                    <td>{{ invoice.bl_no }}</td>
-                                                    <td>{{ invoice.elc_no }}</td>
-                                                    <td style="text-align:center;">{{ invoice.vslsail }}</td>
-                                                    <td>{{ invoice.ship_company_name }}</td>
-                                                    <td>{{ invoice.container_no }}</td>
-                                                    <td>{{ invoice.ship_bill_no }}</td>
-                                                    <td>{{ invoice.ship_bill_date }}</td>
+                                                    <td style="text-align:center;vertical-align: top;">{{ i+1 }}</td>
+                                                    <td style="text-align:center;vertical-align: top;white-space: nowrap;">{{ invoice.invoice_no }}</td>
+                                                    <td style="text-align:center;vertical-align: top;white-space: nowrap;">{{ invoice.invdt }}</td>
+                                                    <td style="text-align:left;vertical-align: top;" v-html="invoice.style_name ? addNewLine(invoice.style_name) : null"></td>
+                                                    <td style="text-align:center;vertical-align: top;white-space: nowrap;">{{ invoice.shipping_mode }}</td>
+                                                    <td style="vertical-align: top;">{{ invoice.forwarder_name }}</td>
+                                                    <td style="vertical-align: top;white-space: nowrap;">{{ invoice.bl_no }}</td>
+                                                    <td style="vertical-align: top;white-space: nowrap;">{{ invoice.elc_no }}</td>
+                                                    <td style="text-align:center;vertical-align: top;white-space: nowrap;">{{ invoice.vslsail }}</td>
+                                                    <td style="vertical-align: top;">{{ invoice.ship_company_name }}</td>
+                                                    <td style="vertical-align: top;white-space: nowrap;">{{ invoice.container_no }}</td>
+                                                    <td style="vertical-align: top;white-space: nowrap;">{{ invoice.ship_bill_no }}</td>
+                                                    <td style="vertical-align: top;white-space: nowrap;">{{ invoice.ship_bill_date }}</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -856,532 +858,550 @@ import OracleFormKhaOnePercentModal from './OracleFormKhaOnePercentModal.vue';
 import OracleFormKhaOnePercent2pModal from './OracleFormKhaOnePercent2pModal.vue';
 
 export default {
-name: "OracleCashIncentive",
-components:{
-    OracleFormKaaFourPercentModal,
-    OracleFormKaaFourPercent2pModal,
-    OracleFormGhaFourPercentModal,
-    OracleFormGhaFourPercent2pModal,
+    name: "OracleCashIncentive",
+    components:{
+        OracleFormKaaFourPercentModal,
+        OracleFormKaaFourPercent2pModal,
+        OracleFormGhaFourPercentModal,
+        OracleFormGhaFourPercent2pModal,
 
-    OracleFormKaaOnePercentModal,
-    OracleFormKaaOnePercent2pModal,
-    OracleFormKhaOnePercentModal,
-    OracleFormKhaOnePercent2pModal,
+        OracleFormKaaOnePercentModal,
+        OracleFormKaaOnePercent2pModal,
+        OracleFormKhaOnePercentModal,
+        OracleFormKhaOnePercent2pModal,
 
-},
-props:['attributes'],
-data() {
-    return {
-        url: window.location.origin,
-        loading: true,
-        othersReportModal: false,
-        lineForwardingReportModal: false,
-        viewOracleFormKaaFourPercentModal:false,//4%
-        viewOracleFormKaaFourPercent2pModal:false,//4%
-        viewOracleFormGhaFourPercentModal:false,//4%
-        viewOracleFormGhaFourPercent2pModal:false,//4%
-        viewOracleFormKaaOnePercentModal:false,//1%
-        viewOracleFormKaaOnePercent2pModal:false,//1%
-        viewOracleFormKhaOnePercentModal:false,//1%
-        viewOracleFormKhaOnePercent2pModal:false,//1%
-        totalDesserts: 0,
-        options: {},
-        filterFileInput: '',
-        filterUnitInput: '',
-        filterBankInput: '',
+    },
+    props:['attributes'],
+    data() {
+        return {
+            url: window.location.origin,
+            loading: true,
+            othersReportModal: false,
+            lineForwardingReportModal: false,
+            viewOracleFormKaaFourPercentModal:false,//4%
+            viewOracleFormKaaFourPercent2pModal:false,//4%
+            viewOracleFormGhaFourPercentModal:false,//4%
+            viewOracleFormGhaFourPercent2pModal:false,//4%
+            viewOracleFormKaaOnePercentModal:false,//1%
+            viewOracleFormKaaOnePercent2pModal:false,//1%
+            viewOracleFormKhaOnePercentModal:false,//1%
+            viewOracleFormKhaOnePercent2pModal:false,//1%
+            totalDesserts: 0,
+            options: {},
+            filterFileInput: '',
+            filterUnitInput: '',
+            filterBankInput: '',
 
-        location:'',
-        search: "",
-        top: "0px",
-        left: "0px",
-        defaultOrder: "",
-        checkPerPage: "",
-        oldRowIndex: "",
-        showPerPage: [10,15, 20, 25, 30, 50, 100, "All"],
-        dataUrl: window.location.origin + "/commercial/cash-incentive/percentage-list-data",
-        options: {
-            loader: false,
-            title: "Custom Datatable",
-            responseData: [],
-            columns: [
-                {
-                    title: "SL",
-                    type: "sl",
-                    isVisible: true,
-                    orderable: true,
-                    textAlign: "center",
+            location:'',
+            search: "",
+            top: "0px",
+            left: "0px",
+            defaultOrder: "",
+            checkPerPage: "",
+            oldRowIndex: "",
+            showPerPage: [10,15, 20, 25, 30, 50, 100, "All"],
+            dataUrl: window.location.origin + "/commercial/cash-incentive/percentage-list-data",
+            options: {
+                loader: false,
+                title: "Custom Datatable",
+                responseData: [],
+                columns: [
+                    {
+                        title: "SL",
+                        type: "sl",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: "center",
+                    },
+                    {
+                        title: "ERP Code",
+                        type: "text",
+                        key: "code",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: "center",
+                    },
+                    {
+                        title: "Unit",
+                        type: "text",
+                        key: "unit_id",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: "center",
+                    },
+                    {
+                        title: "Buyer",
+                        type: "text",
+                        key: "buyer_id",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: "center",
+                    },
+                    {
+                        title: "Bank",
+                        type: "text",
+                        key: "lean_bank_id",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: "center",
+                    },
+                    {
+                        title: "File No.",
+                        type: "text",
+                        key: "file_no",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: "center",
+                    },
+                    {
+                        title: "Incentive Type",
+                        type: "text",
+                        key: "incentive_type",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: "center",
+                    },
+                    {
+                        title: "Total RIM Value ($)",
+                        type: "text",
+                        key: "total_rim_value",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: "right",
+                    },
+                    {
+                        title: "Total Incentive Value ($)",
+                        type: "text",
+                        key: "total_incentive_value",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: "right",
+                    },
+                    {
+                        title: "Bank Sub. Date",
+                        type: "text",
+                        key: "bs_dt",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign: "center",
+                    },
+                    {
+                        title: "Cert. Rcv. Date",
+                        type: "text",
+                        key: "cr_dt",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign: "center",
+                    },
+                    {
+                        title: "Fund Cr. Date",
+                        type: "text",
+                        key: "fc_dt",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign: "center",
+                    },
+                    {
+                        title: "Status",
+                        type: "text",
+                        key: "status",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: "center",
+                    },
+                    {
+                        title: "Action",
+                        type: "action",
+                        key: "actions",
+                        isVisible: true,
+                        orderable: false,
+                        componentName: "action-button",
+                        textAlign:'center'
+                    },
+                ],
+                meta: {},
+                links: {},
+                request: {
+                    per_page: 15,
+                    search: "",
+                    orderBy: "",
+                    orderDir: "",
                 },
-                {
-                    title: "ERP Code",
-                    type: "text",
-                    key: "code",
-                    isVisible: true,
-                    orderable: true,
-                    textAlign: "center",
+                exports: {
+                    csv: "",
+                    excel: "",
+                    pdf: "",
+                    print: "",
                 },
-                {
-                    title: "Unit",
-                    type: "text",
-                    key: "unit_id",
-                    isVisible: true,
-                    orderable: true,
-                    textAlign: "center",
+                filter: {
+                    code: "",
+                    file_no: "",
+                    buyer_id: "",
+                    unit_id: "",
+                    lean_bank_id: "",
+                    incentive_type: "",
+                    status: "",
                 },
-                {
-                    title: "Buyer",
-                    type: "text",
-                    key: "buyer_id",
-                    isVisible: true,
-                    orderable: true,
-                    textAlign: "center",
-                },
-                {
-                    title: "Bank",
-                    type: "text",
-                    key: "lean_bank_id",
-                    isVisible: true,
-                    orderable: true,
-                    textAlign: "center",
-                },
-                {
-                    title: "File No.",
-                    type: "text",
-                    key: "file_no",
-                    isVisible: true,
-                    orderable: true,
-                    textAlign: "center",
-                },
-                {
-                    title: "Incentive Type",
-                    type: "text",
-                    key: "incentive_type",
-                    isVisible: true,
-                    orderable: true,
-                    textAlign: "center",
-                },
-                {
-                    title: "Total RIM Value ($)",
-                    type: "text",
-                    key: "total_rim_value",
-                    isVisible: true,
-                    orderable: true,
-                    textAlign: "right",
-                },
-                {
-                    title: "Total Incentive Value ($)",
-                    type: "text",
-                    key: "total_incentive_value",
-                    isVisible: true,
-                    orderable: true,
-                    textAlign: "right",
-                },
-                {
-                    title: "Bank Sub. Date",
-                    type: "text",
-                    key: "bs_dt",
-                    isVisible: true,
-                    orderable: false,
-                    textAlign: "center",
-                },
-                {
-                    title: "Cert. Rcv. Date",
-                    type: "text",
-                    key: "cr_dt",
-                    isVisible: true,
-                    orderable: false,
-                    textAlign: "center",
-                },
-                {
-                    title: "Fund Cr. Date",
-                    type: "text",
-                    key: "fc_dt",
-                    isVisible: true,
-                    orderable: false,
-                    textAlign: "center",
-                },
-                {
-                    title: "Status",
-                    type: "text",
-                    key: "status",
-                    isVisible: true,
-                    orderable: true,
-                    textAlign: "center",
-                },
-                {
-                    title: "Action",
-                    type: "action",
-                    key: "actions",
-                    isVisible: true,
-                    orderable: false,
-                    componentName: "action-button",
-                    textAlign:'center'
-                },
-            ],
-            meta: {},
-            links: {},
-            request: {
-                per_page: 15,
-                search: "",
-                orderBy: "",
-                orderDir: "",
             },
-            exports: {
-                csv: "",
-                excel: "",
-                pdf: "",
-                print: "",
+            tableData: [],
+            viewData:{
+                total_rim_value:0,
+                total_fread_value:0,
+                total_insurance_value:0,
+                total_net_fob_value:0,
+                total_incentive_value:0,
             },
-            filter: {
-                code: "",
-                file_no: "",
-                buyer_id: "",
-                unit_id: "",
-                lean_bank_id: "",
-                incentive_type: "",
-                status: "",
-            },
-        },
-        tableData: [],
-        viewData:{
-            total_rim_value:0,
-            total_fread_value:0,
-            total_insurance_value:0,
-            total_net_fob_value:0,
-            total_incentive_value:0,
-        },
-        loader:false,
-        incentive_type_bangla: {'0.3': '০.৩', '0.5': '০.৫', '1': '১', '2': '২', '3': '৩', '4': '৪'},
-        incentives:['0.3','0.5','1','2','3','4'],
-        status:[
-                {name:'Work In Progress',value:1},
-                {name:'At Bank',value:2},
-                {name:'Observation Received',value:3},
-                {name:'Waiting For Certificate',value:4},
-                {name:'Certificate Received',value:5},
-                {name:'Submitted To Bangladesh Bank',value:6},
-                {name:'Payment Received',value:7}
-            ]
-    };
-},
+            loader:false,
+            incentive_type_bangla: {'0.3': '০.৩', '0.5': '০.৫', '1': '১', '2': '২', '3': '৩', '4': '৪'},
+            incentives:['0.3','0.5','1','2','3','4'],
+            status:[
+                    {name:'Work In Progress',value:1},
+                    {name:'At Bank',value:2},
+                    {name:'Observation Received',value:3},
+                    {name:'Waiting For Certificate',value:4},
+                    {name:'Certificate Received',value:5},
+                    {name:'Submitted To Bangladesh Bank',value:6},
+                    {name:'Payment Received',value:7}
+                ]
+        };
+    },
 
-mounted() {
-    this.location =  window.location.origin;
-    this.getListData();
-},
-
-watch: {
-    "options.request.per_page": function () {
+    mounted() {
+        this.location =  window.location.origin;
         this.getListData();
     },
-    "options.request.search": function () {
-        clearTimeout(this.delayTimeout);
-        this.delayTimeout = setTimeout(() => {
+
+    watch: {
+        "options.request.per_page": function () {
             this.getListData();
-        }, 1000);
+        },
+        "options.request.search": function () {
+            clearTimeout(this.delayTimeout);
+            this.delayTimeout = setTimeout(() => {
+                this.getListData();
+            }, 1000);
+        },
+        "options.filter.code": function () {
+            this.getListData();
+        },
+        "options.filter.file_no": function () {
+            this.getListData();
+        },
+        "options.filter.buyer_id": function () {
+            this.getListData();
+        },
+        "options.filter.unit_id": function () {
+            this.getListData();
+        },
+        "options.filter.lean_bank_id": function () {
+            this.getListData();
+        },
+        "options.filter.incentive_type": function () {
+            this.getListData();
+        },
+        "options.filter.status": function () {
+            this.getListData();
+        },
     },
-    "options.filter.code": function () {
-        this.getListData();
-    },
-    "options.filter.file_no": function () {
-        this.getListData();
-    },
-    "options.filter.buyer_id": function () {
-        this.getListData();
-    },
-    "options.filter.unit_id": function () {
-        this.getListData();
-    },
-    "options.filter.lean_bank_id": function () {
-        this.getListData();
-    },
-    "options.filter.incentive_type": function () {
-        this.getListData();
-    },
-    "options.filter.status": function () {
-        this.getListData();
-    },
-},
 
-methods: {
-    //Start::DataTable
-    async getListData(url) {
-        this.options.loader = true;
-        this.options.responseData = [];
-        this.options.meta = {};
-        this.options.links = {};
-        await axios
-            .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter, this.options.exports) })
-            .then((res) => {
-                this.options.responseData = res.data.data;
-                this.options.links = res.data.links;
-                this.options.meta = res.data.meta;
-                this.options.loader = false;
-            })
-            .catch((err) => {
-                console.log(err);
+    methods: {
+        //Start::DataTable
+        async getListData(url) {
+            this.options.loader = true;
+            this.options.responseData = [];
+            this.options.meta = {};
+            this.options.links = {};
+            await axios
+                .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter, this.options.exports) })
+                .then((res) => {
+                    this.options.responseData = res.data.data;
+                    this.options.links = res.data.links;
+                    this.options.meta = res.data.meta;
+                    this.options.loader = false;
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+        },
+        setOrderable(orderBy, orderDir) {
+            this.options.request.orderBy = orderBy;
+            this.options.request.orderDir = orderDir;
+            this.getListData();
+        },
+        loadPerPageData(value) {
+            this.checkPerPage = value;
+            this.options.request.per_page = value === "All" ? this.options.meta.total : value;
+        },
+        resetColumnHide() {
+            this.options.columns.map((item) => {
+                return (item.isVisible = true);
             });
-    },
-    setOrderable(orderBy, orderDir) {
-        this.options.request.orderBy = orderBy;
-        this.options.request.orderDir = orderDir;
-        this.getListData();
-    },
-    loadPerPageData(value) {
-        this.checkPerPage = value;
-        this.options.request.per_page = value === "All" ? this.options.meta.total : value;
-    },
-    resetColumnHide() {
-        this.options.columns.map((item) => {
-            return (item.isVisible = true);
-        });
-    },
-    async exportData(type) {
-        this.options.exports.excel = type === 'excel';
-        this.options.exports.csv = type === 'csv';
-        await axios.get("/commercial/cash-incentive/percentage-list-data", { params: Object.assign(this.options.request, this.options.filter, this.options.exports) })
-            .then((response) => {
-                if (response.data.download) {
-                    window.open(response.data.download, '_blank');
-                    this.options.exports.excel = "";
-                    this.options.exports.csv = "";
-                }
-            })
-            .catch((error) => {
-                $(".app-loader").hide();
-                $.notify("Something wrong, please try again!", "error");
-                console.log(error);
-            });
-    },
-    printFunction(url) {
-        window.open(url, "_blank", "height=600,width=800");
-    },
-    refreshTable() {
-        this.options.request.search = "";
-        for (let keyIndex in this.options.filter) {
-            if (this.options.filter.hasOwnProperty(keyIndex)) {
-                if (keyIndex === "status") {
-                    this.options.filter[keyIndex] = 1;
-                } else {
-                    this.options.filter[keyIndex] = "";
+        },
+        async exportData(type) {
+            this.options.exports.excel = type === 'excel';
+            this.options.exports.csv = type === 'csv';
+            await axios.get("/commercial/cash-incentive/percentage-list-data", { params: Object.assign(this.options.request, this.options.filter, this.options.exports) })
+                .then((response) => {
+                    if (response.data.download) {
+                        window.open(response.data.download, '_blank');
+                        this.options.exports.excel = "";
+                        this.options.exports.csv = "";
+                    }
+                })
+                .catch((error) => {
+                    $(".app-loader").hide();
+                    $.notify("Something wrong, please try again!", "error");
+                    console.log(error);
+                });
+        },
+        printFunction(url) {
+            window.open(url, "_blank", "height=600,width=800");
+        },
+        refreshTable() {
+            this.options.request.search = "";
+            for (let keyIndex in this.options.filter) {
+                if (this.options.filter.hasOwnProperty(keyIndex)) {
+                    if (keyIndex === "status") {
+                        this.options.filter[keyIndex] = 1;
+                    } else {
+                        this.options.filter[keyIndex] = "";
+                    }
                 }
             }
-        }
-    },
-    orderable(column) {
-        if (this.defaultOrder === "") {
-            this.defaultOrder = "desc";
-            this.setOrderable(column.key, this.defaultOrder);
-        } else if (this.defaultOrder === "desc") {
-            this.defaultOrder = "asc";
-            this.setOrderable(column.key, this.defaultOrder);
-        } else {
-            this.defaultOrder = "";
-            this.setOrderable(column.key, this.defaultOrder);
-        }
-    },
+        },
+        orderable(column) {
+            if (this.defaultOrder === "") {
+                this.defaultOrder = "desc";
+                this.setOrderable(column.key, this.defaultOrder);
+            } else if (this.defaultOrder === "desc") {
+                this.defaultOrder = "asc";
+                this.setOrderable(column.key, this.defaultOrder);
+            } else {
+                this.defaultOrder = "";
+                this.setOrderable(column.key, this.defaultOrder);
+            }
+        },
 
-    //End::DataTable
+        //End::DataTable
 
-    viewOthersReport(item,type){ //1=BTB,2=PRC
-        this.viewData = {};
-        try {
-            axios
-                .get(`/commercial/cash-incentive/others-report?id=${item.id}&&type=${type}&&excel=`)
-                .then((response) => {
-                    this.viewData = response.data;
-                    let report_type ='';
-                    if(type == 1)
-                    {
-                        report_type = 'BTB';
-                    }else if(type == 2)
-                    {
-                        report_type = 'PRC';
-                    }else if(type == 3)
-                    {
-                        report_type = 'BGMEA LETTER';
-                    }else if(type == 4)
-                    {
-                        report_type = 'BANK FORWARDING';
-                    }
-                    this.viewData.type = report_type;
-                    this.othersReportModal = true;
+        viewOthersReport(item,type){ //1=BTB,2=PRC
+            this.viewData = {};
+            try {
+                axios
+                    .get(`/commercial/cash-incentive/others-report?id=${item.id}&&type=${type}&&excel=`)
+                    .then((response) => {
+                        this.viewData = response.data;
+                        let report_type ='';
+                        if(type == 1)
+                        {
+                            report_type = 'BTB';
+                        }else if(type == 2)
+                        {
+                            report_type = 'PRC';
+                        }else if(type == 3)
+                        {
+                            report_type = 'BGMEA LETTER';
+                        }else if(type == 4)
+                        {
+                            report_type = 'BANK FORWARDING';
+                        }
+                        this.viewData.type = report_type;
+                        this.othersReportModal = true;
 
-                });
-        } catch (e) {
-            console.log(e);
-        }
-    },
-    viewFormKaaFourPrcnt(item)
-    {
-        this.loader = true;
-        this.viewData = {};
-        try {
-            axios
-                .get(`/commercial/cash-incentive/report-data/${item.id}`)
-                .then((response) => {
-                    this.viewData = response.data;
-                    this.viewOracleFormKaaFourPercentModal = true;
-                    setTimeout(() => {
-                        this.loader = false;
-                    }, 500);
-                });
-        } catch (e) {
-            console.log(e);
-        }
-    },
-    viewFormKaaFourPrcnt2p(item)
-    {
-         this.viewOracleFormKaaFourPercent2pModal = true;
-         this.viewData = item;
-    },
-    viewFormGhaFourPrcnt(item)
-    {
-        this.loader = true;
-        this.viewData = {};
-        try {
-            axios
-                .get(`/commercial/cash-incentive/report-data/${item.id}`)
-                .then((response) => {
-                    this.viewData = response.data;
-                    this.viewOracleFormGhaFourPercentModal = true;
-                    setTimeout(() => {
-                        this.loader = false;
-                    }, 500);
-                });
-        } catch (e) {
-            console.log(e);
-        }
-    },
-    viewFormGhaFourPrcnt2p(item)
-    {
-        this.loader = true;
-        this.viewData = {};
-        try {
-            axios
-                .get(`/commercial/cash-incentive/report-data/${item.id}`)
-                .then((response) => {
-                    this.viewData = response.data;
-                    this.viewOracleFormGhaFourPercent2pModal = true;
-                    setTimeout(() => {
-                        this.loader = false;
-                    }, 500);
-                });
-        } catch (e) {
-            console.log(e);
-        }
-    },
-    viewFormKaaOnePrcnt(item)
-    {
-        this.loader = true;
-        this.viewData = {};
-        try {
-            axios
-                .get(`/commercial/cash-incentive/report-data/${item.id}`)
-                .then((response) => {
-                    this.viewData = response.data;
-                    this.viewOracleFormKaaOnePercentModal = true;
-                    setTimeout(() => {
-                        this.loader = false;
-                    }, 500);
-                });
-        } catch (e) {
-            console.log(e);
-        }
-    },
-    viewFormKaaOnePrcnt2p(item)
-    {
-        this.viewOracleFormKaaOnePercent2pModal = true;
-        this.viewData = item;
-    },
-    viewFormKhaOnePrcnt(item)
-    {
-        this.loader = true;
-        this.viewData = {};
-        try {
-            axios
-                .get(`/commercial/cash-incentive/report-data/${item.id}`)
-                .then((response) => {
-                    this.viewData = response.data;
-                    this.viewOracleFormKhaOnePercentModal = true;
-                    setTimeout(() => {
-                        this.loader = false;
-                    }, 500);
-                });
-        } catch (e) {
-            console.log(e);
-        }
-    },
-    viewFormKhaOnePrcnt2p(item)
-    {
-        this.loader = true;
-        this.viewData = {};
-        try {
-            axios
-                .get(`/commercial/cash-incentive/report-data/${item.id}`)
-                .then((response) => {
-                    this.viewData = response.data;
-                    this.viewOracleFormKhaOnePercent2pModal = true;
-                    setTimeout(() => {
-                        this.loader = false;
-                    }, 500);
-                });
-        } catch (e) {
-            console.log(e);
-        }
-    },
-    lineForwardingReport(item)
-    {
-        this.viewData = {};
-        try {
-            axios
-                .get(`/commercial/cash-incentive/line-forwarding-report?id=${item.id}&&excel=`)
-                .then((response) => {
-                    this.viewData = response.data;
-                    this.lineForwardingReportModal = true;
-
-                });
-        } catch (e) {
-            console.log(e);
-        }
-    },
-    printReport(){
-        var base_url = window.location.origin;
-        const reports = ['BGMEA LETTER','BANK FORWARDING','PRC'];
-        console.log(this.viewData.type);
-
-        if(reports.includes(this.viewData.type))
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewFormKaaFourPrcnt(item)
         {
+            this.loader = true;
+            this.viewData = {};
+            try {
+                axios
+                    .get(`/commercial/cash-incentive/report-data/${item.id}`)
+                    .then((response) => {
+                        this.viewData = response.data;
+                        this.viewOracleFormKaaFourPercentModal = true;
+                        setTimeout(() => {
+                            this.loader = false;
+                        }, 500);
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewFormKaaFourPrcnt2p(item)
+        {
+            this.viewOracleFormKaaFourPercent2pModal = true;
+            this.viewData = item;
+        },
+        viewFormGhaFourPrcnt(item)
+        {
+            this.loader = true;
+            this.viewData = {};
+            try {
+                axios
+                    .get(`/commercial/cash-incentive/report-data/${item.id}`)
+                    .then((response) => {
+                        this.viewData = response.data;
+                        this.viewOracleFormGhaFourPercentModal = true;
+                        setTimeout(() => {
+                            this.loader = false;
+                        }, 500);
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewFormGhaFourPrcnt2p(item)
+        {
+            this.loader = true;
+            this.viewData = {};
+            try {
+                axios
+                    .get(`/commercial/cash-incentive/report-data/${item.id}`)
+                    .then((response) => {
+                        this.viewData = response.data;
+                        this.viewOracleFormGhaFourPercent2pModal = true;
+                        setTimeout(() => {
+                            this.loader = false;
+                        }, 500);
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewFormKaaOnePrcnt(item)
+        {
+            this.loader = true;
+            this.viewData = {};
+            try {
+                axios
+                    .get(`/commercial/cash-incentive/report-data/${item.id}`)
+                    .then((response) => {
+                        this.viewData = response.data;
+                        this.viewOracleFormKaaOnePercentModal = true;
+                        setTimeout(() => {
+                            this.loader = false;
+                        }, 500);
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewFormKaaOnePrcnt2p(item)
+        {
+            this.viewOracleFormKaaOnePercent2pModal = true;
+            this.viewData = item;
+        },
+        viewFormKhaOnePrcnt(item)
+        {
+            this.loader = true;
+            this.viewData = {};
+            try {
+                axios
+                    .get(`/commercial/cash-incentive/report-data/${item.id}`)
+                    .then((response) => {
+                        this.viewData = response.data;
+                        this.viewOracleFormKhaOnePercentModal = true;
+                        setTimeout(() => {
+                            this.loader = false;
+                        }, 500);
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewFormKhaOnePrcnt2p(item)
+        {
+            this.loader = true;
+            this.viewData = {};
+            try {
+                axios
+                    .get(`/commercial/cash-incentive/report-data/${item.id}`)
+                    .then((response) => {
+                        this.viewData = response.data;
+                        this.viewOracleFormKhaOnePercent2pModal = true;
+                        setTimeout(() => {
+                            this.loader = false;
+                        }, 500);
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        lineForwardingReport(item)
+        {
+            this.viewData = {};
+            try {
+                axios
+                    .get(`/commercial/cash-incentive/line-forwarding-report?id=${item.id}&&excel=`)
+                    .then((response) => {
+                        this.viewData = response.data;
+                        this.lineForwardingReportModal = true;
+
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        printReport(){
+            var base_url = window.location.origin;
+            const reports = ['BGMEA LETTER','BANK FORWARDING','PRC'];
+            console.log(this.viewData.type);
+
+            if(reports.includes(this.viewData.type))
+            {
+                var print = new SimplePrint({
+                    styles: [
+                        base_url + "/assets/css/bootstrap-5-2-0.css",
+                        base_url + "/assets/css/print/commercial/incentive-report.css",
+                        base_url + "/assets/css/print/commercial/footer.css",
+                    ],
+                });
+            }else{
+                var print = new SimplePrint({
+                    styles: [
+                        base_url + "/assets/css/bootstrap-5-2-0.css",
+                        base_url + "/assets/css/print/commercial/cash-incentive.css",
+                    ],
+                });
+            }
+
+            print.render(document.getElementById("printArea"));
+        },
+        printLineForwardingReport() {
+            var base_url = window.location.origin;
             var print = new SimplePrint({
                 styles: [
-                    base_url + "/assets/css/bootstrap-5-2-0.css",
-                    base_url + "/assets/css/print/commercial/incentive-report.css",
-                    base_url + "/assets/css/print/commercial/footer.css",
+                    // base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/print/commercial/import-monitoring.css",
                 ],
             });
-        }else{
-            var print = new SimplePrint({
-                styles: [
-                    base_url + "/assets/css/bootstrap-5-2-0.css",
-                    base_url + "/assets/css/print/commercial/cash-incentive.css",
-                ],
-            });
+
+            print.render(document.getElementById("printLineForwardingArea"));
+        },
+
+        addNewLine(invoices)
+        {
+            let parts = invoices.split(', ');
+            let threshold = 1;
+            let result = parts.reduce((acc, cur, index) => {
+                acc += cur.trim();
+                if ((index + 1) % threshold === 0 && index !== parts.length - 1) {
+                    acc += ',<br>';
+                } else {
+                    acc += '';
+                }
+
+                return acc;
+            }, '');
+
+            return result;
         }
-
-        print.render(document.getElementById("printArea"));
-    },
-    printLineForwardingReport() {
-        var base_url = window.location.origin;
-        var print = new SimplePrint({
-            styles: [
-                // base_url + "/assets/css/bootstrap-5-2-0.css",
-                base_url + "/assets/css/print/commercial/import-monitoring.css",
-            ],
-        });
-
-        print.render(document.getElementById("printLineForwardingArea"));
-    },
+    }
 }
-};
 </script>
 
 <style scoped>

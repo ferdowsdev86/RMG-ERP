@@ -1259,7 +1259,7 @@ class BundleCutController extends Controller
             $data['message'] = $e->getMessage();
         }
 
-        dd($data);
+        // dd($data);
         return response()->json($data);
     }
 

@@ -1025,7 +1025,7 @@ class DayEfficiencyController extends Controller
             $item->efficiency_percentage = $item->achieved_efficiency;
 
             $item->hour = $item->plan_hour;
-            $item->day_working_hour = $item->total_man_hrs / $item->total_man_power;
+            $item->day_working_hour = $item->total_man_power > 0 ? $item->total_man_hrs / $item->total_man_power : 0;
             $item->day_working_hour_centicimal = $item->day_working_hour;
 
             $item->d_prod_date = $item->production_date;

@@ -46,7 +46,7 @@ class OsOrdersController extends Controller
         try {
             $data['unit_select_list'] = DB::table('mbm_os.os_units')->select('unit_name', 'shortcode', 'fty_code', 'id')->get();
             $data['unit_list'] = collect($data['unit_select_list'])->pluck('shortcode', 'id');
-            $data['buyer_list'] = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
+            $data['buyer_list'] = DB::table('mr_buyer')->pluck('b_shortname', 'b_id');
             $data['color_list'] = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
             $data['season_list'] = collect(season_by_id())->pluck('se_name', 'se_id');
             $data['all_stage'] = $this->all_stage();
@@ -65,7 +65,7 @@ class OsOrdersController extends Controller
         $query = DB::table('mbm_os.os_orders as ord')
             // ->leftJoin('mr_order_entry as moe', 'ord.mr_order_id', '=', 'moe.order_id')
             ->select(
-                'ord.mr_order_code as ref_order_no', 'ord.master_order_code', 'ord.master_order_id', 'ord.os_order_code', 'ord.style', 'ord.mr_style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ord.id as os_order_id', 'ord.order_status', 'ord.type', 'ord.modify_style', 'ord.order_qty as previous_qty',
+                'ord.mr_order_code as ref_order_no', 'ord.master_order_code', 'ord.master_order_id', 'ord.os_order_code', 'ord.style', 'ord.mr_style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ord.id as os_order_id', 'ord.order_status', 'ord.type', 'ord.category', 'ord.modify_style', 'ord.order_qty as previous_qty',
                 DB::raw("'0' as liability_qty")
             )
             ->orderBy('ord.id', 'DESC')
@@ -105,8 +105,8 @@ class OsOrdersController extends Controller
                                     $q->where('ord.style', 'like', "%{$value}%");
                                     break;    
                                 case 'buyer_id':
-                                    $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
-                                    $filteredBuyerIds = $unitList->filter(function ($shortname) use ($value) {
+                                    $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+                                    $filteredBuyerIds = $buyerList->filter(function ($shortname) use ($value) {
                                         return stripos($shortname, $value) !== false;
                                     })->keys()->toArray();
                                     $q->whereIn('ord.buyer_id', $filteredBuyerIds);
@@ -143,7 +143,7 @@ class OsOrdersController extends Controller
         $query = DB::table('mbm_os.os_order_color as ordClr')
             ->leftJoin('mbm_os.os_orders as ord', 'ordClr.os_order_id', '=', 'ord.id')
             ->select(
-                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ordClr.os_order_id', 'ordClr.clr_id', 'ordClr.id as ord_clr_id', 'ordClr.delivery_date', 'ordClr.status', 
+                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.category', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ordClr.os_order_id', 'ordClr.clr_id', 'ordClr.id as ord_clr_id', 'ordClr.delivery_date', 'ordClr.status', 
                 DB::raw("'color' as category"),
                 DB::raw('SUM(ordClr.clr_qty) as clr_qty'),
                 DB::raw('SUM(ordClr.cutting_qty) as cutting_qty'),
@@ -179,8 +179,8 @@ class OsOrdersController extends Controller
                                     $q->where('ord.os_order_code', 'like', "%{$value}%");
                                     break;    
                                 case 'buyer_id':
-                                    $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
-                                    $filteredBuyerIds = $unitList->filter(function ($shortname) use ($value) {
+                                    $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+                                    $filteredBuyerIds = $buyerList->filter(function ($shortname) use ($value) {
                                         return stripos($shortname, $value) !== false;
                                     })->keys()->toArray();
                                     $q->whereIn('ord.buyer_id', $filteredBuyerIds);
@@ -271,7 +271,7 @@ class OsOrdersController extends Controller
             ->leftJoin('mbm_os.os_orders as ord', 'ordClr.os_order_id', '=', 'ord.id')
             // ->leftJoin('mr_purchase_order as po', 'ordClr.po_id', '=', 'po.po_id')
             ->select(
-                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ordClr.os_order_id', 'ordClr.clr_id', 'ordClr.id as ord_clr_id', 'ordClr.po_no', 'ordClr.clr_qty', 'ordClr.delivery_date', 'ordClr.status', 'ordClr.cutting_qty', 'ordClr.sewing_qty', 'ordClr.wash_qty', 'ordClr.wash_send', 'ordClr.finish_qty', 'ordClr.packing_qty', 'ordClr.ship_qty',
+                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.category', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ordClr.os_order_id', 'ordClr.clr_id', 'ordClr.id as ord_clr_id', 'ordClr.po_no', 'ordClr.clr_qty', 'ordClr.delivery_date', 'ordClr.status', 'ordClr.cutting_qty', 'ordClr.sewing_qty', 'ordClr.wash_qty', 'ordClr.wash_send', 'ordClr.finish_qty', 'ordClr.packing_qty', 'ordClr.ship_qty',
                 DB::raw("'po' as category")
                 // DB::raw("CASE WHEN ordClr.status = 1 THEN 'Running' ELSE 'Close' END as status")
             )
@@ -372,8 +372,8 @@ class OsOrdersController extends Controller
     public function store(Request $request)
     {
         $data['type'] = 'error';
-        // dd($request->all());
         $osUnit = $request->search_data['os_unit'];
+        $category = $request->search_data['category'];
         DB::beginTransaction();
         try {
             $orderTransfer = collect($request->order_data)->where('os_order_qty', '>', 0)->values();
@@ -400,7 +400,14 @@ class OsOrdersController extends Controller
                     DB::rollback();
                     return $data;
                 }*/
-                $style = $this->getStyleCode($ord);
+                if($category == 2) {
+                    $style = $ord['stl_no'];
+                    $byrId = $ord['mr_buyer_b_id'];
+                } else {
+                    $style = $this->getStyleCode($ord);
+                    $byrId = 186;  // 186 = GSL $ord['prod_unit'],
+                }
+                
                 // dd($style);
                 $insOrd = collect($ord)->only(['season', 'product_type', 'month_year', 'pcd', 'cm', 'order_fob', 'odd', 'mr_style'])
                     ->merge([
@@ -411,16 +418,21 @@ class OsOrdersController extends Controller
                         'os_unit_id' => $osUnit['id'],
                         'mr_order_id' => $ord['order_id'],
                         'mr_order_code' => $ord['order_code'],
-                        'buyer_id' => 16, // 16 = GSL $ord['prod_unit'],
+                        'buyer_id' => $byrId,
                         'status' => 1,
+                        'category' => $category,
                         'order_status' => $ord['max_cm'] >= $ord['cm']?'Active':'Approval Pending',
                         'created_by' => auth()->user()->id
                     ]);
-
-                $orderCodeNo = $this->getOrderCode($osUnit);
-                $insOrd['os_order_code'] = $orderCodeNo['order_no'];
-                $insOrd['order_sl'] = $orderCodeNo['order_sl'];
-
+                if($category == 2) {
+                    $insOrd['os_order_code'] = $ord['order_code'];
+                    $insOrd['order_sl'] = 0;
+                } else {
+                    $orderCodeNo = $this->getOrderCode($osUnit);
+                    $insOrd['os_order_code'] = $orderCodeNo['order_no'];
+                    $insOrd['order_sl'] = $orderCodeNo['order_sl'];
+                }
+                
                 $ordId = OsOrder::create($insOrd->toArray())->id;
                 // $ordId = 1;
                 if($ord['max_cm'] < $ord['cm']) {
@@ -716,17 +728,21 @@ class OsOrdersController extends Controller
                     $insOrd = collect($order)->only([
                         'os_unit_id', 'mr_order_id', 'buyer_id', 'style', 'season',
                         'product_type', 'order_qty', 'month_year', 'pcd', 'cm',
-                        'order_fob', 'odd', 'mr_style', 'modify_style', 'type'
+                        'order_fob', 'odd', 'mr_style', 'modify_style', 'type', 'category'
                     ])->merge([
                         'mr_order_code' => $order['ref_order_no'],
                         'status' => 1,
                         'order_status' => 'Active',
                         'created_by' => auth()->id(),
                     ]);
-
-                    $orderCodeNo = $this->getOrderCode($order);
-                    $insOrd['os_order_code'] = $orderCodeNo['order_no'];
-                    $insOrd['order_sl'] = $orderCodeNo['order_sl'];
+                    if((int)$order['category'] == 2) {
+                        $insOrd['os_order_code'] = $order['os_order_code'];
+                        $insOrd['order_sl'] = 0;
+                    } else {
+                        $orderCodeNo = $this->getOrderCode($order);
+                        $insOrd['os_order_code'] = $orderCodeNo['order_no'];
+                        $insOrd['order_sl'] = $orderCodeNo['order_sl'];
+                    }
 
                     $ordId = OsOrder::create($insOrd->toArray())->id;
 
@@ -1148,7 +1164,7 @@ class OsOrdersController extends Controller
                 return $data;
             }
 
-            $insOrd = collect($masterOrder)->only(['season', 'product_type', 'style', 'pcd', 'order_fob', 'mr_style', 'buyer_id', 'mr_order_id', 'modify_style'])
+            $insOrd = collect($masterOrder)->only(['season', 'product_type', 'style', 'pcd', 'order_fob', 'mr_style', 'buyer_id', 'mr_order_id', 'modify_style', 'category'])
                 ->merge([
                     'month_year' => $orderTransfer['month_year'],
                     'odd' => $orderTransfer['order_delivery_date'],
@@ -1163,9 +1179,15 @@ class OsOrdersController extends Controller
                     'order_status' => 'Active',
                     'created_by' => auth()->user()->id
                 ]);
-            $orderCodeNo = $this->getOrderCode($orderTransfer['os_unit_id']);
-            $insOrd['os_order_code'] = $orderCodeNo['order_no'];
-            $insOrd['order_sl'] = $orderCodeNo['order_sl'];
+            if((int)$masterOrder['category'] == 2) {
+                $insOrd['os_order_code'] = $masterOrder['os_order_code'];
+                $insOrd['order_sl'] = 0;
+            }else {
+                $orderCodeNo = $this->getOrderCode($orderTransfer['os_unit_id']);
+                $insOrd['os_order_code'] = $orderCodeNo['order_no'];
+                $insOrd['order_sl'] = $orderCodeNo['order_sl'];
+            }
+            
             // dd($insOrd);
             $ordId = OsOrder::create($insOrd->toArray())->id;
             // $ordId = 1;

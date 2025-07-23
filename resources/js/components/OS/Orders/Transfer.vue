@@ -328,7 +328,7 @@
                                         <td colspan="7"></td>
                                         <td>
                                             <div class="row">
-                                                <div class="col-3"></div>
+                                                
                                                 <div class="col-3 pr-0">
                                                     <div class="form-group has-required has-float-label select-search-group high-index mb-1">
                                                         <v-select
@@ -351,6 +351,19 @@
                                                             placeholder="Transfer Type..."
                                                         ></v-select>
                                                         <label for="transfer_type">Type</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-3 pr-0">
+                                                    <div class="form-group has-float-label has-required select-search-group capitalize">
+                                                        <v-select
+                                                            :disabled="total_order_qty == 0"
+                                                            v-model="search_params.category"
+                                                            :options="getCategory"
+                                                            label="key"
+                                                            :reduce="(category) => category.value"
+                                                            placeholder="Choose report Category...">
+                                                        </v-select>
+                                                        <label for="category">Category </label>
                                                     </div>
                                                 </div>
                                                 <div class="col-3">
@@ -601,11 +614,16 @@ export default {
                 to_date: "",
                 os_unit: "",
                 type: "",
+                category: "",
                 report_type: 2,
             },
             getType: [
                 { key: "Not Transfer", value: 2 },
                 { key: "Already Transfer", value: 1 },
+            ],
+            getCategory: [
+                { key: "Unofficial", value: 1 },
+                { key: "Official", value: 2 },
             ],
             transferType: [
                 { key: "C", value: 'C' },
@@ -958,6 +976,10 @@ export default {
             if(this.search_params.type == '' || this.search_params.type == null){
                 flag = 1;
                 this.errors = { message: 'Type field is required!' };
+            }
+            if(this.search_params.category == '' || this.search_params.category == null){
+                flag = 1;
+                this.errors = { message: 'Category field is required!' };
             }
             if(this.search_params.os_unit == '' || this.search_params.os_unit == null){
                 flag = 1;

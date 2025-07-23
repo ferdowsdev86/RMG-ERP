@@ -31,6 +31,24 @@ Route::group(['prefix' => 'ind_eng', 'namespace' => 'MachineInventory'], functio
     Route::post('/cpms', 'CPMController@store');
     Route::put('/cpms/{cpm}', 'CPMController@update');
 
+    Route::get('/day_efficiency/snapshots', 'DayEfficiencyController@getDayEfficiencies');
+    Route::post('/day_efficiency/snapshots', 'DayEfficiencyController@storeDayEfficiency');
+    
+    Route::post('/day_efficiency/snapshots/backups', 'DayEfficiencyController@getPreviousBackupFiles')
+        ->middleware('role_or_permission:Super Admin,Day Efficiency Backup File List');
+
+    Route::post('/day_efficiency/snapshots/backups/{filename}', 'DayEfficiencyController@downloadBackupFile')
+        ->where('filename', '.*')
+        ->middleware('role_or_permission:Super Admin,Day Efficiency Backup File Download');
+
+    Route::delete('/day_efficiency/snapshots/backups/{filename}', 'DayEfficiencyController@deleteBackupFile')
+        ->where('filename', '.*')
+        ->middleware('role_or_permission:Super Admin,Day Efficiency Backup File Delete');
+
+
+    Route::get('/day_efficiency/snapshots/{dayEfficiencySnap}', 'DayEfficiencyController@getDayEfficiency');
+    Route::get('/day_efficiency/snapshots/backups', 'DayEfficiencyController@getPreviousBackupFiles');
+
     Route::get('/day_efficiency/style-line-date-wise-smv', 'DayEfficiencyController@styleLineDateWiseSmv');
     Route::post('/day_efficiency/style-line-date-wise-smv', 'DayEfficiencyController@saveStyleLineDateWiseSmv');
     Route::resource('/day_efficiency', 'DayEfficiencyController');

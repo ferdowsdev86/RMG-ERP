@@ -14,27 +14,27 @@
     <table>
         <tr>
             <td><b>Buyer</b></td>
-            <td>{{ $stData->buyer_name??null }}</td>
+            <td>{{ $bundle->buyer_name??null }}</td>
             <td><b>Order</b></td>
-            <td>{{ $stData->order_no }}</td>
+            <td>{{ $bundle->order_no }}</td>
             <td><b>Description</b></td>
-            <td>{{ $stData->stl_description }}</td>
+            <td>{{ $bundle->stl_description }}</td>
         </tr>
         <tr>
             <td><b>Gmt. Qty</b></td>
-            <td>{{ $stData->garment_qty }}</td>
+            <td>{{ $bundle->garment_qty }}</td>
             <td><b>Color</b></td>
-            <td>{{ $stData->clr_name }}</td>
+            <td>{{ $bundle->clr_name }}</td>
             <td><b>Color Qty</b></td>
-            <td>{{ $stData->clr_qty }}, <b>Excess Cut - {{ $stData->excess_cut_prctg }}%</b></td>
+            <td>{{ $bundle->clr_qty }}, <b>Excess Cut - {{ $bundle->excess_cut_prctg }}%</b></td>
         </tr>
         <tr>
             <td><b>Line</b></td>
-            <td>{{ $stData->line_name }}</td>
+            <td>{{ $bundle->line_name }}</td>
             <td><b>Input Date</b></td>
-            <td>{{ $stData->statement_date }}</td>
+            <td>{{ $bundle->statement_date }}</td>
             <td><b>Style</b></td>
-            <td>{{ $stData->stl_no }}</td>
+            <td>{{ $bundle->stl_no }}</td>
         </tr>
     </table>
 
@@ -52,9 +52,10 @@
             </tr>
         </thead>
         <tbody>
-            @foreach($po_data as $index => $po)
+            @php $i=0; @endphp
+            @foreach($po_data as $po)
                 <tr>
-                    <td>{{ $index + 1 }}</td>
+                    <td>{{ ++$i }}</td>
                     <td>{{ $po->po_no??null }}</td>
                     @foreach($sizes as $size)
                         <td>{{ $po->size[$size['size_no']] ?? 0 }}</td>
@@ -69,7 +70,7 @@
                 @foreach($sizes as $size)
                     <td><strong>{{ $size['size_qty'] }}</strong></td>
                 @endforeach
-                <td><strong>{{ $total_qty }}</strong></td>
+                <td><strong>{{ $bundle->total_qty }}</strong></td>
                 <td colspan="2"></td>
             </tr>
         </tbody>

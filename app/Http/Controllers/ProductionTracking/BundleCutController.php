@@ -1266,6 +1266,54 @@ class BundleCutController extends Controller
     public function statementPdfDownload($id)
     {
         try {
+            $bundle = DB::table('mbm_production.bundle_statement as bs')
+                ->select(
+                    'bs.id', 'bs.unit_id', 'bs.statement_date', 'bs.total_qty', 'bs.line_id', 'u.name as created_by',
+                    'cpm.order_data', 'cpm.clr_data', 'cpm.clr_qty', 'cpm.b_id', 'cpm.stl_id', 'cpm.excess_cut_prctg', 
+                    'cpm.gsl_style', 'cpm.stl_description', 'bcm.cut_no', 'cpms.st_marker_no', 'bs.cpm_id', 's.stl_no',
+                    DB::raw("CONCAT('Line-',l.hr_line_name) as line_name"),
+                    DB::raw("CONCAT(bcm.cut_no, IFNULL(cpms.st_marker_no, '')) as cut_marker")
+                )
+                ->leftJoin('mbm_production.cut_plan_master as cpm', 'bs.cpm_id', '=', 'cpm.id')
+                ->leftJoin('mbm_production.cut_plan_marker_statement as cpms', 'bs.cpms_id', '=', 'cpms.id')
+                ->leftJoin('mbm_production.bundle_cut_master as bcm', 'bs.bcm_id', '=', 'bcm.id')
+                ->leftJoin('mr_style as s', 'cpm.stl_id', 's.stl_id')
+                ->leftJoin('hr_line as l', 'bs.line_id', 'l.hr_line_id')
+                ->leftJoin('users as u', 'bs.created_by', 'u.id')
+                ->where('bs.id', $id)
+                ->first();
+
+            if (!$bundle) {
+                abort(404, 'Bundle not found');
+            }
+            $units = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+            $buyers = collect(buyer_by_id())->where('b_id', $bundle->b_id)->pluck('b_shortname', 'b_id');
+            $bundle->code = 'ST-'.$bundle->id;
+            $bundle->unit_name = $units[$bundle->unit_id]??null;
+            $bundle->buyer_name = $buyers[$bundle->b_id]??null;
+            $bundle->order_no = null;
+            $bundle->clr_name = null;
+            if($bundle->order_data != null) {
+                $ordData = json_decode($bundle->order_data);
+                $ordColumn = array_column($ordData, 'order_code');
+                $bundle->order_no = implode(',', $ordColumn);
+                $sltColumn = array_filter(array_column($ordData, 'stl_no'));
+                if(count($sltColumn) > 0) {
+                    $bundle->stl_no = implode(',', $sltColumn);
+                }
+                $bundle->garment_qty = collect($ordData)->sum('order_qty')??0;
+            }
+            if($bundle->clr_data != null) {
+                $clrData = json_decode($bundle->clr_data);
+                $clrCode = [];
+                foreach ($clrData as $key => $clr) {
+                    $clrInfo = $clr->clr_name.'-'.$clr->clr_addt_name;
+                    $clrCode[] = $clrInfo;
+                }
+                $bundle->clr_name = implode(',', $clrCode);
+            }
+            unset($bundle->order_data, $bundle->clr_data);
+
             $stData = DB::table('mbm_production.bundle_statement_details as bsd')
                 ->select(
                     'bsd.size_no',
@@ -1280,13 +1328,10 @@ class BundleCutController extends Controller
                                 ELSE po.po_no 
                              END AS ref_po_no"),
                     DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) AS delivery_dt"),
-                    'c.cnt_name AS country',
-                    'b.b_shortname as buyer_name'
+                    'c.cnt_name AS country'
                 )
                 ->leftJoin('mr_purchase_order as po', 'bsd.po_id', '=', 'po.po_id')
                 ->leftJoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
-                ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
-                ->leftJoin('mr_buyer as b', 'o.mr_buyer_b_id', '=', 'b.b_id')
                 ->where('bsd.bs_id', $id)
                 ->get();
             
@@ -1299,8 +1344,6 @@ class BundleCutController extends Controller
                         'size_qty' => collect($q)->sum('po_qty'),
                     ];
                 });
-            
-            // dd($sizes);
 
             $po_data = $stData->groupBy('po_no')->map(function ($group) {
                 $first = $group->first();
@@ -1313,12 +1356,10 @@ class BundleCutController extends Controller
                 ];
                 return $po;
             })->values();
-
-            dd($po_data);
             
-            $pdf = Pdf::loadView('production_tracking.report.bundle-cut-statement-pdf', compact('stData', 'sizes', 'po_data'));
+            $pdf = Pdf::loadView('production_tracking.report.bundle-cut-statement-pdf', compact('stData', 'sizes', 'po_data', 'bundle'));
 
-            return $pdf->download('cutting-statement-'.$stData->po_no.'.pdf');
+            return $pdf->download('cutting-statement-'.$bundle->code.'.pdf');
         } catch (\Exception $e) {
             return response()->json([
                 'type' => 'error',

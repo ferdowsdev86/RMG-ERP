@@ -1574,12 +1574,38 @@
                                               </a>
                                             </div>
                                             @endif
-
-                                              @if($user->can('Cutting Reconciliation Report'))
-                                              <div class="col-sm-25  ml-4 mr-0">
+                                            @if($user->can('Bundle Cut'))
+                                            <div class="col-sm-25 ml-4 mr-0">
+                                                <a href="{{ url('production/bundle-cut') }}">
+                                                    <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                      <div class="feature-i-small iq-bg-warning d-block mauto">
+                                                        <i class="las la-file"></i>
+                                                      </div>
+                                                      <div class="feature-icon-small">
+                                                          <h5>Bundle Cut</h5>
+                                                      </div>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            <div class="col-sm-25 ml-4 mr-0">
+                                                <a href="{{ url('production/bundle-statement') }}">
+                                                    <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                      <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                        <i class="las la-file"></i>
+                                                      </div>
+                                                      <div class="feature-icon-small">
+                                                          <h5>Statement</h5>
+                                                      </div>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            @endif
+                                            
+                                            @if($user->can('Cutting Reconciliation Report'))
+                                            <div class="col-sm-25  ml-4 mr-0">
                                                 <a href="{{ url('/cutting-reconciliation-report') }}">
                                                   <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                                    <div class="feature-i-small iq-bg-info d-block mauto custom-menu-item-mobile">
+                                                    <div class="feature-i-small iq-bg-danger d-block mauto custom-menu-item-mobile">
                                                       <i class="las la-file-invoice"></i>
                                                     </div>
                                                       <div class="feature-icon-small">
@@ -1587,8 +1613,8 @@
                                                       </div>
                                                   </div>
                                                 </a>
-                                              </div>
-                                              @endif
+                                            </div>
+                                            @endif
                                         </div>
                                       </div>
                                   </section>

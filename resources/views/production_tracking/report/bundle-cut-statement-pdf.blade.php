@@ -5,13 +5,43 @@
     <style>
         body { font-family: sans-serif; font-size: 12px; }
         table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        th, td { border: 1px solid #000; padding: 5px; text-align: center; }
-        h4 { text-align: center; text-decoration: underline; margin-bottom: 10px; }
+        .table-bordered th, .table-bordered td { border: 1px solid #000; padding: 5px; text-align: center; }
+        h4 { text-align: center; text-decoration: underline; }
+        .text-center {text-align: center;}
+        .text-left {text-align: left;}
+        .text-right {text-align: right;}
+        .mb-10 {margin-bottom: 10px;}
     </style>
 </head>
 <body>
-    <h4>Cutting Statement</h4>
-    <table>
+    <!-- <h4 class="text-center">Cutting Statement</h4>
+    <table class="border-0" border="0" style="width:100%;">
+        <tr>
+            <td><h5 class="text-left">Unit-{{ $bundle->unit_name }}</h5></td>
+            <td><h5 class="text-right">{{ $bundle->code }}</h5></td>
+        </tr>
+    </table> -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px;">
+        <div style="width:100%;">
+            <div style="width:33%; float: left">
+                <div style="font-weight: bold;">{{ $bundle->code }}</div>
+            </div>
+            <div style="width:33%; float: left">
+                <div style="text-align: center; font-weight: bold; text-decoration: underline; font-size:16px;">
+                    Cutting Statement
+                </div>
+            </div>
+            <div style="width:33%; float: left; text-align: right;">
+                @if($bundle->unit_logo)
+                    <img src="{{ $bundle->unit_logo }}" alt="{{ $bundle->unit_name }}" style="width:80px;">
+                @else
+                Unit: {{ $bundle->unit_name }}
+                @endif
+            </div>
+        </div>
+    </div>
+    <br>
+    <table class="table-bordered">
         <tr>
             <td><b>Buyer</b></td>
             <td>{{ $bundle->buyer_name??null }}</td>
@@ -38,7 +68,7 @@
         </tr>
     </table>
 
-    <table>
+    <table class="table-bordered">
         <thead>
             <tr>
                 <th>CUT#</th>
@@ -75,5 +105,25 @@
             </tr>
         </tbody>
     </table>
+    <br>
+    <div class="footer-content">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 10px;">
+            <div style="width:100%;">
+                <div style="width:33%; float: left">
+                    <div style="text-align: center;">{{ $bundle->created_by }}</div>
+                    <hr style="margin: 1px;">
+                    <div style="text-align: center;">Issued</div>
+                </div>
+                <div style="width:33%; float: left;">
+                    <div style="text-align: center;">&nbsp;</div>
+                </div>
+                <div style="width:33%; float: left;">
+                    <div style="text-align: center;">&nbsp;</div>
+                    <hr style="margin: 1px;">
+                    <div style="text-align: center;">Received</div>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

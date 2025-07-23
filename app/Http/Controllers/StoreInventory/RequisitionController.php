@@ -1721,7 +1721,9 @@ class RequisitionController extends Controller
                 }
                 $roll->issue_qty = 0;
                 if(isset($getIssueRoll[$roll->roll_no])){
-                    $roll->issue_status = 'Yes';
+                    if($roll->remaining_qty == 0) {
+                        $roll->issue_status = 'Yes';
+                    }
                     $roll->issue_qty = $getIssueRoll[$roll->roll_no]['qty']??0;
                 }
                 $roll->approved_consumption = 0;

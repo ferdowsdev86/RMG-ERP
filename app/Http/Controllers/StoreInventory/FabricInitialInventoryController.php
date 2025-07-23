@@ -1883,7 +1883,7 @@ class FabricInitialInventoryController extends Controller
                             ];
                         })->values()
                     ];
-                })->values()
+                })->values();
     }
 
     /**

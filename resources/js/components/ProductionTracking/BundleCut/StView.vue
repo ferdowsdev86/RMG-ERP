@@ -21,6 +21,7 @@
                                     <i class="las la-print"></i> Print
                                 </span>
 
+                                 <a target="_blank" class="btn btn-sm btn-danger ml-3" :href="`/production/bundle-cut/statement/${statement.id}`"><i class="fa fa-file-pdf-o text-white"></i></a>
                             </div>
                         </div>
 
@@ -148,7 +149,8 @@ export default {
                 ],
             });
             print.render(document.getElementById("printArea"));
-        },
+        }
+
     },
 
 

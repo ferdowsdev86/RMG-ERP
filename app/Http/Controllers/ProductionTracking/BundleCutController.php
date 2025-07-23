@@ -14,6 +14,7 @@ use App\Models\ProductionTracking\Sewing\DailyLineTarget;
 use App\Models\ProductionTracking\Sewing\DailyProduction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class BundleCutController extends Controller
 {
@@ -1257,6 +1258,72 @@ class BundleCutController extends Controller
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
         }
+
+        dd($data);
         return response()->json($data);
+    }
+
+    public function statementPdfDownload($id)
+    {
+        try {
+            $stData = DB::table('mbm_production.bundle_statement_details as bsd')
+                ->select(
+                    'bsd.size_no',
+                    'bsd.po_qty',
+                    DB::raw("CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' (PPK)') END AS po_no"),
+                    DB::raw("CASE 
+                                WHEN po.ref_po_no != '' 
+                                    THEN CASE 
+                                        WHEN po.po_type = 'ppk' THEN CONCAT(po.ref_po_no, ' (PPK)') 
+                                        ELSE po.ref_po_no 
+                                    END 
+                                ELSE po.po_no 
+                             END AS ref_po_no"),
+                    DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) AS delivery_dt"),
+                    'c.cnt_name AS country',
+                    'b.b_shortname as buyer_name'
+                )
+                ->leftJoin('mr_purchase_order as po', 'bsd.po_id', '=', 'po.po_id')
+                ->leftJoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
+                ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
+                ->leftJoin('mr_buyer as b', 'o.mr_buyer_b_id', '=', 'b.b_id')
+                ->where('bsd.bs_id', $id)
+                ->get();
+            
+            // dd($stData);
+
+            $sizes = collect($stData)->groupBy('size_no', true)
+                ->map(function($q, $sk){
+                    return [
+                        'size_no' => $sk,
+                        'size_qty' => collect($q)->sum('po_qty'),
+                    ];
+                });
+            
+            // dd($sizes);
+
+            $po_data = $stData->groupBy('po_no')->map(function ($group) {
+                $first = $group->first();
+                $po = (object) [
+                    'po_no' => $first->ref_po_no ?: $first->po_no,
+                    'delivery_dt' => $first->delivery_dt,
+                    'country' => $first->country,
+                    'size' => $group->groupBy('size_no')->map(fn($items) => $items->sum('po_qty')),
+                    'total_qty' => $group->sum('po_qty')
+                ];
+                return $po;
+            })->values();
+
+            dd($po_data);
+            
+            $pdf = Pdf::loadView('production_tracking.report.bundle-cut-statement-pdf', compact('stData', 'sizes', 'po_data'));
+
+            return $pdf->download('cutting-statement-'.$stData->po_no.'.pdf');
+        } catch (\Exception $e) {
+            return response()->json([
+                'type' => 'error',
+                'message' => $e->getMessage()
+            ]);
+        }
     }
 }

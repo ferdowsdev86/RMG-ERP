@@ -180,6 +180,11 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
 
     $router->post('line-loading-plan-delete', 'LineLoadingPlanController@deletePlan');
 
+    // line loading hour plan
+    $router->resource('line-loading-hour-plan', 'LineLoadingHourPlanController');
+    $router->post('line-loading-hour-plan-import', 'LineLoadingHourPlanController@uploadNew');
+    $router->post('line-loading-hour-plan-delete', 'LineLoadingHourPlanController@deletePlan');
+
      //style po filter
     $router->get('get-style-po-list', 'CuttingProductionReportController@getStylePO');
 
@@ -225,6 +230,7 @@ Route::get('production/shade_shrinkage_report', 'ProductionTracking\DailyProduct
 
 Route::prefix('production')->namespace('ProductionTracking')->group(function (Router $router) {
     Route::resource('bundle-cut','BundleCutController');
+    Route::get('bundle-cut/statement/{id}','BundleCutController@statementPdfDownload');
     Route::get('bundle-cut-data-list','BundleCutController@dataTable');
     Route::get('bundle-cut-production-attributes','BundleCutController@prodAttributes');
     Route::get('bundle-cut-data-list/{id}/records','BundleCutController@getRecords');

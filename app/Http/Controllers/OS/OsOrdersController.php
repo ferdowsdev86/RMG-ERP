@@ -144,7 +144,7 @@ class OsOrdersController extends Controller
             ->leftJoin('mbm_os.os_orders as ord', 'ordClr.os_order_id', '=', 'ord.id')
             ->select(
                 'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.order_qty', 'ord.category', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ordClr.os_order_id', 'ordClr.clr_id', 'ordClr.id as ord_clr_id', 'ordClr.delivery_date', 'ordClr.status', 
-                DB::raw("'color' as category"),
+                DB::raw("'color' as category_name"),
                 DB::raw('SUM(ordClr.clr_qty) as clr_qty'),
                 DB::raw('SUM(ordClr.cutting_qty) as cutting_qty'),
                 DB::raw('SUM(ordClr.sewing_qty) as sewing_qty'),

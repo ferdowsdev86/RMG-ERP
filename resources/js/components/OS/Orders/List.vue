@@ -174,7 +174,13 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    
+                                                    <div class="col-sm-2 pr-0">
+                                                        <div class="form-group">
+                                                            <button @click="updateTransferOrder" class="btn btn-outline-success pull-right" type="button">
+                                                                <i class="fa fa-save"></i> Update
+                                                            </button>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </template>
 

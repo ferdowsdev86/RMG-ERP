@@ -120,6 +120,172 @@ class ProductionStateFinancialService extends BaseService
         $unitId = intval($formData['unit_id']);
         $date = $formData['production_date'];
         $data = [];
+        $oprNameArr = ['cutting', 'sewing', 'finishing', 'wash', 'packing'];
+        $data = ['value' => []];
+        foreach ($oprNameArr as $opr) {
+            $data['value'][$opr] = [
+                'meta' => ['details' => []],
+                'po_info' => '',
+                'wash_info' => '',
+                'prod_qty' => 0,
+                'cost' => 0.0,
+            ];
+            if ($opr === 'cutting') {
+                $data['value'][$opr]['fabric_quantity'] = 0.0;
+            }
+            if ($opr === 'wash') {
+                $data['value'][$opr]['wash_cm_cost'] = 0.0;
+            }
+            if ($opr === 'sewing') {
+                $data['value'][$opr]['details'] = [
+                    'wash' => ['meta' => ['details' => []], 'po_info' => '', 'prod_qty' => 0, 'cost' => 0.0],
+                    'nonwash' => ['meta' => ['details' => []], 'po_info' => '', 'prod_qty' => 0, 'cost' => 0.0],
+                ];
+            }
+        }
+
+        $washOprId = get_operation_id_by_name('wash');
+
+        // Aggregate BOM: total issue price + average unit_consumption
+        $bomAggregated = DB::table('mr_order_bom_costing_booking')
+            ->select(
+                'order_id',
+                DB::raw('AVG(((consumption / 100) * extra_percent) + consumption) as unit_consumption'),
+                DB::raw('SUM(issue_price) as total_issue_price')
+            )
+            ->where('issue_price', '>', 0)
+            ->groupBy('order_id');
+
+        // Aggregate wash cost
+        $washCostAggregated = DB::table('mr_order_operation_n_cost')
+            ->select('mr_order_entry_order_id', DB::raw('MAX(unit_price) as wash_price'))
+            ->where('mr_operation_opr_id', $washOprId)
+            ->groupBy('mr_order_entry_order_id');
+
+        // Main query: daily productions joined with aggregates
+        $dailyProductions = DB::table('daily_productions as dp')
+            ->leftJoinSub($bomAggregated, 'bom', 'dp.order_id', '=', 'bom.order_id')
+            ->leftJoinSub($washCostAggregated, 'wash_cost', 'dp.order_id', '=', 'wash_cost.mr_order_entry_order_id')
+            ->select([
+                'dp.order_id',
+                'dp.mr_operation_type_id',
+                'dp.po_id',
+                'dp.e_po_no as po_no',
+                'dp.prod_qty',
+                'dp.clr_qty as po_qty',
+                DB::raw("
+                    CASE dp.mr_operation_type_id
+                        WHEN 1 THEN 'cutting'
+                        WHEN 2 THEN 'sewing'
+                        WHEN 3 THEN 'finishing'
+                        WHEN 9 THEN 'wash'
+                        ELSE 'unknown'
+                    END as opr_name
+                "),
+                'bom.total_issue_price',
+                'bom.unit_consumption',
+                'wash_cost.wash_price',
+            ])
+            ->where('dp.prod_unit_id', $unitId)
+            ->where('dp.status', 'Out')
+            ->where('dp.prod_date', $date)
+            ->where('dp.prod_qty', '>', 0)
+            ->get();
+
+        $exchangeRate = $this->financeService->current_exchange_rate('USD')->rate;
+        $priceCache = [];
+
+        foreach ($dailyProductions as $row) {
+            $oprName = strtolower($row->opr_name);
+            if (!in_array($oprName, $oprNameArr)) continue;
+
+            $prodQty = intval($row->prod_qty);
+            $washPrice = $row->wash_price ? floatval($row->wash_price) * $exchangeRate : 0.0;
+            $washPrice = number_format($washPrice, 2, '.', '');
+
+            // Build BOM data
+            $bomData = [];
+            if ($row->total_issue_price) {
+                $bomData[] = (object)[
+                    'issue_opr' => $oprName, // "operation" matters in getOprWiseInfo
+                    'issue_price' => floatval($row->total_issue_price)
+                ];
+            }
+
+            // Calculate unit price, cached per (order, opr)
+            $key = "{$row->order_id}_{$oprName}";
+            if (!isset($priceCache[$key])) {
+                $priceCache[$key] = $this->getOprWiseInfo($oprName, $washPrice, $bomData, $row);
+            }
+            $unitPrice = $priceCache[$key];
+
+            // Aggregate output
+            $data['value'][$oprName]['prod_qty'] += $prodQty;
+            $washFlag = $washPrice > 0;
+
+            if ($oprName === 'sewing') {
+                $sub = $washFlag ? 'wash' : 'nonwash';
+                $sec =& $data['value'][$oprName]['details'][$sub];
+                $sec['po_info'] .= "{$row->po_no} - {$prodQty} - {$unitPrice}, ";
+                $sec['prod_qty'] += $prodQty;
+                $sec['cost'] += $unitPrice * $prodQty;
+                $data['value'][$oprName]['cost'] += $unitPrice * $prodQty;
+                $sec['meta']['details'][] = [
+                    'po_id' => $row->po_id,
+                    'po_no' => $row->po_no,
+                    'order_id' => $row->order_id,
+                    'prod_qty' => $prodQty,
+                    'cost' => $unitPrice,
+                ];
+            } else {
+                if (in_array($oprName, ['wash', 'finishing', 'packing']) && $washFlag) {
+                    $data['value'][$oprName]['wash_info'] .= "{$row->po_no} - {$washPrice}, ";
+                }
+                $data['value'][$oprName]['po_info'] .= "{$row->po_no} - {$prodQty} - {$unitPrice}, ";
+                $data['value'][$oprName]['cost'] += $unitPrice * $prodQty;
+
+                if ($oprName === 'wash') {
+                    $data['value'][$oprName]['wash_cm_cost'] += $washPrice * $prodQty;
+                }
+                if ($oprName === 'cutting') {
+                    $uc = floatval($row->unit_consumption) ?: 0.0;
+                    $data['value'][$oprName]['unit_consumption'] = $uc;
+                    $fabric = $uc > 0 ? $prodQty / $uc : 0.0;
+                    $data['value'][$oprName]['fabric_quantity'] += $fabric;
+                }
+                $meta = [
+                    'po_id' => $row->po_id,
+                    'po_no' => $row->po_no,
+                    'order_id' => $row->order_id,
+                    'prod_qty' => $prodQty,
+                    'cost' => $unitPrice,
+                ];
+                if ($oprName === 'cutting') {
+                    $meta['unit_consumption'] = floatval($row->unit_consumption);
+                    $meta['fabric_quantity'] = $data['value'][$oprName]['fabric_quantity'];
+                }
+                $data['value'][$oprName]['meta']['details'][] = $meta;
+            }
+        }
+        $data['value'] = collect($data['value'])->map(function ($d) {
+            $d['cost'] = number_format($d['cost'], 2, '.', '');
+
+            return $d;
+        });
+
+        $data['type'] = 'success';
+
+        return $data;
+    }
+
+    public function gatherFinancialOldData(array $formData): array
+    {
+        $allowedOperationType = get_production_operation_ids_for_journal(); // 'Cutting', 'Sewing', 'Finishing', 'Wash'
+        $packaingOperationType = get_packing_operation_id(); // 'Packing'
+        $allowedOprWithoutCut = get_production_opr_without_ids_for_journal();
+        $unitId = intval($formData['unit_id']);
+        $date = $formData['production_date'];
+        $data = [];
         $data['value'] = [];
 
         $oprName = ['cutting', 'sewing', 'finishing', 'wash', 'packing'];

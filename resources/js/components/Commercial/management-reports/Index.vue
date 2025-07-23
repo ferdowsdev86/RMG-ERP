@@ -144,9 +144,9 @@
                         <label for="buyer"> Month </label>
                     </div>
                 </div>
-                <div class="col-md-1" v-if="fields.report_type === 'overdue_monitoring'">
+                <div class="col-md-2" v-if="fields.report_type === 'overdue_monitoring'">
                     <div class="form-group has-float-label">
-                        <input type="date" v-model="fields.to_date" id="to_Date">
+                        <input type="date" v-model="fields.to_date" id="to_Date" class="form-control">
                         <label for="to_Date">To Expected Date</label>
                     </div>
                 </div>
@@ -186,10 +186,10 @@
                                     placeholder="Y-m-d"
                                     autocomplete="off"
                                 />
-                                <label for="from_date" v-if="fields.report_type === 'receivable_vs_shipped'">To Expected Date</label>
-                                <label for="from_date" v-if="fields.report_type === 'import_payment_history'">To Payment Date</label>
-                                <label for="from_date" v-if="fields.report_type === 'monthly_receivable_as_per_plan'">To Expected Date</label>
-                                <label for="from_date" v-else>To Ex-Fty</label>
+                                <label for="to_date" v-if="fields.report_type === 'receivable_vs_shipped'">To Expected Date</label>
+                                <label for="to_date" v-if="fields.report_type === 'import_payment_history'">To Payment Date</label>
+                                <label for="to_date" v-if="fields.report_type === 'monthly_receivable_as_per_plan'">To Expected Date</label>
+                                <label for="to_date" v-else>To Ex-Fty</label>
                             </div>
                         </div>
                     </div>

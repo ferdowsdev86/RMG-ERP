@@ -1325,7 +1325,7 @@ export default {
             data.map(item => {
                 if (item.length > 0) {
                     item.map(_item => {
-                        console.log(_item)
+                        // console.log(_item)
                         this.insertableDataset.push({
                             'type': 1,
                             'floor_id': _item.hr_floor_id,
@@ -1412,7 +1412,7 @@ export default {
                 'profit_vs_loss': this.totalProfitLoss2(this.new_format.data, false).toFixed(2),
             })
             // console.log(data);
-            console.table(this.insertableDataset);
+            // console.table(this.insertableDataset);
         },
         getPlanEffi(item) {
             const smv = parseFloat(item.production_smv || 0);
@@ -1430,7 +1430,7 @@ export default {
         },
         addNewRowOnSmv() {
             let lastRow = this.smvData.length > 0 ? Object.values(this.smvData).at(-1) : null;
-            console.log(lastRow)
+            // console.log(lastRow)
 
             this.smvData.push({
                 "mode": "edit",
@@ -1449,7 +1449,7 @@ export default {
             })
         },
         saveSMVData(data) {
-            console.log(data);
+            // console.log(data);
             axios.post('/ind_eng/day_efficiency/style-line-date-wise-smv', data)
                 .then(res => {
                     if (res.status == 201) {
@@ -2079,7 +2079,7 @@ export default {
                     // }
                 });
             });
-            console.log(manPowers)
+            // console.log(manPowers)
 
             const total = manPowers.reduce((sum, val) => sum + val, 0);
 
@@ -2163,35 +2163,42 @@ export default {
         },
 
         totalDayWorkingHrs2(data, isNumberFormat = true) {
-            let dayWorkingHours = [];
-            let count = 0;
-
-            data.map(_data => {
-                _data.map(d => {
-                    if (d.day_working_hour_centicimal != undefined) {
-                        dayWorkingHours[d.hr_line_id] = parseFloat(d.day_working_hour_centicimal);
-                        // count++;
-                    }
-
-                });
-            });
-
-            var res = dayWorkingHours.reduce((accumulator, currentValue) => {
-                count++;
-                return accumulator + currentValue
-            }, 0);
-            console.log(count, res)
-
-            let x = (res / count);
-            // let y = String(x).split('.')
-            // let z = parseInt(y[0]) + '.' + parseInt(Math.ceil((parseFloat(x) - parseInt(y[0])) * 60))
-            // console.log(z)
-
+            // console.log(data)
+            // console.log(this.totalDayManHour2(data, false) / this.totalManPower2(data, false));
+            let x = this.totalManPower2(data, false) > 0 ? this.totalDayManHour2(data, false) / this.totalManPower2(data, false) : -0;
             if (isNumberFormat) {
                 return this.numberFormat(x, 2, '.', ',')
             }
-
             return x;
+            // let dayWorkingHours = [];
+            // let count = 0;
+
+            // data.map(_data => {
+            //     _data.map(d => {
+            //         if (d.day_working_hour_centicimal != undefined) {
+            //             dayWorkingHours[d.hr_line_id] = parseFloat(d.day_working_hour_centicimal);
+            //             // count++;
+            //         }
+
+            //     });
+            // });
+
+            // var res = dayWorkingHours.reduce((accumulator, currentValue) => {
+            //     count++;
+            //     return accumulator + currentValue
+            // }, 0);
+            // // console.log(count, res)
+
+            // let x = (res / count);
+            // // let y = String(x).split('.')
+            // // let z = parseInt(y[0]) + '.' + parseInt(Math.ceil((parseFloat(x) - parseInt(y[0])) * 60))
+            // // console.log(z)
+
+            // if (isNumberFormat) {
+            //     return this.numberFormat(x, 2, '.', ',')
+            // }
+
+            // return x;
         },
 
         totalDayWorkingHrs(data, isNumberFormat = true) {
@@ -2214,7 +2221,7 @@ export default {
                 count++;
                 return accumulator + currentValue
             }, 0);
-            console.log(count, res)
+            // console.log(count, res)
 
             let x = (res / count);
             // let y = String(x).split('.')

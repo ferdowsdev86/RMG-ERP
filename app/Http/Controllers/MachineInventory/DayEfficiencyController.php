@@ -7,10 +7,18 @@ use Carbon\Carbon;
 use App\Models\Hr\Line;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\File;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\Merch\FactoryCapacity;
+use Symfony\Component\Process\Process;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
+use App\Exceptions\UserDisplayableException;
+use Illuminate\Validation\ValidationException;
+use App\Models\MachineInventory\DayEfficiencySnap;
 use App\Exports\MachineInventory\ExportDayEfficiency;
 
 class DayEfficiencyController extends Controller
@@ -32,7 +40,7 @@ class DayEfficiencyController extends Controller
      * Show the form for editing the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Response|array
      */
     public function edit($id, Request $request)
     {
@@ -40,9 +48,11 @@ class DayEfficiencyController extends Controller
 
         $data = $this->line_target_data($fields);
 
+        $data2 = $this->_line_target_data_new($fields);
 
-        return $data;
+        return ['old_format' => $data, 'new_format' => $data2];
     }
+
     private function line_target_data($fields)
     {
         $startOfTheMonth = Carbon::parse($fields->production_date)->startOfMonth()->format('Y-m-d');
@@ -710,6 +720,398 @@ class DayEfficiencyController extends Controller
         return $data;
     }
 
+    private function _line_target_data_new($fields)
+    {
+        // dd($fields);
+        $reportDate = Carbon::parse($fields->production_date);
+        $startDate = $reportDate->copy()->startOfMonth()->toDateString();
+        $endDate = $reportDate->toDateString();
+        // $unitIds = array_diff($fields->unit_id, ['8']);
+
+        // dd($reportDate, $startDate, $endDate, $unitIds);
+
+        $smvJsonKeys = [1 => '$.mbm', 2 => '$.ceil', 3 => '$.aql'];
+        $smvProdCase = collect($smvJsonKeys)->map(function ($key, $unit) {
+            return "WHEN $unit THEN COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_production_smv, '$key')) AS DECIMAL(10,2)), 0)";
+        })->implode(' ') . ' ELSE 0 END';
+        $smvProdCaseSql = "CASE d.prod_unit_id $smvProdCase";
+        $smvStlCase = collect($smvJsonKeys)->map(function ($key, $unit) {
+            return "WHEN $unit THEN COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_stl_smv, '$key')) AS DECIMAL(10,2)), 0)";
+        })->implode(' ') . ' ELSE 0 END';
+        $smvStlCaseSql = "CASE d.prod_unit_id $smvStlCase";
+
+        $latestIEsmvSubquery = "
+            SELECT stl_id, line_id, smv
+            FROM (
+                SELECT s.stl_id, o.line_id, o.date, s.smv,
+                    ROW_NUMBER() OVER (PARTITION BY s.stl_id, o.line_id ORDER BY o.date DESC) as rn
+                FROM mbm_ie.ie_style_smv s
+                JOIN mbm_ie.ie_style_operations o ON o.ie_style_smv_id = s.id
+                WHERE s.unit_id = {$fields->unit_id}
+                AND o.date <= '{$fields->production_date}'
+            ) as latest_ie
+            WHERE latest_ie.rn = 1
+        ";
+
+        // $params['date'] = $reportDate;
+        // $params['startDate'] = $startDate;
+        // $params['endDate'] = $endDate;
+        $params['unit'] = [$fields->unit_id];
+        $planDateUnit = [];
+
+        // $productionData = DB::table('pt_sewing_daily_line_targets as a')
+        //     ->leftJoin('daily_productions as d', 'd.pt_daily_line_target_id', '=', 'a.id')
+        //     ->leftJoin('mr_style as s', 's.stl_id', '=', 'd.stl_id')
+        //     ->leftJoin(DB::raw("($latestIEsmvSubquery) as ie_smv"), function ($join) {
+        //         $join->on('ie_smv.stl_id', '=', 'd.stl_id')
+        //             ->on('ie_smv.line_id', '=', 'a.hr_line_id');
+        //     })
+        //     ->leftJoin('mr_buyer as b', 'b.b_id', 's.mr_buyer_b_id')
+        //     ->leftJoin('hr_line as l', 'a.hr_line_id', 'l.hr_line_id')
+        //     ->leftJoin('hr_floor as f', 'a.hr_floor_id', 'f.hr_floor_id')
+        //     ->leftJoin('mr_order_bom_other_costing as bc', 'bc.mr_order_entry_order_id', 'd.order_id')
+        //     ->leftJoin('mr_product_type as t', 's.prd_type_id', 't.prd_type_id')
+        //     ->select(
+        //         'a.id',
+        //         'a.hr_line_id',
+        //         'd.stl_id',
+        //         'd.prod_unit_id',
+        //         'd.prod_date',
+        //         DB::raw("COALESCE(ie_smv.smv, $smvProdCaseSql) as production_smv"),
+        //         DB::raw("SUM(CASE WHEN d.status = 'In' THEN d.prod_qty ELSE 0 END) as in_d_p_prod_qty"),
+        //         DB::raw("SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) as total_prod_qty"),
+        //         DB::raw("ROUND(CASE 
+        //                     WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0 
+        //                     THEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty * COALESCE(ie_smv.smv, $smvProdCaseSql) ELSE 0 END) / 60 
+        //                     ELSE 0 
+        //                 END, 2) as sah"),
+        //         DB::raw("ROUND((AVG(CASE 
+        //                     WHEN COALESCE(ie_smv.smv, $smvProdCaseSql) > 0 
+        //                     THEN (plan_target * COALESCE(ie_smv.smv, $smvProdCaseSql)) / 60 
+        //                     ELSE NULL 
+        //                 END) / NULLIF(a.number_worker * COALESCE(a.hour, 0), 0)) * 100, 2) as plan_efficiency"),
+        //         DB::raw("ROUND((CASE 
+        //                     WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0 
+        //                     THEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty * COALESCE(ie_smv.smv, $smvProdCaseSql) ELSE 0 END) / 60 
+        //                     ELSE 0 
+        //                 END / NULLIF(a.total_man_hrs, 0)) * 100, 2) as achieved_efficiency")
+        //     )
+        //     ->where('a.opr_id', Line::OPR_SEWING)
+        //     ->where('a.production_date', $fields->production_date)
+        //     ->where('a.hr_unit_id', $fields->unit_id)
+        //     ->where('a.hour', '>', 0)
+        //     ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
+        //     ->groupBy('a.id', 'a.hr_line_id', 'd.stl_id', 'd.prod_unit_id', 'd.prod_date', 'ie_smv.smv')
+        //     ->orderBy("a.hr_line_id", "ASC")
+        //     ->get();
+
+        
+        $productionData = DB::table('pt_sewing_daily_line_targets as a')
+            ->leftJoin('daily_productions as d', 'd.pt_daily_line_target_id', '=', 'a.id')
+            ->leftJoin('mr_style as s', 's.stl_id', '=', 'd.stl_id')
+            ->leftJoin('mr_buyer as b', 'b.b_id', 's.mr_buyer_b_id')
+            ->leftJoin('hr_line as l', 'a.hr_line_id', 'l.hr_line_id')
+            ->leftJoin('hr_floor as f', 'a.hr_floor_id', 'f.hr_floor_id')
+            // ->leftJoin('mr_stl_bom_other_costing as boc', 'boc.mr_style_stl_id', 's.stl_id')
+            ->leftJoin('mr_order_bom_other_costing as bc', 'bc.mr_order_entry_order_id', 'd.order_id')
+            ->leftJoin('mr_product_type as t', 's.prd_type_id', 't.prd_type_id')
+            ->select(
+                'a.id',
+                'd.prod_unit_id as hr_unit_id',
+                'f.serial as floor_serial',
+                'f.hr_floor_id',
+                'f.hr_floor_name',
+                'a.hr_line_id',
+                'l.serial as line_serial',
+                'l.hr_line_name',
+                'b.b_id as mr_buyer_b_id',
+                'b.b_shortname as buyer',
+                'bc.agent_fob',
+                't.prd_type_name',
+                'a.hr_unit_id as prod_unit_id', 
+                'a.production_date',
+                'd.stl_id',
+                'd.e_stl_no as stl_no',
+                'd.order_id',
+                'd.e_order_code as order_code',
+                'd.e_po_no as po_no',
+                'd.clr_id',
+                'd.e_clr_name as color_name',
+                'd.po_id',
+                'd.mr_operation_type_id',
+                'bc.cm',
+                'd.status',
+                'd.id as dp_id',
+                'a.total_man_hrs', 'a.number_worker', 'a.hour as plan_hour',
+                DB::raw("SUM(CASE WHEN d.status = 'In' THEN d.prod_qty ELSE 0 END) as in_d_p_prod_qty"),
+                DB::raw("SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) as total_prod_qty"),
+                DB::raw("ROUND(AVG($smvProdCaseSql), 2) as production_smv"),
+                DB::raw("ROUND(AVG($smvStlCaseSql), 2) as stl_smv"),
+                // DB::raw("CASE WHEN d.prod_qty > 0 THEN (SUM(d.prod_qty) * AVG($smvProdCaseSql)) / 60 ELSE 0 END as sah"),
+                DB::raw("ROUND(CASE 
+                        WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0 
+                        THEN 
+                            SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty * ($smvProdCaseSql) ELSE 0 END) 
+                            / 60 
+                        ELSE 0 
+                    END, 2) as sah"),
+                    DB::raw("ROUND(CASE 
+                        WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0 
+                        THEN 
+                            SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty * ($smvStlCaseSql) ELSE 0 END) 
+                            / 60 
+                        ELSE 0 
+                    END, 2) as costing_sah"),
+                "a.mo",
+                "a.helper",
+                "a.iron_man",
+                DB::raw('(a.number_worker - (a.mo+a.helper+a.iron_man)) as plan_vs_present_manpower'),
+                DB::raw('(a.mo+a.helper+a.iron_man) as total_man_power'),
+                DB::raw("ROUND(a.total_man_hrs / NULLIF(a.mo+a.helper+a.iron_man, 0), 2) as avg_w_h"),
+                // DB::raw("((SUM(d.prod_qty) * ($smvProdCaseSql)) / 60) / NULLIF(a.total_man_hrs, 0) * 100 as efficiency")
+                DB::raw('(plan_target) as plan_target'),
+                DB::raw("ROUND(a.number_worker * COALESCE(a.hour, 0), 2) as plan_man_w_h"),
+                // DB::raw("((plan_target*($smvProdCaseSql))/60) as plan_sah"),
+                DB::raw("ROUND(AVG($smvProdCaseSql), 2) as plan_smv"),
+                // DB::raw("((plan_target*AVG($smvProdCaseSql))/60) as plan_sah"),
+                // DB::raw("AVG((plan_target*($smvProdCaseSql))/60) as plan_sah"),
+                DB::raw("ROUND(AVG(CASE WHEN $smvProdCaseSql > 0 THEN (plan_target * ($smvProdCaseSql)) / 60 ELSE NULL END), 2) as plan_sah"),
+                DB::raw("ROUND((AVG(CASE 
+                        WHEN $smvProdCaseSql > 0 
+                        THEN (plan_target * ($smvProdCaseSql)) / 60 
+                        ELSE NULL 
+                    END) / NULLIF(a.number_worker * COALESCE(a.hour, 0), 0)
+                ) * 100, 2) as plan_efficiency"),
+
+                DB::raw("ROUND((CASE 
+                        WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0 
+                        THEN SUM(CASE 
+                            WHEN d.status = 'Out' 
+                            THEN d.prod_qty * ($smvProdCaseSql) 
+                            ELSE 0 
+                        END) / 60 
+                        ELSE 0 
+                    END / NULLIF(a.total_man_hrs, 0)
+                ) * 100, 2) as achieved_efficiency"),
+                DB::raw("ROUND(SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) * bc.cm, 2) as line_earn_as_per_cm"),
+                DB::raw("CONCAT_WS('-', l.hr_line_id, d.po_id) as grp_key")
+            )
+            ->where('a.opr_id', Line::OPR_SEWING)
+            // ->where('d.status', 'Out')
+            ->where('a.production_date', $fields->production_date)
+            ->where('a.hr_unit_id', $fields->unit_id)
+            // ->where('a.production_date', $endDate)
+            // ->where('a.hr_line_id', 359) // 359
+            // ->where('l.hr_line_name', '3')
+            // ->whereIn('a.hr_unit_id', [2])
+            ->where('a.hour', '>', 0)
+            ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
+            ->groupBy('a.id', 'a.hr_unit_id', 'a.production_date', 'a.total_man_hrs', 'a.number_worker', 'd.id')
+            ->orderBy("f.serial", "ASC")
+            ->orderBy("l.serial", "ASC")
+            ->get();
+        // dd(collect($productionData)->sum('total_prod_qty'),collect($productionData)->where('status', 'Out')->pluck('total_prod_qty', 'dp_id'));
+        $grpKeys = $productionData->pluck('grp_key')->toArray();
+
+        $productionByLine = $productionData->groupBy("hr_line_id")->map(function ($item) {
+            return $item->sum('total_prod_qty');
+        });//->sum('total_prod_qty');
+
+        $cpm = DB::table("mbm_ie.ie_unit_cpm")
+            ->select("cpm")
+            ->where('year_month', Carbon::parse($fields->production_date)->format('Y-m'))
+            ->where("unit_id", $fields->unit_id)->first();
+
+        $cpm = !is_null($cpm) ? (float) $cpm->cpm : 0;
+
+        $lineWisePOQty = DB::table('daily_productions as d')
+            ->join('pt_sewing_daily_line_targets as a', 'a.id', '=', 'd.pt_daily_line_target_id')
+            ->select(
+                'a.hr_line_id',
+                'd.po_id',
+                'd.status',
+                DB::raw("GROUP_CONCAT(DISTINCT d.id SEPARATOR ', ') as dp_ids"),
+                DB::raw("MIN(d.prod_date) as sewing_start_date"),
+                DB::raw("COUNT(*) as running_days"),
+                DB::raw('SUM(d.prod_qty) as total_qty'),
+                DB::raw("CONCAT_WS('-', a.hr_line_id, d.po_id, d.status) as grp_k")
+            )
+            ->where('d.prod_unit_id', $fields->unit_id)
+            ->whereIn(DB::raw("CONCAT_WS('-', a.hr_line_id, d.po_id)"), $grpKeys)
+            ->where('d.prod_date', '<=',$fields->production_date)
+            ->groupBy('a.hr_line_id', 'd.po_id', 'd.status')
+            ->orderBy('a.hr_line_id')
+            ->orderBy('d.po_id')
+            ->get()
+            ->keyBy('grp_k');
+
+        // introduce smv check from ie smv database
+        $styleIds = null_clean_array($productionData->pluck('stl_id')->unique()->toArray());
+
+        $lineNDateWiseSMVs = null;
+        // Finding line wise style production smv
+        $lineNDateWiseSMVs = DB::table("mbm_ie.ie_style_smv as s")
+            ->select("s.stl_id", "s.category", "s.smv", "o.date", "o.line_id", DB::raw("CONCAT_WS('-', s.stl_id, o.line_id) as grp_key"))
+            ->leftJoin("mbm_ie.ie_style_operations as o", "o.ie_style_smv_id", "s.id")
+            ->whereIn("s.stl_id", $styleIds)
+            ->where("o.date", "<=", $fields->production_date)
+            ->where("s.unit_id", $fields->unit_id)
+            ->get()->groupBy("grp_key")->map(function ($item) {
+                return $item->keyBy('date');
+            });
+
+        // introducing plan 
+        $line_loading_plan = DB::table("line_loading_plan_edge as p")
+                                ->select("p.line_id",
+                                                "p.line", 
+                                                // "p.order_no", 
+                                                DB::raw("GROUP_CONCAT(DISTINCT p.order_no SEPARATOR ', ') as orders"),
+                                                // "p.style_no", 
+                                                DB::raw("GROUP_CONCAT(DISTINCT p.style_no SEPARATOR ', ') as styles"),
+                                                // "p.po_no", 
+                                                DB::raw("GROUP_CONCAT(DISTINCT p.po_no SEPARATOR ', ') as pos"),
+                                                // "p.color_name", 
+                                                DB::raw("GROUP_CONCAT(DISTINCT p.color_name SEPARATOR ', ') as colors"),
+                                                // DB::raw("AVG(p.manpower) as manpower"), 
+                                                DB::raw("AVG(p.plan_eff) as plan_eff"), 
+                                                // DB::raw("AVG(p.cm) as cm"), 
+                                                "t.plan_date",
+                                                // DB::raw("SUM(t.plan_target) as plan_target")
+                                                )
+                                ->leftJoin("line_loading_target_edge as t", "t.line_loading_id", "p.id")
+                                ->where("p.unit_id", $fields->unit_id)
+                                ->where("p.plan_month_year", Carbon::parse($fields->production_date)->format('Y-m'))
+                                ->where('t.plan_date', $fields->production_date)
+                                ->whereIn("p.line_id", $productionData->pluck('hr_line_id')->unique())
+                                ->groupBy('line_id')
+                                ->get()->keyBy('line_id');
+
+        // dump($line_loading_plan->avg('plan_eff'));
+
+        // $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
+        // $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
+        // $line_loading_plan_l_s = $line_loading_plan->groupBy(['line_id', 'style_no']);
+        $costingSah = [];
+        $lineSah = [];
+        $lineManHrs = [];
+        $productionData = $productionData->map(function ($item) use ($productionByLine, $cpm, $lineWisePOQty, $line_loading_plan, &$lineSah, &$lineManHrs, &$costingSah) {
+            if (!isset($lineSah[$item->hr_line_id])) {
+                $lineSah[$item->hr_line_id] = 0;
+            }
+            $lineSah[$item->hr_line_id] += $item->sah;
+
+            if (!isset($lineManHrs[$item->hr_line_id])) {
+                $lineManHrs[$item->hr_line_id] = $item->total_man_hrs;
+            }
+
+            $item->cpm = $cpm;
+            $item->single_item_man_hrs = $item->total_prod_qty > 0 ? ($item->total_man_hrs / $productionByLine[$item->hr_line_id]) * $item->total_prod_qty : 0;
+            $item->line_cost_as_per_cm = round($item->single_item_man_hrs * $cpm * 60, 2);
+            $item->line_earn_as_per_cm = round($item->line_earn_as_per_cm, 2);
+
+            $item->profit_loss = round($item->line_earn_as_per_cm - $item->line_cost_as_per_cm, 2);
+
+            $inKey = $item->hr_line_id . '-' . $item->po_id . '-In';
+            $outKey = $item->hr_line_id . '-' . $item->po_id . '-Out';
+
+            $item->sewing_start_date = isset($lineWisePOQty[$outKey]) ? $lineWisePOQty[$outKey]->sewing_start_date : '-';
+            $item->running_days = isset($lineWisePOQty[$outKey]) ? $lineWisePOQty[$outKey]->running_days : '-';
+
+            $item->input = isset($lineWisePOQty[$inKey]) ? $lineWisePOQty[$inKey]->total_qty : 0;
+            $item->output = isset($lineWisePOQty[$outKey]) ? $lineWisePOQty[$outKey]->total_qty : 0;
+            $item->wip = $item->input - $item->output;
+
+            $item->out_d_p_prod_qty = $item->total_prod_qty;
+            $item->efficiency_percentage = $item->achieved_efficiency;
+
+            $item->hour = $item->plan_hour;
+            $item->day_working_hour = $item->plan_hour;
+            $item->day_working_hour_centicimal = $item->plan_hour;
+
+            $item->d_prod_date = $item->production_date;
+
+            // Plan
+            $item->plan_target_efficiency = isset($line_loading_plan[$item->hr_line_id]) ? round($line_loading_plan[$item->hr_line_id]->plan_eff, 2) : 0;
+            $item->plan_sah = $item->plan_target_efficiency > 0 ? round(($item->plan_target_efficiency / 100) * ($item->number_worker * $item->hour), 2) : 0;
+
+            if (!isset($costingSah[$item->hr_line_id] )) {
+                $costingSah[$item->hr_line_id]  = 0;
+            }
+
+            $costingSah[$item->hr_line_id] += ($item->stl_smv * $item->total_prod_qty) > 0 ? ($item->stl_smv * $item->total_prod_qty) / 60 : 0;
+
+            // print("<pre>");
+            // print_r("Line: " . $item->hr_line_name . " == E: " . $item->plan_target_efficiency . " | T: " . $item->number_worker . ' ~ H: ' . $item->hour . ' ^ SAH: ' .$item->plan_sah);
+
+            // print("</pre>");
+            return $item;
+        })->map(function ($item) use ($lineSah, $lineManHrs, $costingSah) {
+            $item->line_achieve_efficiency = $lineManHrs[$item->hr_line_id] > 0 ? round(($lineSah[$item->hr_line_id] / $lineManHrs[$item->hr_line_id]) * 100, 2) : 0;
+            $item->costing_sah = round($costingSah[$item->hr_line_id], 2);
+
+            return collect($item)->toArray();
+        })->groupBy('hr_line_id');
+
+        $unitName = '-';
+        switch ($fields->unit_id) {
+            case '1': 
+                $unitName = 'MBM';
+                break;
+            case '2': 
+                $unitName = 'CEIL';
+                break;
+            case '3': 
+                $unitName = 'AQL';
+                break;
+        }
+
+        // Summary calculation
+        $totalNumberWorker = $productionData->map(function ($item) {
+            return $item->avg('number_worker');
+        })->sum();
+        $totalPlanTarget = $productionData->map(function ($item) {
+            return $item->avg('plan_target');
+        })->sum();
+        $totalPlanSah = $productionData->map(function ($item) {
+            return $item->avg('plan_sah');
+        })->sum();
+        $totalPlanManHrs = $productionData->map(function ($item) {
+            return $item->avg('plan_man_w_h');
+        })->sum();
+        $totalAchieveSah = $productionData->map(function ($item) {
+            return $item->sum('sah');
+        })->sum();
+        $totalProduction = $productionData->map(function ($item) {
+            return $item->sum('total_prod_qty');
+        })->sum();
+        $totalCostingSah = $productionData->map(function ($item) {
+            return $item->avg('costing_sah');
+        })->sum();
+
+        return [
+            'summary' => [
+                'number_worker' => $totalNumberWorker,
+                'plan_target' => $totalPlanTarget,
+                'plan_sah' => round($totalPlanSah, 2),
+                'costing_sah' => round($totalCostingSah, 2),
+                'plan_man_hrs' => $totalPlanManHrs,
+                // 'plan_efficiency' => round(($totalPlanSah / $totalPlanManHrs) * 100, 2),
+                'plan_efficiency' => round($line_loading_plan->avg('plan_eff'), 2),
+                // 'plan_efficiency_c' => round(($totalCostingSah / $totalPlanManHrs) * 100, 2),
+                'stl_smv' => round(($totalCostingSah * 60) / $totalProduction, 2),
+                'production_smv' => round(($totalAchieveSah * 60) / $totalProduction, 2),
+                // 'costing_sah' => $costingSah,
+                // 'line_sah' => collect($lineSah)->toArray(),
+                // 'line_man_hrs' => collect($lineManHrs)->toArray(),
+            ],
+            'value' => $productionData,
+            'unit_name' => $unitName,
+            'production_date' => $fields->production_date,
+        ];
+
+        // dd($data);
+    }
+
     public function styleLineDateWiseSmv(Request $request)
     {
         $lineNDateWiseSMVs = null;
@@ -921,4 +1323,406 @@ class DayEfficiencyController extends Controller
 
         return Excel::download(new ExportDayEfficiency($data), $filename);
     }
+
+    // public function storeDayEfficiency(Request $request)
+    // {
+    //     DB::beginTransaction();
+    //     try {
+    //         $validator = Validator::make($request->all(), [
+    //             'unit_id' => 'required|integer',
+    //             'report_date' => 'required|date',
+    //             'name' => 'nullable|string',
+    //             'details' => 'required|array',
+    //             // 'details.*.line_id' => 'required|integer',
+    //             // 'details.*.efficiency' => 'required|numeric',
+    //         ]);
+
+    //         if ($validator->fails()) {
+    //             throw new ValidationException($validator);
+    //         }
+
+    //         $exists = DayEfficiencySnap::where('unit_id', $request->unit_id)
+    //             ->where('report_date', $request->report_date)
+    //             ->exists();
+
+    //         if ($exists) {
+    //             // Perform Backup
+    //             $this->_performDayEfficiencyBackup($request);
+    //         }
+
+    //         $snap = DayEfficiencySnap::create([
+    //             'unit_id' => $request->unit_id,
+    //             'report_date' => $request->report_date,
+    //             'name' => $request->name ?? '',
+    //             'serial' => 1
+    //         ]);
+
+    //         $snap->details()->createMany($request->details);
+
+    //         DB::commit();
+
+    //         return response()->json($snap->load('details'), 201);
+    //     } catch (Exception $exception) {
+    //         DB::rollBack();
+
+    //         return response()->json(["status" => "error", "message" => $exception->getMessage()], 400);
+    //     }
+        
+    // }
+
+    // private function _performDayEfficiencyBackup(Request $request)
+    // {
+    //     $snap = DayEfficiencySnap::with('details')->where('unit_id', $request->unit_id)
+    //             ->where('report_date', $request->report_date);
+
+    //     // 1️⃣ Create JSON Backup
+    //     $jsonBackup = [
+    //         'day_efficiency_snap' => $snap->toArray(),
+    //         'day_efficiency_details' => $snap->details->toArray(),
+    //     ];
+    //     $timestamp = now()->format('Ymd_His');
+    //     $jsonFile = "backups/day_efficiency_{$timestamp}.json";
+    //     Storage::disk('local')->put($jsonFile, json_encode($jsonBackup, JSON_PRETTY_PRINT));
+
+    //     // 2️⃣ Create SQL Backup using mysqldump
+    //     $db = config('database.connections.mysql');
+    //     $sqlFile = "backups/day_efficiency_{$timestamp}.sql";
+    //     $path = storage_path("app/{$sqlFile}");
+
+    //     $tables = "mbm_ie.day_efficiency_snap mbm_ie.day_efficiency_details";
+    //     $whereSnap = "id={$snap->id}";
+    //     $whereDetails = "des_id={$snap->id}";
+
+    //     $cmd = "mysqldump -h {$db['host']} -u {$db['username']} -p'{$db['password']}' {$db['database']} {$tables} --no-create-info --skip-extended-insert --where=\"$whereSnap\" --where=\"$whereDetails\" > \"$path\"";
+
+    //     Process::fromShellCommandline($cmd)->run();
+
+    //     // 3️⃣ Delete Records
+    //     $snap->details()->delete();
+    //     $snap->delete();
+    // }
+
+    public function storeDayEfficiency(Request $request)
+    {
+        DB::beginTransaction();
+
+        try {
+            $validator = Validator::make($request->all(), [
+                'unit_id' => 'required|integer',
+                'report_date' => 'required|date',
+                'name' => 'nullable|string',
+                'details' => 'required|array',
+            ]);
+
+            if ($validator->fails()) {
+                throw new ValidationException($validator);
+            }
+
+             $lastSerial = DayEfficiencySnap::where('unit_id', $request->unit_id)
+                ->where('report_date', $request->report_date)
+                ->max('serial') ?? 0;
+
+            $existingSnap = DayEfficiencySnap::where('unit_id', $request->unit_id)
+                ->where('report_date', $request->report_date)
+                ->first();
+
+            if ($existingSnap) {
+                $this->_performDayEfficiencyBackup($existingSnap);
+                $existingSnap->details()->delete();
+                $existingSnap->delete();
+            }
+
+            $newSerial = ($existingSnap->serial ?? 0) + 1;
+
+            $snap = DayEfficiencySnap::create([
+                'unit_id' => $request->unit_id,
+                'report_date' => $request->report_date,
+                'name' => $request->name ?? '',
+                'serial' => $newSerial
+            ]);
+
+            $snap->details()->createMany($request->details);
+
+            DB::commit();
+
+            return response()->json($snap->load('details'), 201);
+
+        } catch (Exception $e) {
+            DB::rollBack();
+            return response()->json(["status" => "error", "message" => $e->getMessage()], 400);
+        }
+    }
+
+    private function _performDayEfficiencyBackup(DayEfficiencySnap $snap)
+    {
+        $snap->load('details');
+        $timestamp = now()->format('Ymd_His');
+
+        switch($snap->unit_id) {
+            case 1: $unit = 'MBM'; break;
+            case 2: $unit = 'CEIL'; break;
+            case 3: $unit = 'AQL'; break;
+            default: $unit = '0';
+        }
+
+        $filePrefix = "day_efficiency_{$snap->report_date}_{$unit}_{$snap->serial}_{$timestamp}";
+        $backupPath = storage_path("app/backups");
+        if (!File::exists($backupPath)) {
+            File::makeDirectory($backupPath, 0755, true);
+        }
+
+        // Create Minified JSON File
+        $jsonData = [
+            'day_efficiency_snap' => $snap->toArray(),
+            'day_efficiency_details' => $snap->details->toArray(),
+        ];
+        $jsonPath = "{$backupPath}/{$filePrefix}.json";
+        File::put($jsonPath, json_encode($jsonData)); // Minified
+
+        // Create SQL File
+        $sqlLines = [];
+
+        $snapAttrs = array_map(fn($v) => is_null($v) ? 'NULL' : "'" . addslashes($v) . "'", $snap->getAttributes());
+        $sqlLines[] = "INSERT INTO `mbm_ie`.`day_efficiency_snap` (`" . implode('`, `', array_keys($snapAttrs)) . "`) VALUES (" . implode(', ', $snapAttrs) . ");";
+
+        foreach ($snap->details as $detail) {
+            $detailAttrs = array_map(fn($v) => is_null($v) ? 'NULL' : "'" . addslashes($v) . "'", $detail->getAttributes());
+            $sqlLines[] = "INSERT INTO `mbm_ie`.`day_efficiency_details` (`" . implode('`, `', array_keys($detailAttrs)) . "`) VALUES (" . implode(', ', $detailAttrs) . ");";
+        }
+
+        $sqlPath = "{$backupPath}/{$filePrefix}.sql";
+        File::put($sqlPath, implode("\n", $sqlLines));
+
+        // CSV Backup (Details only for simplicity)
+        $csvHeaders = array_keys($snap->details->first()->getAttributes() ?? []);
+        $csvContent = implode(',', $csvHeaders) . "\n";
+
+        foreach ($snap->details as $row) {
+            $values = array_map(function ($value) {
+                $escaped = str_replace('"', '""', $value);
+                return '"' . $escaped . '"';
+            }, $row->getAttributes());
+            $csvContent .= implode(',', $values) . "\n";
+        }
+        $csvPath = "{$backupPath}/{$filePrefix}.csv";
+        File::put($csvPath, $csvContent);
+
+        // Create tar.gz Archive
+        $tarPath = "{$backupPath}/{$filePrefix}.tar";
+        $gzPath = "{$backupPath}/{$filePrefix}.tar.gz";
+
+        $tar = new \PharData($tarPath);
+        $tar->addFile($jsonPath, "{$filePrefix}.json");
+        $tar->addFile($sqlPath, "{$filePrefix}.sql");
+        $tar->addFile($csvPath, "{$filePrefix}.csv");
+        $tar->compress(\Phar::GZ);
+
+        // Cleanup
+        unlink($tarPath);
+        unlink($jsonPath);
+        unlink($sqlPath);
+        unlink($csvPath);
+    }
+
+    // private function _performDayEfficiencyBackup(DayEfficiencySnap $snap)
+    // {
+    //     $snap->load('details');
+    //     $timestamp = now()->format('Ymd_His');
+
+    //     switch($snap->unit_id) {
+    //         case 1:
+    //             $unit = 'MBM';
+    //             break;
+    //         case 2:
+    //             $unit = 'CEIL';
+    //             break;
+    //         case 3:
+    //             $unit = 'AQL';
+    //             break;
+    //         default:
+    //             $unit = '0';
+    //     }
+
+    //     // Minified JSON Data
+    //     $jsonData = [
+    //         'day_efficiency_snap' => $snap->toArray(),
+    //         'day_efficiency_details' => $snap->details->toArray(),
+    //     ];
+
+    //     // SQL Insert Strings
+    //     $sqlLines = [];
+
+    //     // Snap insert
+    //     $snapAttributes = array_map(function ($v) {
+    //         return is_null($v) ? 'NULL' : "'" . addslashes($v) . "'";
+    //     }, $snap->getAttributes());
+    //     $snapColumns = '`' . implode('`, `', array_keys($snapAttributes)) . '`';
+    //     $snapValues = implode(', ', array_values($snapAttributes));
+    //     $sqlLines[] = "INSERT INTO `mbm_ie`.`day_efficiency_snap` ($snapColumns) VALUES ($snapValues);";
+
+    //     // Detail inserts
+    //     foreach ($snap->details as $detail) {
+    //         $detailAttributes = array_map(function ($v) {
+    //             return is_null($v) ? 'NULL' : "'" . addslashes($v) . "'";
+    //         }, $detail->getAttributes());
+    //         $detailColumns = '`' . implode('`, `', array_keys($detailAttributes)) . '`';
+    //         $detailValues = implode(', ', array_values($detailAttributes));
+    //         $sqlLines[] = "INSERT INTO `mbm_ie`.`day_efficiency_details` ($detailColumns) VALUES ($detailValues);";
+    //     }
+
+    //     $sqlContent = implode("\n", $sqlLines);
+
+    //     // Combine & Compress to Single .gz File
+    //     $combinedData = json_encode([
+    //         'json' => $jsonData,
+    //         'sql' => $sqlContent,
+    //     ], JSON_UNESCAPED_SLASHES); // minified
+
+    //     $gzContent = gzencode($combinedData, 9);
+
+    //     $gzFile = "backups/day_efficiency_{$snap->report_date}_{$unit}_{$snap->serial}_{$timestamp}.json.sql.gz";
+    //     Storage::disk('local')->put($gzFile, $gzContent);
+    // }
+
+    // private function _performDayEfficiencyBackup(DayEfficiencySnap $snap)
+    // {
+    //     $snap->load('details');
+
+    //     $timestamp = now()->format('Ymd_His');
+
+    //     // 1️⃣ JSON Backup
+    //     $jsonData = [
+    //         'day_efficiency_snap' => $snap->toArray(),
+    //         'day_efficiency_details' => $snap->details->toArray(),
+    //     ];
+
+    //     switch($snap->unit_id) {
+    //         case 1:
+    //             $unit = 'MBM';
+    //             break;
+    //         case 2:
+    //             $unit = 'CEIL';
+    //             break;
+    //         case 3:
+    //             $unit = 'AQL';
+    //             break;
+    //         default:
+    //             $unit = '0';
+    //     }
+
+    //     $jsonFile = "backups/day_efficiency_{$snap->report_date}_{$unit}_{$snap->serial}_{$timestamp}.json";
+    //     Storage::disk('local')->put($jsonFile, json_encode($jsonData, JSON_PRETTY_PRINT));
+
+    //     // 2️⃣ SQL Backup (Manual Insert Dump)
+    //     $sqlLines = [];
+
+    //     // Snap SQL
+    //     $snapAttributes = array_map(function ($v) {
+    //         return is_null($v) ? 'NULL' : "'" . addslashes($v) . "'";
+    //     }, $snap->getAttributes());
+    //     $snapColumns = '`' . implode('`, `', array_keys($snapAttributes)) . '`';
+    //     $snapValues = implode(', ', array_values($snapAttributes));
+    //     $sqlLines[] = "INSERT INTO `mbm_ie`.`day_efficiency_snap` ($snapColumns) VALUES ($snapValues);";
+
+    //     // Detail SQL
+    //     foreach ($snap->details as $detail) {
+    //         $detailAttributes = array_map(function ($v) {
+    //             return is_null($v) ? 'NULL' : "'" . addslashes($v) . "'";
+    //         }, $detail->getAttributes());
+    //         $detailColumns = '`' . implode('`, `', array_keys($detailAttributes)) . '`';
+    //         $detailValues = implode(', ', array_values($detailAttributes));
+    //         $sqlLines[] = "INSERT INTO `mbm_ie`.`day_efficiency_details` ($detailColumns) VALUES ($detailValues);";
+    //     }
+
+    //     $sqlContent = implode("\n", $sqlLines);
+    //     $sqlFile = "backups/day_efficiency_{$snap->report_date}_{$unit}_{$snap->serial}_{$timestamp}.sql";
+    //     Storage::disk('local')->put($sqlFile, $sqlContent);
+    // }
+
+    // private function _performDayEfficiencyBackup(DayEfficiencySnap $snap)
+    // {
+    //     $snap->load('details');
+
+    //     // 1️⃣ JSON Backup
+    //     $jsonData = [
+    //         'day_efficiency_snap' => $snap->toArray(),
+    //         'day_efficiency_details' => $snap->details->toArray(),
+    //     ];
+    //     $timestamp = now()->format('Ymd_His');
+    //     $jsonFile = "backups/day_efficiency_{$timestamp}.json";
+    //     Storage::disk('local')->put($jsonFile, json_encode($jsonData, JSON_PRETTY_PRINT));
+
+    //     // 2️⃣ SQL Backup - dump each table separately
+    //     $db = config('database.connections.mysql');
+    //     $baseCmd = "mysqldump -h {$db['host']} -u {$db['username']} -p'{$db['password']}' ";
+    //     $sqlFile = storage_path("app/backups/day_efficiency_{$timestamp}.sql");
+
+    //     $snapCmd = "{$baseCmd} mbm_ie.day_efficiency_snap --no-create-info --skip-extended-insert --where=\"id={$snap->id}\" > \"$sqlFile\"";
+    //     $detailCmd = "{$baseCmd} mbm_ie.day_efficiency_details --no-create-info --skip-extended-insert --where=\"des_id={$snap->id}\" >> \"$sqlFile\"";
+
+    //     Process::fromShellCommandline($snapCmd)->mustRun();
+    //     Process::fromShellCommandline($detailCmd)->mustRun();
+    // }
+
+    public function getDayEfficiencies(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'unit_id' => 'required|integer',
+            'report_date' => 'nullable|date',
+        ]);
+
+        if ($validator->fails()) {
+            throw new ValidationException($validator);
+        }
+
+        $data = DayEfficiencySnap::withCount('details')
+            ->where('unit_id', $request->unit_id)
+            ->when($request->report_date, function ($query) use ($request) {
+                $query->where('report_date', $request->report_date);
+            })
+            ->get();
+
+        return response()->json($data, 200);
+    }
+
+    public function getDayEfficiency(DayEfficiencySnap $dayEfficiencySnap)
+    {
+        $data = $dayEfficiencySnap->load('details');
+
+        return response()->json($data, 200);
+    }
+
+    public function getPreviousBackupFiles()
+    {
+        $backupFiles = collect(Storage::disk('local')->files('backups'))
+            ->filter(fn($file) => str_ends_with($file, '.tar.gz'))
+            ->values();
+
+        return response()->json($backupFiles);
+    }
+
+    public function downloadBackupFile($filename)
+    {
+        $path = "backups/{$filename}";
+
+        if (!Storage::disk('local')->exists($path)) {
+            abort(404, "Backup file not found.");
+        }
+
+        return Storage::disk('local')->download($path);
+    }
+
+    public function deleteBackupFile($filename)
+    {
+        $path = "backups/{$filename}";
+
+        if (!Storage::disk('local')->exists($path)) {
+            return response()->json(['status' => 'error', 'message' => 'File not found.'], 404);
+        }
+
+        Storage::disk('local')->delete($path);
+
+        return response()->json(['status' => 'success', 'message' => 'File deleted.']);
+    }
+    
 }

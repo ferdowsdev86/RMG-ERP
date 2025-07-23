@@ -126,7 +126,7 @@
         <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Description</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Color</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Tape Color</th>
-        @if ($buyer_id == 49)
+        @if (in_array($buyer_id, [49, 51]))
             <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Teeth Color</th>
             <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Puller Color</th>
         @endif
@@ -135,7 +135,11 @@
         @endif
         <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Size</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Measurement <br>
-            (in {{$zipper_uom}})
+            @if ($buyer_id == 51)
+                ( cm ) 
+            @else
+                ( in )
+            @endif
         </th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Booking qty<br> (in Piece)</th>
         <th style="font-weight: bold; font-size:11px;border:1px solid black;" width="10">Construction</th>
@@ -167,7 +171,7 @@
                                 {{$details->pc_nine}} <br>
                             @endif
                             @if (isset($clr->clr_id))
-                                @if ($color[$clr->clr_id]->clr_addt_name != '')
+                                @if (isset($color[$clr->clr_id]->clr_addt_name) && !empty($color[$clr->clr_id]->clr_addt_name))
                                     {{$color[$clr->clr_id]->clr_addt_name??''}} <br>
                                     {{$clr->teeth_color??''}} <br>
                                     {{$clr->puller_color??''}}
@@ -179,7 +183,7 @@
                             @endif
                         </td>
                         <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ isset($tape->tape_id) ? $tape_color[$tape->tape_id]->tape_color : '' }}</td>
-                        @if ($buyer_id == 49)
+                        @if (in_array($buyer_id, [49, 51]))
                             <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{$clr->teeth_color??''}}
                                 <br>{{$clr->teeth_color_reference??''}}</td>
                             <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{$clr->puller_color??''}}
@@ -209,22 +213,21 @@
     @endforeach
 
     <tr class="font-bold text-center">
-      @if ($buyer_id == 68) 
-             <td colspan="9" class="text-right" style="font-weight: bold; font-size:11px;border:1px solid black;">Total</td>
-      @else 
-              <td colspan="8" class="text-right" style="font-weight: bold; font-size:11px;border:1px solid black;">Total</td>
-      @endif
+        @if (in_array($buyer_id, [49, 51]))
+        <td colspan="10" class="text-right" style="font-weight: bold; font-size:11px; border:1px solid black;">Total</td>
+        @elseif ($buyer_id == 68)
+            <td colspan="9" class="text-right" style="font-weight: bold; font-size:11px; border:1px solid black;">Total</td>
+        @else
+            <td colspan="8" class="text-right" style="font-weight: bold; font-size:11px; border:1px solid black;">Total</td>
+        @endif
         <td style="font-weight: bold; font-size:11px;border:1px solid black;">{{ $totalBooking }}</td>
         <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
         <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
         <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
         <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
         <td style="font-weight: bold; font-size:11px;border:1px solid black;"></td>
-
     </tr>
-
 </table>
-
 </body>
 </html>
 

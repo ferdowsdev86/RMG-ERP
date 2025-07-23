@@ -1,9 +1,12 @@
 <template>
     <div>
-        <button class="btn btn-sm"  @click="$parent.$parent.grn_modal(item.gate_in_id)" :class="item.gate_in_status < 2 ? 'btn-secondary' : (parseInt(item.grn_status) === 1 ? 'btn-success' : 'btn-warning' )" :disabled="item.gate_in_status < 2 || parseInt(item.grn_status) === 1 ? true : false">
-           <i class="fa fa-spinner fa-spin" v-if="$parent.$parent.grn_btn_loader === true"></i> GRN
+        <button  @click="$parent.$parent.grn_modal(item.gi_id,item.challan_no)" class="btn btn-sm btn-warning" v-if="parseInt(item.grn_status) !== 1">
+           <i class="fa fa-spinner fa-spin" v-if="$parent.$parent.grn_btn_loader === true && parseInt($parent.$parent.grn_id) === parseInt(item.gi_id)"></i>
+           <i v-else class="fa fa-exclamation-circle"></i>
+           GRN PENDING
         </button>
-        <button
+        <button type="button" disabled class="btn btn-success" v-else><i class="fa fa-check-circle"></i>GRN DONE</button>
+        <!-- <button
             v-if="item.mr_cat_id.split(',').includes('1')"
             :disabled="
                                                     item.gate_in_status < 2
@@ -44,7 +47,7 @@
             title="Accessories Entry"
         >
             <i class="fa fa-tasks" aria-hidden="true"></i>
-        </button>
+        </button> -->
     </div>
 </template>
 

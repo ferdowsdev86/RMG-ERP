@@ -37,8 +37,6 @@
                 @else
                     <th width="13%">Color</th>
                 @endif
-
-
                 <th width="10%">Tape Color</th>
                 @if (in_array($buyer_id, [49, 51]))
                     <th width="10%">Teeth Color</th>
@@ -61,8 +59,6 @@
                 <th width="5%">UOM</th>
 
                 {{-- <th width="5">Price</th> --}}
-
-
 
                 @if ($buyer_id != 47)
                     <th width="5%">Consumption</th>
@@ -158,7 +154,9 @@
                 @endforeach
                 <tr class="font-bold text-center">
                     <td 
-                        @if ($buyer_id == 47)
+                        @if (in_array($buyer_id, [49, 51]))
+                        colspan="10"
+                        @elseif ($buyer_id == 47)
                         colspan="8"
                         @else 
                         colspan="8"
@@ -170,18 +168,21 @@
                     <td></td>
                     <td></td>
                     <td></td>
-                        
                     @endif
-                    
-
-
                 </tr>
             @endforeach
 
 
             <tr class="font-bold text-center">
-
-                @if ($buyer_id == 47)
+                @if (in_array($buyer_id, [49, 51]))
+                    <td colspan="10" class="text-right">Total</td>
+                    <td>{{ $totalBooking }}</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                @elseif ($buyer_id == 47)
                     <td colspan="8" class="text-right">Total</td>
                     <td>{{ $totalBooking }}</td>
                     <td></td>
@@ -195,8 +196,6 @@
                     <td></td>
                     <td></td>
                 @endif
-
-
             </tr>
             </tbody>
         </table>

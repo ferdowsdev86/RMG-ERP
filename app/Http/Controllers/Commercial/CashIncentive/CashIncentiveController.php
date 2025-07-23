@@ -763,9 +763,10 @@ class CashIncentiveController extends Controller
             ->leftJoin('mbmcomm.export_master as em', 'oc.invoice_no', 'em.invoice_no')
             ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'em.ship_mode_id', '=', 'ssm.id')
             ->leftJoin('mbmcomm.setup_shipping_company_name as sc', 'em.shipping_company_id', '=', 'sc.id')
+            ->leftJoin('mbmcomm.export_forwarder as ef', 'em.forwarder_id', '=', 'ef.id')
             ->select(
                 'oc.*',
-                'om.incentive_type',
+                'om.incentive_type','em.id as export_master_id',
                 'f.file_no',
                 DB::raw("CASE WHEN oc.invoice_source = '2' THEN CONCAT(SUBSTR(f.file_no,3),oc.invoice_no) ELSE REPLACE(oc.invoice_no,'-','_') END as inv_no"),
                 DB::raw("DATE_FORMAT(oc.invoice_date,'%d-%b-%y') as invdt"),
@@ -773,7 +774,7 @@ class CashIncentiveController extends Controller
                 DB::raw("DATE_FORMAT(oc.rdt,'%d-%b-%y') as rcvdt"),
                 'em.bl_no',
                 'sc.ship_company_name',
-                'em.forwarder_name',
+                DB::raw("COALESCE(ef.name,em.forwarder_name) as forwarder_name"),
                 DB::raw("(CASE WHEN ssm.shipping_mode_name = 'AIR' THEN 'A' WHEN ssm.shipping_mode_name = 'Sea/Ship'
          THEN 'S' WHEN ssm.shipping_mode_name = 'Sea/Air' THEN 'S/A' ELSE ssm.shipping_mode_name END) as shipping_mode")
             )
@@ -802,12 +803,24 @@ class CashIncentiveController extends Controller
             return rtrim(implode(', ', collect($q)->pluck('container_no')->filter()->all()), ', ');
         })->all();
 
-        $ci_master->invoices = collect($invoices)->map(function ($q) use ($exp_containers, $oracle_invoices) {
+        $styles = DB::table("mbmcomm.export_child_po_info as po")
+        ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+        ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+        ->selectRaw("po.export_master_id, GROUP_CONCAT(DISTINCT s.stl_no SEPARATOR ', ') as style_name")
+        ->groupBy("po.export_master_id")
+        ->whereIn('po.export_master_id', collect($invoices)->pluck('export_master_id')->all())
+        ->get()->keyBy('export_master_id')->map(function ($q) {
+            $q->style_name = rtrim($q->style_name, ', ');
+            return $q->style_name;
+        })->all();
+
+        $ci_master->invoices = collect($invoices)->map(function ($q) use ($exp_containers,$styles, $oracle_invoices) {
             // $q->bl_no = isset($oracle_invoices[$q->invoice_no]) ? $oracle_invoices[$q->invoice_no]->bl_no : $q->bl_no;
             // $q->ship_company_name = isset($oracle_invoices[$q->invoice_no]) ? $oracle_invoices[$q->invoice_no]->ship_company_name : $q->ship_company_name;
             // $q->forwarder_name = isset($oracle_invoices[$q->invoice_no]) ? $oracle_invoices[$q->invoice_no]->forwarder_name : $q->forwarder_name;
             // $q->shipping_mode = isset($oracle_invoices[$q->invoice_no]) ? $oracle_invoices[$q->invoice_no]->shipping_mode : $q->shipping_mode;
             $q->container_no = isset($exp_containers[$q->invoice_no]) ? $exp_containers[$q->invoice_no] : '';
+            $q->style_name = isset($styles[$q->export_master_id]) ? $styles[$q->export_master_id] : '';
             return $q;
         });
 

@@ -217,7 +217,7 @@ export default {
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
-                    width: '50px',
+                    width: '110px',
                     render: row => this.attributes.color_list[row.clr_id]
                 },
                 {

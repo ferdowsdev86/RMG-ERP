@@ -3281,11 +3281,9 @@ class ManagementReportBuilderController extends Controller
                     ->where('e.dad_status',2)
                     ->whereIn('e.lc_type',[1,2])
                     ->when(count($buyer) > 0,function($q) use ($buyer){
-                        dd($buyer);
                         $q->whereIn('e.buyer_id',$buyer);
                     })
                     ->when(count($files) > 0,function($q) use ($files){
-                        dd($files);
                         $q->whereIn('f.file_no',$files);
                     })
                     ->whereRaw("(CASE WHEN mr_buyer.b_shortname = 'LEVIS' AND des.cnt_name = 'India' THEN DATE_ADD(e.bl_date,INTERVAL 7 DAY)
@@ -3295,7 +3293,7 @@ class ManagementReportBuilderController extends Controller
                     ELSE DATE_ADD(e.bl_date, INTERVAL (7+mr_buyer.ageing) DAY) END) BETWEEN ? AND ?",['2023-01-01',$to_date])
                     ->get();
 
-        $data['master_data'] = collect($overdue_po)->map(function($q){
+        $data['master_data'] = collect($overdue_po)->where('byr','<>','JNF')->map(function($q){
             $startDate = $q->expected_dt;
             $endDate = date('Y-m-d');
             $date1 = new DateTime($startDate);
@@ -3303,10 +3301,15 @@ class ManagementReportBuilderController extends Controller
             $q->overdue_days  = $date2->diff($date1)->format('%a');
             return $q;
         })->sortByDesc('overdue_days')->values();
-        $data['po_value'] = collect($overdue_po)->sum('po_value');
-        $data['invoice_value'] = number_format(array_sum(collect($overdue_po)->groupBy('invno')->map(function($q){
+        $data['po_value'] = collect($overdue_po)->where('byr','<>','JNF')->sum('po_value');
+        $data['invoice_value'] = number_format(array_sum(collect($overdue_po)->where('byr','<>','JNF')->groupBy('invno')->map(function($q){
             return collect($q)->first()->value;
         })->values()->all()),2,'.','');
+
+        $data['jnf_invoice_value'] = number_format(array_sum(collect($overdue_po)->where('byr','JNF')->groupBy('invno')->map(function($q){
+            return collect($q)->first()->value;
+        })->values()->all()),2,'.','');
+
         $data['diff_value'] = number_format($data['po_value'] - $data['invoice_value'],2,'.','');
         $data['run_time']   = date('l, F d Y').' '.date('h:i A');
         return $data;
@@ -4243,7 +4246,7 @@ class ManagementReportBuilderController extends Controller
             })
             ->get();
 
-        $overDueData = $erp_overdue_po->groupBy('b_id')->map(function($q){
+        $overDueData = $erp_overdue_po->where('b_id','<>',174)->groupBy('b_id')->map(function($q){
             $bdata = $q->first();
             $buyer = (Object)[];
             $buyer->b_name = $bdata->buyer;
@@ -4765,7 +4768,9 @@ class ManagementReportBuilderController extends Controller
         $totalValue = collect($data['master_data'])->sum('value')??0;
         $exportReceiveInvValue = collect($exportReceiveData)->sum('value')??0;
         $exportReceiveInvQty = collect($exportReceiveData)->sum('qty')??0;
-        $totalOverDueValue = collect($erp_overdue_po)->unique('id')->sum('value')??0;
+
+        $totalOverDueValue = collect($erp_overdue_po)->unique('id')->where('b_id','<>',174)->sum('value')??0;//174=Jennyfer (JNF)
+        $JNFOverDueValue = collect($erp_overdue_po)->unique('id')->where('b_id',174)->sum('value')??0;//174=Jennyfer (JNF)
 
         // dd($exportReceiveInvQty, $exportReceiveInvValue);
         // Summarize invoice, BL, and received data using helper function
@@ -5200,6 +5205,7 @@ class ManagementReportBuilderController extends Controller
             'export_receive_value' => round($exportReceiveInvValue),
             'export_receive_qty' => round($exportReceiveInvQty),
             'overdue_value' => round($totalOverDueValue),
+            'jnf_overdue_value' => round($JNFOverDueValue),
 
             'current_rim_value' => round($currentRimValue),
             'due_rim_value' => round($dueRimValue),

@@ -598,7 +598,8 @@
             <td colspan="12" style="margin:4px 10px; font-weight: bold; text-align: center;font-size:15px;"><b>Overdue Monitoring Report</b></td>
         </tr>
         <tr>
-            <td colspan="12"><b>Run Time: </b> {{ date('l, F d Y').' '.date('h:i A') }}</td>
+            <td colspan="6"><b>Run Time: </b> {{ date('l, F d Y').' '.date('h:i A') }}</td>
+            <td colspan="6" style="text-align: right;color:red;"><b style="color:red;">Jennyfer Bankruptcy:  ${{$data['jnf_invoice_value']}} Overdue</b></td>
         </tr>
 
         <tr>

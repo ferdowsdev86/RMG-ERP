@@ -1092,14 +1092,16 @@ class BundleCutController extends Controller
         $unitIds = collect($results->items())->pluck('unit_id')->unique()->toArray();
         $userIds = collect($results->items())->pluck('created_by')->unique()->toArray();
         $byrIds = collect($results->items())->pluck('b_id')->unique()->toArray();
-        $units = collect(unit_by_id())->whereIn('hr_unit_id', $unitIds)->pluck('hr_unit_short_name', 'hr_unit_id');
+        // $units = collect(unit_by_id())->whereIn('hr_unit_id', $unitIds)->pluck('hr_unit_short_name', 'hr_unit_id');
+        $units = collect(unit_by_id())->whereIn('hr_unit_id', $unitIds)->keyBy('hr_unit_id');
         $buyers = collect(buyer_by_id())->whereIn('b_id', $byrIds)->pluck('b_shortname', 'b_id');
         $lines = DB::table('hr_line')->whereIn('hr_line_id', $lineIds)->pluck('hr_line_name', 'hr_line_id');
         $users = DB::table('users')->whereIn('id', $userIds)->pluck('name', 'id');
         $results->getCollection()->transform(function ($q) use ($units, $lines, $users, $buyers, $getStl) {
             $q->code = 'ST-'.$q->id;
             $q->line_name = 'Line-'.($lines[$q->line_id]??null);
-            $q->unit_name = $units[$q->unit_id]??null;
+            $q->unit_name = $units[$q->unit_id]?($units[$q->unit_id]['hr_unit_short_name']??null):null;
+                $q->unit_logo = $units[$q->unit_id]?($units[$q->unit_id]['hr_unit_logo']??null):null;
             $q->buyer_name = $buyers[$q->b_id]??null;
             $q->created_by = $users[$q->created_by]??null;
             $q->order_no = null;
@@ -1165,14 +1167,16 @@ class BundleCutController extends Controller
             $unitIds = collect($results)->pluck('unit_id')->unique()->toArray();
             $userIds = collect($results)->pluck('created_by')->unique()->toArray();
             $byrIds = collect($results)->pluck('b_id')->unique()->toArray();
-            $units = collect(unit_by_id())->whereIn('hr_unit_id', $unitIds)->pluck('hr_unit_short_name', 'hr_unit_id');
+            // $units = collect(unit_by_id())->whereIn('hr_unit_id', $unitIds)->pluck('hr_unit_short_name', 'hr_unit_id');
+            $units = collect(unit_by_id())->whereIn('hr_unit_id', $unitIds)->keyBy('hr_unit_id');
             $buyers = collect(buyer_by_id())->whereIn('b_id', $byrIds)->pluck('b_shortname', 'b_id');
             $lines = DB::table('hr_line')->whereIn('hr_line_id', $lineIds)->pluck('hr_line_name', 'hr_line_id');
             $users = DB::table('users')->whereIn('id', $userIds)->pluck('name', 'id');
             $results->map(function ($q) use ($units, $lines, $users, $buyers, $getStl) {
                 $q->code = 'ST-'.$q->id;
                 $q->line_name = 'Line-'.($lines[$q->line_id]??null);
-                $q->unit_name = $units[$q->unit_id]??null;
+                $q->unit_name = $units[$q->unit_id]?($units[$q->unit_id]['hr_unit_short_name']??null):null;
+                $q->unit_logo = $units[$q->unit_id]?($units[$q->unit_id]['hr_unit_logo']??null):null;
                 $q->buyer_name = $buyers[$q->b_id]??null;
                 $q->created_by = $users[$q->created_by]??null;
                 $q->order_no = null;
@@ -1286,10 +1290,28 @@ class BundleCutController extends Controller
             if (!$bundle) {
                 abort(404, 'Bundle not found');
             }
-            $units = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+            $units = collect(unit_by_id())
+                ->where('hr_unit_id', $bundle->unit_id)
+                ->first();
             $buyers = collect(buyer_by_id())->where('b_id', $bundle->b_id)->pluck('b_shortname', 'b_id');
             $bundle->code = 'ST-'.$bundle->id;
-            $bundle->unit_name = $units[$bundle->unit_id]??null;
+            $bundle->unit_name = $units['hr_unit_short_name']??null;
+            // $bundle->unit_logo = $units['hr_unit_logo']??null;
+            // dd(file_exists(public_path($units['hr_unit_logo'])));
+            if (!empty($units['hr_unit_logo'])) {
+                $logoPath = public_path($units['hr_unit_logo']);
+
+                if (file_exists($logoPath)) {
+                    $logoMime = mime_content_type($logoPath);
+                    $logoData = base64_encode(file_get_contents($logoPath));
+                    $bundle->unit_logo = "data:$logoMime;base64,$logoData";
+                } else {
+                    $bundle->unit_logo = null;
+                }
+            } else {
+                $bundle->unit_logo = null;
+            }
+
             $bundle->buyer_name = $buyers[$bundle->b_id]??null;
             $bundle->order_no = null;
             $bundle->clr_name = null;
@@ -1357,9 +1379,10 @@ class BundleCutController extends Controller
                 return $po;
             })->values();
             
-            $pdf = Pdf::loadView('production_tracking.report.bundle-cut-statement-pdf', compact('stData', 'sizes', 'po_data', 'bundle'));
+            $pdf = Pdf::loadView('production_tracking.report.bundle-cut-statement-pdf', compact('stData', 'sizes', 'po_data', 'bundle'))
+                ->setPaper('A4', 'landscape');
 
-            return $pdf->download('cutting-statement-'.$bundle->code.'.pdf');
+            return $pdf->stream('cutting-statement-'.$bundle->code.'.pdf');
         } catch (\Exception $e) {
             return response()->json([
                 'type' => 'error',

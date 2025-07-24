@@ -3080,6 +3080,9 @@ class CutPlanController extends Controller
                                     $checkIni = $initialSizeShade[$key]??'';
                                     if($checkIni != '' && $checkIni['shade_no'] == $value['shade_no'] && empty($checkIni['country'])){
                                         $value['shade_qty'] -= $checkIni['shade_qty'];
+                                        if($value['shade_qty'] < 0) {
+                                            $value['shade_qty'] = 0;
+                                        }
                                     }
                                 }
                                 $cutShades[] = $value;
@@ -3262,7 +3265,7 @@ class CutPlanController extends Controller
                 });
 
             $markerRecode = collect($markerRecode)->where('id', $request->cutting_id);
-            // dd($markerRecode, $markerRecode);
+            // dd($markerRecode);
             if(isset($request->start_ply) && isset($request->bundle_no) && (int)$request->start_ply > 0 && (int)$request->bundle_no > 0){
                 $bundleNo = (int)$request->bundle_no;
                 $startNo = (int)$request->start_ply;

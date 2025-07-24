@@ -71,15 +71,11 @@ class TopSheetController extends Controller
     {
         $fields = json_decode($request->fields);
 
-        
-
         if (!empty($fields->old)) {
             $data = $this->line_target_data($fields);
         } else {
             $data = $this->_line_target_data_new($fields);
         }
-
-        
 
         return $data;
     }
@@ -1591,7 +1587,7 @@ class TopSheetController extends Controller
             $data = [];
 
             foreach ($units as $unitId) {
-                $data[$unitId] = $this->line_target_data((object)[
+                $data[$unitId] = $this->_line_target_data_new((object)[
                     'unit_id' => $unitId,
                     'production_date' => $request->production_date,
                 ]);
@@ -1627,10 +1623,19 @@ class TopSheetController extends Controller
 
         // $snapshotBase64 = $request->has('snapshot') ? $request->input('snapshot') : null;
         foreach ($units as $key => $unitId) {
-            $data[$unitId] = $this->line_target_data((object)[
+            $data[$unitId] = $this->_line_target_data_new((object)[
                 'unit_id' => $unitId,
                 'production_date' => $productionDate
             ]);
+            // dd($this->line_target_data((object)[
+            //     'unit_id' => $unitId,
+            //     'production_date' => $productionDate
+            // ]), $this->_line_target_data_new((object)[
+            //     'unit_id' => $unitId,
+            //     'production_date' => $productionDate
+            // ]));
+
+            // dd($data);
             
             $data[$unitId]['snapshot'] = $request->snapshot[$key];
         }

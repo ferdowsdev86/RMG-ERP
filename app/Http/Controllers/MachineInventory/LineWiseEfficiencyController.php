@@ -34,7 +34,11 @@ class LineWiseEfficiencyController extends Controller
     public function edit($id, Request $request)
     {
         $fields = json_decode($request->fields);
-        $data = $this->line_target_data($fields);
+
+        // if (!empty($fields->old)) {
+            // $data = $this->line_target_data($fields);
+        // }
+        $data = $this->_line_target_data_new($fields);
 
         return $data;
     }
@@ -476,6 +480,376 @@ class LineWiseEfficiencyController extends Controller
         $data['production_date'] = $fields->production_date;
 
         return $data;
+    }
+
+    private function _line_target_data_new($fields)
+    {
+        // dd($fields);
+        $reportDate = Carbon::parse($fields->production_date);
+        $startDate = $reportDate->copy()->startOfMonth()->toDateString();
+        $endDate = $reportDate->toDateString();
+        // $unitIds = array_diff($fields->unit_id, ['8']);
+
+        // dd($reportDate, $startDate, $endDate, $unitIds);
+
+        $smvJsonKeys = [1 => '$.mbm', 2 => '$.ceil', 3 => '$.aql'];
+        $smvProdCase = collect($smvJsonKeys)->map(function ($key, $unit) {
+            return "WHEN $unit THEN COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_production_smv, '$key')) AS DECIMAL(10,2)), 0)";
+        })->implode(' ') . ' ELSE 0 END';
+        $smvProdCaseSql = "CASE d.prod_unit_id $smvProdCase";
+        $smvStlCase = collect($smvJsonKeys)->map(function ($key, $unit) {
+            return "WHEN $unit THEN COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_stl_smv, '$key')) AS DECIMAL(10,2)), 0)";
+        })->implode(' ') . ' ELSE 0 END';
+        $smvStlCaseSql = "CASE d.prod_unit_id $smvStlCase";
+
+        $latestIEsmvSubquery = "
+            SELECT stl_id, line_id, smv
+            FROM (
+                SELECT s.stl_id, o.line_id, o.date, s.smv,
+                    ROW_NUMBER() OVER (PARTITION BY s.stl_id, o.line_id ORDER BY o.date DESC) as rn
+                FROM mbm_ie.ie_style_smv s
+                JOIN mbm_ie.ie_style_operations o ON o.ie_style_smv_id = s.id
+                WHERE s.unit_id = {$fields->unit_id}
+                AND o.date <= '{$fields->production_date}'
+            ) as latest_ie
+            WHERE latest_ie.rn = 1
+        ";
+
+        // $params['date'] = $reportDate;
+        // $params['startDate'] = $startDate;
+        // $params['endDate'] = $endDate;
+        $params['unit'] = [$fields->unit_id];
+        $planDateUnit = [];
+
+        // $productionData = DB::table('pt_sewing_daily_line_targets as a')
+        //     ->leftJoin('daily_productions as d', 'd.pt_daily_line_target_id', '=', 'a.id')
+        //     ->leftJoin('mr_style as s', 's.stl_id', '=', 'd.stl_id')
+        //     ->leftJoin(DB::raw("($latestIEsmvSubquery) as ie_smv"), function ($join) {
+        //         $join->on('ie_smv.stl_id', '=', 'd.stl_id')
+        //             ->on('ie_smv.line_id', '=', 'a.hr_line_id');
+        //     })
+        //     ->leftJoin('mr_buyer as b', 'b.b_id', 's.mr_buyer_b_id')
+        //     ->leftJoin('hr_line as l', 'a.hr_line_id', 'l.hr_line_id')
+        //     ->leftJoin('hr_floor as f', 'a.hr_floor_id', 'f.hr_floor_id')
+        //     ->leftJoin('mr_order_bom_other_costing as bc', 'bc.mr_order_entry_order_id', 'd.order_id')
+        //     ->leftJoin('mr_product_type as t', 's.prd_type_id', 't.prd_type_id')
+        //     ->select(
+        //         'a.id',
+        //         'a.hr_line_id',
+        //         'd.stl_id',
+        //         'd.prod_unit_id',
+        //         'd.prod_date',
+        //         DB::raw("COALESCE(ie_smv.smv, $smvProdCaseSql) as production_smv"),
+        //         DB::raw("SUM(CASE WHEN d.status = 'In' THEN d.prod_qty ELSE 0 END) as in_d_p_prod_qty"),
+        //         DB::raw("SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) as total_prod_qty"),
+        //         DB::raw("ROUND(CASE 
+        //                     WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0 
+        //                     THEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty * COALESCE(ie_smv.smv, $smvProdCaseSql) ELSE 0 END) / 60 
+        //                     ELSE 0 
+        //                 END, 2) as sah"),
+        //         DB::raw("ROUND((AVG(CASE 
+        //                     WHEN COALESCE(ie_smv.smv, $smvProdCaseSql) > 0 
+        //                     THEN (plan_target * COALESCE(ie_smv.smv, $smvProdCaseSql)) / 60 
+        //                     ELSE NULL 
+        //                 END) / NULLIF(a.number_worker * COALESCE(a.hour, 0), 0)) * 100, 2) as plan_efficiency"),
+        //         DB::raw("ROUND((CASE 
+        //                     WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0 
+        //                     THEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty * COALESCE(ie_smv.smv, $smvProdCaseSql) ELSE 0 END) / 60 
+        //                     ELSE 0 
+        //                 END / NULLIF(a.total_man_hrs, 0)) * 100, 2) as achieved_efficiency")
+        //     )
+        //     ->where('a.opr_id', Line::OPR_SEWING)
+        //     ->where('a.production_date', $fields->production_date)
+        //     ->where('a.hr_unit_id', $fields->unit_id)
+        //     ->where('a.hour', '>', 0)
+        //     ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
+        //     ->groupBy('a.id', 'a.hr_line_id', 'd.stl_id', 'd.prod_unit_id', 'd.prod_date', 'ie_smv.smv')
+        //     ->orderBy("a.hr_line_id", "ASC")
+        //     ->get();
+
+        
+        $productionData = DB::table('pt_sewing_daily_line_targets as a')
+            ->leftJoin('daily_productions as d', 'd.pt_daily_line_target_id', '=', 'a.id')
+            ->leftJoin('mr_style as s', 's.stl_id', '=', 'd.stl_id')
+            ->leftJoin('mr_buyer as b', 'b.b_id', 's.mr_buyer_b_id')
+            ->leftJoin('hr_line as l', 'a.hr_line_id', 'l.hr_line_id')
+            ->leftJoin('hr_floor as f', 'a.hr_floor_id', 'f.hr_floor_id')
+            // ->leftJoin('mr_stl_bom_other_costing as boc', 'boc.mr_style_stl_id', 's.stl_id')
+            ->leftJoin('mr_order_bom_other_costing as bc', 'bc.mr_order_entry_order_id', 'd.order_id')
+            ->leftJoin('mr_product_type as t', 's.prd_type_id', 't.prd_type_id')
+            ->select(
+                'a.id',
+                'd.prod_unit_id as hr_unit_id',
+                'f.serial as floor_serial',
+                'f.hr_floor_id',
+                'f.hr_floor_name',
+                'a.hr_line_id',
+                'l.serial as line_serial',
+                'l.hr_line_name',
+                'b.b_id as mr_buyer_b_id',
+                'b.b_shortname as buyer',
+                'bc.agent_fob',
+                't.prd_type_name',
+                'a.hr_unit_id as prod_unit_id', 
+                'a.production_date',
+                'd.stl_id',
+                'd.e_stl_no as stl_no',
+                'd.order_id',
+                'd.e_order_code as order_code',
+                'd.e_po_no as po_no',
+                'd.clr_id',
+                'd.e_clr_name as color_name',
+                'd.po_id',
+                'd.mr_operation_type_id',
+                'bc.cm',
+                'd.status',
+                'd.id as dp_id',
+                'a.total_man_hrs', 'a.number_worker', 'a.hour as plan_hour',
+                DB::raw("SUM(CASE WHEN d.status = 'In' THEN d.prod_qty ELSE 0 END) as in_d_p_prod_qty"),
+                DB::raw("SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) as total_prod_qty"),
+                DB::raw("ROUND(AVG($smvProdCaseSql), 2) as production_smv"),
+                DB::raw("ROUND(AVG($smvStlCaseSql), 2) as stl_smv"),
+                // DB::raw("CASE WHEN d.prod_qty > 0 THEN (SUM(d.prod_qty) * AVG($smvProdCaseSql)) / 60 ELSE 0 END as sah"),
+                DB::raw("ROUND(CASE 
+                        WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0 
+                        THEN 
+                            SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty * ($smvProdCaseSql) ELSE 0 END) 
+                            / 60 
+                        ELSE 0 
+                    END, 2) as sah"),
+                    DB::raw("ROUND(CASE 
+                        WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0 
+                        THEN 
+                            SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty * ($smvStlCaseSql) ELSE 0 END) 
+                            / 60 
+                        ELSE 0 
+                    END, 2) as costing_sah"),
+                "a.mo",
+                "a.helper",
+                "a.iron_man",
+                DB::raw('(a.number_worker - (a.mo+a.helper+a.iron_man)) as plan_vs_present_manpower'),
+                DB::raw('(a.mo+a.helper+a.iron_man) as total_man_power'),
+                DB::raw("ROUND(a.total_man_hrs / NULLIF(a.mo+a.helper+a.iron_man, 0), 2) as avg_w_h"),
+                // DB::raw("((SUM(d.prod_qty) * ($smvProdCaseSql)) / 60) / NULLIF(a.total_man_hrs, 0) * 100 as efficiency")
+                DB::raw('(plan_target) as plan_target'),
+                DB::raw("ROUND(a.number_worker * COALESCE(a.hour, 0), 2) as plan_man_w_h"),
+                // DB::raw("((plan_target*($smvProdCaseSql))/60) as plan_sah"),
+                DB::raw("ROUND(AVG($smvProdCaseSql), 2) as plan_smv"),
+                // DB::raw("((plan_target*AVG($smvProdCaseSql))/60) as plan_sah"),
+                // DB::raw("AVG((plan_target*($smvProdCaseSql))/60) as plan_sah"),
+                DB::raw("ROUND(AVG(CASE WHEN $smvProdCaseSql > 0 THEN (plan_target * ($smvProdCaseSql)) / 60 ELSE NULL END), 2) as plan_sah"),
+                DB::raw("ROUND((AVG(CASE 
+                        WHEN $smvProdCaseSql > 0 
+                        THEN (plan_target * ($smvProdCaseSql)) / 60 
+                        ELSE NULL 
+                    END) / NULLIF(a.number_worker * COALESCE(a.hour, 0), 0)
+                ) * 100, 2) as plan_efficiency"),
+
+                DB::raw("ROUND((CASE 
+                        WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0 
+                        THEN SUM(CASE 
+                            WHEN d.status = 'Out' 
+                            THEN d.prod_qty * ($smvProdCaseSql) 
+                            ELSE 0 
+                        END) / 60 
+                        ELSE 0 
+                    END / NULLIF(a.total_man_hrs, 0)
+                ) * 100, 2) as achieved_efficiency"),
+                DB::raw("ROUND(SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) * bc.cm, 2) as line_earn_as_per_cm"),
+                DB::raw("CONCAT_WS('-', l.hr_line_id, d.po_id) as grp_key")
+            )
+            ->where('a.opr_id', Line::OPR_SEWING)
+            // ->where('d.status', 'Out')
+            ->where('a.production_date', $fields->production_date)
+            ->where('a.hr_unit_id', $fields->unit_id)
+            // ->where('a.production_date', $endDate)
+            // ->where('a.hr_line_id', 359) // 359
+            // ->where('l.hr_line_name', '1')
+            // ->whereIn('a.hr_unit_id', [2])
+            ->where('a.hour', '>', 0)
+            ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
+            ->groupBy('a.id', 'a.hr_unit_id', 'a.production_date', 'a.total_man_hrs', 'a.number_worker', 'd.id')
+            ->orderBy("f.serial", "ASC")
+            ->orderBy("l.serial", "ASC")
+            ->get();
+            // dump($productionData);
+        // dd(collect($productionData)->sum('total_prod_qty'),collect($productionData)->where('status', 'Out')->pluck('total_prod_qty', 'dp_id'));
+        $grpKeys = $productionData->pluck('grp_key')->toArray();
+
+        $productionByLine = $productionData->groupBy("hr_line_id")->map(function ($item) {
+            return $item->sum('total_prod_qty');
+        });//->sum('total_prod_qty');
+
+        // introduce smv check from ie smv database
+        $styleIds = null_clean_array($productionData->pluck('stl_id')->unique()->toArray());
+
+        $lineNDateWiseSMVs = null;
+        // Finding line wise style production smv
+        $lineNDateWiseSMVs = DB::table("mbm_ie.ie_style_smv as s")
+            ->select("s.stl_id", "s.category", "s.smv", "o.date", "o.line_id", DB::raw("CONCAT_WS('-', s.stl_id, o.line_id) as grp_key"))
+            ->leftJoin("mbm_ie.ie_style_operations as o", "o.ie_style_smv_id", "s.id")
+            ->whereIn("s.stl_id", $styleIds)
+            ->where("o.date", "<=", $fields->production_date)
+            ->where("s.unit_id", $fields->unit_id)
+            ->get()->groupBy("grp_key")->map(function ($item) {
+                return $item->keyBy('date');
+            });
+
+        // introducing plan 
+        $line_loading_plan = DB::table("line_loading_plan_edge as p")
+                                ->select("p.line_id",
+                                                "p.line", 
+                                                // "p.order_no", 
+                                                DB::raw("GROUP_CONCAT(DISTINCT p.order_no SEPARATOR ', ') as orders"),
+                                                // "p.style_no", 
+                                                DB::raw("GROUP_CONCAT(DISTINCT p.style_no SEPARATOR ', ') as styles"),
+                                                // "p.po_no", 
+                                                DB::raw("GROUP_CONCAT(DISTINCT p.po_no SEPARATOR ', ') as pos"),
+                                                // "p.color_name", 
+                                                DB::raw("GROUP_CONCAT(DISTINCT p.color_name SEPARATOR ', ') as colors"),
+                                                // DB::raw("AVG(p.manpower) as manpower"), 
+                                                DB::raw("AVG(p.plan_eff) as plan_eff"), 
+                                                // DB::raw("AVG(p.cm) as cm"), 
+                                                "t.plan_date",
+                                                // DB::raw("SUM(t.plan_target) as plan_target")
+                                                )
+                                ->leftJoin("line_loading_target_edge as t", "t.line_loading_id", "p.id")
+                                ->where("p.unit_id", $fields->unit_id)
+                                ->where("p.plan_month_year", Carbon::parse($fields->production_date)->format('Y-m'))
+                                ->where('t.plan_date', $fields->production_date)
+                                ->whereIn("p.line_id", $productionData->pluck('hr_line_id')->unique())
+                                ->groupBy('line_id')
+                                ->get()->keyBy('line_id');
+
+        // dump($line_loading_plan->avg('plan_eff'));
+
+        // $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
+        // $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
+        // $line_loading_plan_l_s = $line_loading_plan->groupBy(['line_id', 'style_no']);
+        $costingSah = [];
+        $lineSah = [];
+        $lineManHrs = [];
+        $output = [];
+
+        $x = $productionData->map(function ($item) use (&$lineSah, &$output) {
+            if (!isset($lineSah[$item->hr_line_id])) {
+                $lineSah[$item->hr_line_id] = 0;
+            }
+            $lineSah[$item->hr_line_id] += $item->sah;
+
+            if (!isset($output[$item->hr_line_id])) {
+                $output[$item->hr_line_id] = 0;
+            }
+            $output[$item->hr_line_id] += $item->total_prod_qty;
+            return $item;
+        })->groupBy(['hr_floor_id', 'hr_line_id']);
+        // dd($x);
+
+        $returnableData = [];
+        $x->map(function ($item) use (&$returnableData, $line_loading_plan, $lineSah, $output) {
+
+            
+            $item->map(function ($_item) use (&$returnableData, $line_loading_plan, $lineSah, $output) {
+                $x = $_item->first();
+
+                if (!isset($returnableData[$x->hr_floor_id])) {
+                    $returnableData[$x->hr_floor_id] = [];
+                }
+                // dump($x);
+
+                if (!isset($returnableData[$x->hr_floor_id][$x->hr_line_id])) {
+                    
+                    $returnableData[$x->hr_floor_id][$x->hr_line_id] = [
+                        'hr_line_name' => $x->hr_line_name,
+                        'hr_floor_name' => $x->hr_floor_name,
+                        'plan_man_hrs' => $x->plan_man_w_h,
+                        'total_man_hrs' => $x->total_man_hrs,
+                        'plan_target' => $x->plan_target,
+                    ];
+
+                    $returnableData[$x->hr_floor_id][$x->hr_line_id]['plan_eff'] = isset($line_loading_plan[$x->hr_line_id]) ? 
+                                                                                    round($line_loading_plan[$x->hr_line_id]->plan_eff, 2) : 
+                                                                                    0;
+                    $returnableData[$x->hr_floor_id][$x->hr_line_id]['plan_sah'] = $returnableData[$x->hr_floor_id][$x->hr_line_id]['plan_eff'] > 0 ? round(($returnableData[$x->hr_floor_id][$x->hr_line_id]['plan_eff'] / 100) * ($x->number_worker * $x->plan_hour), 2) : 0;
+                }
+
+                if (!isset($returnableData[$x->hr_floor_id][$x->hr_line_id]['sah'])) {
+                    $returnableData[$x->hr_floor_id][$x->hr_line_id]['sah'] = $lineSah[$x->hr_line_id];
+                }
+
+                // $returnableData[$x->hr_floor_id][$x->hr_line_id]['sah'] += $x->sah;
+                
+                if (!isset($returnableData[$x->hr_floor_id][$x->hr_line_id]['output_qty'])) {
+                    $returnableData[$x->hr_floor_id][$x->hr_line_id]['output_qty'] =$output[$x->hr_line_id];
+                }
+                
+                // $returnableData[$x->hr_floor_id][$x->hr_line_id]['output_qty'] = $output[$x->hr_line_id];
+            });
+        });
+        $returnableData = collect($returnableData)->map(function ($item) {
+            return collect($item)->map(function($_item) {
+                $_item['efficiency_percentage'] = ($_item['sah'] / $_item['total_man_hrs']) * 100;
+                return collect($_item);
+            })->values();
+        })->values();
+
+        // return $returnableData;
+        // dd($returnableData);
+        // $productionData = $productionData->map(function ($item) use (&$returnableData, $productionByLine, $line_loading_plan, &$lineSah, &$lineManHrs, &$costingSah) {
+        //     if (!isset($lineSah[$item->hr_line_id])) {
+        //         $lineSah[$item->hr_line_id] = 0;
+        //     }
+        //     $lineSah[$item->hr_line_id] += $item->sah;
+
+        //     if (!isset($lineManHrs[$item->hr_line_id])) {
+        //         $lineManHrs[$item->hr_line_id] = $item->total_man_hrs;
+        //     }
+
+        //     $item->out_d_p_prod_qty = $item->total_prod_qty;
+        //     $item->efficiency_percentage = $item->achieved_efficiency;
+
+        //     $item->hour = $item->plan_hour;
+        //     $item->day_working_hour = $item->total_man_power > 0 ? $item->total_man_hrs / $item->total_man_power : 0;
+        //     $item->day_working_hour_centicimal = $item->day_working_hour;
+
+        //     $item->d_prod_date = $item->production_date;
+
+        //     // Plan
+        //     $item->plan_target_efficiency = isset($line_loading_plan[$item->hr_line_id]) ? round($line_loading_plan[$item->hr_line_id]->plan_eff, 2) : 0;
+        //     $item->plan_sah = $item->plan_target_efficiency > 0 ? round(($item->plan_target_efficiency / 100) * ($item->number_worker * $item->hour), 2) : 0;
+
+        //     if (!isset($costingSah[$item->hr_line_id] )) {
+        //         $costingSah[$item->hr_line_id]  = 0;
+        //     }
+
+        //     $costingSah[$item->hr_line_id] += ($item->stl_smv * $item->total_prod_qty) > 0 ? ($item->stl_smv * $item->total_prod_qty) / 60 : 0;
+
+        //     return $item;
+        // })->map(function ($item) use ($lineSah, $lineManHrs, $costingSah) {
+        //     $item->line_achieve_efficiency = $lineManHrs[$item->hr_line_id] > 0 ? round(($lineSah[$item->hr_line_id] / $lineManHrs[$item->hr_line_id]) * 100, 2) : 0;
+        //     $item->costing_sah = round($costingSah[$item->hr_line_id], 2);
+
+        //     return collect($item)->toArray();
+        // })->groupBy('hr_line_id');
+
+        $unitName = '-';
+        switch ($fields->unit_id) {
+            case '1': 
+                $unitName = 'MBM';
+                break;
+            case '2': 
+                $unitName = 'CEIL';
+                break;
+            case '3': 
+                $unitName = 'AQL';
+                break;
+        }
+
+        return [
+            'value' => $returnableData,
+            'unit_name' => $unitName,
+            'production_date' => $fields->production_date,
+        ];
     }
 
     public function line_wise_efficiency_excel_data($unit_id, $production_date)

@@ -49,6 +49,7 @@
                     <div class="col-4">
                         <div class="d-flex flex-row-reverse bd-highlight w-100">
                             <div class="bd-highlight">
+                                <button type="button" class="btn btn-sm btn-primary" @click="excelDownload"><i class="fa fa-file-excel-o"></i></button>
                                 <!-- <button type="button" class="btn btn-sm btn-primary" @click="excelDownload"><i class="fa fa-file-excel-o"></i></button> -->
                                 <!-- <a type="button" class="btn btn-success btn-sm"
                                     :href="'/ind_eng/line_wise_efficiency_excel_data/' + fields.unit_id + '/' + fields.production_date"
@@ -60,8 +61,8 @@
                     </div>
                 </div>
 
-                <div class="table-responsive">
-                    <table class="table table-hover table-bordered table-sm" id="printArea">
+                <div class="table-responsive" id="printArea">
+                    <table class="table table-hover table-bordered table-sm" border="1">
                         <thead>
                             <tr class="sticky-top">
                                 <th scope="col" class="t_head">Floor</th>
@@ -89,66 +90,20 @@
                                             <th scope="row" :rowspan="line_data.length">{{ item.hr_floor_name }}</th>
                                             <td>{{ item.hr_line_name }}</td>
                                             <td>
-                                                {{
-                                                    parseFloat((item.number_worker == null || isNaN(item.number_worker) ? 0 :
-                                                        parseFloat(item.number_worker)) *
-                                                        (item.hour == null || isNaN(item.hour) ? 0 :
-                                                            parseFloat(item.hour))).toFixed(2)
-                                                }}
+                                                {{ item.plan_man_hrs }}
                                             </td>
                                             <td>{{ item.total_man_hrs }}</td>
                                             <td>
-                                                <!-- smv: {{ item.stl_smv }} | target: {{ item.plan_target }} -->
-                                                {{
-                                                    parseFloat(((item.production_smv == null || isNaN(item.production_smv) ? 0 :
-                                                        parseFloat(item.production_smv)) *
-                                                        (item.plan_target == null || isNaN(item.plan_target) ? 0 :
-                                                            parseFloat(item.plan_target))) / 60).toFixed(2)
-                                                }}
-                                                <!-- {{ summary.line_sah[item.hr_line_id] }} -->
+                                                {{ item.plan_sah }}
                                             </td>
                                             <td>
-                                                <!-- smv: {{ item.production_smv }} | target: {{ item.plan_target }} -->
-                                                {{ numberFormat(item.actual_sah, 2, '.', ',') }} 
-                                                <!-- {{
-                                                    parseFloat(((item.output_qty == null || isNaN(item.output_qty) ?
-                                                        0 : parseFloat(item.output_qty)) *
-                                                        (item.production_smv == null || isNaN(item.production_smv) ? 0 :
-                                                            parseFloat(item.production_smv))) / 60).toFixed(2)
-                                                }} -->
+                                                {{ numberFormat(item.sah, 2, '.', ',') }} 
                                             </td>
                                             <td>
-                                                <!-- {{ numberFormat((summary.line_sah[item.hr_line_id] / (item.number_worker * item.hour)) * 100, 2, '.', ',') }}% -->
-                                                <!-- {{ item.plan_target_efficiency ? item.plan_target_efficiency + '%' : '' }} -->
-                                                <!-- {{
-                                                    parseFloat(((item.production_smv == null || isNaN(item.production_smv) ? 0 :
-                                                        parseFloat(item.production_smv)) *
-                                                        (item.plan_target == null || isNaN(item.plan_target) ? 0 :
-                                                            parseFloat(item.plan_target))) / 60).toFixed(2)
-                                                }} / {{
-                                                    parseFloat((item.number_worker == null || isNaN(item.number_worker) ? 0 :
-                                                        parseFloat(item.number_worker)) *
-                                                        (item.hour == null || isNaN(item.hour) ? 0 :
-                                                            parseFloat(item.hour))).toFixed(2)
-                                                }} * 100 -->
-                                                {{
-                                                    (
-                                                    (
-                                                        (
-                                                        parseFloat(item.production_smv || 0) *
-                                                        parseFloat(item.plan_target || 0)
-                                                        ) / 60
-                                                    ) /
-                                                    (
-                                                        parseFloat(item.number_worker || 0) *
-                                                        parseFloat(item.hour || 0)
-                                                    ) * 100
-                                                    ).toFixed(2)
-                                                }}%
+                                                {{ item.plan_eff }}%
                                             </td>
-                                            <td>{{ item.efficiency_percentage }}%</td>
+                                            <td>{{ numberFormat(item.efficiency_percentage, 2, '.', ',') }}%</td>
                                             <td>
-                                                <!-- {{ summary.line_plan_target[item.hr_line_id] }} -->
                                                 {{ item.plan_target }}
                                             </td>
                                             <td>{{ item.output_qty }}</td>
@@ -157,51 +112,19 @@
                                         <tr v-else>
                                             <td>{{ item.hr_line_name }}</td>
                                             <td>
-                                                {{
-                                                    parseFloat((item.number_worker == null || isNaN(item.number_worker) ? 0 :
-                                                        parseFloat(item.number_worker)) *
-                                                        (item.hour == null || isNaN(item.hour) ? 0 :
-                                                            parseFloat(item.hour))).toFixed(2)
-                                                }}
+                                                {{ item.plan_man_hrs }}
                                             </td>
                                             <td>{{ item.total_man_hrs }}</td>
                                             <td>
-                                                {{
-                                                    parseFloat(((item.production_smv == null || isNaN(item.production_smv) ? 0 :
-                                                        parseFloat(item.production_smv)) *
-                                                        (item.plan_target == null || isNaN(item.plan_target) ? 0 :
-                                                            parseFloat(item.plan_target))) / 60).toFixed(2)
-                                                }}
-                                                <!-- {{ summary.line_sah[item.hr_line_id] }} -->
+                                                {{ item.plan_sah }}
                                             </td>
                                             <td>
-                                                {{ numberFormat(item.actual_sah, 2, '.', ',') }}
-                                                <!-- {{
-                                                    parseFloat(((item.output_qty == null || isNaN(item.output_qty) ?
-                                                        0 : parseFloat(item.output_qty)) *
-                                                        (item.production_smv == null || isNaN(item.production_smv) ? 0 :
-                                                            parseFloat(item.production_smv))) / 60).toFixed(2)
-                                                }} -->
+                                                {{ numberFormat(item.sah, 2, '.', ',') }}
                                             </td>
                                             <td>
-                                                <!-- {{ item.plan_target_efficiency ? item.plan_target_efficiency + '%' : '' }} -->
-                                                <!-- {{ numberFormat((summary.line_sah[item.hr_line_id] / (item.number_worker * item.hour)) * 100, 2, '.', ',') }}% -->
-                                                {{
-                                                    (
-                                                    (
-                                                        (
-                                                        parseFloat(item.production_smv || 0) *
-                                                        parseFloat(item.plan_target || 0)
-                                                        ) / 60
-                                                    ) /
-                                                    (
-                                                        parseFloat(item.number_worker || 0) *
-                                                        parseFloat(item.hour || 0)
-                                                    ) * 100
-                                                    ).toFixed(2)
-                                                }}%
+                                                {{ item.plan_eff }}%
                                             </td>
-                                            <td>{{ item.efficiency_percentage }}%</td>
+                                            <td>{{ numberFormat(item.efficiency_percentage, 2, '.', ',') }}%</td>
                                             <td>
                                                 <!-- {{ summary.line_plan_target[item.hr_line_id] }} -->
                                                 {{ item.plan_target }}
@@ -334,26 +257,37 @@ export default {
 
             }
         },
-        calculate_plan_man_hours(line_data) {
+        calculate_plan_man_hours(line_data, numberFormat = true) {
             let total_plan_man_hours = 0;
             Object.values(line_data).forEach((item) => {
 
-                total_plan_man_hours += parseFloat((item.number_worker == null || isNaN(item.number_worker) ? 0 : parseFloat(item.number_worker)) *
-                    (item.hour == null || isNaN(item.hour) ? 0 : parseFloat(item.hour)));
+                total_plan_man_hours += parseFloat(item.plan_man_hrs);
             });
-            return parseFloat(total_plan_man_hours).toFixed(2);
+            // console.log(line_data, total_plan_man_hours);
+            return numberFormat ? parseFloat(total_plan_man_hours).toFixed(2) : total_plan_man_hours;
         },
         calculate_grant_plan_man_hours(data) {
             let total_plan_man_hours = 0;
-            Object.values(data).forEach((line_data) => {
-                Object.values(line_data).forEach((item) => {
-
-                    total_plan_man_hours += parseFloat((item.number_worker == null || isNaN(item.number_worker) ? 0 : parseFloat(item.number_worker)) *
-                        (item.hour == null || isNaN(item.hour) ? 0 : parseFloat(item.hour)));
-                });
+            console.log('Input data for calculate_grant_plan_man_hours:', data);
+            Object.values(data).forEach((line_data, index) => {
+                const line_total = this.calculate_plan_man_hours(line_data, false);
+                console.log(`Line ${index + 1} total:`, line_total);
+                total_plan_man_hours += line_total;
             });
+            console.log('Total plan man hours before formatting:', total_plan_man_hours);
             return parseFloat(total_plan_man_hours).toFixed(2);
         },
+        // calculate_grant_plan_man_hours(data) {
+        //     let total_plan_man_hours = 0;
+        //     Object.values(data).forEach((line_data) => {
+        //         total_plan_man_hours += this.calculate_plan_man_hours(line_data)
+        //         // Object.values(line_data).forEach((item) => {
+
+        //         //     total_plan_man_hours += parseFloat(item.plan_man_hrs);
+        //         // });
+        //     });
+        //     return parseFloat(total_plan_man_hours).toFixed(2);
+        // },
         calculate_actual_man_hours(line_data) {
             let actual_man_hours = 0;
             Object.values(line_data).forEach((item) => {
@@ -374,10 +308,7 @@ export default {
         calculate_plan_sah(line_data, fixed = true) {
             let plan_sah = 0;
             Object.values(line_data).forEach((item) => {
-                plan_sah += parseFloat(((item.production_smv == null || isNaN(item.production_smv) ? 0 :
-                    parseFloat(item.production_smv)) *
-                    (item.plan_target == null || isNaN(item.plan_target) ? 0 :
-                        parseFloat(item.plan_target))) / 60);
+                plan_sah += item.plan_sah;
             });
             if (fixed) {
                 return parseFloat(plan_sah).toFixed(2);
@@ -406,10 +337,10 @@ export default {
             // let actual_sah = 0;
             
             let actual_sah = !forEfficiency 
-                                ? Object.values(line_data).reduce((accumulator, currentValue) => accumulator + parseFloat(currentValue.actual_sah), 0) 
+                                ? Object.values(line_data).reduce((accumulator, currentValue) => accumulator + parseFloat(currentValue.sah), 0) 
                                 : Object.values(line_data)
                                         .filter(lineData => parseFloat(lineData.total_man_hrs) > 0)
-                                        .reduce((accumulator, currentValue) => accumulator + parseFloat(currentValue.actual_sah), 0);
+                                        .reduce((accumulator, currentValue) => accumulator + parseFloat(currentValue.sah), 0);
 
             if (isNumberFormat) {
                 return this.numberFormat(actual_sah, 2, '.', ',');

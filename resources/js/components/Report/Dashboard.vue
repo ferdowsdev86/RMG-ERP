@@ -250,8 +250,8 @@
                                                     <td class="text-center table-active">Day</td>
                                                     <td class="text-center">{{ eff_data.summary.daily_number_worker }}</td>
                                                     <td class="text-center">{{ eff_data.summary.daily_avg_w_h }}</td>
-                                                    <td class="text-center">{{ load_prod.summary.sewing.daily_plan_target }}</td>
-                                                    <td class="text-center">{{ load_prod.summary.sewing.daily_prod_qty }}</td>
+                                                    <td class="text-center">{{ eff_data.summary.daily_plan_target }}</td>
+                                                    <td class="text-center">{{ eff_data.summary.daily_prod_qty }}</td>
                                                     <td class="text-center">{{ eff_data.summary.daily_man_hrs }}</td>
                                                     <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_sah).toFixed(2) }}</td>
                                                     <td class="text-center">{{ parseFloat(eff_data.summary.daily_plan_eff).toFixed(2) }}%</td>
@@ -270,8 +270,8 @@
                                                     <td class="text-center table-active">MTD</td>
                                                     <td class="text-center">{{ eff_data.summary.mtd_number_worker }}</td>
                                                     <td class="text-center">{{ eff_data.summary.mtd_avg_w_h }}</td>
-                                                    <td class="text-center">{{ load_prod.summary.sewing.mtd_plan_target }}</td>
-                                                    <td class="text-center">{{ load_prod.summary.sewing.mtd_prod_qty }}</td>
+                                                    <td class="text-center">{{ eff_data.summary.mtd_plan_target }}</td>
+                                                    <td class="text-center">{{ eff_data.summary.mtd_prod_qty }}</td>
                                                     <td class="text-center">{{ eff_data.summary.mtd_man_hrs }}</td>
                                                     <td class="text-center">{{ parseFloat(eff_data.summary.mtd_actual_sah).toFixed(2) }}</td>
                                                     <td class="text-center">{{ parseFloat(eff_data.summary.mtd_plan_eff).toFixed(2) }}%</td>

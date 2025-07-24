@@ -57,7 +57,7 @@
                                             </div>
                                             <div class="panel-body text-center"
                                                 style="padding-top: 5px;height: 40px;"><b
-                                                    style="font-size:15px;" v-text="`${numberFormat(details_data.total_sah_for_efficienct / totalDayHrs(details_data.data, false) * 100, 2, '.', ',')}%`"></b>
+                                                    style="font-size:15px;" v-text="`${details_data.total_day_avg_eff}%`"></b>
                                             </div>
                                         </div>
                                     </div>

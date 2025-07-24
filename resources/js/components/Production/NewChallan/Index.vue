@@ -7,7 +7,7 @@
                     <div class="panel-body">
                         <div class="row">
 
-                            <div class="col-sm-12 col-md-10">
+                            <div class="col-sm-12 col-md-8">
                                 <div class="btn-group" role="group">
                                     <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                         {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
@@ -60,13 +60,14 @@
                                         }}</a>
                                 </template>
                                 <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm"> <i class="la la-refresh"></i> Refresh </a>
-                                <a class="btn btn-success btn-sm" @click="create"> <i class="las la-plus-circle"></i> Add New </a>
+
                             </div>
                             <!-- <div class="col-md-12 text-right">
                                 <a class="btn btn-primary btn-sm" @click="create"> <i class="las la-plus-circle"></i> Add New </a>
                             </div> -->
 
-                            <div class="col-sm-12 col-md-2">
+                            <div class="col-sm-12 col-md-4 d-flex justify-content-end">
+                                <a class="btn btn-success btn-sm mr-3" @click="create"> <i class="las la-plus-circle"></i> Add New </a>
                                 <div class="form-group has-search">
                                     <span class="fa fa-search form-control-feedback"></span>
                                     <input type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Type here to search..." />

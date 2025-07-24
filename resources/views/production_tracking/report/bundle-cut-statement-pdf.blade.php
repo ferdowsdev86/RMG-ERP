@@ -71,7 +71,7 @@
     <table class="table-bordered">
         <thead>
             <tr>
-                <th>CUT#</th>
+                <th>{{ $bundle->cut_marker }}</th>
                 <th>PO</th>
                 @foreach($sizes as $size)
                     <th>{{ $size['size_no'] }}</th>

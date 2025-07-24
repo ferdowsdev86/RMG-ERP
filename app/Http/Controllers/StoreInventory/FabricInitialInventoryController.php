@@ -283,6 +283,8 @@ class FabricInitialInventoryController extends Controller
             $gate_in_data->pi_type_label = null;
         }
 
+        // dd($gate_in_data);
+
         return response()->json($gate_in_data);
     }
 
@@ -1464,7 +1466,7 @@ class FabricInitialInventoryController extends Controller
             ->leftJoin('mbmcomm.import_master as imp', 'gi.import_master_id', 'imp.id')
             ->leftJoin('mbmcomm.btb_master as btb', 'imp.btb_master_id', 'btb.id')
             ->leftJoin('cm_file as fl', 'btb.file_id', 'fl.id')
-            ->leftJoin('mr_supplier as sup', 'btb.mr_supplier_id', 'sup.sup_id')
+            ->leftJoin('mr_supplier as sup', 'gi.mr_supplier_id', 'sup.sup_id')
             ->leftJoin('mr_style as s', 'sti.stl_id', 's.stl_id')
             ->leftJoin('mr_article as art', 'art.id', 'sti.art_id')
             ->leftJoin('cm_pi_master as pi', 'sti.gi_pi_id', 'pi.id')
@@ -1480,6 +1482,7 @@ class FabricInitialInventoryController extends Controller
                 'fl.file_no',
                 'byr.b_name',
                 'sup.sup_name',
+                'gi.mr_supplier_id',
                 'gi.inv_no',
                 'gi.package',
                 'gi.challan_no',
@@ -1496,6 +1499,8 @@ class FabricInitialInventoryController extends Controller
 
                 return $roll;
             })->groupBy('aw_clr_code');
+
+        // dd($rolls_data);
 
         $filename = $rolls_data->first()->first()->package . '-pkg-' . preg_replace('/[\/\\\\&$@#,.]/', '', $rolls_data->first()->first()->challan_no) . '-head-cut';
         $filename .= '.xlsx';

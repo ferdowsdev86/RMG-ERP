@@ -943,7 +943,7 @@ class TopSheetController extends Controller
             ->where('a.hr_unit_id', $fields->unit_id)
             // ->where('a.production_date', $endDate)
             // ->where('a.hr_line_id', 359) // 359
-            // ->where('l.hr_line_name', '3')
+            // ->where('l.hr_line_name', '1')
             // ->whereIn('a.hr_unit_id', [2])
             ->where('a.hour', '>', 0)
             ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
@@ -978,6 +978,23 @@ class TopSheetController extends Controller
                                 ->groupBy('plan_date', 'line_id')
                                 ->get();
 
+        // introduce smv check from ie smv database
+        $styleIds = null_clean_array($monthlyProductionData->pluck('stl_id')->unique()->toArray());
+        // dd($styleIds);
+
+        $lineNDateWiseSMVs = null;
+        // Finding line wise style production smv
+        $lineNDateWiseSMVs = DB::table("mbm_ie.ie_style_smv as s")
+            ->select("s.stl_id", "s.category", "s.smv", "o.date", "o.line_id", DB::raw("CONCAT_WS('-', s.stl_id, o.line_id) as grp_key"))
+            ->leftJoin("mbm_ie.ie_style_operations as o", "o.ie_style_smv_id", "s.id")
+            ->whereIn("s.stl_id", $styleIds)
+            ->where("o.date", "<=", $fields->production_date)
+            ->where("s.unit_id", $fields->unit_id)
+            ->get()->groupBy("grp_key")->map(function ($item) {
+                return $item->keyBy('date');
+            });
+        // dd($lineNDateWiseSMVs);
+
 
         $monthlyProductionData = $monthlyProductionData->groupBy('production_date');
         $monthlyLineLoadingPlan = $monthlyLineLoadingPlan->groupBy('plan_date')->map(function ($item) {
@@ -1000,7 +1017,9 @@ class TopSheetController extends Controller
         $mtdCost = [];
         $mtdEarn = [];
         $mtdProfitLoss = [];
-        $monthlyProductionData->map(function ($dateItem, $dKey) use ($monthlyLineLoadingPlan, $cpm, &$mtdPlanTarget, &$mtdOutput, &$mtdTotalManPower, &$mtdDataSets, &$mtdPlanSah, &$mtdLineSah, &$mtdLineManHrs, &$mtdFloorPlanTarget, &$mtdFloorPlanSah, &$mtdDayWorkingHour, &$mtdFloorWiseData, &$mtdCost, &$mtdEarn, &$mtdProfitLoss) {
+        $monthlyProductionData->map(function ($dateItem, $dKey) use ($monthlyLineLoadingPlan, $cpm, &$mtdPlanTarget, &$mtdOutput, &$mtdTotalManPower, &$mtdDataSets, &$mtdPlanSah, &$mtdLineSah, &$mtdLineManHrs, &$mtdFloorPlanTarget, &$mtdFloorPlanSah, &$mtdDayWorkingHour, &$mtdFloorWiseData, &$mtdCost, &$mtdEarn, &$mtdProfitLoss, $lineNDateWiseSMVs, $fields) { // EACH DATE SCOPE
+    
+
             $planData = $monthlyLineLoadingPlan[$dKey] ?? null;
             $mtdDataSets[$dKey] = [];
             $mtdPlanTarget[$dKey] = [];
@@ -1017,7 +1036,26 @@ class TopSheetController extends Controller
             $mtdEarn[$dKey] = [];
             $mtdProfitLoss[$dKey] = [];
             
-            $dateItem->map(function ($item) use ($cpm, $planData, $dKey, &$mtdPlanTarget, &$mtdOutput, &$mtdTotalManPower, &$mtdPlanSah, &$mtdLineSah, &$mtdLineManHrs, &$mtdCost, &$mtdEarn) {
+            $dateItem->map(function ($item) use ($cpm, $planData, $dKey, &$mtdPlanTarget, &$mtdOutput, &$mtdTotalManPower, &$mtdPlanSah, &$mtdLineSah, &$mtdLineManHrs, &$mtdCost, &$mtdEarn, $lineNDateWiseSMVs, $fields) {
+                $initialProductionSMV = $item->production_smv;
+
+                if (!is_null($lineNDateWiseSMVs)) {
+                    if (isset($lineNDateWiseSMVs[$item->stl_id.'-'.$item->hr_line_id])) {
+                        if (isset($lineNDateWiseSMVs[$item->stl_id.'-'.$item->hr_line_id][$fields->production_date])) {
+                            $item->production_smv = $lineNDateWiseSMVs[$item->stl_id.'-'.$item->hr_line_id][$fields->production_date]->smv;
+                        }
+
+                        if (!isset($lineNDateWiseSMVs[$item->stl_id.'-'.$item->hr_line_id][$fields->production_date])) {
+                            $item->production_smv = $lineNDateWiseSMVs[$item->stl_id.'-'.$item->hr_line_id]->values()->first()->smv;
+                        }
+                    }
+                }
+
+                if ($initialProductionSMV !== $item->production_smv) {
+                    // calculate sah
+                    $item->sah = ($item->total_prod_qty * $item->production_smv) / 60;
+                }
+
                 if (!isset($mtdPlanTarget[$dKey][$item->hr_floor_id])) {
                     $mtdPlanTarget[$dKey][$item->hr_floor_id] = [];
                 }
@@ -1328,7 +1366,7 @@ class TopSheetController extends Controller
             ->where('a.hr_unit_id', $fields->unit_id)
             // ->where('a.production_date', $endDate)
             // ->where('a.hr_line_id', 359) // 359
-            // ->where('l.hr_line_name', '3')
+            // ->where('l.hr_line_name', '1')
             // ->whereIn('a.hr_unit_id', [2])
             ->where('a.hour', '>', 0)
             ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
@@ -1364,21 +1402,6 @@ class TopSheetController extends Controller
             ->get()
             ->keyBy('grp_k');
 
-        // introduce smv check from ie smv database
-        $styleIds = null_clean_array($productionData->pluck('stl_id')->unique()->toArray());
-
-        $lineNDateWiseSMVs = null;
-        // Finding line wise style production smv
-        $lineNDateWiseSMVs = DB::table("mbm_ie.ie_style_smv as s")
-            ->select("s.stl_id", "s.category", "s.smv", "o.date", "o.line_id", DB::raw("CONCAT_WS('-', s.stl_id, o.line_id) as grp_key"))
-            ->leftJoin("mbm_ie.ie_style_operations as o", "o.ie_style_smv_id", "s.id")
-            ->whereIn("s.stl_id", $styleIds)
-            ->where("o.date", "<=", $fields->production_date)
-            ->where("s.unit_id", $fields->unit_id)
-            ->get()->groupBy("grp_key")->map(function ($item) {
-                return $item->keyBy('date');
-            });
-
         // introducing plan 
         $line_loading_plan = DB::table("line_loading_plan_edge as p")
                                 ->select("p.line_id",
@@ -1412,7 +1435,26 @@ class TopSheetController extends Controller
         $floorPlanSah = [];
         $dayWorkingHour = [];
         $floorWiseData = [];
-        $productionData = $productionData->map(function ($item) use ($productionByLine, $cpm, $lineWisePOQty, $line_loading_plan, &$lineSah, &$lineManHrs, &$costingSah) {
+        $productionData = $productionData->map(function ($item) use ($productionByLine, $cpm, $lineWisePOQty, $line_loading_plan, &$lineSah, &$lineManHrs, &$costingSah, $lineNDateWiseSMVs, $fields) {
+            $initialProductionSMV = $item->production_smv;
+
+            if (!is_null($lineNDateWiseSMVs)) {
+                if (isset($lineNDateWiseSMVs[$item->stl_id.'-'.$item->hr_line_id])) {
+                    if (isset($lineNDateWiseSMVs[$item->stl_id.'-'.$item->hr_line_id][$fields->production_date])) {
+                        $item->production_smv = $lineNDateWiseSMVs[$item->stl_id.'-'.$item->hr_line_id][$fields->production_date]->smv;
+                    }
+
+                    if (!isset($lineNDateWiseSMVs[$item->stl_id.'-'.$item->hr_line_id][$fields->production_date])) {
+                        $item->production_smv = $lineNDateWiseSMVs[$item->stl_id.'-'.$item->hr_line_id]->values()->first()->smv;
+                    }
+                }
+            }
+
+            if ($initialProductionSMV !== $item->production_smv) {
+                // calculate sah
+                $item->sah = ($item->total_prod_qty * $item->production_smv) / 60;
+            }
+
             if (!isset($lineSah[$item->hr_line_id])) {
                 $lineSah[$item->hr_line_id] = 0;
             }
@@ -1470,6 +1512,7 @@ class TopSheetController extends Controller
         });
         $productionData = $productionData->groupBy(['hr_floor_id', 'hr_line_id'])->map(function ($item) use (&$floorPlanTarget, &$floorPlanSah, &$dayWorkingHour, &$floorWiseData, $mtdPlanTarget, $mtdOutput, $deviation, $mtdLineManHrs, $mtdTotalManPower, $mtdDayWorkingHours, $mtdPlanSah, $mtdLineSah, $mtdCost, $mtdEarn, $profit, &$lineManHrs) {
             
+            // dd($item->first()->first()['floor_serial']);
             $floorPlanTarget[$item->first()->first()['hr_floor_id']] = $item->map(function ($_item) {
                 return $_item->avg('plan_target');
             })->sum();
@@ -1482,6 +1525,8 @@ class TopSheetController extends Controller
             if (!isset($floorWiseData[$item->first()->first()['hr_floor_id']])) {
                 $floorWiseData[$item->first()->first()['hr_floor_id']] = [];
             }
+
+            $floorWiseData[$item->first()->first()['hr_floor_id']]['serial'] = $item->first()->first()['floor_serial'];
 
             $floorWiseData[$item->first()->first()['hr_floor_id']]['hr_floor_name'] = $item->first()->first()['hr_floor_name'];
             $floorWiseData[$item->first()->first()['hr_floor_id']]['present_mp'] = $item->map(function ($_item) {
@@ -1520,10 +1565,17 @@ class TopSheetController extends Controller
 
             $floorWiseData[$item->first()->first()['hr_floor_id']]['pl_mtd'] = $floorWiseData[$item->first()->first()['hr_floor_id']]['earn_mtd'] - $floorWiseData[$item->first()->first()['hr_floor_id']]['cost_mtd'];
 
-            $floorWiseData[$item->first()->first()['hr_floor_id']]['eff_mtd'] = round($floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_plan_day_sah'] / $floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_day_man_hrs'] * 100, 2);
+            $floorWiseData[$item->first()->first()['hr_floor_id']]['eff_mtd'] = round($floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_day_achieve_sah'] / $floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_day_man_hrs'] * 100, 2);
+
+            // dump('day-sah: '.$floorWiseData[$item->first()->first()['hr_floor_id']]['day_achieve_sah'] .'/ total-man-hrs'. $floorWiseData[$item->first()->first()['hr_floor_id']]['total_man_hrs']);
+            // dump("mtd-sah: " . $floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_day_achieve_sah'] . '/ mtd-day-man-hrs: ' . $floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_day_man_hrs']);
+
+            // dd('day-eff', $floorWiseData[$item->first()->first()['hr_floor_id']]['eff_day'], 'mtd-eff', $floorWiseData[$item->first()->first()['hr_floor_id']]['eff_mtd']);
 
             return $item;
         });
+
+        // dd(collect($floorWiseData)->sortBy('serial')->values());
 
         $data = [];
         $data['summary'] = [
@@ -1536,7 +1588,7 @@ class TopSheetController extends Controller
         ];
         $data['unit_day_man_hrs'] = array_sum($dayWorkingHour) / count($dayWorkingHour);
         $data['total_sah_for_efficiency'] = array_sum($lineSah);
-        $data['value'] = $floorWiseData;
+        $data['value'] = collect($floorWiseData)->sortBy('serial')->values()->toArray();
 
         $unitName = '-';
         switch ($fields->unit_id) {

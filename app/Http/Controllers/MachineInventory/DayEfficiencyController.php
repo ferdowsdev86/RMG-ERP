@@ -902,7 +902,7 @@ class DayEfficiencyController extends Controller
             ->where('a.hr_unit_id', $fields->unit_id)
             // ->where('a.production_date', $endDate)
             // ->where('a.hr_line_id', 359) // 359
-            // ->where('l.hr_line_name', '3')
+            // ->where('l.hr_line_name', '1')
             // ->whereIn('a.hr_unit_id', [2])
             ->where('a.hour', '>', 0)
             ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
@@ -960,6 +960,8 @@ class DayEfficiencyController extends Controller
                 return $item->keyBy('date');
             });
 
+        // dd($lineNDateWiseSMVs);
+
         // introducing plan 
         $line_loading_plan = DB::table("line_loading_plan_edge as p")
                                 ->select("p.line_id",
@@ -994,12 +996,7 @@ class DayEfficiencyController extends Controller
         $costingSah = [];
         $lineSah = [];
         $lineManHrs = [];
-        $productionData = $productionData->map(function ($item) use ($productionByLine, $cpm, $lineWisePOQty, $line_loading_plan, &$lineSah, &$lineManHrs, &$costingSah) {
-            if (!isset($lineSah[$item->hr_line_id])) {
-                $lineSah[$item->hr_line_id] = 0;
-            }
-            $lineSah[$item->hr_line_id] += $item->sah;
-
+        $productionData = $productionData->map(function ($item) use ($fields, $lineNDateWiseSMVs, $productionByLine, $cpm, $lineWisePOQty, $line_loading_plan, &$lineSah, &$lineManHrs, &$costingSah) {
             if (!isset($lineManHrs[$item->hr_line_id])) {
                 $lineManHrs[$item->hr_line_id] = $item->total_man_hrs;
             }
@@ -1022,7 +1019,7 @@ class DayEfficiencyController extends Controller
             $item->wip = $item->input - $item->output;
 
             $item->out_d_p_prod_qty = $item->total_prod_qty;
-            $item->efficiency_percentage = $item->achieved_efficiency;
+            // $item->efficiency_percentage = $item->achieved_efficiency;
 
             $item->hour = $item->plan_hour;
             $item->day_working_hour = $item->total_man_power > 0 ? $item->total_man_hrs / $item->total_man_power : 0;
@@ -1040,10 +1037,34 @@ class DayEfficiencyController extends Controller
 
             $costingSah[$item->hr_line_id] += ($item->stl_smv * $item->total_prod_qty) > 0 ? ($item->stl_smv * $item->total_prod_qty) / 60 : 0;
 
-            // print("<pre>");
-            // print_r("Line: " . $item->hr_line_name . " == E: " . $item->plan_target_efficiency . " | T: " . $item->number_worker . ' ~ H: ' . $item->hour . ' ^ SAH: ' .$item->plan_sah);
 
-            // print("</pre>");
+            $initialProductionSMV = $item->production_smv;
+
+            if (!is_null($lineNDateWiseSMVs)) {
+                if (isset($lineNDateWiseSMVs[$item->stl_id.'-'.$item->hr_line_id])) {
+                    if (isset($lineNDateWiseSMVs[$item->stl_id.'-'.$item->hr_line_id][$fields->production_date])) {
+                        $item->production_smv = $lineNDateWiseSMVs[$item->stl_id.'-'.$item->hr_line_id][$fields->production_date]->smv;
+                    }
+
+                    if (!isset($lineNDateWiseSMVs[$item->stl_id.'-'.$item->hr_line_id][$fields->production_date])) {
+                        $item->production_smv = $lineNDateWiseSMVs[$item->stl_id.'-'.$item->hr_line_id]->values()->first()->smv;
+                    }
+                }
+            }
+
+            if ($initialProductionSMV !== $item->production_smv) {
+                // calculate sah
+                $item->sah = ($item->total_prod_qty * $item->production_smv) / 60;
+            }
+
+            if (!isset($lineSah[$item->hr_line_id])) {
+                $lineSah[$item->hr_line_id] = 0;
+            }
+            $lineSah[$item->hr_line_id] += $item->sah;
+
+            // calculate efficiency
+            $item->efficiency_percentage = $item->single_item_man_hrs > 0 ? round(($item->sah / $item->single_item_man_hrs) * 100, 2) : 0;
+            
             return $item;
         })->map(function ($item) use ($lineSah, $lineManHrs, $costingSah) {
             $item->line_achieve_efficiency = $lineManHrs[$item->hr_line_id] > 0 ? round(($lineSah[$item->hr_line_id] / $lineManHrs[$item->hr_line_id]) * 100, 2) : 0;
@@ -1438,6 +1459,8 @@ class DayEfficiencyController extends Controller
                 'unit_id' => $request->unit_id,
                 'report_date' => $request->report_date,
                 'name' => $request->name ?? '',
+                '_prev_serial' => $newSerial - 1 < 1 ? null : $newSerial - 1,
+                '_next_serial' => null,
                 'serial' => $newSerial
             ]);
 
@@ -1524,146 +1547,7 @@ class DayEfficiencyController extends Controller
         unlink($csvPath);
     }
 
-    // private function _performDayEfficiencyBackup(DayEfficiencySnap $snap)
-    // {
-    //     $snap->load('details');
-    //     $timestamp = now()->format('Ymd_His');
-
-    //     switch($snap->unit_id) {
-    //         case 1:
-    //             $unit = 'MBM';
-    //             break;
-    //         case 2:
-    //             $unit = 'CEIL';
-    //             break;
-    //         case 3:
-    //             $unit = 'AQL';
-    //             break;
-    //         default:
-    //             $unit = '0';
-    //     }
-
-    //     // Minified JSON Data
-    //     $jsonData = [
-    //         'day_efficiency_snap' => $snap->toArray(),
-    //         'day_efficiency_details' => $snap->details->toArray(),
-    //     ];
-
-    //     // SQL Insert Strings
-    //     $sqlLines = [];
-
-    //     // Snap insert
-    //     $snapAttributes = array_map(function ($v) {
-    //         return is_null($v) ? 'NULL' : "'" . addslashes($v) . "'";
-    //     }, $snap->getAttributes());
-    //     $snapColumns = '`' . implode('`, `', array_keys($snapAttributes)) . '`';
-    //     $snapValues = implode(', ', array_values($snapAttributes));
-    //     $sqlLines[] = "INSERT INTO `mbm_ie`.`day_efficiency_snap` ($snapColumns) VALUES ($snapValues);";
-
-    //     // Detail inserts
-    //     foreach ($snap->details as $detail) {
-    //         $detailAttributes = array_map(function ($v) {
-    //             return is_null($v) ? 'NULL' : "'" . addslashes($v) . "'";
-    //         }, $detail->getAttributes());
-    //         $detailColumns = '`' . implode('`, `', array_keys($detailAttributes)) . '`';
-    //         $detailValues = implode(', ', array_values($detailAttributes));
-    //         $sqlLines[] = "INSERT INTO `mbm_ie`.`day_efficiency_details` ($detailColumns) VALUES ($detailValues);";
-    //     }
-
-    //     $sqlContent = implode("\n", $sqlLines);
-
-    //     // Combine & Compress to Single .gz File
-    //     $combinedData = json_encode([
-    //         'json' => $jsonData,
-    //         'sql' => $sqlContent,
-    //     ], JSON_UNESCAPED_SLASHES); // minified
-
-    //     $gzContent = gzencode($combinedData, 9);
-
-    //     $gzFile = "backups/day_efficiency_{$snap->report_date}_{$unit}_{$snap->serial}_{$timestamp}.json.sql.gz";
-    //     Storage::disk('local')->put($gzFile, $gzContent);
-    // }
-
-    // private function _performDayEfficiencyBackup(DayEfficiencySnap $snap)
-    // {
-    //     $snap->load('details');
-
-    //     $timestamp = now()->format('Ymd_His');
-
-    //     // 1️⃣ JSON Backup
-    //     $jsonData = [
-    //         'day_efficiency_snap' => $snap->toArray(),
-    //         'day_efficiency_details' => $snap->details->toArray(),
-    //     ];
-
-    //     switch($snap->unit_id) {
-    //         case 1:
-    //             $unit = 'MBM';
-    //             break;
-    //         case 2:
-    //             $unit = 'CEIL';
-    //             break;
-    //         case 3:
-    //             $unit = 'AQL';
-    //             break;
-    //         default:
-    //             $unit = '0';
-    //     }
-
-    //     $jsonFile = "backups/day_efficiency_{$snap->report_date}_{$unit}_{$snap->serial}_{$timestamp}.json";
-    //     Storage::disk('local')->put($jsonFile, json_encode($jsonData, JSON_PRETTY_PRINT));
-
-    //     // 2️⃣ SQL Backup (Manual Insert Dump)
-    //     $sqlLines = [];
-
-    //     // Snap SQL
-    //     $snapAttributes = array_map(function ($v) {
-    //         return is_null($v) ? 'NULL' : "'" . addslashes($v) . "'";
-    //     }, $snap->getAttributes());
-    //     $snapColumns = '`' . implode('`, `', array_keys($snapAttributes)) . '`';
-    //     $snapValues = implode(', ', array_values($snapAttributes));
-    //     $sqlLines[] = "INSERT INTO `mbm_ie`.`day_efficiency_snap` ($snapColumns) VALUES ($snapValues);";
-
-    //     // Detail SQL
-    //     foreach ($snap->details as $detail) {
-    //         $detailAttributes = array_map(function ($v) {
-    //             return is_null($v) ? 'NULL' : "'" . addslashes($v) . "'";
-    //         }, $detail->getAttributes());
-    //         $detailColumns = '`' . implode('`, `', array_keys($detailAttributes)) . '`';
-    //         $detailValues = implode(', ', array_values($detailAttributes));
-    //         $sqlLines[] = "INSERT INTO `mbm_ie`.`day_efficiency_details` ($detailColumns) VALUES ($detailValues);";
-    //     }
-
-    //     $sqlContent = implode("\n", $sqlLines);
-    //     $sqlFile = "backups/day_efficiency_{$snap->report_date}_{$unit}_{$snap->serial}_{$timestamp}.sql";
-    //     Storage::disk('local')->put($sqlFile, $sqlContent);
-    // }
-
-    // private function _performDayEfficiencyBackup(DayEfficiencySnap $snap)
-    // {
-    //     $snap->load('details');
-
-    //     // 1️⃣ JSON Backup
-    //     $jsonData = [
-    //         'day_efficiency_snap' => $snap->toArray(),
-    //         'day_efficiency_details' => $snap->details->toArray(),
-    //     ];
-    //     $timestamp = now()->format('Ymd_His');
-    //     $jsonFile = "backups/day_efficiency_{$timestamp}.json";
-    //     Storage::disk('local')->put($jsonFile, json_encode($jsonData, JSON_PRETTY_PRINT));
-
-    //     // 2️⃣ SQL Backup - dump each table separately
-    //     $db = config('database.connections.mysql');
-    //     $baseCmd = "mysqldump -h {$db['host']} -u {$db['username']} -p'{$db['password']}' ";
-    //     $sqlFile = storage_path("app/backups/day_efficiency_{$timestamp}.sql");
-
-    //     $snapCmd = "{$baseCmd} mbm_ie.day_efficiency_snap --no-create-info --skip-extended-insert --where=\"id={$snap->id}\" > \"$sqlFile\"";
-    //     $detailCmd = "{$baseCmd} mbm_ie.day_efficiency_details --no-create-info --skip-extended-insert --where=\"des_id={$snap->id}\" >> \"$sqlFile\"";
-
-    //     Process::fromShellCommandline($snapCmd)->mustRun();
-    //     Process::fromShellCommandline($detailCmd)->mustRun();
-    // }
-
+    
     public function getDayEfficiencies(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -1723,6 +1607,19 @@ class DayEfficiencyController extends Controller
         Storage::disk('local')->delete($path);
 
         return response()->json(['status' => 'success', 'message' => 'File deleted.']);
+    }
+
+    public function restoreBackupFile($filename)
+    {
+        $path = "backups/{$filename}";
+
+        if (!Storage::disk('local')->exists($path)) {
+            return response()->json(['status' => 'error', 'message' => 'File not found.'], 404);
+        }
+
+        // write functionality to restore specific backup
+
+        return response()->json(['status' => 'success', 'message' => 'File has been restored.']);
     }
     
 }

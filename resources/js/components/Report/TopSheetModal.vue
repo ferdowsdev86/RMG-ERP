@@ -15,14 +15,14 @@
                         <!-- <button class="btn btn-sm btn-danger pull-right" style="position: absolute; right: 30px;" @click="downloadTopSheet">
                             <i style="font-size: 24px;" class="las la-file-pdf"></i>
                         </button> -->
-                        <button 
+                        <!-- <button 
                             class="btn btn-sm btn-danger pull-right" 
                             style="position: absolute; right: 30px;" 
                             :disabled="downloading"
                             @click="download">
                             <i v-if="downloading" style="font-size: 24px;" class="las la-spinner"></i>
                             <i v-else style="font-size: 24px;" class="las la-file-pdf"></i> Download
-                        </button>
+                        </button> -->
                         <!-- <button type="button" class="btn btn-danger-subtle mb-3" style="position: absolute; right: 30px;" ><i style="font-size: 24px;" class="las la-file-pdf" @click="download"></i> Download</button> -->
                         <!-- </div> -->
                         <!-- <div class="col text-right">

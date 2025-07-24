@@ -1627,6 +1627,13 @@ class TopSheetController extends Controller
                 'unit_id' => $unitId,
                 'production_date' => $productionDate
             ]);
+            // dd($this->line_target_data((object)[
+            //     'unit_id' => $unitId,
+            //     'production_date' => $productionDate
+            // ]), $this->_line_target_data_new((object)[
+            //     'unit_id' => $unitId,
+            //     'production_date' => $productionDate
+            // ]));
 
             // dd($data);
             

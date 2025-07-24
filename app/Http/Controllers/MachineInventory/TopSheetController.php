@@ -1587,7 +1587,7 @@ class TopSheetController extends Controller
             $data = [];
 
             foreach ($units as $unitId) {
-                $data[$unitId] = $this->line_target_data((object)[
+                $data[$unitId] = $this->_line_target_data_new((object)[
                     'unit_id' => $unitId,
                     'production_date' => $request->production_date,
                 ]);
@@ -1623,10 +1623,12 @@ class TopSheetController extends Controller
 
         // $snapshotBase64 = $request->has('snapshot') ? $request->input('snapshot') : null;
         foreach ($units as $key => $unitId) {
-            $data[$unitId] = $this->line_target_data((object)[
+            $data[$unitId] = $this->_line_target_data_new((object)[
                 'unit_id' => $unitId,
                 'production_date' => $productionDate
             ]);
+
+            // dd($data);
             
             $data[$unitId]['snapshot'] = $request->snapshot[$key];
         }

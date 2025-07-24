@@ -49,9 +49,9 @@
                         </div>
                     </div>
                     <div class="px-4" v-else id="printArea">
-                        <div class="d-flex flex-row-reverse">
+                        <div class="d-flex flex-row-reverse" v-if="parseInt(resultData.master_data.to_unit_id) !== 16">
                             <div>
-                                <img class="unit-logo" style="height: 80px"
+                                <img class="unit-logo" style="height: 55px"
                                     :src="'../../..' + resultData.master_data.factory_information.hr_unit_logo"
                                     :alt="resultData.master_data.factory_information.hr_unit_short_name" />
                             </div>
@@ -246,7 +246,7 @@
                             </template>
 
                         </table>
-                        <table class="table table-bordered table-sm" style="width: 25%;float: left;" v-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && parseInt(resultData.master_data.to_unit_id) === 16">
+                        <table class="table table-bordered table-sm" style="width: 25%;float: left;" v-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && parseInt(resultData.master_data.to_unit_id) === 16 && resultData.shrinkage_group.length > 0">
                             <tbody>
                                 <tr>
                                     <td style="text-align: center;"><b>Shrinkage</b></td>
@@ -685,6 +685,12 @@ export default {
             ]
         };
     },
+     mounted() {
+        window.addEventListener("keydown", this.preventPrintShortcut);
+    },
+    beforeDestroy() { // use beforeUnmount in Vue 3
+        window.removeEventListener("keydown", this.preventPrintShortcut);
+    },
     created() {
         axios
             .get("/production/newchallan/list/" + this.challan_id)
@@ -778,6 +784,13 @@ export default {
         }
     },
     methods: {
+    preventPrintShortcut(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+            e.preventDefault();
+            e.stopPropagation();
+            $.notify("Printing is disabled on this page.","error");
+            }
+        },
         printFunction() {
             this.view_type= 'print';
             var base_url = window.location.origin;

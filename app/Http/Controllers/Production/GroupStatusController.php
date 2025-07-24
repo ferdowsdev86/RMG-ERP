@@ -2082,6 +2082,8 @@ class GroupStatusController extends Controller
                 $id => [
                     'unit_id' => $id,
                     'daily_man_hrs' => $day[$id]['total_man_hrs'] ?? 0,
+                    'daily_prod_qty' => $day[$id]['prod_qty'] ?? 0,
+                    'mtd_prod_qty' => $mtd[$id]['prod_qty'] ?? 0,
                     'mtd_man_hrs' => $mtd[$id]['total_man_hrs'] ?? 0,
                     'daily_number_worker' => $day[$id]['number_worker'] ?? 0,
                     'mtd_number_worker' => $mtd[$id]['number_worker'] ?? 0,
@@ -2097,6 +2099,8 @@ class GroupStatusController extends Controller
                     'mtd_actual_sah' => $mtd[$id]['sah'] ?? 0,
                     'daily_plan_eff' => $day[$id]['plan_eff'] ?? 0,
                     'mtd_plan_eff' => $mtd[$id]['plan_eff'] ?? 0,
+                    'daily_plan_target' => $day[$id]['plan_target'] ?? 0,
+                    'mtd_plan_target' => $mtd[$id]['plan_target'] ?? 0,
                 ]
             ]);
             $data['date_wise'] = $dateUnitWiseEff;

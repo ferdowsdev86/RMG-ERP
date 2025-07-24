@@ -2011,7 +2011,8 @@ class GroupStatusController extends Controller
 
                     return [
                         'total_man_hrs'     => round($totalManHrs),
-                        'avg_w_h'           => round($group->avg('avg_w_h'), 2),
+                        // 'avg_w_h'           => round($group->avg('avg_w_h'), 2),
+                        'avg_w_h'           => round($totalManHrs/$group->sum('actual_man_power'), 2),
                         'avg_man_hrs'       => round($group->avg('total_man_hrs')),
                         'number_worker'     => round($group->sum('actual_man_power')),
                         'avg_number_worker' => round($group->avg('avg_w_h'), 2),

@@ -71,15 +71,11 @@ class TopSheetController extends Controller
     {
         $fields = json_decode($request->fields);
 
-        
-
         if (!empty($fields->old)) {
             $data = $this->line_target_data($fields);
         } else {
             $data = $this->_line_target_data_new($fields);
         }
-
-        
 
         return $data;
     }

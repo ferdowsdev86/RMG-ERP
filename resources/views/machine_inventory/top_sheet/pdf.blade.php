@@ -110,7 +110,8 @@
                     $unit = 'AQL';
                     break;
             }
-            $details_data['data'] = $details_data['value']->toArray();
+            // $details_data['data'] = gettype($details_data['value']) ? $details_data['value']->toArray() : $details_data['value'];
+            $details_data['data'] = is_object($details_data['value']) ? $details_data['value']->toArray() : $details_data['value'];
         @endphp
             <div class="panel-heading">
                 <h4>{{ $unit }} Sewing Production & Efficiency Report</h4>
@@ -125,74 +126,12 @@
                     @endif
                     
                     <div style="width: 10%;">
-                        <!-- <div class="metric-panel">
-                            <div class="panel-heading"><h6>Plan Target Qty</h6></div>
-                            <div class="panel-body"><b>{{ number_format($details_data['total_day_plan_target'], 2, '.', ',') }}</b></div>
-                        </div>
-                        <div class="metric-panel">
-                            <div class="panel-heading"><h6>Achievement Qty</h6></div>
-                            <div class="panel-body"><b>{{ number_format($details_data['total_day_output'], 2, '.', ',') }}</b></div>
-                        </div>
-                        <div class="metric-panel">
-                            <div class="panel-heading"><h6>Deviation Qty</h6></div>
-                            <div class="panel-body"><b class="{{ ($details_data['total_day_output'] - $details_data['total_day_plan_target']) < 0 ? 'text-danger' : 'text-success' }}">{{ number_format($details_data['total_day_output'] - $details_data['total_day_plan_target'], 2, '.', ',') }}</b></div>
-                        </div>
-                        <div class="metric-panel">
-                            <div class="panel-heading"><h6>Eff. Achievement</h6></div>
-                            <div class="panel-body"><b>{{ ((float)$details_data['total_sah_for_efficienct'] / totalDayHrs($details_data['data'], false)) * 100 }}%</b></div>
-                        </div> -->
                     </div>
                     <div style="width: 90%;">
                         <div style="display: flex;">
-                            <!-- <div style="width: 45%;" class="chart-container">
-                                <div class="panel-heading"><h6>Floor wise Production Target vs Achievement</h6></div>
-                                <div class="bar-chart">
-                                    <svg width="100%" height="100%">
-                                        @foreach ($details_data['bar_chart'] as $index => $item)
-                                            <rect x="{{ 10 + ($index * 50) }}" y="{{ 200 - ($item['target'] / 100) }}" width="40" height="{{ ($item['target'] / 100) }}" fill="#089bab" />
-                                            <rect x="{{ 10 + ($index * 50) }}" y="{{ 200 - ($item['achieved'] / 100) }}" width="40" height="{{ ($item['achieved'] / 100) }}" fill="#ffa500" />
-                                            <text x="{{ 30 + ($index * 50) }}" y="210" fill="#089bab">{{ $item['target'] }}</text>
-                                            <text x="{{ 30 + ($index * 50) }}" y="220" fill="#ffa500">{{ $item['achieved'] }}</text>
-                                            <text x="{{ 30 + ($index * 50) }}" y="230" fill="black">{{ $item['floor'] }}</text>
-                                        @endforeach
-                                    </svg>
-                                </div>
-                            </div> -->
-                            <!-- <div style="width: 30%;" class="chart-container">
-                                <div class="panel-heading"><h6>MTD Earn vs Cost ({{ $details_data['unit_name'] }})</h6></div>
-                                <div class="pie-chart">
-                                    <svg width="100%" height="100%">
-                                        <circle cx="50%" cy="50%" r="40" fill="#089bab" />
-                                        <circle cx="50%" cy="50%" r="30" fill="#ffa500" />
-                                        <text x="50%" y="50%" fill="white">47.4%</text>
-                                    </svg>
-                                </div>
-                            </div> -->
-                            <!-- <div style="width: 25%;">
-                                <div class="panel-heading"></div>
-                                <div class="panel-body">
-                                    <div><b>Month: </b> {{ date('F-Y', strtotime($details_data['production_date'])) }}</div>
-                                    <div><b>Duration: </b> {{ date('d-M-Y', strtotime($details_data['production_date'])) }} to {{ date('d-M-Y', strtotime($details_data['production_date'])) }}</div>
-                                    <div><b>Manpower Budget: </b> Person</div>
-                                    <div><b>Preset: </b> Person</div>
-                                    <div><b>Deviation: </b> Person</div>
-                                </div>
-                            </div> -->
+                            
                         </div>
-                        <!-- <div style="display: flex; flex-wrap: wrap;">
-                            @foreach ($details_data['data'] as $item)
-                                <div class="donut-container">
-                                    <div class="panel-heading"><h6>Eff. Achievement-{{ $item['hr_floor_name'] }}</h6></div>
-                                    <div class="panel-body">
-                                        <svg class="donut">
-                                            <circle class="background" cx="40" cy="40" r="35" />
-                                            <circle class="progress" cx="40" cy="40" r="35" stroke-dasharray="{{ 2 * M_PI * 35 }} {{ 2 * M_PI * 35 }}" stroke-dashoffset="{{ 2 * M_PI * 35 * (1 - ($item['eff_day'] / 100)) }}" />
-                                            <text x="40" y="40">{{ number_format($item['eff_day'], 2, '.', ',') }}%</text>
-                                        </svg>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div> -->
+                        
                     </div>
                 </div>
                 <table>
@@ -237,17 +176,17 @@
                                 <td>{{ $item['present_mp'] }}</td>
                                 <td>{{ number_format($item['day_man_hrs_in_floor'], 2, '.', ',') }}</td>
                                 <td>{{ $item['monthly_day_working_hour'] }}</td>
-                                <td>{{ number_format($details_data['summary']['floor_plan_target'][$item['hr_floor_id']], 0, '.', ',') }}</td>
+                                <td>{{ number_format($item['plan_target'], 0, '.', ',') }}</td>
                                 <td>{{ number_format($item['output_qty'], 0, '.', ',') }}</td>
                                 <td class="{{ ($item['output_qty'] - $item['plan_target']) < 0 ? 'text-danger' : 'text-success' }}">{{ number_format($item['output_qty'] - $item['plan_target'], 0, '.', ',') }}</td>
                                 <td>{{ number_format($item['monthly_plan_target'], 0, '.', ',') }}</td>
                                 <td>{{ number_format($item['monthly_output_qty'], 0, '.', ',') }}</td>
                                 <td class="{{ ($item['monthly_output_qty'] - $item['monthly_plan_target']) < 0 ? 'text-danger' : 'text-success' }}">{{ number_format($item['monthly_output_qty'] - $item['monthly_plan_target'], 0, '.', ',') }}</td>
-                                <td>{{ number_format($details_data['summary']['floor_plan_sah'][$item['hr_floor_id']], 2, '.', ',') }}</td>
+                                <td>{{ number_format($item['plan_day_sah'], 2, '.', ',') }}</td>
                                 <td>{{ number_format($item['day_achieve_sah'], 2, '.', ',') }}</td>
                                 <td>{{ number_format($item['monthly_plan_day_sah'], 2, '.', ',') }}</td>
                                 <td>{{ number_format($item['monthly_day_achieve_sah'], 2, '.', ',') }}</td>
-                                <td>{{ number_format($item['day_man_hrs'], 2, '.', ',') }}</td>
+                                <td>{{ number_format($item['total_man_hrs'], 2, '.', ',') }}</td>
                                 <td>{{ number_format($item['monthly_day_man_hrs'], 2, '.', ',') }}</td>
                                 <td>{{ number_format($item['eff_day'], 2, '.', ',') }}%</td>
                                 <td>{{ number_format(($item['monthly_day_achieve_sah'] / $item['monthly_day_man_hrs']) * 100, 2, '.', ',') }}%</td>
@@ -259,7 +198,7 @@
                         <tr style="font-weight: bold; background-color: #f2f2f2;">
                             <td>Total</td>
                             <td>{{ totalPresentManPower($details_data['data']) }}</td>
-                            <td>{{ number_format($details_data['unit_day_man_hrs'], 2, '.', ',') }}</td>
+                            <td>{{ totalPresentManPower($details_data['data']) > 0 ? number_format($details_data['summary']['total_day_man_hrs'] / totalPresentManPower($details_data['data']), 2, '.', ',') : 0 }}</td>
                             <td>{{ number_format(totalMtd($details_data['data']), 2, '.', ',') }}</td>
                             <td>{{ $details_data['summary']['total_plan_target'] }}</td>
                             <td>{{ totalOutputQty($details_data['data']) }}</td>
@@ -273,7 +212,7 @@
                             <td>{{ totalMonthlyAchieveSah($details_data['data']) }}</td>
                             <td>{{ totalDayHrs($details_data['data']) }}</td>
                             <td>{{ totalMtdHrs($details_data['data']) }}</td>
-                            <td>{{ number_format(($details_data['total_sah_for_efficienct'] / totalDayHrs($details_data['data'], false)) * 100, 2, '.', ',') }}%</td>
+                            <td>{{ $details_data['total_day_avg_eff'] }}%</td>
                             <td>{{ number_format((totalMonthlyAchieveSah($details_data['data'], false) / totalMtdHrs($details_data['data'], false)) * 100, 2, '.', ',') }}%</td>
                             <td>{{ totalEarnMtd($details_data['data']) }}</td>
                             <td>{{ totalCostMtd($details_data['data']) }}</td>
@@ -352,7 +291,7 @@
         }
 
         function totalDayHrs($data, $isNumFormat = true) {
-            $total = array_reduce($data, fn($carry, $item) => $carry + (!is_numeric($item['day_man_hrs']) || $item['day_man_hrs'] === null || $item['day_man_hrs'] === "" ? 0 : (float)$item['day_man_hrs']), 0);
+            $total = array_reduce($data, fn($carry, $item) => $carry + (!is_numeric($item['total_man_hrs']) || $item['total_man_hrs'] === null || $item['total_man_hrs'] === "" ? 0 : (float)$item['total_man_hrs']), 0);
             return $isNumFormat ? number_format($total, 2, '.', ',') : $total;
         }
 

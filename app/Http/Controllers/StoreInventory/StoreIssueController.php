@@ -2478,7 +2478,7 @@ class StoreIssueController extends Controller
                 $data['message'] = 'Issue Quantity can not be 0';
                 return $data;
             }
-            $issueShrinkageGroup = collect($issueRolls)->groupBy('req_shrinkage_width', true);
+            $issueShrinkageGroup = collect($issueRolls)->groupBy('shrinkage_width', true);
 
             $requisitions = DB::table('mbm_store_inventory.st_requisition as sr')
                 ->select('sr.id', 'sr.requisition_no', 'sr.requisition_qty', 'requisition_date',
@@ -2509,13 +2509,13 @@ class StoreIssueController extends Controller
             $rollsData = [];
             // dd($reqShrinkageGroup, $issueShrinkageGroup);
             foreach ($issueShrinkageGroup as $issueGrpkey => $issueShrink) {
+                // dd(isset($reqShrinkageGroup[$issueGrpkey]), $issueGrpkey, $issueShrink, $reqShrinkageGroup);
                 // Check if the requisition group exists in the requisition shrinkage group
                 if (isset($reqShrinkageGroup[$issueGrpkey])) {
                     $requisitionData = $reqShrinkageGroup[$issueGrpkey];
 
                     // Iterate through each row in the requisition data
                     foreach ($requisitionData as $key => $reqRow) {
-                        
                         // Initialize variables
                         $tIssueQty = $reqRow->total_issue_qty;
                         $iQty = 0;
@@ -2577,6 +2577,7 @@ class StoreIssueController extends Controller
                         if(count($iRollInfo) == 0){
                             continue;
                         }
+                        // dd($rollsData);
                         // Check if total issue quantity meets the condition and add to issueData
                         if ($reqRow->qty >= $tIssueQty || $totalIssCount == $issuekey) {
                             $issueData[] = [

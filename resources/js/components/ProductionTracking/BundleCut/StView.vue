@@ -27,7 +27,31 @@
 
                     </div>
                     <div class="modal-body" id="printArea">
-                        <h4 class="text-center" style="text-align: center; text-decoration: underline; margin-bottom: 5px;">Cutting Statement</h4>
+                        <!-- <h4 class="text-center" style="text-align: center; text-decoration: underline; margin-bottom: 5px;">Cutting Statement</h4>
+                        <table class="border-0" border="0" style="width:100%;">
+                            <tr>
+                                <td><h5 class="text-left">Unit-{{ statement.unit_name }}</h5></td>
+                                <td><h5 class="text-right">{{ statement.code }}</h5></td>
+                            </tr>
+                        </table> -->
+                        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 10px;">
+                            <div style="width:100%;">
+                                <div style="width:33%; float: left">
+                                    <div style="font-weight: bold;">{{ statement.code }}</div>
+                                </div>
+                                <div style="width:33%; float: left">
+                                    <div style="text-align: center; font-weight: bold; text-decoration: underline; font-size:16px;">
+                                        Cutting Statement
+                                    </div>
+                                </div>
+                                <div style="width:33%; float: left; text-align: right; ">
+                                    <img v-if="statement.unit_logo" :src="statement.unit_logo" :alt="statement.unit_name" style="width:80px;">
+                                    <h5 v-else class="text-left">Unit-{{ statement.unit_name }}</h5>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- <h5 class="text-center">Unit-{{ statement.unit_name }}</h5>
+                        <h5 class="text-center">{{ statement.code }}</h5> -->
                         <div class="statement-summary heading-table">
                             <table class="table table-bordered table-sm mb-0" style="width:100%;">
                                 <tbody>
@@ -102,6 +126,25 @@
                                 </tbody>
                             </table>
 
+                        </div>
+                        <div class="footer-content">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 30px;">
+                                <div style="width:100%;">
+                                    <div style="width:33%; float: left">
+                                        <div style="text-align: center;">{{ statement.created_by }}</div>
+                                        <hr style="margin: 1px;">
+                                        <div style="text-align: center;">Issued</div>
+                                    </div>
+                                    <div style="width:33%; float: left;">
+                                        <div style="text-align: center;">&nbsp;</div>
+                                    </div>
+                                    <div style="width:33%; float: left;">
+                                        <div style="text-align: center;">&nbsp;</div>
+                                        <hr style="margin: 1px;">
+                                        <div style="text-align: center;">Received</div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

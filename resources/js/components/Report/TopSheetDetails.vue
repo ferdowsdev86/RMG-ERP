@@ -57,7 +57,7 @@
                                             </div>
                                             <div class="panel-body text-center"
                                                 style="padding-top: 5px;height: 40px;"><b
-                                                    style="font-size:15px;" v-text="`${numberFormat(details_data.total_sah_for_efficienct / totalDayHrs(details_data.data, false) * 100, 2, '.', ',')}%`"></b>
+                                                    style="font-size:15px;" v-text="`${details_data.total_day_avg_eff}%`"></b>
                                             </div>
                                         </div>
                                     </div>
@@ -220,7 +220,7 @@
                                 <td>{{ item.present_mp }}</td>
                                 <td>{{ numberFormat(parseFloat(item.day_man_hrs_in_floor), 2, '.', ',') }}</td>
                                 <td>{{ item.monthly_day_working_hour }}</td>
-                                <td>{{ numberFormat(details_data.summary.floor_plan_target[item.hr_floor_id], 0, '.', ',') }}</td>
+                                <td>{{ numberFormat(item.plan_target, 0, '.', ',') }}</td>
                                 <td>{{ numberFormat(item.output_qty, 0, '.', ',') }}</td>
                                 <td
                                     :class="(parseFloat(item.output_qty == null || isNaN(item.output_qty) ? 0 : parseFloat(item.output_qty)) - parseFloat(item.plan_target == null || isNaN(item.plan_target) ? 0 : parseFloat(item.plan_target))) < 0 ? 'text-danger' : 'text-success'">
@@ -239,17 +239,17 @@
                                         : parseFloat(item.monthly_output_qty)) - parseFloat(item.monthly_plan_target == null
                                             || isNaN(item.monthly_plan_target) ? 0 : parseFloat(item.monthly_plan_target)), 0, '.', ',') }}
                                 </td>
-                                <td>{{ numberFormat(details_data.summary.floor_plan_sah[item.hr_floor_id], 2, '.', ',') }}</td>
+                                <td>{{ numberFormat(item.plan_day_sah, 2, '.', ',') }}</td>
                                 <td>{{ numberFormat(item.day_achieve_sah, 2, '.', ',') }}</td>
                                 <td>{{ numberFormat(item.monthly_plan_day_sah, 2, '.', ',') }}</td>
                                 <td>{{ numberFormat(item.monthly_day_achieve_sah, 2, '.', ',') }}</td>
-                                <td>{{ numberFormat(item.day_man_hrs, 2, '.', ',') }}</td>
+                                <td>{{ numberFormat(item.total_man_hrs, 2, '.', ',') }}</td>
                                 <td>{{ numberFormat(item.monthly_day_man_hrs, 2, '.', ',') }}</td>
                                 <td>
-                                    {{ parseFloat(item.day_man_hrs) > 0 ? numberFormat(parseFloat(item.eff_day), 2, '.', ',') : 0.0 }}%
+                                    {{ item.eff_day }}%
                                 </td>
                                 <td>
-                                    {{ parseFloat(item.monthly_day_man_hrs) > 0 ? numberFormat((parseFloat(item.monthly_day_achieve_sah) / parseFloat(item.monthly_day_man_hrs)) * 100, 2, '.', ',') : 0.0 }}%
+                                    {{ numberFormat(item.eff_mtd, 2, '.', ',') }}%
                                 </td>
                                 <td>{{ numberFormat(item.earn_mtd, 2, '.', ',') }}</td>
                                 <td>{{ numberFormat(item.cost_mtd, 2, '.', ',') }}</td>
@@ -269,7 +269,7 @@
                         <tr>
                             <td style="font-weight: 700;">Total</td>
                             <td style="font-weight: 700;" v-text="totalPresentManPower(details_data.data)"></td>
-                            <td style="font-weight: 700;" v-text="numberFormat(details_data.unit_day_man_hrs, 2, '.', ',')"></td>
+                            <td style="font-weight: 700;" v-text="totalPresentManPower(details_data.data) > 0 ? numberFormat(details_data.summary.total_day_man_hrs / totalPresentManPower(details_data.data), 2, '.', ',') : 0"></td>
                             <td style="font-weight: 700;" v-text="totalMtd(details_data.data)"></td>
                             <td style="font-weight: 700;" v-text="details_data.summary.total_plan_target"></td>
                             <td style="font-weight: 700;" v-text="totalOutputQty(details_data.data)"></td>
@@ -281,9 +281,9 @@
                             <td style="font-weight: 700;" v-text="totalDayAchieveSah(details_data.data)"></td>
                             <td style="font-weight: 700;" v-text="totalMonthlyPlanSah(details_data.data)"></td>
                             <td style="font-weight: 700;" v-text="totalMonthlyAchieveSah(details_data.data)"></td>
-                            <td style="font-weight: 700;" v-text="totalDayHrs(details_data.data)"></td>
+                            <td style="font-weight: 700;" v-text="details_data.summary.total_day_man_hrs"></td>
                             <td style="font-weight: 700;" v-text="totalMtdHrs(details_data.data)"></td>
-                            <td style="font-weight: 700;" v-text="`${numberFormat(details_data.total_sah_for_efficienct / totalDayHrs(details_data.data, false) * 100, 2, '.', ',')}%`"></td>
+                            <td style="font-weight: 700;" v-text="`${details_data.total_day_avg_eff}%`"></td>
                             <td style="font-weight: 700;" v-text="`${numberFormat(totalMonthlyAchieveSah(details_data.data, false) / totalMtdHrs(details_data.data, false) * 100, 2, '.', ',')}%`"></td>
                             <td style="font-weight: 700;" v-text="totalEarnMtd(details_data.data)"></td>
                             <td style="font-weight: 700;" v-text="totalCostMtd(details_data.data)"></td>

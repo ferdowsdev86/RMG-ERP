@@ -3074,14 +3074,17 @@ class CutPlanController extends Controller
                             $cvalue = ($tCut * $q->st_total_plies);
 
                             $cutShades = [];
+
                             foreach ($q->shades as $sk => $value) {
                                 $value['ratio'] = 1;
                                 if(count($initialSizeShade) > 0 && in_array($key, array_keys($initialSizeShade)) && !isset($value['initial_status'])){
+                                    $oldShadQty = $value['shade_qty'];
                                     $checkIni = $initialSizeShade[$key]??'';
                                     if($checkIni != '' && $checkIni['shade_no'] == $value['shade_no'] && empty($checkIni['country'])){
+                                        // dd($value, $checkIni);
                                         $value['shade_qty'] -= $checkIni['shade_qty'];
                                         if($value['shade_qty'] < 0) {
-                                            $value['shade_qty'] = 0;
+                                            $value['shade_qty'] = $oldShadQty;
                                         }
                                     }
                                 }

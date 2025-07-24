@@ -170,15 +170,20 @@
                             @if ($buyer_id == 68)
                                 {{$details->pc_nine}} <br>
                             @endif
+                            
                             @if (isset($clr->clr_id))
                                 @if (isset($color[$clr->clr_id]->clr_addt_name) && !empty($color[$clr->clr_id]->clr_addt_name))
                                     {{$color[$clr->clr_id]->clr_addt_name??''}} <br>
-                                    {{$clr->teeth_color??''}} <br>
-                                    {{$clr->puller_color??''}}
-                                @else
-                                    {{ $color[$clr->clr_id]->clr_name??'' }}<br>
-                                    {{$clr->teeth_color??''}} <br>
-                                    {{$clr->puller_color??''}}
+                                    @if(!in_array($buyer_id, [49, 51]))
+                                        {{$clr->teeth_color??''}} <br>
+                                        {{$clr->puller_color??''}}
+                                    @endif
+                                @else                                
+                                    {{ $color[$clr->clr_id]->clr_name ?? '-' }}<br>                           
+                                    @if(!in_array($buyer_id, [49, 51]))
+                                        {{$clr->teeth_color ?? null}} <br>
+                                        {{$clr->puller_color ?? null}}
+                                    @endif
                                 @endif
                             @endif
                         </td>

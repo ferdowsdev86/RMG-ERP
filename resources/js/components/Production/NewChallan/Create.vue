@@ -37,27 +37,46 @@
                             Challan Create
                         </h5>
                     </div>
-                    <div class="col-md-7 text-right">
+                    <div class="col-md-6 text-right d-flex justify-content-center">
                         <marquee behavior="scroll" direction="left" v-if="parseInt(inputField.challan_type) === 0">
                             <strong class="text-danger font-weight-bold">এক্সপোর্ট চালান এর তারিখ প্রতিদিন সকাল ৮ টা থেকে পরের দিন সকাল ৭.৫৯ টা পর্যন্ত একই তারিখ থাকবে।</strong>
                         </marquee>
+                        <template v-if="parseInt(inputField.challan_type) === 3 && parseInt(inputField.material_type) === 1">
+                            <div class="form-group has-float-label mb-0 mr-2">
+                                <input type="text" id="total_roll" :value="totalRoll" style="width: 120px;"
+                                    class="form-control text-center" readonly>
+                                <label for="total_roll">Total Roll</label>
+                            </div>
+                            <div class="form-group has-float-label mb-0 mr-2">
+                                <input type="text" id="total_roll" :value="totalRollQuantity" style="width:150px;"
+                                    class="form-control text-center" readonly>
+                                <label for="total_roll">Total Roll Qty</label>
+                            </div>
+                        </template>
                     </div>
-                    <div class="col-md-3 text-right">
-                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                    <div class="col-md-4 text-right">
+                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
                             @click="$emit('hideModal')">
                             <i class="las la-times"></i> Close
                         </button>
                         <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
-                            @click="save()" :disabled="btnDisable">
-                            <i class="fa fa-spinner fa-spin" v-if="btnLoader"></i><i v-else class="las la-check"></i> Save
-                        </button>
+                                @click="save(1)" :disabled="btnDisable">
+                                <i class="fa fa-spinner fa-spin" v-if="btnLoader"></i><i v-else class="las la-check"></i> Save
+                            </button>
+                        <template v-if="parseInt(inputField.challan_type) === 3 && parseInt(inputField.material_type) === 1 && parseInt(inputField.to_unit) !== 16">
+                            <button v-if="this.hasPermission('Transfer Inventory With Existing Data')" type="button" id="splTrackDone" class="btn btn-success btn-sm text-white ml-2" :disabled="btnDisableTransfer"
+                                @click="save(2)">
+                                <i class="fa fa-spinner fa-spin" v-if="btnLoaderTransfer"></i><i class="fa fa-check-circle" v-else></i> Tranfer With Current Data
+                            </button>
+                        </template>
+
                     </div>
                 </div>
                 <div class="modal-body" style="padding-top: 20px">
                     <form id="sampleModal">
                         <div class="container-fluid">
                             <div class="row">
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-float-label has-required">
                                         <v-select id="challan_type" class="select-data has-required"
                                             @input="changeChalanType" v-model="inputField.challan_type" :options="[
@@ -67,69 +86,105 @@
                                                 },
                                                 {
                                                     value: 1,
-                                                    label: 'General',
+                                                    label: 'General/Get Pass',
                                                 },
                                                 {
                                                     value: 2,
                                                     label: [8,17].includes(parseInt($parent.attributes.user_unit_id)) ? 'Wash Plant' : 'Wash Factory',
                                                 },
                                                 {
-                                                    value: 4,
-                                                    label: [8,17].includes(parseInt($parent.attributes.user_unit_id)) ? 'Rewash Plant' : 'Rewash Factory',
-                                                },
-                                                {
-                                                    value: 5,
-                                                    label: 'GSL production',
-                                                },
-                                                {
-                                                    value: 6,
-                                                    label: 'Outside Wash',
+                                                    value: 3,
+                                                    label: 'RM/Garments',
                                                 }
                                             ]" label="label" :reduce="(label) => label.value"
                                             placeholder="Select Challan Type..."></v-select>
                                         <label for="challan_type">Challan Type</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-2 pb-1" v-if="inputField.challan_type && parseInt(inputField.challan_type) === 2">
+                                    <div class="form-group mb-0 has-required has-float-label">
+                                        <v-select id="wash_type" class="select-data" v-model="inputField.wash_type"
+                                            :options="wash_types" label="label" :reduce="(wash) => wash.value"
+                                            placeholder="Select Wash Type..."></v-select>
+                                        <label for="wash_type">Wash Type</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 pb-1" v-if="inputField.challan_type && parseInt(inputField.challan_type) === 3">
+                                    <div class="form-group mb-0 has-required has-float-label">
+                                        <v-select id="category" class="select-data" v-model="inputField.rm_garment"
+                                            :options="rm_garments" label="label" :reduce="(item) => item.value"
+                                            placeholder="Select Category..."></v-select>
+                                        <label for="category">Category</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 pb-1" v-if="inputField.rm_garment && parseInt(inputField.rm_garment) === 1">
+                                    <div class="form-group mb-0 has-required has-float-label">
+                                        <v-select id="item" class="select-data" v-model="inputField.material_type"
+                                            :options="material_types" label="label" :reduce="(item) => item.value"
+                                            placeholder="Select Item..."></v-select>
+                                        <label for="item">Item</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-required has-float-label">
                                         <v-select id="unit" class="select-data" v-model="inputField.unit"
                                             :options="Object.values($parent.attributes.unit)" label="hr_unit_short_name"
                                             @input="get_challan_no()" :reduce="(unit) => unit.hr_unit_id"
                                             placeholder="Select Unit..."></v-select>
-                                        <label for="unit">{{ inputField.challan_type && [2,4,5].includes(parseInt(inputField.challan_type)) ? 'From Unit' : 'Unit' }}</label>
+                                        <label for="unit">{{ inputField.challan_type && [1,2,3].includes(parseInt(inputField.challan_type)) ? 'From Unit' : 'Unit' }}</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1" v-if="inputField.challan_type && [1,2,4,5].includes(parseInt(inputField.challan_type))">
-                                    <div class="form-group mb-0 has-float-label" :class="[1,2,4,5].includes(parseInt(inputField.challan_type)) ? 'has-required' : ''">
-                                        <v-select id="unit" class="select-data" v-model="inputField.to_unit" @input="checkSameUnit"
+                                <div class="col-md-2 pb-1" v-if="inputField.challan_type && [1,2,3].includes(parseInt(inputField.challan_type))">
+                                    <div class="form-group mb-0 has-float-label" :class="[1,2,3].includes(parseInt(inputField.challan_type)) ? 'has-required' : ''">
+                                        <v-select id="to_unit" class="select-data" v-model="inputField.to_unit" @input="checkSameUnit"
                                             :options="toUnits" label="hr_unit_short_name"
                                              :reduce="(unit) => unit.hr_unit_id"
                                             placeholder="Select Unit..."></v-select>
-                                        <label for="unit">To Unit</label>
+                                        <label for="to_unit">To Unit</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1" v-if="parseInt(inputField.challan_type) >= 0 && ![1,2,4].includes(parseInt(inputField.challan_type))">
+                                <div class="col-md-2 col-sm-4 px-1" v-if="inputField.challan_type && parseInt(inputField.challan_type) === 3 && inputField.to_unit && parseInt(inputField.to_unit) !== 16 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1">
+                                    <div class="form-group has-required has-float-label mb-0" >
+                                        <v-select v-model="inputField.gi_id" :filterable="false" @input="getChallanRollList" :options="challans" label="challan_no"
+                                            :reduce="challan=>challan.id" @search="onSearch" id="challan_no" placeholder="Type to search challan ...">
+                                        <template slot="no-options">
+                                        Type to search challan ...
+                                        </template>
+                                        </v-select>
+                                        <label for="challan_no" >Challan</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 pb-1" v-if="inputField.challan_type && parseInt(inputField.challan_type) === 3 && inputField.to_unit && parseInt(inputField.to_unit) === 16">
+                                    <div class="form-group mb-0 has-float-label has-required">
+                                        <v-select id="os_unit_id" class="select-data" v-model="inputField.os_unit_id"
+                                            :options="Object.values($parent.attributes.os_units)" label="name"
+                                             :reduce="(unit) => unit.id"
+                                            placeholder="Select Unit..."></v-select>
+                                        <label for="os_unit_id">GSL Unit</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 pb-1" v-if="parseInt(inputField.challan_type) >= 0 && ![1,2,3].includes(parseInt(inputField.challan_type))">
                                     <div class="form-group mb-0 has-float-label">
                                         <input id="destination" class="form-control" v-model="inputField.destination"
                                             placeholder="Enter Destination..."  autocomplete="off" />
                                         <label for="destination">Destination</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1" v-if="parseInt(inputField.challan_type) >= 0 && ![1,2,4].includes(parseInt(inputField.challan_type))">
+                                <div class="col-md-2 pb-1" v-if="parseInt(inputField.challan_type) >= 0 && ![1,2,3].includes(parseInt(inputField.challan_type))">
                                     <div class="form-group mb-0 has-float-label">
                                         <input id="to_address" v-model="inputField.to_address"
                                             placeholder="Enter To Address..." class="form-control" />
                                         <label for="to_address">To Address</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1" v-if="parseInt(inputField.to_unit) === -1">
+                                <div class="col-md-2 pb-1" v-if="parseInt(inputField.to_unit) === -1">
                                     <div class="form-group mb-0 has-float-label">
                                         <input id="to_address" v-model="inputField.to_address"
                                             placeholder="Enter To Address..." class="form-control" />
                                         <label for="to_address">To Address</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1" v-if="![1,2,4,5,6].includes(parseInt(inputField.challan_type))">
+                                <div class="col-md-2 pb-1" v-if="![1,2,3].includes(parseInt(inputField.challan_type))">
                                     <div class="form-group mb-0 has-required has-float-label">
                                         <v-select id="buyer" class="select-data" v-model="inputField.buyer"
                                             @input="refreshOrder" :options="Object.values($parent.attributes.buyer)
@@ -138,7 +193,7 @@
                                         <label for="buyer">Buyer</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="text" id="challan_no" v-model="inputField.challan_no"
                                             class="form-control" autocomplete="off" placeholder="Enter Challan Number"
@@ -146,39 +201,24 @@
                                         <label for="challan_no">Challan Number</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-float-label">
                                         <input :type="parseInt(inputField.challan_type) === 0 ? 'text' : 'date'" v-model="inputField.challan_date"
-                                            class="datepicker form-control" id="challan_date" autocomplete="off" :readonly="parseInt(inputField.challan_type) === 0 ? true : false"
+                                            class="form-control text-right" id="challan_date" autocomplete="off" :readonly="parseInt(inputField.challan_type) === 0 ? true : false"
                                              />
                                         <label for="challan_date">Challan Date</label>
                                     </div>
                                 </div>
-                                <!-- <div class="col-md-3 pb-1" v-else>
-                                    <div class="form-group mb-0 has-float-label">
-                                        <input type="text" v-model="inputField.challan_date_time"
-                                            class="datepicker form-control" id="challan_date" autocomplete="off"
-                                            readonly="readonly" />
-                                        <label for="challan_date">Challan Date</label>
-                                    </div>
-                                </div> -->
 
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-float-label">
-                                        <input v-if="inputField.challan_type == 1 ||
-                                            Object.values(transports)
-                                                .length == 0
-                                            " type="text" id="transport_name" v-model="inputField.transport_name"
+                                        <input type="text" id="transport_name" v-model="inputField.transport_name"
                                             class="form-control" autocomplete="off" placeholder="Enter Transport Name" />
-                                        <v-select v-else id="transport_name" class="select-data" @input="get_transport_sl"
-                                            v-model="inputField.transport_name" :options="Object.values(transports)"
-                                            label="transport_name" :reduce="(transport_name) =>
-                                                    transport_name.transport_name
-                                                " placeholder="Select Transport Name..."></v-select>
+
                                         <label for="transport_name">Transport Name</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1"  v-if="inputField.challan_type != 1 && Object.values(transports).length != 0">
+                                <div class="col-md-2 pb-1"  v-if="inputField.challan_type != 1 && Object.values(transports).length != 0">
                                     <div class="form-group mb-0 has-float-label">
                                         <v-select id="vehicle_sl" class="select-data" v-model="inputField.tracking_id"
                                             :options="Object.values(transports_sl)" label="vehicle_sl"
@@ -187,7 +227,7 @@
                                         <label for="vehicle_sl">Vehicle SL</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="text" id="vehicle_no" v-model="inputField.vehicle_no"
                                             class="form-control" autocomplete="off" placeholder="Enter Vehicle Number" />
@@ -195,8 +235,8 @@
                                     </div>
                                 </div>
 
-                                <div class="col-md-3 pb-1">
-                                    <div class="form-group mb-0 has-required has-float-label">
+                                <div class="col-md-2 pb-1">
+                                    <div class="form-group mb-0 has-float-label">
                                         <v-select id="ship_mode" class="select-data" v-model="inputField.ship_mode"
                                             :options="Object.values($parent.attributes.ship_mode)" label="label"
                                             :reduce="(ship_mode) => ship_mode.value"
@@ -204,7 +244,7 @@
                                         <label for="ship_mode">Ship Mode</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="text" id="driver_name" v-model="inputField.driver_name"
                                             class="form-control" autocomplete="off" placeholder="Enter Driver Name" />
@@ -212,14 +252,14 @@
                                     </div>
                                 </div>
 
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="text" id="licence_no" v-model="inputField.licence_no"
                                             class="form-control" autocomplete="off" placeholder="Enter Licence Number" />
                                         <label for="licence_no">Licence Number</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-2 pb-1">
 
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="text" id="contact" v-model="inputField.contact" class="form-control"
@@ -227,7 +267,7 @@
                                         <label for="contact">Contact</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="date" id="transport_in_date" v-model="inputField.transport_in_date"
                                             class="form-control" autocomplete="off" placeholder="Enter Date" />
@@ -235,7 +275,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="text" id="lock_no" v-model="inputField.lock_no" class="form-control"
                                             autocomplete="off" placeholder="Enter Lock Number" />
@@ -243,7 +283,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-4 pb-1">
                                     <div class="form-group mb-0 has-float-label">
                                         <textarea id="remarks" v-model="inputField.remarks"
                                             placeholder="Enter remarks..." style="
@@ -258,13 +298,10 @@
                                     </div>
                                 </div>
                             </div>
-                            <hr class="my-1" />
+
                             <template v-if="inputField.challan_type == 0">
                                 <div class="row">
-                                    <div class="col-md-4 mb-4">
-                                        <input type="checkbox" v-model="inputField.is_hub" /> <b>Challan for HUB</b>
-                                    </div>
-                                    <div class="col-md-8 text-right mb-4">
+                                    <div class="col-md-12 text-right">
                                         <a class="btn btn-primary btn-sm" @click="addOrder" style="color: white">
                                             <i class="las la-plus-circle"></i> Add Order
                                         </a>
@@ -276,27 +313,27 @@
                                         style="max-height: calc(100vh - 345px);">
                                         <table class="table table-sm table-bordered table-hover" style="display: table">
                                             <thead>
-                                                <tr class="sticky-top" style="background: aliceblue;">
-                                                    <th scope="col">Po NO</th>
-                                                    <th scope="col">Order Code</th>
-                                                    <th scope="col" style="width: 95px">Style No</th>
-                                                    <th scope="col">Description</th>
-                                                    <th scope="col">Color</th>
-                                                    <th scope="col">Po Qty</th>
-                                                    <th scope="col">Country</th>
-                                                    <th scope="col" style="width: 82px">Ship Qty</th>
-                                                    <th scope="col">UOM</th>
-                                                    <th scope="col" style="width: 62px">PKG Qty</th>
-                                                    <th scope="col">UOM</th>
-                                                    <th scope="col" style="width: 110px">Invoice No</th>
-                                                    <th scope="col" style="width: 110px">Invoice Qty</th>
-                                                    <th scope="col" style="width: 110px">Remarks</th>
-                                                    <th scope="col">Action</th>
+                                                <tr class="sticky-top">
+                                                    <th class="bg-primary" scope="col">Po NO</th>
+                                                    <th class="bg-primary" scope="col">Order Code</th>
+                                                    <th class="bg-primary" scope="col" style="width: 95px">Style No</th>
+                                                    <th class="bg-primary" scope="col">Description</th>
+                                                    <th class="bg-primary" scope="col">Color</th>
+                                                    <th class="bg-primary" scope="col">Po Qty</th>
+                                                    <th class="bg-primary" scope="col">Country</th>
+                                                    <th class="bg-primary" scope="col" style="width: 82px">Ship Qty</th>
+                                                    <th class="bg-primary" scope="col">UOM</th>
+                                                    <th class="bg-primary" scope="col" style="width: 62px">PKG Qty</th>
+                                                    <th class="bg-primary" scope="col">UOM</th>
+                                                    <th class="bg-primary" scope="col" style="width: 110px">Invoice No</th>
+                                                    <th class="bg-primary" scope="col" style="width: 110px">Invoice Qty</th>
+                                                    <th class="bg-primary" scope="col" style="width: 110px">Remarks</th>
+                                                    <th class="bg-primary" scope="col">Action</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <tr>
-                                                    <td colspan="14" style="text-align: center;" v-if="inputField.order.length == 0">No PO Found</td>
+                                                    <td colspan="15" class="text-center text-danger font-weight-bold" v-if="inputField.order.length == 0">No Data Selected</td>
                                                 </tr>
                                                 <tr v-for="(order_item, index) in inputField.order" :key="index">
                                                     <td>{{ order_item.po_no }}</td>
@@ -380,13 +417,13 @@
                                     </div>
                                 </div>
                             </template>
-                            <template v-if="inputField.challan_type == 1">
+                            <template v-else-if="inputField.challan_type == 1">
                                 <div class="row mt-3">
-                                    <div class="btn-group column-hide-show" role="group">
+                                    <div class="btn-group column-hide-show" role="group" style="margin-left:15px;">
                                         <button id="per-page-dropdown" type="button"
                                             class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle"
-                                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                            <i class="lar la-eye-slash"></i>
+                                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="border-radius:5px !important;">
+                                            <i class="lar la-eye-slash"></i> Column
                                         </button>
                                         <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1"
                                             style="padding: 25px">
@@ -428,26 +465,24 @@
                                             <thead>
                                                 <tr class="sticky-top" style="background: aliceblue;">
                                                     <template v-for="(column,i) in challan_table_columns">
-                                                        <th scope="col" :key="i" v-if="column.isVisible">{{ column.title }}</th>
+                                                        <th scope="col" :key="i" v-if="column.isVisible" class="text-center bg-primary">{{ column.title }}</th>
                                                     </template>
-                                                    <th style="text-align: center;width: 50px;">
-                                                        <a type="button" class="btn btn-xs btn-outline-success"
-                                                            @click="addGeneralOrder">
-                                                            <i class="ace-icon fa fa-plus bigger-120"></i>
-                                                        </a>
+                                                    <th style="text-align: center;width: 50px;" class="bg-primary">
+                                                        <i class="fa fa-trash"></i>
                                                     </th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <tr v-for="( order_item, index) in inputField.order" :key="index">
                                                     <template v-for="(column,i) in challan_table_columns">
-
-
                                                         <td class="p-1" v-if="column.key === 'item' && column.isVisible" :key="index+'_'+i">
-                                                            <v-select :id="`item_${index}_${i}`" class="select-data w-100"
+                                                            <!-- <v-select :id="`item_${index}_${i}`" class="select-data w-100"
                                                                 v-model="order_item.item" :options="Object.values(cat_item)"
                                                                 label="item_name" :reduce="(item_name) => item_name.id"
-                                                                placeholder="Item..."></v-select>
+                                                                placeholder="Item..."></v-select> -->
+
+                                                            <input type="text" :id="`item_${index}_${i}`" v-model="order_item.item"
+                                                            class="form-control" autocomplete="off" />
                                                         </td>
                                                         <td class="p-1" v-if="column.key === 'buyer_id' && column.isVisible" :key="index+'_'+i">
                                                                 <v-select :id="`buyer_id_${index}_${i}`" class="select-data w-100" v-model="order_item.buyer_id"
@@ -459,43 +494,31 @@
 
                                                         <td class="p-1" v-if="column.key === 'stl_no' && column.isVisible" :key="index+'_'+i">
                                                             <input type="text" :id="`stl_no_${index}_${i}`" v-model="order_item.stl_no
-                                                                " class="form-control p-0" style="
-                                                                    text-align: center;
-                                                                " autocomplete="off" />
+                                                                " class="form-control " autocomplete="off" />
                                                         </td>
                                                         <td class="p-1" v-if="column.key === 'order_code' && column.isVisible" :key="index+'_'+i">
                                                             <input type="text" :id="`order_code_${index}_${i}`" v-model="order_item.order_code
-                                                                " class="form-control p-0" style="
-                                                                    text-align: center;
-                                                                " autocomplete="off" />
+                                                                " class="form-control " autocomplete="off" />
                                                         </td>
                                                         <td class="p-1" v-if="column.key === 'po_no' && column.isVisible" :key="index+'_'+i">
                                                             <input type="text" :id="`po_no_${index}_${i}`" v-model="order_item.po_no
-                                                                " class="form-control p-0" style="
-                                                                    text-align: center;
-                                                                " autocomplete="off" />
+                                                                " class="form-control " autocomplete="off" />
                                                         </td>
                                                         <td class="p-1" v-if="column.key === 'stl_description' && column.isVisible" :key="index+'_'+i">
-                                                            <input type="text" :id="`stl_description_${index}_${i}`" class="p-0 remarks form-control" v-model="order_item.stl_description" />
+                                                            <input type="text" :id="`stl_description_${index}_${i}`" class=" remarks form-control" v-model="order_item.stl_description" />
                                                         </td>
                                                         <td class="p-1" v-if="column.key === 'clr_name' && column.isVisible" :key="index+'_'+i">
                                                             <input type="text" :id="`clr_name_${index}_${i}`" v-model="order_item.clr_name
-                                                                " class="form-control p-0" style="
-                                                                    text-align: center;
-                                                                " autocomplete="off" />
+                                                                " class="form-control " autocomplete="off" />
                                                         </td>
 
                                                         <td class="p-1" v-if="column.key === 'po_qty' && column.isVisible" :key="index+'_'+i">
                                                             <input type="number" :min="0" :id="`po_qty_${index}_${i}`" v-model="order_item.po_qty
-                                                                " class="form-control p-0" style="
-                                                                    text-align: center;
-                                                                " autocomplete="off" />
+                                                                " class="form-control text-center" autocomplete="off" />
                                                         </td>
                                                         <td class="p-1" v-if="column.key === 'shift_qty' && column.isVisible" :key="index+'_'+i">
                                                             <input type="number" :id="`shift_qty_${index}_${i}`" v-model="order_item.shift_qty
-                                                                " class="form-control p-0" style="
-                                                                    text-align: center;
-                                                                " autocomplete="off" />
+                                                                " class="form-control text-center" autocomplete="off" />
                                                         </td>
                                                         <td class="p-1" v-if="column.key === 'shift_uom_id' && column.isVisible" :key="index+'_'+i" style="width: 85px">
                                                             <v-select :id="`uom_${index}_${i}`" class="select-data"
@@ -505,9 +528,7 @@
                                                         </td>
                                                         <td class="p-1" v-if="column.key === 'carton_qty' && column.isVisible" :key="index+'_'+i">
                                                             <input type="number" v-model="order_item.carton_qty
-                                                                " class="form-control p-0" style="
-                                                                    text-align: center;
-                                                                " autocomplete="off" />
+                                                                " class="form-control " autocomplete="off" />
                                                         </td>
                                                         <td class="p-1" v-if="column.key === 'uom' && column.isVisible" :key="index+'_'+i" style="width: 85px">
                                                             <v-select style="width: 80px" class="select-data"
@@ -517,17 +538,13 @@
                                                         </td>
                                                         <td class="p-1" v-if="column.key === 'invoice' && column.isVisible" :key="index+'_'+i">
                                                             <input type="text" v-model="order_item.invoice
-                                                                " class="form-control p-0" style="
-                                                                    text-align: center;
-                                                                " autocomplete="off" />
+                                                                " class="form-control " autocomplete="off" />
                                                         </td>
                                                         <td class="p-1" v-if="column.key === 'rmks' && column.isVisible" :key="index+'_'+i">
-                                                            <input type="text" class="p-0 remarks form-control" v-model="order_item.rmks" />
+                                                            <input type="text" class=" remarks form-control" v-model="order_item.rmks" />
                                                         </td>
                                                     </template>
-                                                    <td class="p-1" style="
-                                                            text-align: center;
-                                                        ">
+                                                    <td class="p-1 text-center">
                                                         <button type="button" class="btn btn-xs btn-danger btn-danger"
                                                             @click="removeGeneralOrder(index)">
                                                             <i class="fa fa-trash text-white"></i>
@@ -535,23 +552,32 @@
                                                     </td>
                                                 </tr>
                                             </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <td :colspan="challan_table_columns.filter(c => c.isVisible).length + 1">
+                                                        <button type="button" class="btn btn-xs btn-outline-success"
+                                                            @click="addGeneralOrder">
+                                                            <i class="ace-icon fa fa-plus bigger-120"></i>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            </tfoot>
                                         </table>
                                     </div>
                                 </div>
                             </template>
-                            <template v-else-if="[2,4,5,6].includes(parseInt(inputField.challan_type))">
+                            <template v-else-if="parseInt(inputField.challan_type) === 2 || (parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 2)">
                                 <div class="col-md-12 text-right p-0 mb-4">
                                     <a class="btn btn-primary btn-sm" @click="addOrder" style="color: white">
                                         <i class="las la-plus-circle"></i> Add Order
                                     </a>
                                 </div>
-                                <div class="col-md-12">
-
+                                <div class="col-md-12 p-0">
                                     <div class="w-100 table-responsive"
                                         style="max-height: calc(100vh - 220px); z-index: 99;">
                                         <table class="table table-sm table-bordered table-hover">
                                             <thead>
-                                                <tr class="sticky-top" style="background: aliceblue;">
+                                                <tr class="sticky-top">
                                                     <th class="bg-primary sticky-head text-center">Sl</th>
                                                     <th class="bg-primary sticky-head text-center">Buyer</th>
                                                     <th class="bg-primary sticky-head text-center">Style</th>
@@ -563,7 +589,7 @@
                                                     <th class="bg-primary sticky-head text-center">Transfer Qty</th>
                                                     <th class="bg-primary sticky-head text-center" v-if="[8,17].includes(inputField.unit)">Reject Qty</th>
                                                     <th class="bg-primary sticky-head text-center">Remarks</th>
-                                                    <th class="bg-primary sticky-head text-center"><button type="button" class="btn btn-sm btn-danger" @click="removeAll"><i class="fa fa-trash"></i></button></th>
+                                                    <th class="bg-primary sticky-head text-center"><button type="button" class="btn btn-xs btn-danger" @click="removeAll"><i class="fa fa-trash"></i></button></th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -592,7 +618,7 @@
                                                         <td class="text-center">
                                                             <input type="text" class="form-control text-center" v-model="po.remarks" :id="`remarks_${po.po_id}`">
                                                         </td>
-                                                        <td><button type="button" class="btn btn-sm btn-danger"><i class="fa fa-trash" @click="inputField.order.splice(i,1)"></i></button></td>
+                                                        <td class="text-center"><button type="button" class="btn btn-xs btn-danger"  @click="inputField.order.splice(i,1)"><i class="fa fa-trash"></i></button></td>
                                                     </tr>
 
                                                 </template>
@@ -604,6 +630,168 @@
                                     </div>
                                 </div>
                             </template>
+                            <template v-else-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1 && parseInt(inputField.to_unit) === 16)">
+                                 <div class="col-md-12 px-0 text-right">
+                                    <button type="button" class="btn btn-sm btn-outline-success" @click="rollModal()"><i class="fa fa-plus-circle"></i>Add Roll</button>
+                                </div>
+                                <div class="px-0 w-100 table-responsive"
+                                    style="max-height: calc(100vh - 220px); z-index: 0">
+                                    <table class="table table-sm table-bordered table-hover">
+                                        <thead>
+                                            <tr class="sticky-top" style="background: aliceblue;">
+                                                <th class="bg-primary sticky-head text-center"><i class="fa fa-trash text-white"></i></th>
+                                                <th class="bg-primary sticky-head text-center">Sl</th>
+                                                <th class="bg-primary sticky-head text-center">Challan No.</th>
+                                                <th class="bg-primary sticky-head text-center">Roll No.</th>
+                                                <th class="bg-primary sticky-head text-center">Supplier Roll No.</th>
+                                                <th class="bg-primary sticky-head text-center">GSL Order</th>
+                                                <th class="bg-primary sticky-head text-center">GSL Style</th>
+                                                <th class="bg-primary sticky-head text-center">Order</th>
+                                                <th class="bg-primary sticky-head text-center">Style</th>
+                                                <th class="bg-primary sticky-head text-center">Color</th>
+                                                <th class="bg-primary sticky-head text-center">Article</th>
+                                                <th class="bg-primary sticky-head text-center">Pkg</th>
+                                                <th class="bg-primary sticky-head text-center">Qty (Yds)</th>
+                                                <th class="bg-primary sticky-head text-center">Shade</th>
+                                                <th class="bg-primary sticky-head text-center">Pattern</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+
+                                            <template v-if="inputField.rolls.length > 0">
+                                                <tr v-for="(roll,i) in inputField.rolls" :key="i">
+                                                    <td class="text-center"><button type="button" class="btn btn-sm btn-danger"  @click="removeRoll(i)"><i class="fa fa-trash"></i></button></td>
+                                                    <td class="text-center">{{ i+1 }}</td>
+                                                    <td class="text-center">{{ roll.challan_no }}</td>
+                                                    <td class="text-center">{{ roll.roll_no }}</td>
+                                                    <td class="text-center">{{ roll.sup_roll_no }}</td>
+                                                    <td class="text-center">{{ roll.os_order_code }}</td>
+                                                    <td class="text-center">{{ roll.style }}</td>
+                                                    <td class="text-center">{{ roll.order_code }}</td>
+                                                    <td class="text-center">{{ roll.stl_no }}</td>
+                                                    <td class="text-center">{{ roll.clr_name }}</td>
+                                                    <td class="text-center">{{ roll.art_name }}</td>
+                                                    <td class="text-center">{{ roll.package }}</td>
+                                                    <td class="text-center">{{ roll.inv_yds }}</td>
+                                                    <td class="text-center">{{ roll.shade }}</td>
+                                                    <td class="text-center">{{ roll.shrinkage_group }}</td>
+                                                </tr>
+                                            </template>
+                                            <template v-else>
+                                                <tr>
+                                                    <td colspan="15" class="text-center text-danger font-weight-bold">No Data Available</td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </template>
+                            <template v-else-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1 && parseInt(inputField.to_unit) !== 16)">
+                                <table class="table table-sm table-bordered table-hover mt-2">
+                                    <thead>
+                                        <tr class="sticky-top" style="background: aliceblue;">
+                                            <th class="bg-primary sticky-head text-center">Check</th>
+                                            <th class="bg-primary sticky-head text-center">Sl</th>
+                                            <th class="bg-primary sticky-head text-center">Roll No.</th>
+                                            <th class="bg-primary sticky-head text-center">Supplier Roll No.</th>
+                                            <th class="bg-primary sticky-head text-center">Order</th>
+                                            <th class="bg-primary sticky-head text-center">Style</th>
+                                            <th class="bg-primary sticky-head text-center">PO No.</th>
+                                            <th class="bg-primary sticky-head text-center">Supplier Color</th>
+                                            <th class="bg-primary sticky-head text-center">Color</th>
+                                            <th class="bg-primary sticky-head text-center">Qty (Yds)</th>
+                                            <th class="bg-primary sticky-head text-center">Four Point</th>
+                                            <th class="bg-primary sticky-head text-center">Fabric Inspection</th>
+                                            <th class="bg-primary sticky-head text-center">BIN</th>
+                                        </tr>
+                                        <tr>
+                                            <td class="sticky-head2 text-center"><input type="checkbox" :checked="check_all" @change="checkAllRolls" /></td>
+                                            <td class="sticky-head2"></td>
+                                            <td class="sticky-head2">
+                                                <input type="text" class="form-control bg-white" style="width:120px;" id="roll_no"
+                                                   v-model="search_params.roll_no" autocomplete="off" />
+                                            </td>
+                                            <td class="sticky-head2">
+                                                <input type="text" class="form-control bg-white" style="width:120px;" id="sup_roll_no"
+                                                   v-model="search_params.sup_roll_no" autocomplete="off" />
+                                            </td>
+                                            <td class="sticky-head2">
+                                                <!-- <input type="text" class="form-control bg-white" style="width:120px;" id="order_code"
+                                                   v-model="search_params.order_code" autocomplete="off" /> -->
+                                                <v-select v-model="search_params.order_code" :filterable="false" :options="orderList" label="label"
+                                                    :reduce="color=>color.value" id="order_code" placeholder="Select orders">
+                                                    <template slot="no-options">
+                                                    Select Orders
+                                                    </template>
+                                                </v-select>
+                                            </td>
+                                            <td class="sticky-head2">
+                                                <!-- <input type="text" class="form-control bg-white" style="width:120px;" id="stl_no"
+                                                   v-model="search_params.stl_no" autocomplete="off" /> -->
+                                                <v-select v-model="search_params.stl_no" :filterable="false" :options="styleList" label="label"
+                                                    :reduce="color=>color.value" id="style_no" placeholder="Select style">
+                                                    <template slot="no-options">
+                                                    Select Style
+                                                    </template>
+                                                </v-select>
+                                            </td>
+                                            <td class="sticky-head2">
+                                                <input type="text" class="form-control bg-white" style="width:120px;" id="po_no"
+                                                   v-model="search_params.po_no" autocomplete="off" />
+                                            </td>
+                                            <!-- <td class="sticky-head2">
+                                                <input type="text" class="form-control bg-white" style="width:120px;" id="clr_name"
+                                                   v-model="search_params.clr_name" autocomplete="off" />
+                                            </td> -->
+                                            <td class="sticky-head2">
+                                                <!-- <input type="text" class="form-control bg-white" style="width:120px;" id="clr_name"
+                                                   v-model="search_params.clr_name" autocomplete="off" /> -->
+                                                <v-select v-model="search_params.clr_name" :filterable="false" :options="colors" label="label"
+                                                    :reduce="color=>color.value" id="color_name" placeholder="Select color ...">
+                                                    <template slot="no-options">
+                                                    Select Color
+                                                    </template>
+                                                </v-select>
+                                                <!-- <label for="challan_no" >Challan</label> -->
+                                            </td>
+                                            <td class="sticky-head2">
+                                                <input type="text" class="form-control bg-white" style="width:100%;" id="after_clr_group_name"
+                                                   v-model="search_params.after_clr_group_name" autocomplete="off" />
+                                            </td>
+                                            <td class="sticky-head2" colspan="4"></td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template v-if="rollLoader">
+                                            <tr><td colspan="13" class="text-center"><i class="fa fa-spinner fa-spin fa-3x text-primary"></i></td></tr>
+                                        </template>
+                                        <template v-else>
+                                            <template v-if="rollListData.length > 0">
+                                                <template v-for="(rollList,i) in rollListData">
+                                                    <tr v-for="(roll,j) in rollList" :key="i+'_'+j" :style="`background:${roll.checked ? '#c6e7c6' : ''}`">
+                                                        <td class="text-center">
+                                                            <input type="checkbox" :id="`bci_id_${roll.id}`" :name="`roll_id_${roll.id}`" v-model="roll.checked" @change="selectRoll()" :checked="roll.checked" />
+                                                        </td>
+                                                        <td class="text-center">{{ roll.serial }}</td>
+                                                        <td class="text-center">{{ roll.roll_no }}</td>
+                                                        <td class="text-center">{{ roll.sup_roll_no }}</td>
+                                                        <td class="text-center">{{ roll.order_code }}</td>
+                                                        <td class="text-center">{{ roll.stl_no }}</td>
+                                                        <td class="text-center">{{ roll.po_no }}</td>
+                                                        <td class="text-center">{{ roll.clr_name }}</td>
+                                                        <td class="text-center">{{ roll.after_clr_group_name }}</td>
+                                                        <td class="text-center">{{ roll.inv_yds }}</td>
+                                                        <td class="text-center" :class="parseInt(roll.fp_status) === 1 ? 'bg-success' : 'bg-danger'">{{ parseInt(roll.fp_status) === 1 ? 'Yes' : 'No' }}</td>
+                                                        <td class="text-center" :class="parseInt(roll.wash_shrinkage_status) === 1 ? 'bg-success' : 'bg-danger'">{{ parseInt(roll.wash_shrinkage_status) === 1 ? 'Yes' : 'No' }}</td>
+                                                        <td class="text-center" :class="roll.bin_id ? 'bg-success' : 'bg-danger'">{{ roll.bin_id ? 'Yes' : 'No' }}</td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                            <template v-else><tr><td colspan="13" class="text-center text-danger font-weight-bold">No Data Available</td></tr></template>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </template>
                         </div>
                     </form>
                 </div>
@@ -612,135 +800,254 @@
                     class="modal fade show" style="display: block;padding-left: 0px;background: rgba(0, 0, 0, 0.5);overflow: scroll;" aria-modal="true">
                     <div role="document" class="modal-dialog modal-lg" style="position: absolute;top: 70px;left: 0%;width: 95% !important;height: 600px;">
                         <div class="modal-content">
-                            <div class="modal-header">
-                                <h4 class="modal-title text-primary">
-                                    PO Information
-                                </h4>
+                            <div class="modal-header pb-0">
+                                <div class="col-md-5 d-flex">
+                                    <h4 class="modal-title text-primary">
+                                        PO Information
+                                    </h4>
+                                </div>
+                                <div class="col-md-7">
+                                    <div class="row" v-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1 && parseInt(inputField.to_unit) === 16 && inputField.os_unit_id)">
+                                        <div class="col-md-5 py-0 offset-md-5">
+                                            <div class="form-group mb-0 has-float-label">
+                                                <v-select v-model="os_order_id" :filterable="true"
+                                                    :options="orders" label="order_code" :reduce="(order) =>order.id"
+                                                    id="os_order_id" @search="onOrderSearch"
+                                                    placeholder="Search GSL order No. ...">
+                                                    <template slot="no-options">
+                                                        Type to search GSL Order No. ...
+                                                    </template>
+                                                </v-select>
+                                                <label for="order_id">GSL Order No.</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2 py-0">
+                                            <button type="button" class="btn btn-sm btn-success" @click="confirmRoll()"><i class="fa fa-check-circle"></i>Confirm</button>
+                                        </div>
+                                    </div>
+                                </div>
+
                             </div>
                             <div class="modal-body" style="padding: 0px 5px;position: relative;">
                                 <div class="container-fluid">
                                     <div class="col-md-12 pt-3" style="padding-bottom: 60px;">
                                         <div class="row">
 
-                                            <div class="col-md-3" v-if="[2,4,5,6].includes(parseInt(inputField.challan_type))">
-                                                <input type="text"
-                                                    v-model="search_style_no"
-                                                    @keyup.enter="addOrder"
-                                                    class="form-control"
-                                                    placeholder="Search Style No...">
-                                            </div>
-                                            <div class="col-md-3" v-if="[2,4,5,6].includes(parseInt(inputField.challan_type))">
-                                                <input type="text"
-                                                    v-model="search_order_no"
-                                                    @keyup.enter="addOrder"
-                                                    class="form-control"
-                                                    placeholder="Search Order No...">
-                                            </div>
-                                            <div class="col-md-3" v-if="[2,4,5,6].includes(parseInt(inputField.challan_type))">
-                                                <input type="text"
-                                                    v-model="search_clr"
-                                                    @keyup.enter="addOrder"
-                                                    class="form-control"
-                                                    placeholder="Search Color...">
-
-                                            </div>
-                                            <div class="col-md-3" :class="![2,4,5,6].includes(parseInt(inputField.challan_type)) ? 'offset-md-9':''">
-                                                <input type="text"
-                                                    v-model="search_po_no"
-                                                    @keyup.enter="addOrder"
-                                                    class="form-control"
-                                                    placeholder="Search PO No...">
-                                            </div>
-
-                                        </div>
-                                        <div v-if="orderLoader" class="modal-content">
-                                            <div class="row">
-                                                <div class="col">
-                                                    <div class="panel">
-                                                        <div class="panel-body pt-5">
-                                                            <div class="pageload report-section-fixed">
-                                                                <div class="animationLoading">
-                                                                    <div id="container-loader">
-                                                                        <div id="one"></div>
-                                                                        <div id="two"></div>
-                                                                        <div id="three"></div>
-                                                                    </div>
-                                                                    <div id="four"></div>
-                                                                    <div id="five"></div>
-                                                                    <div id="six"></div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
+                                            <template v-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1 && parseInt(inputField.to_unit) === 16 && inputField.os_unit_id)">
+                                                <div class="col-md-2">
+                                                    <div class="form-group mb-0 has-float-label select-search-group">
+                                                        <input type="text" v-model="search_params.challan_no" @keydown.enter="getRollList()" class="form-control">
+                                                        <label>Challan No</label>
                                                     </div>
                                                 </div>
-                                            </div>
+                                                <div class="col-md-1">
+                                                    <div class="form-group mb-0 has-float-label select-search-group">
+                                                        <input type="text" v-model="search_params.package" @keydown.enter="getRollList()" class="form-control">
+                                                        <label>Package</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <div class="form-group mb-0 has-float-label select-search-group">
+                                                        <input type="text" v-model="search_params.roll_no" @keydown.enter="getRollList()" class="form-control">
+                                                        <label>Roll No</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <div class="form-group mb-0 has-float-label select-search-group">
+                                                        <input type="text" v-model="search_params.sup_roll_no"  @keydown.enter="getRollList()"
+                                                            class="form-control">
+                                                        <label>Supplier Roll No</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <div class="form-group mb-0 has-float-label select-search-group">
+                                                        <input type="text" v-model="search_params.clr_name"  @keydown.enter="getRollList()"
+                                                            class="form-control">
+                                                        <label>Color</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-2 pb-0 ">
+                                                    <div class="form-group mb-0 has-float-label select-search-group">
+                                                        <input type="text" v-model="search_params.order_code"  @keydown.enter="getRollList()"
+                                                            class="form-control">
+                                                        <label>Order No</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-1 pb-0 ">
+                                                    <div class="form-group mb-0 has-float-label">
+                                                        <button type="button" class="btn btn-sm btn-outline-danger ml-3"
+                                                            @click="resetData()"><i class="fa fa-undo"></i></button>
+                                                    </div>
+                                                </div>
+                                            </template>
+                                            <template v-else>
+                                                <div class="col-md-3" v-if="parseInt(inputField.challan_type) === 2 || (parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 2)">
+                                                    <input type="text"
+                                                        v-model="search_style_no"
+                                                        @keyup.enter="addOrder"
+                                                        class="form-control"
+                                                        placeholder="Search Style No...">
+                                                </div>
+                                                <div class="col-md-3" v-if="parseInt(inputField.challan_type) === 2 || (parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 2)">
+                                                    <input type="text"
+                                                        v-model="search_order_no"
+                                                        @keyup.enter="addOrder"
+                                                        class="form-control"
+                                                        placeholder="Search Order No...">
+                                                </div>
+                                                <div class="col-md-3" v-if="parseInt(inputField.challan_type) === 2 || (parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 2)">
+                                                    <input type="text"
+                                                        v-model="search_clr"
+                                                        @keyup.enter="addOrder"
+                                                        class="form-control"
+                                                        placeholder="Search Color...">
+
+                                                </div>
+                                                <div class="col-md-3" :class="![2,3].includes(parseInt(inputField.challan_type)) ? 'offset-md-9':''">
+                                                    <input type="text"
+                                                        v-model="search_po_no"
+                                                        @keyup.enter="addOrder"
+                                                        class="form-control"
+                                                        placeholder="Search PO No...">
+                                                </div>
+                                            </template>
+
                                         </div>
-                                        <div v-else class="w-100 table-responsive mt-4" style="height: 400px;">
+
+                                        <div class="w-100 table-responsive mt-4" style="height: 400px;">
                                             <marquee behavior="scroll" direction="left" v-if="parseInt(inputField.challan_type) === 0">
                                                 <strong class="text-danger font-weight-bold">এক্সপোর্ট চালান করতে হলে অবশ্যই প্রত্যেক  পি.ও. (PO) এর কমার্শিয়াল ইনভয়েস লাগবে অন্যথায় চালান করতে পারবেন না। এক্সপোর্ট চালান করার সময় কোনো পি.ও. (PO) না পাওয়া গেলে কমার্শিয়াল টীমের সাথে যোগাযোগ করুন ইনভয়েস যুক্ত করার জন্য। </strong>
                                             </marquee>
-                                            <table class="table table-sm table-bordered table-hover" id="poTable" style="display: table">
-                                                <thead>
-                                                    <tr class="sticky-top bg-primary" style="background: aliceblue">
-                                                        <th class="text-center sticky-head" scope="col" style="width: 12px;padding: 0 5px;">
-                                                            <input style="width: 12px"
-                                                                type="checkbox" v-model="check_all"
-                                                                @click="checkAll"
-                                                                 />
-                                                        </th>
-                                                        <th class="text-center sticky-head" scope="col">Unit</th>
-                                                        <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && [2,4,5,6].includes(parseInt(inputField.challan_type))">Buyer</th>
-                                                        <th class="text-center sticky-head" scope="col">PO NO</th>
-                                                        <th class="text-center sticky-head" scope="col">Order Code</th>
-                                                        <th class="text-center sticky-head" scope="col">Style No</th>
-                                                        <th class="text-center sticky-head" scope="col">Country</th>
-                                                        <th class="text-center sticky-head" scope="col">Ex-Fty</th>
-                                                        <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && ![2,4,5,6].includes(parseInt(inputField.challan_type))">Description</th>
-                                                        <th class="text-center sticky-head" scope="col">Color</th>
-                                                        <th class="text-center sticky-head" scope="col">Po Qty</th>
-                                                        <th class="text-center sticky-head" scope="col" v-if="![2,4,5,6].includes(parseInt(inputField.challan_type))">Invoice No</th>
-                                                        <th class="text-center sticky-head" scope="col" v-if="![2,4,5,6].includes(parseInt(inputField.challan_type))">Invoice Qty</th>
-                                                        <!-- <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && [2,4,5].includes(parseInt(inputField.challan_type))">Transferable Qty</th> -->
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <tr>
-                                                        <td :colspan="inputField.challan_type && [2,4,5,6].includes(parseInt(inputField.challan_type)) ? 11 : 8" style="text-align: center" v-if="order.length == 0">
-                                                            No Po Found
-                                                        </td>
-                                                    </tr>
-                                                    <tr v-for="(order_item, index) in filteredPoData" :key="index">
-                                                        <td style="width: 12px">
-                                                            <input style="width: 12px"
-                                                                type="checkbox"
-                                                                v-model="order_item.check"
-                                                                @change="toggleChk(order_item)" />
-                                                        </td>
-                                                        <td class="text-center">{{ order_item.prod_unit }}</td>
-                                                        <td class="text-center" v-if="inputField.challan_type && [2,4,5].includes(parseInt(inputField.challan_type))">{{ order_item.b_name }}</td>
-                                                        <td class="text-center">{{ order_item.po_no }}</td>
-                                                        <td class="text-center">{{ order_item.order_code }}</td>
-                                                        <td class="text-center">{{ order_item.stl_no }}</td>
-                                                        <td class="text-center">{{ order_item.cnt_name }}</td>
-                                                        <td class="text-center">{{ dateFormat(order_item.po_ex_fty) }}</td>
-                                                        <td class="text-center" v-if="inputField.challan_type && ![2,4,5].includes(parseInt(inputField.challan_type))">{{ order_item.stl_description }}</td>
-                                                        <td class="text-center">{{ order_item.clr_name }}</td>
-                                                        <td class="text-center">{{ order_item.po_qty }}</td>
-                                                        <td class="text-center" v-if="![2,4,5].includes(parseInt(inputField.challan_type))">{{ order_item.invoice }}</td>
-                                                        <td class="text-center" v-if="![2,4,5].includes(parseInt(inputField.challan_type))">{{ order_item.inv_qty }}</td>
-                                                        <!-- <td class="text-center" v-if="inputField.challan_type && [2,4,5].includes(parseInt(inputField.challan_type))">{{ order_item.wash_qty }}</td> -->
-                                                    </tr>
-                                                </tbody>
-                                            </table>
+                                            <template v-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1 && parseInt(inputField.to_unit) === 16 && inputField.os_unit_id)">
+                                                <table class="table table-sm table-bordered table-hover w-100">
+                                                    <thead>
+                                                        <tr class="sticky-top bg-primary" style="background: aliceblue">
+                                                            <th class="text-center sticky-head" scope="col"
+                                                                style="width: 12px;padding: 0 5px;">
+                                                                <input style="width: 12px" type="checkbox" v-model="check_all"
+                                                                    @click="selectAll()" />
+                                                            </th>
+                                                            <th class="text-center sticky-head" scope="col">SL</th>
+                                                            <th class="text-center sticky-head" scope="col">Buyer</th>
+                                                            <th class="text-center sticky-head" scope="col">Challan No</th>
+                                                            <th class="text-center sticky-head" scope="col">Roll No</th>
+                                                            <th class="text-center sticky-head" scope="col">Supplier Roll No</th>
+                                                            <th class="text-center sticky-head" scope="col">Order Code</th>
+                                                            <th class="text-center sticky-head" scope="col">Style</th>
+                                                            <th class="text-center sticky-head" scope="col">Color</th>
+                                                            <th class="text-center sticky-head" scope="col">Article</th>
+                                                            <th class="text-center sticky-head" scope="col">Pkg</th>
+                                                            <th class="text-center sticky-head" scope="col">Shade</th>
+                                                            <th class="text-center sticky-head" scope="col">Pattern</th>
+                                                            <th class="text-center sticky-head" scope="col">Qty (Yds)</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <template v-if="rollLoader">
+                                                            <tr>
+                                                                <td colspan="14" class="text-center"><i class="fa fa-spinner fa-spin fa-2x text-primary"></i> ...Loading</td>
+                                                            </tr>
+                                                        </template>
+                                                        <template v-else>
+                                                            <template v-if="roll_list.length">
+                                                                <tr v-for="(roll, index) in roll_list" :key="index">
+                                                                    <td>
+                                                                        <input type="checkbox" :disabled="inputField.rolls.map(roll => roll.roll_no).includes(roll.roll_no) ? true  : false" v-model="selectedRolls" :value="roll" />
+                                                                    </td>
+                                                                    <td class="text-center">{{ index+1 }}</td>
+                                                                    <td class="text-center">{{ $parent.attributes.buyer[roll.buyer_id]?.label }}</td>
+                                                                    <td class="text-center">{{ roll.challan_no }}</td>
+                                                                    <td class="text-center">{{ roll.roll_no }}</td>
+                                                                    <td class="text-center">{{ roll.sup_roll_no }}</td>
+                                                                    <td class="text-center">{{ roll.order_code }}</td>
+                                                                    <td class="text-center">{{ roll.stl_no }}</td>
+                                                                    <td class="text-center">{{ roll.clr_name }}</td>
+                                                                    <td class="text-center">{{ roll.art_name }}</td>
+                                                                    <td class="text-center">{{ roll.package }}</td>
+                                                                    <td class="text-center">{{ roll.shade }}</td>
+                                                                    <td class="text-center">{{ roll.shrinkage_group }}</td>
+                                                                    <td class="text-center">{{ roll.inv_yds }}</td>
+                                                                </tr>
+                                                            </template>
+                                                            <template v-else>
+                                                                <tr>
+                                                                    <td colspan="14" class="text-center text-danger"><b>No Data Available</b></td>
+                                                                </tr>
+                                                            </template>
+
+                                                        </template>
+                                                    </tbody>
+                                                </table>
+                                            </template>
+                                            <template v-else>
+                                                <table class="table table-sm table-bordered table-hover" id="poTable" style="display: table">
+                                                    <thead>
+                                                        <tr class="sticky-top bg-primary" style="background: aliceblue">
+                                                            <th class="text-center sticky-head" scope="col" style="width: 12px;padding: 0 5px;">
+                                                                <input style="width: 12px"
+                                                                    type="checkbox" v-model="check_all"
+                                                                    @click="checkAll"
+                                                                    />
+                                                            </th>
+                                                            <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">Unit</th>
+                                                            <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type))">Buyer</th>
+                                                            <th class="text-center sticky-head" scope="col">PO NO</th>
+                                                            <th class="text-center sticky-head" scope="col">Order Code</th>
+                                                            <th class="text-center sticky-head" scope="col">Style No</th>
+                                                            <th class="text-center sticky-head" scope="col">Country</th>
+                                                            <th class="text-center sticky-head" scope="col">Ex-Fty</th>
+                                                            <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">Description</th>
+                                                            <th class="text-center sticky-head" scope="col">Color</th>
+                                                            <th class="text-center sticky-head" scope="col">Po Qty</th>
+                                                            <th class="text-center sticky-head" scope="col" v-if="![2,3].includes(parseInt(inputField.challan_type))">Invoice No</th>
+                                                            <th class="text-center sticky-head" scope="col" v-if="![2,3].includes(parseInt(inputField.challan_type))">Invoice Qty</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <template v-if="orderLoader">
+                                                            <tr>
+                                                                <td style="text-align: center" :colspan="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type)) ? 9 : 12">
+                                                                    <i class="fa fa-spinner fa-spin text-primary fa-2x"></i> Loading...
+                                                                </td>
+                                                            </tr>
+                                                        </template>
+                                                        <template v-else>
+                                                        <tr>
+                                                            <td :colspan="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type)) ? 9 : 12" style="text-align: center" v-if="order.length == 0">
+                                                                No Data Available
+                                                            </td>
+                                                        </tr>
+                                                        <tr v-for="(order_item, index) in filteredPoData" :key="index">
+                                                            <td style="width: 12px">
+                                                                <input style="width: 12px"
+                                                                    type="checkbox"
+                                                                    v-model="order_item.check"
+                                                                    @change="toggleChk(order_item)" />
+                                                            </td>
+                                                            <td class="text-center" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.prod_unit }}</td>
+                                                            <td class="text-center" v-if="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type))">{{ order_item.b_name }}</td>
+                                                            <td class="text-center">{{ order_item.po_no }}</td>
+                                                            <td class="text-center">{{ order_item.order_code }}</td>
+                                                            <td class="text-center">{{ order_item.stl_no }}</td>
+                                                            <td class="text-center">{{ order_item.cnt_name }}</td>
+                                                            <td class="text-center">{{ dateFormat(order_item.po_ex_fty) }}</td>
+                                                            <td class="text-center" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.stl_description }}</td>
+                                                            <td class="text-center">{{ order_item.clr_name }}</td>
+                                                            <td class="text-center">{{ order_item.po_qty }}</td>
+                                                            <td class="text-center" v-if="![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.invoice }}</td>
+                                                            <td class="text-center" v-if="![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.inv_qty }}</td>
+                                                        </tr>
+                                                        </template>
+                                                    </tbody>
+                                                </table>
+                                            </template>
                                         </div>
                                     </div>
-                                    <div class="col-md-12" style=" position: fixed;bottom: 0;left: 0;width: 100%;text-align: right;background: white;">
-                                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
-                                            @click="dialog = false">
+                                    <div class="col-md-12"  style=" position: fixed;bottom: 0;left: 0;width: 100%;text-align: right;background: white;">
+                                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false">
                                             <i class="fa fa-times-circle"></i> Close
                                         </button>
-                                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
-                                            @click="done">
+                                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="done" v-if="(parseInt(inputField.challan_type) !== 3 && parseInt(inputField.rm_garment) !== 1 && parseInt(inputField.material_type) !== 1 && parseInt(inputField.to_unit) !== 16)">
                                             <i class="fa fa-check-circle"></i> Done
                                         </button>
                                     </div>
@@ -749,11 +1056,8 @@
                         </div>
                     </div>
                 </div>
-
             </div>
-
         </div>
-
     </div>
 </template>
 
@@ -765,7 +1069,7 @@ export default {
     data() {
         return {
             orderLoader: false,
-            loader: true,
+            loader: false,
             btnLoader: false,
             btnDisable: false,
             transports: [],
@@ -779,15 +1083,24 @@ export default {
                 transport_name: null,
                 tracking_id: null,
                 challan_no: null,
+                gi_id:null,
                 challan_date_time: null,
                 challan_date: null,
                 ship_mode: "",
                 challan_type: 0,
+                wash_type: null,
+                rm_garment: null,
+                material_type: null,
+                os_unit_id:null,
                 order: [],
-                wash_po_data:[],
+                rolls:[],
                 remarks:'',
-                is_hub:false
+                total_rolls:0,
+                total_roll_qty:0,
             },
+            wash_types:[{label:'Wash',value:1},{label:'Rewash',value:2}],
+            rm_garments:[{label:'Raw Material',value:1},{label:'Garments',value:2}],
+            material_types:[{label:'Fabric',value:1},{label:'Accessories',value:2}],
             poLoader: false,
             dialog: false,
             order: [],
@@ -800,6 +1113,13 @@ export default {
             search_clr: "",
             po_data:[],
             check_all:false,
+            rollLoader: false,
+            btnLoaderTransfer:false,
+            btnDisableTransfer:false,
+            roll_list:[],
+            challans: [],
+             checkedRolls:[],
+             selected_rolls:[],
             challan_table_columns: [
                 { key: 'item', title: 'Item', isVisible: true },
                 { key: 'buyer_id', title: 'Buyer', isVisible: false },
@@ -815,21 +1135,29 @@ export default {
                 { key: 'uom', title: 'PKG UOM', isVisible: false },
                 { key: 'invoice', title: 'Invoice', isVisible: false },
                 { key: 'rmks', title: 'Remarks', isVisible: true }
-            ]
+            ],
+            search_params:{
+                challan_no:'',
+                package:'',
+                roll_no:'',
+                sup_roll_no:'',
+                order_code:'',
+                stl_id:'',
+                unit_id:'',
+                os_unit_id:'',
+                clr_name:'',
+                stl_no:'',
+                po_no:'',
+                after_clr_group_name:''
+            },
+            orders: [],
+            styles: [],
+            delayTimeout:null,
+            selectedRolls:[],
+            os_order_id:null
         };
     },
     created() {
-        this.loader = false;
-        // this.resultData = [];
-        // axios.get("/production/newchallan/list/create").then((response) => {
-        //     // console.log(response.data.type)
-        //     if (response.data.type === "success") {
-        //         this.resultData = response.data.data.value;
-        //         this.loader = false;
-        //     }
-        // });
-        // this.resultData = this.data;
-        // this.inputField.challan_date = moment().tz('Asia/Dhaka').format('YYYY-MM-DD');
         if(parseInt(this.inputField.challan_type) === 0)
         {
             const currentTime = moment().tz('Asia/Dhaka');
@@ -837,10 +1165,6 @@ export default {
         }else{
             this.inputField.challan_date = moment().tz('Asia/Dhaka').format('YYYY-MM-DD');
         }
-
-
-
-
     },
     computed: {
         filteredPoData: function () {
@@ -856,10 +1180,295 @@ export default {
         toUnits()
         {
             return this.inputField.challan_type !== 1 ? this.$parent.attributes.unit : [...this.$parent.attributes.unit,{hr_unit_id:-1,hr_unit_short_name:'Others'}]
-        }
+        },
+        totalRoll() {
+            if(parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.material_type) === 1 && parseInt(this.inputField.to_unit) !== 16)
+            {
+                return this.roll_list.filter(x => x.checked).length;
+            }else if(parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.material_type) === 1 && parseInt(this.inputField.to_unit) === 16)
+            {
+                return this.inputField.rolls.length;
+            }
+            return 0;
+        },
+        totalRollQuantity() {
+            if(parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.material_type) === 1 && parseInt(this.inputField.to_unit) !== 16)
+            {
+                return this.roll_list.filter(x => x.checked).reduce((a, b) => parseFloat(a) + parseFloat(b.inv_yds||0), 0);
+            }else if(parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.material_type) === 1 && parseInt(this.inputField.to_unit) === 16)
+            {
+                return (this.inputField.rolls.reduce((a, b) => parseFloat(a) + parseFloat(b.inv_yds||0), 0)).toFixed(2);
+            }
+            return 0;
+
+        },
+        rollListData()
+        {
+            if (this.roll_list.length > 0 && parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.material_type) === 1 && parseInt(this.inputField.to_unit) !== 16) {
+                let rolls = this.roll_list.filter((item) => {
+                    const anyConditionNonEmpty = Object.values(this.search_params).some(value => {
+                        if (value) {
+                            return value.trim() !== ''
+                        }
+                        return false;
+                    });
+                    if (!anyConditionNonEmpty) {
+                        // If all conditions are empty, return true for all items
+                        return true;
+                    }
+                    return Object.entries(this.search_params).every(([key, conditionValue]) => {
+
+                        const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
+                        // Check if condition is non-empty before filtering
+                        if (conditionValue && conditionValue.trim() === '') {
+                            return true;
+                        }
+                        return conditionValue ? itemValue.includes(conditionValue.toLowerCase().trim()) : true;
+                    });
+                });
+
+                this.totalDisplay = rolls.length;
+                // this.checkedRolls = this.selected_rolls.length > 0 && rolls.length > 0 ? rolls.filter(item => this.selected_rolls.includes(item.id)) : [];
+                this.checkedRolls = rolls.filter(roll => roll.checked);
+                // this.checkAll = this.checkedRolls.length == rolls.length ? true : false;
+                this.checkAll = this.checkedRolls.length == rolls.length;
+
+                return _.chunk(rolls,100);
+            }
+            return [];
+        },
+        colors() {
+            if (this.roll_list.length > 0 && parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.material_type) === 1 && parseInt(this.inputField.to_unit) !== 16) {
+                const rolls = this.roll_list;
+
+                let clrs = Object.values(Object.assign({}, rolls)).map(roll => {
+                    return Object.assign({}, roll).clr_name
+                }).filter(function (value, index, array) {
+                    return array.indexOf(value) === index;
+                }).map(x => {
+                    return { 'label': x, 'value': x };
+                });
+
+                clrs.unshift({ 'label': 'Select a Color', 'value' : '' });
+
+                return clrs;
+            }
+
+            return [];
+        },
+
+        orderList() {
+            if (this.roll_list.length > 0 && parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.material_type) === 1 && parseInt(this.inputField.to_unit) !== 16) {
+                const rolls = this.roll_list;
+
+                let orders = Object.values(Object.assign({}, rolls)).map(roll => {
+                    return Object.assign({}, roll).order_code
+                }).filter(function (value, index, array) {
+                    return array.indexOf(value) === index;
+                }).map(x => {
+                    return { 'label': x, 'value': x };
+                });
+
+                orders.unshift({ 'label': 'Select an Order', 'value' : '' });
+
+                return orders;
+            }
+
+            return [];
+        },
+
+        styleList() {
+            if (this.roll_list.length > 0 && parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.material_type) === 1 && parseInt(this.inputField.to_unit) !== 16) {
+                const rolls = this.roll_list;
+
+                let orders = Object.values(Object.assign({}, rolls)).map(roll => {
+                    return Object.assign({}, roll).stl_no
+                }).filter(function (value, index, array) {
+                    return array.indexOf(value) === index;
+                }).map(x => {
+                    return { 'label': x, 'value': x };
+                });
+
+                orders.unshift({ 'label': 'Select a Style', 'value' : '' });
+
+                return orders;
+            }
+
+            return [];
+        },
 
     },
     methods: {
+        async onSearch(search, loading){
+            if(search.length >= 3) {
+                loading(true);
+                await axios.post(`/store_inventory/challan-list`,{challan_no:search})
+                .then(response => {
+                    this.challans = response.data;
+                })
+                .catch(error => {
+                    console.log(error)
+                    this.errors = true
+                })
+                .finally(() => {
+                    loading(false);
+                })
+            }
+        },
+        async getChallanRollList() {
+            this.check_rolls = [];
+            this.roll_list = [];
+            if (this.inputField.gi_id) {
+                this.rollLoader = true;
+                await axios.get(`/store_inventory/roll-list/${this.inputField.gi_id}?unit_id=${this.inputField.unit}`)
+                    .then((response) => {
+                        this.roll_list = response.data;
+                        this.rollLoader = false;
+                    });
+            }
+        },
+        checkAllRolls()
+        {
+            this.check_all = !this.check_all;
+
+            if (this.roll_list.length > 0) {
+                let rolls = this.roll_list.filter((item) => {
+                    const anyConditionNonEmpty = Object.values(this.search_params).some(value => {
+                        if (value) {
+                            return value.trim() !== ''
+                        }
+                        return false;
+                    });
+                    if (!anyConditionNonEmpty) {
+                        // If all conditions are empty, return true for all items
+                        return true;
+                    }
+                    return Object.entries(this.search_params).every(([key, conditionValue]) => {
+
+                        const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
+                        // Check if condition is non-empty before filtering
+                        if (conditionValue && conditionValue.trim() === '') {
+                            return true;
+                        }
+                        return conditionValue ? itemValue.includes(conditionValue.toLowerCase().trim()) : true;
+                    });
+                });
+
+                rolls = rolls.map(roll => {
+                    roll.checked = this.check_all;
+
+                    return roll;
+                })
+                this.checkedRolls = this.selected_rolls.length > 0 && rolls.length > 0 ? rolls.filter(item => this.selected_rolls.includes(item.id)) : [];
+                this.check_all = this.checkedRolls.length == rolls.length ? true : false;
+                return _.chunk(rolls,100);
+            }
+
+        },
+        selectRoll()
+        {
+            this.checkAll = this.selected_rolls.length === this.rollListData.flatMap(chunk => chunk).length ? true : false;
+        },
+
+        confirmRoll()
+        {
+            if(this.os_order_id)
+            {
+                const gsl_order = this.orders.find(order => parseInt(order.id) === parseInt(this.os_order_id));
+                this.selectedRolls.forEach(roll => {
+                    roll.os_order_id = this.os_order_id,
+                    roll.os_order_code = gsl_order.os_order_code;
+                    roll.style = gsl_order.style;
+                    roll.season = gsl_order.season;
+                });
+                if(this.selectedRolls.length > 0)
+                {
+                    const newRolls = this.selectedRolls.filter(newRoll =>
+                        !this.inputField.rolls.some(existingRoll => existingRoll.roll_no === newRoll.roll_no)
+                    );
+                    this.inputField.rolls.push(...newRolls);
+                    this.selectedRolls = [];
+                    this.dialog = false;
+                }else{
+                    $.notify("Please select rolls","error");
+                }
+            }else{
+                $.notify("Please select GSL Order for selected rolls","error");
+            }
+        },
+        selectAll()
+        {
+            this.check_all = !this.check_all;
+            this.selectedRolls = this.check_all === true ? this.roll_list : [];
+        },
+        rollModal(){
+            if(!this.inputField.os_unit_id)
+            {
+                $.notify("Please select transfer GSL unit first","error");
+                return
+            }
+            this.dialog = true;
+            this.os_order_id = null;
+        },
+        removeRoll(i)
+        {
+            if(confirm("Are you sure to remove this roll?"))
+            {
+                this.inputField.rolls.splice(i,1);
+            }
+        },
+        resetData()
+        {
+            this.search_params = {
+                challan_no:'',
+                package:'',
+                roll_no:'',
+                sup_roll_no:'',
+                order_code:'',
+                stl_id:'',
+                os_unit_id:'',
+                unit_id:this.inputField.user_unit_id
+            };
+            this.roll_list = [];
+        },
+        onOrderSearch(search, loading) {
+            if (search.length) {
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    loading(true);
+                    this.orders = [];
+                    axios.get(`/store_inventory/gsl-challan-order-list?order_code=${search}&&os_unit_id=${this.inputField.os_unit_id}`)
+                        .then((response) => {
+                            this.orders = response.data;
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                }, 1000);
+            }
+        },
+
+        async getRollList() {
+            this.check_all = false;
+            this.roll_list = [];
+            this.search_params.unit_id = this.inputField.unit;
+            this.search_params.os_unit_id = this.inputField.os_unit_id;
+            const hasFilter = this.search_params.challan_no || this.search_params.package || this.search_params.roll_no || this.search_params.sup_roll_no || this.search_params.order_code || this.search_params.clr_name;
+            if (hasFilter) {
+                this.rollLoader = true;
+                await axios.post(`/store_inventory/gsl-challan-roll-list`,this.search_params)
+                    .then((response) => {
+                        this.roll_list = response.data;
+                        this.rollLoader = false;
+                    });
+            }else{
+                $.notify("Please enter any search data","error");
+            }
+        },
         resetColumnHide()
         {
             this.challan_table_columns = [
@@ -892,6 +1501,10 @@ export default {
             {
                 $.notify('From unit To unit must be different','error');
                 this.inputField.to_unit = '';
+            }else{
+                if(parseInt(this.inputField.to_unit) === 16) {
+                    this.get_challan_no();
+                }
             }
         },
         checkAll()
@@ -944,7 +1557,7 @@ export default {
                 //     ].hr_unit_short_name;
                 // this.inputField.challan_no += this.resultData.challan_no;
 
-                axios.post("/production/newchallan/get-new-challan-no", { 'unit_id': this.inputField.unit })
+                axios.post("/production/newchallan/get-new-challan-no", { 'unit_id': (parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.to_unit) === 16 ? this.inputField.to_unit :  this.inputField.unit) })
                     .then(res => {
                         // console.log(res.data.challan_no);
                         if (res.data.challan_no) {
@@ -962,13 +1575,6 @@ export default {
                     this.inputField.challan_date = moment().tz('Asia/Dhaka').format('YYYY-MM-DD');
                 }
                 this.inputField.challan_date_time = new Date().toLocaleString();
-
-                axios.get(`/production/newchallan/getTransport/${this.inputField.unit}/${this.inputField.challan_date}`)
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            this.transports = response.data.value;
-                        }
-                    });
 
             }
         },
@@ -1002,7 +1608,7 @@ export default {
             }
         },
         addOrder() {
-            if(this.inputField.challan_type && [2,4,5,6].includes(parseInt(this.inputField.challan_type)))
+            if(this.inputField.challan_type && parseInt(this.inputField.challan_type)===2)
             {
                 if (this.inputField.unit == null) {
                     $.notify("Provide From Unit First!", "error");
@@ -1029,6 +1635,39 @@ export default {
 
                     this.dialog = true;
                 }
+            }else if(this.inputField.challan_type && parseInt(this.inputField.challan_type)===3)
+            {
+                if (this.inputField.to_unit == null) {
+                    $.notify("Provide To Unit First!", "error");
+                    return;
+                }else{
+                    if(parseInt(this.inputField.to_unit) === 16 && !this.inputField.os_unit_id) {
+                        $.notify("Provide OS Unit First!", "error");
+                        return;
+                    }
+                }
+                let data = {};
+                this.order = [];
+                if (this.search_po_no.length > 0 || this.search_clr.length > 0 || this.search_style_no.length > 0 || this.search_order_no.length > 0) {
+                    this.orderLoader = true;
+                    data = { params: { 'po_no': this.search_po_no,'order_code' : this.search_order_no,'stl_no' : this.search_style_no,'clr_name':this.search_clr,'os_unit_id':this.inputField.os_unit_id,'unit_id':this.inputField.unit } }
+                    axios.get(`/production/newchallan/garments-po-list`, data)
+                    .then((response) => {
+                        this.order = response.data;
+                        this.inputField.order.map(odr => {
+                            this.order = this.order.map(o => {
+                                if (o.po_id == odr.po_id) {
+                                    o.check = true;
+                                }
+                                return o;
+                            })
+                        });
+                        this.orderLoader = false;
+                    });
+                }
+
+                this.dialog = true;
+
             }else{
                 if (this.inputField.unit == null) {
                     $.notify("Provide Unit First!", "error");
@@ -1098,60 +1737,110 @@ export default {
             // }
             this.dialog = false;
         },
-        async save() {
-            if(this.btnDisable)
+        async save(type) {
+            if(type === 1)
             {
+                if(this.btnDisable)  return;
+            }else{
+                if(this.btnDisableTransfer)  return;
+            }
+
+            if(parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.material_type) === 1 && parseInt(this.inputField.to_unit) !== 16)
+            {
+                this.inputField.rolls = this.checkedRolls;
+            }
+
+            if (this.inputField.unit == null) {
+                $.notify("Provide Unit First!", "error");
                 return;
             }
-            let flag = false;
-            if (this.inputField.unit == null) {
-                flag = true;
-                $.notify("Provide Unit First!", "error");
-            } else if (!this.inputField.to_unit && parseInt(this.inputField.challan_type) === 1) {
-                flag = true;
+            if (!this.inputField.to_unit && [1,2,3].includes(parseInt(this.inputField.challan_type))) {
                 $.notify("To unit is required!", "error");
-            } else if (this.inputField.buyer == null && ![1,2,4,5,6].includes(parseInt(this.inputField.challan_type))) {
-                flag = true;
-                $.notify("Provide Buyer First!", "error");
-            } else if (this.inputField.challan_type == null) {
-                flag = true;
-                $.notify("Provide Challan Type First!", "error");
-            } else {
-                if (this.inputField.challan_type == 1) {
-                    this.inputField.tracking_id = null;
-                }
-                if([2,4,5,6].includes(parseInt(this.inputField.challan_type)))
-                {
-                    if(!this.inputField.to_unit && !this.inputField.destination)
-                    {
-                        flag = true;
-                        $.notify("To unit or destination is required!", "error");
-                    }
-                }
-                if(!flag)
-                {
-                    this.btnDisable = true;
-                    this.btnLoader = true;
-                    try {
-                        await axios
-                            .post("/production/newchallan/list", this.inputField)
-                            .then((response) => {
-                                this.btnDisable = false;
-                                this.btnLoader = false;
-                                $.notify(response.data.message, response.data.type);
-                                if (response.data.type === "success") {
-                                    this.$parent.getListData();
-                                    this.$emit('hideModal');
-                                    this.$parent.viewChallanModal(response.data.challan_id);
-                                }
-
-                            });
-                    } catch (e) {
-                        console.log(e);
-                    }
-                }
-
+                return;
             }
+            if (parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.to_unit) === 16 && !this.inputField.os_unit_id) {
+                $.notify("GSL unit is required!", "error");
+                return;
+            }
+            if (parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.material_type) === 1) {
+               if (!this.inputField.rolls) {
+                    $.notify("Select at least one roll to transfer!", "error");
+                    return;
+                }
+            }
+            if (parseInt(this.inputField.challan_type) === -1 && !this.inputField.to_address) {
+                $.notify("To address is required!", "error");
+                return;
+            }
+            if (parseInt(this.inputField.challan_type) === 2 && !this.inputField.wash_type) {
+                $.notify("Wash type is required!", "error");
+                return;
+            }
+            if (parseInt(this.inputField.challan_type) === 3 && !this.inputField.rm_garment) {
+                $.notify("RM garment is required!", "error");
+                return;
+            }
+            if (parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.rm_garment) === 1 && !this.inputField.material_type) {
+                $.notify("Material type is required!", "error");
+                return;
+            }
+            if (this.inputField.buyer == null && ![1,2,3].includes(parseInt(this.inputField.challan_type))) {
+                $.notify("Provide Buyer First!", "error");
+                return;
+            }
+            if (this.inputField.challan_type == null) {
+                $.notify("Provide Challan Type First!", "error");
+                return;
+            }
+            if(parseInt(this.inputField.challan_type) === 2 && this.inputField.order.length == 0)
+            {
+                $.notify("Please select at least one PO!", "error");
+                return;
+            }
+            if (this.inputField.order.length > 0 && this.inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.transfer_qty||0),0) <= 0) {
+                $.notify("Transfer Qty must be greater than 0!", "error");
+                return;
+            }
+            if (this.inputField.challan_type == 1 && this.inputField.order.length == 0) {
+                $.notify("Please insert table data!", "error");
+                return;
+            }
+            if (this.inputField.challan_type == 1) {
+                this.inputField.tracking_id = null;
+            }
+            this.inputField.total_rolls = this.totalRoll;
+            this.inputField.total_roll_qty = this.totalRollQuantity;
+            if(type === 1)
+            {
+                this.btnDisable = this.btnLoader = true;
+            }else{
+                this.btnDisableTransfer = this.btnLoaderTransfer = true;
+            }
+
+            try {
+                await axios
+                    .post("/production/newchallan/list", this.inputField)
+                    .then((response) => {
+                        if(type === 1)
+                        {
+                            this.btnDisable = this.btnLoader = false;
+                        }else{
+                            this.btnDisableTransfer = this.btnLoaderTransfer = false;
+                        }
+                        $.notify(response.data.message, response.data.type);
+                        if (response.data.type === "success") {
+                            this.inputField.rolls = [];
+                            this.inputField.order = [];
+                            this.$parent.getListData();
+                            this.$emit('hideModal');
+                            this.$parent.viewChallanModal(response.data.challan_id);
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+
+
         },
         changeChalanType() {
             this.inputField.order = [];
@@ -1159,15 +1848,15 @@ export default {
                 this.inputField.challan_type == 1 &&
                 this.cat_item.length == 0
             ) {
-                axios
-                    .get("/production/newchallan/getCatItem/")
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            this.cat_item = response.data.value;
-                        } else {
-                            this.cat_item = [];
-                        }
-                    });
+            //     axios
+            //         .get("/production/newchallan/getCatItem/")
+            //         .then((response) => {
+            //             if (response.data.type === "success") {
+            //                 this.cat_item = response.data.value;
+            //             } else {
+            //                 this.cat_item = [];
+            //             }
+            //         });
                 this.inputField.order.push({
                     item: null,
                     po_no: null,
@@ -1184,12 +1873,20 @@ export default {
                     rmks: null,
                 });
             }
-
-            if([2,4,5].includes(parseInt(this.inputField.challan_type)))
+            this.inputField.to_unit = null;
+            this.inputField.destination = null;
+            this.inputField.to_address = null;
+            this.inputField.wash_type = null;
+            this.inputField.rm_garment = null;
+            this.inputField.material_type = null;
+            this.inputField.os_unit_id = null;
+            this.inputField.order = [];
+            if(parseInt(this.inputField.challan_type)===2)
             {
                this.inputField.unit = parseInt(this.$parent.attributes.user_unit_id);
                this.get_challan_no();
             }
+
             if(parseInt(this.inputField.challan_type) === 0)
             {
                 const currentTime = moment().tz('Asia/Dhaka');
@@ -1351,7 +2048,7 @@ export default {
 }
 .sticky-head2 {
     position:sticky;
-    top: 42px;
+    top: 25px;
     background: white;
 }
 </style>

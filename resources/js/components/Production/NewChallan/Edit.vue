@@ -43,16 +43,13 @@
                     <form id="sampleModal">
                         <div class="container-fluid">
                             <div class="row">
-                                <div class="col-md-3 py-2">
-                                    <div class="form-group has-float-label">
-                                        <input type="text" id="challan_type" v-model="
-                                            inputField.challan_type_name
-                                        " class="form-control" autocomplete="off" readonly="readonly" />
-
+                                <div class="col-md-2 pb-1">
+                                    <div class="form-group mb-0 has-float-label">
+                                        <input type="text" id="challan_type" v-model="inputField.challan_type_name" class="form-control" autocomplete="off" readonly="readonly" />
                                         <label for="challan_type">Challan Type</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-required has-float-label">
                                         <v-select id="unit" class="select-data" v-model="inputField.unit"
                                             :options="Object.values($parent.attributes.unit)" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id"
@@ -60,37 +57,37 @@
                                         <label for="unit">{{ inputField.challan_type && [2,4,5].includes(parseInt(inputField.challan_type)) ? 'From Unit' : 'Unit' }}</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1" v-if="inputField.challan_type && [1,2,4,5].includes(parseInt(inputField.challan_type))">
+                                <div class="col-md-2 pb-1" v-if="inputField.challan_type && [1,2,4,5].includes(parseInt(inputField.challan_type))">
                                     <div class="form-group mb-0 has-float-label" :class="[1,2,4,5].includes(parseInt(inputField.challan_type)) ? 'has-required' : ''">
                                         <v-select id="unit" class="select-data" v-model="inputField.to_unit" @input="checkSameUnit"
                                             :options="toUnits" label="hr_unit_short_name"
                                             :reduce="(unit) => unit.hr_unit_id"
-                                            placeholder="Select Unit..." disabled></v-select>
+                                            placeholder="Select Unit..."></v-select>
                                         <label for="unit">To Unit</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1" v-if="parseInt(inputField.challan_type) >= 0 && ![1,2,4].includes(parseInt(inputField.challan_type))">
+                                <div class="col-md-2 pb-1" v-if="parseInt(inputField.challan_type) >= 0 && ![1,2,4].includes(parseInt(inputField.challan_type))">
                                     <div class="form-group mb-0 has-float-label">
                                         <input id="destination" class="form-control" v-model="inputField.destination"
                                             placeholder="Enter Destination..."  autocomplete="off" />
                                         <label for="destination">Destination</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1" v-if="parseInt(inputField.challan_type) >= 0 && ![1,2,4].includes(parseInt(inputField.challan_type))">
+                                <div class="col-md-2 pb-1" v-if="parseInt(inputField.challan_type) >= 0 && ![1,2,4].includes(parseInt(inputField.challan_type))">
                                     <div class="form-group mb-0 has-float-label">
                                         <input id="to_address" v-model="inputField.to_address"
                                             placeholder="Enter To Address..." class="form-control" />
                                         <label for="to_address">To Address</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1" v-if="parseInt(inputField.to_unit) === -1">
+                                <div class="col-md-2 pb-1" v-if="parseInt(inputField.to_unit) === -1">
                                     <div class="form-group mb-0 has-float-label">
                                         <input id="to_address" v-model="inputField.to_address"
                                             placeholder="Enter To Address..." class="form-control" />
                                         <label for="to_address">To Address</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1" v-if="![1,2,4,5].includes(parseInt(inputField.challan_type))">
+                                <div class="col-md-2 pb-1" v-if="![1,2,4,5].includes(parseInt(inputField.challan_type))">
                                     <div class="form-group mb-0 has-required has-float-label">
                                         <v-select id="buyer" class="select-data" v-model="inputField.buyer"
                                             @input="refreshOrder" :options="Object.values($parent.attributes.buyer)
@@ -99,7 +96,7 @@
                                         <label for="buyer">Buyer</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="text" id="challan_no" v-model="inputField.challan_no"
                                             class="form-control" autocomplete="off" placeholder="Enter Challan Number"
@@ -107,7 +104,7 @@
                                         <label for="challan_no">Challan Number</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-float-label">
                                         <input :type="parseInt(inputField.challan_type) === 0 ? 'text' : 'date'" v-model="inputField.challan_date"
                                             class="datepicker form-control" id="challan_date" autocomplete="off" :readonly="parseInt(inputField.challan_type) === 0 ? true : false"
@@ -117,7 +114,7 @@
                                 </div>
 
 
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-float-label">
                                         <input v-if="inputField.challan_type == 1 ||
                                             Object.values(transports)
@@ -132,7 +129,7 @@
                                         <label for="transport_name">Transport Name</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1"  v-if="inputField.challan_type != 1 && Object.values(transports).length != 0">
+                                <div class="col-md-2 pb-1"  v-if="inputField.challan_type != 1 && Object.values(transports).length != 0">
                                     <div class="form-group mb-0 has-float-label">
                                         <v-select id="vehicle_sl" class="select-data" v-model="inputField.tracking_id"
                                             :options="Object.values(transports_sl)" label="vehicle_sl"
@@ -141,7 +138,7 @@
                                         <label for="vehicle_sl">Vehicle SL</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="text" id="vehicle_no" v-model="inputField.vehicle_no"
                                             class="form-control" autocomplete="off" placeholder="Enter Vehicle Number" />
@@ -149,7 +146,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-required has-float-label">
                                         <v-select id="ship_mode" class="select-data" v-model="inputField.ship_mode"
                                             :options="Object.values($parent.attributes.ship_mode)" label="label"
@@ -158,7 +155,7 @@
                                         <label for="ship_mode">Ship Mode</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="text" id="driver_name" v-model="inputField.driver_name"
                                             class="form-control" autocomplete="off" placeholder="Enter Driver Name" />
@@ -166,14 +163,14 @@
                                     </div>
                                 </div>
 
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="text" id="licence_no" v-model="inputField.licence_no"
                                             class="form-control" autocomplete="off" placeholder="Enter Licence Number" />
                                         <label for="licence_no">Licence Number</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-2 pb-1">
 
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="text" id="contact" v-model="inputField.contact" class="form-control"
@@ -181,7 +178,7 @@
                                         <label for="contact">Contact</label>
                                     </div>
                                 </div>
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="date" id="transport_in_date" v-model="inputField.transport_in_date"
                                             class="form-control" autocomplete="off" placeholder="Enter Date" />
@@ -189,7 +186,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="text" id="lock_no" v-model="inputField.lock_no" class="form-control"
                                             autocomplete="off" placeholder="Enter Lock Number" />
@@ -197,7 +194,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-md-3 pb-1">
+                                <div class="col-md-4 pb-1">
                                     <div class="form-group mb-0 has-float-label">
                                         <textarea id="remarks" v-model="inputField.remarks"
                                             placeholder="Enter remarks..." style="
@@ -212,7 +209,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <hr class="my-1" />
+
                             <template v-if="inputField.challan_type == 0">
                                <div class="row">
                                 <div class="col-md-4 mb-4">
@@ -329,11 +326,11 @@
                             </template>
                             <template v-if="inputField.challan_type == 1">
                                 <div class="row mt-3">
-                                    <div class="btn-group column-hide-show" role="group">
+                                    <div class="btn-group column-hide-show" role="group" style="margin-left:15px;">
                                         <button id="per-page-dropdown" type="button"
                                             class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle"
-                                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                            <i class="lar la-eye-slash"></i>
+                                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="border-radius:5px !important;">
+                                            <i class="lar la-eye-slash"></i> Column
                                         </button>
                                         <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1"
                                             style="padding: 25px">
@@ -376,12 +373,10 @@
                                             <thead>
                                                 <tr class="sticky-top" style="background: aliceblue;">
                                                      <template v-for="(column,i) in challan_table_columns">
-                                                        <th scope="col" :key="i" v-if="column.isVisible" :style="{textAlign: column.textAlign}">{{ column.title }}</th>
+                                                        <th scope="col" class="bg-primary" :key="i" v-if="column.isVisible" :style="{textAlign: column.textAlign}">{{ column.title }}</th>
                                                     </template>
-                                                    <th style="text-align: center;width: 50px;">
-                                                        <a type="button" class="btn btn-xs btn-outline-success" @click="addGeneralOrder">
-                                                            <i class="ace-icon fa fa-plus bigger-120"></i>
-                                                        </a>
+                                                    <th style="text-align: center;width: 50px;" class="bg-primary">
+                                                        <i class="fa fa-trash"></i>
                                                     </th>
                                                 </tr>
                                             </thead>
@@ -389,10 +384,12 @@
                                                 <tr v-for="(order_item, index) in inputField.order" :key="index">
                                                     <template v-for="(column,i) in challan_table_columns">
                                                         <td class="p-1" v-if="column.key === 'item' && column.isVisible" :key="index+'_'+i">
-                                                            <v-select :id="`item_${index}_${i}`" class="select-data w-100"
+                                                            <!-- <v-select :id="`item_${index}_${i}`" class="select-data w-100"
                                                                 v-model="order_item.item" :options="Object.values(cat_item)"
                                                                 label="item_name" :reduce="(item_name) => item_name.id"
-                                                                placeholder="Item..."></v-select>
+                                                                placeholder="Item..."></v-select> -->
+                                                            <input type="text" :id="`item_${index}_${i}`" v-model="order_item.item"
+                                                            class="form-control" autocomplete="off" />
                                                         </td>
                                                         <td class="p-1" v-if="column.key === 'buyer_id' && column.isVisible" :key="index+'_'+i">
                                                                 <v-select :id="`buyer_id_${index}_${i}`" class="select-data w-100" v-model="order_item.buyer_id"
@@ -404,43 +401,31 @@
 
                                                         <td class="p-1" v-if="column.key === 'stl_no' && column.isVisible" :key="index+'_'+i">
                                                             <input type="text" :id="`stl_no_${index}_${i}`" v-model="order_item.stl_no
-                                                                " class="form-control p-0" style="
-                                                                    text-align: center;
-                                                                " autocomplete="off" />
+                                                                " class="form-control" autocomplete="off" />
                                                         </td>
                                                         <td class="p-1" v-if="column.key === 'order_code' && column.isVisible" :key="index+'_'+i">
                                                             <input type="text" :id="`order_code_${index}_${i}`" v-model="order_item.order_code
-                                                                " class="form-control p-0" style="
-                                                                    text-align: center;
-                                                                " autocomplete="off" />
+                                                                " class="form-control" autocomplete="off" />
                                                         </td>
                                                         <td class="p-1" v-if="column.key === 'po_no' && column.isVisible" :key="index+'_'+i">
                                                             <input type="text" :id="`po_no_${index}_${i}`" v-model="order_item.po_no
-                                                                " class="form-control p-0" style="
-                                                                    text-align: center;
-                                                                " autocomplete="off" />
+                                                                " class="form-control" autocomplete="off" />
                                                         </td>
                                                         <td class="p-1" v-if="column.key === 'stl_description' && column.isVisible" :key="index+'_'+i">
-                                                            <input type="text" :id="`stl_description_${index}_${i}`" class="p-0 remarks form-control" v-model="order_item.stl_description" />
+                                                            <input type="text" :id="`stl_description_${index}_${i}`" class="remarks form-control" v-model="order_item.stl_description" />
                                                         </td>
                                                         <td class="p-1" v-if="column.key === 'clr_name' && column.isVisible" :key="index+'_'+i">
                                                             <input type="text" :id="`clr_name_${index}_${i}`" v-model="order_item.clr_name
-                                                                " class="form-control p-0" style="
-                                                                    text-align: center;
-                                                                " autocomplete="off" />
+                                                                " class="form-control" autocomplete="off" />
                                                         </td>
 
                                                         <td class="p-1" v-if="column.key === 'po_qty' && column.isVisible" :key="index+'_'+i">
                                                             <input type="number" :min="0" :id="`po_qty_${index}_${i}`" v-model="order_item.po_qty
-                                                                " class="form-control p-0" style="
-                                                                    text-align: center;
-                                                                " autocomplete="off" />
+                                                                " class="form-control text-center" autocomplete="off" />
                                                         </td>
                                                         <td class="p-1" v-if="column.key === 'shift_qty' && column.isVisible" :key="index+'_'+i">
                                                             <input type="number" :id="`shift_qty_${index}_${i}`" v-model="order_item.shift_qty
-                                                                " class="form-control p-0" style="
-                                                                    text-align: center;
-                                                                " autocomplete="off" />
+                                                                " class="form-control text-center" autocomplete="off" />
                                                         </td>
                                                         <td class="p-1" v-if="column.key === 'shift_uom_id' && column.isVisible" :key="index+'_'+i" style="width: 85px">
                                                             <v-select :id="`uom_${index}_${i}`" class="select-data"
@@ -450,9 +435,7 @@
                                                         </td>
                                                         <td class="p-1" v-if="column.key === 'carton_qty' && column.isVisible" :key="index+'_'+i">
                                                             <input type="number" v-model="order_item.carton_qty
-                                                                " class="form-control p-0" style="
-                                                                    text-align: center;
-                                                                " autocomplete="off" />
+                                                                " class="form-control " autocomplete="off" />
                                                         </td>
                                                         <td class="p-1" v-if="column.key === 'uom' && column.isVisible" :key="index+'_'+i" style="width: 85px">
                                                             <v-select style="width: 80px" class="select-data"
@@ -462,12 +445,10 @@
                                                         </td>
                                                         <td class="p-1" v-if="column.key === 'invoice' && column.isVisible" :key="index+'_'+i">
                                                             <input type="text" v-model="order_item.invoice
-                                                                " class="form-control p-0" style="
-                                                                    text-align: center;
-                                                                " autocomplete="off" />
+                                                                " class="form-control" autocomplete="off" />
                                                         </td>
                                                         <td class="p-1" v-if="column.key === 'rmks' && column.isVisible" :key="index+'_'+i">
-                                                            <input type="text" class="p-0 remarks form-control" v-model="order_item.rmks" />
+                                                            <input type="text" class="remarks form-control" v-model="order_item.rmks" />
                                                         </td>
                                                     </template>
                                                     <td class="p-1" style="
@@ -485,6 +466,16 @@
                                                     </td>
                                                 </tr>
                                             </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <td :colspan="challan_table_columns.filter(c => c.isVisible).length + 1">
+                                                        <button type="button" class="btn btn-xs btn-outline-success"
+                                                            @click="addGeneralOrder">
+                                                            <i class="ace-icon fa fa-plus bigger-120"></i>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            </tfoot>
                                         </table>
                                     </div>
                                 </div>
@@ -602,13 +593,20 @@ export default {
             transports: [],
             transports_sl: [],
             inputField: {
-                unit: "",
-                buyer: "",
-                ship_mode: "",
-                challan_type: "",
+                unit: null,
+                to_unit: null,
+                destination: null,
+                buyer: null,
                 transport_name: null,
                 tracking_id: null,
+                challan_no: null,
+                challan_date_time: null,
+                challan_date: null,
+                ship_mode: "",
+                challan_type: 0,
                 order: [],
+                wash_po_data:[],
+                remarks:'',
                 is_hub:false
             },
             dialog: false,
@@ -653,11 +651,11 @@ export default {
                     this.inputField.to_unit = master_data.to_unit_id ? parseInt(master_data.to_unit_id) : null;
                     this.inputField.buyer = master_data.mr_buyer_b_id ?? null;
                     this.inputField.challan_no = master_data.challan_no ?? null;
-                    this.inputField.challan_date_time = master_data.challan_date ?? null;
+                    this.inputField.challan_date = master_data.challan_date ?? null;
                     this.inputField.ship_mode = master_data.ship_mode_id ?? null;
                     this.inputField.challan_type = parseInt(master_data.challan_type) ?? null;
 
-                    this.inputField.challan_type_name = "General";
+                    this.inputField.challan_type_name = "General/Get Pass";
                     if (this.inputField.challan_type == 0) {
                         this.inputField.challan_type_name = "Export";
                     }
@@ -684,7 +682,7 @@ export default {
                             ([key, value]) => {
                                 this.inputField.order.push({
                                     id: value.id,
-                                    item: value.mr_cat_item_id,
+                                    item: value.item,
                                     buyer_id: value.buyer_id,
                                     po_no: value.po_no,
                                     order_code: value.order_code,
@@ -862,19 +860,48 @@ export default {
             this.dialog = false;
         },
         update() {
+            if(this.btnDisable) return;
+            if (this.inputField.unit == null) {
+                $.notify("Provide Unit First!", "error");
+                return;
+            } else if (!this.inputField.to_unit && parseInt(this.inputField.challan_type) === 1) {
+                $.notify("To unit is required!", "error");
+                return;
+            } else if (this.inputField.to_unit === -1 && !this.inputField.to_address) {
+                $.notify("To address is required!", "error");
+                return;
+            } else if (this.inputField.buyer == null && ![1,2,4,5,6].includes(parseInt(this.inputField.challan_type))) {
+                $.notify("Provide Buyer First!", "error");
+                return;
+            } else if (this.inputField.challan_type == null) {
+                $.notify("Provide Challan Type First!", "error");
+                return;
+            } else {
+                if (this.inputField.challan_type == 1) {
+                    this.inputField.tracking_id = null;
+                }
+                if([2,4,5,6].includes(parseInt(this.inputField.challan_type)))
+                {
+                    if(!this.inputField.to_unit && !this.inputField.destination)
+                    {
+                        $.notify("To unit or destination is required!", "error");
+                        return;
+                    }
+                }
+            }
+            this.btnDisable = this.btnLoader = true;
             axios
                 .put(
                     "/production/newchallan/list/" + this.challan_id,
                     this.inputField
                 )
                 .then((response) => {
+                    this.btnDisable = this.btnLoader = false;
                     $.notify(response.data.message, response.data.type);
                     if (response.data.type === "success") {
-
-
-                        setTimeout(() => {
-                            window.location.href = "/production/newchallan/list";
-                        }, 50);
+                        this.$parent.getListData();
+                        this.$emit('hideModal');
+                        this.$parent.viewChallanModal(this.challan_id);
                     }
                 });
         },

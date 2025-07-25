@@ -14,6 +14,7 @@ use App\Models\StoreInventory\StStocks;
 class GSLChallanController extends Controller
 {
     public function index() {
+        return redirect('/production/newchallan/list');
         if(auth()->user()->can("GSL Challan"))
         {
             return view('store_inventory.gsl-challan.index');

@@ -12,15 +12,18 @@
                         Challan View
                     </h5>
                     <v-spacer></v-spacer>
-                    <button type="button" class="btn btn-sm btn-primary" @click="printFunction()" data-toggle="tooltip"
-                        data-placement="top" title="" data-original-title="Print Report" style="font-size: 14px">
-                        <i class="las la-print"></i>
-                    </button>
+                    <template v-if="parseInt(resultData.master_data.challan_type) !== 3 && parseInt(resultData.master_data.rm_garment) !== 1 && parseInt(resultData.master_data.material_type) !== 1 && parseInt(resultData.master_data.to_unit_id) !== 16">
+                        <button type="button" class="btn btn-sm btn-primary" @click="printFunction()" data-toggle="tooltip"
+                            data-placement="top" title="" data-original-title="Print Report" style="font-size: 14px">
+                            <i class="las la-print"></i>
+                        </button>
 
-                    <button type="button" class="btn btn-sm btn-success" @click="printExcelFunction()" data-toggle="tooltip"
-                        data-placement="top" title="Print Excel Report" data-original-title="Print Excel Report" style="font-size: 14px; margin-left: 6px;">
-                        <i class="las la-file-excel"></i>
-                    </button>
+                        <button type="button" class="btn btn-sm btn-success" @click="printExcelFunction()" data-toggle="tooltip"
+                            data-placement="top" title="Print Excel Report" data-original-title="Print Excel Report" style="font-size: 14px; margin-left: 6px;">
+                            <i class="las la-file-excel"></i>
+                        </button>
+                    </template>
+
 
                     <button type="button" data-dismiss="modal" aria-label="Close" class="close"
                         @click="$emit('hideModal', '')">

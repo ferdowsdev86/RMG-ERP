@@ -1665,7 +1665,10 @@ class NewChallanController extends Controller
                 ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
                 ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
                 ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
-                ->where('o.unit_id',$unit_id)
+                ->when(!in_array($unit_id,[8,17]),function($q) use ($unit_id){
+                    $q->where('o.prod_unit',$unit_id);
+                })
+
                 ->when($order_code,function($q) use ($order_code){
                     $q->where('o.order_code','like',"%{$order_code}%");
                 })

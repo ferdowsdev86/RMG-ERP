@@ -1024,18 +1024,18 @@
                                                                     v-model="order_item.check"
                                                                     @change="toggleChk(order_item)" />
                                                             </td>
-                                                            <td class="text-center" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.prod_unit }}</td>
-                                                            <td class="text-center" v-if="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type))">{{ order_item.b_name }}</td>
-                                                            <td class="text-center">{{ order_item.po_no }}</td>
-                                                            <td class="text-center">{{ order_item.order_code }}</td>
-                                                            <td class="text-center">{{ order_item.stl_no }}</td>
-                                                            <td class="text-center">{{ order_item.cnt_name }}</td>
-                                                            <td class="text-center">{{ dateFormat(order_item.po_ex_fty) }}</td>
-                                                            <td class="text-center" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.stl_description }}</td>
-                                                            <td class="text-center">{{ order_item.clr_name }}</td>
-                                                            <td class="text-center">{{ order_item.po_qty }}</td>
-                                                            <td class="text-center" v-if="![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.invoice }}</td>
-                                                            <td class="text-center" v-if="![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.inv_qty }}</td>
+                                                            <td style="white-space: nowrap;" class="text-center" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.prod_unit }}</td>
+                                                            <td style="white-space: nowrap;" class="text-center" v-if="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type))">{{ order_item.b_name }}</td>
+                                                            <td style="white-space: nowrap;" class="text-center">{{ order_item.po_no }}</td>
+                                                            <td style="white-space: nowrap;" class="text-center">{{ order_item.order_code }}</td>
+                                                            <td style="white-space: nowrap;" class="text-center">{{ order_item.stl_no }}</td>
+                                                            <td style="white-space: nowrap;" class="text-center">{{ order_item.cnt_name }}</td>
+                                                            <td style="white-space: nowrap;" class="text-center">{{ dateFormat(order_item.po_ex_fty) }}</td>
+                                                            <td style="white-space: nowrap;" class="text-center" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.stl_description }}</td>
+                                                            <td style="white-space: nowrap;" class="text-center">{{ order_item.clr_name }}</td>
+                                                            <td style="white-space: nowrap;" class="text-center">{{ order_item.po_qty }}</td>
+                                                            <td style="white-space: nowrap;" class="text-center" v-if="![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.invoice }}</td>
+                                                            <td style="white-space: nowrap;" class="text-center" v-if="![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.inv_qty }}</td>
                                                         </tr>
                                                         </template>
                                                     </tbody>
@@ -1129,8 +1129,8 @@ export default {
                 { key: 'stl_description', title: 'Description', isVisible: true },
                 { key: 'clr_name', title: 'Color', isVisible: false },
                 { key: 'po_qty', title: 'PO Qty', isVisible: false },
-                { key: 'shift_qty', title: 'Shift Qty', isVisible: true },
-                { key: 'shift_uom_id', title: 'Shift UOM', isVisible: true },
+                { key: 'shift_qty', title: 'Transfer Qty', isVisible: true },
+                { key: 'shift_uom_id', title: 'Transfer UOM', isVisible: true },
                 { key: 'carton_qty', title: 'Carton Qty', isVisible: false },
                 { key: 'uom', title: 'PKG UOM', isVisible: false },
                 { key: 'invoice', title: 'Invoice', isVisible: false },
@@ -1797,7 +1797,11 @@ export default {
                 $.notify("Please select at least one PO!", "error");
                 return;
             }
-            if (this.inputField.order.length > 0 && this.inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.transfer_qty||0),0) <= 0) {
+            if (parseInt(this.inputField.challan_type) === 1 && this.inputField.order.length > 0 && this.inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.shift_qty||0),0) <= 0) {
+                $.notify("Transfer Qty must be greater than 0!", "error");
+                return;
+            }
+            if (parseInt(this.inputField.challan_type) === 2 && this.inputField.order.length > 0 && this.inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.transfer_qty||0),0) <= 0) {
                 $.notify("Transfer Qty must be greater than 0!", "error");
                 return;
             }

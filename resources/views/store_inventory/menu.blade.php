@@ -73,14 +73,14 @@
         </li>
         @endif
 
-        @if ($user->can(['Transfer Inventory']))
+        {{-- @if ($user->can(['Transfer Inventory']))
         <li class="{{ $segment1 == 'transfer-inventory' && $segment2 == 'transfer-inventory' ? 'active' : '' }}">
             <a href="{{ url('/store_inventory/transfer-inventory') }}" class="iq-waves-effect">
                 <i class="fa fa-exchange"></i>
                 <span>Transfer Fabric</span>
             </a>
         </li>
-        @endif
+        @endif --}}
 
         @if (auth()->user()->canany(['Store Inspection']))
         <li class="@if($segment2 == 'inspection') active @endif">

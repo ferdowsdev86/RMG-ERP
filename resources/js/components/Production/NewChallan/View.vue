@@ -12,15 +12,18 @@
                         Challan View
                     </h5>
                     <v-spacer></v-spacer>
-                    <button type="button" class="btn btn-sm btn-primary" @click="printFunction()" data-toggle="tooltip"
-                        data-placement="top" title="" data-original-title="Print Report" style="font-size: 14px">
-                        <i class="las la-print"></i>
-                    </button>
+                    <template v-if="parseInt(resultData.master_data.challan_type) !== 3 && parseInt(resultData.master_data.rm_garment) !== 1 && parseInt(resultData.master_data.material_type) !== 1 && parseInt(resultData.master_data.to_unit_id) !== 16">
+                        <button type="button" class="btn btn-sm btn-primary" @click="printFunction()" data-toggle="tooltip"
+                            data-placement="top" title="" data-original-title="Print Report" style="font-size: 14px">
+                            <i class="las la-print"></i>
+                        </button>
 
-                    <button type="button" class="btn btn-sm btn-success" @click="printExcelFunction()" data-toggle="tooltip"
-                        data-placement="top" title="Print Excel Report" data-original-title="Print Excel Report" style="font-size: 14px; margin-left: 6px;">
-                        <i class="las la-file-excel"></i>
-                    </button>
+                        <button type="button" class="btn btn-sm btn-success" @click="printExcelFunction()" data-toggle="tooltip"
+                            data-placement="top" title="Print Excel Report" data-original-title="Print Excel Report" style="font-size: 14px; margin-left: 6px;">
+                            <i class="las la-file-excel"></i>
+                        </button>
+                    </template>
+
 
                     <button type="button" data-dismiss="modal" aria-label="Close" class="close"
                         @click="$emit('hideModal', '')">
@@ -49,37 +52,46 @@
                         </div>
                     </div>
                     <div class="px-4" v-else id="printArea">
-                        <div class="d-flex flex-row-reverse">
+                        <div class="d-flex flex-row-reverse" v-if="parseInt(resultData.master_data.to_unit_id) !== 16">
                             <div>
-                                <img class="unit-logo" style="height: 80px"
+                                <img class="unit-logo" style="height: 55px"
                                     :src="'../../..' + resultData.master_data.factory_information.hr_unit_logo"
                                     :alt="resultData.master_data.factory_information.hr_unit_short_name" />
                             </div>
                         </div>
 
                         <table class="w-100"
-                            style="display: table; line-height: 19px; font-weight: 600; font-size: 14px;">
+                            style="display: table; font-weight: 600; font-size: 14px;">
                             <tr>
-                                <td style="width: 50%">
-                                    Factory Address :<br />
-                                    {{
-                                            resultData.master_data.factory_information.hr_unit_name
-                                    }}
-                                    <br />
-                                    {{
-                                            resultData.master_data.factory_information.hr_unit_address
-                                    }}
-                                    <br />
-                                    {{
-                                            resultData.master_data.factory_information.hr_unit_telephone
-                                    }}
+                                <td style="width: 50%;vertical-align: top !important;">
+                                    <template v-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.to_unit_id) === 16">
+                                         Factory Address :<br />
+                                        GSL
+                                        <br />
+                                        East Sadarpur, Ashulia, Savar, Dhaka
+                                    </template>
+                                    <template v-else>
+                                         Factory Address :<br />
+                                        {{
+                                                resultData.master_data.factory_information.hr_unit_name
+                                        }}
+                                        <br />
+                                        {{
+                                                resultData.master_data.factory_information.hr_unit_address
+                                        }}
+                                        <br />
+                                        {{
+                                                resultData.master_data.factory_information.hr_unit_telephone
+                                        }}
+                                    </template>
+
                                 </td>
                                 <td style="
                                         width: 50%;
                                         border-left: 1px solid;
-                                        padding-left: 35px;
+                                        padding-left: 35px;vertical-align: top !important;
                                     ">
-                                    <template v-if="[2,4].includes(parseInt(resultData.master_data.challan_type)) && resultData.master_data.destination_address != NULL">
+                                    <template v-if="parseInt(resultData.master_data.challan_type) === 2 && resultData.master_data.destination_address !== null">
                                         To Address : <br />
                                         {{
                                             resultData.master_data.destination_unit
@@ -93,9 +105,19 @@
                                             resultData.master_data.destination_telephone
                                     }}
                                     </template>
+                                    <template v-if="parseInt(resultData.master_data.challan_type) === 3 && resultData.master_data.os_unit_id">
+                                        To Address : <br />
+                                        {{
+                                            $parent.attributes.os_units[resultData.master_data.os_unit_id]?.name || 'N/A'
+                                    }}
+                                    <br />
+                                    {{
+                                            $parent.attributes.os_units[resultData.master_data.os_unit_id]?.address || 'N/A'
+                                    }}
+                                    </template>
                                     <template v-else>
                                         To Address : <br />
-                                        <template v-if="parseInt(resultData.master_data.challan_type) === 1 || parseInt(resultData.master_data.challan_type) === 5">
+                                        <template v-if="parseInt(resultData.master_data.challan_type) === 1 || parseInt(resultData.master_data.challan_type) === 3">
                                             <template v-if="parseInt(resultData.master_data.to_unit_id) === -1">
                                             {{ resultData.master_data.to_address }}
                                             </template>
@@ -127,11 +149,10 @@
                         </table>
                         <div id="excelArea">
 
-                        <p style="text-align: center;margin-top: 12px;font-weight: 800;font-size: large;" v-if="[0,1].includes(parseInt(resultData.master_data.challan_type))">Delivery Challan</p>
+                        <p style="text-align: center;margin-top: 12px;font-weight: 800;font-size: large;" v-if="[0,1,3].includes(parseInt(resultData.master_data.challan_type))">Delivery Challan</p>
                         <p style="text-align: center;margin-top: 12px;font-weight: 800;font-size: large;" v-else-if="parseInt(resultData.master_data.challan_type) === 2 || parseInt(resultData.master_data.challan_type) === 5">Wash Delivery Challan</p>
-                        <p style="text-align: center;margin-top: 12px;font-weight: 800;font-size: large;" v-else-if="parseInt(resultData.master_data.challan_type) === 4">Rewash Delivery Challan</p>
 
-                        <table class="w-100 border-none" style="display: table; line-height: 19px" :border="view_type=='excel' ? 1 : 0 ">
+                        <table class="border-none" style="display: table;" :border="view_type=='excel' ? 1 : 0 " :style="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && parseInt(resultData.master_data.to_unit_id) === 16 ? 'width: 75%;float: left;' : 'width:100%;'">
                             <tr>
                                 <td style="font-weight: 800;">
                                     Challan No :
@@ -178,36 +199,90 @@
                                 </td>
 
                             </tr>
-                            <tr>
-                                <td colspan="2" v-if="parseInt(resultData.master_data.challan_type) === 0">
-                                    Destination :
-                                    {{ resultData.master_data.destination }}
+                            <template v-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && parseInt(resultData.master_data.to_unit_id) === 16">
+                                <tr>
+                                    <td>
+                                        Vechicle No :
+                                        {{ resultData.master_data.vehicle_no }}
+                                    </td>
+                                    <td colspan="2">
+                                        Order No. :
+                                        {{ resultData.master_data.order_code }}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        Style No. :
+                                        {{ resultData.master_data.style_no }}
+                                    </td>
+                                    <td>
+                                        Color:
+                                        {{ resultData.master_data.clr_name }}
+                                    </td>
+                                    <td>Article: {{resultData.master_data.art_name}}</td>
+                                </tr>
+                            </template>
+                            <template v-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && parseInt(resultData.master_data.to_unit_id) !== 16">
+                                <tr>
+                                <td>
+                                    PI No. :
+                                    {{ resultData.pi_no }}
                                 </td>
-                                <td :colspan="parseInt(resultData.master_data.challan_type) === 0 ? 1 : 3">
-                                    Vechicle No :
-                                    {{ resultData.master_data.vehicle_no }}
+
+                                <td colspan="2">
+                                    Style No. :
+                                    {{ resultData.stl_no }}
                                 </td>
                             </tr>
+                            </template>
+                            <template v-else>
+                                 <tr>
+                                    <td colspan="2" v-if="parseInt(resultData.master_data.challan_type) === 0">
+                                        Destination :
+                                        {{ resultData.master_data.destination }}
+                                    </td>
+                                    <td :colspan="parseInt(resultData.master_data.challan_type) === 0 ? 1 : 3">
+                                        Vechicle No :
+                                        {{ resultData.master_data.vehicle_no }}
+                                    </td>
+                                </tr>
+                            </template>
+
                         </table>
+                        <table class="table table-bordered table-sm" style="width: 25%;float: left;" v-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && parseInt(resultData.master_data.to_unit_id) === 16 && resultData.shrinkage_group.length > 0">
+                            <tbody>
+                                <tr>
+                                    <td style="text-align: center;"><b>Shrinkage</b></td>
+                                    <td style="text-align: center;"><b>No. off Rolls</b></td>
+                                    <td style="text-align: center;"><b>Qty (Yds)</b></td>
+                                </tr>
+                                <tr v-for="(sg,i) in resultData.shrinkage_group" :key="i">
+                                    <td style="text-align: center;">{{ sg.sg }}</td>
+                                    <td style="text-align: center;">{{ sg.roll }}</td>
+                                    <td style="text-align: right;">{{ sg.qty }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
                         <table v-if="resultData.master_data.challan_type == 0"
-                            class="table table-sm table-bordered table-hover mt-2" style="display: table" border="1">
+                            class="table table-sm table-bordered  mt-2" style="display: table" border="1">
                             <thead>
-                                <tr style="background: aliceblue">
-                                    <th scope="col">SL#</th>
-                                    <th scope="col">Order No</th>
-                                    <th scope="col">Invoice</th>
-                                    <th scope="col">Buyer</th>
-                                    <th scope="col">Brand</th>
-                                    <th scope="col">Style No</th>
-                                    <th scope="col">Description</th>
-                                    <th scope="col">Po NO</th>
-                                    <th scope="col">Color</th>
-                                    <th scope="col">Country</th>
-                                    <th scope="col">Shipped Qty</th>
-                                    <th scope="col">UOM</th>
-                                    <th scope="col">Carton Qty</th>
-                                    <th scope="col">UOM</th>
-                                    <th scope="col">Remarks</th>
+                                <tr>
+                                    <th style="text-align: center;" scope="col">SL#</th>
+                                    <th style="text-align: center;" scope="col">Order No</th>
+                                    <th style="text-align: center;" scope="col">Invoice</th>
+                                    <th style="text-align: center;" scope="col">Buyer</th>
+                                    <th style="text-align: center;" scope="col">Brand</th>
+                                    <th style="text-align: center;" scope="col">Style No</th>
+                                    <th style="text-align: center;" scope="col">Description</th>
+                                    <th style="text-align: center;" scope="col">Po NO</th>
+                                    <th style="text-align: center;" scope="col">Color</th>
+                                    <th style="text-align: center;" scope="col">Country</th>
+                                    <th style="text-align: center;" scope="col">Shipped Qty</th>
+                                    <th style="text-align: center;" scope="col">UOM</th>
+                                    <th style="text-align: center;" scope="col">Carton Qty</th>
+                                    <th style="text-align: center;" scope="col">UOM</th>
+                                    <th style="text-align: center;" scope="col">Remarks</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -269,10 +344,9 @@
                                 </tr>
                             </tbody>
                         </table>
-                        <table v-if="resultData.master_data.challan_type == 1"
-                            class="table table-sm table-bordered table-hover mt-2" style="display: table" >
+                        <table v-if="resultData.master_data.challan_type == 1" class="table table-sm table-bordered mt-2" style="display: table">
                             <thead>
-                                <tr style="background: aliceblue">
+                                <tr>
 
                                     <th scope="col" style="text-align:center;">SL#</th>
                                     <template v-for="(column,i) in challan_table_columns">
@@ -340,10 +414,9 @@
                                 </tr>
                             </tbody>
                         </table>
-                        <table v-if="[2,4,5,6].includes(parseInt(resultData.master_data.challan_type))"
-                            class="table table-sm table-bordered table-hover mt-2" style="display: table" >
+                        <table v-if="parseInt(resultData.master_data.challan_type) === 2" class="table table-sm table-bordered  mt-2" style="display: table"  >
                             <thead>
-                                <tr style="background: aliceblue">
+                                <tr>
                                     <th scope="col" style="text-align: center;">SL#</th>
                                     <th scope="col" style="text-align: center;">Buyer</th>
                                     <th scope="col" style="text-align: center;">Order No</th>
@@ -406,6 +479,113 @@
                                 </tr>
                             </tbody>
                         </table>
+                        <table v-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 2"
+                            class="table table-sm table-bordered mt-2" style="display: table" >
+                            <thead>
+                                <tr>
+                                    <th scope="col" style="text-align: center;">SL#</th>
+                                    <th scope="col" style="text-align: center;">Buyer</th>
+                                    <th scope="col" style="text-align: center;">Style No</th>
+                                    <th scope="col" style="text-align: center;">Order No</th>
+                                    <th scope="col" style="text-align: center;">Po No</th>
+                                    <th scope="col" style="text-align: center;">Country</th>
+                                    <th scope="col" style="text-align: center;">Color</th>
+                                    <th scope="col" style="text-align: center;">PO Qty</th>
+                                    <th scope="col" style="text-align: center;">Shipped Qty</th>
+                                    <th scope="col" style="text-align: center;">Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="10" style="text-align: center"
+                                        v-if="resultData.child_general_data.length == 0">
+                                        No Po Found
+                                    </td>
+                                </tr>
+                                <tr v-for="( order_item, index) in resultData.child_general_data" :key="index">
+                                     <td class="text-center">{{ index + 1 }}</td>
+                                    <td class="text-center">{{ order_item.buyer ? order_item.buyer : order_item.b_name }}</td>
+                                    <td class="text-center">{{ order_item.stl_no }}</td>
+                                    <td class="text-center">{{ order_item.order_code }}</td>
+                                    <td class="text-center">{{ order_item.po_no }}</td>
+                                    <td class="text-center">{{ order_item.cnt_name }}</td>
+                                    <td class="text-center">{{ order_item.clr_name }}</td>
+                                    <td class="text-center">{{ order_item.po_qty }}</td>
+                                    <td class="text-center">{{ order_item.shift_qty }}</td>
+                                    <td class="text-center">{{ order_item.remarks }}</td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 600 !important;text-align: right;" colspan="7">Total</td>
+                                    <td style="font-weight: 600 !important;text-align: center;">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.po_qty||0),0) }}</td>
+                                    <td style="font-weight: 600 !important;text-align: center;">{{ resultData.child_general_data.reduce((total,item) => parseInt(total)+parseInt(item.shift_qty||0),0) }}</td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <table class="table table-sm table-bordered  mt-2" style="display: table;margin-top: 10px;"  v-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && parseInt(resultData.master_data.to_unit_id) === 16">
+                            <thead>
+                                <tr>
+                                    <th style="text-align: center;">Sl</th>
+                                    <th style="text-align: center;">Roll No.</th>
+                                    <th style="text-align: center;">Supplier Roll No.</th>
+                                    <th style="text-align: center;">Shade</th>
+                                    <th style="text-align: center;">Pattern</th>
+                                    <th style="text-align: center;">Package</th>
+                                    <th style="text-align: center;">Qty (Yds)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template v-if="resultData.child_general_data.length > 0">
+                                    <tr v-for="(roll,i) in resultData.child_general_data" :key="i">
+                                        <td style="text-align: center;">{{i+1}}</td>
+                                        <td style="text-align: center;">{{roll.roll_no}}</td>
+                                        <td style="text-align: center;">{{roll.sup_roll_no}}</td>
+                                        <td style="text-align: center;">{{roll.shade}}</td>
+                                        <td style="text-align: center;">{{roll.shrinkage_group}}</td>
+                                        <td style="text-align: center;">{{roll.package}}</td>
+                                        <td style="text-align: center;">{{roll.transfer_qty}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="6" style="text-align: right;"><b>Total</b></td>
+                                        <td style="text-align: center;"><b>{{ resultData.master_data.total_roll_qty }}</b></td>
+                                    </tr>
+                                </template>
+                                <template v-else><tr><td colspan="7" class="text-center text-danger font-weight-bold">No Data Available</td></tr></template>
+
+                            </tbody>
+                        </table>
+                        <table class="table table-sm table-bordered  mt-2" style="display: table;margin-top: 10px;"  v-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && parseInt(resultData.master_data.to_unit_id) !== 16">
+                            <thead>
+                                <tr>
+                                    <th style="text-align: center;">Sl</th>
+                                    <th style="text-align: center;">Roll No.</th>
+                                    <th style="text-align: center;">Supplier Roll No.</th>
+                                    <th style="text-align: center;">Order</th>
+                                    <th style="text-align: center;">Style</th>
+                                    <th style="text-align: center;">Color</th>
+                                    <th style="text-align: center;">Qty (Yds)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template v-if="resultData.child_general_data.length > 0">
+                                    <tr v-for="(roll,i) in resultData.child_general_data" :key="i">
+                                        <td style="text-align: center;">{{i+1}}</td>
+                                        <td style="text-align: center;">{{roll.roll_no}}</td>
+                                        <td style="text-align: center;">{{roll.sup_roll_no}}</td>
+                                        <td style="text-align: center;">{{roll.order_code}}</td>
+                                        <td style="text-align: center;">{{roll.stl_no}}</td>
+                                        <td style="text-align: center;">{{roll.clr_name}}</td>
+                                        <td style="text-align: center;">{{roll.inv_yds}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="6" style="text-align: right;"><b>Total</b></td>
+                                        <td style="text-align: center;"><b>{{ resultData.master_data.total_roll_qty }}</b></td>
+                                    </tr>
+                                </template>
+                                <template v-else><tr><td colspan="7" class="text-center text-danger font-weight-bold">No Data Available</td></tr></template>
+
+                            </tbody>
+                        </table>
                        </div>
                        <div class="w-100 ">
                         <p><b>Remarks: </b>{{ resultData.master_data.remarks }}</p>
@@ -424,19 +604,19 @@
                                 ">
                                 <tr>
                                     <td width="25%" style="text-align: center;">
-                                        <p style="margin: 0 auto;height: 45px;width: 80%;">{{ resultData.master_data.send_by }} <br/> ({{ resultData.master_data.associate_id }}) </p>
+                                        <p class="signature-height" style="margin: 0 auto;width: 80%;">{{ resultData.master_data.send_by }} <br/> ({{ resultData.master_data.associate_id }}) </p>
                                         <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Send By</p>
                                     </td>
                                     <td width="25%" style="text-align: center;">
-                                        <p style="margin: 0 auto;height: 45px;"></p>
+                                        <p class="signature-height" style="margin: 0 auto;"></p>
                                         <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Receive By</p>
                                     </td>
                                     <td width="25%" style="text-align: center;">
-                                        <p style="margin: 0 auto;height: 45px;"></p>
+                                        <p class="signature-height" style="margin: 0 auto;"></p>
                                         <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Check By</p>
                                     </td>
                                     <td width="25%" style="text-align: center;">
-                                        <p style="margin: 0 auto;height: 45px;"></p>
+                                        <p class="signature-height" style="margin: 0 auto;"></p>
                                         <p style="margin: 0 auto;border-top: 1px dashed black;width: 60%;font-weight: bold;">Authorised By</p>
                                     </td>
                                 </tr>
@@ -507,6 +687,12 @@ export default {
                 { key: 'rmks', title: 'Remarks', isVisible: true,textAlign:'left'  }
             ]
         };
+    },
+     mounted() {
+        window.addEventListener("keydown", this.preventPrintShortcut);
+    },
+    beforeDestroy() { // use beforeUnmount in Vue 3
+        window.removeEventListener("keydown", this.preventPrintShortcut);
     },
     created() {
         axios
@@ -601,6 +787,13 @@ export default {
         }
     },
     methods: {
+    preventPrintShortcut(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+            e.preventDefault();
+            e.stopPropagation();
+            $.notify("Printing is disabled on this page.","error");
+            }
+        },
         printFunction() {
             this.view_type= 'print';
             var base_url = window.location.origin;
@@ -608,7 +801,7 @@ export default {
                 styles: [
                     base_url + "/assets/css/bootstrap-5-2-0.css",
                     base_url + "/assets/css/fontawesome.css",
-                    base_url + "/assets/css/print/production/newchallanview.css",
+                    base_url + "/assets/css/print/production/challanview.css",
                 ],
             });
 
@@ -648,7 +841,5 @@ export default {
 </script>
 
 <style scoped>
-/* table.border-none {
-    border-color: transparent; */
-/* } */
+.signature-height{height:45px;}
 </style>

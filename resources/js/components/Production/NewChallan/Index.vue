@@ -7,7 +7,7 @@
                     <div class="panel-body">
                         <div class="row">
 
-                            <div class="col-sm-12 col-md-10">
+                            <div class="col-sm-12 col-md-8">
                                 <div class="btn-group" role="group">
                                     <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                         {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
@@ -60,13 +60,14 @@
                                         }}</a>
                                 </template>
                                 <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm"> <i class="la la-refresh"></i> Refresh </a>
-                                <a class="btn btn-success btn-sm" @click="create"> <i class="las la-plus-circle"></i> Add New </a>
+
                             </div>
                             <!-- <div class="col-md-12 text-right">
                                 <a class="btn btn-primary btn-sm" @click="create"> <i class="las la-plus-circle"></i> Add New </a>
                             </div> -->
 
-                            <div class="col-sm-12 col-md-2">
+                            <div class="col-sm-12 col-md-4 d-flex justify-content-end">
+                                <a class="btn btn-success btn-sm mr-3" @click="create"> <i class="las la-plus-circle"></i> Add New </a>
                                 <div class="form-group has-search">
                                     <span class="fa fa-search form-control-feedback"></span>
                                     <input type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Type here to search..." />
@@ -120,7 +121,7 @@
                                                                                 <label for="from" class="text-dark" style="font-weight: bold;">From:</label>
                                                                             </div>
                                                                             <div class="col-md-9 text-right">
-                                                                                <input type="date" id="from" name="from" v-model="options.filter.from_date" @change="dateRangeFrom($event)">
+                                                                                <input type="date" id="from" name="from" v-model="options.filter.from_date">
                                                                             </div>
                                                                         </div>
                                                                         <div class="row my-2">
@@ -136,7 +137,7 @@
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            <!-- <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
                                                             <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
@@ -144,11 +145,11 @@
                                                             </span>
                                                             <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
                                                                 &#8593; &#8595;
-                                                            </span>
+                                                            </span> -->
                                                         </template>
                                                         <template v-else-if="column.orderable && index == 5">
                                                             <input type="text" name="filter" id="filter_category" v-model="options.filter.buyer_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
-                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            <!-- <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
                                                             <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
@@ -156,21 +157,21 @@
                                                             </span>
                                                             <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
                                                                 &#8593; &#8595;
-                                                            </span>
+                                                            </span> -->
                                                         </template>
+                                                        <!-- <template v-else-if="column.orderable && index == 8">
+                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.shipping_mode_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" /> -->
+                                                            <!-- <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8595;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8593;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                                &#8593; &#8595;
+                                                            </span> -->
+                                                        <!-- </template> -->
                                                         <template v-else-if="column.orderable && index == 6">
-                                                            <input type="text" name="filter" id="filter_category" v-model="options.filter.shipping_mode_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
-                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
-                                                                &#8595;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
-                                                                &#8593;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
-                                                                &#8593; &#8595;
-                                                            </span>
-                                                        </template>
-                                                        <template v-else-if="column.orderable && index == 7">
                                                             <v-select v-model="options.filter.challan_type_name"
                                                                 :options="challan_types"
                                                                 label="key"
@@ -179,7 +180,7 @@
                                                                 @input="challanTypeChange()"
                                                                 style="font-weight: normal;color: #758489;width: 150px;height: 39px;padding: 0;">
                                                             </v-select>
-                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            <!-- <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
                                                             <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
@@ -187,11 +188,11 @@
                                                             </span>
                                                             <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
                                                                 &#8593; &#8595;
-                                                            </span>
+                                                            </span> -->
                                                         </template>
-                                                        <template v-else-if="column.orderable && index == 8">
+                                                        <template v-else-if="column.orderable && index == 7">
                                                             <input type="text" name="filter" id="filter_category" v-model="options.filter.destination"  @input="challanTypeChange()" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" />
-                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            <!-- <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
                                                             <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
@@ -199,11 +200,11 @@
                                                             </span>
                                                             <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
                                                                 &#8593; &#8595;
-                                                            </span>
+                                                            </span> -->
                                                         </template>
-                                                        <template v-else-if="column.orderable && index == 11">
+                                                        <template v-else-if="column.orderable && index == 10">
                                                             <input type="text" name="filter" id="po_no_search" v-model="options.filter.po_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white; width: 150px">
-                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            <!-- <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
                                                             <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
@@ -211,11 +212,11 @@
                                                             </span>
                                                             <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
                                                                 &#8593; &#8595;
-                                                            </span>
+                                                            </span> -->
                                                         </template>
                                                         <template v-else-if="column.orderable">
                                                             {{ column.title }}
-                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                            <!-- <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
                                                                 &#8595;
                                                             </span>
                                                             <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
@@ -223,7 +224,7 @@
                                                             </span>
                                                             <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
                                                                 &#8593; &#8595;
-                                                            </span>
+                                                            </span> -->
                                                         </template>
                                                         <template v-else>
                                                             {{ column.title }}
@@ -240,12 +241,12 @@
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
                                                             <template v-if="column.key === 'destination'">
-                                                                {{ row.to_unit_id ? attributes.unit.find(item => parseInt(item.hr_unit_id) === parseInt(row.to_unit_id))?.hr_unit_short_name : row[column.key] }}
+                                                                {{ row.to_unit_id && parseInt(row.to_unit_id) > 0 && !row.os_unit_id ? attributes.unit.find(item => parseInt(item.hr_unit_id) === parseInt(row.to_unit_id))?.hr_unit_short_name : (parseInt(row.to_unit_id) === -1 ? 'Others' : row[column.key])  }}
                                                             </template>
-                                                            <template v-if="column.key === 'dispatch_by'">
+                                                            <template v-else-if="column.key === 'dispatch_by'">
                                                                 {{ row.dispatch_datetime ? dateTime(row.dispatch_datetime) : null }}
                                                             </template>
-                                                            <template v-if="column.key === 'po_numbers'">
+                                                            <template v-else-if="column.key === 'po_numbers'">
                                                                 <span v-for="(val, i) in getVisibleValues(row, row_index)" :key="i">
                                                                     {{ val }}<span v-if="i !== getVisibleValues(row, row_index).length - 1">, </span>
                                                                 </span>
@@ -282,12 +283,12 @@
                                                                         <span class="text-black">View </span>
                                                                     </button>
 
-                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="clone(row.id)">
+                                                                    <!-- <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="clone(row.id)">
                                                                         <i class="ace-icon fa fa-clone bigger-120"></i>
                                                                         <span class="text-black">Clone</span>
-                                                                    </a>
+                                                                    </a> -->
 
-                                                                    <template v-if="![2,4,5,6].includes(parseInt(row.challan_type))">
+                                                                    <template v-if="![2,3].includes(parseInt(row.challan_type))">
                                                                         <a v-if="parseInt(row.dispatch_status) !== 1 && attributes.edit || attributes.user_id === row.created_by" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="edit(row.id)">
                                                                             <i class="ace-icon fa fa-pencil bigger-120"></i>
                                                                             <span class="text-black">Edit </span>
@@ -434,9 +435,7 @@ import moment from "moment-timezone";
                 defaultOrder: "",
                 checkPerPage: "",
                 oldRowIndex: "",
-                challan_types:[{key:'Export', value:0},{key:'General',value:1},{key:'Wash',value:2},{key:'Rewash',value:4}
-                ,{key:'GSL production',value:5},{key:'Outside Wash',value:6}
-            ],
+                challan_types:[{key:'Export', value:0},{key:'General/Get Pass',value:1},{key:'Wash',value:2},{key:'RM/Garments',value:3}],
                 showPerPage: [10, 20, 30, 50, 100, "All"],
                 dataUrl: window.location.origin + "/production/newchallan/challan_list",
 
@@ -492,14 +491,7 @@ import moment from "moment-timezone";
                             orderable: true,
                             textAlign: "center",
                         },
-                        {
-                            title: "Ship Mode",
-                            type: "text",
-                            key: "shipping_mode_name",
-                            isVisible: true,
-                            orderable: true,
-                            textAlign: "center",
-                        },
+
                         {
                             title: "Challan Type",
                             type: "text",
@@ -517,6 +509,7 @@ import moment from "moment-timezone";
                             orderable: true,
                             textAlign: "center",
                         },
+
                         {
                             title: "Total Shipped Qty",
                             type: "text",

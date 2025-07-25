@@ -270,7 +270,8 @@
                             <td style="font-weight: 700;">Total</td>
                             <td style="font-weight: 700;" v-text="totalPresentManPower(details_data.data)"></td>
                             <td style="font-weight: 700;" v-text="totalPresentManPower(details_data.data) > 0 ? numberFormat(details_data.summary.total_day_man_hrs / totalPresentManPower(details_data.data), 2, '.', ',') : 0"></td>
-                            <td style="font-weight: 700;" v-text="totalMtd(details_data.data)"></td>
+                            <td style="font-weight: 700;" v-text="totalMtdManPower(details_data.data) > 0 ? numberFormat(details_data.summary.mtd_total_day_man_hrs / totalMtdManPower(details_data.data), 2, '.', ',') : 0"></td>
+                            <!-- <td style="font-weight: 700;" v-text="totalMtd(details_data.data)"></td> -->
                             <td style="font-weight: 700;" v-text="details_data.summary.total_plan_target"></td>
                             <td style="font-weight: 700;" v-text="totalOutputQty(details_data.data)"></td>
                             <td style="font-weight: 700;" v-html="totalDayDeviation(details_data.data)"></td>
@@ -410,6 +411,10 @@
 
             totalPresentManPower(data) {
                 return Object.values(data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.present_mp) && value.present_mp != null && value.present_mp != "" ? value.present_mp : 0), 0);
+            },
+
+            totalMtdManPower(data) {
+                return Object.values(data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.mtd_present_mp) && value.mtd_present_mp != null && value.mtd_present_mp != "" ? value.mtd_present_mp : 0), 0);
             },
             totalDay(data) {
                 // // value.day_man_hrs / value.present_mp

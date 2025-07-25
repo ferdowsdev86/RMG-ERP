@@ -67,6 +67,8 @@
                             <tr class="sticky-top">
                                 <th scope="col" class="t_head">Floor</th>
                                 <th scope="col" class="t_head">Line</th>
+                                <th scope="col" class="t_head">Costing SMV</th>
+                                <th scope="col" class="t_head">Sewing SMV</th>
                                 <th scope="col" class="t_head">Plan Man Hours</th>
                                 <th scope="col" class="t_head">Actual Man Hours</th>
                                 <th scope="col" class="t_head">Plan SAH</th>
@@ -89,6 +91,8 @@
                                         <tr v-if="item_index == 0">
                                             <th scope="row" :rowspan="line_data.length">{{ item.hr_floor_name }}</th>
                                             <td>{{ item.hr_line_name }}</td>
+                                            <td>{{ numberFormat((item.plan_sah * 60) / item.output_qty, 2, '.', ',') }}</td>
+                                            <td>{{ numberFormat((item.sah * 60) / item.output_qty, 2, '.', ',') }}</td>
                                             <td>
                                                 {{ item.plan_man_hrs }}
                                             </td>
@@ -111,6 +115,8 @@
                                         </tr>
                                         <tr v-else>
                                             <td>{{ item.hr_line_name }}</td>
+                                            <td>{{ numberFormat((item.plan_sah * 60) / item.output_qty, 2, '.', ',') }}</td>
+                                            <td>{{ numberFormat((item.sah * 60) / item.output_qty, 2, '.', ',') }}</td>
                                             <td>
                                                 {{ item.plan_man_hrs }}
                                             </td>
@@ -139,6 +145,8 @@
                                     </template>
                                     <tr>
                                         <th scope="row" class="t-total" colspan="2">Total/Avg</th>
+                                        <td class="t-total" v-html="numberFormat(calculate_plan_sah(line_data, false) * 60 / calculate_actual_output(line_data, false), 2, '.', ',')"></td>
+                                        <td class="t-total" v-html="numberFormat(calculate_actual_sah(line_data, false) * 60 / calculate_actual_output(line_data, false), 2, '.', ',')"></td>
                                         <td class="t-total" v-html="calculate_plan_man_hours(line_data)"></td>
                                         <td class="t-total" v-html="calculate_actual_man_hours(line_data)"></td>
                                         <!-- <td class="t-total" v-html="summary.floor_sah[line_data[0].hr_floor_id]"></td> -->
@@ -155,6 +163,8 @@
                                 </template>
                                 <tr class="t-footer">
                                     <th scope="row" class="t-total" colspan="2">{{ input_field.unit_name }} Total/Avg</th>
+                                    <td class="t-total" v-html="numberFormat(calculate_grant_plan_sah(input_field.data, false) * 60 / calculate_grant_actual_output(input_field.data, false), 2, '.', ',')"></td>
+                                    <td class="t-total" v-html="numberFormat(calculate_grant_actual_sah(input_field.data, false) * 60 / calculate_grant_actual_output(input_field.data, false), 2, '.', ',')"></td>
                                     <td class="t-total" v-html="calculate_grant_plan_man_hours(input_field.data)"></td>
                                     <td class="t-total" v-html="calculate_grant_actual_man_hours(input_field.data)"></td>
                                     <!-- <td class="t-total" v-html="summary.total_sah"></td> -->
@@ -179,6 +189,8 @@
 </template>
 
 <script>
+import { number } from 'echarts';
+
 
 
 export default {
@@ -271,7 +283,7 @@ export default {
             console.log('Input data for calculate_grant_plan_man_hours:', data);
             Object.values(data).forEach((line_data, index) => {
                 const line_total = this.calculate_plan_man_hours(line_data, false);
-                console.log(`Line ${index + 1} total:`, line_total);
+                // console.log(`Line ${index + 1} total:`, line_total);
                 total_plan_man_hours += line_total;
             });
             console.log('Total plan man hours before formatting:', total_plan_man_hours);
@@ -315,23 +327,23 @@ export default {
             }
             return parseFloat(plan_sah);
         },
-        calculate_grant_plan_sah(data) {
-            let totalPlanSah = 0;
+        calculate_grant_plan_sah(data, numberFormat = true) {
+            let totalPlanSah = [];
             data.map(floorWise => {
-                totalPlanSah += this.calculate_plan_sah(floorWise, false)
+                if (totalPlanSah[floorWise[0].hr_floor_name] == undefined) {
+                    totalPlanSah[floorWise[0].hr_floor_name] = 0;
+                }
+                totalPlanSah[floorWise[0].hr_floor_name] += this.calculate_plan_sah(floorWise, false)
             });
-            return totalPlanSah.toFixed(2);
-            let plan_sah = 0;
-            Object.values(data).forEach((line_data) => {
-                Object.values(line_data).forEach((item) => {
+            
+            // Sum all floors' plan_sah
+            let grandTotal = Object.values(totalPlanSah).reduce((sum, value) => sum + value, 0);
 
-                    plan_sah += parseFloat(((item.stl_smv == null || isNaN(item.stl_smv) ? 0 :
-                        parseFloat(item.stl_smv)) *
-                        (item.plan_target == null || isNaN(item.plan_target) ? 0 :
-                            parseFloat(item.plan_target))) / 60);
-                });
-            });
-            return parseFloat(plan_sah).toFixed(2);
+            if (numberFormat) {
+                grandTotal = parseFloat(grandTotal).toFixed(2);
+            }
+
+            return grandTotal;
         },
         calculate_actual_sah(line_data, isNumberFormat = true, forEfficiency = false) {
             // let actual_sah = 0;
@@ -356,20 +368,42 @@ export default {
             // return parseFloat(actual_sah).toFixed(2);
         },
         calculate_grant_actual_sah(data, isNumberFormat = true, forEfficiency = false) {
-            let actual_sah = 0;
-            Object.values(data).forEach((line_data) => {
-                actual_sah += !forEfficiency 
-                                ? this.calculate_actual_sah(line_data, false) 
-                                : this.calculate_actual_sah(line_data, false, true);
+            let totalActualSah = [];
+
+            data.map(floorWise => {
+                if (totalActualSah[floorWise[0].hr_floor_name] === undefined) {
+                    totalActualSah[floorWise[0].hr_floor_name] = 0;
+                }
+                totalActualSah[floorWise[0].hr_floor_name] += !forEfficiency 
+                    ? this.calculate_actual_sah(floorWise, false) 
+                    : this.calculate_actual_sah(floorWise, false, true);
             });
 
+            // Sum all floors' actual_sah
+            let grandTotal = Object.values(totalActualSah).reduce((sum, value) => sum + value, 0);
+
             if (isNumberFormat) {
-                return this.numberFormat(actual_sah, 2, '.', ',');
+                grandTotal = this.numberFormat(grandTotal, 2, '.', ',');
             }
 
-            return actual_sah;
-            // return parseFloat(actual_sah).toFixed(2);
+            return grandTotal;
         },
+
+        // calculate_grant_actual_sah(data, isNumberFormat = true, forEfficiency = false) {
+        //     let actual_sah = 0;
+        //     Object.values(data).forEach((line_data) => {
+        //         actual_sah += !forEfficiency 
+        //                         ? this.calculate_actual_sah(line_data, false) 
+        //                         : this.calculate_actual_sah(line_data, false, true);
+        //     });
+
+        //     if (isNumberFormat) {
+        //         return this.numberFormat(actual_sah, 2, '.', ',');
+        //     }
+
+        //     return actual_sah;
+        //     // return parseFloat(actual_sah).toFixed(2);
+        // },
         // calculate_plan_efficiency(line_data) {
         //     let plan_man_hours = this.calculate_plan_man_hours(line_data);
         //     let plan_sah = this.calculate_plan_sah(line_data);
@@ -468,15 +502,15 @@ export default {
             });
             return parseFloat(plan_target).toFixed(2);
         },
-        calculate_actual_output(line_data) {
+        calculate_actual_output(line_data, numberFormat = true) {
             let actual_output = 0;
             Object.values(line_data).forEach((item) => {
 
                 actual_output += parseFloat((item.output_qty == null || isNaN(item.output_qty) ? 0 : parseFloat(item.output_qty)));
             });
-            return parseFloat(actual_output).toFixed(2);
+            return numberFormat ? parseFloat(actual_output).toFixed(2) : actual_output;
         },
-        calculate_grant_actual_output(data) {
+        calculate_grant_actual_output(data, numberFormat = false) {
             let actual_output = 0;
             Object.values(data).forEach((line_data) => {
                 Object.values(line_data).forEach((item) => {
@@ -484,7 +518,7 @@ export default {
                     actual_output += parseFloat((item.output_qty == null || isNaN(item.output_qty) ? 0 : parseFloat(item.output_qty)));
                 });
             });
-            return parseFloat(actual_output).toFixed(2);
+            return numberFormat ? parseFloat(actual_output).toFixed(2) : actual_output;
         },
         excelDownload() {
             this.isDownload = true;

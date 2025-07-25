@@ -810,7 +810,7 @@ class LineWiseEfficiencyController extends Controller
         });
         $returnableData = collect($returnableData)->map(function ($item) {
             return collect($item)->map(function($_item) {
-                $_item['efficiency_percentage'] = ($_item['sah'] / $_item['total_man_hrs']) * 100;
+                $_item['efficiency_percentage'] = $_item['total_man_hrs'] > 0 ? ($_item['sah'] / $_item['total_man_hrs']) * 100 : 0;
                 return collect($_item);
             })->values();
         })->values();

@@ -212,5 +212,14 @@ class AppServiceProvider extends ServiceProvider
             ['machine_inventory.day_efficiency.index'],
             PermissionComposer::class
         );
+
+        View::composer(
+            ['production.challan.newlist'],
+            RoleComposer::class
+        );
+        View::composer(
+            ['production.challan.newlist'],
+            PermissionComposer::class
+        );
     }
 }

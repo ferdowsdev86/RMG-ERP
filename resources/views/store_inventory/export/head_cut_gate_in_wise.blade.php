@@ -62,6 +62,9 @@
             <th style="border:solid;background: #92CFFF;">
                 <b>Bin</b>
             </th>
+            <th style="border:solid;background: #92CFFF;">
+                <b>Article</b>
+            </th>
         </tr>
 
     </thead>
@@ -123,6 +126,9 @@
                 </td>
                 <td style="border:solid;">
                     <b>{{ $item->bin??'' }}</b>
+                </td>
+                <td style="border:solid;">
+                    <b>{{ $item->art_name??'' }}</b>
                 </td>
             </tr>
             @endforeach

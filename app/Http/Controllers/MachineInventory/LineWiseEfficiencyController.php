@@ -731,16 +731,38 @@ class LineWiseEfficiencyController extends Controller
         $lineManHrs = [];
         $output = [];
 
-        $x = $productionData->map(function ($item) use (&$lineSah, &$output) {
+        $x = $productionData->map(function ($item) use (&$lineSah, &$output, $lineNDateWiseSMVs, $fields) {
+            // Working with line OUTPUT
+            if (!isset($output[$item->hr_line_id])) {
+                $output[$item->hr_line_id] = 0;
+            }
+            $output[$item->hr_line_id] += $item->total_prod_qty;
+
+            $initialProductionSMV = $item->production_smv;
+
+            if (!is_null($lineNDateWiseSMVs)) {
+                if (isset($lineNDateWiseSMVs[$item->stl_id.'-'.$item->hr_line_id])) {
+                    if (isset($lineNDateWiseSMVs[$item->stl_id.'-'.$item->hr_line_id][$fields->production_date])) {
+                        $item->production_smv = $lineNDateWiseSMVs[$item->stl_id.'-'.$item->hr_line_id][$fields->production_date]->smv;
+                    }
+
+                    if (!isset($lineNDateWiseSMVs[$item->stl_id.'-'.$item->hr_line_id][$fields->production_date])) {
+                        $item->production_smv = $lineNDateWiseSMVs[$item->stl_id.'-'.$item->hr_line_id]->values()->first()->smv;
+                    }
+                }
+            }
+
+            if ($initialProductionSMV !== $item->production_smv) {
+                // calculate sah
+                $item->sah = ($item->total_prod_qty * $item->production_smv) / 60;
+            }
+
+            // Working with line SAH
             if (!isset($lineSah[$item->hr_line_id])) {
                 $lineSah[$item->hr_line_id] = 0;
             }
             $lineSah[$item->hr_line_id] += $item->sah;
 
-            if (!isset($output[$item->hr_line_id])) {
-                $output[$item->hr_line_id] = 0;
-            }
-            $output[$item->hr_line_id] += $item->total_prod_qty;
             return $item;
         })->groupBy(['hr_floor_id', 'hr_line_id']);
         // dd($x);

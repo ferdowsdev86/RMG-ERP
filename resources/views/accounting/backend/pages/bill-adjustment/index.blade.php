@@ -734,6 +734,7 @@ $(document).ready(function(){
                                 let [sub_total_amount,total_vat_amount,total_tax_amount,total_bill_amount, total_iou_amount, total_receivable_amount, total_payable_amount] = [0,0,0, 0, 0, 0, 0];
 
                                 Object.values(response.bills).forEach((item,key) => {
+                                    console.log(item);
                                     sub_total_amount += item.sub_total_amount ? parseFloat(item.sub_total_amount) : 0;
                                     total_vat_amount += item.vat_amount ? parseFloat(item.vat_amount) : 0;
                                     total_tax_amount += item.tax_amount ? parseFloat(item.tax_amount) : 0;
@@ -751,7 +752,7 @@ $(document).ready(function(){
                                         </td>
                                         <td class="text-center">${item.ijo.reference_no}</td>
 
-                                        <td class="text-center">${item.ijo.iou_id !== null ? item.ijo.iou.iou_code : ''}</td>
+                                        <td class="text-center">${item.ijo.iou ? item.ijo.iou.iou_code : null}</td>
                                         <td class="text-right">
                                             <input type="text" readonly value="${item.sub_total_amount ? item.sub_total_amount : 0}" data-key="${key}" class="form-control w-100 bg-white sub_total_amount text-right"
                                              name="bills[${key}][sub_total_amount]" id="bills_${key}_sub_total_amount"  />

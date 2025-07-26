@@ -1098,7 +1098,7 @@ export default {
                 total_rolls:0,
                 total_roll_qty:0,
             },
-            wash_types:[{label:'Wash',value:1},{label:'Rewash',value:2}],
+            wash_types:[{label:'Wash',value:1},{label:'Rewash',value:2},{label:'Rhinestore',value:3}],
             rm_garments:[{label:'Raw Material',value:1},{label:'Garments',value:2}],
             material_types:[{label:'Fabric',value:1},{label:'Accessories',value:2}],
             poLoader: false,

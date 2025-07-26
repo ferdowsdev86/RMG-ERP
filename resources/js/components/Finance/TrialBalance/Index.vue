@@ -491,13 +491,14 @@ export default {
                 );
               }
               const closing_balance =
-                !account.code.startsWith("50") && !account.code.startsWith("40")
-                  ? Math.round(
-                      parseFloat(opening_balance || 0) +
-                        parseFloat(debit || 0) -
-                        parseFloat(credit || 0)
-                    )
-                  : 0;
+                //!account.code.startsWith("50") && !account.code.startsWith("40")
+                //  ? 
+                  Math.round(
+                    parseFloat(opening_balance || 0) +
+                      parseFloat(debit || 0) -
+                      parseFloat(credit || 0)
+                  );
+                //  : 0;
               return {
                 ...account,
                 opening_balance,

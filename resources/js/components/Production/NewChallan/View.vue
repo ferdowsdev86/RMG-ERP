@@ -12,7 +12,7 @@
                         Challan View
                     </h5>
                     <v-spacer></v-spacer>
-                    <template v-if="parseInt(resultData.master_data.challan_type) !== 3 && parseInt(resultData.master_data.rm_garment) !== 1 && parseInt(resultData.master_data.material_type) !== 1 && parseInt(resultData.master_data.to_unit_id) !== 16">
+                    <template v-if="Object.keys(resultData).length && parseInt(resultData.master_data.challan_type) !== 3 && parseInt(resultData.master_data.rm_garment) !== 1 && parseInt(resultData.master_data.material_type) !== 1 && parseInt(resultData.master_data.to_unit_id) !== 16">
                         <button type="button" class="btn btn-sm btn-primary" @click="printFunction()" data-toggle="tooltip"
                             data-placement="top" title="" data-original-title="Print Report" style="font-size: 14px">
                             <i class="las la-print"></i>
@@ -237,13 +237,18 @@
                             </template>
                             <template v-else>
                                  <tr>
-                                    <td colspan="2" v-if="parseInt(resultData.master_data.challan_type) === 0">
+                                    <td v-if="parseInt(resultData.master_data.challan_type) === 0">
                                         Destination :
                                         {{ resultData.master_data.destination }}
                                     </td>
-                                    <td :colspan="parseInt(resultData.master_data.challan_type) === 0 ? 1 : 3">
+                                    <td>
                                         Vechicle No :
                                         {{ resultData.master_data.vehicle_no }}
+                                    </td>
+                                    <td>
+                                        <template v-if="resultData.master_data.wash_type && parseInt(resultData.master_data.wash_type) > 0">
+                                        Type: {{ parseInt(resultData.master_data.wash_type) === 1 ? 'Wash' : parseInt(resultData.master_data.wash_type) === 2 ? 'Rewash' : 'Rhinestore' }}
+                                        </template> 
                                     </td>
                                 </tr>
                             </template>
@@ -666,7 +671,7 @@ export default {
     data() {
         return {
             loader: true,
-            resultData: null,
+            resultData: [],
             total_shift_qty: null,
             total_carton_qty: null,
             view_type:'print',

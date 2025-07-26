@@ -1144,7 +1144,7 @@ class BTBController extends Controller
             });//Chemical PI
         })
         ->when($lc_type == 4, function($q) use ($file_id){
-            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',3)
+            $q->where('pim.pi_type',3)
             ->where([['pim.file_id',$file_id],['pim.btb_status','<>',1]]);//Machinaris PI
         })
         ->when($lc_type == 5, function($q) use ($file_id){
@@ -1318,7 +1318,7 @@ class BTBController extends Controller
             });//Chemical PI
         })
         ->when($request->btb_type == 4, function($q) use ($request){
-            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',3)->where('pim.file_id',$request->file_id);//3=Machinaris PI
+            $q->where('pim.pi_type',3)->where('pim.file_id',$request->file_id);//3=Machinaris PI
         })
         ->when($request->btb_type == 5, function($q) use ($request){
             $q->whereIn('pim.pi_type',[0,1])

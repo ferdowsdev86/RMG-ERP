@@ -16,7 +16,7 @@ class OsProductionController extends Controller
         try {
             $data['unit_select_list'] = DB::table('mbm_os.os_units')->select('unit_name', 'shortcode', 'fty_code', 'id')->get();
             $data['unit_list'] = collect($data['unit_select_list'])->pluck('shortcode', 'id');
-            $data['buyer_list'] = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
+            $data['buyer_list'] = DB::table('mr_buyer')->pluck('b_shortname', 'b_id');
             $data['color_list'] = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
             $data['operation_types'] = Operation::query()->select('opr_id', 'opr_name')->whereIn('opr_id', [1,2,3,4,5,9])->orderBy('opr_id', 'asc')->get()->toArray();
             $data['operation_types'][] = [
@@ -118,7 +118,7 @@ class OsProductionController extends Controller
                 ->where('o.order_status', 'Active')
                 ->where('oc.status', 1)
                 ->select([
-                    'o.mr_order_code', 'o.os_order_code', 'o.type', 'o.style', 'o.order_qty',
+                    'o.mr_order_code', 'o.odd', 'o.os_order_code', 'o.type', 'o.style', 'o.order_qty',
                     'o.os_unit_id', 'o.id as os_order_id', 'o.mr_order_id',
                     'oc.clr_id', 'oc.po_id', 'oc.clr_qty',
                     'oc.po_no',

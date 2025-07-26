@@ -3480,12 +3480,14 @@ class GateIn2InventoryController extends Controller
             if ($itemId == 23) {
                 $itemId = [23, 227, 739];
             } else if ($itemId == 58) {
-                $itemId = [58, 620];
+                $itemId = [58, 620, 175];
+            }  else if ($itemId == 24) {
+                $itemId = [24, 67, 94, 95];
             } else {
                 $itemId = [$itemId];
             }
         }
-
+        $itemIdNotIn = [227, 739, 620, 175, 67, 94, 95];
         $searchablePis = null;
         if (!empty($search['pi'])) {
             $search['pi'] = trim($search['pi']);
@@ -4246,7 +4248,7 @@ class GateIn2InventoryController extends Controller
             $collectionOfGrpData = collect($groupedData);
         }
 
-        $itemIds = $collectionOfGrpData->whereNotIn("item_id", [227, 739, 620])->pluck('item_id')->unique()->values()->toArray();
+        $itemIds = $collectionOfGrpData->whereNotIn("item_id", $itemIdNotIn)->pluck('item_id')->unique()->values()->toArray();
         $items = DB::table("mr_cat_item")->select("id as value", "item_name as label")->whereIn("id", $itemIds)->get();
 
         $orderTypes = null_clean_array($collectionOfGrpData->pluck('order_type_id')->unique()->values()->toArray());

@@ -14,6 +14,7 @@ use App\Models\ProductionTracking\Sewing\DailyLineTarget;
 use App\Models\ProductionTracking\Sewing\DailyProduction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class BundleCutController extends Controller
 {
@@ -1091,14 +1092,16 @@ class BundleCutController extends Controller
         $unitIds = collect($results->items())->pluck('unit_id')->unique()->toArray();
         $userIds = collect($results->items())->pluck('created_by')->unique()->toArray();
         $byrIds = collect($results->items())->pluck('b_id')->unique()->toArray();
-        $units = collect(unit_by_id())->whereIn('hr_unit_id', $unitIds)->pluck('hr_unit_short_name', 'hr_unit_id');
+        // $units = collect(unit_by_id())->whereIn('hr_unit_id', $unitIds)->pluck('hr_unit_short_name', 'hr_unit_id');
+        $units = collect(unit_by_id())->whereIn('hr_unit_id', $unitIds)->keyBy('hr_unit_id');
         $buyers = collect(buyer_by_id())->whereIn('b_id', $byrIds)->pluck('b_shortname', 'b_id');
         $lines = DB::table('hr_line')->whereIn('hr_line_id', $lineIds)->pluck('hr_line_name', 'hr_line_id');
         $users = DB::table('users')->whereIn('id', $userIds)->pluck('name', 'id');
         $results->getCollection()->transform(function ($q) use ($units, $lines, $users, $buyers, $getStl) {
             $q->code = 'ST-'.$q->id;
             $q->line_name = 'Line-'.($lines[$q->line_id]??null);
-            $q->unit_name = $units[$q->unit_id]??null;
+            $q->unit_name = $units[$q->unit_id]?($units[$q->unit_id]['hr_unit_short_name']??null):null;
+                $q->unit_logo = $units[$q->unit_id]?($units[$q->unit_id]['hr_unit_logo']??null):null;
             $q->buyer_name = $buyers[$q->b_id]??null;
             $q->created_by = $users[$q->created_by]??null;
             $q->order_no = null;
@@ -1164,14 +1167,16 @@ class BundleCutController extends Controller
             $unitIds = collect($results)->pluck('unit_id')->unique()->toArray();
             $userIds = collect($results)->pluck('created_by')->unique()->toArray();
             $byrIds = collect($results)->pluck('b_id')->unique()->toArray();
-            $units = collect(unit_by_id())->whereIn('hr_unit_id', $unitIds)->pluck('hr_unit_short_name', 'hr_unit_id');
+            // $units = collect(unit_by_id())->whereIn('hr_unit_id', $unitIds)->pluck('hr_unit_short_name', 'hr_unit_id');
+            $units = collect(unit_by_id())->whereIn('hr_unit_id', $unitIds)->keyBy('hr_unit_id');
             $buyers = collect(buyer_by_id())->whereIn('b_id', $byrIds)->pluck('b_shortname', 'b_id');
             $lines = DB::table('hr_line')->whereIn('hr_line_id', $lineIds)->pluck('hr_line_name', 'hr_line_id');
             $users = DB::table('users')->whereIn('id', $userIds)->pluck('name', 'id');
             $results->map(function ($q) use ($units, $lines, $users, $buyers, $getStl) {
                 $q->code = 'ST-'.$q->id;
                 $q->line_name = 'Line-'.($lines[$q->line_id]??null);
-                $q->unit_name = $units[$q->unit_id]??null;
+                $q->unit_name = $units[$q->unit_id]?($units[$q->unit_id]['hr_unit_short_name']??null):null;
+                $q->unit_logo = $units[$q->unit_id]?($units[$q->unit_id]['hr_unit_logo']??null):null;
                 $q->buyer_name = $buyers[$q->b_id]??null;
                 $q->created_by = $users[$q->created_by]??null;
                 $q->order_no = null;
@@ -1257,6 +1262,132 @@ class BundleCutController extends Controller
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
         }
+
+        // dd($data);
         return response()->json($data);
+    }
+
+    public function statementPdfDownload($id)
+    {
+        try {
+            $bundle = DB::table('mbm_production.bundle_statement as bs')
+                ->select(
+                    'bs.id', 'bs.unit_id', 'bs.statement_date', 'bs.total_qty', 'bs.line_id', 'u.name as created_by',
+                    'cpm.order_data', 'cpm.clr_data', 'cpm.clr_qty', 'cpm.b_id', 'cpm.stl_id', 'cpm.excess_cut_prctg', 
+                    'cpm.gsl_style', 'cpm.stl_description', 'bcm.cut_no', 'cpms.st_marker_no', 'bs.cpm_id', 's.stl_no',
+                    DB::raw("CONCAT('Line-',l.hr_line_name) as line_name"),
+                    DB::raw("CONCAT(bcm.cut_no, IFNULL(cpms.st_marker_no, '')) as cut_marker")
+                )
+                ->leftJoin('mbm_production.cut_plan_master as cpm', 'bs.cpm_id', '=', 'cpm.id')
+                ->leftJoin('mbm_production.cut_plan_marker_statement as cpms', 'bs.cpms_id', '=', 'cpms.id')
+                ->leftJoin('mbm_production.bundle_cut_master as bcm', 'bs.bcm_id', '=', 'bcm.id')
+                ->leftJoin('mr_style as s', 'cpm.stl_id', 's.stl_id')
+                ->leftJoin('hr_line as l', 'bs.line_id', 'l.hr_line_id')
+                ->leftJoin('users as u', 'bs.created_by', 'u.id')
+                ->where('bs.id', $id)
+                ->first();
+
+            if (!$bundle) {
+                abort(404, 'Bundle not found');
+            }
+            $units = collect(unit_by_id())
+                ->where('hr_unit_id', $bundle->unit_id)
+                ->first();
+            $buyers = collect(buyer_by_id())->where('b_id', $bundle->b_id)->pluck('b_shortname', 'b_id');
+            $bundle->code = 'ST-'.$bundle->id;
+            $bundle->unit_name = $units['hr_unit_short_name']??null;
+            // $bundle->unit_logo = $units['hr_unit_logo']??null;
+            // dd(file_exists(public_path($units['hr_unit_logo'])));
+            if (!empty($units['hr_unit_logo'])) {
+                $logoPath = public_path($units['hr_unit_logo']);
+
+                if (file_exists($logoPath)) {
+                    $logoMime = mime_content_type($logoPath);
+                    $logoData = base64_encode(file_get_contents($logoPath));
+                    $bundle->unit_logo = "data:$logoMime;base64,$logoData";
+                } else {
+                    $bundle->unit_logo = null;
+                }
+            } else {
+                $bundle->unit_logo = null;
+            }
+
+            $bundle->buyer_name = $buyers[$bundle->b_id]??null;
+            $bundle->order_no = null;
+            $bundle->clr_name = null;
+            if($bundle->order_data != null) {
+                $ordData = json_decode($bundle->order_data);
+                $ordColumn = array_column($ordData, 'order_code');
+                $bundle->order_no = implode(',', $ordColumn);
+                $sltColumn = array_filter(array_column($ordData, 'stl_no'));
+                if(count($sltColumn) > 0) {
+                    $bundle->stl_no = implode(',', $sltColumn);
+                }
+                $bundle->garment_qty = collect($ordData)->sum('order_qty')??0;
+            }
+            if($bundle->clr_data != null) {
+                $clrData = json_decode($bundle->clr_data);
+                $clrCode = [];
+                foreach ($clrData as $key => $clr) {
+                    $clrInfo = $clr->clr_name.'-'.$clr->clr_addt_name;
+                    $clrCode[] = $clrInfo;
+                }
+                $bundle->clr_name = implode(',', $clrCode);
+            }
+            unset($bundle->order_data, $bundle->clr_data);
+
+            $stData = DB::table('mbm_production.bundle_statement_details as bsd')
+                ->select(
+                    'bsd.size_no',
+                    'bsd.po_qty',
+                    DB::raw("CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' (PPK)') END AS po_no"),
+                    DB::raw("CASE 
+                                WHEN po.ref_po_no != '' 
+                                    THEN CASE 
+                                        WHEN po.po_type = 'ppk' THEN CONCAT(po.ref_po_no, ' (PPK)') 
+                                        ELSE po.ref_po_no 
+                                    END 
+                                ELSE po.po_no 
+                             END AS ref_po_no"),
+                    DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) AS delivery_dt"),
+                    'c.cnt_name AS country'
+                )
+                ->leftJoin('mr_purchase_order as po', 'bsd.po_id', '=', 'po.po_id')
+                ->leftJoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
+                ->where('bsd.bs_id', $id)
+                ->get();
+            
+            // dd($stData);
+
+            $sizes = collect($stData)->groupBy('size_no', true)
+                ->map(function($q, $sk){
+                    return [
+                        'size_no' => $sk,
+                        'size_qty' => collect($q)->sum('po_qty'),
+                    ];
+                });
+
+            $po_data = $stData->groupBy('po_no')->map(function ($group) {
+                $first = $group->first();
+                $po = (object) [
+                    'po_no' => $first->ref_po_no ?: $first->po_no,
+                    'delivery_dt' => $first->delivery_dt,
+                    'country' => $first->country,
+                    'size' => $group->groupBy('size_no')->map(fn($items) => $items->sum('po_qty')),
+                    'total_qty' => $group->sum('po_qty')
+                ];
+                return $po;
+            })->values();
+            
+            $pdf = Pdf::loadView('production_tracking.report.bundle-cut-statement-pdf', compact('stData', 'sizes', 'po_data', 'bundle'))
+                ->setPaper('A4', 'landscape');
+
+            return $pdf->download('cutting-statement-'.$bundle->code.'.pdf');
+        } catch (\Exception $e) {
+            return response()->json([
+                'type' => 'error',
+                'message' => $e->getMessage()
+            ]);
+        }
     }
 }

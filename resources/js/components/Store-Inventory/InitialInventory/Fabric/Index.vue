@@ -927,6 +927,9 @@ export default {
             },
             warehouse_name: null,
             bin_name: null,
+            grn_btn_loader: false,
+            grn_btn_disable: false,
+            grn_id:null,
             binBtnLoader: false,
             dispoBtnLoader: false,
             url: window.location.origin,
@@ -1064,13 +1067,13 @@ export default {
                     //     isVisible: true,
                     //     orderable: false
                     // },
-                    // {
-                    //     title: 'Action',
-                    //     type: 'action',
-                    //     key: 'action',
-                    //     isVisible: true,
-                    //     componentName: 'roll-action'
-                    // },
+                    {
+                        title: 'Action',
+                        type: 'action',
+                        key: 'action',
+                        isVisible: true,
+                        componentName: 'roll-action'
+                    },
                 ],
                 meta: {},
                 links: {},
@@ -1862,7 +1865,25 @@ export default {
                         $('.app-loader').hide();
                     })
                 }
-        }
+        },
+        grn_modal(gate_in_id,challan_no)
+        {
+            if(this.grn_btn_disable) return;
+            if (confirm(`Are you sure for Challan No. ${challan_no} GRN?`)) {
+                this.grn_btn_disable = this.grn_btn_loader = true;
+                this.grn_id = gate_in_id;
+                axios
+                .get(`/store_inventory/fabric-grn/${gate_in_id}`)
+                .then((response) => {
+                    this.grn_btn_disable = this.grn_btn_loader = false;
+                    $.notify(response.data.message,response.data.status);
+                    if (response.data.status == "success") {
+                        this.grn_id = null;
+                        this.getListData();
+                    }
+                });
+            }
+        },
     },
 };
 </script>

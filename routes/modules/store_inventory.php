@@ -134,6 +134,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::post('initial-inventory-fabric-color-list', 'FabricInitialInventoryController@color_list');
     Route::patch('save-bin-to-rolls', 'FabricInitialInventoryController@saveBinToRolls');
     Route::patch('set-dispo-no/{fc}', 'FabricInitialInventoryController@setDispoNo');
+    Route::get('fabric-grn/{id}', 'FabricInitialInventoryController@fabric_grn');
 
     Route::group(['prefix' => 'initial_inventory'], function () {
         Route::resource('/', InitialInventoryController::class);
@@ -160,7 +161,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/manual_package_data/{gi_id}', 'InitialInventoryController@manual_package_data');
         Route::post('/acc_store', 'InitialInventoryController@acc_store');
         Route::delete('/roll_delete/{id}', 'InitialInventoryController@roll_delete');
-        Route::get('/store_grn_data/{gi_id}', 'InitialInventoryController@store_grn_data');
+        Route::get('/store_grn_data/{id}', 'InitialInventoryController@store_grn_data');
         Route::get('/color-list', 'InitialInventoryController@color_list');
         Route::get('/head-cut/export/excel/{gi_id}/{clr_id}', 'InitialInventoryController@export_head_cut');
     });

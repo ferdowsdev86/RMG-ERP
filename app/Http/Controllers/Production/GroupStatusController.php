@@ -308,7 +308,7 @@ class GroupStatusController extends Controller
             if(in_array(8, $params['unit'])) {
                 $cewData = $this->getAttendanceData('hr_attendance_cew', $startDate, $date, 8, $unitWiseOtEmp[8]);
             }
-
+            // dd($cewData);
             $getOtPlan = DB::table('line_loading_hour_plan_edge as llhpe')
                 ->selectRaw('
                     llhpe.unit_id,
@@ -322,7 +322,7 @@ class GroupStatusController extends Controller
                 ->whereBetween('plan_date', [$params['startDate'], $params['endDate']])
                 ->groupBy('llhpe.unit_id', 'plan_date')
                 ->get();
-            // dd($getOtPlan);
+
             $achieveLookup = [];
             $achieveSectionOt = [];
             foreach ([1 => $mbmData, 2 => $ceilData, 3 => $aqlData, 8 => $cewData] as $unitId => $unitData) {
@@ -333,25 +333,70 @@ class GroupStatusController extends Controller
                     $achieveSectionOt[$section][$unitId] = $obj;
                 }
             }
-
             $getOtDateUnitWise = collect($getOtPlan)
                 ->groupBy('plan_date')
-                ->map(function($dayGroup, $date) use ($achieveLookup) {
-                    return $dayGroup->groupBy('unit_id')->map(function($unitGroup, $unitId) use ($date, $achieveLookup) {
-                        $first = $unitGroup->first();
+                ->map(function ($unitsByDate, $date) use ($achieveLookup, $params) {
+                    $units = $unitsByDate->keyBy('unit_id');
+
+                    if (!isset($units[8]) && in_array(8, $params['unit'])) {
+                        $units[8] = (object)[
+                            'unit_id' => 8,
+                            'plan_date' => $date,
+                            'total_ot_hour' => 0,
+                            'total_man_power' => 0,
+                            'avg_ot' => 3,
+                        ];
+                    }
+                    return $units->map(function ($item, $unitId) use ($achieveLookup, $date) {
                         $key = "$unitId|$date";
-                        $achieveData = $achieveLookup[$key] ?? null;
+                        $achieve = $achieveLookup[$key] ?? null;
 
                         return (object)[
-                            'plan_avg_ot'     => round($first->avg_ot, 2),
-                            'achieve_avg_ot'  => $achieveData->avg_ot ?? 0,
-                            'ot_emp'          => $achieveData->ot_emp ?? 0,
+                            'plan_avg_ot'    => $item->avg_ot ?? 0,
+                            'achieve_avg_ot' => $achieve->avg_ot ?? 0,
+                            'ot_emp'         => $achieve->ot_emp ?? 0,
                         ];
                     });
                 });
-            // dd($achieveLookup, $getOtDateUnitWise);
+            $getOtMtdUnitWise = collect();
 
-            $getOtMtdUnitWise = collect($getOtPlan)
+            foreach ($params['unit'] as $unitId) {
+                $unitGroup = collect($getOtPlan)->filter(fn($row) => $row->unit_id == $unitId);
+
+                $avgPlanOtList = $unitGroup->pluck('avg_ot')->filter();
+
+                // If no plan data and unit_id = 8, use default value
+                if ($unitGroup->isEmpty() && $unitId == 8) {
+                    $avgPlanOtList = collect([3]);
+                }
+
+                $achieveOtList = collect();
+                $achieveEmpTotal = 0;
+
+                // Loop over all dates in achieveLookup that match this unit
+                foreach ($achieveLookup as $key => $att) {
+                    [$achieveUnitId, $date] = explode('|', $key);
+
+                    if ((int)$achieveUnitId === (int)$unitId) {
+                        if (isset($att->avg_ot)) {
+                            $achieveOtList->push($att->avg_ot);
+                        }
+                        $achieveEmpTotal += $att->ot_emp ?? 0;
+                    }
+                }
+
+                $getOtMtdUnitWise[$unitId] = (object)[
+                    'avg_plan_avg_ot'      => $avgPlanOtList->count()
+                        ? round($avgPlanOtList->avg(), 2)
+                        : 0,
+                    'avg_achieve_avg_ot'   => $achieveOtList->count()
+                        ? round($achieveOtList->avg(), 2)
+                        : 0,
+                    'total_achieve_ot_emp' => $achieveEmpTotal,
+                ];
+            }
+
+            /*$getOtMtdUnitWise = collect($getOtPlan)
                 ->groupBy('unit_id')
                 ->map(function($unitGroup, $unitId) use ($achieveLookup) {
                     $avgPlanOtList = $unitGroup->pluck('avg_ot')->filter();
@@ -377,8 +422,8 @@ class GroupStatusController extends Controller
                             : 0,
                         'total_achieve_ot_emp' => $achieveEmpTotal,
                     ];
-                });
-            // dd($getOtMtdUnitWise);
+                });*/
+            
             collect($getEmp)->map(function($q)use($mbmData, $ceilData, $aqlData, $cewData, $leave, $holidayOT, $benefit){
                 $workingHour = 0;
                 $otHour = 0;
@@ -418,74 +463,6 @@ class GroupStatusController extends Controller
             });
             $unitWiseEmpData = collect($getEmp)->groupby('as_unit_id', true);
             
-            // day absent
-            // $getDateWiseAbsent = $this->getDatewiseAbsent($params);
-            
-            /*$unitWiseData = collect($params['unit'])
-                ->map(function($uk)use($unitWiseEmpData, $mbmData, $ceilData, $aqlData, $cewData, $getOtPlan, $params, $getOtDateUnitWise, $getOtMtdUnitWise){
-                    $q = $unitWiseEmpData[$uk]??[];
-                    $mmrEmp = collect($q)->whereNotIn('as_department_id', [67])->whereNotIn('as_location', [12, 13]);
-                    $groupSub = collect($mmrEmp)->groupBy('as_subsection_id', true)->map(function ($q) {
-                        return $q->count();
-                    });
-                    $operator = [138,214,216,219,306,353,356,378,373,472,484];
-                    $opr = ($groupSub[138] ?? 0) + ($groupSub[214] ?? 0) + ($groupSub[216] ?? 0) + ($groupSub[219] ?? 0) + ($groupSub[306] ?? 0) + ($groupSub[353] ?? 0) + ($groupSub[356] ?? 0) + ($groupSub[378] ?? 0) + ($groupSub[373] ?? 0) + ($groupSub[472] ?? 0) + ($groupSub[484] ?? 0);
-                    $data = [
-                        'unit_id' => $uk,
-                        'total_onroll' => count($q)??0,
-                        'worker_onroll' => collect($q)->where('as_ot', 1)->count()??0,
-                        'staff_onroll' => collect($q)->where('as_ot', 0)->count()??0,
-                        'total_present' => collect($q)->where('att_status', 'p')->count()??0,
-                        'worker_present' => collect($q)->where('att_status', 'p')->where('as_ot', 1)->count()??0,
-                        'staff_present' => collect($q)->where('att_status', 'p')->where('as_ot', 0)->count()??0,
-                        'total_absent' => collect($q)->where('att_status', 'a')->count()??0,
-                        'worker_absent' => collect($q)->where('att_status', 'a')->where('as_ot', 1)->count()??0,
-                        'staff_absent' => collect($q)->where('att_status', 'a')->where('as_ot', 0)->count()??0,
-                        'total_leave' => collect($q)->where('att_status', 'l')->count()??0,
-                        'worker_leave' => collect($q)->where('att_status', 'l')->where('as_ot', 1)->count()??0,
-                        'staff_leave' => collect($q)->where('att_status', 'l')->where('as_ot', 0)->count()??0,
-                        'total_holiday' => collect($q)->where('att_status', 'h')->count()??0,
-                        'worker_holiday' => collect($q)->where('att_status', 'h')->where('as_ot', 1)->count()??0,
-                        'staff_holiday' => collect($q)->where('att_status', 'h')->where('as_ot', 0)->count()??0,
-                        'mmr' => ($opr > 0 && count($mmrEmp) > 0)?round(count($mmrEmp)/$opr, 2):0,
-                        'day_ot_hour' => round(collect($q)->sum('ot_hour'))??0,
-                        'day_ot_amount' => round(collect($q)->sum('ot_amount'))??0,
-                        'day_plan_ot_hour' => (isset($getOtDateUnitWise[$params['date']][$uk]) && isset($getOtDateUnitWise[$params['date']][$uk]))?(round($getOtDateUnitWise[$params['date']][$uk]->plan_avg_ot*$getOtDateUnitWise[$params['date']][$uk]->ot_emp, 2)??0):0,
-                        'mtd_plan_ot_hour' => (isset($getOtMtdUnitWise[$uk]) && isset($getOtMtdUnitWise[$uk]))?(round($getOtMtdUnitWise[$uk]->avg_plan_avg_ot*$getOtMtdUnitWise[$uk]->total_achieve_ot_emp, 2)??0):0,
-                        'mtd_ot_hour' => 0,
-                        'day_var_ot_hour' => (isset($getOtDateUnitWise[$params['date']][$uk]) && isset($getOtDateUnitWise[$params['date']][$uk]))?(round($getOtDateUnitWise[$params['date']][$uk]->achieve_avg_ot - $getOtDateUnitWise[$params['date']][$uk]->plan_avg_ot, 2)??0):0,
-                        'mtd_var_ot_hour' => (isset($getOtMtdUnitWise[$uk]) && isset($getOtMtdUnitWise[$uk]))?(round($getOtMtdUnitWise[$uk]->avg_achieve_avg_ot - $getOtMtdUnitWise[$uk]->avg_plan_avg_ot, 2)??0):0,
-                    ];
-
-                    if($uk == 1) {
-                        $data['mtd_ot_hour'] = $mbmData['cumulativeOt']??0;
-                        $data['mtd_ot_amount'] = $mbmData['cumulativeOtAmount']??0;
-                    }else if($uk == 2) {
-                        $data['mtd_ot_hour'] = $ceilData['cumulativeOt']??0;
-                        $data['mtd_ot_amount'] = $ceilData['cumulativeOtAmount']??0;
-                    }else if($uk == 3) {
-                        $data['mtd_ot_hour'] = $aqlData['cumulativeOt']??0;
-                        $data['mtd_ot_amount'] = $aqlData['cumulativeOtAmount']??0;
-                    }else if($uk == 8) {
-                        $data['mtd_ot_hour'] = $cewData['cumulativeOt']??0;
-                        $data['mtd_ot_amount'] = $cewData['cumulativeOtAmount']??0;
-                    }
-                    
-                    return $data;
-                })->keyBy('unit_id');
-            $unitAttDateOt = [];
-            if(!empty($mbmData['date_wise_att'])) {
-                $unitAttDateOt[1] = $mbmData['date_wise_att'];
-            }
-            if(!empty($ceilData['date_wise_att'])) {
-                $unitAttDateOt[2] = $ceilData['date_wise_att'];
-            }
-            if(!empty($aqlData['date_wise_att'])) {
-                $unitAttDateOt[3] = $aqlData['date_wise_att'];
-            }
-            if(!empty($aqlData['date_wise_att'])) {
-                $unitAttDateOt[8] = $cewData['date_wise_att'];
-            }*/
             $operatorSubsections = [138, 214, 216, 219, 306, 353, 356, 378, 373, 472, 484];
             $unitMtdDataMap = [
                 1 => $mbmData,
@@ -1942,25 +1919,18 @@ class GroupStatusController extends Controller
             $params['endDate'] = $endDate;
             $params['unit'] = $unitIds;
             $planDateUnit = [];
-            /*$getPlanEff = $this->getEffPlan($params);
+            $getPlanEff = $this->getEffDataFromPlan($params);
+            // dd($getPlanEff);
             $planDateUnit = collect($getPlanEff)
                 ->groupBy('unit_date', true)
                 ->map(function ($group) {
-                    $totalManWH = $group->sum('man_w_h');
-                    $totalSah = $group->sum('sah');
-
                     return [
                         'unit_id'     => $group->first()->unit_id,
                         'plan_date'   => $group->first()->plan_date,
-                        'man_w_h'     => $totalManWH,
-                        'sah'         => $totalSah,
                         'plan_target' => $group->sum('plan_target'),
-                        'cal_plan_eff'=> $group->avg('plan_eff'),
-                        'plan_eff'    => $totalManWH > 0 ? round(($totalSah / $totalManWH) * 100, 2) : 0,
+                        'plan_eff'=> $group->avg('plan_eff'),
                     ];
-                });*/
-            
-            // dd($planDateUnit);
+                });
             
             $productData = DB::table('pt_sewing_daily_line_targets as a')
                 ->leftJoin('daily_productions as d', 'd.pt_daily_line_target_id', '=', 'a.id')
@@ -2021,29 +1991,28 @@ class GroupStatusController extends Controller
 
                     $planEff = 0;
                     $planTarget = 0;
+                    // dd($planData);
+                    if ($planData) {
+                        if ($isMtd) {
+                            // For MTD: aggregate all available plan data for the unit
+                            $unitPlans = $planData->where('unit_id', $unitId);
 
-                    // if ($planData) {
-                    //     if ($isMtd) {
-                    //         // For MTD: aggregate all available plan data for the unit
-                    //         $unitPlans = $planData->where('unit_id', $unitId);
-                    //         $planManWH = $unitPlans->sum('man_w_h');
-                    //         $planSah = $unitPlans->sum('sah');
+                            $planEff = $unitPlans->avg('plan_eff');
+                            $planTarget = $unitPlans->sum('plan_target');
+                        } elseif ($date) {
+                            // For daily: use unitId_date key
+                            $planKey = "{$unitId}_{$date}";
+                            $plan = $planData[$planKey] ?? null;
 
-                    //         $planEff = $planManWH > 0 ? round(($planSah / $planManWH) * 100, 2) : 0;
-                    //         $planTarget = $unitPlans->sum('plan_target');
-                    //     } elseif ($date) {
-                    //         // For daily: use unitId_date key
-                    //         $planKey = "{$unitId}_{$date}";
-                    //         $plan = $planData[$planKey] ?? null;
-
-                    //         $planEff = $plan['plan_eff'] ?? 0;
-                    //         $planTarget = $plan['plan_target'] ?? 0;
-                    //     }
-                    // }
+                            $planEff = $plan['plan_eff'] ?? 0;
+                            $planTarget = $plan['plan_target'] ?? 0;
+                        }
+                    }
 
                     return [
                         'total_man_hrs'     => round($totalManHrs),
-                        'avg_w_h'           => round($group->avg('avg_w_h'), 2),
+                        // 'avg_w_h'           => round($group->avg('avg_w_h'), 2),
+                        'avg_w_h'           => round($totalManHrs/$group->sum('actual_man_power'), 2),
                         'avg_man_hrs'       => round($group->avg('total_man_hrs')),
                         'number_worker'     => round($group->sum('actual_man_power')),
                         'avg_number_worker' => round($group->avg('avg_w_h'), 2),
@@ -2053,14 +2022,14 @@ class GroupStatusController extends Controller
                         'actual_eff'        => $totalManHrs > 0 ? round(($totalSah / $totalManHrs) * 100, 2) : 0,
                         'plan_sah'          => round($group->sum('plan_sah'), 2),
                         'plan_man_w_h'          => round($group->sum('plan_man_w_h'), 2),
-                        'plan_eff'          => $group->sum('plan_sah')>0&&$group->sum('plan_man_w_h')?(round(($group->sum('plan_sah')/$group->sum('plan_man_w_h'))*100, 2)):0,
-                        'plan_target'       => round($group->sum('plan_target'), 2),
+                        // 'plan_eff'          => $group->sum('plan_sah')>0&&$group->sum('plan_man_w_h')?(round(($group->sum('plan_sah')/$group->sum('plan_man_w_h'))*100, 2)):0,
+                        // 'plan_target'       => round($group->sum('plan_target'), 2),
+                        'plan_eff'          => round($planEff, 2),
+                        'plan_target'       => round($planTarget, 2),
                     ];
                 });
             };
             
-            // $day = $groupData($productData->where('production_date', $endDate));
-            // $mtd = $groupData($productData);
             $day = $groupData(
                 $productData->where('production_date', $endDate),
                 $planDateUnit,
@@ -2114,6 +2083,8 @@ class GroupStatusController extends Controller
                 $id => [
                     'unit_id' => $id,
                     'daily_man_hrs' => $day[$id]['total_man_hrs'] ?? 0,
+                    'daily_prod_qty' => $day[$id]['prod_qty'] ?? 0,
+                    'mtd_prod_qty' => $mtd[$id]['prod_qty'] ?? 0,
                     'mtd_man_hrs' => $mtd[$id]['total_man_hrs'] ?? 0,
                     'daily_number_worker' => $day[$id]['number_worker'] ?? 0,
                     'mtd_number_worker' => $mtd[$id]['number_worker'] ?? 0,
@@ -2129,6 +2100,8 @@ class GroupStatusController extends Controller
                     'mtd_actual_sah' => $mtd[$id]['sah'] ?? 0,
                     'daily_plan_eff' => $day[$id]['plan_eff'] ?? 0,
                     'mtd_plan_eff' => $mtd[$id]['plan_eff'] ?? 0,
+                    'daily_plan_target' => $day[$id]['plan_target'] ?? 0,
+                    'mtd_plan_target' => $mtd[$id]['plan_target'] ?? 0,
                 ]
             ]);
             $data['date_wise'] = $dateUnitWiseEff;
@@ -2139,7 +2112,46 @@ class GroupStatusController extends Controller
         }
     }
 
-    public function getEffPlan($params)
+    public function getEffDataFromPlan($params)
+    {
+        $unitIds = $params['unit'] ?? [];
+        $startDate = $params['startDate'];
+        $endDate = $params['endDate'];
+
+        $data = DB::table('line_loading_plan_edge as llpe')
+            ->select(
+                // 'llpe.line',
+                'llpe.unit_id',
+                'llte.plan_date',
+                DB::raw('SUM(plan_target) as plan_target'),
+                DB::raw('AVG(plan_eff) as plan_eff'),
+                
+                DB::raw('CONCAT_WS("_", llpe.unit_id, llte.plan_date) as unit_date')
+            )
+            ->leftJoin('line_loading_target_edge as llte', 'llpe.id', '=', 'llte.line_loading_id')
+            ->whereIn('llpe.unit_id', $unitIds)
+            ->whereBetween('llte.plan_date', [$startDate, $endDate])
+            ->whereNotIn('llpe.line_id', [406, 644, 645, 646])
+            ->groupBy('llpe.unit_id', 'llte.plan_date', 'llpe.line_id')
+            ->get();
+        return $data;
+        dd($data);
+        $planDateUnit = collect($data)->groupby('unit_date', true)
+            ->map(function($q){
+                return [
+                    'unit_id' => $q->pluck('unit_id')->first(),
+                    'plan_date' => $q->pluck('plan_date')->first(),
+                    'man_w_h' => $q->sum('man_w_h'),
+                    'sah' => $q->sum('sah'),
+                    'plan_target' => $q->sum('plan_target'),
+                    'cal_plan_eff' => $q->avg('plan_eff'),
+                    'plan_eff' => round(($q->sum('sah')/$q->sum('man_w_h'))*100, 2),
+                ];
+            });
+
+        return $planDateUnit;
+    }
+    public function getEffPlanCalculate($params)
     {
         $unitIds = $params['unit'] ?? [];
         $startDate = $params['startDate'];

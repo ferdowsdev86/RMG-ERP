@@ -113,7 +113,7 @@
                                                     </div>
                                                     <div class="panel-body text-center"
                                                         style="padding-top: 5px;height: 40px;"><b
-                                                            style="font-size:15px;" v-text="`${numberFormat(input_field.total_sah_for_efficienct / totalDayHrs(input_field.data, false) * 100, 2, '.', ',')}%`"></b>
+                                                            style="font-size:15px;" v-text="`${input_field.total_day_avg_eff}%`"></b>
                                                     </div>
                                                 </div>
                                             </div>
@@ -223,131 +223,136 @@
 
                     <div class="table-responsive">
                         <div class="col-md-12 text-right">
-                            <a type="button" class="btn btn-success btn-sm"
+                            <button type="button" class="btn btn-sm btn-primary" @click="excelDownload"><i class="fa fa-file-excel-o"></i></button>
+                            <!-- <a type="button" class="btn btn-success btn-sm"
                                 :href="'/ind_eng/top_sheet_excel_data/' + fields.unit_id + '/' + fields.production_date"
                                 tabindex="0" style="color: white;" target="_blank">
                                 <i class="fa fa-file-excel-o"></i>
-                            </a>
+                            </a> -->
                         </div>
-                        <table class="table table-hover table-bordered table-sm">
-                            <thead>
-                                <tr class="sticky-top">
-                                    <th scope="col" class="t_head" rowspan="2">Floor</th>
-                                    <th scope="col" class="t_head" rowspan="2">Present MP</th>
-                                    <th scope="col" class="t_head" colspan="2">W. Hour</th>
-                                    <th scope="col" class="t_head" colspan="3">Day Qty.</th>
-                                    <th scope="col" class="t_head" colspan="3">Month Qty</th>
-                                    <th scope="col" class="t_head" colspan="4">SAH Status</th>
-                                    <th scope="col" class="t_head" colspan="2">Man Hours</th>
-                                    <th scope="col" class="t_head" colspan="2">Efficiency (%)</th>
-                                    <th scope="col" class="t_head" colspan="3">Profit/Loss</th>
-                                </tr>
-                                <tr class="sticky-top">
-                                    <th scope="col" class="t_head">Day</th>
-                                    <th scope="col" class="t_head">MTD</th>
-                                    <th scope="col" class="t_head">Plan Tgt.</th>
-                                    <th scope="col" class="t_head">Output</th>
-                                    <th scope="col" class="t_head">Devi.</th>
-                                    <th scope="col" class="t_head">MTD Plan</th>
-                                    <th scope="col" class="t_head">MTD Output</th>
-                                    <th scope="col" class="t_head">MTD Devi.</th>
-                                    <th scope="col" class="t_head">Plan Day SAH</th>
-                                    <th scope="col" class="t_head">Day Achieve SAH</th>
-                                    <th scope="col" class="t_head">Plan MTD SAH</th>
-                                    <th scope="col" class="t_head">MTD Achieve SAH</th>
-                                    <th scope="col" class="t_head">Day Hours</th>
-                                    <th scope="col" class="t_head">MTD Hours</th>
-                                    <th scope="col" class="t_head">Day%</th>
-                                    <th scope="col" class="t_head">MTD %</th>
-                                    <th scope="col" class="t_head">Earn MTD</th>
-                                    <th scope="col" class="t_head">Cost MTD</th>
-                                    <th scope="col" class="t_head">P/L- MTD</th>
+                        <div id="printArea">
+                            <table class="table table-hover table-bordered table-sm" border="1">
+                                <thead>
+                                    <tr class="sticky-top">
+                                        <th scope="col" class="t_head" rowspan="2">Floor</th>
+                                        <th scope="col" class="t_head" rowspan="2">Present MP</th>
+                                        <th scope="col" class="t_head" colspan="2">W. Hour</th>
+                                        <th scope="col" class="t_head" colspan="3">Day Qty.</th>
+                                        <th scope="col" class="t_head" colspan="3">Month Qty</th>
+                                        <th scope="col" class="t_head" colspan="4">SAH Status</th>
+                                        <th scope="col" class="t_head" colspan="2">Man Hours</th>
+                                        <th scope="col" class="t_head" colspan="2">Efficiency (%)</th>
+                                        <th scope="col" class="t_head" colspan="3">Profit/Loss</th>
+                                    </tr>
+                                    <tr class="sticky-top">
+                                        <th scope="col" class="t_head">Day</th>
+                                        <th scope="col" class="t_head">MTD</th>
+                                        <th scope="col" class="t_head">Plan Tgt.</th>
+                                        <th scope="col" class="t_head">Output</th>
+                                        <th scope="col" class="t_head">Devi.</th>
+                                        <th scope="col" class="t_head">MTD Plan</th>
+                                        <th scope="col" class="t_head">MTD Output</th>
+                                        <th scope="col" class="t_head">MTD Devi.</th>
+                                        <th scope="col" class="t_head">Plan Day SAH</th>
+                                        <th scope="col" class="t_head">Day Achieve SAH</th>
+                                        <th scope="col" class="t_head">Plan MTD SAH</th>
+                                        <th scope="col" class="t_head">MTD Achieve SAH</th>
+                                        <th scope="col" class="t_head">Day Hours</th>
+                                        <th scope="col" class="t_head">MTD Hours</th>
+                                        <th scope="col" class="t_head">Day%</th>
+                                        <th scope="col" class="t_head">MTD %</th>
+                                        <th scope="col" class="t_head">Earn MTD</th>
+                                        <th scope="col" class="t_head">Cost MTD</th>
+                                        <th scope="col" class="t_head">P/L- MTD</th>
 
-
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-if="input_field.data.length == 0">
-                                    <td colspan="21">No Data Found!</td>
-                                </tr>
-                                <template v-for="(item, line_index) in input_field.data">
-                                    <tr>
-                                        <th scope="row">{{ item.hr_floor_name }}</th>
-                                        <td>{{ item.present_mp }}</td>
-                                        <!-- <td>{{ numberFormat(parseFloat(item.day_man_hrs) / parseFloat(item.present_mp), 2, '.', ',')  }}</td> -->
-                                        <td>{{ numberFormat(parseFloat(item.day_man_hrs_in_floor), 2, '.', ',') }}</td>
-                                        <td>{{ item.monthly_day_working_hour }}</td>
-                                        <td>{{ numberFormat(summary.floor_plan_target[item.hr_floor_id], 0, '.', ',') }}</td>
-                                        <td>{{ numberFormat(item.output_qty, 0, '.', ',') }}</td>
-                                        <td
-                                            :class="(parseFloat(item.output_qty == null || isNaN(item.output_qty) ? 0 : parseFloat(item.output_qty)) - parseFloat(item.plan_target == null || isNaN(item.plan_target) ? 0 : parseFloat(item.plan_target))) < 0 ? 'text-danger' : 'text-success'">
-                                            {{
-                                                numberFormat(parseFloat(item.output_qty == null || isNaN(item.output_qty) ? 0 :
-                                                    parseFloat(item.output_qty)) -
-                                                parseFloat(item.plan_target == null || isNaN(item.plan_target) ? 0 :
-                                                    parseFloat(item.plan_target)), 0, '.', ',')
-                                            }}
-                                        </td>
-                                        <td>{{ numberFormat(item.monthly_plan_target, 0, '.', ',') }}</td>
-                                        <td>{{ numberFormat(item.monthly_output_qty, 0, '.', ',') }}</td>
-                                        <td
-                                            :class="(parseFloat(item.monthly_output_qty == null || isNaN(item.monthly_output_qty) ? 0 : parseFloat(item.monthly_output_qty)) - parseFloat(item.monthly_plan_target == null || isNaN(item.monthly_plan_target) ? 0 : parseFloat(item.monthly_plan_target))) < 0 ? 'text-danger' : 'text-success'">
-                                            {{ numberFormat(parseFloat(item.monthly_output_qty == null || isNaN(item.monthly_output_qty) ? 0
-                                                : parseFloat(item.monthly_output_qty)) - parseFloat(item.monthly_plan_target == null
-                                                    || isNaN(item.monthly_plan_target) ? 0 : parseFloat(item.monthly_plan_target)), 0, '.', ',') }}
-                                        </td>
-                                        <td>{{ numberFormat(summary.floor_plan_sah[item.hr_floor_id], 2, '.', ',') }}</td>
-                                        <td>{{ numberFormat(item.day_achieve_sah, 2, '.', ',') }}</td>
-                                        <td>{{ numberFormat(item.monthly_plan_day_sah, 2, '.', ',') }}</td>
-                                        <td>{{ numberFormat(item.monthly_day_achieve_sah, 2, '.', ',') }}</td>
-                                        <td>{{ numberFormat(item.day_man_hrs, 2, '.', ',') }}</td>
-                                        <td>{{ numberFormat(item.monthly_day_man_hrs, 2, '.', ',') }}</td>
-                                        <td>
-                                            {{ parseFloat(item.day_man_hrs) > 0 ? numberFormat(parseFloat(item.eff_day), 2, '.', ',') : 0.0 }}%
-                                        </td>
-                                        <td>
-                                            {{ parseFloat(item.monthly_day_man_hrs) > 0 ? numberFormat((parseFloat(item.monthly_day_achieve_sah) / parseFloat(item.monthly_day_man_hrs)) * 100, 2, '.', ',') : 0.0 }}%
-                                        </td>
-                                        <td>{{ numberFormat(item.earn_mtd, 2, '.', ',') }}</td>
-                                        <td>{{ numberFormat(item.cost_mtd, 2, '.', ',') }}</td>
-                                        <td
-                                            :class="(parseFloat(item.earn_mtd == null || isNaN(item.earn_mtd) ? 0 : parseFloat(item.earn_mtd)) - parseFloat(item.cost_mtd == null || isNaN(item.cost_mtd) ? 0 : parseFloat(item.cost_mtd))) < 0 ? 'text-danger' : 'text-success'">
-                                            {{
-                                                numberFormat(parseFloat(parseFloat(item.earn_mtd == null || isNaN(item.earn_mtd) ? 0 :
-                                                    parseFloat(item.earn_mtd)) -
-                                                    parseFloat(item.cost_mtd == null || isNaN(item.cost_mtd) ? 0 :
-                                                        parseFloat(item.cost_mtd))), 2, '.', ',')
-                                            }}
-                                        </td>
 
                                     </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-if="input_field.data.length == 0">
+                                        <td colspan="21">No Data Found!</td>
+                                    </tr>
+                                    <template v-for="(item, line_index) in input_field.data">
+                                        <tr>
+                                            <th scope="row">{{ item.hr_floor_name }}</th>
+                                            <td>{{ item.present_mp }}</td>
+                                            <!-- <td>{{ numberFormat(parseFloat(item.day_man_hrs) / parseFloat(item.present_mp), 2, '.', ',')  }}</td> -->
+                                            <td>{{ numberFormat(parseFloat(item.day_man_hrs_in_floor), 2, '.', ',') }}</td>
+                                            <td>{{ item.monthly_day_working_hour }}</td>
+                                            <td>{{ numberFormat(item.plan_target, 0, '.', ',') }}</td>
+                                            <td>{{ numberFormat(item.output_qty, 0, '.', ',') }}</td>
+                                            <td
+                                                :class="(parseFloat(item.output_qty == null || isNaN(item.output_qty) ? 0 : parseFloat(item.output_qty)) - parseFloat(item.plan_target == null || isNaN(item.plan_target) ? 0 : parseFloat(item.plan_target))) < 0 ? 'text-danger' : 'text-success'">
+                                                {{
+                                                    numberFormat(parseFloat(item.output_qty == null || isNaN(item.output_qty) ? 0 :
+                                                        parseFloat(item.output_qty)) -
+                                                    parseFloat(item.plan_target == null || isNaN(item.plan_target) ? 0 :
+                                                        parseFloat(item.plan_target)), 0, '.', ',')
+                                                }}
+                                            </td>
+                                            <td>{{ numberFormat(item.monthly_plan_target, 0, '.', ',') }}</td>
+                                            <td>{{ numberFormat(item.monthly_output_qty, 0, '.', ',') }}</td>
+                                            <td
+                                                :class="(parseFloat(item.monthly_output_qty == null || isNaN(item.monthly_output_qty) ? 0 : parseFloat(item.monthly_output_qty)) - parseFloat(item.monthly_plan_target == null || isNaN(item.monthly_plan_target) ? 0 : parseFloat(item.monthly_plan_target))) < 0 ? 'text-danger' : 'text-success'">
+                                                {{ numberFormat(parseFloat(item.monthly_output_qty == null || isNaN(item.monthly_output_qty) ? 0
+                                                    : parseFloat(item.monthly_output_qty)) - parseFloat(item.monthly_plan_target == null
+                                                        || isNaN(item.monthly_plan_target) ? 0 : parseFloat(item.monthly_plan_target)), 0, '.', ',') }}
+                                            </td>
+                                            <td>{{ numberFormat(item.plan_day_sah, 2, '.', ',') }}</td>
+                                            <td>{{ numberFormat(item.day_achieve_sah, 2, '.', ',') }}</td>
+                                            <td>{{ numberFormat(item.monthly_plan_day_sah, 2, '.', ',') }}</td>
+                                            <td>{{ numberFormat(item.monthly_day_achieve_sah, 2, '.', ',') }}</td>
+                                            <td>{{ numberFormat(item.total_man_hrs, 2, '.', ',') }}</td>
+                                            <td>{{ numberFormat(item.monthly_day_man_hrs, 2, '.', ',') }}</td>
+                                            <td>
+                                                {{ item.eff_day }}%
+                                            </td>
+                                            <td>
+                                                {{ numberFormat(item.eff_mtd, 2, '.', ',') }}%
+                                            </td>
+                                            <td>{{ numberFormat(item.earn_mtd, 2, '.', ',') }}</td>
+                                            <td>{{ numberFormat(item.cost_mtd, 2, '.', ',') }}</td>
+                                            <td
+                                                :class="(parseFloat(item.earn_mtd == null || isNaN(item.earn_mtd) ? 0 : parseFloat(item.earn_mtd)) - parseFloat(item.cost_mtd == null || isNaN(item.cost_mtd) ? 0 : parseFloat(item.cost_mtd))) < 0 ? 'text-danger' : 'text-success'">
+                                                {{
+                                                    numberFormat(parseFloat(parseFloat(item.earn_mtd == null || isNaN(item.earn_mtd) ? 0 :
+                                                        parseFloat(item.earn_mtd)) -
+                                                        parseFloat(item.cost_mtd == null || isNaN(item.cost_mtd) ? 0 :
+                                                            parseFloat(item.cost_mtd))), 2, '.', ',')
+                                                }}
+                                            </td>
 
-                                </template>
-                                <tr>
-                                    <td style="font-weight: 700;">Total</td>
-                                    <td style="font-weight: 700;" v-text="totalPresentManPower(input_field.data)"></td>
-                                    <td style="font-weight: 700;" v-text="numberFormat(input_field.unit_day_man_hrs, 2, '.', ',')"></td>
-                                    <td style="font-weight: 700;" v-text="totalMtd(input_field.data)"></td>
-                                    <td style="font-weight: 700;" v-text="summary.total_plan_target"></td>
-                                    <td style="font-weight: 700;" v-text="totalOutputQty(input_field.data)"></td>
-                                    <td style="font-weight: 700;" v-html="totalDayDeviation(input_field.data)"></td>
-                                    <td style="font-weight: 700;" v-text="totalMonthlyPlanTarget(input_field.data)"></td>
-                                    <td style="font-weight: 700;" v-text="totalMonthlyOutputQty(input_field.data)"></td>
-                                    <td style="font-weight: 700;" v-html="totalMonthlyDeviation(input_field.data)"></td>
-                                    <td style="font-weight: 700;" v-text="summary.total_plan_sah"></td>
-                                    <td style="font-weight: 700;" v-text="totalDayAchieveSah(input_field.data)"></td>
-                                    <td style="font-weight: 700;" v-text="totalMonthlyPlanSah(input_field.data)"></td>
-                                    <td style="font-weight: 700;" v-text="totalMonthlyAchieveSah(input_field.data)"></td>
-                                    <td style="font-weight: 700;" v-text="totalDayHrs(input_field.data)"></td>
-                                    <td style="font-weight: 700;" v-text="totalMtdHrs(input_field.data)"></td>
-                                    <td style="font-weight: 700;" v-text="`${numberFormat(input_field.total_sah_for_efficienct / totalDayHrs(input_field.data, false) * 100, 2, '.', ',')}%`"></td>
-                                    <td style="font-weight: 700;" v-text="`${numberFormat(totalMonthlyAchieveSah(input_field.data, false) / totalMtdHrs(input_field.data, false) * 100, 2, '.', ',')}%`"></td>
-                                    <td style="font-weight: 700;" v-text="totalEarnMtd(input_field.data)"></td>
-                                    <td style="font-weight: 700;" v-text="totalCostMtd(input_field.data)"></td>
-                                    <td style="font-weight: 700;" v-html="totalPLMtd(input_field.data)"></td>
-                                </tr>
-                            </tbody>
-                        </table>
+                                        </tr>
+
+                                    </template>
+                                    <tr>
+                                        <td style="font-weight: 700;">Total</td>
+                                        <td style="font-weight: 700;" v-text="totalPresentManPower(input_field.data)"></td>
+                                        <td style="font-weight: 700;" v-text="totalPresentManPower(input_field.data) > 0 ? numberFormat(summary.total_day_man_hrs / totalPresentManPower(input_field.data), 2, '.', ',') : 0"></td>
+                                        <td style="font-weight: 700;" v-text="totalMtdManPower(input_field.data) > 0 ? numberFormat(summary.mtd_total_day_man_hrs / totalMtdManPower(input_field.data), 2, '.', ',') : 0"></td>
+                                        <!-- <td style="font-weight: 700;" v-text="totalMtd(input_field.data)"></td> -->
+                                        <td style="font-weight: 700;" v-text="summary.total_plan_target"></td>
+                                        <td style="font-weight: 700;" v-text="totalOutputQty(input_field.data)"></td>
+                                        <td style="font-weight: 700;" v-html="totalDayDeviation(input_field.data)"></td>
+                                        <td style="font-weight: 700;" v-text="totalMonthlyPlanTarget(input_field.data)"></td>
+                                        <td style="font-weight: 700;" v-text="totalMonthlyOutputQty(input_field.data)"></td>
+                                        <td style="font-weight: 700;" v-html="totalMonthlyDeviation(input_field.data)"></td>
+                                        <td style="font-weight: 700;" v-text="summary.total_plan_sah"></td>
+                                        <td style="font-weight: 700;" v-text="totalDayAchieveSah(input_field.data)"></td>
+                                        <td style="font-weight: 700;" v-text="totalMonthlyPlanSah(input_field.data)"></td>
+                                        <td style="font-weight: 700;" v-text="totalMonthlyAchieveSah(input_field.data)"></td>
+                                        <td style="font-weight: 700;" v-text="summary.total_day_man_hrs"></td>
+                                        <td style="font-weight: 700;" v-text="totalMtdHrs(input_field.data)"></td>
+                                        <td style="font-weight: 700;" v-text="`${input_field.total_day_avg_eff}%`"></td>
+                                        <td style="font-weight: 700;" v-text="`${numberFormat(totalMonthlyAchieveSah(input_field.data, false) / totalMtdHrs(input_field.data, false) * 100, 2, '.', ',')}%`"></td>
+                                        <td style="font-weight: 700;" v-text="totalEarnMtd(input_field.data)"></td>
+                                        <td style="font-weight: 700;" v-text="totalCostMtd(input_field.data)"></td>
+                                        <td style="font-weight: 700;" v-html="totalPLMtd(input_field.data)"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
                     </div>
                 </div>
             </div>
@@ -432,8 +437,32 @@ export default {
         },
     },
     methods: {
+        excelDownload() {
+            this.isDownload = true;
+            setTimeout(function() {
+                var myBlob =  new Blob( [$("#printArea").html()] , {type:'application/vnd.ms-excel'});
+                var url = window.URL.createObjectURL(myBlob);
+                var a = document.createElement("a");
+                document.body.appendChild(a);
+                a.href = url;
+                a.download = "TopSheetReport.xls";
+                a.click();
+            }, 200);
+
+            setTimeout(function() { window.URL.revokeObjectURL(url); }, 300);
+
+            let self = this;
+            setTimeout(function() {
+                self.isDownload = false;
+            }, 500);
+        },
+
         totalPresentManPower(data) {
             return Object.values(data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.present_mp) && value.present_mp != null && value.present_mp != "" ? value.present_mp : 0), 0);
+        },
+
+        totalMtdManPower(data) {
+            return Object.values(data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.mtd_present_mp) && value.mtd_present_mp != null && value.mtd_present_mp != "" ? value.mtd_present_mp : 0), 0);
         },
         totalDay(data) {
             // // value.day_man_hrs / value.present_mp

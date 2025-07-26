@@ -108,6 +108,7 @@
                                               <br>
                                               <span class="text-success">{{ item.po_no }}</span>
                                               ({{ item.clr_qty }})
+                                              <p class="nowrap">{{ item.odd }}</p>
                                         </td>
                                         <td>
                                             <div v-if="['C', 'C2P', 'C2S'].includes(item.type)" class="input-group mb-3 input-group-adjust">
@@ -204,6 +205,7 @@
                                               <br>
                                               <span class="text-success">{{ item.po_no }}</span>
                                               ({{ item.clr_qty }})
+                                              <p class="nowrap">{{ item.odd }}</p>
                                         </td>
                                         <td class='text-center'>
                                             <span class="nowrap">{{ item.cutting_qty }} | {{ item.total_cutting}}</span>

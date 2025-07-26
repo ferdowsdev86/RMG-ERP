@@ -196,6 +196,7 @@
 		                                                <option value="5">SMS</option>
 		                                                <option value="7">2nd Quality</option>
 		                                                <option value="9">Excess Quantity</option>
+		                                                <option value="11">Development</option>
 		                                            </select>
 		                                            <label for="ord-type"> Order Type </label>
 		                                        </div>
@@ -772,6 +773,9 @@
 			$("#size_section").show();
 			$("#notice").show();
 			
+		}else if($('#ord-type').val()=='11'){
+            $(".res-quantity-label").removeClass('has-required');
+			
 		}else{
 			$("#size_section").hide();
             $(".sales_contract").val('');
@@ -784,7 +788,7 @@
 		let today = new Date();
 		let minDeliveryDate = new Date(today); // Create a new Date object based on today
 
-		if($('#ord-type').val() == '5' || $('#ord-type').val() == '9'){
+		if($('#ord-type').val() == '5' || $('#ord-type').val() == '9' || $('#ord-type').val() == '11'){
 		    minDeliveryDate.setDate(today.getDate() + 2); // Adjust the minDeliveryDate to 2 days ahead
 		}else{
 			// Add 21 days to the minDeliveryDate

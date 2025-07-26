@@ -38,9 +38,7 @@ class FinanceService
                 if(isset($json_data->random_code)){
                     $entry_check = Entry::whereRandomCode($json_data->random_code)->exists();
                 }
-
-                // dd($entry_check);
-
+                // dd(collect($items)->sum('debit'), collect($items)->sum('credit'));
                 if(!$entry_check){
                     $entry = Entry::create([
                         'code' => $code,
@@ -74,16 +72,15 @@ class FinanceService
                         'is_approved' => 'approved',
                         'random_code' => $random_code
                     ]);
+                    // dd($entry);
 
                     // if($scheduler == ''){
                     //     reviewStatus($entry, true);
                     // }
 
                     // $unit_id = NULL;
+                    // dd($items);
                     foreach($items as $key => $item){
-                        // if(isset($item['cost_centre_id'])){
-                        //     $unit_id = CostCentre::find($item['cost_centre_id'])->hr_unit_id;
-                        // }
                         if($item['debit'] > 0 || $item['credit'] > 0){
                             EntryItem::create([
                                 'entry_id' => $entry->id,
@@ -125,7 +122,8 @@ class FinanceService
                     DB::rollback();
                     return [
                         'success' => false,
-                        'message' => 'Something wrong. l-124'
+                        'message' => 'Something wrong at '. basename(__FILE__) .' and line '.__LINE__,
+                        'random_code' => auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid()
                     ];
                 }
             } catch (\Exception $th) {
@@ -180,7 +178,8 @@ class FinanceService
             'bank_account_id' => $supplier_ledger->bank_account_id,
             'supplier_type' => isset($supplier_ledger->supplier_type) ? $supplier_ledger->supplier_type : 2,
             'entry_id' => $entry_id,
-            'coa_id' => $coa_id
+            'coa_id' => isset($supplier_ledger->coa_id) ? $supplier_ledger->coa_id : $coa_id,
+            'entry_item_id' => isset($supplier_ledger->entry_item_id) ? $supplier_ledger->entry_item_id : NULL
         ]);
     }
 

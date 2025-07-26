@@ -265,13 +265,41 @@ class AjaxSearchController extends Controller
         return response()->json($data);
     }
 
+    public function styleWiseColorInfo(int $stl_id){
+        $data['po_colors'] = [];
+        $data['stl_colors'] = [];
+        $po_color = DB::table('mr_purchase_order as po')
+        ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+        ->join('mr_material_color as c','po.clr_id','c.clr_id')
+        ->selectRaw("c.clr_id, clr_name as color_name, clr_addt_name, CONCAT_WS(' | ',REPLACE(REPLACE(clr_name, ',', ''),'+',''),REPLACE(REPLACE(clr_addt_name, ',', ''),'+',''), ' (PO Color)') as clr_name")
+        ->where('o.mr_style_stl_id',$stl_id)
+        ->whereNotNull('c.clr_name')
+        ->groupBy('c.clr_id')
+        ->get();
+
+        if(count($po_color) > 0){
+            $data['po_colors'] = $po_color;
+        } else {
+            $data['stl_colors'] = DB::table('mr_style_color as sc')
+            ->join('mr_material_color as c','sc.clr_id','c.clr_id')
+            ->selectRaw("c.clr_id, clr_name as color_name, clr_addt_name,CONCAT_WS(' | ',REPLACE(REPLACE(clr_name, ',', ''),'+',''),REPLACE(REPLACE(clr_addt_name, ',', ''),'+',''), ' (Style Color)') as clr_name")
+            ->where('sc.stl_id',$stl_id)
+            ->whereNotNull('c.clr_name')
+            ->groupBy('c.clr_id')
+            ->get();
+        }
+
+        return response()->json($data);
+    }
+
     public function orderByrSearch(Request $request)
-    {
+    {        
+        $b_id = isset($request->b_id) ? (int) $request->b_id : '';
         $query = DB::table('mr_order_entry as o')
             ->join('mr_style as s','o.mr_style_stl_id','s.stl_id');
 
-        if (isset($request->b_id)) {
-            $buyers = in_array(intval($request->b_id), MrBuyer::$orderShareGroup) ? MrBuyer::$orderShareGroup : [$request->b_id];
+        if ($b_id) {
+            $buyers = in_array($b_id, MrBuyer::$orderShareGroup) ? MrBuyer::$orderShareGroup : [$request->b_id];
             $query->whereIn('o.mr_buyer_b_id',$buyers);
         }
 

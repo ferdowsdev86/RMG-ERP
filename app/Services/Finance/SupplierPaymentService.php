@@ -136,6 +136,7 @@ class SupplierPaymentService
                     $bill = (Object)[];
                     $bill->id =  $item->id;
                     $bill->unit =  $item->unit->hr_unit_name;
+                    $bill->unit_id =  $item->unit->hr_unit_id;
                     $bill->bill_type = 'Sub Contract';
                     $bill->cost_center_id =  $item->costcenter->id;
                     $bill->invoice_no =  $item->invoice_no;
@@ -199,6 +200,7 @@ class SupplierPaymentService
                 $bill = (Object)[];
                 $bill->id =  $item->id;
                 $bill->unit =  $item->relPurchaseOrder->unit->hr_unit_name;
+                $bill->unit_id =  $item->relPurchaseOrder->unit->hr_unit_id;
                 $bill->po_id =  $item->purchase_order_id;
                 $bill->cost_center_id =  $item->relPurchaseOrder->cost_centre_id;
                 $bill->po_no =  $item->relPurchaseOrder->reference_no;
@@ -265,6 +267,7 @@ class SupplierPaymentService
         }
         
         $po_ids = collect($request->bills)->pluck('po_id')->unique();
+        $unit_ids = collect($request->bills)->pluck('unit_id')->unique();
         $existing_cheque = $request->existing_cheque;
         // dd($po_ids);
         $cq_project = DB::table('pms.purchase_orders')->whereIn('id', $po_ids)->where('project_id', '>', 0)->get();
@@ -361,7 +364,9 @@ class SupplierPaymentService
                         'credit' => 0,
                         'narration' => 'SUPPLIER ADV ADJ :: '. $supplier_name,
                         'type' => 'advance-adjustment',
-                        'source' => null
+                        'source' => null,
+                        'supplier_id' => $request->supplier_id,
+                        'supplier_type' => 2
                     ];
 
                     $items[] = [
@@ -371,7 +376,9 @@ class SupplierPaymentService
                         'credit' => $request->sub_total_amount,
                         'narration' => 'SUPPLIER ADV ADJ :: '. $supplier_name,
                         'type' => 'advance-adjustment',
-                        'source' => null
+                        'source' => null,
+                        'supplier_id' => $request->supplier_id,
+                        'supplier_type' => 2
                     ];
 
                     //dd($request->bills);
@@ -434,7 +441,6 @@ class SupplierPaymentService
                     $journal = saveLedgerEntries($jType, date('Y-m-d',strtotime($request->date_time)), 1, '', $request->notes, $items,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id), $json_data);
 
                     if($journal['success'] == true){
-                        DB::commit();
                         $data['entry'][] = $journal['entry']->id;
                         $data['status'] = 'success';
                         $data['message'] = 'Data has been saved successfully';
@@ -443,61 +449,44 @@ class SupplierPaymentService
                             'code' => $journal['entry']->code
                         ];
 
-                        $items = EntryItem::whereEntryId($journal['entry']->id);
-                        $items = $items->first();
-
-                        $supplier_ledger = SupplierLedgers::create([
-                            'supplier_id' => $request->supplier_id,
-                            'supplier_payment_id' => 0,
-                            'date' => date('Y-m-d',strtotime($request->date_time)),
-                            'exchange_rate_id' => $exchangeRateId,
-                            'opening_balance' => 0,
-                            'debit' => $advance_adj_amount,
-                            'credit' => 0,
-                            'closing_balance' => 0,
-                            'payment_type' => strtolower(str_replace(' & ','-',$request->payment_type)),
-                            'payment_details' => 'Advance Adjustment',
-                            'notes' => $request->notes,
-                            'bank_account_id' => $request->bank_account_id ?? 0,
-                            'supplier_type' => 2,
-                            'entry_id' => $journal['entry']->id,
-                            'created_by' => auth()->user()->id,
-                            'created_at' => date('Y-m-d H:i:s'),
-                            'coa_id' => $items && $items->debit_credit == 'D' ? $items->chart_of_account_id : NULL
-                        ]);
-
-                        $supplier_ledger = SupplierLedgers::create([
-                            'supplier_id' => $request->supplier_id,
-                            'supplier_payment_id' => 0,
-                            'date' => date('Y-m-d',strtotime($request->date_time)),
-                            'exchange_rate_id' => $exchangeRateId,
-                            'opening_balance' => 0,
-                            'debit' => 0,
-                            'credit' => $advance_adj_amount,
-                            'closing_balance' => 0,
-                            'payment_type' => strtolower(str_replace(' & ','-',$request->payment_type)),
-                            'payment_details' => 'Advance Adjustment',
-                            'notes' => $request->notes,
-                            'bank_account_id' => $request->bank_account_id ?? 0,
-                            'supplier_type' => 2,
-                            'entry_id' => $journal['entry']->id,
-                            'created_by' => auth()->user()->id,
-                            'created_at' => date('Y-m-d H:i:s'),
-                            'coa_id' => $items && $items->debit_credit == 'C' ? $items->chart_of_account_id : NULL
-                        ]);
-
-                        if(!$supplier_ledger){
-                            DB::rollback();
-                            $data['message'] = 'Failed to create supplier ledger';
-                            return $data;
+                        $items = EntryItem::whereEntryId($journal['entry']->id)->get();
+                        // dd($items);
+                        foreach($items as $item){
+                            $supplier_ledger = SupplierLedgers::create([
+                                'supplier_id' => $request->supplier_id,
+                                'supplier_payment_id' => 0,
+                                'date' => date('Y-m-d',strtotime($request->date_time)),
+                                'exchange_rate_id' => $exchangeRateId,
+                                'opening_balance' => 0,
+                                'debit' => $item->debit_credit == 'D' ? $item->amount : 0,
+                                'credit' => $item->debit_credit == 'C' ? $item->amount : 0,
+                                'closing_balance' => 0,
+                                'payment_type' => strtolower(str_replace(' & ','-',$request->payment_type)),
+                                'payment_details' => 'Advance Adjustment',
+                                'notes' => $request->notes,
+                                'bank_account_id' => $request->bank_account_id ?? 0,
+                                'supplier_type' => 2,
+                                'entry_id' => $journal['entry']->id,
+                                'created_by' => auth()->user()->id,
+                                'created_at' => date('Y-m-d H:i:s'),
+                                'coa_id' => $item->debit_credit == 'D' ? $item->chart_of_account_id : ($item->debit_credit == 'C' ? $item->chart_of_account_id : NULL)
+                            ]); 
+                            
+                            if(!$supplier_ledger){
+                                DB::rollback();
+                                $data['message'] = 'Failed to create supplier ledger';
+                                return $data;
+                            }
                         }
-                    }else{
+
+                        DB::commit();
+                    } else {
                         DB::rollback();
                         $data['message'] = 'Failed to create journal';                        
                     }
-
+                    
                     return $data;
-                }                
+                }
 
                 $json_data = (object)[
                     'source_point' => 'SUPPLIER PAYMENT',
@@ -513,9 +502,8 @@ class SupplierPaymentService
                     'subject_id' => null,
                     'subject_type' => 'supplier-payment'
                 ];
-                // dd($bill_type);
-                if($bill_type == 'PO Advance')
-                {
+                
+                if($bill_type == 'PO Advance'){
                     $debit_account = (isset($supplier->advance_account_id) && $supplier->advance_account_id > 0 ? $supplier->advance_account_id : $accountDefaultSettings['supplier_advance_account']);
 
                     if($cq_project->count() > 0){

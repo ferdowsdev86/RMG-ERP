@@ -199,7 +199,8 @@
                             <td>Total</td>
                             <td>{{ totalPresentManPower($details_data['data']) }}</td>
                             <td>{{ totalPresentManPower($details_data['data']) > 0 ? number_format($details_data['summary']['total_day_man_hrs'] / totalPresentManPower($details_data['data']), 2, '.', ',') : 0 }}</td>
-                            <td>{{ number_format(totalMtd($details_data['data']), 2, '.', ',') }}</td>
+                            <td>{{ mtdPresentManPower($details_data['data']) > 0 ? number_format($details_data['summary']['mtd_total_day_man_hrs'] / mtdPresentManPower($details_data['data']), 2, '.', ',') : 0 }}</td>
+                            <!-- <td>{{ number_format(totalMtd($details_data['data']), 2, '.', ',') }}</td> -->
                             <td>{{ $details_data['summary']['total_plan_target'] }}</td>
                             <td>{{ totalOutputQty($details_data['data']) }}</td>
                             <td class="{{ (totalOutputQty($details_data['data'], false) - $details_data['summary']['total_plan_target']) < 0 ? 'text-danger' : 'text-success' }}">{{ totalDayDeviation($details_data['data']) }}</td>
@@ -231,6 +232,10 @@
     @php
         function totalPresentManPower($data) {
             return array_reduce($data, fn($carry, $item) => $carry + (!is_numeric($item['present_mp']) || $item['present_mp'] === null || $item['present_mp'] === "" ? 0 : (int)$item['present_mp']), 0);
+        }
+
+        function mtdPresentManPower($data) {
+            return array_reduce($data, fn($carry, $item) => $carry + (!is_numeric($item['mtd_present_mp']) || $item['mtd_present_mp'] === null || $item['mtd_present_mp'] === "" ? 0 : (int)$item['mtd_present_mp']), 0);
         }
 
         function totalMtd($data, $isNumFormat = true) {

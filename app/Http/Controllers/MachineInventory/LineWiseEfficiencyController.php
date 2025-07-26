@@ -731,7 +731,7 @@ class LineWiseEfficiencyController extends Controller
         $lineManHrs = [];
         $output = [];
 
-        $x = $productionData->map(function ($item) use (&$lineSah, &$output, $lineNDateWiseSMVs, $fields) {
+        $x = $productionData->map(function ($item) use (&$lineSah, &$output, $lineNDateWiseSMVs, $fields, &$costingSah) {
             // Working with line OUTPUT
             if (!isset($output[$item->hr_line_id])) {
                 $output[$item->hr_line_id] = 0;
@@ -763,15 +763,22 @@ class LineWiseEfficiencyController extends Controller
             }
             $lineSah[$item->hr_line_id] += $item->sah;
 
+
+            // Working with line SAH
+            if (!isset($costingSah[$item->hr_line_id])) {
+                $costingSah[$item->hr_line_id] = 0;
+            }
+            $costingSah[$item->hr_line_id] += $item->stl_smv * $item->total_prod_qty > 0 ? ($item->stl_smv * $item->total_prod_qty) / 60 : 0;
+
             return $item;
         })->groupBy(['hr_floor_id', 'hr_line_id']);
         // dd($x);
 
         $returnableData = [];
-        $x->map(function ($item) use (&$returnableData, $line_loading_plan, $lineSah, $output) {
+        $x->map(function ($item) use (&$returnableData, $line_loading_plan, $lineSah, $output, $costingSah) {
 
             
-            $item->map(function ($_item) use (&$returnableData, $line_loading_plan, $lineSah, $output) {
+            $item->map(function ($_item) use (&$returnableData, $line_loading_plan, $lineSah, $output, $costingSah) {
                 $x = $_item->first();
 
                 if (!isset($returnableData[$x->hr_floor_id])) {
@@ -799,6 +806,10 @@ class LineWiseEfficiencyController extends Controller
                     $returnableData[$x->hr_floor_id][$x->hr_line_id]['sah'] = $lineSah[$x->hr_line_id];
                 }
 
+                if (!isset($returnableData[$x->hr_floor_id][$x->hr_line_id]['costing_sah'])) {
+                    $returnableData[$x->hr_floor_id][$x->hr_line_id]['costing_sah'] = $costingSah[$x->hr_line_id];
+                }
+
                 // $returnableData[$x->hr_floor_id][$x->hr_line_id]['sah'] += $x->sah;
                 
                 if (!isset($returnableData[$x->hr_floor_id][$x->hr_line_id]['output_qty'])) {
@@ -810,7 +821,7 @@ class LineWiseEfficiencyController extends Controller
         });
         $returnableData = collect($returnableData)->map(function ($item) {
             return collect($item)->map(function($_item) {
-                $_item['efficiency_percentage'] = ($_item['sah'] / $_item['total_man_hrs']) * 100;
+                $_item['efficiency_percentage'] = $_item['total_man_hrs'] > 0 ? ($_item['sah'] / $_item['total_man_hrs']) * 100 : 0;
                 return collect($_item);
             })->values();
         })->values();

@@ -997,6 +997,9 @@ class DayEfficiencyController extends Controller
         $lineSah = [];
         $lineManHrs = [];
         $productionData = $productionData->map(function ($item) use ($fields, $lineNDateWiseSMVs, $productionByLine, $cpm, $lineWisePOQty, $line_loading_plan, &$lineSah, &$lineManHrs, &$costingSah) {
+            $item->floor_serial = (int)$item->floor_serial;
+            $item->line_serial = (int)$item->line_serial;
+
             if (!isset($lineManHrs[$item->hr_line_id])) {
                 $lineManHrs[$item->hr_line_id] = $item->total_man_hrs;
             }
@@ -1071,7 +1074,10 @@ class DayEfficiencyController extends Controller
             $item->costing_sah = round($costingSah[$item->hr_line_id], 2);
 
             return collect($item)->toArray();
-        })->groupBy('hr_line_id');
+        })->sortBy(function ($item) {
+            return $item['line_serial'];
+        })
+        ->groupBy('line_serial');
 
         $unitName = '-';
         switch ($fields->unit_id) {
@@ -1109,6 +1115,8 @@ class DayEfficiencyController extends Controller
             return $item->avg('costing_sah');
         })->sum();
 
+        // dd($productionData);
+
         return [
             'summary' => [
                 'number_worker' => $totalNumberWorker,
@@ -1119,8 +1127,8 @@ class DayEfficiencyController extends Controller
                 // 'plan_efficiency' => round(($totalPlanSah / $totalPlanManHrs) * 100, 2),
                 'plan_efficiency' => round($line_loading_plan->avg('plan_eff'), 2),
                 // 'plan_efficiency_c' => round(($totalCostingSah / $totalPlanManHrs) * 100, 2),
-                'stl_smv' => round(($totalCostingSah * 60) / $totalProduction, 2),
-                'production_smv' => round(($totalAchieveSah * 60) / $totalProduction, 2),
+                'stl_smv' => $totalProduction > 0 ? round(($totalCostingSah * 60) / $totalProduction, 2) : 0,
+                'production_smv' => $totalProduction > 0 ? round(($totalAchieveSah * 60) / $totalProduction, 2): 0,
                 // 'costing_sah' => $costingSah,
                 // 'line_sah' => collect($lineSah)->toArray(),
                 // 'line_man_hrs' => collect($lineManHrs)->toArray(),

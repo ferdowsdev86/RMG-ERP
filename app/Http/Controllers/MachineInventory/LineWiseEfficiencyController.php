@@ -730,8 +730,17 @@ class LineWiseEfficiencyController extends Controller
         $lineSah = [];
         $lineManHrs = [];
         $output = [];
+        $planEffByFloor = [];
 
-        $x = $productionData->map(function ($item) use (&$lineSah, &$output, $lineNDateWiseSMVs, $fields, &$costingSah) {
+        $x = $productionData->map(function ($item) use (&$lineSah, &$output, $lineNDateWiseSMVs, $fields, &$costingSah, &$planEffByFloor, $line_loading_plan) {
+            if (!isset($planEffByFloor[$item->hr_floor_id])) {
+                $planEffByFloor[$item->hr_floor_id] = [];
+            }
+
+            if (!isset($planEffByFloor[$item->hr_floor_id][$item->hr_line_id])) {
+                $planEffByFloor[$item->hr_floor_id][$item->hr_line_id] = !empty($line_loading_plan[$item->hr_line_id]) ? $line_loading_plan[$item->hr_line_id] : 0;
+            }
+            
             // Working with line OUTPUT
             if (!isset($output[$item->hr_line_id])) {
                 $output[$item->hr_line_id] = 0;
@@ -772,7 +781,12 @@ class LineWiseEfficiencyController extends Controller
 
             return $item;
         })->groupBy(['hr_floor_id', 'hr_line_id']);
-        // dd($x);
+
+        $planEffByFloor = collect($planEffByFloor)->map(function ($item) {
+            return round(collect($item)->avg('plan_eff'), 2);
+        })->toArray();
+
+        // dd($planEffByFloor);
 
         $returnableData = [];
         $x->map(function ($item) use (&$returnableData, $line_loading_plan, $lineSah, $output, $costingSah) {
@@ -816,7 +830,7 @@ class LineWiseEfficiencyController extends Controller
                     $returnableData[$x->hr_floor_id][$x->hr_line_id]['output_qty'] =$output[$x->hr_line_id];
                 }
                 
-                // $returnableData[$x->hr_floor_id][$x->hr_line_id]['output_qty'] = $output[$x->hr_line_id];
+                $returnableData[$x->hr_floor_id][$x->hr_line_id]['hr_floor_id'] = $x->hr_floor_id;
             });
         });
         $returnableData = collect($returnableData)->map(function ($item) {
@@ -881,6 +895,10 @@ class LineWiseEfficiencyController extends Controller
         return [
             'value' => $returnableData,
             'unit_name' => $unitName,
+            'summary' => [
+                'plan_efficiency' => round($line_loading_plan->avg('plan_eff'), 2),
+                'plan_efficiency_by_floor' => $planEffByFloor,
+            ],
             'production_date' => $fields->production_date,
         ];
     }

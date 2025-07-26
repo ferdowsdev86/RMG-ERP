@@ -158,7 +158,9 @@
                                         <td class="t-total" v-html="calculate_plan_sah(line_data)"></td>
                                         <td class="t-total" v-html="calculate_actual_sah(line_data)"></td>
                                         <!-- <td class="t-total" v-html="numberFormat((summary.floor_sah[line_data[0].hr_floor_id]/calculate_plan_man_hours(line_data)) * 100, 2, '.', ',') + '%'"></td> -->
-                                        <td class="t-total" v-html="calculate_plan_efficiency(line_data)"></td>
+                                        <!-- <td class="t-total" v-html="`${summary.plan_efficiency_by_floor[line_data[0].hr_floor_id]}%`"></td> -->
+                                        <td class="t-total" v-html="`${summary.plan_efficiency_by_floor?.[String(line_data[0].hr_floor_id)] || 0}%`"></td>
+                                         <!-- <td>{{ Object.keys(summary.plan_efficiency_by_floor[line_data[0].hr_floor_id]) }}</td> -->
                                         <td class="t-total" v-html="calculate_efficiency(line_data, true, true)"></td>
                                         <!-- <td class="t-total" v-html="summary.floor_plan_target[line_data[0].hr_floor_id]"></td> -->
                                         <td class="t-total" v-html="calculate_plan_target(line_data)"></td>
@@ -177,7 +179,7 @@
                                     <td class="t-total" v-html="calculate_grant_plan_sah(input_field.data)"></td>
                                     <td class="t-total" v-html="calculate_grant_actual_sah(input_field.data)"></td>
                                     <!-- <td class="t-total" v-html="numberFormat((summary.total_sah/calculate_grant_plan_man_hours(input_field.data)) * 100, 2, '.', ',') + '%'"></td> -->
-                                    <td class="t-total" v-html="calculate_grant_plan_efficiency(input_field.data)"></td>
+                                    <td class="t-total" v-html="`${summary.plan_efficiency}%`"></td>
                                     <td class="t-total" v-html="calculate_grant_efficiency(input_field.data, true, true)"></td>
                                     <!-- <td class="t-total" v-html="summary.total_plan_target"></td> -->
                                     <td class="t-total" v-html="calculate_grant_plan_target(input_field.data)"></td>
@@ -213,7 +215,10 @@ export default {
                 unit_name: null,
                 production_date: null,
                 unit_id: null,
-                data: [],
+                data: []
+            },
+            summary: {
+                'plan_efficiency': null
             },
             // summary: {
             //     line_plan_target: null,
@@ -263,6 +268,7 @@ export default {
                         self.input_field.production_date = response.data.production_date;
                         self.input_field.unit_id = self.fields.unit_id;
                         self.input_field.data = response.data.value ? Object.values(response.data.value) : [];
+                        self.summary = response.data.summary;
                         // self.summary = response.data.summary ?? {
                         //     line_plan_target: null,
                         //     floor_plan_target: null,

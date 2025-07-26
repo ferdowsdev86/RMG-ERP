@@ -304,10 +304,10 @@ class CustomController extends Controller{
         ->where('supplier_id', '>', 0)
         ->whereNotIn('supplier_type', [0, 7])
         ->whereNull('coa_id')
+        ->where('notes', 'not like', '%GRN NO :: %')
         ->select('entry_id', 'id', 'debit', 'credit', 'coa_id')
         ->orderBy('id', 'asc')
         ->get();
-        // return $qry;
         foreach($qry as $ftc){
             $ent = DB::table('pms.entry_items')->where('entry_id', $ftc->entry_id);
             if($ftc->debit > 0){
@@ -326,7 +326,7 @@ class CustomController extends Controller{
             }
         }
 
-        return 1;
+        return count($qry);
 
         $qry = DB::table('pms.entries as e')
         ->join('pms.billing_master as bm', 'bm.id', 'e.subject_id')

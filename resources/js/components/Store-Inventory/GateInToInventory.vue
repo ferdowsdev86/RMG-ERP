@@ -1505,7 +1505,7 @@
                                                                 <td colspan="6">
                                                                     <div v-if="viewType == 'edit'">
                                                                         <div class="add_item_new">
-                                                                            <button class="btn btn-xs btn-outline-success btn-action" @click="addNewRoll"><i class="ace-icon fa fa-plus f-16"></i> Add New</button>
+                                                                            <button class="btn btn-xs btn-outline-success btn-action" @click="addNewRoll"><i class="ace-icon fa fa-plus f-16"></i> Add News</button>
                                                                         </div>
 
                                                                         <div  class="check_section_item" v-if="typeof area_check[tab_active] != 'undefined' && area_check[tab_active].data.length > 0">
@@ -1515,6 +1515,9 @@
                                                                             <button v-if="tab_active !== 'stock'" class="btn btn-xs btn-outline-primary btn-action" @click="(async ()=>{ await onClickMoveRoll('stock', '2') })"><i class="las la-arrows-alt f-16"></i> Move to Stock</button>
                                                                             <button v-if="tab_active !== 'leftover'" class="btn btn-xs btn-outline-danger btn-action" @click="(async ()=>{ await onClickMoveRoll('leftover', '3') })"><i class="las la-arrows-alt f-16"></i> Move to LeftOver</button>
                                                                             <button v-if="tab_active == 'leftover'" class="btn btn-xs btn-outline-danger btn-action" @click="(async ()=>{ await markAsReject() })"><i class="las la-ban f-16"></i> Mark As Reject</button>
+                                                                            <button class="btn btn-xs btn-primary btn-action" @click="changeOrder">
+                                                                                <i class="ace-icon fa fa-exchange f-16"></i> Change Order
+                                                                            </button>
                                                                         </div>
                                                                     </div>
                                                                 </td>
@@ -1616,6 +1619,55 @@
                 </div>
               </div>
             </div>
+
+            <div class="modal fade change_order_modal" id="change-order-modal" tabindex="-1" role="dialog" aria-labelledby="change-order-modal-label" aria-modal="true" data-backdrop="static">
+                <div class="modal-dialog modal-xl" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="change-order-modal-label">Order Change</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times-circle text-danger"></i></button>
+                        </div>
+                        <div class="modal-body" style="height: 100px;">
+                            <div class="row">
+                                <div class="col-lg-4">
+                                    <div class="form-group has-float-label has-required">
+                                        <v-select v-model="orderChange.order" :filterable="false" :options="orderChange.order_list" label="order_code" :reduce="(order) => order" id="master_order_id" @search="onOrderSearch" @input="onChangeOrd" placeholder="Search order No. ...">
+                                        </v-select>
+                                        <label for="master_order_id">Order No.</label>
+                                    </div>
+                                </div>
+                                <div class="col-lg-4">
+                                    <div class="form-group has-float-label">
+                                        <v-select v-model="orderChange.clr_id" :options="order_clr_list" label="clr_name" :reduce="(clr) => clr" id="filter-clr-id" placeholder="Select Color ..." append-to-body>
+                                            <template slot="no-options">
+                                                Type to search color ...
+                                            </template>
+                                        </v-select>
+                                        <label for="filter-clr-id">PO Color </label>
+                                    </div>
+                                </div>
+                                <div class="col-lg-4">
+                                    <div class="form-group has-float-label">
+                                        <v-select v-model="orderChange.stl_clr_id" :options="style_clr_list" label="clr_name" :reduce="(clr) => clr" id="filter-stl-clr-id" placeholder="Select style Color ..." append-to-body>
+                                            <template slot="no-options">
+                                                Type to search style color ...
+                                            </template>
+                                        </v-select>
+                                        <label for="filter-stl-clr-id">Style Color </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer p-relative">
+                            <button type="button" class="btn btn-success" @click="orderChangeSubmit" :disabled="orderChangeSubmitBtnDisabled">
+                                <i class="fa fa-spin fa-spinner" v-if="orderChangeSubmitBtnLoader"></i> Submit
+                            </button>
+                            <button type="button" class="btn btn-danger" data-dismiss="modal">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div v-if="displayFixModal" class="modal fade bd-example-modal-xl show" tabindex="-1" aria-modal="true" role="dialog" style="display: block; background: #00000075">
                 <div class="modal-dialog modal-xl">
                     <div class="modal-content">
@@ -1717,6 +1769,8 @@
         components: { Pagination, FabricInspectionDetails },
         data() {
             return {
+                orderChangeSubmitBtnLoader: false,
+                orderChangeSubmitBtnDisabled: false,
                 warehouseNBins: null,
                 displayWarehouseNBin: false,
                 url: window.location.origin,
@@ -1798,6 +1852,7 @@
                     item_name: null,
                 },
                 all_area_check:false,
+                //changeOrderModal: false,
                 dialog: false,
                 dialogData: null,
                 dialogLoading: false,
@@ -1873,6 +1928,19 @@
                 enablePrintStyle: false,
                 items: null,
                 order_types: null,
+                orderChange: {
+                    po_colors: [],
+                    stl_colors: [],
+                    order_list: [],
+                    order: {},
+                    clr_id: {},
+                    stl_clr_id: {},
+                },
+                order_clr_list: [],
+                style_clr_list: [],
+                selectedData: "",
+                selectedType: "",
+                selectedCategory: ""
                 // display_with_remaining_checkbox: false,
                 // items: [{'value': 23, 'label': 'Shell'}]
             };
@@ -2103,8 +2171,11 @@
                 this.pageLoader = true;
                 axios.get(`/store_inventory/gate-in-to-inventory-attributes`)
                 .then((response) => {
+                    console.log(2);
+                    console.log(response.data);
                     if(response.data.type == 'success'){
                         this.attributes = response.data.values;
+                        //console.log(this.attributes);
                         this.pageLoader = false;
                         if(typeof this.$route.query.unit != 'undefined' && typeof this.$route.query.category != 'undefined' && this.$route.query.unit != null && this.$route.query.category != null){
                             this.fields.unit = parseInt(this.$route.query.unit);
@@ -2117,6 +2188,7 @@
                     }
                 })
                 .catch((error) => {
+                    console.log(1);
                     console.log(error);
                 })
             },
@@ -2131,7 +2203,7 @@
                         await http.patch('/store_inventory/sync-total-test', {'stock_type':stockType})
                             .then(res => {
                                 if (res.status == 200) {
-                                    console.log(res);
+                                    //console.log(res);
                                     $.notify(res.data.message, res.data.status);
 
                                     if (stockType == 'inventory') {
@@ -2288,11 +2360,11 @@
                     if (page) {
                         this.page = page;
                     }
-                    console.log(this.fields.unit+', '+this.fields.category+', '+this.fields.report_type+', '+this.fields.buyer);
+                    //console.log(this.fields.unit+', '+this.fields.category+', '+this.fields.report_type+', '+this.fields.buyer);
                     let data = action != 'web' ?
                                             {action: action, unit: this.fields.unit, category: this.fields.category,report_type: this.fields.report_type, buyer:this.fields.buyer} :
                                             {unit: this.fields.unit, category: this.fields.category, report_type: this.fields.report_type, buyer:this.fields.buyer,bin:this.fields.bin,warehouse_id:this.fields.warehouse_id}
-                    console.log(data);
+                    //console.log(data);
                     data.page = this.page;
                     data.search = this.search;
                     data.has_incomplete = this.fields.has_incomplete;
@@ -2492,8 +2564,8 @@
             },
 
             async openTimeLine(data) {
-                console.log("opening timeline");
-                console.log(data);
+                //console.log("opening timeline");
+                //console.log(data);
                 if (data.incomplete_stock_qty) {
                     this.dialogOpenFor = data;
 
@@ -2557,6 +2629,10 @@
             },
             async getRollInfo(data, type, category){
                 // console.log(data)
+                this.selectedData = data;
+                this.selectedType = type;
+                this.selectedCategory = category;
+
                 this.resetRoll();
                 $("#right_modal_common").modal('show');
                 this.roll_info.loading = true;
@@ -2576,6 +2652,49 @@
                         $.notify(res.data.message, res.data.type)
                     }
                 });
+            },
+            
+            onChangeOrd(){
+                this.order_clr_list = [];
+                this.style_clr_list = [];
+                let stl_id = this.orderChange.order.mr_style_stl_id;
+                axios.get('/merch/search/style-wise-color-info/'+stl_id).then((rsp) => {
+                    //console.log(rsp);
+                    if(rsp.data.po_colors.length > 0){
+                        this.order_clr_list = rsp.data.po_colors;
+                    } else if(rsp.data.stl_colors.length > 0){
+                        this.style_clr_list = rsp.data.stl_colors;
+                    }
+                })
+                .catch((error) => {
+                    console.log(error);
+                });
+            },
+
+            onOrderSearch(search, loading) { 
+                if (search.length) {
+                    clearTimeout(this.delayTimeout);
+                    this.delayTimeout = setTimeout(() => {
+                        loading(true);
+                        this.orderChange.order_list = [];
+                        axios.get(`/merch/search/buyer-order-info-list?search_text=${search}&b_id=${this.fields.buyer}`)
+                            .then((rsp) => {
+                                //console.log(rsp);
+                                this.orderChange.order_list = rsp.data;
+                                //console.log(this.orderChange.order_list);
+                            })
+                            .catch((error) => {
+                                console.log(error);
+                            })
+                            .finally(() => {
+                                loading(false);
+                            });
+                    }, 1000);
+                }
+            },
+            changeOrder(){
+                //this.changeOrderModal = true;
+                $("#change-order-modal").modal("show");
             },
             addNewRoll(){
                 let roll = JSON.parse(JSON.stringify(this.emptyRoll));
@@ -2768,6 +2887,41 @@
             rollNoGenerate(roll) {
                 let today = moment(new Date());
                 roll.roll = moment(today).format('YYmmss')+_.random(1000,9999);
+            },
+            async orderChangeSubmit(){
+                this.orderChangeSubmitBtnLoader = this.orderChangeSubmitBtnDisabled = true;
+                await axios.post(this.url+'/store_inventory/order-change', {
+                    inventory: this.area_check.inventory.data,
+                    stock: this.area_check.stock.data,
+                    leftover: this.area_check.leftover.data,
+                    data: this.orderChange
+                })
+                .then(rsp => {
+                    //console.log(rsp);
+                    this.orderChangeSubmitBtnLoader = this.orderChangeSubmitBtnDisabled = false;
+                    this.order_clr_list = [];
+                    this.style_clr_list = [];                    
+                    this.getRollInfo(this.selectedData, this.selectedType, this.selectedCategory);
+                    this.orderChange = {
+                        po_colors: [],
+                        stl_colors: [],
+                        order_list: [],
+                        order: {},
+                        clr_id: {},
+                        stl_clr_id: {},
+                    }
+
+                    $.notify(rsp.data.message, rsp.data.type);
+                    $("#change-order-modal").modal("hide");
+                    this.getReport('web', 1, true);
+                })
+                .catch(err => {
+                    console.log(err);
+                    if (err && err.response && err.response.data && err.response.data.message) {
+                        $.notify(err.response.data.message, "error");
+                    }
+                });
+
             }
         },
     };
@@ -3092,7 +3246,6 @@
         align-items: center; /* Center vertically */
         justify-content: center; /* Center horizontally */
         height: 30px; /* Adjust as needed */
-        width: 160px; /* Adjust as needed */
         border-radius: 8px; /* Rounded corners */
         font-size: 16px; /* Adjust font size */
         font-weight: bold;
@@ -3109,5 +3262,13 @@
     .fade-enter, .fade-leave-to {
         opacity: 0;
     } */
-
+    .p-relative{
+        position: relative;
+    }
+    .modal {
+        pointer-events: auto;
+    }
+    .change_order_modal{
+        background: rgb(0 0 0 / 50%);
+    }
 </style>

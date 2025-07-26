@@ -437,6 +437,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('fix-order-stock', 'GateIn2InventoryController@fixNow');
     Route::post('fix-order-stock', 'GateIn2InventoryController@postFixNow');
 
+    Route::post('order-change', 'GateIn2InventoryController@orderChange');
+
     Route::get('open-time-line', 'GateIn2InventoryController@openTimeLine');
     Route::get('details-from-inspection', 'GateIn2InventoryController@detailsFromInspection');
     Route::post('claim-rolls', 'GateIn2InventoryController@claimRolls');

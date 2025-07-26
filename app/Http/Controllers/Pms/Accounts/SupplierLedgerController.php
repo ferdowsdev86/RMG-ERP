@@ -1256,7 +1256,7 @@ class SupplierLedgerController extends Controller
             ->where('date', '<', $fdt)
             ->where('date', '>=', '2024-10-31')
             // ->where('date', '>', '2024-10-30')
-            ->where('supplier_type', '<>', 7)
+            ->whereNotIn('supplier_type', [0, 7])
             ->where('supplier_id', '>', 0)
             ->where('entry_id', '>', 0)
             ->selectRaw("SUM(debit)-SUM(credit) as opening, supplier_id, supplier_type,CONCAT(supplier_id, '_',supplier_type) as gkey")
@@ -1284,9 +1284,8 @@ class SupplierLedgerController extends Controller
             ->when($fdt && $tdt, function($q) use ($fdt,$tdt){
                 $q->whereBetween('date',[$fdt,$tdt]);
             })
-            // ->where('date', '>', '2024-10-30')
             ->where('date', '>=', '2024-10-31')
-            ->where('supplier_type', '<>', 7)
+            ->whereNotIn('supplier_type', [0, 7])
             ->where('supplier_id', '>', 0)
             ->where('entry_id', '>', 0)
             ->selectRaw("SUM(debit) as debit, SUM(credit) as credit, supplier_id, supplier_type,CONCAT(supplier_id, '_',supplier_type) as gkey")

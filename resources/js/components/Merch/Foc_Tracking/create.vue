@@ -716,7 +716,7 @@ export default {
                             if(item.article_id == null){
                                 item_article_empty_found = true;
                             }
-                        }                        
+                        }
                     });
                 }
             });

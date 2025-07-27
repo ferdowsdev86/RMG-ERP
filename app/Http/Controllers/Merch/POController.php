@@ -780,7 +780,7 @@ class POController extends Controller
             }
 
             // PO create
-            if((int)$getOrd->mr_buyer_b_id == 49 || (int)$getOrd->mr_buyer_b_id == 68 ){
+            if((int)$getOrd->mr_buyer_b_id == 49 || (int)$getOrd->mr_buyer_b_id == 68  || (int)$getOrd->mr_buyer_b_id == 102 ){
                 $getPo = PurchaseOrder::getPOCheckOrderUniqueWiseExists($input);
             }else{
                 $getPo = PurchaseOrder::getPOCheckUniqueWiseExists($input);

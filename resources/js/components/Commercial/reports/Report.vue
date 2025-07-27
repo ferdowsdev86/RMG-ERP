@@ -868,7 +868,7 @@
                     <div class="col-sm-12" id="printImportDeliveryNotDoneArea">
                         <div class="panel">
                             <div class="panel-body" id="report-section">
-                                <div class="report-section-fixed">
+
                                     <table class="table table-borderless" style="width:100%;margin:0 !important;">
                                         <tbody>
                                             <tr>
@@ -915,10 +915,10 @@
                                             </tr>
                                         </tbody>
                                     </table>
-                                    <br>
-                                    <table class="table table-bordered table-sm" style="width:100%;margin:0 !important;" border="1">
+                                 <div class="report-section-fixed">
+                                    <table class="table table-bordered table-sm table-head" style="width:100%;margin:0 !important;" border="1">
                                         <tbody>
-                                            <tr>
+                                            <tr class="sticky-head">
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>SL.</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Unit</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Bank</b></td>

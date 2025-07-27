@@ -13,12 +13,11 @@ use DB;
 
 class BankingInformationController extends BaseController{
 
-
     public function bankFundFlowSummary(){
         $data['units'] = Unit::where('hr_unit_id', '<>', 5)->get();
         $data['units']->prepend((object)[
-            'hr_unit_id' => 0,                // Or null, depending on your app logic
-            'hr_unit_short_name' => 'Select All'   // Adjust to match your field names
+            'hr_unit_id' => 0,
+            'hr_unit_short_name' => 'Select All'
         ]);
         return view('accounting.backend.pages.reports.bank-fund-flow-summary', compact('data'));
     }

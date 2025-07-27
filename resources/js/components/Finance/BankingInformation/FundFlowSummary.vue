@@ -27,6 +27,9 @@
                                 <input class="form-control" type="date" placeholder="To Date" v-model="filter.to_date">
                             </div>
                         </div>
+                        <div class="col-lg-6 text-right">
+                            <button @click="downloadExcel" class="btn btn-primary">Download Excel</button>
+                        </div>
                     </div>
 
                     <template v-if="loader">
@@ -80,18 +83,30 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr v-for="(dt, i) in rspData" :key="i">
-                                            <td>{{ i+1 }}</td>
-                                            <td>{{ dt.acc_type }}</td>
-                                            <td>{{ dt.acc_number }}</td>
-                                            <td>{{ dt.debit ? dt.coa_code : '' }}</td>
-                                            <td>{{ dt.debit ? dt.coa_name : '' }}</td>
-                                            <td class="text-right">{{ dt.debit ? formatNumber(dt.debit) : '' }}</td>
-                                            <td>{{ dt.credit ? dt.coa_code : '' }}</td>
-                                            <td>{{ dt.credit ? dt.coa_name : '' }}</td>
-                                            <td class="text-right">{{ dt.credit ? formatNumber(dt.credit) : '' }}</td>
-                                        </tr>
-                                        <tr>
+                                        <template v-for="(dt, i) in rspData">
+                                            <tr v-for="(dt2, j) in dt.ledgers" :key="`${i}-${j}`">
+                                                <td>{{ j + 1 }}</td>
+
+                                                <!-- Only show these cells on the first row of each group -->
+                                                <template v-if="j === 0">
+                                                    <td :rowspan="dt.rowspan">{{ dt.acc_type }}</td>
+                                                    <td :rowspan="dt.rowspan">{{ dt.acc_number }}</td>
+                                                </template>
+
+                                                <td>{{ parseFloat(dt2.total_debit) > 0 ? dt2.code : '' }}</td>
+                                                <td>{{ parseFloat(dt2.total_debit) > 0 ? dt2.name : '' }}</td>
+                                                <td class="text-right">
+                                                    {{ parseFloat(dt2.total_debit) > 0 ? formatNumber(dt2.total_debit) : '' }}
+                                                </td>
+
+                                                <td>{{ parseFloat(dt2.total_credit) > 0 ? dt2.code : '' }}</td>
+                                                <td>{{ parseFloat(dt2.total_credit) > 0 ? dt2.name : '' }}</td>
+                                                <td class="text-right">
+                                                    {{ parseFloat(dt2.total_credit) > 0 ? formatNumber(dt2.total_credit) : '' }}
+                                                </td>
+                                            </tr>
+                                        </template>
+                                        <!-- <tr>
                                             <td></td>
                                             <td></td>
                                             <td></td>
@@ -101,7 +116,7 @@
                                             <td></td>
                                             <td></td>
                                             <td class="text-right double-underline">{{ formatNumber(total_credit) }}</td>
-                                        </tr>
+                                        </tr> -->
                                     </tbody>
                                 </table>
                             </div>
@@ -114,6 +129,7 @@
 </template>
 
 <script>
+import * as XLSX from 'xlsx';
 import moment from 'moment';
 export default {
     name:'ChequeRegister',
@@ -194,6 +210,41 @@ export default {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
             });
+        },
+        downloadExcel() {
+            const rows = [];
+
+            this.rspData.forEach((dt) => {
+                if(dt.rowspan > 0){
+                    dt.ledgers.forEach((ledger, index) => {
+                        rows.push({
+                            'Sl': index + 1,
+                            'Account Type': dt.acc_type,
+                            'Account Number': dt.acc_number,
+                            'Debit Code': parseFloat(ledger.total_debit) > 0 ? ledger.code : '',
+                            'Debit Name': parseFloat(ledger.total_debit) > 0 ? ledger.name : '',
+                            'Debit Amount': parseFloat(ledger.total_debit) > 0 ? ledger.total_debit : '',
+                            'Credit Code': parseFloat(ledger.total_credit) > 0 ? ledger.code : '',
+                            'Credit Name': parseFloat(ledger.total_credit) > 0 ? ledger.name : '',
+                            'Credit Amount': parseFloat(ledger.total_credit) > 0 ? ledger.total_credit : ''
+                        });
+                    });    
+                }
+            });
+
+            const worksheet = XLSX.utils.json_to_sheet(rows);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
+
+            const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+            const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'bank-fund-flow-summary.xlsx';
+            a.click();
+            URL.revokeObjectURL(url);
         }
     }
 }

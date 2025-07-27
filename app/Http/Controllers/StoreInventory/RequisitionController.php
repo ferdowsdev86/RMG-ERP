@@ -1684,17 +1684,19 @@ class RequisitionController extends Controller
                 ->filter()
                 ->unique()
                 ->values();
+            if(count($getReqRoll) > 0) {
+                $reqArt = DB::table('mbm_store_inventory.st_inventory')
+                    ->whereIn('roll', $getReqRoll)
+                    ->whereNotNull('art_id')
+                    ->where('art_id', '>', 0)
+                    ->distinct()
+                    ->pluck('art_id');
 
-            $reqArt = DB::table('mbm_store_inventory.st_inventory')
-                ->whereIn('roll', $getReqRoll)
-                ->whereNotNull('art_id')
-                ->where('art_id', '>', 0)
-                ->distinct()
-                ->pluck('art_id');
-
-            if ($reqArt->isNotEmpty()) {
-                $rollDetails = collect($rollDetails)->whereIn('art_id', $reqArt->toArray());
+                if ($reqArt->isNotEmpty()) {
+                    $rollDetails = collect($rollDetails)->whereIn('art_id', $reqArt->toArray());
+                }
             }
+            
 
             // get issue
             // $chunkSize = 100;

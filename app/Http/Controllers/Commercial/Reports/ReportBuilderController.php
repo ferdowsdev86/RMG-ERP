@@ -2636,8 +2636,24 @@ class ReportBuilderController extends Controller
 
     public function import_delivery_not_done($input)
     {
+        $LcAmendDate = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : null;
+        $receiveDate = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : null;
+
+        $amend_data = DB::table('mbmcomm.import_child_pi as icp')
+        ->join('mbmcomm.import_child as ic','icp.import_child_id','ic.id')
+        ->join('mbmcomm.btb_child_pi as bcp','icp.cm_pi_master_id','bcp.cm_pi_master_id')
+        ->join('mbmcomm.btb_child as bc','bcp.btb_child_id','bc.id')
+        ->when($LcAmendDate,function($q) use ($LcAmendDate){
+            $q->where('bc.amend_date','<=',$LcAmendDate);
+        })
+        ->groupBy('ic.import_id')
+        ->select('bc.amend_date','ic.import_id','bc.amend_no')
+        ->get()->keyBy('import_id');
+
+        $ImportIds = $amend_data->pluck('import_id')->unique()->toArray();
+
         $imports = DB::table('mbmcomm.import_master as im')
-        ->join('mbmcomm.cm_bank_acceptance_imp as ba','im.cm_bank_acpt_id','ba.id')
+        ->leftJoin('mbmcomm.cm_bank_acceptance_imp as ba','im.cm_bank_acpt_id','ba.id')
         ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
         ->leftJoin('bank as bnk','btb.bank_id','bnk.id')
         ->leftJoin('mr_supplier as sup','btb.mr_supplier_id','sup.sup_id')
@@ -2647,11 +2663,12 @@ class ReportBuilderController extends Controller
         ->leftJoin('mbmcomm.bill_of_entries as be','im.id','be.import_master_id')
         ->leftJoin('mbmcomm.setup_shipping_company_name as sc','im.ship_company_id','sc.id')
         ->leftJoin('currencies as c','btb.lc_currency','c.id')
-        ->select('f.file_no','im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','im.btb_master_id','btb.lc_number as ilc_number','btb.total_amend_amount as lc_value',
+        ->select('f.file_no','im.id','im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','im.btb_master_id','btb.lc_number as ilc_number','btb.total_amend_amount as lc_value',
         'u.hr_unit_short_name as unit','btb.lc_period as applicant_payment_term_at_bank','ba.acceptance_date','ba.bank_bill_no','ba.due_date','ba.supplier_due_date',
         'sm.shipping_mode_name as ship_mode','sup.sup_name as supplier_name','im.inv_no as invoice_no','im.inv_date as invoice_date',
         'im.package as pkg','im.pkg_value as value','im.fab_qty as fabric_qty','sc.ship_company_name as company','be.entry_no as ben',
-        'be.entry_date as bed','be.hs_code','im.assessment as assesment_date','bnk.short_code as bank','c.currency_name as currency','im.delivery as delivery_date',
+        'be.entry_date as bed','be.hs_code','im.assessment as assesment_date','bnk.short_code as bank','c.currency_name as currency',
+        'im.delivery as delivery_date','btb.lc_date',
         DB::raw("CASE WHEN btb.mr_cat_id = '2,3' OR btb.mr_cat_id = '3,2' THEN 'ACC'
          WHEN btb.mr_cat_id = '1' THEN 'FAB'
          WHEN btb.mr_cat_id = '2' THEN 'ACC'
@@ -2659,7 +2676,9 @@ class ReportBuilderController extends Controller
          WHEN btb.mr_cat_id = '4' THEN 'MACHINE'
          WHEN btb.mr_cat_id = '5' THEN 'CHEMICAL'
          ELSE 'FAB & ACC' END AS item"),)
-        ->whereNull('im.delivery')
+         ->when(count($ImportIds) > 0, function ($q) use ($ImportIds) {
+            $q->whereIn('im.id', $ImportIds);
+        })
         ->when(isset($input['file_no']) && !empty($input['file_no']),function($q) use ($input){
             $q->whereIn('btb.file_id',$input['file_no']);
         })
@@ -2672,10 +2691,10 @@ class ReportBuilderController extends Controller
         ->when(isset($input['unit_id']) && !empty($input['unit_id']),function($q) use ($input){
             $q->whereIn('f.hr_unit',$input['unit_id']);
         })
-        ->when(isset($input['from_date']) && !empty($input['to_date']) && !empty($input['from_date']) && !empty('to_data'),function($q) use ($input){
-
-            $q->whereBetween('ba.acceptance_date',[$input['from_date'],$input['to_date']]);
-
+        ->when($receiveDate,function($q) use ($receiveDate){
+            $q->where(function($p) use ($receiveDate){
+                $p->whereNull('im.delivery')->orWhere('im.delivery','>=',$receiveDate);
+            });
         })
         ->orderBy('im.id')
         ->get();
@@ -2683,6 +2702,7 @@ class ReportBuilderController extends Controller
         return [
             'imports' => $imports,
             'total_value' => $imports->sum('value'),
+            'amend_data' => $amend_data,
         ];
     }
     public function import_history_report($input)
@@ -4170,11 +4190,19 @@ class ReportBuilderController extends Controller
             });
             if($input['report_type'] == 'export_xbd_not_done')
                 {
-                    $exports = $exports->whereNotNull('e.ex_factory_date')
-                    ->whereNull('e.vessel_sail')
-                    ->when(isset($input['from_date']) && isset($input['to_date']) && !empty($input['from_date']) && !empty($input['to_date']),function($q) use ($input){
-                        $q->whereBetween('e.ex_factory_date',[$input['from_date'],$input['to_date']]);
+                    $exports = $exports->whereNotNull('e.ex_factory_date')->when(isset($input['from_date']) && !empty($input['from_date']),function($q) use ($input){
+                        $q->where('e.ex_factory_date','<=',$input['from_date']);
+                    })
+                    ->where(function($q) use ($input){
+                        $q->whereNull('e.vessel_sail');
+                        if(isset($input['to_date']) && !empty($input['to_date'])){
+                            $q->orWhere('e.ex_factory_date','>=',$input['to_date']);
+                        }
                     });
+                    // ->whereNull('e.vessel_sail')
+                    // ->when(isset($input['from_date']) && isset($input['to_date']) && !empty($input['from_date']) && !empty($input['to_date']),function($q) use ($input){
+                    //     $q->whereBetween('e.ex_factory_date',[$input['from_date'],$input['to_date']]);
+                    // });
 
                 }
             if(isset($input['export_search_dates']) && count($input['export_search_dates']) > 0)

@@ -868,7 +868,7 @@
                     <div class="col-sm-12" id="printImportDeliveryNotDoneArea">
                         <div class="panel">
                             <div class="panel-body" id="report-section">
-                                <div class="report-section-fixed">
+
                                     <table class="table table-borderless" style="width:100%;margin:0 !important;">
                                         <tbody>
                                             <tr>
@@ -915,16 +915,20 @@
                                             </tr>
                                         </tbody>
                                     </table>
-                                    <br>
-                                    <table class="table table-bordered table-sm" style="width:100%;margin:0 !important;" border="1">
+                                 <div class="report-section-fixed">
+                                    <table class="table table-bordered table-sm table-head" style="width:100%;margin:0 !important;" border="1">
                                         <tbody>
-                                            <tr>
+                                            <tr class="sticky-head">
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>SL.</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Unit</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Bank</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>File No</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>ILC No</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Supplier</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>ILC No</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>ILC Date</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Amend No</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Amend Date</b></td>
+                                                
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>BL No</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>BL Date</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Pkg</b></td>
@@ -935,6 +939,7 @@
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Bill Of Entry Date</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Item</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>HS Code</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Receive Date</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Acceptance Date</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Bank Bill No</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Due Date</b></td>
@@ -945,22 +950,26 @@
                                                 <td style="white-space:nowrap;text-align:left;vertical-align:top !important;">{{ data.unit }}</td>
                                                 <td style="white-space:nowrap;text-align:left;vertical-align:top !important;">{{ data.bank }}</td>
                                                 <td style="white-space:nowrap;text-align:left;vertical-align:top !important;">{{ data.file_no }}</td>
+                                                <td style="white-space:nowrap;text-align:left;vertical-align:top !important;">{{ data.supplier_name }}</td>
                                                 <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.ilc_number }}</td>
-                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.supplier_name }}</td>
-                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.bl_no }}</td>
-                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.bl_date }}</td>
-                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.pkg }}</td>
+                                                <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.lc_date }}</td>
+                                                <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ resultData.amend_data[data.id]?.amend_no }}</td>
+                                                <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ resultData.amend_data[data.id]?.amend_date }}</td>
+                                                <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.bl_no }}</td>
+                                                <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.bl_date }}</td>
+                                                <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.pkg }}</td>
                                                 <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.value }}</td>
-                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.fabric_qty }}</td>
-                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.company }}</td>
-                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.ben }}</td>
-                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.bed }}</td>
-                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.item }}</td>
-                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.hscode }}</td>
-                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.acceptance_date }}</td>
-                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.bank_bill_no }}</td>
-                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.due_date }}</td>
-                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.supplier_due_date }}</td>
+                                                <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.fabric_qty }}</td>
+                                                <td style="white-space:nowrap;text-align:left;vertical-align:top !important;">{{ data.company }}</td>
+                                                <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.ben }}</td>
+                                                <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.bed }}</td>
+                                                <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.item }}</td>
+                                                <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.hscode }}</td>
+                                                <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.delivery_date }}</td>
+                                                <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.acceptance_date }}</td>
+                                                <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.bank_bill_no }}</td>
+                                                <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.due_date }}</td>
+                                                <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.supplier_due_date }}</td>
                                             </tr>
                                         </tbody>
                                     </table>

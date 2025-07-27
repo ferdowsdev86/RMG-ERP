@@ -2061,7 +2061,9 @@ class PoService
 
                 // if ($row[0] == 'Location Subtotal') {
                 if (array_search('Location Subtotal', $row) !== false) {
-                    unset($color);
+                    if(isset($color)){
+                        unset($color);
+                    }
                     continue;
                     /*if(!isset($sizeQty)){
                         continue;
@@ -2352,30 +2354,32 @@ class PoService
                     // if ($row[4] == 'Color Level Subtotal' || $row[1] == 'Pack item Subtotal' || $row[2] == 'Color Level Subtotal' || $row[3] == 'Pack item Subtotal') {
                     if($clrLevSubTotal !== false || $pacItmSubTotal !== false) {
                         if(isset($sizeQty) && count($sizeQty) > 0){
-                            $colorId = $getColor[$color] ?? '';
-                            if ($colorId == '') {
-                                $colorId = $this->po->insertColor($color);
-                                $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
+                            if(isset($color)) {
+                                $colorId = $getColor[$color] ?? '';
+                                if ($colorId == '') {
+                                    $colorId = $this->po->insertColor($color);
+                                    $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
+                                }
+                                $summeryValue[] = [
+                                    'po_no' => $po,
+                                    'order_id' => $request->order_id,
+                                    'po_delivery_country' => $countryId,
+                                    'po_ex_fty' => $exFactory,
+                                    'country_address' => $countryName,
+                                    'color' => $color,
+                                    'clr_id' => $colorId,
+                                    'others' => $others,
+                                    'size_qty' => $sizeQty,
+                                    'vendor_code' => '764761',
+                                    'season_code' => $request->season_code??'',
+                                    'ship_mode' => $ship_mode,
+                                    'inco_term' => $inco_term,
+                                    'buyer_contract' => $buyer_contract,
+                                    'rfid_requirement' => $rfid_requirement
+                                ];
+                                $sizeQty = [];
+                                unset($color);
                             }
-                            $summeryValue[] = [
-                                'po_no' => $po,
-                                'order_id' => $request->order_id,
-                                'po_delivery_country' => $countryId,
-                                'po_ex_fty' => $exFactory,
-                                'country_address' => $countryName,
-                                'color' => $color,
-                                'clr_id' => $colorId,
-                                'others' => $others,
-                                'size_qty' => $sizeQty,
-                                'vendor_code' => '764761',
-                                'season_code' => $request->season_code??'',
-                                'ship_mode' => $ship_mode,
-                                'inco_term' => $inco_term,
-                                'buyer_contract' => $buyer_contract,
-                                'rfid_requirement' => $rfid_requirement
-                            ];
-                            $sizeQty = [];
-                            unset($color);
                         }
                     }
                 }

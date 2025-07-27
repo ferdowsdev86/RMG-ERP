@@ -15,18 +15,25 @@ class BankingInformationController extends BaseController{
 
 
     public function bankFundFlowSummary(){
-        $data['units'] = Unit::where('hr_unit_id', '<>', 5)->get();   
+        $data['units'] = Unit::where('hr_unit_id', '<>', 5)->get();
+        $data['units']->prepend((object)[
+            'hr_unit_id' => 0,                // Or null, depending on your app logic
+            'hr_unit_short_name' => 'Select All'   // Adjust to match your field names
+        ]);
         return view('accounting.backend.pages.reports.bank-fund-flow-summary', compact('data'));
     }
 
     public function bankFundFlowSummaryData(Request $req){
         $unit_id = request()->has('unit_id') ? request()->unit_id : '';
+        if($unit_id && in_array(0, $unit_id)){
+            $unit_id = "";
+        }
         $from_date = request()->has('from_date') ? request()->from_date : '';
         $to_date = request()->has('to_date') ? request()->to_date : '';
         
         $qry = DB::table('pms.bank_accounts')
             ->when($unit_id, function($q) use($unit_id){
-                $q->where('unit_id', $unit_id);
+                $q->whereIn('unit_id', $unit_id);
             })
             ->select(
                 'name as acc_name',
@@ -43,7 +50,7 @@ class BankingInformationController extends BaseController{
             ->join('pms.entries as e', 'e.id', 'ei.entry_id')
             ->where('e.date', '>', '2024-10-31')
             ->when($unit_id, function($q) use($unit_id){
-                $q->where('e.unit_id', $unit_id);
+                $q->whereIn('e.unit_id', $unit_id);
             })
             ->when($from_date && $to_date, function($q) use($from_date, $to_date){
                 $q->whereBetween('e.date', [$from_date, $to_date]);

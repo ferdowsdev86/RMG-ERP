@@ -2637,7 +2637,7 @@ class ReportBuilderController extends Controller
     public function import_delivery_not_done($input)
     {
         $imports = DB::table('mbmcomm.import_master as im')
-        ->join('mbmcomm.cm_bank_acceptance_imp as ba','im.cm_bank_acpt_id','ba.id')
+        ->leftJoin('mbmcomm.cm_bank_acceptance_imp as ba','im.cm_bank_acpt_id','ba.id')
         ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
         ->leftJoin('bank as bnk','btb.bank_id','bnk.id')
         ->leftJoin('mr_supplier as sup','btb.mr_supplier_id','sup.sup_id')
@@ -2673,10 +2673,9 @@ class ReportBuilderController extends Controller
             $q->whereIn('f.hr_unit',$input['unit_id']);
         })
         ->when(isset($input['from_date']) && !empty($input['to_date']) && !empty($input['from_date']) && !empty('to_data'),function($q) use ($input){
-
             $q->whereBetween('ba.acceptance_date',[$input['from_date'],$input['to_date']]);
-
         })
+        ->where('im.transp_doc_date','>=','2023-01-01')
         ->orderBy('im.id')
         ->get();
 

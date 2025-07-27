@@ -1572,13 +1572,14 @@ class RequisitionController extends Controller
             // $reqRolls = collect($request->req_rolls)->flip()->all();
             // export order clr data
             $ordClrExp = explode('-', $request->ord_clr);
+            // dd($ordClrExp);
             if(count($ordClrExp) != 6){
                 $data['message'] = 'Something wrong, please reload the page and try again';
                 return $data;
             }
             // index 0=unit, 1=order_id, 2=clr_id, 3=item_id, 4=approval status, 5=requisition type
             $rollDetailsQuery = DB::table('mbm_store_inventory.fabric_color_rolls as f')
-                ->select('f.id as fab_id', 'f.inv_width', 'f.act_width', 'f.inv_mtr', 'f.roll_no', 'f.sup_roll_no', 'f.gi_id', 'f.art_id', 'inv.clr_id', 'f.aw_clr_name', 'aw_clr_addt_name', 'f.shade', 'shrinkage_group', 'inv.id as inv_id', 'inv.roll_stage', 'inv.qty', 'inv.remaining_qty', 'inv.remaining_qty as issuing_qty', 'inv.issued_qty', 'f.relaxation_status','g.package',
+                ->select('f.id as fab_id', 'f.inv_width', 'f.act_width', 'f.inv_mtr', 'f.roll_no', 'f.sup_roll_no', 'f.gi_id', 'f.art_id', 'inv.clr_id', 'f.aw_clr_name', 'aw_clr_addt_name', 'f.shade', 'shrinkage_group', 'inv.id as inv_id', 'inv.roll_stage', 'inv.qty', 'inv.remaining_qty', 'inv.remaining_qty as issuing_qty', 'inv.issued_qty', 'inv.item_id', 'f.relaxation_status','g.package',
                     'bin.name as bin_name','wh.name as  warehouse_name',
                     DB::raw('CASE WHEN f.shade IS NOT NULL THEN f.shade ELSE "(Blank)" END as shade_filter'),
                     DB::raw('CASE WHEN f.shrinkage_group IS NOT NULL THEN f.shrinkage_group ELSE "(Blank)" END as shrinkage_filter'),
@@ -1598,8 +1599,8 @@ class RequisitionController extends Controller
                     return $query->where('inv.order_id', $ordClrExp[1]);
                 })
                 // ->where('inv.order_id', $ordClrExp[1])
+                ->where('inv.item_id', $ordClrExp[3])
                 ->where('inv.clr_id', $ordClrExp[2]);
-                // ->where('inv.item_id', $ordClrExp[3])
             if($ordClrExp[5] == 4){
                 $rollDetailsQuery->addSelect(DB::raw("CONCAT_WS('-', f.shrinkage_group, CASE WHEN f.act_width > 0 THEN f.act_width ELSE f.inv_width END, IFNULL(f.shade, '')) as shrinkage_width"));
             }else{
@@ -1631,7 +1632,8 @@ class RequisitionController extends Controller
                     DB::raw('ROUND(SUM(srd.available_qty)) as available_qty'),
                     DB::raw("CONCAT_WS('-', srd.shrinkage, srd.width, IFNULL(srd.shade, '')) as shrinkage_width"),
                     DB::raw('GROUP_CONCAT(srd.qty_seg) as qty_seg_array'),
-                    DB::raw('GROUP_CONCAT(srd.id) as req_details_ids_array')
+                    DB::raw('GROUP_CONCAT(srd.id) as req_details_ids_array'),
+                    DB::raw('GROUP_CONCAT(srd.art_id) as art_ids_array')
                 )
                 ->leftJoin('mbm_store_inventory.st_requisition_details as srd', 'sr.id', '=', 'srd.requisition_id')
                 ->where('sr.requisition_type', $ordClrExp[5])
@@ -1676,6 +1678,10 @@ class RequisitionController extends Controller
                 $getShrinkWid = collect($requisitions)->filter(function ($item) {
                     return $item->qty > $item->total_issue_qty;
                 })->pluck('shrinkage_width')->unique()->values();
+            }
+            $reqArt = collect($requisitions)->pluck('art_ids_array')->unique()->filter()->values();
+            if(count($reqArt) > 0) {
+                $rollDetails = collect($rollDetails)->whereIn('art_id', $reqArt);
             }
 
             // get issue

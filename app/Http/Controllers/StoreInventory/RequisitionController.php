@@ -1679,11 +1679,17 @@ class RequisitionController extends Controller
                     return $item->qty > $item->total_issue_qty;
                 })->pluck('shrinkage_width')->unique()->values();
             }
-            $reqArt = collect($requisitions)->pluck('art_ids_array')->unique()->filter()->values();
+            $getReqRoll = collect($reqRolls)->pluck('roll')->unique()->filter()->values();
+            $reqRollArt = DB::table('mbm_store_inventory.st_inventory')
+                ->select('art_id')
+                ->whereIn('roll', $getReqRoll)
+                ->pluck('art_id');
+
+            $reqArt = collect($reqRollArt)->pluck('art_id')->unique()->filter()->values();
             if(count($reqArt) > 0) {
                 $rollDetails = collect($rollDetails)->whereIn('art_id', $reqArt);
             }
-
+            
             // get issue
             // $chunkSize = 100;
             // $getIssueRoll = collect();

@@ -83,6 +83,7 @@ Route::group(['prefix' => 'production'], function () {
         Route::get('dispatch/{id}', 'ChallanController@challanDispatch');
 
         Route::get('wash-transfer-po-list/{unit_id}', 'ChallanController@wash_trasnsfer_po_list');
+
         Route::resource('list', ChallanController::class);
         Route::get('challan_list','ChallanController@dataTable');
         Route::get('getPoOrder/{unit_id}/{buyer_id}', 'ChallanController@getPoOrder');
@@ -103,6 +104,7 @@ Route::group(['prefix' => 'production'], function () {
         Route::get('dispatch/{id}', 'NewChallanController@challanDispatch');
 
         Route::get('wash-transfer-po-list/{unit_id}', 'NewChallanController@wash_trasnsfer_po_list');
+        Route::get('garments-po-list', 'NewChallanController@garments_po_list');
         Route::resource('list', NewChallanController::class);
         Route::get('challan_list','NewChallanController@dataTable');
         Route::get('getPoOrder/{unit_id}/{buyer_id}', 'NewChallanController@getPoOrder');

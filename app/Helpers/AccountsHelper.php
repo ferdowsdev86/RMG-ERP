@@ -1346,7 +1346,9 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
                             'narration' => isset($item['narration']) ? $item['narration'] : '',
                             'type' => isset($item['type']) ? $item['type'] : '',
                             'source' => isset($item['source']) ? $item['source'] : '',
-                            'unit_id' => $unit_id
+                            'unit_id' => $unit_id,
+                            'supplier_id' => isset($item['supplier_id']) ? $item['supplier_id'] : NULL,
+                            'supplier_type' => isset($item['supplier_type']) ? $item['supplier_type'] : NULL,
                         ]);
                     }
                 }

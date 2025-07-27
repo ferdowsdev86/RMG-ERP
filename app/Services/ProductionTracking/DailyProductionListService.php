@@ -533,6 +533,7 @@ class DailyProductionListService extends BaseService
                     $val['updated_by'] = auth()->user()->id;
                     if (empty($val['os_order_id']) || $val['os_order_id'] == 0) {
                         $val['os_order_id'] = null;
+                        unset($val['os_order_id']);
                     }
                     // dump($val);
                     $update[] = [

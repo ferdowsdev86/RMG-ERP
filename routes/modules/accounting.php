@@ -3,6 +3,9 @@
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('/accounting')->as('accounting.')->group(function (){
+    //banking information
+    Route::get('bank-fund-flow-summary', 'Myaccounting\BankingInformationController@bankFundFlowSummary');
+    Route::get('bank-fund-flow-summary-data', 'Myaccounting\BankingInformationController@bankFundFlowSummaryData');
     //custom query
     Route::get('get-ledger-suppliers/{coa_id}', 'Pms\Accounts\SupplierLedgerController@getLedgerSuppliers');
     Route::get('get-data-backup', 'Myaccounting\CustomController@getDataBackup');

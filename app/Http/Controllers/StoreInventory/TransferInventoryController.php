@@ -14,6 +14,8 @@ class TransferInventoryController extends Controller
     }
     public function index()
     {
+
+        return redirect('/production/newchallan/list');
         // $data = $this->transferInventory->index();
         // $data['transferPermission'] = auth()->user()->canany(['Transfer Inventory With Existing Data']);
         // return view('store_inventory.transfer-inventory.index');
@@ -54,8 +56,8 @@ class TransferInventoryController extends Controller
         return response()->json($this->transferInventory->challan_list($request));
     }
 
-    public function roll_list(int $gi_id)
+    public function roll_list(Request $request,int $gi_id)
     {
-        return response()->json($this->transferInventory->roll_list($gi_id));
+        return response()->json($this->transferInventory->roll_list($request,$gi_id));
     }
 }

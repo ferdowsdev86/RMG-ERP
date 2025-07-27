@@ -2,8 +2,9 @@
 namespace App\Services\StoreInventory;
 
 use App\Models\Hr\Unit;
-use GuzzleHttp\Psr7\Request;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\StoreInventory\GateIn;
 use App\Packages\Pagination\Paginator;
@@ -16,13 +17,12 @@ use App\Models\StoreInventory\FabricColorRoll;
 use App\Models\StoreInventory\TransferChallan;
 use App\Models\StoreInventory\InspectionFabric;
 use App\Models\StoreInventory\InspectionMaster;
+use App\Models\StoreInventory\InspectionResult;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Models\StoreInventory\TransferChallanRoll;
 use App\Models\StoreInventory\StoreInventoryStocks;
 use App\Exports\StoreInventory\TransferInventoryExport;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\StoreInventory\InspectionResult;
-use App\Models\StoreInventory\TransferChallanRoll;
-use Illuminate\Support\Facades\Auth;
 
 class TransferInventoryService
 {
@@ -334,20 +334,21 @@ class TransferInventoryService
         return DB::table("mbm_store_inventory.gate_in")->select('id','challan_no')->where('challan_no','LIKE',"%".($request->challan_no)."%")->get();
     }
 
-    public function roll_list(int $gi_id)
+    public function roll_list($request, int $gi_id)
     {
-        if (request()->has('unit_id'))
+        $unit_id = isset($request->unit_id) ? $request->unit_id : null;
+
         $query = DB::table('mbm_store_inventory.fabric_color_rolls as f')
                     ->join('mbm_store_inventory.fabric_colors as c','f.fc_id','c.id')
                     ->join('mbm_store_inventory.gate_in as g','f.gi_id','g.id')
                     ->leftJoin('mr_order_entry as o','f.order_id','o.order_id')
-                    ->leftJoin('mr_style as s','f.stl_id','s.stl_id')
+                    ->leftJoin('mr_style as s','o.mr_style_stl_id','s.stl_id')
                     ->leftJoin('mr_purchase_order as po','f.po_id','po.po_id')
                     ->leftJoin('mbm_store_inventory.st_inventory as inv','f.roll_no','inv.roll')
                     ->where('f.gi_id',$gi_id);
 
-        if (request()->has('unit_id') && request()->unit_id != '') {
-            $query = $query->where('f.unit_id', request()->unit_id);
+        if (!empty($unit_id) && $unit_id != 0) {
+            $query = $query->where('f.unit_id', $unit_id);
         }
         $serial = 1;
         return $query->selectRaw("f.id,f.roll_no,f.sup_roll_no,o.order_code, o.order_id, s.stl_no, s.stl_id, po.po_no,f.wash_shrinkage_status,f.fp_status,f.inv_yds,

@@ -14,6 +14,7 @@ use App\Models\StoreInventory\StStocks;
 class GSLChallanController extends Controller
 {
     public function index() {
+        return redirect('/production/newchallan/list');
         if(auth()->user()->can("GSL Challan"))
         {
             return view('store_inventory.gsl-challan.index');
@@ -403,7 +404,7 @@ class GSLChallanController extends Controller
             $q->where('fcr.unit_id',$request->unit_id);
         })
         ->get();
-
+        $clr_name = $request->input('clr_name', null);
         $articleIds = $rolls->pluck('art_id')->unique()->all();
         $colorIds = $rolls->pluck('final_clr_id')->unique()->all();
         $stl_ids = $rolls->pluck('stl_id')->unique()->all();
@@ -416,7 +417,13 @@ class GSLChallanController extends Controller
             $q->art_name =  $articles[$q->art_id] ?? null;
             $q->stl_no =  $styles[$q->stl_id] ?? null;
             return $q;
-        })->sortBy('clr_id')->values();
+        });
+        if (!empty($clr_name)) {
+            $rolls = $rolls->filter(function ($q) use ($clr_name) {
+                return stripos($q->clr_name, $clr_name) !== false;
+            });
+        }
+        $rolls = $rolls->sortBy('clr_id')->values();
         return response()->json($rolls);
     }
 }

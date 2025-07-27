@@ -39,3 +39,4 @@ Vue.component('monthly-update-pf-report-ledger', require('./../components/Financ
 Vue.component('cost-of-material-report', require('./../components/Finance/CostOfMaterial/Index.vue').default);
 Vue.component('get-data-backup', require('./../components/Finance/GetDataBackup.vue').default);
 Vue.component('income-statement', require('./../components/Finance/IncomeStatement/Index.vue').default);
+Vue.component('bank-fund-flow-summary', require('./../components/Finance/BankingInformation/FundFlowSummary.vue').default); 

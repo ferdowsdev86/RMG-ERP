@@ -234,83 +234,85 @@
                                             </thead>
                                             <tbody>
                                                 <loader v-if="options.loader" :columns="options.columns" />
-                                                <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
-                                                    <td :style="`text-align:${column.textAlign}`" v-if="column.isVisible" v-for="(column, column_index) in options.columns" :key="column_index">
-                                                        <template v-if="column.type === 'sl'">
-                                                            {{ (parseInt(row_index) + parseInt(1)) }}
-                                                        </template>
-                                                        <template v-else-if="column.type === 'text'">
-                                                            <template v-if="column.key === 'destination'">
-                                                                {{ row.to_unit_id && parseInt(row.to_unit_id) > 0 && !row.os_unit_id ? attributes.unit.find(item => parseInt(item.hr_unit_id) === parseInt(row.to_unit_id))?.hr_unit_short_name : (parseInt(row.to_unit_id) === -1 ? 'Others' : row[column.key])  }}
+                                                <template v-else>
+                                                    <tr  v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
+                                                        <td :style="`text-align:${column.textAlign}`" v-if="column.isVisible" v-for="(column, column_index) in options.columns" :key="column_index">
+                                                            <template v-if="column.type === 'sl'">
+                                                                {{ (parseInt(row_index) + parseInt(1)) }}
                                                             </template>
-                                                            <template v-else-if="column.key === 'dispatch_by'">
-                                                                {{ row.dispatch_datetime ? dateTime(row.dispatch_datetime) : null }}
+                                                            <template v-else-if="column.type === 'text'">
+                                                                <template v-if="column.key === 'destination'">
+                                                                    {{ row.to_unit_id && parseInt(row.to_unit_id) > 0 && !row.os_unit_id ? attributes.unit.find(item => parseInt(item.hr_unit_id) === parseInt(row.to_unit_id))?.hr_unit_short_name : (parseInt(row.to_unit_id) === -1 ? 'Others' : row[column.key])  }}
+                                                                </template>
+                                                                <template v-else-if="column.key === 'dispatch_by'">
+                                                                    {{ row.dispatch_datetime ? dateTime(row.dispatch_datetime) : null }}
+                                                                </template>
+                                                                <template v-else-if="column.key === 'po_numbers'">
+                                                                    <span v-for="(val, i) in getVisibleValues(row, row_index)" :key="i">
+                                                                        {{ val }}<span v-if="i !== getVisibleValues(row, row_index).length - 1">, </span>
+                                                                    </span>
+
+                                                                    <!-- Show "..." if not expanded and there's more -->
+                                                                    <span v-if="!expandedRows[row_index] && row.po_numbers?.length > 2">
+                                                                        <a href="#" @click="toggleRow(row)"> ...</a>
+                                                                    </span>
+
+                                                                    <!-- Show "show less" if expanded -->
+                                                                    <!-- <span v-if="expandedRows[row_index] && row.po_numbers.length > 2">
+                                                                        <a href="#" @click.prevent="toggleRow(row_index)"> show less</a>
+                                                                    </span> -->
+                                                                </template>
+                                                            <template v-else>
+                                                                    {{ row[column.key] }}
                                                             </template>
-                                                            <template v-else-if="column.key === 'po_numbers'">
-                                                                <span v-for="(val, i) in getVisibleValues(row, row_index)" :key="i">
-                                                                    {{ val }}<span v-if="i !== getVisibleValues(row, row_index).length - 1">, </span>
-                                                                </span>
-
-                                                                <!-- Show "..." if not expanded and there's more -->
-                                                                <span v-if="!expandedRows[row_index] && row.po_numbers?.length > 2">
-                                                                    <a href="#" @click="toggleRow(row)"> ...</a>
-                                                                </span>
-
-                                                                <!-- Show "show less" if expanded -->
-                                                                <!-- <span v-if="expandedRows[row_index] && row.po_numbers.length > 2">
-                                                                    <a href="#" @click.prevent="toggleRow(row_index)"> show less</a>
-                                                                </span> -->
                                                             </template>
-                                                           <template v-else>
-                                                                {{ row[column.key] }}
-                                                           </template>
-                                                        </template>
-                                                        <template v-else-if="column.type === 'link'">
-                                                            <a :href="column.url">{{ row[column.key] }}</a>
-                                                        </template>
-                                                        <template v-else-if="column.type === 'object'">
-                                                            {{ column.modifier(row[column.key], row) }}
-                                                        </template>
+                                                            <template v-else-if="column.type === 'link'">
+                                                                <a :href="column.url">{{ row[column.key] }}</a>
+                                                            </template>
+                                                            <template v-else-if="column.type === 'object'">
+                                                                {{ column.modifier(row[column.key], row) }}
+                                                            </template>
 
-                                                        <template v-else-if="column.type === 'action'">
-                                                            <div class="btn-group">
-                                                                <a type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" title="Action" @click.prevent="closeAction">
-                                                                    <i class="las la-cog icon-action action-icon-group"></i>
-                                                                </a>
-                                                                <div class="dropdown-menu dropdown-button-menu">
-                                                                    <button  class="dropdown-item btn btn-sm btn-secondary hidden-print" style="cursor: pointer;" @click="viewChallanModal(row.id)">
-                                                                        <i class="ace-icon fa fa-eye bigger-120"></i>
-                                                                        <span class="text-black">View </span>
-                                                                    </button>
+                                                            <template v-else-if="column.type === 'action'">
+                                                                <div class="btn-group">
+                                                                    <a type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" title="Action" @click.prevent="closeAction">
+                                                                        <i class="las la-cog icon-action action-icon-group"></i>
+                                                                    </a>
+                                                                    <div class="dropdown-menu dropdown-button-menu">
+                                                                        <button  class="dropdown-item btn btn-sm btn-secondary hidden-print" style="cursor: pointer;" @click="viewChallanModal(row.id)">
+                                                                            <i class="ace-icon fa fa-eye bigger-120"></i>
+                                                                            <span class="text-black">View </span>
+                                                                        </button>
 
-                                                                    <!-- <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="clone(row.id)">
-                                                                        <i class="ace-icon fa fa-clone bigger-120"></i>
-                                                                        <span class="text-black">Clone</span>
-                                                                    </a> -->
+                                                                        <a v-if="[0,1].includes(parseInt(row.challan_type))" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="clone(row.id)">
+                                                                            <i class="ace-icon fa fa-clone bigger-120"></i>
+                                                                            <span class="text-black">Clone</span>
+                                                                        </a>
 
-                                                                    <template v-if="![2,3].includes(parseInt(row.challan_type))">
-                                                                        <a v-if="parseInt(row.dispatch_status) !== 1 && attributes.edit || attributes.user_id === row.created_by" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="edit(row.id)">
-                                                                            <i class="ace-icon fa fa-pencil bigger-120"></i>
-                                                                            <span class="text-black">Edit </span>
-                                                                        </a>
-                                                                        <a  v-if="parseInt(row.dispatch_status) !== 1 && (attributes.delete || attributes.user_id === row.created_by)"  class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="deleteChallan(row.id,tableData.indexOf(row))">
-                                                                            <i class="fa fa-trash text-danger"></i>
-                                                                            <span class="text-black">Delete </span>
-                                                                        </a>
-                                                                        <a  v-if="parseInt(row.dispatch_status) !== 1"  class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="dispatchChallan(row,tableData.indexOf(row))">
-                                                                            <i class="fa fa-check-square-o text-success" aria-hidden="true"></i>
-                                                                            <span class="text-black">Challan Dispatch </span>
-                                                                        </a>
-                                                                    </template>
+                                                                        <template v-if="![2,3].includes(parseInt(row.challan_type))">
+                                                                            <a v-if="parseInt(row.dispatch_status) !== 1 && attributes.edit || attributes.user_id === row.created_by" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="edit(row.id)">
+                                                                                <i class="ace-icon fa fa-pencil bigger-120"></i>
+                                                                                <span class="text-black">Edit </span>
+                                                                            </a>
+                                                                            <a  v-if="parseInt(row.dispatch_status) !== 1 && (attributes.delete || attributes.user_id === row.created_by)"  class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="deleteChallan(row.id,tableData.indexOf(row))">
+                                                                                <i class="fa fa-trash text-danger"></i>
+                                                                                <span class="text-black">Delete </span>
+                                                                            </a>
+                                                                            <a  v-if="parseInt(row.dispatch_status) !== 1"  class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="dispatchChallan(row,tableData.indexOf(row))">
+                                                                                <i class="fa fa-check-square-o text-success" aria-hidden="true"></i>
+                                                                                <span class="text-black">Challan Dispatch </span>
+                                                                            </a>
+                                                                        </template>
+                                                                    </div>
                                                                 </div>
-                                                            </div>
-                                                            <!-- </center> -->
-                                                        </template>
-                                                        <template v-else-if="column.type === 'custom-html'">
-                                                            <span :class="column.className" v-html="column.modifier(row[column.key], row)"></span>
-                                                        </template>
-                                                    </td>
-                                                </tr>
+                                                                <!-- </center> -->
+                                                            </template>
+                                                            <template v-else-if="column.type === 'custom-html'">
+                                                                <span :class="column.className" v-html="column.modifier(row[column.key], row)"></span>
+                                                            </template>
+                                                        </td>
+                                                    </tr>
+                                                </template>
                                             </tbody>
                                         </table>
                                     </div>
@@ -769,7 +771,6 @@ import moment from "moment-timezone";
                 this.editModal = true;
             },
             clone(challan_id) {
-                console.log(challan_id);
                 this.cloneChallanId = challan_id;
                 this.cloneModal = true;
             },

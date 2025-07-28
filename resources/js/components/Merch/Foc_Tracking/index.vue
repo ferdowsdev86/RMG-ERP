@@ -105,7 +105,14 @@ export default {
                     orderable: true,
                     textAlign: 'left',
                 },
-
+                {
+                    title: "Order Code",
+                    type: "text",
+                    key: "order_no",
+                    isVisible: true,
+                    orderable: true,
+                    textAlign: 'left',
+                },
                 {
                     title: "Contract No",
                     type: "text",

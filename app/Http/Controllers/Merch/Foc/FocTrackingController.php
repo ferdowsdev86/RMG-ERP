@@ -75,7 +75,6 @@ class FocTrackingController extends Controller
         $unit = DB::table('hr_unit')->get()->keyBy('hr_unit_id');
         $supplier = supplier_by_id();
 
-
         $data = DB::table('mr_foc as a')
                 ->leftJoin('mr_style as b', 'a.style_id', 'b.stl_id')
                 ->leftJoin('cm_sales_contract as c', 'a.cm_sales_contract_id', 'c.id')
@@ -113,6 +112,8 @@ class FocTrackingController extends Controller
                 $results = $data->paginate($perPage);
             }
 
+            // dd(collect($results->items())->pluck('order_id'))
+
             $importFoc = collect($results->items())->pluck('id')->filter()->values()->toArray();
             $mrFocdata = DB::table('mbmcomm.import_foc as f')
                 ->select('f.id', 'f.delivery_date', 'f.approximate_delivery_date', 'f.challan_no', 'f.mr_foc_id', 'f.unit_id',
@@ -126,7 +127,13 @@ class FocTrackingController extends Controller
                 ->whereIn('f.mr_foc_id', $importFoc)
                 ->get()->keyBy('mr_foc_id')->all();
 
-            $results->getCollection()->transform(function ($q) use ($buyer, $unit, $supplier, $mrFocdata) {
+            $mrFocOrders = DB::table('mr_order_entry')
+                ->select('mr_foc_id', 'order_code')
+                ->whereIn('mr_foc_id', $importFoc)
+                ->get()
+                ->groupBy('mr_foc_id');
+
+            $results->getCollection()->transform(function ($q) use ($buyer, $unit, $supplier, $mrFocdata, $mrFocOrders) {
                 $q->buyer_name = $buyer[$q->buyer_id]->b_name ?? null;
                 $q->unit_name = $unit[$q->unit_id]->hr_unit_short_name ?? null;
                 $q->supplier_name = $supplier[$q->supplier_id]->sup_name ?? null;
@@ -136,8 +143,11 @@ class FocTrackingController extends Controller
                 $q->challan_no = $mrFocdata[$q->id]->challan_no ?? '';
                 $q->status = $mrFocdata[$q->id]->status ?? '';
                 $q->delivery_unit = isset($mrFocdata[$q->id]) ? $unit[$mrFocdata[$q->id]->unit_id]->hr_unit_short_name : '';
+                $q->order_no = collect($mrFocOrders[$q->id])->pluck('order_code')->implode(', ') ?? '';
                 return $q;
             });
+
+            // dd($results);
 
             // if ($request->filled('search')) {
             //     $results->getCollection()->transform(function ($q) use ($request) {
@@ -332,16 +342,22 @@ class FocTrackingController extends Controller
                 'created_by' => auth()->user()->id,
                 'remarks' => $request->remarks ?? ''
             ]);
-
-
-
-
+            
             foreach ($request->style as $style_key => $style_data) {
                 $style = Style::where('stl_no', $style_data["stl_no"])->where('mr_buyer_b_id', $request->buyer)->first();
                 // dd($style_data['hs_code']);
                 if (!isset($style)) {
+                    $mssg_id = DB::table('mr_product_size_group as mpsg')
+                    ->join('mr_stl_size_group as mssg', 'mssg.mr_product_size_group_id', 'mpsg.id')
+                    ->where('mpsg.b_id', $request->buyer)
+                    ->select(
+                        'mssg.id as mssg_id'
+                    )
+                    ->inRandomOrder()
+                    ->first();
+
                     $style = new Style();
-                    $style->stl_no = $style_data["stl_no"];
+                    $style->stl_no = ($mssg_id ? $mssg_id->mssg_id.'-' : '') . $style_data["stl_no"];
                     $style->mr_season_se_id = $style_data["season_id"];
                     if(isset($style_data["brand_id"])){
                         $style->mr_brand_br_id = $style_data["brand_id"];
@@ -355,6 +371,13 @@ class FocTrackingController extends Controller
                     $style->mr_buyer_b_id = $request->buyer;
                     $style->created_by = auth()->user()->id;
                     $style->save();
+
+                    //insert to style wise size group
+                    DB::table('mr_stl_size_group')->insert([
+                        'mr_product_size_group_id' => ($mssg_id ? $mssg_id->mssg_id : ''),
+                        'mr_style_stl_id' => $style->stl_id,
+                    ]);
+
                     DB::table('mr_stl_bom_other_costing')->insert([
                         'mr_style_stl_id' => $style->stl_id,
                     ]);
@@ -364,6 +387,8 @@ class FocTrackingController extends Controller
                             'mr_material_category_mcat_id' => $item[$item_value['item_id']]->mcat_id ?? null,
                             'mr_cat_item_id' => $item_value['item_id'] ?? null,
                             'mr_supplier_sup_id' => $request->supplier ?? null,
+                            'clr_id' => $item_value['color_id'] ?? null,
+                            'mr_article_id' => $item_value['article_id'] ?? null,
                         ]);
                     }
                 }
@@ -380,6 +405,7 @@ class FocTrackingController extends Controller
                     'created_by' => auth()->user()->id,
                     'mr_foc_id' => $foc_id,
                     'order_type' => $order_type,
+                    'order_qty' => collect($style_data['items'])->sum('garments_qty')
                 ]);
                 DB::table('mr_order_bom_other_costing')->insert([
                     'mr_style_stl_id' => $style->stl_id,
@@ -394,6 +420,8 @@ class FocTrackingController extends Controller
                         'mr_cat_item_id' => $item_value['item_id'] ?? null,
                         'order_id' => $order_id,
                         'mr_supplier_sup_id' => $request->supplier ?? null,
+                        'clr_id' => $item_value['color_id'] ?? null,
+                        'mr_article_id' => $item_value['article_id'] ?? null,
                     ]);
                     $mr_booking_id = DB::table('mr_booking')->insertGetId([
                         'mr_booking_id' => $bookingID,
@@ -403,6 +431,8 @@ class FocTrackingController extends Controller
                         'qty' => $item_value['qty'] ?? null,
                         'order_id' => $order_id,
                         'mr_supplier_sup_id' => $request->supplier ?? null,
+                        'mr_material_color_id' => $item_value['color_id'] ?? null,
+                        'art_id' => $item_value['article_id'] ?? null,
                     ]);
                     $mr_foc_item_id = DB::table('mr_foc_item')->insertGetId([
                         'mr_foc_id' => $foc_id,
@@ -454,6 +484,21 @@ class FocTrackingController extends Controller
                     ]);
                     // }
                 }
+
+                $create_po = collect($style_data['items'])->where('color_article_req', true)->groupBy('color_id');
+                $po_insert_data = [];
+                foreach($create_po as $k => $create_po_item){
+                    if($k > 0){
+                        $po_insert_data[] = [
+                            'mr_order_entry_order_id' => $order_id,
+                            'po_no' => time().'-'.$k,
+                            'po_qty' => collect($create_po_item)->sum('garments_qty'),
+                            'clr_id' => $k
+                        ];    
+                    }
+                }
+
+                DB::table('mr_purchase_order')->insert($po_insert_data);
             }
 
             DB::table('cm_pi_master')->where('id', $cm_pi_master_id)->update([
@@ -730,7 +775,9 @@ class FocTrackingController extends Controller
                 $order_data['b_id'] = $request->buyer;
                 $order_code = make_order_number($order_data);
                 $mrorderEnty = DB::table('mr_order_entry')->where('mr_foc_id',$id)->first();
-                $order_id = DB::table('mr_order_entry')->where('order_id',$mrorderEnty->order_id)->where('mr_foc_id',$id)->update([
+                $order_id = DB::table('mr_order_entry')
+                ->where('order_id',$mrorderEnty->order_id)
+                ->where('mr_foc_id',$id)->update([
                     'order_code' => $order_code ?? null,
                     'unit_id' => $request->unit ?? null,
                     'prod_unit' => $request->unit ?? null,

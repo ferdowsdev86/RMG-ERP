@@ -195,7 +195,7 @@ $segment5 = request()->segment(5);
         @endif
         @if($user->can('Production Challan List'))
             <li class="@if($segment1=='production' && $segment2 == 'challan' && $segment3 == 'list') active @endif">
-                <a href="{{ url('/production/challan/list') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Challan List</span></a>
+                <a href="{{ url('/production/newchallan/list') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Challan List</span></a>
             </li>
         @endif
 

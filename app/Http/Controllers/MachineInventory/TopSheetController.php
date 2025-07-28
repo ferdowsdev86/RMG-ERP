@@ -1069,10 +1069,22 @@ class TopSheetController extends Controller
                 }
                 $mtdOutput[$dKey][$item->hr_floor_id] += $item->total_prod_qty;
 
+                
+                
                 if (!isset($mtdTotalManPower[$dKey][$item->hr_floor_id])) {
-                    $mtdTotalManPower[$dKey][$item->hr_floor_id] = 0;
+                    $mtdTotalManPower[$dKey][$item->hr_floor_id] = [];
                 }
-                $mtdTotalManPower[$dKey][$item->hr_floor_id] += $item->total_man_power;
+
+                if (!isset($mtdTotalManPower[$dKey][$item->hr_floor_id][$item->hr_line_id])) {
+                    $mtdTotalManPower[$dKey][$item->hr_floor_id][$item->hr_line_id] = $item->total_man_power;
+                }
+
+
+
+                // if (!isset($mtdTotalManPower[$dKey][$item->hr_floor_id])) {
+                //     $mtdTotalManPower[$dKey][$item->hr_floor_id] = 0;
+                // }
+                // $mtdTotalManPower[$dKey][$item->hr_floor_id] += $item->total_man_power;
                 
                 if (!isset($mtdLineSah[$dKey][$item->hr_floor_id])) {
                     $mtdLineSah[$dKey][$item->hr_floor_id] = 0;
@@ -1108,6 +1120,24 @@ class TopSheetController extends Controller
                 $mtdEarn[$dKey][$item->hr_floor_id] += $item->line_earn_as_per_cm;
             });
         });
+
+        // TOTAL MANPOWER
+        $mtdTotalManPower = collect($mtdTotalManPower)->map(function ($item) {
+            return collect($item)->map(function ($_item) {
+                return array_sum($_item);
+            })->toArray();
+        })->toArray();
+        
+        foreach ($mtdTotalManPower as $date => $items) {
+            foreach ($items as $id => $value) {
+                if (!isset($result[$id])) {
+                    $result[$id] = 0;
+                }
+                $result[$id] += $value;
+            }
+        }
+        $mtdTotalManPower = $result;
+        unset($result);
         
         // PLAN TARGET
         $mtdPlanTarget = collect($mtdPlanTarget)->map(function ($item) {
@@ -1126,6 +1156,9 @@ class TopSheetController extends Controller
         }
         $mtdPlanTarget = $result;
         unset($result);
+
+
+        // dd($mtdTotalManPower, $mtdPlanTarget);
 
         // OUTPUT
         foreach ($mtdOutput as $date => $items) {
@@ -1170,19 +1203,19 @@ class TopSheetController extends Controller
         $mtdLineManHrs = $result;
         unset($result);
 
-        // MANPOWER
-        foreach ($mtdTotalManPower as $date => $items) {
-            foreach ($items as $id => $value) {
-                if (!isset($result[$id])) {
-                    $result[$id] = 0;
-                }
-                $result[$id] += $value;
-            }
-        }
-        $mtdTotalManPower = $result;
-        unset($result);
+        // // MANPOWER
+        // foreach ($mtdTotalManPower as $date => $items) {
+        //     foreach ($items as $id => $value) {
+        //         if (!isset($result[$id])) {
+        //             $result[$id] = 0;
+        //         }
+        //         $result[$id] += $value;
+        //     }
+        // }
+        // $mtdTotalManPower = $result;
+        // unset($result);
 
-        // DAY MAN HRS
+        // // DAY MAN HRS
         $mtdDayWorkingHours = [];
         // Calculate working hours for IDs in $mtdLineManHrs
         foreach ($mtdLineManHrs as $id => $manHrs) {
@@ -1195,6 +1228,8 @@ class TopSheetController extends Controller
                 $mtdDayWorkingHours[$id] = 0; // No man-hours, so working hours are 0
             }
         }
+
+        // dd($mtdTotalManPower, $mtdPlanTarget);
 
         // PLAN SAH
         $mtdPlanSah = collect($mtdPlanSah)->map(function ($item) {
@@ -1374,7 +1409,7 @@ class TopSheetController extends Controller
             ->orderBy("f.serial", "ASC")
             ->orderBy("l.serial", "ASC")
             ->get();
-        // dd(collect($productionData)->sum('total_prod_qty'),collect($productionData)->where('status', 'Out')->pluck('total_prod_qty', 'dp_id'));
+        // dd(collect($productionData)->sum('total_man_hrs'),collect($productionData)->where('status', 'Out')->pluck('total_prod_qty', 'dp_id'));
         $grpKeys = $productionData->pluck('grp_key')->toArray();
 
         $productionByLine = $productionData->groupBy("hr_line_id")->map(function ($item) {
@@ -1511,6 +1546,8 @@ class TopSheetController extends Controller
             return array_sum($item);
         });
         $productionData = $productionData->groupBy(['hr_floor_id', 'hr_line_id'])->map(function ($item) use (&$floorPlanTarget, &$floorPlanSah, &$dayWorkingHour, &$floorWiseData, $mtdPlanTarget, $mtdOutput, $deviation, $mtdLineManHrs, $mtdTotalManPower, $mtdDayWorkingHours, $mtdPlanSah, $mtdLineSah, $mtdCost, $mtdEarn, $profit, &$lineManHrs) {
+
+            // dd($mtdTotalManPower, $mtdPlanTarget);
             
             // dd($item->first()->first()['floor_serial']);
             $floorPlanTarget[$item->first()->first()['hr_floor_id']] = $item->map(function ($_item) {
@@ -1532,6 +1569,12 @@ class TopSheetController extends Controller
             $floorWiseData[$item->first()->first()['hr_floor_id']]['present_mp'] = $item->map(function ($_item) {
                 return $_item->avg('total_man_power');
             })->sum();
+
+
+            $floorWiseData[$item->first()->first()['hr_floor_id']]['mtd_present_mp'] = $mtdTotalManPower[$item->first()->first()['hr_floor_id']];
+            // dd($mtdTotalManPower);
+
+
             $floorWiseData[$item->first()->first()['hr_floor_id']]['plan_target'] = $floorPlanTarget[$item->first()->first()['hr_floor_id']];
             $floorWiseData[$item->first()->first()['hr_floor_id']]['output_qty'] = $item->map(function ($_item) {
                 return $_item->sum('total_prod_qty');
@@ -1547,7 +1590,9 @@ class TopSheetController extends Controller
 
             $floorWiseData[$item->first()->first()['hr_floor_id']]['eff_day'] = $floorWiseData[$item->first()->first()['hr_floor_id']]['total_man_hrs'] > 0 ? round(($floorWiseData[$item->first()->first()['hr_floor_id']]['day_achieve_sah'] / $floorWiseData[$item->first()->first()['hr_floor_id']]['total_man_hrs']) * 100, 2) : 0;
 
-            $floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_day_working_hour'] = !empty($mtdDayWorkingHours[$item->first()->first()['hr_floor_id']]) ? round($mtdDayWorkingHours[$item->first()->first()['hr_floor_id']], 2) : 0;
+            // $floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_day_working_hour'] = !empty($mtdDayWorkingHours[$item->first()->first()['hr_floor_id']]) ? round($mtdDayWorkingHours[$item->first()->first()['hr_floor_id']], 2) : 0;
+
+            // dd($floorWiseData[$item->first()->first()['hr_floor_id']]['day_man_hrs_in_floor'].'='.$floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_day_working_hour']);
 
             $floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_plan_target'] = !empty($mtdPlanTarget[$item->first()->first()['hr_floor_id']]) ? round($mtdPlanTarget[$item->first()->first()['hr_floor_id']], 2) : 0;
 
@@ -1558,6 +1603,12 @@ class TopSheetController extends Controller
             $floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_day_achieve_sah'] = !empty($mtdLineSah[$item->first()->first()['hr_floor_id']]) ? round($mtdLineSah[$item->first()->first()['hr_floor_id']], 2) : 0;
 
             $floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_day_man_hrs'] = !empty($mtdLineManHrs[$item->first()->first()['hr_floor_id']]) ? round($mtdLineManHrs[$item->first()->first()['hr_floor_id']], 2) : 0;
+
+
+
+            $floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_day_working_hour'] = $floorWiseData[$item->first()->first()['hr_floor_id']]['mtd_present_mp'] > 0 ? round($floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_day_man_hrs'] / $floorWiseData[$item->first()->first()['hr_floor_id']]['mtd_present_mp'], 2) : 0;
+
+
 
             $floorWiseData[$item->first()->first()['hr_floor_id']]['earn_mtd'] = !empty($mtdEarn[$item->first()->first()['hr_floor_id']]) ? round($mtdEarn[$item->first()->first()['hr_floor_id']], 2) : 0;
 
@@ -1576,7 +1627,7 @@ class TopSheetController extends Controller
         });
 
         // dd(collect($floorWiseData)->sortBy('serial')->values());
-
+// dd($mtdLineManHrs);
         $data = [];
         $data['summary'] = [
             'floor_plan_target' => $floorPlanTarget,
@@ -1584,7 +1635,8 @@ class TopSheetController extends Controller
             'floor_plan_sah' => $floorPlanSah,
             'total_plan_sah' => round(array_sum($floorPlanSah), 2),
             // 'line_man_hrs' => collect($lineManHrs)->values()->toArray(),
-            'total_day_man_hrs' => collect($lineManHrs)->values()->sum()
+            'total_day_man_hrs' => collect($lineManHrs)->values()->sum(),
+            'mtd_total_day_man_hrs' => collect($mtdLineManHrs)->values()->sum()
         ];
         $data['unit_day_man_hrs'] = array_sum($dayWorkingHour) / count($dayWorkingHour);
         $data['total_sah_for_efficiency'] = array_sum($lineSah);

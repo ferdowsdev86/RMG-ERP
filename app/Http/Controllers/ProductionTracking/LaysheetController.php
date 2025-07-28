@@ -33,28 +33,28 @@ class LaysheetController extends Controller
 
     public function index()
     {
-//           $bundle_cut_size = DB::table('mbm_production.bundle_cut_size as bcs')
-//             ->join('mbm_production.bundle_cut_master as bcm','bcs.bcm_id','bcm.id')
-//             ->whereIn('bcm.st_marker_id',[134250])
-//             ->selectRaw("SUM(bcs.bundle_qty) as cut_qty,bcs.po_id")
-//             ->groupBy('bcs.po_id')
-//             ->get();
-//             // dd($bundle_cut_size);
-//          foreach ($bundle_cut_size as $key => $value) {
-//             $production = DailyProduction::where(['po_id'=>$value->po_id,'prod_unit_id' => 1, 'mr_operation_type_id' => 1 ,'prod_date' => '2025-07-17'])->first();
-//             // dd($production);
-//             if($production)
-//             {
-//                 if($production->prod_qty >= $value->cut_qty)
-//                 {
-//                     $production->prod_qty = $production->prod_qty -  $value->cut_qty;
-//                     $production->update();
-//                 }
-//             }
-//         }
+        //   $bundle_cut_size = DB::table('mbm_production.bundle_cut_size as bcs')
+        //     ->join('mbm_production.bundle_cut_master as bcm','bcs.bcm_id','bcm.id')
+        //     ->whereIn('bcm.st_marker_id',[135084])
+        //     ->selectRaw("SUM(bcs.bundle_qty) as cut_qty,bcs.po_id")
+        //     ->groupBy('bcs.po_id')
+        //     ->get();
+        //     dd($bundle_cut_size);
+        //  foreach ($bundle_cut_size as $key => $value) {
+        //     $production = DailyProduction::where(['po_id'=>$value->po_id,'prod_unit_id' => 1, 'mr_operation_type_id' => 1 ,'prod_date' => '2025-07-24'])->first();
+        //     // dd($production);
+        //     if($production)
+        //     {
+        //         if($production->prod_qty >= $value->cut_qty)
+        //         {
+        //             $production->prod_qty = $production->prod_qty -  $value->cut_qty;
+        //             $production->update();
+        //         }
+        //     }
+        // }
 // dd('ok');
         //     $bundle_cut_size = collect(DB::table("mbm_production.bundle_cut_size_shade")
-        //             ->where('bcm_id',21542)
+        //             ->where('bcm_id',22448)
         //             ->selectRaw("po_info")
         //             ->orderBy('id','asc')
         //             ->get())->map(function($q){
@@ -64,8 +64,8 @@ class LaysheetController extends Controller
         //             })->groupBy('po_id')->values();
 
         // foreach ($bundle_cut_size[0] as $key => $value) {
-        //     $production = DailyProduction::where(['po_id'=>$value['po_id'],'prod_unit_id' => 2, 'mr_operation_type_id' => 1 ,'prod_date' => '2025-07-15'])->first();
-        //     dd($production);
+        //     $production = DailyProduction::where(['po_id'=>$value['po_id'],'prod_unit_id' => 2, 'mr_operation_type_id' => 1 ,'prod_date' => '2025-07-24'])->first();
+        //     // dd($production);
         //     if($production)
         //     {
         //         if($production->prod_qty >= $value['qty'])
@@ -627,6 +627,10 @@ class LaysheetController extends Controller
             if($laysheet->status != 2)
             {
                 $bundleMaster = BundleCutMaster::where('st_marker_id',$laysheet->cpms_id)->first();
+                if(!$bundleMaster)
+                {
+                    return response()->json(['status' => 'error', 'message' => 'Generate bundle record first!']);
+                }
                 if($bundleMaster->bundle_category == 1)
                 {
                     $bundle_data = DB::table('mbm_production.bundle_cut_size')

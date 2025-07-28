@@ -902,7 +902,7 @@
                                                     'export_xbd_not_done'"
                                         >
                                             <label for="from_date"
-                                                >From Ex-Factory Date</label
+                                                >From Ex-Factory Date (<=)</label
                                             >
                                         </template>
                                         <template
@@ -911,7 +911,7 @@
                                                     'import_delivery_not_done'"
                                         >
                                             <label for="from_date"
-                                                >From Acceptance Date</label
+                                                >From LC Date (<=)</label
                                             >
                                         </template>
                                         <template v-else>
@@ -963,7 +963,7 @@
                                             "
                                         >
                                             <label for="to_date"
-                                                >To Ex-Factory Date</label
+                                                >To Vessel Sail Date (>=)</label
                                             >
                                         </template>
                                         <template
@@ -973,7 +973,7 @@
                                             "
                                         >
                                             <label for="to_date"
-                                                >To Acceptance Date</label
+                                                >To Receive Date (>=)</label
                                             >
                                         </template>
                                         <template v-else>

@@ -282,18 +282,24 @@
                                                                 autocomplete="off" rows="1"></textarea>
                                                         </td>
                                                         <td style="width: 150px;">
-                                                            <v-select class="select-data " v-model="item.color_id"
-                                                                :options="color" label="clr_name"
-                                                                :reduce="(color) => color.clr_id" placeholder="Color..."
-                                                                autocomplete="off" style="text-align: center;">
-                                                            </v-select>
+                                                            <div class="p-relative">
+                                                                <v-select class="select-data " v-model="item.color_id"
+                                                                    :options="color" label="clr_name"
+                                                                    :reduce="(color) => color.clr_id" placeholder="Color..."
+                                                                    autocomplete="off" style="text-align: center;">
+                                                                </v-select>
+                                                                <span class="text-danger custom-req" v-html="item.req"></span>    
+                                                            </div>
                                                         </td>
                                                         <td style="width: 150px;">
-                                                            <v-select class="select-data " v-model="item.article_id"
-                                                                :options="article" label="art_name"
-                                                                :reduce="(art) => art.id" placeholder="Article..."
-                                                                autocomplete="off" style="text-align: center;">
-                                                            </v-select>
+                                                            <div class="p-relative">
+                                                                <v-select class="select-data " v-model="item.article_id"
+                                                                    :options="article" label="art_name"
+                                                                    :reduce="(art) => art.id" placeholder="Article..."
+                                                                    autocomplete="off" style="text-align: center;">
+                                                                </v-select>
+                                                                <span class="text-danger custom-req" v-html="item.req"></span>
+                                                            </div>
                                                         </td>
                                                         <td>
                                                             <input type="number" v-model="item.garments_qty" class="p-0 form-control" style="text-align: center;" autocomplete="off" />
@@ -601,6 +607,7 @@ export default {
                 uom_id: null,
                 value: null,
                 description: null,
+                color_article_req: null
             });
         },
         removeItemRow(style_item, index) {
@@ -626,6 +633,14 @@ export default {
                     }
                 });
             }
+
+            if(item_mcat_id == 1){
+                item.req = '*';
+                item.color_article_req = true;
+            } else {
+                item.req = '';
+            }
+            console.log(item_mcat_id, item.req);
         },
         calculateItemValue(item) {
             item.value = (parseFloat(item.unit_price) * parseFloat(item.qty)).toFixed(2);
@@ -648,6 +663,7 @@ export default {
                     uom_id: null,
                     value: null,
                     description: null,
+                    color_article_req: null
                 }],
             });
         },
@@ -663,6 +679,10 @@ export default {
             let item_qty_empty_found = false;
             let item_garments_qty_empty_found = false;
             let item_unit_price_empty_found = false;
+            let item_color_empty_found = false;
+            let item_article_empty_found = false;
+            // console.log(this.inputField.style);
+            // return;
             this.inputField.style.forEach((val) => {
                 if (val.stl_no == null || val.stl_no == "" || val.stl_no.trim().length == "") {
                     style_empty = true;
@@ -689,6 +709,14 @@ export default {
                         if (item.qty == null || item.qty == '') {
                             item_qty_empty_found = true;
                         }
+                        if(item.color_article_req){
+                            if(item.color_id == null){
+                                item_color_empty_found = true;
+                            }
+                            if(item.article_id == null){
+                                item_article_empty_found = true;
+                            }
+                        }
                     });
                 }
             });
@@ -710,6 +738,10 @@ export default {
                 $.notify("Payment is required!", "error");
             } else if(this.inputField.foc_type == null){
                 $.notify("FOC Type is required!", "error");
+            } else if(item_color_empty_found){
+                $.notify("Color is required!", "error");
+            } else if(item_article_empty_found){
+                $.notify("Article is required!", "error");
             }
 
             // else if (this.inputField.contract_no == null || this.inputField.contract_no == "" || this.inputField.contract_no.trim().length == "") {
@@ -842,5 +874,14 @@ li:hover {
 
 .autosuggest__results-item--highlighted {
     background-color: rgba(51, 217, 178, 0.2);
+}
+.p-relative{
+    position: relative;
+}
+.custom-req{
+    position: absolute;
+    right: -5px;
+    top: -12px;
+    font-size: 20px;
 }
 </style>

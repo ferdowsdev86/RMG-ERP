@@ -26,6 +26,11 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\PmsModels\CoaOb;
 
 class LedgerStatementController extends Controller{
+    public function __construct(){
+        ini_set('zlib.output_compression', 1);
+        ini_set('pcre.backtrack_limit', 10000000);
+    }
+
     public function search(Request $request){
         return getAllGroupAndLedgers2($request->term);
     }
@@ -584,14 +589,14 @@ class LedgerStatementController extends Controller{
         $chart_of_account_id = request()->has('chart_of_account_id') ? request()->get('chart_of_account_id') : 0;
         $supplier_id = request()->has('supplier_id') ? request()->get('supplier_id') : 0;
         $supplier_name = request()->has('supplier_name') ? request()->get('supplier_name') : 0;
-        $ledger_hit = request()->has('ledger_hit') ? request()->get('ledger_hit') : '';
-        if($ledger_hit){
-            if($ledger_hit == 'yes'){
-                $ledger_hit = 1;
-            } else if($ledger_hit == 'no'){
-                $ledger_hit = 0;
-            }
-        }
+        // $ledger_hit = request()->has('ledger_hit') ? request()->get('ledger_hit') : '';
+        // if($ledger_hit){
+        //     if($ledger_hit == 'yes'){
+        //         $ledger_hit = 1;
+        //     } else if($ledger_hit == 'no'){
+        //         $ledger_hit = 0;
+        //     }
+        // }
         $hr_unit_id = request()->has('hr_unit_id') ? request()->get('hr_unit_id') : 0;
         $currency_id = request()->has('currency_id') ? request()->get('currency_id') : 0;
         $report_type = request()->has('report_type') ? request()->report_type : '';
@@ -652,7 +657,7 @@ class LedgerStatementController extends Controller{
                 'items.costCentre',
                 'items.costCentre.unit',
                 'supplierLedgers',
-                'billReceive'
+                // 'billReceive'
             ])
             ->whereBetween('date', [$from, $to])
             ->whereHas('items', function($query) use($chart_of_account_id, $cost_centres, $supplier_id){
@@ -717,12 +722,26 @@ class LedgerStatementController extends Controller{
                         }
 
                         $supplier_hit = 1;
-                        $ep = ['po-bill', 'service-bill-supplier-payment', 'supplier-payment', 'supplier_payment_loan_creation', 'Bill Payable', 'Bill Settlement', 'tt_rtgs_payment', 'courier-bill-payment', 'supplier-advance-adjustment', 'bill_vat_tax', 'Bill Vat & Tax'];
+                        $ep = [
+                            //service bill (subject type)
+                            'Bill Payable', 
+                            'Bill Settlement', 
+                            'Bill Vat & Tax', 
+                            'courier-bill-payment', 
+                            'service-bill-supplier-payment', 
+
+                            //po bill (subject type)
+                            'po-bill', 
+                            'supplier-payment', 
+                            'supplier_payment_loan_creation', 
+                            'tt_rtgs_payment', 
+                            'supplier-advance-adjustment', 
+                            'bill_vat_tax'
+                        ];
+
                         if(in_array($entry->subject_type, $ep)){
-                            if(isset($entry->billReceive) && ($entry->billReceive != '' || $entry->billReceive != null)){
-                                if(isset($entry->supplierLedgers) && count($entry->supplierLedgers) == 0){
-                                    $supplier_hit = 0;
-                                }
+                            if(isset($entry->supplierLedgers) && count($entry->supplierLedgers) == 0){
+                                $supplier_hit = 0;
                             }
                         }
                         
@@ -744,9 +763,9 @@ class LedgerStatementController extends Controller{
                             'credit_items' => $entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.name')->implode(', ').'['.$entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.code')->implode(', ').']'
                         ];
                         
-                        if(in_array($ledger_hit, [0, 1])){
-                            $unit_entries = collect($unit_entries)->where('supplier_hit', $ledger_hit);
-                        }
+                        // if(in_array($ledger_hit, [0, 1])){
+                        //     $unit_entries = collect($unit_entries)->where('supplier_hit', $ledger_hit);
+                        // }
 
                         $sl++;
                     }
@@ -754,20 +773,17 @@ class LedgerStatementController extends Controller{
 
                 $grand_closing_balance += $unit_closing_balance;
                 //return $unit_entries;
-                $sl = 0;
-
-                //if(count($unit_entries) > 0){
-                    $entries[] = (object) [
-                        'unit' => $opBalance->unit,
-                        'unit_id' => $opBalance->unit_id,
-                        'op_balance' => $opBalance->opening_balance,
-                        'unit_full_name' => $opBalance->unit_full_name,
-                        'op_bal' => $op_bal,
-                        'entries' => $unit_entries,
-                        'total_debit' => $total_debit,
-                        'total_credit' => $total_credit,
-                    ];
-                //}
+                $sl = 0;                
+                $entries[] = (object) [
+                    'unit' => $opBalance->unit,
+                    'unit_id' => $opBalance->unit_id,
+                    'op_balance' => $opBalance->opening_balance,
+                    'unit_full_name' => $opBalance->unit_full_name,
+                    'op_bal' => $op_bal,
+                    'entries' => $unit_entries,
+                    'total_debit' => $total_debit,
+                    'total_credit' => $total_credit,
+                ];
             }
             
             if($account->type == 'D' && $grand_closing_balance > 0){

@@ -29,7 +29,8 @@ class SupplierLedgers extends Model
         'bank_account_id',
         'supplier_type',
         'entry_id',
-        'coa_id'
+        'coa_id',
+        'entry_item_id'
     ];
 
     protected $dates = [

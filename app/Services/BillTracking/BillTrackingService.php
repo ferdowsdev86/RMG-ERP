@@ -139,7 +139,7 @@ class BillTrackingService
             $vat_amount = $billReceive->vat_amount > 0 && $exchangeRate > 0 ? number_format($billReceive->vat_amount *  $exchangeRate,2,'.','') : $billReceive->vat_amount;
             $tax_amount = $billReceive->tax_amount > 0 && $exchangeRate > 0 ? number_format($billReceive->tax_amount *  $exchangeRate,2,'.','') : $billReceive->tax_amount;
             $bill_amount =  $exchangeRate > 0 ? number_format(($billReceive->amount - ($vat_amount + $tax_amount)) *  $exchangeRate,2,'.','') : ($billReceive->amount - ($vat_amount + $tax_amount));
-
+            // dd($vat_amount, $tax_amount, $bill_amount);
             if($billReceive->cheque_amount > 0 && $billReceive->payment_method == 2 && $get_employee_id){
                 $bill_amount = $billReceive->cheque_amount;
             }
@@ -630,6 +630,7 @@ class BillTrackingService
 
             //sample courier document bill section start
             elseif($billReceive->bill_receive_type == 115){
+                // dd($billReceive);
                 $crr_name = '';
                 $payable_acc = 181;
                 $suptype = 4;
@@ -663,21 +664,25 @@ class BillTrackingService
                 $items[] = [
                     'cost_centre_id' => $billReceive->cost_center,
                     'chart_of_account_id' => (int) $payable_acc, //5020214 - Courier Charge (Export),
-                    'debit' => $billReceive->amount,
+                    'debit' => $bill_amount,
                     'credit' => 0,
                     'narration' => 'Courier Bill Payment :: Courier - '. $crr_name,
                     'type' => 'courier-bill-payment',
-                    'source' => $billReceive->id
+                    'source' => $billReceive->id,
+                    'supplier_type' => $suptype,
+                    'supplier_id' => $billReceive->supplier_id
                 ];
 
                 $items[] = [
                     'cost_centre_id' => $billReceive->cost_center,
                     'chart_of_account_id' => $bill_rcv_credit_acc_id,
                     'debit' => 0,
-                    'credit' => $billReceive->amount,
+                    'credit' => $bill_amount,
                     'narration' => 'Courier Bill Payment ::  '.($billReceive->payment_method == 2 ? 'Bank' : 'Cash').' Credit'. $cqn,
                     'type' => 'courier-bill-payment',
-                    'source' => $billReceive->id
+                    'source' => $billReceive->id,
+                    'supplier_type' => $suptype,
+                    'supplier_id' => $billReceive->supplier_id
                 ];
                 
                 $debitSum = number_format(collect($items)->sum('debit'), 2, '.', '');
@@ -685,18 +690,21 @@ class BillTrackingService
 
                 if ($debitSum != $creditSum) {
                     $data['status'] = false;
-                    $data['message'] = 'Journal debit and credit balance mismatch, l-462';
+                    $data['message'] = 'Journal debit and credit balance mismatch at '.__FILE__.' and line '.__LINE__;
                     return $data;
                 }
                 $journal = $this->financeService->saveLedgerEntries(5, $journal_date, 1, '', 'Courier ('.$crr_name.') Bill Payment :: Bill No - '. $billReceive->invoice_no . $bank_name . $supplier_name, $items,  $exchangeRateId , 0, 0, 0, 0, $json_data);
                 // dd($journal);
                 if($journal['success'] == true){
                     $data['entry'] = $journal['entry'];
+                    $data['message'] = $journal['message'];
+                    $data['status'] = true;
                     if($billReceive->supplier_id > 0){
+                        $entry_item = EntryItem::where('entry_id', $journal['entry']->id)->where('debit_credit', 'D')->where('amount', $bill_amount)->first();
                         $supplier_ledger = (object)[
                             'supplier_id' => $billReceive->supplier_id,
                             'date' => date('Y-m-d'),
-                            'debit' => $billReceive->amount,
+                            'debit' => $bill_amount,
                             'credit' => 0,
                             'payment_type' => self::PAYMENT_TYPE[$billReceive->payment_method],
                             'payment_details' => $billReceive->bill->bill_type.' Bill Settlement',
@@ -705,147 +713,124 @@ class BillTrackingService
                             'supplier_payment_id' => 0,
                             'exchange_rate_id' =>  $exchangeRateId,
                             'supplier_type'=> $suptype,
-                            'entry_id' => $journal['entry']->id
+                            'entry_id' => $journal['entry']->id,
+                            'coa_id' => (int) $payable_acc,
+                            'entry_item_id' => $entry_item ? $entry_item->id : NULL
                         ];
                         $this->financeService->saveSupplierLedger($supplier_ledger, $suptype, $payable_acc);
                     }
 
                     $data['random_code'] = $journal['random_code'];
-                }
 
-                $debit_acc_id = $payable_acc;
-                //vat and tax
-                $vat_tax_item = [];
-                // dd($vat_amount, $tax_amount);
-                if($vat_amount > 0 || $tax_amount > 0){
+                    //vat/tax part start if available
+                    $debit_acc_id = $payable_acc;
+                    //vat and tax
+                    $vat_tax_item = [];
+                    // dd($vat_amount, $tax_amount);
+                    if($vat_amount > 0 || $tax_amount > 0){
+                        // dd($vat_amount, $tax_amount);
+                        $json_details = [];
+                        $json_details[] =  ['key'=> 'INVOICE NO.','value'=> $billReceive->invoice_no];
 
-                    $json_details = [];
-                    $json_details[] =  ['key'=> 'INVOICE NO.','value'=> $billReceive->invoice_no];
+                        if($billReceive->supplier_id && $crr_name){
+                            $json_details[] =  ['key'=> 'Courier','value'=> $crr_name];
+                        }
 
-                    if($billReceive->supplier_id && $crr_name){
-                        $json_details[] =  ['key'=> 'Courier','value'=> $crr_name];
-                    }
+                        $json_details[] =  ['key'=> 'BILL AMOUNT','value'=> $billReceive->amount];
+                        $json_data = (object)[
+                            'source_point' => strtoupper($billReceive->bill->bill_type).' BILL',
+                            'show_json_data' => 1,
+                            'details' => $json_details,
+                            'subject_id' => $billReceive->id,
+                            'subject_type' => 'Bill Vat & Tax',
+                            'unit_id' => $billReceive->unit_id
+                        ];
 
-                    $json_details[] =  ['key'=> 'BILL AMOUNT','value'=> $billReceive->amount];
-                    $json_data = (object)[
-                        'source_point' => strtoupper($billReceive->bill->bill_type).' BILL',
-                        'show_json_data' => 1,
-                        'details' => $json_details,
-                        'subject_id' => $billReceive->id,
-                        'subject_type' => 'Bill Settlement',
-                        'unit_id' => $billReceive->unit_id
-                    ];
-
-                    array_push($vat_tax_item, [
-                        'cost_centre_id' => $billReceive->cost_center,
-                        'chart_of_account_id' => $debit_acc_id,
-                        'debit' => $vat_amount + $tax_amount,
-                        'credit' => 0,
-                        'narration' =>  "Bill adjustment [Invoice No. ".$billReceive->invoice_no."] :: Vat & Tax". $cqn,
-                        'type' => 'Bill Settlement',
-                        'source' => $billReceive->id
-                    ]);
-
-                    if($vat_amount > 0){
                         array_push($vat_tax_item, [
                             'cost_centre_id' => $billReceive->cost_center,
-                            'chart_of_account_id' => $vat_acc_id,
-                            'debit' => 0,
-                            'credit' => $vat_amount,
-                            'narration' => "Bill adjustment [Invoice No. ".$billReceive->invoice_no."] :: vat credit",
-                            'type' =>  'Bill Vat & Tax',
-                            'source' => $billReceive->id,
-                        ]);
-                        $json_data->details[] = [
-                            'key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($vat_amount,2,'.',',')
-                        ];
-                    }
-
-                    if($tax_amount > 0){
-                        array_push($vat_tax_item, [
-                            'cost_centre_id' => $billReceive->cost_center,
-                            'chart_of_account_id' => $tax_acc_id,
-                            'debit' => 0,
-                            'credit' => $tax_amount,
-                            'narration' => "Bill adjustment [Invoice No. ".$billReceive->invoice_no."]:: tax credit",
-                            'type' =>  'Bill Vat & Tax',
-                            'source' => $billReceive->id,
-                        ]);
-                        $json_data->details[] = [
-                            'key'=> 'TAX AMOUNT','value'=> 'BDT '.number_format($tax_amount,2,'.',',')
-                        ];
-                    }
-
-                    if($exchangeRate > 0){
-                        $json_details[] =  ['key'=> 'CURRENCY','value'=> $billReceive->currencyData->pms_currency->code];
-                        $json_details[] =  ['key'=> 'EXCHANGE RATE','value'=> $exchangeRate];
-                    }
-
-                    $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y')];
-                    $json_data = (object)[
-                        'source_point' => strtoupper($billReceive->bill->bill_type).' BILL',
-                        'show_json_data' => 1,
-                        'details' => $json_details,
-                        'subject_id' => $billReceive->id,
-                        'subject_type' => 'Bill Vat & Tax',
-                        'random_code' => isset($request->random_code) ? $request->random_code : ""
-                    ];
-                    $debitSum = number_format(collect($vat_tax_item)->sum('debit'), 2, '.', '');
-                    $creditSum = number_format(collect($vat_tax_item)->sum('credit'), 2, '.', '');
-
-                    if ($debitSum != $creditSum) {
-                        $data['status'] = false;
-                        $data['message'] = 'Journal debit and credit balance mismatch';
-                        return $data;
-                    }
-                    $vat_tax_journal = $this->financeService->saveLedgerEntries(5, $journal_date, 1, '', 'Bill Vat & Tax :: Bill No - '. $billReceive->invoice_no . $bank_name . $supplier_name, $vat_tax_item,  $exchangeRateId , 0, 0, 0, 0, $json_data);//LS = Loan Settlement
-                    $data['vat_tax_entry'] = $vat_tax_journal['entry'];
-                    $data['entry'] = $vat_tax_journal['entry'];
-                    $data['random_code'] = $vat_tax_journal['random_code'];
-                    // dd($data);
-                    if($vat_tax_journal['success'] == true)
-                    {
-                        $supplier_ledger = (object)[
-                            'supplier_id' => $billReceive->supplier_id,
-                            'date' => date('Y-m-d'),
+                            'chart_of_account_id' => $debit_acc_id,
                             'debit' => $vat_amount + $tax_amount,
                             'credit' => 0,
-                            'payment_type' => self::PAYMENT_TYPE[$billReceive->payment_method],
-                            'payment_details' => $billReceive->bill->bill_type.' Bill Vat & Tax',
-                            'notes' => $billReceive->bill->bill_type." Bill  Vat & Tax :: [Bill NO:: ".$billReceive->invoice_no."]". $cqn,
-                            'bank_account_id' => 0,
-                            'supplier_payment_id' => 0,
-                            'exchange_rate_id' =>  $exchangeRateId,
-                            'supplier_type'=> $suptype,
-                            'entry_id' => $vat_tax_journal['entry']->id
-                        ];
+                            'narration' =>  "Bill adjustment [Invoice No. ".$billReceive->invoice_no."] :: Vat & Tax". $cqn,
+                            'type' => 'Bill Vat & Tax',
+                            'source' => $billReceive->id,
+                            'supplier_type' => $suptype,
+                            'supplier_id' => $billReceive->supplier_id
+                        ]);
 
-                        $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger, $suptype, $payable_acc);
+                        if($vat_amount > 0){
+                            array_push($vat_tax_item, [
+                                'cost_centre_id' => $billReceive->cost_center,
+                                'chart_of_account_id' => $vat_acc_id,
+                                'debit' => 0,
+                                'credit' => $vat_amount,
+                                'narration' => "Bill adjustment [Invoice No. ".$billReceive->invoice_no."] :: vat credit",
+                                'type' =>  'Bill Vat & Tax',
+                                'source' => $billReceive->id,
+                                'supplier_type' => $suptype,
+                                'supplier_id' => $billReceive->supplier_id
+                            ]);
+                            $json_data->details[] = [
+                                'key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($vat_amount,2,'.',',')
+                            ];
+                        }
 
                         if($tax_amount > 0){
-                            $supplier_ledger = (object)[
-                                'supplier_id' => $billReceive->supplier_id,
-                                'date' => date('Y-m-d'),
-                                'debit' => $tax_amount,
-                                'credit' => 0,
-                                'payment_type' => self::PAYMENT_TYPE[$billReceive->payment_method],
-                                'payment_details' => $billReceive->bill->bill_type.' Bill Vat & Tax',
-                                'notes' => $billReceive->bill->bill_type." Bill  Vat & Tax :: [Bill NO:: ".$billReceive->invoice_no."]". $cqn,
-                                'bank_account_id' => 0,
-                                'supplier_payment_id' => 0,
-                                'exchange_rate_id' =>  $exchangeRateId,
-                                'supplier_type'=> $suptype,
-                                'entry_id' => $vat_tax_journal['entry']->id
+                            array_push($vat_tax_item, [
+                                'cost_centre_id' => $billReceive->cost_center,
+                                'chart_of_account_id' => $tax_acc_id,
+                                'debit' => 0,
+                                'credit' => $tax_amount,
+                                'narration' => "Bill adjustment [Invoice No. ".$billReceive->invoice_no."]:: tax credit",
+                                'type' =>  'Bill Vat & Tax',
+                                'source' => $billReceive->id,
+                                'supplier_type' => $suptype,
+                                'supplier_id' => $billReceive->supplier_id
+                            ]);
+                            $json_data->details[] = [
+                                'key'=> 'TAX AMOUNT','value'=> 'BDT '.number_format($tax_amount,2,'.',',')
                             ];
-
-                            $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger, $suptype, 585);
                         }
-                        
-                        if($vat_amount > 0){
+
+                        if($exchangeRate > 0){
+                            $json_details[] =  ['key'=> 'CURRENCY','value'=> $billReceive->currencyData->pms_currency->code];
+                            $json_details[] =  ['key'=> 'EXCHANGE RATE','value'=> $exchangeRate];
+                        }
+
+                        $json_details[] =  ['key'=> 'DATE','value'=> date('d-M-y')];
+                        $json_data = (object)[
+                            'source_point' => strtoupper($billReceive->bill->bill_type).' BILL',
+                            'show_json_data' => 1,
+                            'details' => $json_details,
+                            'subject_id' => $billReceive->id,
+                            'subject_type' => 'Bill Vat & Tax',
+                            'unit_id' => $billReceive->unit_id,
+                            'random_code' => isset($data['random_code']) ? $data['random_code'] : auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid()
+                        ];
+                        $debitSum = number_format(collect($vat_tax_item)->sum('debit'), 2, '.', '');
+                        $creditSum = number_format(collect($vat_tax_item)->sum('credit'), 2, '.', '');
+                        // dd($debitSum, $creditSum);
+
+                        if ($debitSum != $creditSum) {
+                            $data['status'] = false;
+                            $data['message'] = 'Journal debit and credit balance mismatch at '.__FILE__.' and line '.__LINE__;
+                            return $data;
+                        }
+                        // dd($data, $json_data, $vat_tax_item);
+                        $vat_tax_journal = $this->financeService->saveLedgerEntries(5, $journal_date, 1, '', 'Bill Vat & Tax :: Bill No - '. $billReceive->invoice_no . $bank_name . $supplier_name, $vat_tax_item,  $exchangeRateId , 0, 0, 0, 0, $json_data);
+                        // dd($vat_tax_journal);
+                        if($vat_tax_journal['success'] == true){
+                            $data['vat_tax_entry'] = $vat_tax_journal['entry'];
+                            $data['random_code'] = $vat_tax_journal['random_code'];
+                            $data['message'] = $vat_tax_journal['message'];
+                            $data['status'] = true;
+
+                            $entry_item = EntryItem::where('entry_id', $vat_tax_journal['entry']->id)->where('debit_credit', 'D')->where('amount', $vat_amount + $tax_amount)->first();
+                            //hit on supplier ledger
                             $supplier_ledger = (object)[
                                 'supplier_id' => $billReceive->supplier_id,
                                 'date' => date('Y-m-d'),
-                                'debit' => $vat_amount,
+                                'debit' => $vat_amount + $tax_amount,
                                 'credit' => 0,
                                 'payment_type' => self::PAYMENT_TYPE[$billReceive->payment_method],
                                 'payment_details' => $billReceive->bill->bill_type.' Bill Vat & Tax',
@@ -854,24 +839,71 @@ class BillTrackingService
                                 'supplier_payment_id' => 0,
                                 'exchange_rate_id' =>  $exchangeRateId,
                                 'supplier_type'=> $suptype,
-                                'entry_id' => $vat_tax_journal['entry']->id
+                                'entry_id' => $vat_tax_journal['entry']->id,
+                                'coa_id' => $debit_acc_id,
+                                'entry_item_id' => $entry_item ? $entry_item->id : NULL
                             ];
 
-                            $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger, $suptype, 586);
+                            $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger, $suptype, $payable_acc);
+
+                            if($tax_amount > 0){
+                                $entry_item = EntryItem::where('entry_id', $vat_tax_journal['entry']->id)->where('debit_credit', 'C')->where('amount', $tax_amount)->where('chart_of_account_id', 585)->first();
+                                $supplier_ledger = (object)[
+                                    'supplier_id' => $billReceive->supplier_id,
+                                    'date' => date('Y-m-d'),
+                                    'debit' => 0,
+                                    'credit' => $tax_amount,
+                                    'payment_type' => self::PAYMENT_TYPE[$billReceive->payment_method],
+                                    'payment_details' => $billReceive->bill->bill_type.' Bill Vat & Tax',
+                                    'notes' => $billReceive->bill->bill_type." Bill  Vat & Tax :: [Bill NO:: ".$billReceive->invoice_no."]". $cqn,
+                                    'bank_account_id' => 0,
+                                    'supplier_payment_id' => 0,
+                                    'exchange_rate_id' =>  $exchangeRateId,
+                                    'supplier_type'=> $suptype,
+                                    'entry_id' => $vat_tax_journal['entry']->id,
+                                    'coa_id' => 585,
+                                    'entry_item_id' => $entry_item ? $entry_item->id : NULL
+                                ];
+
+                                $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger, $suptype);
+                            }
+                            
+                            if($vat_amount > 0){
+                                $entry_item = EntryItem::where('entry_id', $vat_tax_journal['entry']->id)->where('debit_credit', 'C')->where('amount', $tax_amount)->where('chart_of_account_id', 586)->first();
+                                $supplier_ledger = (object)[
+                                    'supplier_id' => $billReceive->supplier_id,
+                                    'date' => date('Y-m-d'),
+                                    'debit' => 0,
+                                    'credit' => $vat_amount,
+                                    'payment_type' => self::PAYMENT_TYPE[$billReceive->payment_method],
+                                    'payment_details' => $billReceive->bill->bill_type.' Bill Vat & Tax',
+                                    'notes' => $billReceive->bill->bill_type." Bill  Vat & Tax :: [Bill NO:: ".$billReceive->invoice_no."]". $cqn,
+                                    'bank_account_id' => 0,
+                                    'supplier_payment_id' => 0,
+                                    'exchange_rate_id' =>  $exchangeRateId,
+                                    'supplier_type'=> $suptype,
+                                    'entry_id' => $vat_tax_journal['entry']->id,
+                                    'coa_id' => 586,
+                                    'entry_item_id' => $entry_item ? $entry_item->id : NULL
+                                ];
+
+                                $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger, $suptype);
+                            }
                         }
                     }
-                }
 
-                BillReceive::find($billReceive->id)->update([
-                    'coa_id' => $bill_rcv_credit_acc_id,
-                    'coa_id2' => $bill_rcv_credit_acc_id2
-                ]);
-                if($journal['success'] == true){
-                    $data['status'] = true;
-                }else{
-                    $data['message'] = 'Failed!';
+                    BillReceive::find($billReceive->id)->update([
+                        'coa_id' => $bill_rcv_credit_acc_id,
+                        'coa_id2' => $bill_rcv_credit_acc_id2
+                    ]);
+                    
+                    DB::commit();
+                    return $data;
+                } else {
+                    DB::rollback();
+                    $data['message'] = $journal['message'];
+                    return $data;
                 }
-
                 //sample courier document bill section end
             }else{
                 $supplier = $this->supplier_info($billReceive);
@@ -1362,10 +1394,12 @@ class BillTrackingService
                     $data['message'] = 'Failed! No Ledger Account Found [904]';
                 }
             }
+
             DB::commit();
+            return $data;
         } catch (\Throwable $th) {
             DB::rollback();
-            $data['message'] = $th->getMessage();
+            $data['message'] = $th->getMessage() ." at line " . $th->getLine() . " in file " . $th->getFile();
         }
         return $data;
     }

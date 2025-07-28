@@ -97,12 +97,7 @@ class SupplierLedgerController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
-    {
-        // Suppliers::where('status', 'Active')->whereHas('supplierLedgers', function (Builder $query) {
-        //     $query->where('supplier_type', '2');
-        // })->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get();
-
+    public function index(){
         if(request()->has('check') && isset(request()->check)){
             $qry = DB::table('pms.supplier_ledgers as sl')
             ->join('pms.entries as e', 'e.id', 'sl.entry_id')
@@ -118,8 +113,8 @@ class SupplierLedgerController extends Controller
         }
 
         try {
-            $from_date = request()->has('from_date') && !empty(request()->get('from_date')) ? date("Y-m-d", strtotime(request()->get('from_date'))) : date("Y-m-d", strtotime(date('Y-m-01')));
-            $to_date = request()->has('to_date') && !empty(request()->get('to_date')) ? date("Y-m-d", strtotime(request()->get('to_date'))) : date("Y-m-d", strtotime(date('Y-m-t')));
+            $from_date = request()->has('from_date') ? request()->from_date : date("Y-m-d", strtotime(date('Y-m-01')));
+            $to_date = request()->has('to_date') ? request()->to_date : date("Y-m-d", strtotime(date('Y-m-t')));
             if($from_date < '2024-10-31'){
                 $from_date = '2024-10-31';
             }
@@ -144,113 +139,66 @@ class SupplierLedgerController extends Controller
             }
 
             $supplier_ob = 0;
-            if ($supplier_type == "1") {
-                $selected_supplier = MrSupplier::select('sup_name as name')->find($supplier_id);
-            } elseif ($supplier_type == "3") {
-                $selected_supplier = TrSupplier::select('name')->find($supplier_id);
-            } elseif ($supplier_type == "4") {
-                $selected_supplier = ShippingCompany::select('short_name as name')->find($supplier_id);
-            } elseif ($supplier_type == "5") {
-                $selected_supplier = ExportForwarder::select('name')->find($supplier_id);
-            } elseif ($supplier_type == "6") {
-                $selected_supplier = InsuranceCompany::select('company_name as name')->find($supplier_id);
-            } elseif ($supplier_type == "7") {
-                $selected_supplier = TrVehicle::select('vehicle_no as name')->find($supplier_id);
-            } elseif ($supplier_type == "8") {
-                $selected_supplier = CnfAgent::select('agent_name as name')->find($supplier_id);
-            } elseif ($supplier_type == "9") {
-                $selected_supplier = MrBuyer::select('b_name as name')->where('b_id',$supplier_id)->first();
-            } elseif ($supplier_type == "10") {
-                $selected_supplier = SubContractSupplier::select('sup_name as name')->find($supplier_id);
-            } elseif ($supplier_type == "11") {
-                $selected_supplier = FCLCustomer::select('name', 'opening_balance')->find($supplier_id);
-                $supplier_ob = $selected_supplier ? $selected_supplier->opening_balance : 0;
-            } elseif ($supplier_type == "12") {
-                $selected_supplier = Utilities::select('name')->find($supplier_id);
-            } elseif ($supplier_type == "13") {
-                $selected_supplier = OfficeFactoryRentSupplier::select('name')->find($supplier_id);
-            } elseif ($supplier_type == "15") {
-                $selected_supplier = LicenseRenewalSupplier::select('name')->find($supplier_id);
-            } else {
-                $selected_supplier = Suppliers::find($supplier_id);
+            if ($supplier_type == 11) {
+                $sup_info = FCLCustomer::select('opening_balance')->find($supplier_id);
+                $supplier_ob = $sup_info ? $sup_info->opening_balance : 0;
             }
 
-            $merch_supplier = MrSupplier::where('status', 1)->whereHas('supplierLedgers')->select('sup_id as id', 'sup_name as name', 'sup_code as code')->selectRaw("'1' AS supplier_type")->get()->toArray();
-            $pms_suppliers = Suppliers::where('status', 'Active')->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();
-            $transport_supplier = TrSupplier::where('status', 1)->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'3' AS supplier_type")->get()->toArray();
-            $shipping_supplier = ShippingCompany::whereHas('supplierLedgers')->select('id', 'short_name as name', DB::raw("null as code"))->selectRaw("'4' AS supplier_type")->get()->toArray();
-            $export_forwarder = ExportForwarder::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'5' AS supplier_type")->get()->toArray();
-            $insurance_company = InsuranceCompany::whereHas('supplierLedgers')->select('id', 'company_name as name', DB::raw("null as code"))->selectRaw("'6' AS supplier_type")->get()->toArray();
-            $vehicles = TrVehicle::whereHas('supplierLedgers')->select('id', 'vehicle_no as name', DB::raw("null as code"))->selectRaw("'7' AS supplier_type")->get()->toArray();
-            $cnf_agents = CnfAgent::whereHas('supplierLedgers')->select('id', 'agent_name as name', DB::raw("null as code"))->selectRaw("'8' AS supplier_type")->get()->toArray();
-            $buyers = MrBuyer::whereHas('supplierLedgers')->select('b_id as id', 'b_name as name', DB::raw("null as code"))->selectRaw("'9' AS supplier_type")->get()->toArray();
-            $sub_contract_suppliers = SubContractSupplier::whereHas('supplierLedgers')->select('id', 'sup_name as name', DB::raw("null as code"))->selectRaw("'10' AS supplier_type")->get()->toArray();
-            $fcl_customers = FCLCustomer::select('id', 'name', DB::raw("null as code"))->selectRaw("'11' AS supplier_type")->get()->toArray();
-            $utlity_bills = Utilities::whereHas('supplierLedgers')->select('id', 'name', DB::raw("meter_no as code"))->selectRaw("'12' AS supplier_type")->get()->toArray();
-            $office_factory_rent_suppliers = OfficeFactoryRentSupplier::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'13' AS supplier_type")->get()->toArray();
-            $LicenseRenewalSupplier = LicenseRenewalSupplier::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'15' AS supplier_type")->get()->toArray();
-            //return $utlity_bills;
-            $suppliers = array_merge($merch_supplier, $pms_suppliers, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder,$vehicles,$cnf_agents+$buyers, $sub_contract_suppliers, $fcl_customers, $utlity_bills, $office_factory_rent_suppliers, $LicenseRenewalSupplier);
-
-            //group by unit section start
-            $entryIds = DB::table('pms.supplier_ledgers')
-            ->where('supplier_id', $supplier_id)
-            ->where('supplier_type', $supplier_type)
-            ->whereBetween('date', [$from_date, $to_date])
-            ->where('date', '>=', '2024-10-31')
-            ->distinct()
-            ->pluck('entry_id')
-            ->toArray();
-
-            $entries = DB::table('pms.entries as e')            
-            ->join('pms.entry_items as ei', 'e.id', 'ei.entry_id')
-            ->join('pms.supplier_ledgers as sl', 'e.id', 'sl.entry_id')
-            ->join('cuttingedgedb.hr_unit as unit', 'unit.hr_unit_id', 'e.unit_id')           
-            ->leftJoin('pms.entry_types as et', 'e.entry_type_id', 'et.id')
-            ->whereIn('e.id', $entryIds)
-            ->where('ei.amount', '>', 0)
+            $sl_op_bal = DB::table('pms.supplier_ledgers as sl')
+            ->join('pms.entries as e', 'e.id', 'sl.entry_id')
             ->where('sl.supplier_id', $supplier_id)
             ->where('sl.supplier_type', $supplier_type)
-            ->when($coa, function($q) use ($coa){
-                $q->where('ei.chart_of_account_id', (int) $coa);
+            ->where('sl.date', '<', $from_date)
+            ->where('sl.date', '>=', '2024-10-31')
+            ->where('sl.notes', 'not like', '%GRN NO ::%')
+            ->where('sl.entry_id', '>', 0)
+            ->when($coa, function($q) use ($coa) {
+                $q->where('sl.coa_id', (int) $coa);
             })
-            ->when($unit_ids && !empty($unit_ids), function($q) use ($unit_ids){
+            ->when($unit_ids, function($q) use ($unit_ids) {
+                $q->whereIn('e.unit_id', $unit_ids);
+            })
+            ->selectRaw('SUM(sl.debit - sl.credit) as op_bal')
+            ->get();
+            
+            $op_bal = (count($sl_op_bal) > 0 ? $sl_op_bal[0]->op_bal : 0) + $supplier_ob;
+            
+            $qry = DB::table('pms.supplier_ledgers as sl')
+            ->join('pms.entries as e', 'e.id', 'sl.entry_id')
+            ->join('pms.entry_types as et', 'et.id', 'e.entry_type_id')
+            ->where('sl.supplier_id', $supplier_id)
+            ->where('sl.supplier_type', $supplier_type)
+            ->whereBetween('sl.date', [$from_date, $to_date])
+            ->where('sl.date', '>=', '2024-10-31')
+            ->where('sl.notes', 'not like', '%GRN NO ::%')
+            ->where('sl.entry_id', '>', 0)
+            ->when($coa, function($q) use ($coa) {
+                $q->where('sl.coa_id', (int) $coa);
+            })
+            ->when($unit_ids, function($q) use ($unit_ids) {
                 $q->whereIn('e.unit_id', $unit_ids);
             })
             ->select(
-                'e.id as entry_id', 
-                'e.date', 
-                'e.unit_id', 
-                'e.code', 
-                'e.subject_type', 
-                'e.json_details', 
-                'e.entry_type_id',                
+                'sl.id', 
+                'sl.date', 
+                'sl.debit', 
+                'sl.credit', 
+                'sl.notes', 
+                'sl.entry_id', 
                 'et.name as entry_type',
-                'ei.id as entry_item_id',
-                'ei.chart_of_account_id',
-                'ei.debit_credit',
-                'sl.id as sup_ledger_id',
-                'sl.supplier_id',
-                'sl.supplier_type',
-                'sl.notes','ei.amount',
-                'unit.hr_unit_short_name as unit',
-                DB::raw("CONCAT(e.id,'_',sl.id,'_',ei.chart_of_account_id,'_',ei.id,'_',e.unit_id,'_',sl.supplier_id,'_',sl.supplier_type,'_',ei.amount,'_',sl.debit,'_',sl.credit) as gkey"),                
-                DB::raw("case when sl.debit > 0 and ei.debit_credit = 'D' then sl.debit else 0 end as debit"),
-                DB::raw("case when sl.credit > 0 and ei.debit_credit = 'C' then sl.credit else 0 end as credit")
+                'e.unit_id',
+                'e.code',
+                'e.subject_type'
             )
-            ->groupBy('gkey')
-            ->get();
-            $entries= collect($entries)->groupBy('entry_id')->map(function($q){
-                return $q->filter(function($f){
-                    return $f->amount == $f->debit || $f->amount == $f->credit; 
-                });
-            })->flatMap(fn($m) => $m)->groupBy('unit_id');
+            ->orderBy('e.unit_id')
+            ->get()
+            ->groupBy('unit_id');
 
             $units = Unit::get(['hr_unit_id', 'hr_unit_short_name'])->keyBy('hr_unit_id');
             $unit_wise_qry = [];
-            foreach ($entries as $unit => $groupedEntries) {
+            foreach ($qry as $unit => $ftc) {
                 $items = [];
-                foreach ($groupedEntries as $entry) {
+                foreach ($ftc as $entry) {
                     $items[] = $entry;
                 }
                 $unit_wise_qry[] = (object) [
@@ -260,6 +208,179 @@ class SupplierLedgerController extends Controller
                     'credit' => collect($items)->sum('credit')
                 ];
             }
+
+            $ledgerHeads = DB::table('pms.supplier_ledgers as sl')
+            ->join('pms.chart_of_accounts as coa', 'coa.id', 'sl.coa_id')
+            ->where('sl.coa_id', '>', 0)
+            ->select('coa.code', 'coa.name', 'coa.id')
+            ->distinct()
+            ->get();
+
+            $data = [
+                'title' => 'Supplier Ledger',
+                'from_date' => $from_date,
+                'to_date' => $to_date,
+                'coa' => $coa,
+                'suptype' => $supplier_id_and_type,
+                'suppliers' => $this->getSuppliers(1),
+                'selected_supplier' => $this->getSuppliers(1)[$supplier_id_and_type]['name'],
+                'unit_wise_qry' => $unit_wise_qry,
+                'supplier_ob' => $op_bal,
+                'ledgerHeads' => $ledgerHeads,
+                'units' => $units,
+                'get_units' => $get_units,
+                'unit_ids' => $unit_ids
+            ];
+
+            return view('pms.backend.pages.accounts.unit-wise-supplier-ledger', $data);
+
+            // $supplier_ob = 0;
+            // if ($supplier_type == "1") {
+            //     $selected_supplier = MrSupplier::select('sup_name as name')->find($supplier_id);
+            // } elseif ($supplier_type == "3") {
+            //     $selected_supplier = TrSupplier::select('name')->find($supplier_id);
+            // } elseif ($supplier_type == "4") {
+            //     $selected_supplier = ShippingCompany::select('short_name as name')->find($supplier_id);
+            // } elseif ($supplier_type == "5") {
+            //     $selected_supplier = ExportForwarder::select('name')->find($supplier_id);
+            // } elseif ($supplier_type == "6") {
+            //     $selected_supplier = InsuranceCompany::select('company_name as name')->find($supplier_id);
+            // } elseif ($supplier_type == "7") {
+            //     $selected_supplier = TrVehicle::select('vehicle_no as name')->find($supplier_id);
+            // } elseif ($supplier_type == "8") {
+            //     $selected_supplier = CnfAgent::select('agent_name as name')->find($supplier_id);
+            // } elseif ($supplier_type == "9") {
+            //     $selected_supplier = MrBuyer::select('b_name as name')->where('b_id',$supplier_id)->first();
+            // } elseif ($supplier_type == "10") {
+            //     $selected_supplier = SubContractSupplier::select('sup_name as name')->find($supplier_id);
+            // } elseif ($supplier_type == "11") {
+            //     $selected_supplier = FCLCustomer::select('name', 'opening_balance')->find($supplier_id);
+            //     $supplier_ob = $selected_supplier ? $selected_supplier->opening_balance : 0;
+            // } elseif ($supplier_type == "12") {
+            //     $selected_supplier = Utilities::select('name')->find($supplier_id);
+            // } elseif ($supplier_type == "13") {
+            //     $selected_supplier = OfficeFactoryRentSupplier::select('name')->find($supplier_id);
+            // } elseif ($supplier_type == "15") {
+            //     $selected_supplier = LicenseRenewalSupplier::select('name')->find($supplier_id);
+            // } else {
+            //     $selected_supplier = Suppliers::find($supplier_id);
+            // }
+
+            // $merch_supplier = MrSupplier::where('status', 1)->whereHas('supplierLedgers')->select('sup_id as id', 'sup_name as name', 'sup_code as code')->selectRaw("'1' AS supplier_type")->get()->toArray();
+            // $pms_suppliers = Suppliers::where('status', 'Active')->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();
+            // $transport_supplier = TrSupplier::where('status', 1)->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'3' AS supplier_type")->get()->toArray();
+            // $shipping_supplier = ShippingCompany::whereHas('supplierLedgers')->select('id', 'short_name as name', DB::raw("null as code"))->selectRaw("'4' AS supplier_type")->get()->toArray();
+            // $export_forwarder = ExportForwarder::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'5' AS supplier_type")->get()->toArray();
+            // $insurance_company = InsuranceCompany::whereHas('supplierLedgers')->select('id', 'company_name as name', DB::raw("null as code"))->selectRaw("'6' AS supplier_type")->get()->toArray();
+            // $vehicles = TrVehicle::whereHas('supplierLedgers')->select('id', 'vehicle_no as name', DB::raw("null as code"))->selectRaw("'7' AS supplier_type")->get()->toArray();
+            // $cnf_agents = CnfAgent::whereHas('supplierLedgers')->select('id', 'agent_name as name', DB::raw("null as code"))->selectRaw("'8' AS supplier_type")->get()->toArray();
+            // $buyers = MrBuyer::whereHas('supplierLedgers')->select('b_id as id', 'b_name as name', DB::raw("null as code"))->selectRaw("'9' AS supplier_type")->get()->toArray();
+            // $sub_contract_suppliers = SubContractSupplier::whereHas('supplierLedgers')->select('id', 'sup_name as name', DB::raw("null as code"))->selectRaw("'10' AS supplier_type")->get()->toArray();
+            // $fcl_customers = FCLCustomer::select('id', 'name', DB::raw("null as code"))->selectRaw("'11' AS supplier_type")->get()->toArray();
+            // $utlity_bills = Utilities::whereHas('supplierLedgers')->select('id', 'name', DB::raw("meter_no as code"))->selectRaw("'12' AS supplier_type")->get()->toArray();
+            // $office_factory_rent_suppliers = OfficeFactoryRentSupplier::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'13' AS supplier_type")->get()->toArray();
+            // $LicenseRenewalSupplier = LicenseRenewalSupplier::whereHas('supplierLedgers')->select('id', 'name', DB::raw("null as code"))->selectRaw("'15' AS supplier_type")->get()->toArray();
+            // //return $utlity_bills;
+            // $suppliers = array_merge($merch_supplier, $pms_suppliers, $transport_supplier,$insurance_company,$shipping_supplier,$export_forwarder,$vehicles,$cnf_agents+$buyers, $sub_contract_suppliers, $fcl_customers, $utlity_bills, $office_factory_rent_suppliers, $LicenseRenewalSupplier);
+
+            // //group by unit section start
+            // $entryIds = DB::table('pms.supplier_ledgers')
+            // ->where('supplier_id', $supplier_id)
+            // ->where('supplier_type', $supplier_type)
+            // ->whereBetween('date', [$from_date, $to_date])
+            // ->where('date', '>=', '2024-10-31')
+            // ->distinct()
+            // ->pluck('entry_id')
+            // ->toArray();
+
+            // $entries = DB::table('pms.entries as e')            
+            // ->join('pms.entry_items as ei', 'e.id', 'ei.entry_id')
+            // ->join('pms.supplier_ledgers as sl', 'e.id', 'sl.entry_id')
+            // ->join('cuttingedgedb.hr_unit as unit', 'unit.hr_unit_id', 'e.unit_id')           
+            // ->leftJoin('pms.entry_types as et', 'e.entry_type_id', 'et.id')
+            // ->whereIn('e.id', $entryIds)
+            // ->where('ei.amount', '>', 0)
+            // ->where('sl.supplier_id', $supplier_id)
+            // ->where('sl.supplier_type', $supplier_type)
+            // ->when($coa, function($q) use ($coa){
+            //     $q->where('ei.chart_of_account_id', (int) $coa);
+            // })
+            // ->when($unit_ids && !empty($unit_ids), function($q) use ($unit_ids){
+            //     $q->whereIn('e.unit_id', $unit_ids);
+            // })
+            // ->select(
+            //     'e.id as entry_id', 
+            //     'e.date', 
+            //     'e.unit_id', 
+            //     'e.code', 
+            //     'e.subject_type', 
+            //     'e.json_details', 
+            //     'e.entry_type_id',                
+            //     'et.name as entry_type',
+            //     'ei.id as entry_item_id',
+            //     'ei.chart_of_account_id',
+            //     'ei.debit_credit',
+            //     'sl.id as sup_ledger_id',
+            //     'sl.supplier_id',
+            //     'sl.supplier_type',
+            //     'sl.notes','ei.amount',
+            //     'unit.hr_unit_short_name as unit',
+            //     DB::raw("CONCAT(e.id,'_',sl.id,'_',ei.chart_of_account_id,'_',ei.id,'_',e.unit_id,'_',sl.supplier_id,'_',sl.supplier_type,'_',ei.amount,'_',sl.debit,'_',sl.credit) as gkey"),                
+            //     DB::raw("case when sl.debit > 0 and ei.debit_credit = 'D' then sl.debit else 0 end as debit"),
+            //     DB::raw("case when sl.credit > 0 and ei.debit_credit = 'C' then sl.credit else 0 end as credit")
+            // )
+            // ->groupBy('gkey')
+            // ->get();
+            // $entries= collect($entries)->groupBy('entry_id')->map(function($q){
+            //     return $q->filter(function($f){
+            //         return $f->amount == $f->debit || $f->amount == $f->credit; 
+            //     });
+            // })->flatMap(fn($m) => $m)->groupBy('unit_id');
+
+            // $units = Unit::get(['hr_unit_id', 'hr_unit_short_name', 'hr_unit_name'])->keyBy('hr_unit_id');
+            // $unit_wise_qry = [];
+            // foreach ($entries as $unit => $groupedEntries) {
+            //     $items = [];
+            //     foreach ($groupedEntries as $entry) {
+            //         $items[] = $entry;
+            //     }
+            //     $unit_wise_qry[] = (object) [
+            //         'unit' => $units[$unit]['hr_unit_name'],
+            //         'items' => $items,
+            //         'debit' => collect($items)->sum('debit'),
+            //         'credit' => collect($items)->sum('credit')
+            //     ];
+            // }
+
+            // $ledgerHeads = DB::table('pms.supplier_ledgers as sl')
+            // ->join('pms.chart_of_accounts as coa', 'coa.id', 'sl.coa_id')
+            // ->where('sl.coa_id', '>', 0)
+            // ->select('coa.code', 'coa.name', 'coa.id')
+            // ->distinct()
+            // ->get();
+            // return $ledgerHeads;
+
+            // $data = [
+            //     'title' => 'Supplier Ledger',
+            //     'from_date' => $from_date,
+            //     'to_date' => $to_date,
+            //     'coa' => $coa,
+            //     'supplier_id_and_type' => $supplier_id_and_type,
+            //     'chooseSuppliers' => $suppliers,
+            //     'selected_supplier' => $selected_supplier,
+            //     'unit_wise_qry' => $unit_wise_qry,
+            //     'supplier_ob' => $supplier_ob,
+            //     'total_debit' => 0, //$total_debit,
+            //     'total_credit' => 0, //$total_credit,
+            //     'closing_balance' => $closing_balance,
+            //     'ledgerHeads' => $ledgerHeads,
+            //     'units' => $units,
+            //     'get_units' => $get_units,
+            //     'unit_ids' => $unit_ids
+            // ];
+
+            // return view('pms.backend.pages.accounts.unit-wise-supplier-ledger', $data);
+            
             // return $unit_wise_qry;
 
             // $entries = $entries->map(function($q){
@@ -513,30 +634,25 @@ class SupplierLedgerController extends Controller
             // $ledgers = $ledgers->whereBetween('date', [$from_date, $to_date])
             // ->orderBy('date', 'asc')
             // ->get();
-
-            $ledgerHeads = SupplierLedgers::with('coa')
-                ->select('coa_id')
-                ->where('coa_id', '>', 0)
-                ->groupBy('coa_id')->get();
             //return $ledgerHeads;
-            $ledger_balance = SupplierLedgers::with(['entry', 'entry.unit'])
-            ->when($unit_ids && !empty($unit_ids), function($q) use ($unit_ids){
-                $q->whereHas('entry', function($p) use ($unit_ids){
-                    $p->whereIn('unit_id', $unit_ids);
-                });
-            })
-            ->where('supplier_id', $supplier_id)
-            ->where('supplier_type', $supplier_type)
-            ->whereDate('date', '<', $from_date)
-            ->where('entry_id', '>', 0)
-            ->where('date', '>=', '2024-10-31');
+            // $ledger_balance = SupplierLedgers::with(['entry', 'entry.unit'])
+            // ->when($unit_ids && !empty($unit_ids), function($q) use ($unit_ids){
+            //     $q->whereHas('entry', function($p) use ($unit_ids){
+            //         $p->whereIn('unit_id', $unit_ids);
+            //     });
+            // })
+            // ->where('supplier_id', $supplier_id)
+            // ->where('supplier_type', $supplier_type)
+            // ->whereDate('date', '<', $from_date)
+            // ->where('entry_id', '>', 0)
+            // ->where('date', '>=', '2024-10-31');
 
-            if($coa){
-                $ledger_balance = $ledger_balance->where('coa_id', $coa);
-            }
-            $ledger_balance = $ledger_balance->get();
-            $ledger_balance_collects = collect($ledger_balance);
-            $supplier_ob = $ledger_balance_collects->sum('debit') - $ledger_balance_collects->sum('credit') + $supplier_ob;
+            // if($coa){
+            //     $ledger_balance = $ledger_balance->where('coa_id', $coa);
+            // }
+            // $ledger_balance = $ledger_balance->get();
+            // $ledger_balance_collects = collect($ledger_balance);
+            // $supplier_ob = $ledger_balance_collects->sum('debit') - $ledger_balance_collects->sum('credit') + $supplier_ob;
             //return $ledgers;
             // $arr = [];
             // $total_debit = $total_credit = $cb = 0;
@@ -564,34 +680,34 @@ class SupplierLedgerController extends Controller
             // }
 
             //return $arr;
-            $closing_balance = $supplier_ob;// + $total_debit - $total_credit;
+            // $closing_balance = $supplier_ob;// + $total_debit - $total_credit;
 
-            $units = Unit::where('hr_unit_id', '<>', 5)->orderBy('hr_unit_short_name', 'asc')->get(['hr_unit_id', 'hr_unit_short_name']);
-            // return $units;
-            $data = [
-                'title' => 'Supplier Ledger',
-                'from_date' => $from_date,
-                'to_date' => $to_date,
-                'coa' => $coa,
-                // 'supplier_id' => $supplier_id,
-                'supplier_id_and_type' => $supplier_id_and_type,
-                'chooseSuppliers' => $suppliers,
-                'selected_supplier' => $selected_supplier,
-                // 'headerColumns' => $this->headerColumns(),
-                // 'ledgers' => $arr,
-                'unit_wise_qry' => $unit_wise_qry,
-                'supplier_ob' => $supplier_ob,
-                'total_debit' => 0, //$total_debit,
-                'total_credit' => 0, //$total_credit,
-                'closing_balance' => $closing_balance,
-                'ledgerHeads' => $ledgerHeads,
-                'units' => $units,
-                'get_units' => $get_units,
-                'unit_ids' => $unit_ids
-            ];
+            // $units = Unit::where('hr_unit_id', '<>', 5)->orderBy('hr_unit_short_name', 'asc')->get(['hr_unit_id', 'hr_unit_short_name']);
+            // // return $units;
+            // $data = [
+            //     'title' => 'Supplier Ledger',
+            //     'from_date' => $from_date,
+            //     'to_date' => $to_date,
+            //     'coa' => $coa,
+            //     // 'supplier_id' => $supplier_id,
+            //     'supplier_id_and_type' => $supplier_id_and_type,
+            //     'chooseSuppliers' => $suppliers,
+            //     'selected_supplier' => $selected_supplier,
+            //     // 'headerColumns' => $this->headerColumns(),
+            //     // 'ledgers' => $arr,
+            //     'unit_wise_qry' => $unit_wise_qry,
+            //     'supplier_ob' => $supplier_ob,
+            //     'total_debit' => 0, //$total_debit,
+            //     'total_credit' => 0, //$total_credit,
+            //     'closing_balance' => $closing_balance,
+            //     'ledgerHeads' => $ledgerHeads,
+            //     'units' => $units,
+            //     'get_units' => $get_units,
+            //     'unit_ids' => $unit_ids
+            // ];
 
-            return view('pms.backend.pages.accounts.unit-wise-supplier-ledger', $data);
-            return view('pms.backend.pages.accounts.supplier-ledger-list', $data);
+            // return view('pms.backend.pages.accounts.unit-wise-supplier-ledger', $data);
+            // return view('pms.backend.pages.accounts.supplier-ledger-list', $data);
         } catch (\Throwable $th) {
             return $this->backWithError($th->getMessage());
         }
@@ -730,22 +846,24 @@ class SupplierLedgerController extends Controller
         // dd($brcv);
         
         $rslt = DB::table('pms.billing_master as bm')
+            ->join('pms.entries as e', 'e.subject_id', 'bm.id')            
             ->join('pms.purchase_orders as po', 'po.id', 'bm.po_id')
             ->join('pms.suppliers as s', 's.id', 'bm.supplier_id')
             ->where('bm.status', '2')
             ->where('bm.payment_status', '!=', '2')
             ->where('bm.supplier_id', '>', 0)
             ->where('bm.supplier_id', '<>', 12)
-            ->where('bm.audit_date', '>', '2024-10-30')
+            ->where('e.subject_type', 'po-bill')
+            ->where('e.date', '>', '2024-10-30')
             ->select(
                 's.name',
                 DB::raw("CONCAT_WS('_',supplier_id,'2') as id"),
                 DB::raw('sum(bm.bill_amount) as bill_amount'),
                 DB::raw('sum(bm.paid_amount) as paid_amount'),
-                DB::raw("sum(case when bm.audit_date >= '". $_30days ."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_30"),
-                DB::raw("sum(case when bm.audit_date >= '". $_60days ."' and bm.audit_date <= '". $_30days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_60"),
-                DB::raw("sum(case when bm.audit_date >= '". $_90days ."' and bm.audit_date <= '". $_60days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_90"),
-                DB::raw("sum(case when bm.audit_date < '". $_90days ."' and bm.audit_date > '2024-10-30' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_120"),
+                DB::raw("sum(case when e.date >= '". $_30days ."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_30"),
+                DB::raw("sum(case when e.date >= '". $_60days ."' and e.date <= '". $_30days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_60"),
+                DB::raw("sum(case when e.date >= '". $_90days ."' and e.date <= '". $_60days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_90"),
+                DB::raw("sum(case when e.date < '". $_90days ."' and e.date > '2024-10-30' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_120"),
                 DB::raw('sum(bm.bill_amount - bm.paid_amount) as total'),
             )
             ->havingRaw('total > 0')
@@ -753,7 +871,7 @@ class SupplierLedgerController extends Controller
                 $q->where('bm.supplier_id', $supplier_id);
             })
             ->when($date, function($q) use($date){
-                $q->where('bm.audit_date', '<=', $date);
+                $q->where('e.date', '<=', $date);
             })
             ->when($bill_type && in_array($bill_type, [2, 3]), function($q) use($bill_type){
                 if($bill_type == 2){
@@ -822,7 +940,7 @@ class SupplierLedgerController extends Controller
 
         $brcv_unit_summary = DB::table('mbm_bt.bill_receive as br')
         ->join('pms.entries as e', 'e.subject_id', 'br.id')
-        ->join('hr_unit as unit', 'unit.hr_unit_id', 'br.unit_id')
+        ->join('hr_unit as unit', 'unit.hr_unit_id', 'e.unit_id')
         ->where('br.status', 9)
         ->where('br.supplier_id', '>', 0)
         ->where('e.subject_type', 'Bill Payable')
@@ -850,29 +968,31 @@ class SupplierLedgerController extends Controller
         ->get();
 
         $unit_summary = DB::table('pms.billing_master as bm')
+        ->join('pms.entries as e', 'e.subject_id', 'bm.id')
+        ->join('hr_unit as unit', 'unit.hr_unit_id', 'e.unit_id')
         ->join('pms.purchase_orders as po', 'po.id', 'bm.po_id')
-        ->join('hr_unit as unit', 'unit.hr_unit_id', 'po.hr_unit_id')
         ->select(
             'unit.hr_unit_short_name as unit',
-            DB::raw("sum(case when bm.audit_date >= '". $_30days ."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_30"),
-            DB::raw("sum(case when bm.audit_date >= '". $_60days ."' and bm.audit_date <= '". $_30days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_60"),
-            DB::raw("sum(case when bm.audit_date >= '". $_90days ."' and bm.audit_date <= '". $_60days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_90"),
-            DB::raw("sum(case when bm.audit_date < '". $_90days ."' and bm.audit_date > '2024-10-30' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_120"),
+            DB::raw("sum(case when e.date >= '". $_30days ."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_30"),
+            DB::raw("sum(case when e.date >= '". $_60days ."' and e.date <= '". $_30days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_60"),
+            DB::raw("sum(case when e.date >= '". $_90days ."' and e.date <= '". $_60days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_90"),
+            DB::raw("sum(case when e.date < '". $_90days ."' and e.date > '2024-10-30' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_120"),
             DB::raw('sum(bm.bill_amount - bm.paid_amount) as total'),
         )
+        ->where('e.subject_type', 'po-bill')
         ->where('bm.status', '2')
         ->where('bm.payment_status', '!=', '2')
         ->where('bm.supplier_id', '>', 0)
         ->where('bm.supplier_id', '<>', 12)
-        ->where('bm.audit_date', '>', '2024-10-30')
+        ->where('e.date', '>', '2024-10-30')
         ->when($supplier_id, function($q) use($supplier_id){
             $q->where('bm.supplier_id', $supplier_id);
         })
         ->when($date, function($q) use($date){
-            $q->where('bm.audit_date', '<=', $date);
+            $q->where('e.date', '<=', $date);
         })
         ->when($units, function($q) use ($units){
-            $q->whereIn('po.hr_unit_id', $units);
+            $q->whereIn('e.unit_id', $units);
         })
         ->when($bill_type && in_array($bill_type, [2, 3]), function($q) use($bill_type){
             if($bill_type == 2){
@@ -881,7 +1001,7 @@ class SupplierLedgerController extends Controller
                 $q->where('po.project_id', 0);
             }
         })
-        ->groupBy('po.hr_unit_id')
+        ->groupBy('e.unit_id')
         ->get();
         
         $unit_summary = $unit_summary->map(function ($row) {
@@ -943,6 +1063,7 @@ class SupplierLedgerController extends Controller
     }
 
     public function supplier_aging_report_info(Request $e){
+        // dd($e->all());
         $get_suppliers = $this->getSuppliers(1);
         $bill_type = $e->bill_type;
         $unit = request()->has('unit') ? request()->unit : '';
@@ -959,10 +1080,8 @@ class SupplierLedgerController extends Controller
                 $units = $unit;
             }
         }
-
-        // dd($bill_type);
+        
         $sup            = explode('_', $e->supplier_id);
-        // dd($e->supplier_id);
         $supplier_id    = $sup[0];
         $suptype  = $sup[1];
         // dd($supplier_id, $suptype);
@@ -1058,17 +1177,20 @@ class SupplierLedgerController extends Controller
                 'amount' => $brcv_ftc->total > 0 ? $brcv_ftc->total : 0,
             ];
         }
+        // dd($arr);
 
         if($suptype == 2){
             $rslt = DB::table('pms.billing_master as bm')
+                ->join('pms.entries as e', 'e.subject_id', 'bm.id')
                 ->join('pms.suppliers as s', 's.id', 'bm.supplier_id')
                 ->join('pms.purchase_orders as po', 'po.id', 'bm.po_id')
                 ->join('hr_unit as unit', 'unit.hr_unit_id', 'po.hr_unit_id')
+                ->where('e.subject_type', 'po-bill')
                 ->where('bm.status', '2')
                 ->where('bm.supplier_id', '>', 0)
                 ->where('bm.supplier_id', '<>', 12)
                 ->where('bm.supplier_id', $supplier_id)
-                ->where('bm.audit_date', '>', '2024-10-30')
+                ->where('e.date', '>', '2024-10-30')
                 ->when($bill_type && in_array($bill_type, [2, 3]), function($q) use($bill_type){
                     if($bill_type == 2){
                         $q->where('po.project_id', '>', 0);
@@ -1077,7 +1199,7 @@ class SupplierLedgerController extends Controller
                     }
                 })
                 ->when($date, function($q) use($date){
-                    $q->where('bm.audit_date', '<=', $date);
+                    $q->where('e.date', '<=', $date);
                 })
                 ->when($units, function($q) use ($units){
                     $q->whereIn('po.hr_unit_id', $units);
@@ -1089,20 +1211,20 @@ class SupplierLedgerController extends Controller
                     'po.reference_no as po_no',
                     'po.project_id',
                     'bm.bill_no as notes',
-                    'bm.audit_date as date',
+                    'e.date as date',
                     DB::raw("CONCAT_WS('_',supplier_id,'2') as id"),
                     DB::raw('sum(bm.bill_amount) as bill_amount'),
                     DB::raw('sum(bm.paid_amount) as paid_amount'),
-                    DB::raw("sum(case when bm.audit_date >= '". $_30days ."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_30"),
-                    DB::raw("sum(case when bm.audit_date >= '". $_60days ."' and bm.audit_date <= '". $_30days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_60"),
-                    DB::raw("sum(case when bm.audit_date >= '". $_90days ."' and bm.audit_date <= '". $_60days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_90"),
-                    DB::raw("sum(case when bm.audit_date < '". $_90days ."' and bm.audit_date > '2024-10-30' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_120"),
+                    DB::raw("sum(case when e.date >= '". $_30days ."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_30"),
+                    DB::raw("sum(case when e.date >= '". $_60days ."' and e.date <= '". $_30days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_60"),
+                    DB::raw("sum(case when e.date >= '". $_90days ."' and e.date <= '". $_60days1."' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_90"),
+                    DB::raw("sum(case when e.date < '". $_90days ."' and e.date > '2024-10-30' then (bm.bill_amount - bm.paid_amount) else 0 end) as due_120"),
                     DB::raw('sum(bm.bill_amount - bm.paid_amount) as due_amount'),
                 )
                 ->selectRaw("'po' AS get_bill_type")
                 ->havingRaw('due_amount > 0')            
                 ->groupBy('bm.id')
-                ->orderBy('bm.audit_date', 'asc')
+                ->orderBy('e.date', 'asc')
                 ->get();
 
             foreach($rslt as $rslt_ftc){
@@ -1122,7 +1244,8 @@ class SupplierLedgerController extends Controller
                     'due_120' => $rslt_ftc->due_120 > 0 ? $rslt_ftc->due_120 : 0,
                     'amount' => $rslt_ftc->due_amount > 0 ? $rslt_ftc->due_amount : 0,
                 ];
-            }    
+            }
+            // dd($rslt);
         }        
 
         $clc = collect($arr);
@@ -1211,7 +1334,7 @@ class SupplierLedgerController extends Controller
     }
 
     public function supplier_ledger_summary(){
-        $get_suppliers = $this->getSuppliers2();
+        // $get_suppliers = $this->getSuppliers2();
         // return $get_suppliers;
         $fdt = $data['fdt'] = request()->has('fdt') ? request()->fdt : date('Y-m-01');
         $fcl = $data['fcl'] = request()->has('fcl') && request()->fcl == 'on' ? request()->fcl : '';
@@ -1231,7 +1354,7 @@ class SupplierLedgerController extends Controller
         $suppliers = $this->getSuppliers2($fcl); //FCLCustomer::orderBy('name', 'asc')->get();
         // return $suppliers;
         // $suppliers = Suppliers::orderBy('name', 'asc')->get();
-        $customer_ids = collect($suppliers)->pluck('id')->all();
+        // $customer_ids = collect($suppliers)->pluck('id')->all();
         // return $suppliers;
 
         $openingBalance = $fdt ? SupplierLedgers::with(['entry.unit'])
@@ -1249,9 +1372,10 @@ class SupplierLedgerController extends Controller
             ->where('date', '<', $fdt)
             ->where('date', '>=', '2024-10-31')
             // ->where('date', '>', '2024-10-30')
-            ->where('supplier_type', '<>', 7)
+            ->whereNotIn('supplier_type', [0, 7])
             ->where('supplier_id', '>', 0)
             ->where('entry_id', '>', 0)
+            ->where('notes', 'not like', '%GRN NO ::%')
             ->selectRaw("SUM(debit)-SUM(credit) as opening, supplier_id, supplier_type,CONCAT(supplier_id, '_',supplier_type) as gkey")
             ->groupBy('gkey')
             ->pluck('opening', 'gkey')
@@ -1277,11 +1401,11 @@ class SupplierLedgerController extends Controller
             ->when($fdt && $tdt, function($q) use ($fdt,$tdt){
                 $q->whereBetween('date',[$fdt,$tdt]);
             })
-            // ->where('date', '>', '2024-10-30')
             ->where('date', '>=', '2024-10-31')
-            ->where('supplier_type', '<>', 7)
+            ->whereNotIn('supplier_type', [0, 7])
             ->where('supplier_id', '>', 0)
             ->where('entry_id', '>', 0)
+            ->where('notes', 'not like', '%GRN NO ::%')
             ->selectRaw("SUM(debit) as debit, SUM(credit) as credit, supplier_id, supplier_type,CONCAT(supplier_id, '_',supplier_type) as gkey")
             ->groupBy('gkey')
             ->get()
@@ -1484,15 +1608,19 @@ class SupplierLedgerController extends Controller
             if($type){
                 $arr[$f['sup_group']] = [
                     'id' => $f['sup_group'],
-                    'name' => rtrim($f['name'], ' '),
+                    'name' => ltrim(rtrim($f['name'], ' '), ' '),
                 ];    
             } else {
                 $arr[] = [
                     'id' => $f['sup_group'],
-                    'name' => rtrim($f['name'], ' '),
+                    'name' => ltrim(rtrim($f['name'], ' '), ' '),
                 ];
             }            
         }
+
+        // usort($arr, function($a, $b) {
+        //     return strcmp($a['name'], $b['name']); // for object properties
+        // });
         return $arr;
     }
 }

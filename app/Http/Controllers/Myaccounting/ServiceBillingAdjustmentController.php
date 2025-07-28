@@ -654,23 +654,21 @@ class ServiceBillingAdjustmentController extends BaseController{
                             ]);
                         //} else if (intval($billReceive->bill_receive_type) != 22) {
                         } else if (intval($billReceive->bill_receive_type) != 22) {
-                            $journal = $this->billTrackingService->journal($billReceive, $approval, $request->cheque_type, $request->employee_id, $request);
+                            $journal = $this->billTrackingService->journal($billReceive, $approval, $request->cheque_type, $request->employee_id, $request);                            
                         }
 
-                        if($journal['status'] == false)
-                        {
+                        if($journal['status'] == false){
                             DB::rollback();
                             $data['type'] = 'error';
                             $data['message'] = $journal['message'];
                             return response()->json($data);
                         }else{
-                            // if (intval($billReceive->bill_receive_type) != 22) {
-                            //     $data['entry'] = $journal['entry'];
-                            // }
-
                             $data['vat_tax_entry'] = $journal['vat_tax_entry'] ?? null;
                             $data['entry'] = $journal['entry'];
+                            $data['type'] = 'success';
                         }
+
+                        // dd($journal);
 
                         $data['random_code'] = isset($journal) ? $journal['random_code'] : '';
                         $data['entry'] = isset($journal) ? $journal['entry'] : '';

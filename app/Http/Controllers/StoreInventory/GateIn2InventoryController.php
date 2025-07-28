@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use Exception;
+use Exception, Schema;
 use Carbon\Carbon;
 use TableActivityLog;
 use Illuminate\Support\Str;
@@ -6352,6 +6352,149 @@ class GateIn2InventoryController extends Controller
         return !is_null($res) && isset($res->mr_buyer_b_id) ? $res->mr_buyer_b_id : NULL;
     }
 
+    public function orderChange(Request $req){
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $operationId = Str::uuid();
+            $inventory = $req->inventory;
+            $stock = $req->stock;
+            $leftover = $req->leftover;
+            $data = $req->data;
+            $clr_id = $data['clr_id'] ? $data['clr_id'] : $data['stl_clr_id'];
+            $order = $data['order'];
+            $order_id = $order['order_id'];
+            $combine_array = array_merge($inventory, $stock, $leftover);
+            $rolls = collect($combine_array)->pluck('roll')->toArray();
+            $inventoryBeforeUpdate = DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $rolls)->get();
+
+            $fabricRollBeforeUpdate = DB::table('mbm_store_inventory.fabric_color_rolls')->whereIn('roll_no', $rolls)->get()->keyBy('roll_no');
+            DB::table('mbm_store_inventory.fabric_color_rolls')->whereIn('roll_no', $rolls)->update([
+                'order_id' => $order_id,
+                'aw_clr_id' => $clr_id['clr_id'],
+                'aw_clr_name' => $clr_id['color_name'],
+                'aw_clr_addt_name' => $clr_id['clr_addt_name'],
+                'updated_at' => now(),
+                'updated_by' => auth()->user()->id,
+            ]);
+            $fabricRollAfterUpdate = DB::table('mbm_store_inventory.fabric_color_rolls')->whereIn('roll_no', $rolls)->get()->keyBy('roll_no');
+            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $fabricRollAfterUpdate, $fabricRollBeforeUpdate, 'roll_no', ['description' => 'FabricColorRoll updated by Order Change']);
+            
+            foreach($inventoryBeforeUpdate as $beforeUpdateFtc){
+                $stk = DB::table('mbm_store_inventory.st_stocks')
+                ->where('order_id', $beforeUpdateFtc->order_id)
+                ->where('clr_id', $beforeUpdateFtc->clr_id)
+                ->where('art_id', $beforeUpdateFtc->art_id)
+                ->where('item_id', $beforeUpdateFtc->item_id)
+                ->where('unit_id', $beforeUpdateFtc->unit_id)
+                ->first();
+                if($stk){
+                    $update_content = [
+                        'updated_at' => now(),
+                        'updated_by' => auth()->user()->id
+                    ];
+                    switch ($beforeUpdateFtc->roll_stage) {
+                        case 1:
+                            $update_content['qty'] = $stk->qty - $beforeUpdateFtc->remaining_qty;
+                            break;
+                        case 2:
+                            $update_content['stock'] = $stk->stock - $beforeUpdateFtc->remaining_qty;
+                            break;
+                        case 3:
+                            $update_content['leftover_qty'] = $stk->leftover_qty - $beforeUpdateFtc->remaining_qty;
+                            break;
+                    }                    
+
+                    $beforeUpdateData = DB::table('mbm_store_inventory.st_stocks')->where('id', $stk->id)->get()->keyBy('id');
+                    DB::table('mbm_store_inventory.st_stocks')->where('id', $stk->id)->update($update_content);
+                    $afterUpdateData = DB::table('mbm_store_inventory.st_stocks')->where('id', $stk->id)->get()->keyBy('id');
+                    TableActivityLog::createLog($operationId, StStocks::class, 'Stock', 'Roll', $afterUpdateData, $beforeUpdateData, 'id', ['description' => 'Stock updated by Order Change']);
+
+                }
+            }
+
+            $inventoryBeforeUpdateData = $inventoryBeforeUpdate->keyBy('roll');
+
+            DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $rolls)->update([
+                'order_id' => $order_id,
+                'clr_id' => $clr_id['clr_id'],
+                'updated_at' => now(),
+                'updated_by' => auth()->user()->id
+            ]);
+
+            $inventoryAfterUpdate = DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $rolls)->get();
+            foreach($inventoryAfterUpdate as $afterUpdateFtc){
+                $stk = DB::table('mbm_store_inventory.st_stocks')
+                ->where('order_id', $afterUpdateFtc->order_id)
+                ->where('clr_id', $afterUpdateFtc->clr_id)
+                ->where('art_id', $afterUpdateFtc->art_id)
+                ->where('item_id', $afterUpdateFtc->item_id)
+                ->where('unit_id', $afterUpdateFtc->unit_id)
+                ->first();
+                if($stk){
+                    $update_content = [
+                        'updated_at' => now(),
+                        'updated_by' => auth()->user()->id
+                    ];
+                    switch ($afterUpdateFtc->roll_stage) {
+                        case 1:
+                            $update_content['qty'] = $stk->qty + $afterUpdateFtc->remaining_qty;
+                            break;
+                        case 2:
+                            $update_content['stock'] = $stk->stock + $afterUpdateFtc->remaining_qty;
+                            break;
+                        case 3:
+                            $update_content['leftover_qty'] = $stk->leftover_qty + $afterUpdateFtc->remaining_qty;
+                            break;
+                    }
+
+                    $beforeUpdateData = DB::table('mbm_store_inventory.st_stocks')->where('id', $stk->id)->get()->keyBy('id');
+                    DB::table('mbm_store_inventory.st_stocks')->where('id', $stk->id)->update($update_content);
+                    $afterUpdateData = DB::table('mbm_store_inventory.st_stocks')->where('id', $stk->id)->get()->keyBy('id');
+                    TableActivityLog::createLog($operationId, StStocks::class, 'Stock', 'Roll', $afterUpdateData, $beforeUpdateData, 'id', ['description' => 'Stock updated by Order Change.']);
+                } else {
+                    //create stock
+                    $item_type = NULL;
+                    if($afterUpdateFtc->inspection_type == 'Fabric'){
+                        $item_type = 1;
+                    } else if($afterUpdateFtc->inspection_type == 'Accessories'){
+                        $item_type = 2;
+                    }
+
+                    $content = [
+                        'order_id' => $afterUpdateFtc->order_id,
+                        'clr_id' => $afterUpdateFtc->clr_id,
+                        'art_id' => $afterUpdateFtc->art_id,
+                        'item_id' => $afterUpdateFtc->item_id,
+                        'unit_id' => $afterUpdateFtc->unit_id,
+                        'qty' => $afterUpdateFtc->roll_stage === 1 ? $afterUpdateFtc->remaining_qty : 0,
+                        'stock' => $afterUpdateFtc->roll_stage === 2 ? $afterUpdateFtc->remaining_qty : 0,
+                        'leftover_qty' => $afterUpdateFtc->roll_stage === 3 ? $afterUpdateFtc->remaining_qty : 0,
+                        'uom_id' => $afterUpdateFtc->uom_id,
+                        'item_type' => $item_type,
+                        'bin_id' => $afterUpdateFtc->bin_id,
+                        'created_at' => now(),
+                        'created_by' => auth()->user()->id
+                    ];
+
+                    DB::table('mbm_store_inventory.st_stocks')->insert($content);
+                }
+            }
+
+            $inventoryAfterUpdateData = $inventoryAfterUpdate->keyBy('roll');
+            TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $inventoryAfterUpdateData, $inventoryBeforeUpdateData, 'roll', ['description' => 'Inventory updated by Order Change.']);
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Roll Order Successfully Updated!';
+            return response()->json($data);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
+            return response()->json($data);
+        }
+    }
+
     public function ordRollUpdate(Request $request)
     {
         // dd($request->all());
@@ -7286,7 +7429,7 @@ class GateIn2InventoryController extends Controller
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now(),
             ]);
-
+            
             $initialData = DB::table('mbm_store_inventory.st_stocks')->where('id', $stock->id)->get()->keyBy('id');
             DB::table('mbm_store_inventory.st_stocks')->where('id', $stock->id)->update($data);
             $mutateData = DB::table('mbm_store_inventory.st_stocks')->where('id', $stock->id)->get()->keyBy('id');

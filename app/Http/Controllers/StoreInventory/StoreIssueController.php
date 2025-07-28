@@ -2765,7 +2765,7 @@ class StoreIssueController extends Controller
                 ->whereColumn('srd.qty', '>', 'srd.total_issue_qty')
                 ->orderBy('sr.id', 'asc')
                 ->get();
-
+            $reqArts = collect($requisitions)->pluck('art_id')->unique()->values();
             $reqShrinkageGroup = collect($requisitions)->groupBy('shrinkage_width', true);
             $issueData = [];
             $rollsData = [];
@@ -2881,7 +2881,12 @@ class StoreIssueController extends Controller
             $updateReqDetails = [];
             $details_roll = [];
             $issueGroup = collect($issueData)->groupBy('requisition_id', true);
-            $artId = collect($issueData)->pluck('art_id')->first();
+            if(count($reqArts) > 0) {
+                $artIds = $reqArts;
+            } else {
+                $artIds = collect($issueData)->pluck('art_id')->unique()->values();
+            }
+            
             $employee = DB::table('hr_as_basic_info')->select('as_floor_id', 'as_department_id', 'as_line_id')->where('as_id', $request->employee_id)->first();
             $floorId = $employee->as_floor_id??null;
             $lineId = $employee->as_line_id??null;
@@ -2899,7 +2904,8 @@ class StoreIssueController extends Controller
                 // ->where('order_id', $ordClrExp[1])
                 ->where('item_id', $ordClrExp[3])
                 ->where('clr_id', $ordClrExp[2])
-                ->where('art_id', $artId)
+                // ->where('art_id', $artId)
+                ->whereIn('art_id', $artIds)
                 ->first())??null;
             // dd($getStock);
             if($getStock == null){

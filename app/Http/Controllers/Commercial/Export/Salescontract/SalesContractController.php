@@ -1057,11 +1057,14 @@ class SalesContractController extends Controller
                 'u.hr_unit_name',
                 'u.hr_unit_short_name',
                 'sc.mr_buyer_b_id',
+                'sc.lsa_status',
+                'sc.id as sc_id',
                 'u.hr_unit_address',
                 'u.hr_unit_telephone',
                 'u.hr_unit_logo',
                 'sc.lc_contract_type',
                 'sca.amend_no',
+                'sca.id as sca_id',
                 DB::raw("
                     CASE
                         WHEN sca.lsa_value IS NOT NULL AND sca.lsa_value != 0 THEN sca.lsa_value
@@ -1078,6 +1081,32 @@ class SalesContractController extends Controller
                 $sales_contract->contract_value = number_format(($sales_contract->contract_value - ($sales_contract->contract_value * 0.06)),2,'.','');
             }else{
                 $sales_contract->contract_value = number_format($sales_contract->contract_value,2,'.','');
+            }
+
+            //added by Md. Niamat Ullah Khan 28/07/2025
+            if ($sales_contract->mr_buyer_b_id == 68) {
+                $sales_order = DB::table("cm_sales_contract_order AS co")
+                ->select(["co.*","moe.lsa_status", 's.prd_type_id', 'moe.mr_season_se_id'])
+                ->leftJoin('mr_order_entry as moe','moe.order_id','co.mr_order_entry_order_id')
+                ->leftJoin('mr_style as s','co.stl_id','s.stl_id')
+                ->orderBy("co.order_exfactory_date", "ASC")
+                ->where("co.cm_sales_contract_id", $sales_contract->sc_id)
+                ->where("co.cm_sales_contract_amend_id", $sales_contract->sca_id)
+                ->whereIn("co.order_type", [1,3,5])
+                ->get();
+                $new_total_value = 0;
+                foreach ($sales_order as $new_item){
+                    if(isset($new_item->lsa_status) && $new_item->lsa_status == 'LSA'){
+                        $percentage = 3;
+                        $calLess = ($percentage / 100) * $new_item->contract_fob;
+                        $new_contractFob = number_format(($new_item->contract_fob - $calLess),2,'.',',');
+                    }else{
+                        $new_contractFob = number_format(($new_item->contract_fob),2,'.',',');
+                    }
+                    
+                    $new_total_value += (float)($new_contractFob * $new_item->order_qty);
+                }
+                $sales_contract->contract_value = $new_total_value;
             }
             // $sales_contract->amend_no      = $sales_contract_amend->amend_no;
 
@@ -1117,7 +1146,95 @@ class SalesContractController extends Controller
                 $sales_contract->main_amend = true;
             }
 
-        }else{
+        }
+        // else{
+        //     $sales_contract = DB::table('cm_sales_contract as sc')
+        //     ->leftJoin('mr_buyer as b', 'sc.mr_buyer_b_id', 'b.b_id')
+        //     ->leftJoin('bank_branch AS bb', 'sc.lc_bank_branch_id', 'bb.id')
+        //     ->leftJoin('bank AS bn', 'sc.lc_open_bank_id', 'bn.id')
+        //     ->leftJoin('cm_file AS f', 'sc.file_no_id', 'f.id')
+        //     ->leftJoin('hr_unit AS u', 'f.hr_unit', 'u.hr_unit_id')
+        //     ->select(
+        //         'sc.id',
+        //         DB::raw("COALESCE(sc.ref_contract_no,sc.lc_contract_no) lc_contract_no"),
+        //         'sc.file_no_id',
+        //         DB::raw('DATE_FORMAT(COALESCE(sc.apparel_issue_date,sc.contract_issue_date),"%d-%b-%Y") as contract_date'),
+        //         DB::raw('DATE_FORMAT(sc.lsd,"%d-%b-%Y") as lsd'),
+        //         DB::raw('DATE_FORMAT(sc.close_date,"%d-%b-%Y") as expiry_date'),
+        //         'f.file_no',
+        //         'bn.bank_name',
+        //         DB::raw("
+        //             CASE
+        //                 WHEN bb.address IS NOT NULL THEN STRIP_TAGS(bb.address)
+        //                 ELSE NULL
+        //             END as bank_address
+        //         "),
+        //         'b.b_name',
+        //         'b.b_shortname',
+        //         'u.hr_unit_name',
+        //         'u.hr_unit_short_name',
+        //         'sc.mr_buyer_b_id',
+        //         'sc.lsa_status',
+        //         'u.hr_unit_address',
+        //         'u.hr_unit_telephone',
+        //         'u.hr_unit_logo',
+        //         'sc.lc_contract_type'
+        //     )
+        //     ->where('sc.id', $request->sc_id)
+        //     ->first();
+
+        //     $sales_contract->sales_contract_amend = DB::table('cm_sales_contract_amend')
+        //     ->where('cm_sales_contract_id', $request->sc_id)
+        //     ->whereIn('amend_no',$amend_list)
+        //     ->select('amend_no',
+        //         DB::raw("
+        //             CASE
+        //                 WHEN lsa_value IS NOT NULL AND lsa_value != 0 THEN lsa_value
+        //                 ELSE contract_value
+        //             END as contract_value
+        //         "))
+        //     ->orderBy('amend_no', 'asc')
+        //     ->get()->map(function($q) use ($sales_contract){
+        //         if($q->amend_no != '0')
+        //         {
+        //             $previousAmendNo = $q->amend_no - 1;
+        //             $sales_contract_prev_amend = DB::table('cm_sales_contract_amend')
+        //                 ->selectRaw("amend_no,CASE WHEN lsa_value IS NOT NULL AND lsa_value != 0 THEN lsa_value ELSE contract_value END as contract_value")
+        //                 ->where([['cm_sales_contract_id',$sales_contract->id],['amend_no',$previousAmendNo]])
+        //                 ->orderBy('amend_no','asc')
+        //                 ->first();
+
+        //             if($sales_contract->mr_buyer_b_id == 44)
+        //             {
+        //                 $contract_current_value = $q->contract_value - ($q->contract_value * 0.06);
+        //                 $contract_prev_value    = ($sales_contract_prev_amend->contract_value??0) - (($sales_contract_prev_amend->contract_value??0) * 0.06);
+        //                 $q->amend_value = number_format(abs($contract_current_value - $contract_prev_value),2,'.','');
+        //                 $diff_value = ($contract_current_value - $contract_prev_value);
+        //                 $q->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Decrease Value');
+        //                 $q->contract_value = $contract_current_value;
+        //             }else{
+        //                 $q->amend_value = number_format(abs($q->contract_value - ($sales_contract_prev_amend->contract_value??0)),2,'.','');
+        //                 $diff_value = ($q->contract_value - ($sales_contract_prev_amend->contract_value??0));
+        //                 $q->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Decrease Value');
+        //             }
+        //             $q->main_amend = false;
+        //         }else
+        //         {
+        //             if($sales_contract->mr_buyer_b_id == 44)
+        //             {
+        //                 $q->contract_value = $q->contract_value - ($q->contract_value * 0.06);
+        //                 $q->amend_value = number_format($q->contract_value,2,'.','');
+        //                 $q->inc_dec = '';
+        //             }else{
+        //                 $q->amend_value = number_format($q->contract_value,2,'.','');
+        //                 $q->inc_dec = '';
+        //             }
+        //             $q->main_amend = true;
+        //         }
+        //         return $q;
+        //     });
+        // }
+        else{
             $sales_contract = DB::table('cm_sales_contract as sc')
             ->leftJoin('mr_buyer as b', 'sc.mr_buyer_b_id', 'b.b_id')
             ->leftJoin('bank_branch AS bb', 'sc.lc_bank_branch_id', 'bb.id')
@@ -1126,24 +1243,20 @@ class SalesContractController extends Controller
             ->leftJoin('hr_unit AS u', 'f.hr_unit', 'u.hr_unit_id')
             ->select(
                 'sc.id',
-                DB::raw("COALESCE(sc.ref_contract_no,sc.lc_contract_no) lc_contract_no"),
+                DB::raw("COALESCE(sc.ref_contract_no, sc.lc_contract_no) as lc_contract_no"),
                 'sc.file_no_id',
-                DB::raw('DATE_FORMAT(COALESCE(sc.apparel_issue_date,sc.contract_issue_date),"%d-%b-%Y") as contract_date'),
-                DB::raw('DATE_FORMAT(sc.lsd,"%d-%b-%Y") as lsd'),
-                DB::raw('DATE_FORMAT(sc.close_date,"%d-%b-%Y") as expiry_date'),
+                DB::raw('DATE_FORMAT(COALESCE(sc.apparel_issue_date, sc.contract_issue_date), "%d-%b-%Y") as contract_date'),
+                DB::raw('DATE_FORMAT(sc.lsd, "%d-%b-%Y") as lsd'),
+                DB::raw('DATE_FORMAT(sc.close_date, "%d-%b-%Y") as expiry_date'),
                 'f.file_no',
                 'bn.bank_name',
-                DB::raw("
-                    CASE
-                        WHEN bb.address IS NOT NULL THEN STRIP_TAGS(bb.address)
-                        ELSE NULL
-                    END as bank_address
-                "),
+                'bb.address as bank_address', // Removed STRIP_TAGS (it's a PHP function)
                 'b.b_name',
                 'b.b_shortname',
                 'u.hr_unit_name',
                 'u.hr_unit_short_name',
                 'sc.mr_buyer_b_id',
+                'sc.lsa_status',
                 'u.hr_unit_address',
                 'u.hr_unit_telephone',
                 'u.hr_unit_logo',
@@ -1152,56 +1265,103 @@ class SalesContractController extends Controller
             ->where('sc.id', $request->sc_id)
             ->first();
 
-            $sales_contract->sales_contract_amend = DB::table('cm_sales_contract_amend')
-            ->where('cm_sales_contract_id', $request->sc_id)
-            ->whereIn('amend_no',$amend_list)
-            ->select('amend_no',
-                DB::raw("
+            if ($sales_contract) {
+                // Clean bank address from HTML tags
+                $sales_contract->bank_address = strip_tags($sales_contract->bank_address ?? '');
+
+                // Get amendment list IDs and key by amend_no
+                $scamend_ids = DB::table('cm_sales_contract_amend')
+                    ->where('cm_sales_contract_id', $sales_contract->id)
+                    ->whereIn('amend_no', $amend_list)
+                    ->pluck('id', 'amend_no'); // returns [amend_no => id]
+
+                // Get sales contract amendments with computed value
+                $sales_contract->sales_contract_amend = DB::table('cm_sales_contract_amend')
+                ->where('cm_sales_contract_id', $sales_contract->id)
+                ->whereIn('amend_no', $amend_list)
+                ->select('amend_no', DB::raw("
                     CASE
                         WHEN lsa_value IS NOT NULL AND lsa_value != 0 THEN lsa_value
                         ELSE contract_value
                     END as contract_value
                 "))
-            ->orderBy('amend_no', 'asc')
-            ->get()->map(function($q) use ($sales_contract){
-                if($q->amend_no != '0')
-                {
-                    $previousAmendNo = $q->amend_no - 1;
-                    $sales_contract_prev_amend = DB::table('cm_sales_contract_amend')
-                        ->selectRaw("amend_no,CASE WHEN lsa_value IS NOT NULL AND lsa_value != 0 THEN lsa_value ELSE contract_value END as contract_value")
-                        ->where([['cm_sales_contract_id',$sales_contract->id],['amend_no',$previousAmendNo]])
-                        ->orderBy('amend_no','asc')
+                ->orderBy('amend_no', 'asc')
+                ->get()
+                ->map(function ($q) use ($sales_contract, $scamend_ids) {
+                    $prev_amend_no = $q->amend_no - 1;
+
+                    $prev = DB::table('cm_sales_contract_amend')
+                        ->selectRaw("amend_no, CASE WHEN lsa_value IS NOT NULL AND lsa_value != 0 THEN lsa_value ELSE contract_value END as contract_value")
+                        ->where([
+                            ['cm_sales_contract_id', $sales_contract->id],
+                            ['amend_no', $prev_amend_no]
+                        ])
+                        ->orderBy('amend_no', 'asc')
                         ->first();
 
-                    if($sales_contract->mr_buyer_b_id == 44)
-                    {
-                        $contract_current_value = $q->contract_value - ($q->contract_value * 0.06);
-                        $contract_prev_value    = ($sales_contract_prev_amend->contract_value??0) - (($sales_contract_prev_amend->contract_value??0) * 0.06);
-                        $q->amend_value = number_format(abs($contract_current_value - $contract_prev_value),2,'.','');
-                        $diff_value = ($contract_current_value - $contract_prev_value);
-                        $q->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Decrease Value');
-                        $q->contract_value = $contract_current_value;
-                    }else{
-                        $q->amend_value = number_format(abs($q->contract_value - ($sales_contract_prev_amend->contract_value??0)),2,'.','');
-                        $diff_value = ($q->contract_value - ($sales_contract_prev_amend->contract_value??0));
-                        $q->inc_dec =  $diff_value == 0 ? 'Description' : ($diff_value > 0 ? 'Increase Value' : 'Decrease Value');
-                    }
-                    $q->main_amend = false;
-                }else
-                {
-                    if($sales_contract->mr_buyer_b_id == 44)
-                    {
-                        $q->contract_value = $q->contract_value - ($q->contract_value * 0.06);
-                        $q->amend_value = number_format($q->contract_value,2,'.','');
+                    $buyer_id = $sales_contract->mr_buyer_b_id;
+                    $current_val = $q->contract_value;
+                    $prev_val = $prev->contract_value ?? 0;
+
+                    if ($q->amend_no != '0') {
+                        if ($buyer_id == 44) {
+                            $current_val_adj = $current_val - ($current_val * 0.06);
+                            $prev_val_adj = $prev_val - ($prev_val * 0.06);
+                            $diff = $current_val_adj - $prev_val_adj;
+
+                            $q->contract_value = $current_val_adj;
+                        } else {
+                            $diff = $current_val - $prev_val;
+                        }
+
+                        $q->amend_value = number_format(abs($diff), 2, '.', '');
+                        $q->inc_dec = $diff == 0 ? 'Description' : ($diff > 0 ? 'Increase Value' : 'Decrease Value');
+                        $q->main_amend = false;
+                    } else {
+                        if ($buyer_id == 44) {
+                            $current_val -= ($current_val * 0.06);
+                        }
+                        $q->amend_value = number_format($current_val, 2, '.', '');
                         $q->inc_dec = '';
-                    }else{
-                        $q->amend_value = number_format($q->contract_value,2,'.','');
-                        $q->inc_dec = '';
+                        $q->main_amend = true;
+                        $q->contract_value = $current_val;
                     }
-                    $q->main_amend = true;
-                }
-                return $q;
-            });
+
+                    // Buyer 68 specific calculation
+                    if ($buyer_id == 68) {
+                        $amend_id = $scamend_ids[$q->amend_no] ?? null;
+
+                        if ($amend_id) {
+                            $sales_orders = DB::table("cm_sales_contract_order AS co")
+                                ->select(["co.*", "moe.lsa_status", 's.prd_type_id', 'moe.mr_season_se_id'])
+                                ->leftJoin('mr_order_entry as moe', 'moe.order_id', 'co.mr_order_entry_order_id')
+                                ->leftJoin('mr_style as s', 'co.stl_id', 's.stl_id')
+                                ->where("co.cm_sales_contract_id", $sales_contract->id)
+                                ->where("co.cm_sales_contract_amend_id", $amend_id)
+                                ->whereIn("co.order_type", [1, 3, 5])
+                                ->orderBy("co.order_exfactory_date", "ASC")
+                                ->get();
+
+                            $total = 0;
+                            foreach ($sales_orders as $new_item){
+                                if(isset($new_item->lsa_status) && $new_item->lsa_status == 'LSA'){
+                                    $percentage = 3;
+                                    $calLess = ($percentage / 100) * $new_item->contract_fob;
+                                    $new_contractFob = number_format(($new_item->contract_fob - $calLess),2,'.',',');
+                                }else{
+                                    $new_contractFob = number_format(($new_item->contract_fob),2,'.',',');
+                                }
+                                
+                                $total += (float)($new_contractFob * $new_item->order_qty);
+                            }
+
+                            $q->contract_value = $total;
+                        }
+                    }
+
+                    return $q;
+                });
+            }
         }
         $sales_contract->amend_list = $amend_list;
         $sales_contract->code = $sales_contract->file_no.'/'. $sales_contract->b_shortname.'/'.date('Y');
@@ -1221,6 +1381,7 @@ class SalesContractController extends Controller
             'b.b_name',
             'b.b_shortname',
             'sc.mr_buyer_b_id',
+            'sc.lsa_status',
             'sc.lc_contract_type',
             'sca.amend_no',
             DB::raw("

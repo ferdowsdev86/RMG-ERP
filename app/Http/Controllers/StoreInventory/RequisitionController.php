@@ -72,7 +72,11 @@ class RequisitionController extends Controller
         
         // Initial query to fetch the requisitions
         $query = DB::table('mbm_store_inventory.st_requisition as sr')
-            ->select('sr.*')
+            ->select('sr.*', 
+                DB::raw('MIN(s.created_at) as issue_date')
+            )
+            ->leftJoin('mbm_store_inventory.st_issue as s', 'sr.id', '=', 's.requisition_id')
+            ->groupBy('sr.id')
             ->orderBy('sr.id', 'desc')
             ->when((!empty($req_type) && empty($request->is_foc)), function ($q) use ($req_type) {
                 return $q->where('sr.req_type', $req_type)->where('sr.requisition_type', '!=', 5);
@@ -1660,6 +1664,9 @@ class RequisitionController extends Controller
             $reqRolls = [];
             foreach ($requisitions as $key => $req) {
                 $seg = json_decode('[' . $req->qty_seg_array . ']', true);
+                if($seg == null) {
+                    $seg = json_decode('{' . $req->qty_seg_array . '}', true);
+                }
                 foreach ($seg as $key => $segItem) {
                     foreach ($segItem as $key => $value) {
                         $reqRolls[$value['roll']] = [
@@ -1760,8 +1767,9 @@ class RequisitionController extends Controller
                 $roll->status_filter = $roll->status == ''?'(Blank)':$roll->status;
                 return $roll;
             });
-            // dd($rollDetails);
-            $rollDetails = collect($rollDetails)->whereIn('req_shrinkage_width', $getShrinkWid);
+            if($ordClrExp[5] != 5) {
+                $rollDetails = collect($rollDetails)->whereIn('req_shrinkage_width', $getShrinkWid);
+            }
             if($ordClrExp[5] != 2){
                 $requisitionsGroup = collect($requisitions);
                 $getGateInInfo->avg_consumption = round(collect($requisitionsGroup)->avg('approved_consumption'), 2)??0;

@@ -2637,7 +2637,7 @@ class ReportBuilderController extends Controller
     public function import_delivery_not_done($input)
     {
         $LcAmendDate = isset($input['from_date']) && !empty($input['from_date']) ? $input['from_date'] : null;
-        $receiveDate = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : null;
+        // $receiveDate = isset($input['to_date']) && !empty($input['to_date']) ? $input['to_date'] : null;
 
         $amend_data = DB::table('mbmcomm.import_child_pi as icp')
         ->join('mbmcomm.import_child as ic','icp.import_child_id','ic.id')
@@ -2691,9 +2691,9 @@ class ReportBuilderController extends Controller
         ->when(isset($input['unit_id']) && !empty($input['unit_id']),function($q) use ($input){
             $q->whereIn('f.hr_unit',$input['unit_id']);
         })
-        ->when($receiveDate,function($q) use ($receiveDate){
-            $q->where(function($p) use ($receiveDate){
-                $p->whereNull('im.delivery')->orWhere('im.delivery','>=',$receiveDate);
+        ->when($LcAmendDate,function($q) use ($LcAmendDate){
+            $q->where(function($p) use ($LcAmendDate){
+                $p->whereNull('im.delivery')->orWhere('im.delivery','>=',$LcAmendDate);
             });
         })
         ->orderBy('im.id')
@@ -4195,8 +4195,8 @@ class ReportBuilderController extends Controller
                     })
                     ->where(function($q) use ($input){
                         $q->whereNull('e.vessel_sail');
-                        if(isset($input['to_date']) && !empty($input['to_date'])){
-                            $q->orWhere('e.ex_factory_date','>=',$input['to_date']);
+                        if(isset($input['from_date']) && !empty($input['from_date'])){
+                            $q->orWhere('e.ex_factory_date','>=',$input['from_date']);
                         }
                     });
                     // ->whereNull('e.vessel_sail')

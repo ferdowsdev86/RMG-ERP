@@ -94,29 +94,40 @@
                                                     <td :rowspan="dt.rowspan">{{ dt.acc_number }}</td>
                                                 </template>
                                                 <td class="text-center">{{ j + 1 }}</td>
-                                                <td>{{ parseFloat(dt2.total_debit) > 0 ? dt2.code : '' }}</td>
-                                                <td>{{ parseFloat(dt2.total_debit) > 0 ? dt2.name : '' }}</td>
+                                                <td>{{ parseFloat(dt2.debit) > 0 ? dt2.code : '' }}</td>
+                                                <td>{{ parseFloat(dt2.debit) > 0 ? dt2.name : '' }}</td>
                                                 <td class="text-right">
-                                                    {{ parseFloat(dt2.total_debit) > 0 ? formatNumber(dt2.total_debit) : '' }}
+                                                    {{ parseFloat(dt2.debit) > 0 ? formatNumber(dt2.debit) : '' }}
                                                 </td>
-                                                <td>{{ parseFloat(dt2.total_credit) > 0 ? dt2.code : '' }}</td>
-                                                <td>{{ parseFloat(dt2.total_credit) > 0 ? dt2.name : '' }}</td>
+                                                <td>{{ parseFloat(dt2.credit) > 0 ? dt2.code : '' }}</td>
+                                                <td>{{ parseFloat(dt2.credit) > 0 ? dt2.name : '' }}</td>
                                                 <td class="text-right">
-                                                    {{ parseFloat(dt2.total_credit) > 0 ? formatNumber(dt2.total_credit) : '' }}
+                                                    {{ parseFloat(dt2.credit) > 0 ? formatNumber(dt2.credit) : '' }}
                                                 </td>
                                             </tr>
+                                            <tr :key="`${i}`">
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td class="text-right font-weight-bold">Total</td>
+                                                <td class="text-right font-weight-bold">{{ formatNumber(dt.debit) }}</td>
+                                                <td></td>
+                                                <td class="text-right font-weight-bold">Total</td>
+                                                <td class="text-right font-weight-bold">{{ formatNumber(dt.credit) }}</td>
+                                            </tr>
                                         </template>
-                                        <!-- <tr>
+                                        <tr>
                                             <td></td>
                                             <td></td>
                                             <td></td>
                                             <td></td>
+                                            <td class="text-right font-weight-bold">Grand Total</td>
+                                            <td class="text-right double-underline font-weight-bold">{{ formatNumber(total_debit) }}</td>
                                             <td></td>
-                                            <td class="text-right double-underline">{{ formatNumber(total_debit) }}</td>
                                             <td></td>
-                                            <td></td>
-                                            <td class="text-right double-underline">{{ formatNumber(total_credit) }}</td>
-                                        </tr> -->
+                                            <td class="text-right double-underline font-weight-bold">{{ formatNumber(total_credit) }}</td>
+                                        </tr>
                                     </tbody>
                                 </table>
                             </div>

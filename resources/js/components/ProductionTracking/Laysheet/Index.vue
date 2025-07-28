@@ -1757,6 +1757,10 @@ export default {
                     axios.post(`/production/order-color-issued-rolls`, {order_ids:order.order_ids,os_order_ids:order.os_order_ids,clr_id:order.clr_id})
                                 .then((response) => {
                                     this.orderRolls = response.data;
+                                    const validConsumption = this.orderRolls.find(roll => roll.avg_consumption > 0);
+                                    this.fields.consumption = parseFloat(
+                                      validConsumption ? validConsumption.avg_consumption : this.fields.consumption
+                                    ).toFixed(2);
                                     resolve();
                                 })
                                 .catch((error) => {

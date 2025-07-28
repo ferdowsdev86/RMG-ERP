@@ -107,7 +107,13 @@
                                 <tbody>
                                     <tr v-for="(po, index) in statement_data.po_data" :key="index">
                                         <td style="text-align: center;">{{ index + 1 }}</td>
-                                        <td style="text-align: center;">{{ po.po_no }}</td>
+                                        <td style="text-align: center;">
+                                            {{ po.po_no }}
+                                            <span v-if="po.split_po_no && po.split_po_no != null" class="text-red">
+                                                <br>
+                                                Split-{{ po.split_po_no }}
+                                            </span>
+                                        </td>
                                         <td style="text-align: center;" v-for="size in statement_data.sizes" :key="size.size_no">
                                             {{ po.size[size.size_no] ?? 0 }}
                                         </td>

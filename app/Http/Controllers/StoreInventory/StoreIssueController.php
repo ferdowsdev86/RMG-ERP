@@ -1186,7 +1186,7 @@ class StoreIssueController extends Controller
         $results->getCollection()->transform(function ($q) use ($unit, $buyer, $itemCat, $user, $getIssue, $colors) {
             $seg = json_decode('[' . $q->qty_seg_array . ']', true);
             $q->rolls_no = [];
-            if($q->requisition_type == 2){
+            if($q->requisition_type == 2 && is_array($seg)){
                 $segData = [];
                 foreach ($seg as $key => $segItem) {
                     foreach ($segItem as $key => $value) {

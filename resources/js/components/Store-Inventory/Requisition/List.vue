@@ -350,6 +350,15 @@
                         width: '120px',
                     },
                     {
+                        title: "Issue Date",
+                        type: "text",
+                        key: "issue_date",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: true,
+                        textAlign: 'center',
+                    },
+                    {
                         title: "Action",
                         type: "action",
                         key: "actions",

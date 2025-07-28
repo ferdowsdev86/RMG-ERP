@@ -243,6 +243,9 @@ if(isset($selected_supplier)){
                                             $gcb_cls_red = '';
                                             $ucb_cls_green = 'bg-success';
                                         }
+										if($gcb === 0){
+											$gcb_cls_red = '';
+										}
                                         @endphp
                                         <tfoot>
                                             <tr>

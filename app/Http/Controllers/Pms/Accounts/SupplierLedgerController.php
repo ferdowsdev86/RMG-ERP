@@ -223,7 +223,7 @@ class SupplierLedgerController extends Controller
                 'coa' => $coa,
                 'suptype' => $supplier_id_and_type,
                 'suppliers' => $this->getSuppliers(1),
-                'selected_supplier' => $this->getSuppliers(1)[$supplier_id_and_type]['name'],
+                'selected_supplier' => $supplier_id_and_type ? $this->getSuppliers(1)[$supplier_id_and_type]['name'] : '',
                 'unit_wise_qry' => $unit_wise_qry,
                 'supplier_ob' => $op_bal,
                 'ledgerHeads' => $ledgerHeads,

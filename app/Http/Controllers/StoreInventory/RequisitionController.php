@@ -1760,8 +1760,9 @@ class RequisitionController extends Controller
                 $roll->status_filter = $roll->status == ''?'(Blank)':$roll->status;
                 return $roll;
             });
-            // dd($rollDetails);
-            $rollDetails = collect($rollDetails)->whereIn('req_shrinkage_width', $getShrinkWid);
+            if($ordClrExp[5] != 5) {
+                $rollDetails = collect($rollDetails)->whereIn('req_shrinkage_width', $getShrinkWid);
+            }
             if($ordClrExp[5] != 2){
                 $requisitionsGroup = collect($requisitions);
                 $getGateInInfo->avg_consumption = round(collect($requisitionsGroup)->avg('approved_consumption'), 2)??0;

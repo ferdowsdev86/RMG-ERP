@@ -399,7 +399,8 @@ class LaysheetController extends Controller
             null as remaining_qty,
             null as short_qty,
             null as remarks,
-            o.order_id,o.order_code,os.id as os_order_id,os.os_order_code
+            o.order_id,o.order_code,os.id as os_order_id,os.os_order_code,
+            AVG(approved_consumption) as avg_consumption
         ")
         ->when(count($os_order_ids) > 0,function($q) use ($os_order_ids){
             $q->whereIn('s.os_order_id', $os_order_ids);
@@ -421,8 +422,8 @@ class LaysheetController extends Controller
         //     ->orWhere('c.clr_addt_name', 'LIKE', "%{$clr->clr_addt_name}%");
         // })
         ->whereRaw("COALESCE(si.laysheet_remaining_qty, si.qty) > 0")
+        ->groupBy('si.roll')
         ->get())->unique('roll_no')->values();
-
         return response()->json($inventory_rolls);
     }
 
@@ -492,6 +493,7 @@ class LaysheetController extends Controller
                     'st_pattern' => $request->pattern_group,
                     'st_sg' => implode('+',collect($request->sg_group)->sort()->all()),
                     'laysheet_status' => 1,
+                    'source' => 1,
                     'st_remarks' => $request->remarks
                 ];
             }else{
@@ -512,6 +514,7 @@ class LaysheetController extends Controller
                     'st_pattern' => $request->pattern_group,
                     'st_sg' => implode('+',collect($request->sg_group)->sort()->all()),
                     'laysheet_status' => 1,
+                    'source' => 1,
                     'st_remarks' => $request->remarks
                 ];
             }
@@ -532,7 +535,7 @@ class LaysheetController extends Controller
                 $rolls    = [];
                 $datetime = date('Y-m-d H:i:s');
                 foreach ($request->rolls as $value) {
-                    $rolls[] = collect($value)->except(['total_lay'])->merge(['ls_id' => $laysheet->id,'created_at' => $datetime,'updated_at' => $datetime])->all();
+                    $rolls[] = collect($value)->except(['total_lay', 'avg_consumption'])->merge(['ls_id' => $laysheet->id,'created_at' => $datetime,'updated_at' => $datetime])->all();
                 }
                 if(count($rolls) > 0)
                 {
@@ -1015,9 +1018,9 @@ class LaysheetController extends Controller
                 foreach ($request->rolls as $value) {
                     if(isset($value['id']) && !empty($value['id']))
                     {
-                        LaysheetRoll::findOrFail($value['id'])->update(collect($value)->except(['id','ls_id','total_lay','created_at','updated_at'])->merge(['created_at' => $datetime,'updated_at' => $datetime])->all());
+                        LaysheetRoll::findOrFail($value['id'])->update(collect($value)->except(['id','ls_id','total_lay','created_at','updated_at', 'avg_consumption'])->merge(['created_at' => $datetime,'updated_at' => $datetime])->all());
                     }else{
-                        LaysheetRoll::create(collect($value)->except(['total_lay'])->merge(['ls_id' => $laysheet->id,'created_at' => $datetime,'updated_at' => $datetime])->all());
+                        LaysheetRoll::create(collect($value)->except(['total_lay', 'avg_consumption'])->merge(['ls_id' => $laysheet->id,'created_at' => $datetime,'updated_at' => $datetime])->all());
                     }
                 }
                 if(count($removedRolls) > 0)

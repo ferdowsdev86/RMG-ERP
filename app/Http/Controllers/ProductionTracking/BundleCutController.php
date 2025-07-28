@@ -964,7 +964,7 @@ class BundleCutController extends Controller
             foreach ($poData as $key => $bundle) {
                 $statementDetails[] = [
                     'bcss_id' => $bundle['bundle_id'],
-                    'prod_id' => $prodPoData[$bundle['po_id']],
+                    'prod_id' => $prodPoData[$bundle['po_id']]??null,
                     'bs_id' => $bsId,
                     'bc_size_id' => $bundle['bc_size_id'],
                     'po_id' => $bundle['po_id'],
@@ -975,7 +975,7 @@ class BundleCutController extends Controller
                 ];
                 $prodBundle[] = [
                     'bcss_id' => $bundle['bundle_id'],
-                    'prod_info' => $prodPoData[$bundle['po_id']],
+                    'prod_info' => $prodPoData[$bundle['po_id']]??null,
                     'line_id' => $request->line_id,
                     'created_by' => $createdBy
                 ];
@@ -986,7 +986,7 @@ class BundleCutController extends Controller
             if(count($prodHistory) > 0) {
                 DB::table('production_output_actions')->insertOrIgnore($prodHistory);
             }
-            // create prod history
+
             if(count($prodBundle) > 0) {
                 $prodBundleInsert = collect($prodBundle)->groupBy('bcss_id')->map(function($q){
                     $prod = $q->first();
@@ -1219,7 +1219,7 @@ class BundleCutController extends Controller
             $stData = DB::table('mbm_production.bundle_statement_details as bsd')
                 ->select(
                     'bsd.size_no',
-                    'bsd.po_qty',
+                    'bsd.po_qty', 'po.ref_po_no','po.po_no as actual_po_no', 'po.po_id',
                     DB::raw("CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' (PPK)') END AS po_no"),
                     DB::raw("CASE 
                                 WHEN po.ref_po_no != '' 
@@ -1236,7 +1236,7 @@ class BundleCutController extends Controller
                 ->leftJoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
                 ->where('bsd.bs_id', $request->statement_id)
                 ->get();
-
+            // dd($stData);
             // $data['sizes'] = $stData->pluck('size_no')->unique()->sort()->values();
             $data['sizes'] = collect($stData)->groupBy('size_no', true)
                 ->map(function($q, $sk){
@@ -1246,9 +1246,10 @@ class BundleCutController extends Controller
                     ];
                 });
 
-            $data['po_data'] = $stData->groupBy('po_no')->map(function ($group) {
+            $data['po_data'] = $stData->groupBy('po_id')->map(function ($group) {
                 $first = $group->first();
                 $po = (object) [
+                    'split_po_no' => ($first->ref_po_no != $first->po_no)?$first->actual_po_no:null,
                     'po_no' => $first->ref_po_no ?: $first->po_no,
                     'delivery_dt' => $first->delivery_dt,
                     'country' => $first->country,

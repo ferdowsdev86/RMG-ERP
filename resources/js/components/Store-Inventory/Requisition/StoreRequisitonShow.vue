@@ -28,7 +28,7 @@
                                 </div>
                             </div>
 
-                            <div class="row mb-1" style="background-color: #eeeeee; border-radius: 5px;">
+                            <div class="row mb-1" style="background-color: #eeeeee; border-radius: 5px; padding:7px;">
                                 <div class="col-4">
                                     <p><b>Buyer Name :</b>&nbsp;{{tableData.buyer_name}}</p>
                                     <p><b>STYLE : </b> &nbsp;{{tableData.style_no}}</p>
@@ -226,7 +226,7 @@
 
                             <div class="row">
                                 <div class="col">
-                                    <div class="print-bottom-part">
+                                    <div class="print-bottom-part1">
                                         <div class="row mt-5 d-flex justify-content-between">
                                             <!-- <div class="col text-center">
                                                 <div class="border-bottom"></div>

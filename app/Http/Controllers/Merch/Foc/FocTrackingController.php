@@ -233,17 +233,25 @@ class FocTrackingController extends Controller
                 "gmt_name",
                 "gmt_id"
             );
+            //1 for bulk, 2 for sample, 3 for combine, 4 for chemical, 5 for SMS, 6 for Sample Courier, 7 for 2nd quality, 8 for Liability, 9 for Excess Quantity, 10 for replenishment, 11 for development, 99 for Dummy
             $data['foc_type'] = [
-                '0'=>[
+                [
                     'id' => 1,
-                    'name' => 'Replenishment'
+                    'name' => 'Bulk'
                 ],
-                '1'=>[
+                [
                     'id' => 2,
                     'name' => 'Sample'
+                ],
+                [
+                    'id' => 10,
+                    'name' => 'Replenishment'
+                ],
+                [
+                    'id' => 11,
+                    'name' => 'Development'
                 ]
             ];
-
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {
@@ -281,7 +289,6 @@ class FocTrackingController extends Controller
                 $bookingID = uniqid(rand(0, 10000)) . date('ymd') . $request->supplier;
             }
 
-
             $booking_master_id = DB::table('mr_booking_masters')->insertGetId([
                 'unit_id' => $request->unit ?? null,
                 'mr_booking_id' => $bookingID ?? null,
@@ -304,12 +311,12 @@ class FocTrackingController extends Controller
                 'unit_id' => $request->unit,
                 'created_by' => auth()->user()->id,
                 'status' => 3,
-                'foc_type' => $request->foc_type,
+                'foc_type' => in_array($request->foc_type, [1, 10]) ? 1 : 2,
                 'booking_master_id' => $booking_master_id,
                 'booking_sup_id' => $request->supplier,
                 'tt_foc_type' => 2, // (isset($request->tt) && $request->tt == "Yes") ? 2 : 3,
                 'tt_payment_type' => isset($request->payment) && $request->payment == "Yes" ? 1 : 0,
-                'contract_id' => $sales_contract->id,
+                'contract_id' => $sales_contract ? $sales_contract->id : NULL,
                 'create_status' => 2,
                 'remarks' => $request->remarks ?? ''
             ]);
@@ -317,12 +324,19 @@ class FocTrackingController extends Controller
             $total_pi_qty = 0;
             $total_pi_value = 0;
             // }
+            
+            //1 for bulk, 2 for sample, 3 for combine, 4 for chemical, 5 for SMS, 6 for Sample Courier, 7 for 2nd quality, 8 for Liability, 9 for Excess Quantity, 10 for replenishment, 11 for development, 99 for Dummy
+            // if($request->foc_type == 1){//bulk
+            //     $order_type = 1;
+            // } elseif($request->foc_type == 10){//replenishment
+            //     $order_type = 10;
+            // } elseif($request->foc_type == 11){//development
+            //     $order_type = 11;//development
+            // } else {
+            //     $order_type = 2;//sample
+            // }
 
-            if($request->foc_type == 1){
-                $order_type = 10;
-            } else {
-                $order_type = 2;
-            }
+            $order_type = $request->foc_type;
 
             $foc_no = $this->autoCode();
             $foc_id = DB::table('mr_foc')->insertGetId([
@@ -335,7 +349,7 @@ class FocTrackingController extends Controller
                 'tt_payment_type' => (isset($request->payment) && $request->payment == "Yes") ? 1 : 0,
                 // 'style_id' => $style->stl_id,
                 'foc_type' => $request->foc_type,
-                'cm_sales_contract_id' => $sales_contract->id,
+                'cm_sales_contract_id' => $sales_contract ? $sales_contract->id : '',
                 'mr_booking_master_id' => $booking_master_id,
                 'cm_pi_master_id' => $cm_pi_master_id ?? null,
                 // 'order_id' =>  $order_id,
@@ -604,7 +618,6 @@ class FocTrackingController extends Controller
             $data['message'] = $e->getMessage();
             return $data;
         }
-
     }
 
     /**
@@ -634,15 +647,34 @@ class FocTrackingController extends Controller
             $data['uom'] = uom_by_id();
             $data['color'] = material_color_by_id();
             $data['foc_type'] = [
-                '0'=>[
-                    'id' => 0,
+                [
+                    'id' => 1,
                     'name' => 'Bulk'
                 ],
-                '1'=>[
-                    'id' => 1,
+                [
+                    'id' => 2,
                     'name' => 'Sample'
+                ],
+                [
+                    'id' => 10,
+                    'name' => 'Replenishment'
+                ],
+                [
+                    'id' => 11,
+                    'name' => 'Development'
                 ]
             ];
+
+            // $data['foc_type'] = [
+            //     '0'=>[
+            //         'id' => 0,
+            //         'name' => 'Bulk'
+            //     ],
+            //     '1'=>[
+            //         'id' => 1,
+            //         'name' => 'Sample'
+            //     ]
+            // ];
             $focm = DB::table('mr_foc')->where('id', $id)->first();
             $data['remarks'] = $focm->remarks ?? '';
             $pim = DB::table('cm_pi_master')->where('id',$focm->cm_pi_master_id)->first();

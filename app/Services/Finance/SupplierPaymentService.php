@@ -34,7 +34,7 @@ class SupplierPaymentService
         $data['suppliers'] = $suppliers; //array_merge($suppliers, $shipping_supplier, $SubContractSuppliers);
         $data['bill_types'] = ['PO Advance','PO Bill','Sub Contract'];
         $data['cheque_types'] = ['A/C Payee','Cash'];
-        $data['payments_types'] = ['Cash','Cheque','Cash & Cheque'];
+        $data['payments_types'] = ['Cash','Cheque','Cash & Cheque','TT-RTGS','TT-RTGS-CASH'];
         $data['adv_payments_types'] = ['Advance Adjustment'];
         $data['units'] = Unit::where('hr_unit_id', '<>', 5)->get();
         $data['cash_ledgers'] = get_cash_ledgers();
@@ -262,7 +262,7 @@ class SupplierPaymentService
     {
         // dd($request->all());
         $request['supplier_id']     = $request->supplier_id['id'];
-        if(in_array($request->payment_type, ['Cheque', 'Cash & Cheque'])){
+        if(in_array($request->payment_type, ['Cheque', 'Cash & Cheque','TT-RTGS','TT-RTGS-CASH'])){
             $request['bank_account_id'] = $request->bank_account_id['id'];
         }
         
@@ -305,10 +305,10 @@ class SupplierPaymentService
 
                 if($request->payment_type == 'Cash'){
                     $credit_account = $cash_ledger; //$accountDefaultSettings['cash_in_hand_account'];
-                }elseif($request->payment_type == 'Cheque'){
+                }elseif(in_array($request->payment_type, ['Cheque', 'TT-RTGS'])){
                     $bankAccount = BankAccount::find($request->bank_account_id);
                     $credit_account = $bankAccount->chart_of_account_id ? $bankAccount->chart_of_account_id : $accountDefaultSettings['bank_account'];
-                }elseif ($request->payment_type == 'Cash & Cheque') {
+                }elseif (in_array($request->payment_type, ['Cash & Cheque', 'TT-RTGS-CASH'])) {
                     $cash_account = $cash_ledger; //$accountDefaultSettings['cash_in_hand_account'];
                     $bankAccount = BankAccount::find($request->bank_account_id);
                     $bank_account = $bankAccount->chart_of_account_id ? $bankAccount->chart_of_account_id : $accountDefaultSettings['bank_account'];
@@ -579,7 +579,7 @@ class SupplierPaymentService
                     }
                 }
 
-                if($request->payment_type == 'Cash & Cheque')
+                if(in_array($request->payment_type, ['Cash & Cheque', 'TT-RTGS-CASH']))
                 {
                     if($request->cash_amount > 0 && $request->cheque_amount > 0)
                     {
@@ -614,7 +614,7 @@ class SupplierPaymentService
                         'chart_of_account_id' => $credit_account,
                         'debit' => 0,
                         'credit' => $request->sub_total_amount,
-                        'narration' => 'Supplier Payment ('. $supplier_name .') :: '.($request->payment_type == 'Cheque' ? 'Bank' : 'Cash').' Credit',
+                        'narration' => 'Supplier Payment ('. $supplier_name .') :: '. $request->payment_type .' Credit',
                         'type' => 'supplier-payment',
                         'source' => null
                     ];
@@ -1015,9 +1015,9 @@ class SupplierPaymentService
                                     //dd($request->bank_account_id);
                                     $supplier_ledger = SupplierLedgers::updateOrCreate([
                                         'supplier_id' => $request->supplier_id,
-                                        'supplier_payment_id' => 0,
                                         'debit' => $j_amount,
                                         'entry_id' => $entry_id,
+                                        'coa_id' => $coa_id,
                                     ],[
                                         'supplier_id' => $request->supplier_id,
                                         'supplier_payment_id' => 0,

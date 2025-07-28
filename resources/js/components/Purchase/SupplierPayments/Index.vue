@@ -422,7 +422,20 @@
                                             <label for="cash_ledger">Cash Ledger</label>
                                         </div>
                                     </div>
-                                    <template v-if="fields.payment_type.includes('Cheque','Cash & Cheque')">
+                                    <template v-if="fields.payment_type.includes('TT-RTGS','TT-RTGS-CASH')">
+                                        <div class="col-md-3">
+                                            <div class="form-group mb-0 has-float-label select-search-group has-required">
+                                                <v-select
+                                                    v-model="fields.bank_account_id"
+                                                    :options="attributes.bank_accounts"
+                                                    label="name" id="bank_account_id"
+                                                    placeholder="Select Please..."
+                                                ></v-select>
+                                                <label for="bank_account_id">Bank Account</label>
+                                            </div>
+                                        </div>
+                                    </template>
+                                    <template v-else-if="fields.payment_type.includes('Cheque','Cash & Cheque')">
                                         <div class="col-md-3">
                                             <div class="form-group mb-0 has-float-label select-search-group has-required">
                                                 <v-select
@@ -434,7 +447,7 @@
                                                 <label for="bank_account_id">Bank Account</label>
                                             </div>
                                             <label class="font-weight-bold">Cheque Number: <span v-html="cheque_number"></span></label>
-                                        </div>
+                                        </div>                                        
                                         <div class="col-md-1 px-0">
                                             <div class="form-group has-float-label select-search-group mb-0">
                                                 <input type="text" @input="setNarration" v-model="fields.existing_cheque" class="form-control" id="mb_existing_cheque">
@@ -569,6 +582,7 @@ export default {
             }
             narration += ' '+this.get_bills+ (this.fields.payment_type != 'Cash' ? ' CQ#' : '');
             this.fields.notes = narration;
+            console.log(this.fields.payment_type);
         },
 
         getChequeNumber(){

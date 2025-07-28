@@ -71,8 +71,8 @@ class BankingInformationController extends BaseController{
                 'coa.code', 'coa.name',
                 'ei.chart_of_account_id as ei_coa_id',
                 'eir.chart_of_account_id as eir_coa_id',
-                DB::raw("SUM(CASE WHEN eir.debit_credit = 'D' THEN eir.amount ELSE 0 END) as total_debit"),
-                DB::raw("SUM(CASE WHEN eir.debit_credit = 'C' THEN eir.amount ELSE 0 END) as total_credit")
+                DB::raw("SUM(CASE WHEN eir.debit_credit = 'D' THEN eir.amount ELSE 0 END) as debit"),
+                DB::raw("SUM(CASE WHEN eir.debit_credit = 'C' THEN eir.amount ELSE 0 END) as credit")
             )
             ->groupBy('ei.chart_of_account_id', 'eir.chart_of_account_id')
             ->get()
@@ -82,18 +82,25 @@ class BankingInformationController extends BaseController{
 
         $arr['qry'] = [];
         foreach($qry as $k => $ftc){
+            $debit = $credit = 0;
+            if(isset($relatedEntries[$k])){
+                $debit += collect($relatedEntries[$k])->sum('debit');
+                $credit += collect($relatedEntries[$k])->sum('credit');
+            }
             $arr['qry'][] = [
                 'acc_type' => $acc_types[$ftc->acc_type],
                 'acc_number' => $ftc->bank_name.' ['.$ftc->acc_number.']',
                 'rowspan' => isset($relatedEntries[$k]) ? count($relatedEntries[$k]) : '',
-                'ledgers' => isset($relatedEntries[$k]) ? $relatedEntries[$k] : ''
+                'ledgers' => isset($relatedEntries[$k]) ? $relatedEntries[$k] : '',
+                'debit' => $debit,
+                'credit' => $credit,
             ];
         }
 
         $arr['period'] = $to_date ? 'Period: '. date('M d, Y', strtotime($from_date)) . ' to ' . date('M d, Y', strtotime($to_date)) : ''; 
         $arr['get_unit'] = $unit_id ? Unit::where('hr_unit_id', $unit_id)->first() : '';   
-        $arr['total_debit'] = 0; //collect($arr['qry'])->sum('debit');
-        $arr['total_credit'] = 0; //collect($arr['qry'])->sum('credit');
+        $arr['total_debit'] = collect($arr['qry'])->sum('debit');
+        $arr['total_credit'] = collect($arr['qry'])->sum('credit');
         return $arr;
     }
 }

@@ -4,9 +4,9 @@
             <div class="panel panel-info">
                 <div class="panel-body">
                     <div class="row">
-                        <div class="col-md-2">
+                        <div class="col-md-4">
                             <div class="form-group has-float-label">
-                                <v-select :options="getUnits"
+                                <v-select multiple :options="getUnits"
                                     label="hr_unit_short_name" placeholder="Select Please"
                                     id="unit_id" :reduce="(unit) => unit.hr_unit_id"
                                     v-model="filter.unit_id"
@@ -26,6 +26,12 @@
                                 <label>To Date</label>
                                 <input class="form-control" type="date" placeholder="To Date" v-model="filter.to_date">
                             </div>
+                        </div>
+                        <div class="col-lg-1">
+                            <button @click="getListData" class="btn btn-primary"><i class="fa fa-search"></i></button>
+                        </div>
+                        <div class="col-lg-3 text-right">
+                            <button @click="downloadExcel" class="btn btn-primary">Download Excel</button>
                         </div>
                     </div>
 
@@ -51,7 +57,7 @@
                             </div>
                         </div>
                     </template>
-                    <template v-else>
+                    <template v-else-if="parseFloat(rspData.length) > 0">
                         <div class="row">
                             <div class="col-lg-12 text-center">
                                 <h2 v-html="selectedUnit"></h2>
@@ -64,9 +70,9 @@
                                 <table class="table table-bordered">
                                     <thead>
                                         <tr class="text-center bg-aliceblue">
-                                            <th rowspan="2" class="py-1">Sl</th>
                                             <th rowspan="2" class="py-1">Account Type</th>
                                             <th rowspan="2" class="py-1">Account Number</th>
+                                            <th rowspan="2" class="py-1">Sl</th>
                                             <th colspan="3" class="py-1">Fund OutFlow (Dr Balance)</th>
                                             <th colspan="3" class="py-1">Fund InFlow (Cr Balance)</th>
                                         </tr>
@@ -80,27 +86,47 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr v-for="(dt, i) in rspData" :key="i">
-                                            <td>{{ i+1 }}</td>
-                                            <td>{{ dt.acc_type }}</td>
-                                            <td>{{ dt.acc_number }}</td>
-                                            <td>{{ dt.debit ? dt.coa_code : '' }}</td>
-                                            <td>{{ dt.debit ? dt.coa_name : '' }}</td>
-                                            <td class="text-right">{{ dt.debit ? formatNumber(dt.debit) : '' }}</td>
-                                            <td>{{ dt.credit ? dt.coa_code : '' }}</td>
-                                            <td>{{ dt.credit ? dt.coa_name : '' }}</td>
-                                            <td class="text-right">{{ dt.credit ? formatNumber(dt.credit) : '' }}</td>
-                                        </tr>
+                                        <template v-for="(dt, i) in rspData">
+                                            <tr v-for="(dt2, j) in dt.ledgers" :key="`${i}-${j}`">
+                                                <!-- Only show these cells on the first row of each group -->
+                                                <template v-if="j === 0">
+                                                    <td :rowspan="dt.rowspan">{{ dt.acc_type }}</td>
+                                                    <td :rowspan="dt.rowspan">{{ dt.acc_number }}</td>
+                                                </template>
+                                                <td class="text-center">{{ j + 1 }}</td>
+                                                <td>{{ parseFloat(dt2.debit) > 0 ? dt2.code : '' }}</td>
+                                                <td>{{ parseFloat(dt2.debit) > 0 ? dt2.name : '' }}</td>
+                                                <td class="text-right">
+                                                    {{ parseFloat(dt2.debit) > 0 ? formatNumber(dt2.debit) : '' }}
+                                                </td>
+                                                <td>{{ parseFloat(dt2.credit) > 0 ? dt2.code : '' }}</td>
+                                                <td>{{ parseFloat(dt2.credit) > 0 ? dt2.name : '' }}</td>
+                                                <td class="text-right">
+                                                    {{ parseFloat(dt2.credit) > 0 ? formatNumber(dt2.credit) : '' }}
+                                                </td>
+                                            </tr>
+                                            <tr :key="`${i}`">
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td class="text-right font-weight-bold">Total</td>
+                                                <td class="text-right font-weight-bold">{{ formatNumber(dt.debit) }}</td>
+                                                <td></td>
+                                                <td class="text-right font-weight-bold">Total</td>
+                                                <td class="text-right font-weight-bold">{{ formatNumber(dt.credit) }}</td>
+                                            </tr>
+                                        </template>
                                         <tr>
                                             <td></td>
                                             <td></td>
                                             <td></td>
                                             <td></td>
+                                            <td class="text-right font-weight-bold">Grand Total</td>
+                                            <td class="text-right double-underline font-weight-bold">{{ formatNumber(total_debit) }}</td>
                                             <td></td>
-                                            <td class="text-right double-underline">{{ formatNumber(total_debit) }}</td>
                                             <td></td>
-                                            <td></td>
-                                            <td class="text-right double-underline">{{ formatNumber(total_credit) }}</td>
+                                            <td class="text-right double-underline font-weight-bold">{{ formatNumber(total_credit) }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -114,6 +140,7 @@
 </template>
 
 <script>
+import * as XLSX from 'xlsx';
 import moment from 'moment';
 export default {
     name:'ChequeRegister',
@@ -126,7 +153,7 @@ export default {
             selectedUnit: "",
             dataUrl: window.location.origin + "/accounting/bank-fund-flow-summary-data",
             filter: {
-                unit_id: '',
+                unit_id: [],
                 from_date: '',
                 to_date: ''
             },
@@ -144,32 +171,32 @@ export default {
     },
     props: ['attrs'],
     watch: {
-        "filter.unit_id": function () {
-            this.getListData();
-        },
-        "filter.to_date": function () {
-            if (this.filter.from_date && this.filter.to_date) {
-                if (Date.parse(this.filter.from_date) > Date.parse(this.filter.to_date)) {
-                    $.notify("The to date must be greater than or equal from date", "error");
-                    this.filter.to_date = this.filter.from_date;
-                } else {
-                    this.getListData();
-                }
-            }
-        },
+        // "filter.unit_id": function () {
+        //     this.getListData();
+        // },
+        // "filter.to_date": function () {
+        //     if (this.filter.from_date && this.filter.to_date) {
+        //         if (Date.parse(this.filter.from_date) > Date.parse(this.filter.to_date)) {
+        //             $.notify("The to date must be greater than or equal from date", "error");
+        //             this.filter.to_date = this.filter.from_date;
+        //         } else {
+        //             this.getListData();
+        //         }
+        //     }
+        // },
     },
     mounted() {
-        this.getListData();
+        // this.getListData();
         this.getUnits = this.attrs.units;
     },
     methods: {
-        async getListData(url) {
+        async getListData() {
             this.loader = true;
             this.rspData = [];
             // this.meta = {};
             // this.links = {};
             await axios
-                .get(url ?? this.dataUrl, { params: Object.assign(this.request, this.filter) })
+                .get(this.dataUrl, { params: Object.assign(this.request, this.filter) })
                 .then((rsp) => {
                     this.rspData = rsp.data.qry;
                     console.log(this.rspData);
@@ -194,6 +221,41 @@ export default {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
             });
+        },
+        downloadExcel() {
+            const rows = [];
+
+            this.rspData.forEach((dt) => {
+                if(dt.rowspan > 0){
+                    dt.ledgers.forEach((ledger, index) => {
+                        rows.push({
+                            'Sl': index + 1,
+                            'Account Type': dt.acc_type,
+                            'Account Number': dt.acc_number,
+                            'Debit Code': parseFloat(ledger.total_debit) > 0 ? ledger.code : '',
+                            'Debit Name': parseFloat(ledger.total_debit) > 0 ? ledger.name : '',
+                            'Debit Amount': parseFloat(ledger.total_debit) > 0 ? ledger.total_debit : '',
+                            'Credit Code': parseFloat(ledger.total_credit) > 0 ? ledger.code : '',
+                            'Credit Name': parseFloat(ledger.total_credit) > 0 ? ledger.name : '',
+                            'Credit Amount': parseFloat(ledger.total_credit) > 0 ? ledger.total_credit : ''
+                        });
+                    });    
+                }
+            });
+
+            const worksheet = XLSX.utils.json_to_sheet(rows);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
+
+            const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+            const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'bank-fund-flow-summary.xlsx';
+            a.click();
+            URL.revokeObjectURL(url);
         }
     }
 }

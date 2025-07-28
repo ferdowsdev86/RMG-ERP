@@ -1,10 +1,10 @@
 @extends('pms.backend.layouts.master-layout')
 @php 
 $linfo = $date1 = $date2 = "";
-if(isset($selected_supplier->name)){
+if(isset($selected_supplier)){
 	$date1 = date('d-m-Y', strtotime($from_date));
 	$date2 = date('d-m-Y', strtotime($to_date));
-	$linfo = $selected_supplier->name;
+	$linfo = $selected_supplier;
 }
 @endphp
 @section('title', 'Ledger of '.$linfo.' - '. $date1 .' to '. $date2.' Units:'. $get_units)
@@ -94,13 +94,10 @@ if(isset($selected_supplier->name)){
 												<select name="supplier_id_and_type" id="supplier_id_and_type"
 													class="form-control rounded">
 													<option value="{{ null }}">{{ __('Select One') }}</option>
-													@if(isset($chooseSuppliers[0]))
-													@foreach($chooseSuppliers as $key => $supplier)
-													<option value="{{ $supplier['id'].'_'.$supplier['supplier_type'] }}" {{
-														$supplier_id_and_type==$supplier['id'].'_'.$supplier['supplier_type'] ? 'selected' : '' }}>{{
-														$supplier['name'] }} {{ $supplier['code'] ? '('.$supplier['code'].')' : '' }}</option>
+													@foreach($suppliers as $key => $supplier)
+													<option value="{{ $supplier['id'] }}" {{ $suptype == $supplier['id'] ? 'selected' : '' }}>
+															{{ $supplier['name'] }} </option>
 													@endforeach
-													@endif
 												</select>
 											</div>
 										</div>
@@ -110,7 +107,9 @@ if(isset($selected_supplier->name)){
 											<select name="coa" id="coa" class="form-control rounded">
 												<option value="{{ null }}">{{ __('Select One') }}</option>
 												@foreach($ledgerHeads as $key => $ledgerHead)
-												<option value="{{ $ledgerHead->coa_id }}" @if($coa == $ledgerHead->coa_id) selected @endif>[{{ $ledgerHead->coa->code }}] {{ $ledgerHead->coa->name }}</option>
+												<option value="{{ $ledgerHead->id }}" @if($coa == $ledgerHead->id) selected @endif>
+													[{{ $ledgerHead->code }}] {{ $ledgerHead->name }}
+												</option>
 												@endforeach
 											</select>
 										</div>
@@ -134,37 +133,17 @@ if(isset($selected_supplier->name)){
 									</div>
 								</form>
 							</div>
-
-							{{-- @if(isset($selected_supplier->name))
-							<div class="col-md-12 mb-4">
-								<h4 class="text-center">
-									Ledger of <strong>{{ $selected_supplier->name }}</strong>
-									&nbsp;&nbsp;|&nbsp;&nbsp;
-									<strong>{{ date('F jS Y', strtotime($from_date)) }}</strong> to <strong>{{ date('F
-										jS Y', strtotime($to_date)) }}</strong>
-								</h4>
-								<hr>
-							</div>
-
-							<div class="col-md-12 mb-4">
-								@include('yajra.datatable', [
-								'title' => 'Ledger of '.$selected_supplier->name.' | '.date('F jS Y',
-								strtotime($from_date)).' to '.date('F jS Y', strtotime($to_date))
-								])
-							</div>
-							@endif --}}
-
 						</div>
 						
 						<div class="row">
 							<div class="col-md-12 mb-4">
 								<div id="exportable_table">
-									@if(isset($selected_supplier->name))
+									@if(isset($selected_supplier))
 									<table class="w-100 mb-4 border-bottom">
 										<tr>
 											<td colspan="8">
 												<h3 class="text-center">
-													Ledger of {{ $selected_supplier->name }} | Units: {{ $get_units }}<br>
+													Ledger of {{ $selected_supplier }} | Units: {{ $get_units }}<br>
 													<small>{{ date('M d, Y', strtotime($from_date)) }} to {{ date('M d, Y', strtotime($to_date)) }}</small><br>
 													
 												</h3>
@@ -190,17 +169,6 @@ if(isset($selected_supplier->name)){
 												<th class="text-right py-1">{{ $supplier_ob < 0 ? -$supplier_ob : 0 }}</th>
 												<th class="text-right py-1">{{ $supplier_ob < 0 ? -$supplier_ob : $supplier_ob }}</th>
 											</tr>
-											{{-- <tr>
-												<th></th>
-												<th></th>
-												<th></th>
-												<th></th>
-												<th></th>
-												<th class="text-right">Opening Balance</th>
-												<th class="text-right">{{ $supplier_ob > 0 ? $supplier_ob : 0 }}</th>
-												<th class="text-right">{{ $supplier_ob < 0 ? -$supplier_ob : 0 }}</th>
-												<th class="text-right">{{ $supplier_ob < 0 ? -$supplier_ob : $supplier_ob }}</th>
-											</tr> --}}
 										</thead>
 										<tbody>
                                         @php 
@@ -232,13 +200,12 @@ if(isset($selected_supplier->name)){
                                                     </a>
                                                     @endif
 												</td>
-												{{-- <td>{!! $ledger->unit !!}</td> --}}
 												<td>
 													{{ $ledger->entry_id ? (JOURNAL_SOURCE[$ledger->subject_type] ?? null) : $ledger->entry_id }}
 												</td>
 												<td style="text-align: left; overflow-wrap: break-word; word-break: break-word; vertical-align: top !important;">{{ $ledger->notes }}</td>
-												<td class="text-right">{{ $ledger->debit }}</td>
-												<td class="text-right">{{ $ledger->credit }}</td>
+												<td class="text-right">{{ number_format($ledger->debit, 0) }}</td>
+												<td class="text-right">{{ number_format($ledger->credit, 0) }}</td>
 												<td class="text-right">{{ $cb > 0 ? $cb : '('. -$cb .')' }}</td>
 											</tr>
                                             @endif
@@ -250,9 +217,11 @@ if(isset($selected_supplier->name)){
                                             $ucb = $uwq->debit - $uwq->credit;
                                             $ucb_cls = 'bg-danger';
                                             if($ucb < 0){
-                                                $ucb = '('. -$ucb .')';
+                                                $ucb = '('. number_format(-$ucb, 0) .')';
                                                 $ucb_cls = 'bg-success';
-                                            }
+                                            } else {
+												$ucb = number_format($ucb, 0);
+											}
 
                                             if($ucb == 0){
                                                 $ucb_cls = 'bg-transparent';
@@ -260,8 +229,8 @@ if(isset($selected_supplier->name)){
                                             @endphp
                                             <tr>
                                                 <th colspan="5" class="text-right py-1">{{ $uwq->unit }} - Total</th>
-                                                <th class="text-right py-1">{{ $uwq->debit }}</th>
-                                                <th class="text-right py-1">{{ $uwq->credit }}</th>
+                                                <th class="text-right py-1">{{ number_format($uwq->debit, 0) }}</th>
+                                                <th class="text-right py-1">{{ number_format($uwq->credit, 0) }}</th>
                                                 <th class="text-right py-1 {{$ucb_cls}}">{{ $ucb }}</th>
                                             </tr>
 										@endforeach
@@ -278,54 +247,17 @@ if(isset($selected_supplier->name)){
                                         <tfoot>
                                             <tr>
                                                 <th colspan="5" class="text-right py-1">Grand Total</th>
-                                                <th class="text-right py-1 bg-aliceblue">{{ $grand_debit_total }}</th>
-                                                <th class="text-right py-1 bg-aliceblue">{{ $grand_credit_total }}</th>
+                                                <th class="text-right py-1 bg-aliceblue">{{ number_format($grand_debit_total, 0) }}</th>
+                                                <th class="text-right py-1 bg-aliceblue">{{ number_format($grand_credit_total, 0) }}</th>
                                                 <th class="text-right py-1"></th>
                                             </tr>
                                             <tr>
                                                 <th colspan="5" class="text-right py-1">Grand Closing Balance</th>
-                                                <th class="text-right py-1 {{ $gcb_cls_red }}">{{ $gcb > 0 ? $gcb : '' }}</th>
-                                                <th class="text-right py-1 {{ $ucb_cls_green }}">{{ $gcb < 0 ? -$gcb : '' }}</th>
+                                                <th class="text-right py-1 {{ $gcb_cls_red }}">{{ $gcb > 0 ? number_format($gcb, 0) : '' }}</th>
+                                                <th class="text-right py-1 {{ $ucb_cls_green }}">{{ $gcb < 0 ? number_format(-$gcb, 0) : '' }}</th>
                                                 <th class="text-right py-1"></th>
                                             </tr>
-                                        </tfoot>
-										{{--
-                                        <tfoot>
-											<tr>
-												<th></th>
-												<th></th>
-												<th></th>
-												<th></th>
-												<th class="text-right">Total</th>
-												<th class="text-right">{{ number_format($total_debit,2) }}</th>
-												<th class="text-right">{{ number_format($total_credit,2) }}</th>
-												<th class="text-right">
-													@if($closing_balance > 0)
-														{{ number_format($closing_balance, 2) }}
-													@else
-														({{ number_format(-$closing_balance, 2) }})
-													@endif
-												</th>
-											</tr>
-											<tr>
-												<th></th>
-												<th></th>
-												<th></th>
-												<th></th>
-												<th class="text-right">Closing Balance</th>
-												<th class="text-right">
-													@if($closing_balance > 0)
-														{{ number_format($closing_balance, 2) }}
-													@endif
-												</th>
-												<th class="text-right">
-													@if($closing_balance < 0)
-														({{ number_format(-$closing_balance, 2) }})
-													@endif
-												</th>
-												<th class="text-right"></th>
-											</tr>
-										</tfoot> --}}
+                                        </tfoot>										
 									</table>
 								</div>
 							</div>

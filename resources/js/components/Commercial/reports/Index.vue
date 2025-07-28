@@ -902,7 +902,7 @@
                                                     'export_xbd_not_done'"
                                         >
                                             <label for="from_date"
-                                                >From Ex-Factory Date (<=)</label
+                                                >Date</label
                                             >
                                         </template>
                                         <template
@@ -911,7 +911,7 @@
                                                     'import_delivery_not_done'"
                                         >
                                             <label for="from_date"
-                                                >From LC Date (<=)</label
+                                                >Date</label
                                             >
                                         </template>
                                         <template v-else>
@@ -921,7 +921,7 @@
                                         </template>
                                     </div>
                                 </div>
-                                <div class="col">
+                                <div class="col" v-if="!['export_xbd_not_done','import_delivery_not_done'].includes(fields.report_type)">
                                     <div class="form-group has-float-label" :class="fields.report_type === 'export_prc' ? 'has-required' : ''">
                                         <input
                                             type="date"
@@ -956,26 +956,8 @@
                                                 >To Expected Date</label
                                             >
                                         </template>
-                                        <template
-                                            v-else-if="
-                                                fields.report_type ===
-                                                    'export_xbd_not_done'
-                                            "
-                                        >
-                                            <label for="to_date"
-                                                >To Vessel Sail Date (>=)</label
-                                            >
-                                        </template>
-                                        <template
-                                            v-else-if="
-                                                fields.report_type ===
-                                                    'import_delivery_not_done'
-                                            "
-                                        >
-                                            <label for="to_date"
-                                                >To Receive Date (>=)</label
-                                            >
-                                        </template>
+
+
                                         <template v-else>
                                             <label for="to_date">To Date</label>
                                         </template>

@@ -905,7 +905,7 @@ class DashboardReportController extends Controller
         // $efficiencyData = $this->_getEfficiencyData($unit, $startOfMonth);
         // $planData = $this->_getPlanData($unit, $startOfMonth);
         $currentDate = clone $startOfMonth;
-
+        $todayDate = date('Y-m-d');
         while ($currentDate <= $endOfMonth) {
             $dayData = [];
              $day = $currentDate->format('j'); // Day without leading zero
@@ -913,8 +913,14 @@ class DashboardReportController extends Controller
             $month = $currentDate->format('M'); // Short month like Jul
             $dayData['chart_date'] = $day . $suffix . '-' . $month;
             $dayData['date'] = $currentDate->toDateString();
-            $dayData['achieved'] = $achievedData[$currentDate->toDateString()] ?? 0;
-            $dayData['target'] = $planData[$currentDate->toDateString()] ?? 0;
+             $dayData['target'] = $planData[$currentDate->toDateString()] ?? 0;
+            if($todayDate > $currentDate->toDateString())
+            {
+                $dayData['achieved'] = $achievedData[$currentDate->toDateString()] ?? 0;
+            }else{
+                $dayData['achieved'] = 0;
+            }
+
 
             $monthlyData[] = $dayData;
             $currentDate->addDay();

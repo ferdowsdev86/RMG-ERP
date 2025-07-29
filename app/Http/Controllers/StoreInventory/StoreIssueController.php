@@ -1008,7 +1008,7 @@ class StoreIssueController extends Controller
         return new QueryBuilderBaseDataTableCollection($results);
     }
 
-    public function issueOrdPendingListdata(Request $request)
+    public function issueOrdPendingListdataOld(Request $request)
     {
         $searchStyleId = collect();
         $searchOrderId = collect();
@@ -1031,7 +1031,9 @@ class StoreIssueController extends Controller
 
         // Initial query to fetch the requisitions
         $query = DB::table('mbm_store_inventory.st_requisition as r')
-            ->select('r.unit_id', 'r.item_type', 'r.approve_by', 'r.buyer_id', 'r.order_id', 'r.style_id', 'r.requisition_type', 'r.status', 'rd.clr_id', 'rd.item_id','s.stl_no as stl_full_name',
+            ->select('r.unit_id', 'r.item_type', 'r.approve_by', 'r.buyer_id', 'r.style_id', 'r.requisition_type', 'r.status', 'rd.clr_id', 'rd.item_id','s.stl_no as stl_full_name',
+                'r.order_id',
+                DB::raw("COALESCE(r.ref_order_id,r.order_id) as order_id"),
                 DB::raw('SUM(rd.qty) as requisition_qty'),
                 DB::raw('SUBSTRING(s.stl_no, 1, 10) as stl_no'), 'o.order_code','os.os_order_code','os.style as os_stl_no','r.os_order_id',
                 DB::raw("COALESCE(os.order_qty,o.order_qty) as order_qty"), 'o.order_delivery_date', DB::raw('CASE WHEN r.delivery_status = 0 THEN "Pending" WHEN r.delivery_status = 2 THEN "Partial" ELSE "Done" END as status_stage'),
@@ -1044,7 +1046,7 @@ class StoreIssueController extends Controller
             )
             ->leftJoin('mbm_store_inventory.st_requisition_details as rd', 'r.id', 'rd.requisition_id')
             ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
-            ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
+            ->leftJoin('mr_order_entry as o', DB::raw("COALESCE(r.ref_order_id,r.order_id) as order_id"), 'o.order_id')
             ->leftJoin('mbm_os.os_orders as os', 'r.os_order_id', 'os.id')
             // ->where('o.order_code', '24H1LEV1289')
             ->whereIn('r.unit_id', auth()->user()->unit_permissions())
@@ -1056,7 +1058,8 @@ class StoreIssueController extends Controller
                 } else if ($searchOsOrderId->isNotEmpty()) {
                     $q->whereIn('r.os_order_id', $searchOsOrderId);
                 } else if ($searchOrderId->isNotEmpty()) {
-                    $q->whereIn('r.order_id', $searchOrderId);
+                    $q->whereIn('r.order_id', $searchOrderId)
+                        ->orWhereIn('r.ref_order_id', $searchOrderId);
                 } else {
                     $q->where('r.requisition_no', 'like', '%' . $request->search . '%');
                 }
@@ -1186,7 +1189,266 @@ class StoreIssueController extends Controller
         $results->getCollection()->transform(function ($q) use ($unit, $buyer, $itemCat, $user, $getIssue, $colors) {
             $seg = json_decode('[' . $q->qty_seg_array . ']', true);
             $q->rolls_no = [];
+            if($q->requisition_type == 2 && is_array($seg)){
+                $segData = [];
+                foreach ($seg as $key => $segItem) {
+                    foreach ($segItem as $key => $value) {
+                        $segData[$value['roll']] = [
+                            'roll' => $value['roll'],
+                            'qty' => $value['qty'],
+                        ];
+                    }
+                }
+                $q->rolls_no = array_keys($segData);
+                $q->requisition_qty = round(collect($segData)->sum('qty'))??0;
+            }
+            unset($q->qty_seg_array);
+
+            // issue
+            $issueSegData = [];
+            if(isset($getIssue[$q->order_id.'-'.$q->clr_id.'-'.$q->item_id.'-'.$q->requisition_type])){
+                $issueData = $getIssue[$q->order_id.'-'.$q->clr_id.'-'.$q->item_id.'-'.$q->requisition_type];
+                $issueExSeg = json_decode('[' . $issueData->qty_seg_issue . ']', true);
+                foreach ($issueExSeg as $key => $segItem) {
+                    foreach ($segItem as $key => $value) {
+                        // dd($value);
+                        $issueSegData[$value['roll']] = [
+                            'roll' => $value['roll'],
+                            'qty' => $value['remaining_qty'],
+                            'issuing_qty' => $value['issuing_qty']??0,
+                        ];
+                    }
+                }
+            }
             if($q->requisition_type == 2){
+                $sumIssuingQty = round(collect($issueSegData)->sum('issuing_qty')) ?? 0;
+                // dump($sumIssuingQty);
+                $sumQty = round(collect($issueSegData)->sum('qty')) ?? 0;
+
+                $q->issue_qty = ($sumIssuingQty > 0) ? $sumIssuingQty : $sumQty;
+
+                // $q->issue_qty = round(collect($issueSegData)->sum('issuing_qty'))??0;
+            }else{
+                $q->issue_qty = collect($issueSegData)->count()??0;
+            }
+
+            // $q->issue_qty = 100;
+            $clrName = $colors[$q->clr_id]->clr_name ?? '';
+            $clrAddtName = $colors[$q->clr_id]->clr_addt_name ?? '';
+            $q->clr_name = Str::limit($clrAddtName != ''?$clrAddtName:$clrName, 15);
+            $q->full_clr_name = $clrName.'/'.$clrAddtName;
+            $q->unit_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? '';
+            $q->buyer_name = $buyer[$q->buyer_id]->b_shortname ?? '';
+            $q->item_category = $itemCat[$q->item_type]->mcat_name ?? '';
+            $q->approval_name = $user[$q->approve_by] ?? '';
+            if($q->issue_qty == 0){
+                $q->delivery_status = 0;
+            }else{
+                $q->delivery_status = 1;
+            }
+            $q->requisition_category = 'Bulk';
+            if ($q->requisition_type == 5) {
+                $q->requisition_category = 'Sample';
+            }else if ($q->requisition_type == 4) {
+                $q->requisition_category = 'FTL/Initial';
+            }else if ($q->requisition_type == 3) {
+                $q->requisition_category = 'Size Side';
+            } else {
+                $q->requisition_category = 'Bulk';
+            }
+            return $q;
+        });
+
+        return new QueryBuilderBaseDataTableCollection($results);
+    }
+
+    public function issueOrdPendingListdata(Request $request)
+    {
+        $searchStyleId = collect();
+        $searchOrderId = collect();
+        $searchOsOrderId = collect();
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $searchStyleId = DB::table('mr_style')
+                ->where('stl_no', 'like', "%{$search}%")
+                ->pluck('stl_id');
+
+            $searchOrderId = DB::table('mr_order_entry')
+                ->where('order_code', 'like', "%{$search}%")
+                ->pluck('order_id');
+
+            $searchOsOrderId = DB::table('mbm_os.os_orders')
+                ->where('os_order_code', 'like', "%{$search}%")
+                ->pluck('id');
+        }
+
+        // Initial query
+        $query = DB::table('mbm_store_inventory.st_requisition as r')
+            ->select(
+                'r.unit_id', 'r.item_type', 'r.approve_by', 'r.buyer_id', 'r.style_id', 'r.requisition_type', 'r.status',
+                'rd.clr_id', 'rd.item_id', 's.stl_no as stl_full_name', 'r.order_id', 'r.ref_order_id', 'r.os_order_id',
+                DB::raw("COALESCE(r.ref_order_id, r.order_id) as used_order_id"),
+                DB::raw('SUM(rd.qty) as requisition_qty'),
+                DB::raw('SUBSTRING(s.stl_no, 1, 10) as stl_no'),
+                'o.order_code', 'os.os_order_code', 'os.style as os_stl_no',
+                DB::raw("COALESCE(os.order_qty, o.order_qty) as order_qty"),
+                'o.order_delivery_date',
+                DB::raw('CASE WHEN r.delivery_status = 0 THEN "Pending" WHEN r.delivery_status = 2 THEN "Partial" ELSE "Done" END as status_stage'),
+                // DB::raw("CONCAT(r.unit_id, '-', COALESCE(r.ref_order_id, r.order_id), '-', rd.clr_id, '-', IFNULL(rd.item_id, ''), '-', r.status, '-', r.requisition_type) as ord_clr"),
+                DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(r.unit_id, '-', r.order_id), '-', rd.clr_id), '-', IFNULL (rd.item_id, ''), '-', r.status), '-', r.requisition_type) as ord_clr"),
+                DB::raw('GROUP_CONCAT(rd.qty_seg) as qty_seg_array'),
+                DB::raw('GROUP_CONCAT(DISTINCT r.id ORDER BY r.id) as reqs_id'),
+                DB::raw('GROUP_CONCAT(DISTINCT r.requisition_date ORDER BY r.requisition_date) as reqs_requisition_date'),
+                DB::raw('GROUP_CONCAT(DISTINCT r.requisition_no ORDER BY r.requisition_no) as reqs_requisition_no'),
+                DB::raw('GROUP_CONCAT(DISTINCT r.remarks ORDER BY r.remarks) as reqs_remarks')
+            )
+            ->leftJoin('mbm_store_inventory.st_requisition_details as rd', 'r.id', 'rd.requisition_id')
+            ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
+            // Join using COALESCE logic
+            ->leftJoin('mr_order_entry as o', function ($join) {
+                $join->on(DB::raw('COALESCE(r.ref_order_id, r.order_id)'), '=', 'o.order_id');
+            })
+            ->leftJoin('mbm_os.os_orders as os', 'r.os_order_id', 'os.id')
+            ->whereIn('r.unit_id', auth()->user()->unit_permissions())
+            ->where('r.delivery_status', '!=', 1)
+            ->when($request->filled('search'), function ($q) use ($searchStyleId, $searchOrderId, $searchOsOrderId, $request) {
+                $search = $request->search;
+
+                if ($searchStyleId->isNotEmpty()) {
+                    $q->whereIn('r.style_id', $searchStyleId);
+                } elseif ($searchOsOrderId->isNotEmpty()) {
+                    $q->whereIn('r.os_order_id', $searchOsOrderId);
+                } elseif ($searchOrderId->isNotEmpty()) {
+                    $q->where(function ($subQuery) use ($searchOrderId) {
+                        $subQuery->whereIn('r.order_id', $searchOrderId)
+                                 ->orWhereIn('r.ref_order_id', $searchOrderId);
+                    });
+                } else {
+                    $q->where('r.requisition_no', 'like', "%{$search}%");
+                }
+            })
+            ->when($request->filled('range'), function ($q) use ($request) {
+                $range = json_decode($request->range, true);
+                if ($range && !empty($range['from']) && !empty($range['to'])) {
+                    $q->whereBetween('r.requisition_date', [$range['from'], $range['to']]);
+                }
+            })
+            ->when($request->filled('filter'), function ($q) use ($request) {
+                $filter = json_decode($request->filter, true);
+                $users = DB::table('users')->pluck('name', 'id');
+
+                foreach ($filter as $field => $value) {
+                    $value = trim($value);
+                    if (empty($value)) continue;
+
+                    switch ($field) {
+                        case 'requisition_no':
+                            $q->where('r.requisition_no', $value);
+                            break;
+
+                        case 'approval_name':
+                            $ids = $users->filter(fn($name) => stripos($name, $value) !== false)->keys()->toArray();
+                            $q->whereIn('r.approve_by', $ids);
+                            break;
+
+                        case 'item_category':
+                            $q->where('r.item_type', $value == 1 ? 1 : 2);
+                            break;
+
+                        case 'requisition_category':
+                            if (in_array($value, [3, 4, 5])) {
+                                $q->where('r.requisition_type', $value);
+                            } else {
+                                $q->whereNotIn('r.requisition_type', [3, 4]);
+                            }
+                            break;
+
+                        case 'delivery_status':
+                            $q->where('r.delivery_status', $value == 2 ? 0 : '!=', 0);
+                            break;
+
+                        case 'order_qty':
+                            $q->where(function ($sub) use ($value) {
+                                $sub->where('o.order_qty', $value)
+                                    ->orWhere('os.order_qty', $value);
+                            });
+                            break;
+
+                        default:
+                            $q->where($field, 'like', "%{$value}%");
+                            break;
+                    }
+                }
+            })
+            ->groupBy('ord_clr')
+            ->orderByDesc('r.id');
+
+        // Fetch additional data
+        $unit = unit_by_id();
+        $buyer = buyer_by_id();
+        $itemCat = item_category_by_id();
+        $colors = material_color_by_id();
+        $user = DB::table('users')->pluck('name', 'id');
+
+        if($request->export == 'excel'){
+            $filename = 'Pending-issue-list.xlsx';
+            $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($buyer, $itemCat, $user) {
+                $requisition_category = 'Bulk';
+                if ($row->requisition_type == 5) {
+                    $requisition_category = 'Sample';
+                }else if ($row->requisition_type == 4) {
+                    $requisition_category = 'FTL';
+                }else if ($row->requisition_type == 3) {
+                    $requisition_category = 'Size Side';
+                } else {
+                    $requisition_category = 'Bulk';
+                }
+                return [
+                    'Req. No' => $row->requisition_no,
+                    'Item' => $itemCat[$row->item_type]->mcat_name ?? '',
+                    'Style' => $row->stl_no,
+                    'Order' => $row->order_code,
+                    'Group Qty' => $row->order_qty,
+                    'Buyer' => $buyer[$row->buyer_id]->b_shortname ?? '',
+                    'Req. Date' => $row->requisition_date,
+                    'Review By' => $user[$row->approve_by] ?? '',
+                    'Category' => $requisition_category,
+                    'Req. Qty' => $row->requisition_qty,
+                    'Issue' => $row->issue_qty,
+                    'Status' => $row->delivery_status == 0 ? 'Pending' : 'Partial'
+                ];
+            });
+            $explodedPath = explode('/', $exportedFilePath);
+            $fileName = $explodedPath[count($explodedPath) - 1];
+            return response()->json(['download' => config('app.url').'/'.$fileName]);
+        }
+        // Pagination handling
+        $perPage = $request->input('per_page', 20);
+        $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
+        $reqIds = collect($results->items())->pluck('reqs_id')->unique();
+        $req_ids = collect();
+        foreach ($reqIds as $req) {
+            $req_ids = $req_ids->merge(explode(',', $req));
+        }
+        $getIssue = DB::table('mbm_store_inventory.st_issue as si')
+            ->select(
+                DB::raw('GROUP_CONCAT(sid.qty_seg) as qty_seg_issue'),
+                DB::raw("CONCAT(CONCAT(CONCAT(sid.order_id, '-', sid.clr_id), '-', IFNULL (sid.item_id, ''), '-', sr.requisition_type)) as ord_clr")
+            )
+            ->join('mbm_store_inventory.st_requisition as sr', 'si.requisition_id', 'sr.id')
+            ->join('mbm_store_inventory.st_issue_details as sid', 'si.id', 'sid.issue_id')
+            ->whereIn('si.requisition_id', $req_ids)
+            ->groupBy('ord_clr')
+            ->get()
+            ->keyBy('ord_clr');
+
+        // Transform the results to include additional details
+        $results->getCollection()->transform(function ($q) use ($unit, $buyer, $itemCat, $user, $getIssue, $colors) {
+            $seg = json_decode('[' . $q->qty_seg_array . ']', true);
+            $q->rolls_no = [];
+            if($q->requisition_type == 2 && is_array($seg)){
                 $segData = [];
                 foreach ($seg as $key => $segItem) {
                     foreach ($segItem as $key => $value) {
@@ -2503,7 +2765,7 @@ class StoreIssueController extends Controller
                 ->whereColumn('srd.qty', '>', 'srd.total_issue_qty')
                 ->orderBy('sr.id', 'asc')
                 ->get();
-
+            $reqArts = collect($requisitions)->pluck('art_id')->unique()->values();
             $reqShrinkageGroup = collect($requisitions)->groupBy('shrinkage_width', true);
             $issueData = [];
             $rollsData = [];
@@ -2619,7 +2881,12 @@ class StoreIssueController extends Controller
             $updateReqDetails = [];
             $details_roll = [];
             $issueGroup = collect($issueData)->groupBy('requisition_id', true);
-            $artId = collect($issueData)->pluck('art_id')->first();
+            if(count($reqArts) > 0) {
+                $artIds = $reqArts;
+            } else {
+                $artIds = collect($issueData)->pluck('art_id')->unique()->values();
+            }
+            
             $employee = DB::table('hr_as_basic_info')->select('as_floor_id', 'as_department_id', 'as_line_id')->where('as_id', $request->employee_id)->first();
             $floorId = $employee->as_floor_id??null;
             $lineId = $employee->as_line_id??null;
@@ -2637,7 +2904,8 @@ class StoreIssueController extends Controller
                 // ->where('order_id', $ordClrExp[1])
                 ->where('item_id', $ordClrExp[3])
                 ->where('clr_id', $ordClrExp[2])
-                ->where('art_id', $artId)
+                // ->where('art_id', $artId)
+                ->whereIn('art_id', $artIds)
                 ->first())??null;
             // dd($getStock);
             if($getStock == null){

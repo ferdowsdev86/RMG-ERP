@@ -14,10 +14,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class DashboardReportController extends Controller
-{   
-    public $employees; 
-	protected $associate; 
-	protected $runningShift; 
+{
+    public $employees;
+	protected $associate;
+	protected $runningShift;
 	public $date;
 	public $unit;
 	public $location;
@@ -34,7 +34,7 @@ class DashboardReportController extends Controller
         $this->attendanceRepository = $attendanceRepository;
     }
     public function getCurrentShift($date = null, $unit = [])
-	{ 
+	{
 		$date = $date??date('Y-m-d');
 
 		$shift = collect(shift_by_code())
@@ -55,7 +55,7 @@ class DashboardReportController extends Controller
 		}
 
 		return collect($shift)->pluck('hr_shift_name','hr_shift_name');
-					
+
 	}
     public function dailyManpowerData(Request $request)
     {
@@ -84,7 +84,7 @@ class DashboardReportController extends Controller
             // dd($runningShift);
 			$runningShift = collect($allShift)
 				->intersect($runningShift)
-				->toArray(); 
+				->toArray();
 			$untraced = collect($allShift)
 				->diff($runningShift)
 				->unique()
@@ -131,10 +131,10 @@ class DashboardReportController extends Controller
                     "ids" => collect($q)->whereIn('status', ['P', 'L', 'H', 'A'])->pluck('as_id')->toArray()
                 ]
             ];
-        });		
+        });
     }
     public function getEmployees($request)
-	{   
+	{
 		$this->employees = $this->getShiftEmployeeByDate($request);
         // dd($this->employees);
 		if(isset($request['shift'])){
@@ -193,7 +193,7 @@ class DashboardReportController extends Controller
                     });
                 }
             })
-            ->get(); 
+            ->get();
             return $info;
     }
     public function getShiftRoaster($date = null, $employee = null)
@@ -228,10 +228,10 @@ class DashboardReportController extends Controller
 		$present = array_filter($present);
 		// get absent by associate_id
 		$absent = $this->attendanceRepository->getAbsent($date)->toArray();
-		// get holiday by associate_id	
-		$holidayOT = $this->getHoliday($date);	
+		// get holiday by associate_id
+		$holidayOT = $this->getHoliday($date);
 		// get leave by associate_id
-		$leave = $this->getLeave($date)->toArray();	
+		$leave = $this->getLeave($date)->toArray();
 		$otButHoliday = collect($holidayOT['ot'])->diff($present);
 		$holiday    = collect($holidayOT['holiday'])->merge($otButHoliday)->toArray();
 		return collect($this->employees)->map(function($q) use ($present, $absent, $leave, $holiday, $untraced){
@@ -260,14 +260,14 @@ class DashboardReportController extends Controller
 			});
 	}
     public function getPresentAllEmp($date, $unit)
-	{	
+	{
         // dd(attendance_table());
         $unitArray = [$unit];
         // dd($unitArray);
 		$attTable = collect(attendance_table())
 			->filter(function($q, $i) use ($unitArray){
 				return in_array($i, $unitArray);
-			})->unique(); 
+			})->unique();
             // dd($attTable);
 		$query = DB::table(collect($attTable)->first())
 			->select('as_id')
@@ -319,7 +319,7 @@ class DashboardReportController extends Controller
 				->merge($shiftEmployee) // merge global holiday employees
 				->diff($general) // remove general employees
 				->diff($ot)
-				->unique();  
+				->unique();
 		}
 
 		return [
@@ -344,7 +344,7 @@ class DashboardReportController extends Controller
 			->pluck('hr_yhp_unit');
 	}
     public function getLeave($date)
-	{   
+	{
 		return DB::table('hr_leave')
 			->where('leave_from','<=', $date)
 			->where('leave_to','>=', $date)
@@ -353,11 +353,11 @@ class DashboardReportController extends Controller
 			->pluck('leave_ass_id');
 	}
     public function deptOTData(Request $request)
-    {   
+    {
         return $this->getDeptData($request->production_date, $request->unit_id);
     }
     public function deptAttnData(Request $request)
-    {   
+    {
         return $this->getDeptData($request->production_date, $request->unit_id);
     }
     private function getDeptData($production_date, $unit){
@@ -367,8 +367,8 @@ class DashboardReportController extends Controller
         $params['unit'] = [1,2,3];
         $params['excludes']['as_department_id'] = [67];
         $params['excludes']['as_location'] = [12,13];
-        $getEmp = $this->employeeRepository->getEmployeeBy($params, $date, ['as_id', 'as_ot', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_section_id', 'as_subsection_id', 'as_department_id', 'as_designation_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id")]); 
-        
+        $getEmp = $this->employeeRepository->getEmployeeBy($params, $date, ['as_id', 'as_ot', 'associate_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_section_id', 'as_subsection_id', 'as_department_id', 'as_designation_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id")]);
+
         $employeeOnrollData =  collect($getEmp)->groupBy('as_unit_id', true)
         ->map(function($q){
             return collect($q)->groupBy('as_ot')->map(function($p){
@@ -396,7 +396,7 @@ class DashboardReportController extends Controller
         $methodName = $unitMethods[$unit] ?? 'hr_attendance_mbm';
         $getUnitGroupEmpValue = isset($getUnitGroupEmp[$unit]) ? $getUnitGroupEmp[$unit] : null;
         $inputUnitData = $this->dashboardController->getAttendanceData($methodName, $startDate, $date, $holidayOT, $leave, $getUnitGroupEmpValue);
-        return $this->getProDataDept($inputUnitData, $absentUnit[$unit] ?? 0, $employeeOnroll[$unit] ?? 0, $employeeOnrollData[$unit] ?? 0);   
+        return $this->getProDataDept($inputUnitData, $absentUnit[$unit] ?? 0, $employeeOnroll[$unit] ?? 0, $employeeOnrollData[$unit] ?? 0);
     }
     public function getProData($unitData, $absent, $totalEmp)
     {
@@ -411,7 +411,7 @@ class DashboardReportController extends Controller
             return $q->count();
         });
         // dd($attByType)
-        $opr = ($groupSub[138]??0)+($groupSub[214]??0)+($groupSub[216]??0)+($groupSub[219]??0)+($groupSub[229]??0)+($groupSub[231]??0)+($groupSub[306]??0)+($groupSub[343]??0)+($groupSub[349]??0)+($groupSub[351]??0)+($groupSub[353]??0)+($groupSub[356]??0)+($groupSub[378]??0)+($groupSub[373]??0); 
+        $opr = ($groupSub[138]??0)+($groupSub[214]??0)+($groupSub[216]??0)+($groupSub[219]??0)+($groupSub[229]??0)+($groupSub[231]??0)+($groupSub[306]??0)+($groupSub[343]??0)+($groupSub[349]??0)+($groupSub[351]??0)+($groupSub[353]??0)+($groupSub[356]??0)+($groupSub[378]??0)+($groupSub[373]??0);
         // $present = $proData->count();
         $ot = collect($proData)->sum('ot_hour');
         $workingHour = collect($proData)->sum('working_hour');
@@ -421,7 +421,7 @@ class DashboardReportController extends Controller
         $cumulaOt = numberToTimeClockFormat($cumulaOt);
         $otEmp = collect($proData)->where('as_emp_type_id', 3)->count();
         $avgOt = numberToTimeClockFormat(round($ot/($otEmp == 0?1:$otEmp),2));
-        
+
         return [
             'worker' => $otEmp,
             'staff_mana' => collect($proData)->whereIn('as_emp_type_id', [1,2])->count(),
@@ -443,7 +443,7 @@ class DashboardReportController extends Controller
         ];
     }
     public function getProDataDept($unitData, $absent, $totalEmp, $rolldata)
-    {   
+    {
         // dd($rolldata);
         $proData = $unitData['att'] ?? [];
         $total = $rolldata->values();
@@ -587,13 +587,13 @@ class DashboardReportController extends Controller
             $mergedArray[] = $item;
         }
         return $mergedArray;
-    }  
+    }
     public function dailyEfficiencyData(Request $request)
     {
         return $this->line_target_data($request->unit_id, $request->production_date);
     }
-    private function line_target_data($unit_id, $production_date) 
-    {   
+    private function line_target_data($unit_id, $production_date)
+    {
         $unitMap = [
             1 => 'mbm',
             2 => 'ceil',
@@ -613,12 +613,12 @@ class DashboardReportController extends Controller
         ->leftJoin('mr_stl_bom_other_costing as g', 'e.stl_id', 'g.mr_style_stl_id')
         ->leftJoin('mr_order_entry as h', 'd.order_id', 'h.order_id')
         ->leftJoin('mr_purchase_order as i', 'd.po_id', 'i.po_id')
-        ->select('a.mo', 'a.helper', 'a.iron_man', 'a.man_hrs', 'a.hour', 'g.cm', 'b.hr_floor_name', 'a.total_man_hrs', 
+        ->select('a.mo', 'a.helper', 'a.iron_man', 'a.man_hrs', 'a.hour', 'g.cm', 'b.hr_floor_name', 'a.total_man_hrs',
         'c.hr_line_name', 'e.stl_no', 'f.prd_type_name', 'e.mr_buyer_b_id',
         DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_stl_smv, '$.$unit')) as stl_smv"),
         DB::raw("JSON_UNQUOTE(JSON_EXTRACT(e.unit_wise_production_smv, '$.$unit')) as production_smv"),
-        'h.order_code', 'd.order_id', 'd.status as d_p_status', 'd.prod_qty as d_p_prod_qty', 'd.po_id', 'd.prod_date as d_prod_date', 'i.po_no', 
-        'd.clr_id', 'd.mr_operation_type_id', 'd.stl_id', 'a.hr_line_id', 'a.hr_unit_id', 'a.number_worker', 'a.plan_target', 
+        'h.order_code', 'd.order_id', 'd.status as d_p_status', 'd.prod_qty as d_p_prod_qty', 'd.po_id', 'd.prod_date as d_prod_date', 'i.po_no',
+        'd.clr_id', 'd.mr_operation_type_id', 'd.stl_id', 'a.hr_line_id', 'a.hr_unit_id', 'a.number_worker', 'a.plan_target',
         'a.production_date', DB::raw("CONCAT_WS('-',a.hr_line_id, d.hr_unit_id) as group_key"))
         ->where('d.mr_operation_type_id', Line::OPR_SEWING)
         ->where('d.prod_qty', '>', '0')
@@ -628,7 +628,7 @@ class DashboardReportController extends Controller
         ->get();
 
         $lineWiseGrp = $query->groupBy('hr_line_name');
-        
+
         $avg_production_smv = [];
         $production_smv_total = [];
         $count = [];
@@ -646,7 +646,7 @@ class DashboardReportController extends Controller
             $avg_production_smv[$line] = $production_smv_total[$line] / $count[$line];
         }
             $lineWiseGrp = $query->groupBy('hr_line_name');
-        
+
             $avg_production_smv = [];
             $production_smv_total = [];
             $count = [];
@@ -668,9 +668,9 @@ class DashboardReportController extends Controller
             $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
             $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
             $color = material_color_by_id();
-    
+
             $line_target_data = $query->groupBy(['group_key', 'order_id', 'po_id']);
-    
+
             $line_target_data = collect($line_target_data)->map(function ($q) use ($color, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $avg_production_smv) {
                 $style_wise_item = $q->groupBy('stl_id');
                 $q = collect($q)->map(function ($a) use ($color, $line_loading_plan_l_p, $line_loading_plan_l_o, $cpm, $style_wise_item, $avg_production_smv) {
@@ -700,13 +700,13 @@ class DashboardReportController extends Controller
                             }
                         }
                         $d['avg_production_smv'] = $production_smv / $count ?? 0;
-    
+
                         if($calcResMin == 0 && $d['total_man_hrs'] > 0){
                             $efficiency_percentage = ((((float)$d['out_d_p_prod_qty'] * (float)$avg_production_smv[$d['hr_line_name']]) / 60) / (float)$d['total_man_hrs']) * 100??0;
                         } else {
                             $efficiency_percentage = (collect($d['man_hrs'])->sum('calcResMin') / 60) != 0 ? ((((float)$d['out_d_p_prod_qty'] * (float)$avg_production_smv[$d['hr_line_name']]) / 60) / (collect($d['man_hrs'])->sum('calcResMin') / 60)) * 100 : 0;
                         }
-                        
+
                         $d['cpm'] = $cpm;
                         $d['line_cost_as_per_cpm'] = number_format(($d['total_man_hrs'] ?? 0) * 60 * $cpm, 2, '.', '');
                         if (isset($r[0]->po_id) && $r[0]->po_id != '') {
@@ -755,7 +755,7 @@ class DashboardReportController extends Controller
         //     dd($totalDaySah, $totalDayManHour);
         // }
         return $unitEfficiency;
-    }    
+    }
 
     private function totalDaySah($data) {
         $daySah = [];
@@ -803,13 +803,13 @@ class DashboardReportController extends Controller
         //     die;
         //             // dd($data);
         // }
-        
-    
+
+
         $total = array_reduce($daySah, function ($accumulator, $currentValue) {
             return $accumulator + (float)$currentValue['sah'];
         }, 0);
         return $total;
-    }    
+    }
 
     private function totalDayManHour($data) {
         $total = [];
@@ -822,12 +822,12 @@ class DashboardReportController extends Controller
                 }
             }
         }
-    
+
         $res = array_reduce($total, function ($accumulator, $currentValue) {
             return $accumulator + $currentValue;
-        }, 0); 
+        }, 0);
         return $res;
-    }    
+    }
 
     public function monthlyEfficiencyData(Request $request)
     {
@@ -841,29 +841,127 @@ class DashboardReportController extends Controller
         $monthlyData = [];
         $unitPermission = auth()->user()->unit_permissions();
         $unit = $request->unit_id ?? $unitPermission[0];
+        $getPlanEff = $this->getEffDataFromPlan($unit,$startOfMonth,$endOfMonth);
+        $planData = collect($getPlanEff)
+                ->groupBy('plan_date', true)
+                ->map(function ($group) {
+                    return round($group->avg('plan_eff'),2);
+                    // return [
+                    //     'unit_id'     => $group->first()->unit_id,
+                    //     'plan_date'   => $group->first()->plan_date,
+                    //     'plan_target' => $group->sum('plan_target'),
+                    //     'plan_eff'=> round($group->avg('plan_eff'),2),
+                    // ];
+                });
+                // dd($planDateUnit);
+        $smvJsonKeys = [1 => '$.mbm', 2 => '$.ceil', 3 => '$.aql'];
+        $smvProdCase = collect($smvJsonKeys)->map(function ($key, $unit) {
+            return "WHEN $unit THEN COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_production_smv, '$key')) AS DECIMAL(10,2)), 0)";
+        })->implode(' ') . ' ELSE 0 END';
+        $smvProdCaseSql = "CASE d.prod_unit_id $smvProdCase";
+        $smvStlCase = collect($smvJsonKeys)->map(function ($key, $unit) {
+            return "WHEN $unit THEN COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_stl_smv, '$key')) AS DECIMAL(10,2)), 0)";
+        })->implode(' ') . ' ELSE 0 END';
+        $smvStlCaseSql = "CASE d.prod_unit_id $smvStlCase";
+        $productData = DB::table('pt_sewing_daily_line_targets as a')
+                ->leftJoin('daily_productions as d', 'd.pt_daily_line_target_id', '=', 'a.id')
+                ->leftJoin('mr_style as s', 's.stl_id', '=', 'd.stl_id')
+                ->select(
+                    'a.hr_line_id',
+                    'a.hr_unit_id as prod_unit_id',
+                    'a.production_date',
+                    'a.total_man_hrs', 'a.number_worker', 'a.hour as plan_hour',
+                    DB::raw("SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) as total_prod_qty"),
+                    DB::raw("AVG(CASE WHEN d.status = 'Out' THEN $smvProdCaseSql ELSE 0 END) as production_smv"),
+                    DB::raw("
+                        CASE
+                            WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0
+                            THEN
+                                SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty * ($smvProdCaseSql) ELSE 0 END)
+                                / 60
+                            ELSE 0
+                        END as sah
+                    "),
+                    DB::raw('(a.mo+a.helper+a.iron_man) as actual_man_power'),
+                    DB::raw("a.total_man_hrs / NULLIF(a.mo+a.helper+a.iron_man, 0) as avg_w_h"),
+                    DB::raw('(plan_target) as plan_target'),
+                    DB::raw("a.number_worker * COALESCE(a.hour, 0) as plan_man_w_h"),
+                    DB::raw("AVG($smvProdCaseSql) as plan_smv"),
+                    DB::raw("AVG(CASE WHEN $smvProdCaseSql > 0 THEN (plan_target * ($smvProdCaseSql)) / 60 ELSE NULL END) as plan_sah")
+                )
+                ->where('a.opr_id', 2)
+                ->whereBetween('a.production_date', [$startOfMonth, $endOfMonth])
+                ->where('a.hr_unit_id', $unit)
+                ->where('a.hour', '>', 0)
+                ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
+                ->groupBy('a.id', 'a.hr_unit_id', 'a.production_date', 'a.total_man_hrs', 'a.number_worker')
+                ->get();
+        $achievedData = $productData->groupBy('production_date')->map(function($q){
+            $totalManHrs = $q->sum('total_man_hrs');
+            $totalSah = $q->sum('sah');
+            return $totalManHrs > 0 ? round(($totalSah / $totalManHrs) * 100, 2) : 0;
+        });
 
-        $efficiencyData = $this->_getEfficiencyData($unit, $startOfMonth);
-        $planData = $this->_getPlanData($unit, $startOfMonth);
+        // $efficiencyData = $this->_getEfficiencyData($unit, $startOfMonth);
+        // $planData = $this->_getPlanData($unit, $startOfMonth);
         $currentDate = clone $startOfMonth;
+
         while ($currentDate <= $endOfMonth) {
             $dayData = [];
-            $dayData['efficiency'] = $efficiencyData[$currentDate->toDateString()] ?? 0;
-            $target = $planData[$currentDate->toDateString()] ?? [];
-            $dayData['target'] = number_format($target->avg ?? 0, 2, '.', ',');
+             $day = $currentDate->format('j'); // Day without leading zero
+            $suffix = $this->getDaySuffix($day);     // Get suffix like st, nd, rd, th
+            $month = $currentDate->format('M'); // Short month like Jul
+            $dayData['chart_date'] = $day . $suffix . '-' . $month;
             $dayData['date'] = $currentDate->toDateString();
+            $dayData['achieved'] = $achievedData[$currentDate->toDateString()] ?? 0;
+            $dayData['target'] = $planData[$currentDate->toDateString()] ?? 0;
+
             $monthlyData[] = $dayData;
             $currentDate->addDay();
         }
+        // dd($monthlyData);
         return response()->json($monthlyData);
+    }
+    private function getDaySuffix($day)
+    {
+        if (!in_array(($day % 100), [11, 12, 13])) {
+            switch ($day % 10) {
+                case 1:  return 'st';
+                case 2:  return 'nd';
+                case 3:  return 'rd';
+            }
+        }
+        return 'th';
+    }
+
+    public function getEffDataFromPlan($unitId,$startDate,$endDate)
+    {
+        $data = DB::table('line_loading_plan_edge as llpe')
+            ->select(
+                // 'llpe.line',
+                'llpe.unit_id',
+                'llte.plan_date',
+                DB::raw('SUM(plan_target) as plan_target'),
+                DB::raw('AVG(plan_eff) as plan_eff'),
+
+                DB::raw('CONCAT_WS("_", llpe.unit_id, llte.plan_date) as unit_date')
+            )
+            ->leftJoin('line_loading_target_edge as llte', 'llpe.id', '=', 'llte.line_loading_id')
+            ->where('llpe.unit_id', $unitId)
+            ->whereBetween('llte.plan_date', [$startDate, $endDate])
+            ->whereNotIn('llpe.line_id', [406, 644, 645, 646])
+            ->groupBy('llpe.unit_id', 'llte.plan_date', 'llpe.line_id')
+            ->get();
+        return $data;
     }
 
 
 
-    private function _getEfficiencyData($unit_id, $production_date) 
-    {   
+    private function _getEfficiencyData($unit_id, $production_date)
+    {
         $startOfTheMonth = Carbon::parse($production_date)->startOfMonth()->format('Y-m-d');
         $endOfTheMonth = Carbon::parse($production_date)->endOfMonth()->format('Y-m-d');
-        
+
         $query = DB::table('pt_sewing_daily_line_targets as a')
                     ->join('daily_productions as d', 'a.id', 'd.pt_daily_line_target_id')
                     ->leftJoin('hr_floor as b', 'a.hr_floor_id', 'b.hr_floor_id')
@@ -922,7 +1020,7 @@ class DashboardReportController extends Controller
                 }
             });
             $efficiency = $totalManHours > 0 ? $totalSah / $totalManHours * 100 : 0.0;
-            
+
             $monthlyData[$date] = number_format($efficiency, 2, '.', ',');
         });
 

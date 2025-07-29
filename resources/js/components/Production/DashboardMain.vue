@@ -2027,10 +2027,11 @@ export default {
                 while (this.lineChartDataMonthlyEffi.length < response.data.length) {
                     this.lineChartDataMonthlyEffi.push({});
                 }
-                response.data.forEach((dataPoint, index) => {
-                    this.lineChartDataMonthlyEffi[index].target = dataPoint.target || "0";
-                    this.lineChartDataMonthlyEffi[index].achieved = dataPoint.efficiency || "0";
-                });
+                // response.data.forEach((dataPoint, index) => {
+                //     this.lineChartDataMonthlyEffi[index].target = dataPoint.target || "0";
+                //     this.lineChartDataMonthlyEffi[index].achieved = dataPoint.efficiency || "0";
+                // });
+                this.lineChartDataMonthlyEffi = response.data;
                 this.lineChartMonthlyEffi(this.lineChartDataMonthlyEffi);
                 this.fourthLoading = false;
             })
@@ -2079,7 +2080,7 @@ export default {
                 },
                 xAxis: {
                     type: 'category',
-                    data: lineChartDataEffi.map(item => this.getOrdinal(parseInt(item.floor))+'-'+month),
+                    data: lineChartDataEffi.map(item => item.chart_date),
 
                     // lineChartDataEffi.map(item => moment(parseInt(item.floor)).format()),
                     axisLabel: {
@@ -2178,8 +2179,10 @@ export default {
             };
             chart.off('click').on('click', params => {
                 this.fourthLoading = true;
-                const dataIndex = lineChartDataEffi[params.dataIndex].floor - 1;
-                const selectedDate = this.monthlyEffidata[dataIndex].date;
+                const index = line_chart_data_effi.findIndex(item => item.date === lineChartDataEffi[params.dataIndex].date);
+                const selectedDate = this.monthlyEffidata[index].date;
+                console.log(this.monthlyEffidata);
+
                 this.getSummaryData(selectedDate, params.seriesName, 'efficiency');
             });
             chart.setOption(options);

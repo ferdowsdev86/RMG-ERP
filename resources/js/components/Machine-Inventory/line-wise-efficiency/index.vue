@@ -91,7 +91,7 @@
                                     <template v-for="(item, item_index) in line_data">
                                         <tr v-if="item_index == 0">
                                             <th scope="row" :rowspan="line_data.length">{{ item.hr_floor_name }}</th>
-                                            <td>{{ item.hr_line_name }}</td>
+                                            <td><span style="font-weight: 700; color: #559aa9; cursor: pointer;" @click="openLineEfficiencyAnalysisModal(item)">{{ item.hr_line_name }}</span></td>
                                             <td>{{ numberFormat((item.plan_sah * 60) / item.output_qty, 2, '.', ',') }}</td>
                                             <td>{{ numberFormat((item.sah * 60) / item.output_qty, 2, '.', ',') }}</td>
                                             <td>
@@ -118,7 +118,7 @@
                                             <td>{{ item.remarks }}</td>
                                         </tr>
                                         <tr v-else>
-                                            <td>{{ item.hr_line_name }}</td>
+                                            <td><span style="font-weight: 700; color: #559aa9; cursor: pointer;" @click="openLineEfficiencyAnalysisModal(item)">{{ item.hr_line_name }}</span></td>
                                             <td>{{ numberFormat((item.plan_sah * 60) / item.output_qty, 2, '.', ',') }}</td>
                                             <td>{{ numberFormat((item.sah * 60) / item.output_qty, 2, '.', ',') }}</td>
                                             <td>
@@ -190,7 +190,7 @@
                         </tbody>
                     </table>
                 </div>
-
+                <LineEfficiencyAnalysisModal v-if="lineEfficiencyData.length > 0" :data="lineEfficiencyData" :line_name="modalOpendLine" @hideModal="modalOpendLine = null, lineEfficiencyData = []"></LineEfficiencyAnalysisModal>
             </div>
         </div>
     </div>
@@ -199,7 +199,7 @@
 <script>
 import { number } from 'echarts';
 
-
+import LineEfficiencyAnalysisModal from './LineEfficiencyAnalysisModal.vue';
 
 export default {
     name: "IE_Line_Wise_Efficiency_List",
@@ -220,6 +220,8 @@ export default {
             summary: {
                 'plan_efficiency': null
             },
+            lineEfficiencyData: [],
+            modalOpendLine: null,
             // summary: {
             //     line_plan_target: null,
             //     floor_plan_target: null,
@@ -232,6 +234,8 @@ export default {
     },
 
     props: ["data"],
+
+    components: { LineEfficiencyAnalysisModal },
 
     mounted() {
         const date = new Date();
@@ -251,6 +255,39 @@ export default {
 
     },
     methods: {
+        async openLineEfficiencyAnalysisModal(item) {
+            let self = this;
+            console.log({'line_id': item.hr_line_id}, Object.assign({}, this.fields))
+            let formData = {
+                line_id: item.hr_line_id,
+                unit_id: this.fields.unit_id,
+                end_date: this.fields.production_date,
+            }
+            // let self = this;
+            // this.input_field.unit_name = null;
+            // this.input_field.production_date = null;
+            // this.input_field.data = [];
+            // // console.log(this.fields.unit_id, this.fields.line_id, this.fields.start_date, this.fields.end_date );
+            // if (item.hr_line_id != null && this.fields.line_id != null && this.fields.production_date != null ) {
+                await axios
+                    .get(`/ind_eng/line_efficiency_analysis/get_data`, { 
+                        params: {
+                            fields:  formData
+                        }
+                    })
+                    .then(function (response) {
+                        self.lineEfficiencyData = response.data.value;
+                        self.modalOpendLine = item.hr_line_name;
+                        // console.log(response);
+                        // self.input_field.unit_name = response.data.unit_name;
+                        // self.input_field.start_date = response.data.start_date;
+                        // self.input_field.end_date = response.data.end_date;
+                        // // self.input_field.unit_id = self.fields.unit_id;
+                        // self.input_field.data = response.data.value ? Object.values(response.data.value) : [];
+                    });
+
+            // }
+        },
         async getListData() {
             let self = this;
             this.input_field.unit_name = null;

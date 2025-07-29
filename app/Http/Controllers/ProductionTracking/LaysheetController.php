@@ -493,7 +493,7 @@ class LaysheetController extends Controller
                     'st_pattern' => $request->pattern_group,
                     'st_sg' => implode('+',collect($request->sg_group)->sort()->all()),
                     'laysheet_status' => 1,
-                    'source' => 1,
+                    // 'source' => 1,
                     'st_remarks' => $request->remarks
                 ];
             }else{
@@ -514,7 +514,7 @@ class LaysheetController extends Controller
                     'st_pattern' => $request->pattern_group,
                     'st_sg' => implode('+',collect($request->sg_group)->sort()->all()),
                     'laysheet_status' => 1,
-                    'source' => 1,
+                    // 'source' => 1,
                     'st_remarks' => $request->remarks
                 ];
             }

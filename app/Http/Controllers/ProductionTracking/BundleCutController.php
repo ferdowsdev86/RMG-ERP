@@ -1340,7 +1340,7 @@ class BundleCutController extends Controller
             $stData = DB::table('mbm_production.bundle_statement_details as bsd')
                 ->select(
                     'bsd.size_no',
-                    'bsd.po_qty',
+                    'bsd.po_qty','po.ref_po_no','po.po_no as actual_po_no', 'po.po_id',
                     DB::raw("CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' (PPK)') END AS po_no"),
                     DB::raw("CASE 
                                 WHEN po.ref_po_no != '' 
@@ -1368,9 +1368,10 @@ class BundleCutController extends Controller
                     ];
                 });
 
-            $po_data = $stData->groupBy('po_no')->map(function ($group) {
+            $po_data = $stData->groupBy('po_id')->map(function ($group) {
                 $first = $group->first();
                 $po = (object) [
+                    'split_po_no' => ($first->ref_po_no != $first->po_no)?$first->actual_po_no:null,
                     'po_no' => $first->ref_po_no ?: $first->po_no,
                     'delivery_dt' => $first->delivery_dt,
                     'country' => $first->country,

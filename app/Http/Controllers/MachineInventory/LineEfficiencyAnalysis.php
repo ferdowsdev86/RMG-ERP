@@ -302,8 +302,13 @@ class LineEfficiencyAnalysis extends Controller
 
     private function _line_target_data_new($fields)
     {
-        $startDate = $fields['start_date'];
         $endDate = $fields['end_date'];
+
+        if(!isset($fields['start'])) {
+            $startDate = Carbon::parse($fields['end_date'])->startOfMonth()->toDateString();
+        } else {
+            $startDate = $fields['start_date'];
+        }
 
         $smvJsonKeys = [1 => '$.mbm', 2 => '$.ceil', 3 => '$.aql'];
         $smvProdCase = collect($smvJsonKeys)->map(function ($key, $unit) {
@@ -623,8 +628,8 @@ class LineEfficiencyAnalysis extends Controller
         return [
             'value' => $returnableData,
             'unit_name' => $unitName,
-            'start_date' => $fields['start_date'],
-            'end_date' => $fields['end_date'],
+            'start_date' => $startDate,
+            'end_date' => $endDate,
         ];
     }
 

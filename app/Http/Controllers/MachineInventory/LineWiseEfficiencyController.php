@@ -831,6 +831,8 @@ class LineWiseEfficiencyController extends Controller
                 }
                 
                 $returnableData[$x->hr_floor_id][$x->hr_line_id]['hr_floor_id'] = $x->hr_floor_id;
+
+                $returnableData[$x->hr_floor_id][$x->hr_line_id]['hr_line_id'] = $x->hr_line_id;
             });
         });
         $returnableData = collect($returnableData)->map(function ($item) {

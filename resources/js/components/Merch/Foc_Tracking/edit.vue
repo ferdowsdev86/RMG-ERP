@@ -48,6 +48,14 @@
                                                 <label for="buyer">Buyer</label>
                                             </div>
                                             <div class="form-group has-required has-float-label">
+                                                <v-select class="select-data " v-model="inputField.foc_type"
+                                                    :options="foc_type" label="name"
+                                                    :reduce="(foc) => foc.id" placeholder="Choose FOC Type..."
+                                                        style="text-align: center;">
+                                                </v-select>
+                                                <label for="foc_type">FOC Type</label>
+                                            </div>
+                                            <div class="form-group has-required has-float-label" v-if="parseInt(inputField.foc_type) != 11">
                                                 <v-select class="select-data" id="contract_id"
                                                     v-model="inputField.contract_id" :options="contract"
                                                     label="lc_contract_no" :reduce="(contract) => contract.id"
@@ -55,14 +63,6 @@
                                                     :disabled="(inputField.buyer) ? false : true">
                                                 </v-select>
                                                 <label for="contract_id">Sales Contract</label>
-                                            </div>
-                                            <div class="form-group has-required has-float-label">
-                                                <v-select class="select-data " v-model="inputField.foc_type"
-                                                    :options="foc_type" label="name"
-                                                    :reduce="(foc) => foc.id" placeholder="Choose FOC Type..."
-                                                        style="text-align: center;">
-                                                </v-select>
-                                                <label for="foc_type">FOC Type</label>
                                             </div>
                                         </div>
                                         <div class="col-3">
@@ -348,6 +348,7 @@ export default {
             uom: null,
             article: [],
             contract: [],
+            foc_type: [],
             color: null,
             inputField: {
                 buyer: null,

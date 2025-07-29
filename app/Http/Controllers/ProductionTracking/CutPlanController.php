@@ -1112,7 +1112,7 @@ class CutPlanController extends Controller
         ->join('mbm_production.cut_plan_marker as m','ms.cp_marker_id','m.id')
         ->join('mbm_production.cut_plan_master as cpm','ms.cpm_id','cpm.id')
         ->leftJoin('mbm_production.laysheet as l', 'ms.id', 'l.cpms_id')
-        ->selectRaw("ms.*,m.total_plies,m.bg_lock_status,cpm.max_bundle_size, m.cut_no, l.status as laysheet_status")
+        ->selectRaw("ms.*,m.total_plies,m.bg_lock_status,cpm.max_bundle_size, m.cut_no, l.status as lay_status")
         ->where('ms.cpm_id',$id)
         ->orderBy('ms.id')
         ->get();
@@ -1147,6 +1147,7 @@ class CutPlanController extends Controller
                             return [
                                 'id'=>$m->id,
                                 'st_marker_no' => $m->st_marker_no,
+                                'lay_status' => $m->lay_status,
                                 'laysheet_status' => $m->laysheet_status,
                                 'st_total_plies' => (int) $m->st_total_plies,
                                 'lock_status' => (int) $m->lock_status,

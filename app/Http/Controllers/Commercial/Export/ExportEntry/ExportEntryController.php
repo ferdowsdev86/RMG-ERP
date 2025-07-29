@@ -371,7 +371,7 @@ class ExportEntryController extends Controller
                 }
             }
             $type = null;
-            if($request->buyer_id == 68 && in_array($request->country_id,[283,30,99,167,223])) //68=Levis and BRASIL,Brazil,India,Pakistan,Turkey
+            if($request->buyer_id == 68 && !in_array($request->country_id,[283,30,99,167,223])) //68=Levis and BRASIL,Brazil,India,Pakistan,Turkey
             {
                 $type=1;
             }elseif (in_array($request->buyer_id,[51,157,159])) {//OVS,ITX,UCB
@@ -814,11 +814,11 @@ class ExportEntryController extends Controller
                     }
                 }
                 $type = null;
-                if($request->buyer_id == 68 && in_array($request->country_id,[283,30,99,167,223])) //68=Levis and BRASIL,Brazil,India,Pakistan,Turkey
+                if($request->buyer_id == 68 && !in_array($request->country_id,[283,30,99,167,223])) //68=Levis and BRASIL,Brazil,India,Pakistan,Turkey
                 {
                     $type=1;
                 }elseif (in_array($request->buyer_id,[51,157,159])) {//OVS,ITX,UCB
-                $type=1;
+                    $type=1;
                 }
                 $collection = collect($request->all())->only([
                     "invoice_date", "exp_no", "exp_date", "ship_mode_id", "inco_term_id", "country_id", "port_of_loading",

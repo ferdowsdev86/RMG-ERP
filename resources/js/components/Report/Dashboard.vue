@@ -148,7 +148,7 @@
                                     <a data-toggle="tooltip" @click="onSetDate('month')" data-placement="top" title="" data-original-title="Year Month"  class="nav-year nav-year-all" :class="fields.setModal == 'month'?'nav-year-active':''">
                                         Month
                                     </a>
-                                    <a data-toggle="tooltip" @click="onSetDate('range')"  data-placement="top" title="" data-original-title="Date Range"  class="nav-year nav-year-all nowrap" :class="fields.setModal == 'range'?'nav-year-active':''">
+                                    <a data-toggle="tooltip" @click="onSetDate('range')"  data-placement="top" title="" data-original-title="Date Range"  class="nav-year nav-year-all-default nowrap" :class="fields.setModal == 'range'?'nav-year-active':''">
                                         Date Range
                                     </a>
                                 </h4></div>
@@ -221,7 +221,7 @@
                     <div class="row">
                         <div class="col-sm-6 p-2">
                             <div class="relative_section">
-                                <div class="panel efficiency-section" style="">
+                                <div class="panel efficiency-section mb-0" style="">
                                     <!-- <div class="panel-heading"><h4 class="">Efficiency </h4></div> -->
                                     <div class="panel-body table-responsive">
                                         <table class="table table-sm table-bordered w-100 mb-1">
@@ -286,6 +286,42 @@
                                                 </tr>
                                             </tbody>
                                         </table>
+                                        <div class="row">
+                                            <div v-for="(effUnit, u) in eff_data.data" class="col-sm-4 p-1">
+                                                <div class="panel d-flex mb-0" style="align-items: center;">
+                                                    <div class="panel-body border h-100" style="display: flex; flex-direction: column; justify-content: center;">
+                                                        <h4 class="text-green text-center fwb" style="line-height: 0px; margin-top: 10px;">
+                                                            <template v-if="effUnit.unit_id == 1">MBM</template>
+                                                            <template v-if="effUnit.unit_id == 2">CEIL</template>
+                                                            <template v-if="effUnit.unit_id == 3">AQL</template>
+                                                        </h4>
+                                                        <div class="top-row">
+                                                            <div class="percentage">{{ effUnit.daily_actual_eff }}%</div>
+                                                            <div class="mini-chart">
+                                                                <svg width="100%" height="100%" viewBox="0 0 200 40" preserveAspectRatio="none">
+                                                                    <path d="M0,20
+                                                                            L60,18
+                                                                            L100,26
+                                                                            L140,18
+                                                                            L200,20
+                                                                            L200,40
+                                                                            L0,40
+                                                                            Z"
+                                                                        fill="#cfd9e6" :stroke="(effUnit.daily_plan_eff - effUnit.daily_actual_eff) < 0 ? '#25c16f' : '#ff6060'" stroke-width="1.5"/>
+                                                                </svg>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="target-row">
+                                                            <div class="target-label">Target: <span>{{ effUnit.daily_plan_eff }}%</span></div>
+                                                            <div class="change-box" :style="{background: (effUnit.daily_plan_eff - effUnit.daily_actual_eff) < 0 ? '#53bf82' : '#ff6060'}">
+                                                            <i v-if="(effUnit.daily_plan_eff - effUnit.daily_actual_eff) < 0">⬆</i><i v-else>⬇</i> {{Math.abs(effUnit.daily_plan_eff - effUnit.daily_actual_eff).toFixed(2)}}%
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
 
                                 </div>
@@ -2200,6 +2236,21 @@ export default {
         background: unset !important;
         color: unset !important;
     }
+    .nav-year-all-default {
+        background: unset;
+        color: #fff;
+        border-color: #d3d3d3;
+    }
+    .nav-year-all-default:hover {
+        background: #0db5c8;
+        background: -moz-linear-gradient(left,#0db5c8 0,#089bab 100%);
+        background: -webkit-gradient(left top,right top,color-stop(0,#0db5c8),color-stop(100%,#089bab));
+        background: -webkit-linear-gradient(left, #0db5c8 0, #089bab 100%);
+        background: -o-linear-gradient(left,#0db5c8 0,#089bab 100%);
+        background: -ms-linear-gradient(left,#0db5c8 0,#089bab 100%);
+        background: linear-gradient(to right, #0db5c8 0, #089bab 100%) !important;
+        border-color: #027581;
+    }
     .text-warning {
         --bs-text-opacity: 1;
         color: rgba(var(--bs-warning-rgb), var(--bs-text-opacity)) !important;
@@ -2273,6 +2324,62 @@ export default {
         top: 0;
         background: #343a40;
         color: #fff;
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .percentage {
+      font-size: 17px;
+      font-weight: bold;
+      color: #003366;
+      flex-shrink: 0;
+      margin-right: 10px;
+    }
+
+    .mini-chart {
+      width: 100%;
+      height: 50px;
+      flex-grow: 1;
+    }
+
+    .target-row {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      margin-top: 5px;
+      align-items:center;
+    }
+
+    .target-label {
+      background: #fff6a0;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #555;
+      width:57%;
+      border: 1px solid #dedede;
+    }
+
+    .target-label span {
+      color: red;
+      font-weight: bold;
+    }
+    .change-box {
+      color: #fff;
+      font-weight: bold;
+      border-radius: 4px;
+      padding: 1px 12px;
+      display: flex;
+      align-items: center;
+      width:40%;
+    }
+
+    .change-box i {
+      font-style: normal;
+      font-size: 14px;
     }
 
 </style>

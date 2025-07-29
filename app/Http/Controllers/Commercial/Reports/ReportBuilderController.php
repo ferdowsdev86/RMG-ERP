@@ -2693,7 +2693,7 @@ class ReportBuilderController extends Controller
         })
         ->when($LcAmendDate,function($q) use ($LcAmendDate){
             $q->where(function($p) use ($LcAmendDate){
-                $p->whereNull('im.delivery')->orWhere('im.delivery','>=',$LcAmendDate);
+                $p->whereNull('im.delivery')->orWhere('im.delivery','>',$LcAmendDate);
             });
         })
         ->orderBy('im.id')
@@ -4196,7 +4196,7 @@ class ReportBuilderController extends Controller
                     ->where(function($q) use ($input){
                         $q->whereNull('e.vessel_sail');
                         if(isset($input['from_date']) && !empty($input['from_date'])){
-                            $q->orWhere('e.vessel_sail','>=',$input['from_date']);
+                            $q->orWhere('e.vessel_sail','>',$input['from_date']);
                         }
                     });
                     // ->whereNull('e.vessel_sail')

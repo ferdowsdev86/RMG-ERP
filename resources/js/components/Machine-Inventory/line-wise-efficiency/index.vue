@@ -71,7 +71,7 @@
                                 <th scope="col" class="t_head">Sewing SMV</th>
                                 <th scope="col" class="t_head">Plan Man Hours</th>
                                 <th scope="col" class="t_head">Actual Man Hours</th>
-                                <th scope="col" class="t_head" v-show="false">Costing SAH</th>
+                                <th scope="col" class="t_head" v-if="false">Costing SAH</th>
                                 <th scope="col" class="t_head">Plan SAH</th>
                                 <th scope="col" class="t_head">Actual SAH</th>
                                 <th scope="col" class="t_head">Plan Efficiency</th>
@@ -98,7 +98,7 @@
                                                 {{ item.plan_man_hrs }}
                                             </td>
                                             <td>{{ item.total_man_hrs }}</td>
-                                            <td v-show="false">
+                                            <td v-if="false">
                                                 {{ item.costing_sah }}
                                             </td>
                                             <td>
@@ -154,7 +154,7 @@
                                         <td class="t-total" v-html="calculate_plan_man_hours(line_data)"></td>
                                         <td class="t-total" v-html="calculate_actual_man_hours(line_data)"></td>
                                         <!-- <td class="t-total" v-html="summary.floor_sah[line_data[0].hr_floor_id]"></td> -->
-                                        <td class="t-total" v-show="false" v-html="calculate_costing_sah(line_data)"></td>
+                                        <td class="t-total" v-if="false" v-html="calculate_costing_sah(line_data)"></td>
                                         <td class="t-total" v-html="calculate_plan_sah(line_data)"></td>
                                         <td class="t-total" v-html="calculate_actual_sah(line_data)"></td>
                                         <!-- <td class="t-total" v-html="numberFormat((summary.floor_sah[line_data[0].hr_floor_id]/calculate_plan_man_hours(line_data)) * 100, 2, '.', ',') + '%'"></td> -->
@@ -175,7 +175,7 @@
                                     <td class="t-total" v-html="calculate_grant_plan_man_hours(input_field.data)"></td>
                                     <td class="t-total" v-html="calculate_grant_actual_man_hours(input_field.data)"></td>
                                     <!-- <td class="t-total" v-html="summary.total_sah"></td> -->
-                                    <td class="t-total" v-show="false" v-html="calculate_grant_costing_sah(input_field.data)"></td>
+                                    <td class="t-total" v-if="false" v-html="calculate_grant_costing_sah(input_field.data)"></td>
                                     <td class="t-total" v-html="calculate_grant_plan_sah(input_field.data)"></td>
                                     <td class="t-total" v-html="calculate_grant_actual_sah(input_field.data)"></td>
                                     <!-- <td class="t-total" v-html="numberFormat((summary.total_sah/calculate_grant_plan_man_hours(input_field.data)) * 100, 2, '.', ',') + '%'"></td> -->

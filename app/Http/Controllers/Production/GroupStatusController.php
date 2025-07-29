@@ -2008,13 +2008,13 @@ class GroupStatusController extends Controller
                             $planTarget = $plan['plan_target'] ?? 0;
                         }
                     }
-
+                    $actualManPower = $group->sum('actual_man_power');
                     return [
                         'total_man_hrs'     => round($totalManHrs),
                         // 'avg_w_h'           => round($group->avg('avg_w_h'), 2),
-                        'avg_w_h'           => round($totalManHrs/$group->sum('actual_man_power'), 2),
+                        'avg_w_h'           => ($totalManHrs > 0 && $actualManPower > 0) ? round($totalManHrs / $actualManPower, 2) : 0,
                         'avg_man_hrs'       => round($group->avg('total_man_hrs')),
-                        'number_worker'     => round($group->sum('actual_man_power')),
+                        'number_worker'     => round($actualManPower),
                         'avg_number_worker' => round($group->avg('avg_w_h'), 2),
                         // 'line_actual_eff'   => round($group->avg('efficiency'), 2),
                         'sah'               => $totalSah,

@@ -1403,18 +1403,18 @@ export default {
                 'sewing_smv': this.new_format.summary.production_smv,
                 'plan_manpower': this.new_format.summary.number_worker,
                 'plan_target': this.new_format.summary.plan_target,
-                'plan_working_hour': this.new_format.summary.plan_man_hrs,
+                // 'plan_working_hour': this.new_format.summary.plan_man_hrs,
                 'plan_man_hour': this.summary.plan_man_hrs,
                 'costing_sah': this.new_format.summary.costing_sah,
                 'plan_sah': this.new_format.summary.plan_sah,
                 'plan_target_efficiency': this.new_format.summary.plan_efficiency,
                 'precost_cm': this.totalCM2(this.new_format.data, false).toFixed(4),
-                'manpower': this.totalMO2(this.new_format.data),
-                'helper': this.totalHP2(this.new_format.data),
-                'iron_man': this.totalIM2(this.new_format.data),
+                'manpower': this.totalMO2(this.new_format.data, false),
+                'helper': this.totalHP2(this.new_format.data, false),
+                'iron_man': this.totalIM2(this.new_format.data, false),
                 'total_manpower': this.totalManPower2(this.new_format.data, false),
-                'plan_vs_present_manpower': this.totalPlanVsPresentManPower2(this.new_format.data),
-                'day_working_hour': this.totalDayWorkingHrs2(this.new_format.data),
+                'plan_vs_present_manpower': this.totalPlanVsPresentManPower2(this.new_format.data, false),
+                'day_working_hour': this.totalDayWorkingHrs2(this.new_format.data, false),
                 'input_qty': this.totalInputQty2(this.new_format.data, false),
                 'output_qty': this.totalOutputQty2(this.new_format.data, false),
                 'wip': this.totalWip2(this.new_format.data, false),
@@ -1423,9 +1423,11 @@ export default {
                 'day_sah': this.totalDaySah2(this.new_format.data, false).toFixed(2),
                 'efficiency': this.unitEfficiency2(this.new_format.data, false).toFixed(2),
                 'line_efficiency': this.unitAvgEfficiency2(this.new_format.data, false).toFixed(2),
-                'line_cost_as_per_cm': this.totalLineCostPerCpm2(this.new_format.data, false).toFixed(2),
+                // 'line_cost_as_per_cm': this.totalLineCostPerCpm2(this.new_format.data, false).toFixed(2),
+                'line_cost_as_per_cm': (this.totalDayManHour2(this.new_format.data, false) * this.new_format.data[0][0].cpm * 60).toFixed(2),
                 'line_earn_as_per_cm': this.totalLineEarnPerCpm2(this.new_format.data, false).toFixed(2),
-                'profit_vs_loss': this.totalProfitLoss2(this.new_format.data, false).toFixed(2),
+                // 'profit_vs_loss': this.totalProfitLoss2(this.new_format.data, false).toFixed(2),
+                'profit_vs_loss': (this.totalLineEarnPerCpm2(this.new_format.data, false) - (this.totalDayManHour2(this.new_format.data, false) * this.new_format.data[0][0].cpm * 60)).toFixed(2)
             })
             // console.log(data);
             // console.table(this.insertableDataset);
@@ -1880,7 +1882,7 @@ export default {
             data.map(_data => {
                 // console.log(_data)
                 _data.map(d => {
-                    console.log(d)
+                    // console.log(d)
                     if (d.cm != undefined) {
                         cms += parseFloat(d.cm);
                     }

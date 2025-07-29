@@ -600,7 +600,7 @@ class LineEfficiencyAnalysis extends Controller
         
         $returnableData = collect($returnableData)->sortBy('production_date')->map(function ($item) {
             // dd($item);
-            $item['efficiency_percentage'] = round(((float)$item['sah'] / (float) $item['total_man_hrs']) * 100, 2);
+            $item['efficiency_percentage'] = (float) $item['total_man_hrs'] > 0 ? round(((float)$item['sah'] / (float) $item['total_man_hrs']) * 100, 2) : 0;
             // return collect($item)->map(function($_item) {
                 // $item['efficiency_percentage'] = $item['output_qty'] > 0 ? round(($item['sah'] / $item['output_qty']) * 100, 2 ) : 0;
                 return collect($item);

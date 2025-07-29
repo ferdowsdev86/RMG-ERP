@@ -69,6 +69,7 @@ Route::group(['prefix' => 'ind_eng', 'namespace' => 'MachineInventory'], functio
 
     // Line Efficiency Analysis
     Route::get('/line_efficiency_analysis', 'LineEfficiencyAnalysis@index');
+    Route::get('/line_efficiency_analysis/get_data', 'LineEfficiencyAnalysis@getData');
     Route::post('/line_efficiency_analysis/get_data', 'LineEfficiencyAnalysis@getData');
     Route::get('/line_efficiency_analysis/get_lines/{unit}', 'LineEfficiencyAnalysis@getLines');
     Route::get('/line_wise_efficiency_excel_data/{unit}/{line}/{start_date}/{end_date}', 'LineEfficiencyAnalysis@line_wise_efficiency_excel_data');

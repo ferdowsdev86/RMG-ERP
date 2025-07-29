@@ -80,9 +80,11 @@
                                                     <a v-else data-toggle="tooltip" data-placement="top" title="Bundle already generated" data-original-title="Bundle already generated" style="color:white !important"><i class="las la-check-circle text-green f-25"></i></a>
                                                 </td> -->
                                                 <td class="text-center" style="position:relative">
-                                                    <a v-if="marker.lock_status === 1 && marker.bundle_id === marker_statements.max_bundle_id && parseInt(marker.laysheet_status) != 2" data-toggle="tooltip" data-placement="top" title="Bundle delete" data-original-title="Bundle delete" style="color:white !important" @click="onBundleRemove(marker.bundle_id, marker.code, marker.cut_no, marker.st_marker_no)" class="btn btn-xs btn-outline-danger"><i class="las la-trash-alt row_icon m-0"></i></a>
-
-                                                    <button v-if="marker.lock_status === 0 && marker.shrinkage !== null" @click="bundleGenerateShow(cut, marker.id, marker)" title="Generate Bundle Record" type="button" class="btn btn-sm c-btn btn-primary"> <i class="fa fa-qrcode"></i></button>
+                                                    <a v-if="marker.lock_status === 1 && marker.bundle_id === marker_statements.max_bundle_id && parseInt(marker.lay_status) != 2" data-toggle="tooltip" data-placement="top" title="Bundle delete" data-original-title="Bundle delete" style="color:white !important" @click="onBundleRemove(marker.bundle_id, marker.code, marker.cut_no, marker.st_marker_no)" class="btn btn-xs btn-outline-danger"><i class="las la-trash-alt row_icon m-0"></i></a>
+                                                    <template v-if="marker.lock_status === 0 && marker.shrinkage !== null">
+                                                        <button v-if="(marker.laysheet_status == 1 && marker.lay_status == 1) || marker.laysheet_status == 0" @click="bundleGenerateShow(cut, marker.id, marker)" title="Generate Bundle Record" type="button" class="btn btn-sm c-btn btn-primary"> <i class="fa fa-qrcode"></i></button>
+                                                        <span v-else class="badge badge-danger">Laysheet not sent</span>
+                                                    </template>
                                                     <a v-else-if="marker.shrinkage === null" class="text-center">-</a>
                                                     <a v-else data-toggle="tooltip" data-placement="top" title="Bundle already generated" data-original-title="Bundle already generated" style="color:white !important" class="btn btn-xs btn-outline-success"><i class="las la-check-circle text-green f-25 m-0"></i></a>
 
@@ -127,7 +129,7 @@
                                                 </td>
                                                 <td class="text-center">
                                                     <template v-if="marker.lock_status === 1 && typeof marker.bundle_id !== 'undefined' && marker.bundle_id !== ''">
-                                                        <a v-if="marker.laysheet_status == 2" @click="bundleSlip(marker)" data-toggle="tooltip" data-placement="top" title="Bundle Slip" data-original-title="Bundle Slip" class="btn btn-sm btn-outline-success p-0"><i class="las la-file-contract row_icon"></i></a>
+                                                        <a v-if="marker.lay_status == 2" @click="bundleSlip(marker)" data-toggle="tooltip" data-placement="top" title="Bundle Slip" data-original-title="Bundle Slip" class="btn btn-sm btn-outline-success p-0"><i class="las la-file-contract row_icon"></i></a>
                                                         <span v-else class="badge badge-danger">Laysheet Approval Pending</span>
                                                     </template>
                                                     
@@ -236,6 +238,7 @@
         },
         created(){
             this.previewViewData();
+            // this.getMarkerStatement();
         },
         methods: {
             async previewViewData()

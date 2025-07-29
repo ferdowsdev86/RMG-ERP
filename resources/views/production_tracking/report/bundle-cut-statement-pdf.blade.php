@@ -93,6 +93,7 @@
                             <br>
                             Split-{{ $po->split_po_no }}
                         </span>
+                        @endif
                     </td>
                     @foreach($sizes as $size)
                         <td>{{ $po->size[$size['size_no']] ?? 0 }}</td>

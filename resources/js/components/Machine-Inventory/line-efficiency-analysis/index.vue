@@ -82,7 +82,8 @@
                 </div>
 
                 <div class="table-responsive" id="printArea">
-                    <table class="table table-hover table-bordered table-sm">
+                    <LineEfficiencyAnalysisTable :data="input_field.data"></LineEfficiencyAnalysisTable>
+                    <!-- <table class="table table-hover table-bordered table-sm">
                         <thead>
                             <tr class="sticky-top">
                                 <th scope="col" class="t_head">Floor</th>
@@ -135,7 +136,7 @@
                                 </template>
                             </template>
                         </tbody>
-                    </table>
+                    </table> -->
                 </div>
 
             </div>
@@ -144,7 +145,7 @@
 </template>
 
 <script>
-
+import LineEfficiencyAnalysisTable from './LineEfficiencyAnalysisTable.vue';
 
 export default {
     name: "Ie_Line_Efficiency_Analysis",
@@ -169,6 +170,8 @@ export default {
     },
 
     props: ["data"],
+
+    components: { LineEfficiencyAnalysisTable },
 
     mounted() {
         const date = new Date();

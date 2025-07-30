@@ -153,18 +153,18 @@
                                             <tbody>
                                                 <template v-for="(week,i) in weeklyPoData">
                                                     <tr :key="`${i}_week`">
-                                                        <td colspan="10"><strong style="font-size:14px;">Week {{ week.week_no }} ({{ week.start+' To '+week.end }})</strong></td>
-                                                        <td style="text-align: center;"><strong>{{ weekTotalPoQty(week) }}</strong></td>
-                                                        <td colspan="2"></td>
-                                                        <td style="text-align: center;"><strong>{{ weekTotalCutting(week) }}</strong></td>
-                                                        <td style="text-align: center;"><strong>{{ weekTotalSewing(week) }}</strong></td>
-                                                        <td style="text-align: center;"><strong>{{ weekTotalWash(week) }}</strong></td>
-                                                        <td style="text-align: center;"><strong>{{ weekTotalFinishing(week) }}</strong></td>
-                                                        <td style="text-align: center;"><strong>{{ weekTotalPacking(week) }}</strong></td>
-                                                        <td style="text-align: center;"><strong>{{ weekTotalShipped(week) }}</strong></td>
-                                                        <td style="text-align: center;"><strong :style="{color: weekTotalShortAccess(week) < 0 ? 'red' : ''}">{{ weekTotalShortAccess(week) }}</strong></td>
-                                                        <td style="text-align: center;"><strong>{{ weekTotalShippedPct(week) }}%</strong></td>
-                                                        <td colspan="3"></td>
+                                                        <td style="background-color: #fffacc;" colspan="10"><strong style="font-size:14px;">Week {{ week.week_no }} ({{ week.start+' To '+week.end }})</strong></td>
+                                                        <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalPoQty(week) }}</strong></td>
+                                                        <td colspan="2" style="background-color: #fffacc;"></td>
+                                                        <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalCutting(week) }}</strong></td>
+                                                        <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalSewing(week) }}</strong></td>
+                                                        <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalWash(week) }}</strong></td>
+                                                        <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalFinishing(week) }}</strong></td>
+                                                        <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalPacking(week) }}</strong></td>
+                                                        <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalShipped(week) }}</strong></td>
+                                                        <td style="text-align: center;background-color: #fffacc;"><strong :style="{color: weekTotalShortAccess(week) < 0 ? 'red' : ''}">{{ weekTotalShortAccess(week) }}</strong></td>
+                                                        <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalShippedPct(week) }}%</strong></td>
+                                                        <td colspan="3" style="background-color: #fffacc;"></td>
                                                     </tr>
                                                     <tr v-for="(po,j) in week.po_list" :key="i+'_'+j">
                                                         <td style="text-align: center;">{{ j+1 }}</td>

@@ -4248,6 +4248,50 @@ class GateIn2InventoryController extends Controller
             $collectionOfGrpData = collect($groupedData);
         }
 
+        // $collectionOfGrpData = $collectionOfGrpData->filter(function ($item) {
+        //     $hasIncomplete = request()->has('has_incomplete') && request()->has_incomplete == 'true';
+        //     $hasInventory  = request()->has('has_inventory') && request()->has_inventory == 'true';
+        //     $hasStock      = request()->has('has_stock') && request()->has_stock == 'true';
+        //     $hasLeftover   = request()->has('has_leftover') && request()->has_leftover == 'true';
+
+        //     // If none of the filters are selected, return true (or false depending on default behavior)
+        //     if (!($hasIncomplete || $hasInventory || $hasStock || $hasLeftover)) {
+        //         return true; // or false if you want to show nothing by default
+        //     }
+
+        //     return
+        //         ($hasIncomplete && $item->incomplete_stock_qty > 0) ||
+        //         ($hasInventory && $item->inventory_qty > 0) ||
+        //         ($hasStock && $item->stock_qty > 0) ||
+        //         ($hasLeftover && $item->leftover > 0);
+        // });
+
+
+        // Perform filter operations
+        if (request()->has('has_incomplete') && request()->has_incomplete == 'true' && 
+        ((!request()->has('has_stock') || request()->has_stock == 'false') && (!request()->has('has_leftover') || request()->has_leftover == 'false') && (!request()->has('has_inventory') || request()->has_inventory == 'false'))
+        ) {
+            $collectionOfGrpData = $collectionOfGrpData->where('incomplete_stock_qty', '>', 0);
+        }
+
+        if (request()->has('has_inventory') && request()->has_inventory == 'true' && 
+        ((!request()->has('has_stock') || request()->has_stock == 'false') && (!request()->has('has_leftover') || request()->has_leftover == 'false') && (!request()->has('has_incomplete') || request()->has_incomplete == 'false'))
+        ) {
+            $collectionOfGrpData = $collectionOfGrpData->where('inventory_qty', '>', 0);
+        }
+
+        if (request()->has('has_stock') && request()->has_stock == 'true' && 
+        ((!request()->has('has_inventory') || request()->has_inventory == 'false') && (!request()->has('has_leftover') || request()->has_leftover == 'false') && (!request()->has('has_incomplete') || request()->has_incomplete == 'false'))
+        ) {
+            $collectionOfGrpData = $collectionOfGrpData->where('stock_qty', '>', 0);
+        }
+
+        if (request()->has('has_leftover') && request()->has_leftover == 'true' && 
+        ((!request()->has('has_inventory') || request()->has_inventory == 'false') && (!request()->has('has_stock') || request()->has_stock == 'false') && (!request()->has('has_incomplete') || request()->has_incomplete == 'false'))
+        ) {
+            $collectionOfGrpData = $collectionOfGrpData->where('leftover', '>', 0);
+        }
+
         $itemIds = $collectionOfGrpData->whereNotIn("item_id", $itemIdNotIn)->pluck('item_id')->unique()->values()->toArray();
         $items = DB::table("mr_cat_item")->select("id as value", "item_name as label")->whereIn("id", $itemIds)->get();
 

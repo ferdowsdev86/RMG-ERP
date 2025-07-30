@@ -167,6 +167,7 @@
                                                 <th nowrap class="text-center table-indigo text-black1">Early Ship</th>
                                                 <th nowrap class="text-center table-indigo text-black1">Late Ship</th>
                                                 <th nowrap class="text-center table-indigo text-black1">Total Ship</th>
+                                                <th nowrap class="text-center table-indigo text-black1">Ship (%)</th>
                                                 <th nowrap class="text-center table-indigo text-black1">Ship Value</th>
                                               </tr>
                                             </thead>
@@ -194,6 +195,9 @@
                                                         <!-- {{ numberFormat(totalSummary.total_ship) }} -->
                                                         <a class="fwb text-white" @click="targetShipmentDetails('total ship', numberFormat(totalSummary.total_ship))">{{ numberFormat(totalSummary.total_ship) }}</a>
                                                     </td>
+                                                    <td class="text-center" :class="(totalSummary.target_qty - totalSummary.total_ship) < 0?'text-success':''">
+                                                        {{ shipPercentage(totalSummary.target_qty, totalSummary.total_ship) }}
+                                                    </td>
                                                     <td class="text-center">${{ numberFormat(Math.round(totalSummary.total_value)) }}</td>
                                                 </tr>
                                                 <tr v-for="buyer in summarizedBuyers" :key="buyer.buyer_id">
@@ -214,10 +218,13 @@
                                                     <td class="text-center">
                                                         <a class="text-primary" @click="targetShipmentDetails('total ship', numberFormat(buyer.total_ship), buyer.buyer_id, buyer.buyer_name)">{{ numberFormat(buyer.total_ship) }}</a>
                                                     </td>
+                                                    <td class="text-center" :class="(buyer.target_qty - buyer.total_ship) < 0?'text-success':''">
+                                                        {{ shipPercentage(buyer.target_qty, buyer.total_ship) }}
+                                                    </td>
                                                     <td class="text-center">${{ numberFormat(Math.round(buyer.total_value)) }}</td>
                                                 </tr>
                                                 <tr v-if="summarizedBuyers.length === 0">
-                                                    <td colspan="8"><h4 class="text-center">No data found!</h4></td>
+                                                    <td colspan="9"><h4 class="text-center">No data found!</h4></td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -2127,6 +2134,9 @@ export default {
             // $("#hr-report-content").modal('show');
         },
         async targetShipmentDetails(type, total_qty, bId = null, buyerName = null) {
+            if(parseInt(total_qty) == 0) {
+                return ;
+            }
             this.modal_result.loader = true;
             this.modal_result.title = buyerName??'ALL';
             this.modal_result.type = type;
@@ -2151,6 +2161,17 @@ export default {
             .finally(error => {
                 this.load_data.loader = false;
             })
+        },
+        shipPercentage(target, ship) {
+            target = Number(target);
+            ship = Number(ship);
+
+            if (target > 0) {
+                return ((ship / target) * 100).toFixed(2) + '%';
+            } else if (target === 0 && ship > 0) {
+                return '∞';
+            }
+            return '0%';
         }
     },
 };

@@ -1458,60 +1458,69 @@ class FabricInitialInventoryController extends Controller
 
     public function export_head_cut_with_gate_in_code($gateInCode)
     {
-        $units = unit_by_id();
+        try {
+            $units = unit_by_id();
+            // dd($gateInCode, auth()->user()->unit_permissions());
 
-        $rolls_data = DB::table('mbm_store_inventory.fabric_color_rolls as sti')
-            ->join('mbm_store_inventory.fabric_colors as im', 'sti.fc_id', 'im.id')
-            ->join('mbm_store_inventory.gate_in as gi', 'im.gi_id', 'gi.id')
-            ->leftJoin('mbmcomm.import_master as imp', 'gi.import_master_id', 'imp.id')
-            ->leftJoin('mbmcomm.btb_master as btb', 'imp.btb_master_id', 'btb.id')
-            ->leftJoin('cm_file as fl', 'btb.file_id', 'fl.id')
-            ->leftJoin('mr_supplier as sup', 'gi.mr_supplier_id', 'sup.sup_id')
-            ->leftJoin('mr_style as s', 'sti.stl_id', 's.stl_id')
-            ->leftJoin('mr_article as art', 'art.id', 'sti.art_id')
-            ->leftJoin('cm_pi_master as pi', 'sti.gi_pi_id', 'pi.id')
-            ->leftJoin('mr_buyer as byr', 'pi.mr_buyer_b_id', 'byr.b_id')
-            ->leftJoin('mbm_store_inventory.st_bin as b', 'b.id', 'sti.bin_id')
-            ->leftJoin('mbm_store_inventory.st_warehouse as w', 'w.id', 'b.warehouse_id')
-            ->where('gi.gate_in_code', $gateInCode)
-            ->whereIn('sti.unit_id', auth()->user()->unit_permissions())
-            // ->where('im.id', $clr_id)
-            ->select(
-                'sti.*',
-                'im.gi_id',
-                'fl.file_no',
-                'byr.b_name',
-                'sup.sup_name',
-                'gi.mr_supplier_id',
-                'gi.inv_no',
-                'gi.package',
-                'gi.challan_no',
-                'gi.receive_date',
-                's.stl_no',
-                'art.art_name',
-                DB::raw("CASE WHEN im.pm_clr_addt_name IS NOT NULL THEN CONCAT(im.pm_clr_name, ' (', im.pm_clr_addt_name, ')') ELSE im.pm_clr_name END as clr_group_name"),
-                'b.name as bin',
-                'w.name as warehouse'
-            )
-            ->orderBy('sti.id', 'asc')->get()->map(function ($roll) use ($units) {
-                $roll->unit = $units[$roll->unit_id]['hr_unit_short_name'];
-                $roll->unit_full_name = $units[$roll->unit_id]['hr_unit_name'];
+            $rolls_data = DB::table('mbm_store_inventory.fabric_color_rolls as sti')
+                ->join('mbm_store_inventory.fabric_colors as im', 'sti.fc_id', 'im.id')
+                ->join('mbm_store_inventory.gate_in as gi', 'im.gi_id', 'gi.id')
+                ->leftJoin('mbmcomm.import_master as imp', 'gi.import_master_id', 'imp.id')
+                ->leftJoin('mbmcomm.btb_master as btb', 'imp.btb_master_id', 'btb.id')
+                ->leftJoin('cm_file as fl', 'btb.file_id', 'fl.id')
+                ->leftJoin('mr_supplier as sup', 'gi.mr_supplier_id', 'sup.sup_id')
+                ->leftJoin('mr_style as s', 'sti.stl_id', 's.stl_id')
+                ->leftJoin('mr_article as art', 'art.id', 'sti.art_id')
+                ->leftJoin('cm_pi_master as pi', 'sti.gi_pi_id', 'pi.id')
+                ->leftJoin('mr_buyer as byr', 'pi.mr_buyer_b_id', 'byr.b_id')
+                ->leftJoin('mbm_store_inventory.st_bin as b', 'b.id', 'sti.bin_id')
+                ->leftJoin('mbm_store_inventory.st_warehouse as w', 'w.id', 'b.warehouse_id')
+                ->where('gi.gate_in_code', $gateInCode)
+                ->whereIn('sti.unit_id', auth()->user()->unit_permissions())
+                // ->where('im.id', $clr_id)
+                ->select(
+                    'sti.*',
+                    'im.gi_id',
+                    'fl.file_no',
+                    'byr.b_name',
+                    'sup.sup_name',
+                    'gi.mr_supplier_id',
+                    'gi.inv_no',
+                    'gi.package',
+                    'gi.challan_no',
+                    'gi.receive_date',
+                    's.stl_no',
+                    'art.art_name',
+                    DB::raw("CASE WHEN im.pm_clr_addt_name IS NOT NULL THEN CONCAT(im.pm_clr_name, ' (', im.pm_clr_addt_name, ')') ELSE im.pm_clr_name END as clr_group_name"),
+                    'b.name as bin',
+                    'w.name as warehouse'
+                )
+                ->orderBy('sti.id', 'asc')->get()->map(function ($roll) use ($units) {
+                    $roll->unit = $units[$roll->unit_id]['hr_unit_short_name'];
+                    $roll->unit_full_name = $units[$roll->unit_id]['hr_unit_name'];
 
-                return $roll;
-            })->groupBy('aw_clr_code');
+                    return $roll;
+                })->groupBy('aw_clr_code');
 
-        // dd($rolls_data);
+            if ($rolls_data->count() == 0) {
+                throw new UserDisplayableException('Roll Not found');
+            }
 
-        $filename = $rolls_data->first()->first()->package . '-pkg-' . preg_replace('/[\/\\\\&$@#,.]/', '', $rolls_data->first()->first()->challan_no) . '-head-cut';
-        $filename .= '.xlsx';
+            $filename = $rolls_data->first()->first()->package . '-pkg-' . preg_replace('/[\/\\\\&$@#,.]/', '', $rolls_data->first()->first()->challan_no) . '-head-cut';
+            $filename .= '.xlsx';
 
-        // dd($rolls_data[0][0]);
-        if (request()->has('format') && (int)request()->format == 1) {
-            return Excel::download(new HeadCutGateInWiseMBMFormat($rolls_data), $filename);
+            // dd($rolls_data[0][0]);
+            if (request()->has('format') && (int)request()->format == 1) {
+                return Excel::download(new HeadCutGateInWiseMBMFormat($rolls_data), $filename);
+            }
+
+            // dd($rolls_data);
+            return Excel::download(new HeadCutGateInWise($rolls_data), $filename);
+        } catch (\Exception $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 400);
+            // throw new UserDisplayableException($e->getMessage());
         }
-
-        // dd($rolls_data);
-        return Excel::download(new HeadCutGateInWise($rolls_data), $filename);
+        
     }
 
     public function packingDraft(Request $request)

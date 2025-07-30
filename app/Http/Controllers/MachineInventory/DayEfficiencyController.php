@@ -21,6 +21,7 @@ use App\Exceptions\UserDisplayableException;
 use Illuminate\Validation\ValidationException;
 use App\Models\MachineInventory\DayEfficiencySnap;
 use App\Exports\MachineInventory\ExportDayEfficiency;
+use App\Http\Resources\MachineInventory\DayEfficiencySnapResource;
 
 class DayEfficiencyController extends Controller
 {
@@ -41,12 +42,15 @@ class DayEfficiencyController extends Controller
      * Show the form for editing the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response|array
+     * @return \Illuminate\Http\Response|array|\App\Http\Resources\MachineInventory\DayEfficiencySnapResource
      */
     public function edit($id, Request $request)
     {
         $fields = json_decode($request->fields);
 
+        // if (DayEfficiencySnap::hasSnapShot((int)$fields->unit_id, Carbon::parse($fields->production_date))) {
+        //     return new DayEfficiencySnapResource(DayEfficiencySnap::getSnapShotWithDetails((int)$fields->unit_id, Carbon::parse($fields->production_date)));
+        // }
         $data = $this->line_target_data($fields);
 
         $data2 = $this->_line_target_data_new($fields);
@@ -295,6 +299,7 @@ class DayEfficiencyController extends Controller
             // dd($styles[$item['stl_id']]);
             // dd($line_loading_plan[$item['hr_line_id']]);
             // dump($line_loading_plan);
+            $item['id'] = isset($pts[$item['hr_line_id']]) ? $pts[$item['hr_line_id']]->id : null;
             $item['plan_target_efficiency'] = isset($line_loading_plan[$item['hr_line_id']]) ? (float)$line_loading_plan[$item['hr_line_id']]->plan_eff : 0;
             $item['hour'] = isset($pts[$item['hr_line_id']]) ? $pts[$item['hr_line_id']]->hour : 0;
             $item['number_worker'] = isset($pts[$item['hr_line_id']]) ? $pts[$item['hr_line_id']]->number_worker : 0;

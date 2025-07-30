@@ -109,24 +109,24 @@ class SampleDailyProductionController extends Controller
                 $line = line_by_id();
                 $color = material_color_by_id();
 
-                $ignoreLines = [];
-                // as on current date it is not permitted to update record on daily production entry screen
-                if ($request->production_date == Carbon::now()->format('Y-m-d')) {
-                    $ignoreLines[] = 480; // 23
-                    // $ignoreLines[] = 471;
-                    $ignoreLines[] = 431; // 22
-                    $ignoreLines[] = 430; // 21
-                    $ignoreLines[] = 369;
-                }
-                if (!auth()->user()->hasPermissionTo('Special Production Entry', 'web')) {
-                    $ignoreLines[] = 480;
-                    // $ignoreLines[] = 471;
-                    $ignoreLines[] = 431;
-                    $ignoreLines[] = 430;
-                    $ignoreLines[] = 369;
-                }
+                // $ignoreLines = [];
+                // // as on current date it is not permitted to update record on daily production entry screen
+                // if ($request->production_date == Carbon::now()->format('Y-m-d')) {
+                //     // $ignoreLines[] = 480; // 23
+                //     // // $ignoreLines[] = 471;
+                //     // $ignoreLines[] = 431; // 22
+                //     // $ignoreLines[] = 430; // 21
+                //     // $ignoreLines[] = 369;
+                // }
+                // if (!auth()->user()->hasPermissionTo('Special Production Entry', 'web')) {
+                //     $ignoreLines[] = 480;
+                //     // $ignoreLines[] = 471;
+                //     $ignoreLines[] = 431;
+                //     $ignoreLines[] = 430;
+                //     $ignoreLines[] = 369;
+                // }
 
-                $ignoreLines = array_unique($ignoreLines);
+                // $ignoreLines = array_unique($ignoreLines);
 
                 $todaysProduction = DB::table('daily_productions as p')
                                         ->select('p.id', 'p.hr_unit_id', 't.hr_line_id', 'p.stl_id', 'p.order_id',
@@ -138,9 +138,9 @@ class SampleDailyProductionController extends Controller
                                         ->where('p.prod_unit_id', $request->unit_id)
                                         ->where('p.mr_operation_type_id', $oprId);
 
-                if (count($ignoreLines) > 0) {
-                    $todaysProduction = $todaysProduction->whereNotIn('t.hr_line_id', $ignoreLines);
-                }
+                // if (count($ignoreLines) > 0) {
+                //     $todaysProduction = $todaysProduction->whereNotIn('t.hr_line_id', $ignoreLines);
+                // }
 
                 if (isset($request->floors) && count($request->floors) > 0) {
                     if (!in_array('all', $request->floors)) {
@@ -209,9 +209,9 @@ class SampleDailyProductionController extends Controller
                 }
                 // dd($sewing_wash_production_data);
 
-                if (count($ignoreLines) > 0) {
-                    $getDailyProductionAllData = $getDailyProductionAllData->whereNotIn('t.hr_line_id', $ignoreLines);
-                }
+                // if (count($ignoreLines) > 0) {
+                //     $getDailyProductionAllData = $getDailyProductionAllData->whereNotIn('t.hr_line_id', $ignoreLines);
+                // }
 
                 if (isset($request->floors) && count($request->floors) > 0) {
                     if (!in_array('all', $request->floors)) {
@@ -269,7 +269,7 @@ class SampleDailyProductionController extends Controller
                     }
                 }
 
-                $protectedLines = array_merge($outSideLines, $ignoreLines); // contains outside line and ignore lines like 21 of MBM and 29 of CEIL
+                $protectedLines = array_merge($outSideLines, []); // contains outside line and ignore lines like 21 of MBM and 29 of CEIL
 
                 $target = DB::table('pt_sewing_daily_line_targets')
                                 ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty')

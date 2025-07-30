@@ -1402,12 +1402,12 @@ export default {
                 'type': 2,
                 'costing_smv': this.new_format.summary.stl_smv,
                 'sewing_smv': this.new_format.summary.production_smv,
-                'plan_manpower': this.new_format.summary.number_worker,
-                'plan_target': this.new_format.summary.plan_target,
+                'plan_manpower': this.totalNumberWorker2(this.new_format.data, false),
+                'plan_target': this.totalPlanTarget2(this.new_format.data, false),
                 // 'plan_working_hour': this.new_format.summary.plan_man_hrs,
-                'plan_man_hour': this.summary.plan_man_hrs,
+                'plan_man_hour': this.totalPlanManHrs2(this.new_format.data, false),
                 'costing_sah': this.new_format.summary.costing_sah,
-                'plan_sah': this.new_format.summary.plan_sah,
+                'plan_sah': this._totalPlanSah2(this.new_format.data, false),
                 'plan_target_efficiency': this.new_format.summary.plan_efficiency,
                 'precost_cm': this.totalCM2(this.new_format.data, false).toFixed(4),
                 'manpower': this.totalMO2(this.new_format.data, false),
@@ -1430,7 +1430,7 @@ export default {
                 // 'profit_vs_loss': this.totalProfitLoss2(this.new_format.data, false).toFixed(2),
                 'profit_vs_loss': (this.totalLineEarnPerCpm2(this.new_format.data, false) - (this.totalDayManHour2(this.new_format.data, false) * this.new_format.data[0][0].cpm * 60)).toFixed(2)
             })
-            // console.log(data);
+            // console.log(this.insertableDataset);
             // console.table(this.insertableDataset);
         },
         getPlanEffi(item) {

@@ -54,7 +54,7 @@ class DayEfficiencyController extends Controller
         return ['old_format' => $data, 'new_format' => $data2];
     }
 
-    private function _sewingWips($fields)
+    private function _sewingWips($fields, $line_loading_plan)
     {
         // $smvJsonKeys = [1 => '$.mbm', 2 => '$.ceil', 3 => '$.aql'];
         // $smvProdCase = collect($smvJsonKeys)->map(function ($key, $unit) {
@@ -126,7 +126,7 @@ class DayEfficiencyController extends Controller
                                 // ])
                                 // ->where('p.po_no', 300114541932)
                                 // ->where('dp.po_id', 26407)
-                                // ->where('pt.hr_line_id', 430)
+                                // ->where('pt.hr_line_id', 233)
                                 // ->whereIn('dp.po_id', [43225, 43226, 44556, 44557, 44978])
                                 // ->whereNotIn('dp.po_id', $poIds)
                                 ->orderBy('h.serial','asc')
@@ -208,8 +208,49 @@ class DayEfficiencyController extends Controller
 
         $stlIds = $data->pluck("stl_id")->unique()->toArray();
         $ordIds = $data->pluck("order_id")->unique()->toArray();
+        $lineIds = $data->pluck("hr_line_id")->unique()->toArray();
+
+        $lineIds = DB::table("hr_line")
+            ->select('hr_line_id')
+            ->where('hr_line_unit_id', $fields->unit_id)
+            ->where('opr_id', LINE::OPR_SEWING)
+            ->get()->pluck('hr_line_id')->toArray();
+        // dd($lineIds);
         // dd(in_array(19767, $ordIds));
         $unitId = $fields->unit_id; // Default to 1 if not set
+
+        $pts = DB::table("pt_sewing_daily_line_targets as p")
+            ->where('hr_unit_id', $unitId)
+            ->where('production_date', $productionDate)
+            ->whereIn('hr_line_id', $lineIds)->get()->keyBy('hr_line_id');
+
+        $line_loading_plan = DB::table("line_loading_plan_edge as p")
+                                ->select("p.line_id",
+                                                "p.line", 
+                                                // "p.order_no", 
+                                                DB::raw("GROUP_CONCAT(DISTINCT p.order_no SEPARATOR ', ') as orders"),
+                                                // "p.style_no", 
+                                                DB::raw("GROUP_CONCAT(DISTINCT p.style_no SEPARATOR ', ') as styles"),
+                                                // "p.po_no", 
+                                                DB::raw("GROUP_CONCAT(DISTINCT p.po_no SEPARATOR ', ') as pos"),
+                                                // "p.color_name", 
+                                                DB::raw("GROUP_CONCAT(DISTINCT p.color_name SEPARATOR ', ') as colors"),
+                                                // DB::raw("AVG(p.manpower) as manpower"), 
+                                                DB::raw("AVG(p.plan_eff) as plan_eff"), 
+                                                // DB::raw("AVG(p.cm) as cm"), 
+                                                "t.plan_date",
+                                                // DB::raw("SUM(t.plan_target) as plan_target")
+                                                )
+                                ->leftJoin("line_loading_target_edge as t", "t.line_loading_id", "p.id")
+                                ->where("p.unit_id", $unitId)
+                                ->where("p.plan_month_year", Carbon::parse($productionDate)->format('Y-m'))
+                                ->where('t.plan_date', $productionDate)
+                                ->whereIn("p.line_id", $lineIds)
+                                ->groupBy('line_id')
+                                ->get()->keyBy('line_id');
+
+
+        // dump($pts);
 
         $smvJsonKeys = [1 => '$.mbm', 2 => '$.ceil', 3 => '$.aql'];
 
@@ -249,20 +290,43 @@ class DayEfficiencyController extends Controller
             ->whereIn("o.order_id", $ordIds)->get()->keyBy("order_id");
 
             // dd($orders[19767]);
-        return $data->map(function ($item) use ($styles, $orders) {
+        return $data->map(function ($item) use ($styles, $orders, $pts, $line_loading_plan) {
+            // dd($pts);
             // dd($styles[$item['stl_id']]);
+            // dd($line_loading_plan[$item['hr_line_id']]);
+            // dump($line_loading_plan);
+            $item['plan_target_efficiency'] = isset($line_loading_plan[$item['hr_line_id']]) ? (float)$line_loading_plan[$item['hr_line_id']]->plan_eff : 0;
+            $item['hour'] = isset($pts[$item['hr_line_id']]) ? $pts[$item['hr_line_id']]->hour : 0;
+            $item['number_worker'] = isset($pts[$item['hr_line_id']]) ? $pts[$item['hr_line_id']]->number_worker : 0;
+            $item['plan_target'] = isset($pts[$item['hr_line_id']]) ? $pts[$item['hr_line_id']]->plan_target : 0;
+            $item['plan_man_w_h'] = $item['number_worker'] * $item['hour'];
+            $item['plan_sah'] = $item['plan_target_efficiency'] > 0 ? round(($item['plan_target_efficiency'] / 100) * ($item['number_worker'] * $item['hour']), 2) : 0;
+            $item['mo'] = $pts[$item['hr_line_id']] ? $pts[$item['hr_line_id']]->mo : 0;
+            $item['helper'] = $pts[$item['hr_line_id']] ? $pts[$item['hr_line_id']]->helper : 0;
+            $item['iron_man'] = $pts[$item['hr_line_id']] ? $pts[$item['hr_line_id']]->iron_man : 0;
+            $item['total_man_hrs'] = $pts[$item['hr_line_id']] ? $pts[$item['hr_line_id']]->total_man_hrs : 0;
+
+            $item['total_man_power'] = ($item['mo'] + $item['helper'] + $item['iron_man']);
+            $item['plan_vs_present_manpower'] = $item['number_worker'] - $item['total_man_power'];
+            $item['avg_w_h'] = $item['total_man_power'] > 0 ? $item['total_man_hrs'] / $item['total_man_power'] : 0;
+            $item['day_working_hour'] = $item['total_man_power'] > 0 ? $item['total_man_hrs'] / $item['total_man_power'] : 0;
+            $item['day_working_hour_centicimal'] = $item['day_working_hour'];
+            // DB::raw('(a.number_worker - (a.mo+a.helper+a.iron_man)) as plan_vs_present_manpower'),
+                // DB::raw('(a.mo+a.helper+a.iron_man) as total_man_power'),
+                // DB::raw("ROUND(a.total_man_hrs / NULLIF(a.mo+a.helper+a.iron_man, 0), 2) as avg_w_h"),
+
             $item['production_smv'] = isset($styles[$item['stl_id']]) ? $styles[$item['stl_id']]->production_smv : 0;
             $item['stl_smv'] = isset($styles[$item['stl_id']]) ? $styles[$item['stl_id']]->stl_smv : 0;
             $item['prd_type_name'] = isset($styles[$item['stl_id']]) ? $styles[$item['stl_id']]->prd_type_name : '';
             $item['agent_fob'] = isset($orders[$item['order_id']]) ? $orders[$item['order_id']]->agent_fob : '';
             $item['cm'] = isset($orders[$item['order_id']]) ? $orders[$item['order_id']]->cm : '';
 
+            // dd($item);
             return $item;
         })->groupBy('line_serial');
         // dd($styles, $data);
 
     }
-
     private function line_target_data($fields)
     {
         $startOfTheMonth = Carbon::parse($fields->production_date)->startOfMonth()->format('Y-m-d');
@@ -351,6 +415,8 @@ class DayEfficiencyController extends Controller
             ->orderBy('c.serial', 'ASC')
             // ->where('e.stl_id', 1890)
             ->get();
+
+        // dd($query);
 
         $dayProductionLines = $query->pluck('hr_line_id')->unique()->values()->toArray();
 
@@ -1009,16 +1075,16 @@ class DayEfficiencyController extends Controller
                 DB::raw('(a.mo+a.helper+a.iron_man) as total_man_power'),
                 DB::raw("ROUND(a.total_man_hrs / NULLIF(a.mo+a.helper+a.iron_man, 0), 2) as avg_w_h"),
                 // DB::raw("((SUM(d.prod_qty) * ($smvProdCaseSql)) / 60) / NULLIF(a.total_man_hrs, 0) * 100 as efficiency")
-                DB::raw('(plan_target) as plan_target'),
+                DB::raw('(a.plan_target) as plan_target'),
                 DB::raw("ROUND(a.number_worker * COALESCE(a.hour, 0), 2) as plan_man_w_h"),
                 // DB::raw("((plan_target*($smvProdCaseSql))/60) as plan_sah"),
                 DB::raw("ROUND(AVG($smvProdCaseSql), 2) as plan_smv"),
                 // DB::raw("((plan_target*AVG($smvProdCaseSql))/60) as plan_sah"),
                 // DB::raw("AVG((plan_target*($smvProdCaseSql))/60) as plan_sah"),
-                DB::raw("ROUND(AVG(CASE WHEN $smvProdCaseSql > 0 THEN (plan_target * ($smvProdCaseSql)) / 60 ELSE NULL END), 2) as plan_sah"),
+                DB::raw("ROUND(AVG(CASE WHEN $smvProdCaseSql > 0 THEN (a.plan_target * ($smvProdCaseSql)) / 60 ELSE NULL END), 2) as plan_sah"),
                 DB::raw("ROUND((AVG(CASE 
                         WHEN $smvProdCaseSql > 0 
-                        THEN (plan_target * ($smvProdCaseSql)) / 60 
+                        THEN (a.plan_target * ($smvProdCaseSql)) / 60 
                         ELSE NULL 
                     END) / NULLIF(a.number_worker * COALESCE(a.hour, 0), 0)
                 ) * 100, 2) as plan_efficiency"),
@@ -1041,7 +1107,7 @@ class DayEfficiencyController extends Controller
             ->where('a.production_date', $fields->production_date)
             ->where('a.hr_unit_id', $fields->unit_id)
             // ->where('a.production_date', $endDate)
-            // ->where('a.hr_line_id', 359) // 359
+            // ->where('a.hr_line_id', 233) // A02
             // ->where('l.hr_line_name', '1')
             // ->whereIn('a.hr_unit_id', [2])
             ->where('a.hour', '>', 0)
@@ -1109,6 +1175,11 @@ class DayEfficiencyController extends Controller
 
         // dd($lineNDateWiseSMVs);
 
+        $lineIds = DB::table("hr_line")
+            ->select('hr_line_id')
+            ->where('hr_line_unit_id', $fields->unit_id)
+            ->where('opr_id', LINE::OPR_SEWING)
+            ->get()->pluck('hr_line_id')->toArray();
         // introducing plan 
         $line_loading_plan = DB::table("line_loading_plan_edge as p")
                                 ->select("p.line_id",
@@ -1125,15 +1196,17 @@ class DayEfficiencyController extends Controller
                                                 DB::raw("AVG(p.plan_eff) as plan_eff"), 
                                                 // DB::raw("AVG(p.cm) as cm"), 
                                                 "t.plan_date",
-                                                // DB::raw("SUM(t.plan_target) as plan_target")
+                                                DB::raw("SUM(t.plan_target) as plan_target")
                                                 )
                                 ->leftJoin("line_loading_target_edge as t", "t.line_loading_id", "p.id")
                                 ->where("p.unit_id", $fields->unit_id)
                                 ->where("p.plan_month_year", Carbon::parse($fields->production_date)->format('Y-m'))
                                 ->where('t.plan_date', $fields->production_date)
-                                ->whereIn("p.line_id", $productionData->pluck('hr_line_id')->unique())
+                                ->whereIn("p.line_id", $lineIds)
                                 ->groupBy('line_id')
                                 ->get()->keyBy('line_id');
+
+        // dd($line_loading_plan);
 
         // dump($line_loading_plan->avg('plan_eff'));
 
@@ -1153,7 +1226,7 @@ class DayEfficiencyController extends Controller
 
         $poIds = null_clean_array($productionData->pluck('po_id')->unique()->toArray());
 
-        $prevData = $this->_sewingWips($fields);
+        $prevData = $this->_sewingWips($fields, $line_loading_plan);
 
         $productionData = $productionData->where('status', 'Out')->map(function ($item) use ($todaysLineInput, $fields, $lineNDateWiseSMVs, $productionByLine, $cpm, $lineWisePOQty, $line_loading_plan, &$lineSah, &$lineManHrs, &$costingSah) {
             $item->_serial = 1;
@@ -1447,106 +1520,117 @@ class DayEfficiencyController extends Controller
         //     return $merged->values();
         // });
 
-        $allKeys = collect($productionData)->keys()->merge(collect($prevData)->keys())->unique();
+        // $allKeys = collect($productionData)->keys()->merge(collect($prevData)->keys())->unique();
 
-        $mergedProductionData = $allKeys->mapWithKeys(function ($key) use ($productionData, $prevData, $cpm) {
-            $current = collect($productionData[$key] ?? [])->keyBy('lp_key');
-            $prev    = collect($prevData[$key] ?? [])->keyBy('lp_key');
+        // $mergedProductionData = $allKeys->mapWithKeys(function ($key) use ($productionData, $prevData, $cpm) {
+        //     $current = collect($productionData[$key] ?? [])->keyBy('lp_key');
+        //     $prev    = collect($prevData[$key] ?? [])->keyBy('lp_key');
 
-            // Pick a prototype row for filling attributes (from current if available, else first prev)
-            $prototype = $current->first() ?? $prev->first() ?? [];
-
-            // Stuff missing attributes into prev
-            $prev = $prev->map(function ($item) use ($prototype, $cpm) {
-                foreach ($prototype as $attr => $value) {
-                    if (!isset($item[$attr])) {
-                        $item[$attr] = $value;
-                    }
-                }
-                // Force overwrite for some fields
-                // $item['day_working_hour']     = 0;
-                $item['cpm']                 = $cpm;
-                if ($item['_serial'] == 2) { // AS THERE IS NOT PRODUCTION ON THE GIVEN DATE THE FOLLOWING ARE MARKED AS ZERO
-                    // dd($item['cm']);
-                    $item['cm']                  = (float)$item['cm'];
-                    $item['in_d_p_prod_qty']     = 0;
-                    $item['achieved_efficiency'] = 0;
-                    // $item['line_earn_as_per_cm'] = 0;
-                    // $item['profit_loss']         = 0;
-                    $item['input']               = 0;
-                    $item['output']              = 0;
-                    $item['out_d_p_prod_qty'] = 0;
-                    $item['line_cost_as_per_cm'] = 0;
-                    $item['line_earn_as_per_cm'] = 0;
-                    $item['profit_loss'] = 0;
-                }
-                return $item;
-            });
-
-            // Merge current and prev by lp_key
-            $merged = $prev->map(function ($p) use ($current) {
-                $p["cm"] = (float)$p["cm"];
-                // dd((float)$p["cm"]);
-                return $current->has($p['lp_key'])
-                    ? array_merge($current[$p['lp_key']], [
-                        'total_reject' => $p['total_reject'] ?? 0,
-                        'wip'          => $p['wip'] ?? 0,
-                        'cm'           => (float)$p['cm'] ?? 0
-                    ])
-                    : $p; // Keep prev-only rows
-            })->union($current); // Add current-only rows
-
-            return [$key => $merged->values()];
-        });
-
-        $productionData = $mergedProductionData;
-
-
-        // $allKeys = $productionData->keys()->union($prevData->keys());
-
-        // $productionData = $allKeys->mapWithKeys(function ($key) use ($productionData, $prevData) {
-        //     $current = collect($productionData->get($key, []))->keyBy('lp_key');
-        //     $prev    = collect($prevData->get($key, []))->keyBy('lp_key');
-
-        //     // Pick a prototype row to stuff missing attributes
+        //     // Pick a prototype row for filling attributes (from current if available, else first prev)
         //     $prototype = $current->first() ?? $prev->first() ?? [];
 
-        //     // Stuff prev items with attributes that only exist on the current (or prototype/defaults)
-        //     $prev = $prev->map(function ($item) use ($prototype) {
-        //         // If you want to keep your explicit list, replace this with the long assignment block you had.
-        //         // array_merge keeps prev's values, prototype fills the missing ones.
-        //         $item = array_merge($prototype, $item);
-
-        //         // And force the fields you always want to zero-out / override:
-        //         $item['in_d_p_prod_qty']        = 0;
-        //         $item['achieved_efficiency']    = 0;
-        //         $item['line_earn_as_per_cm']    = 0;
-        //         $item['single_item_man_hrs']    = 0;
-        //         $item['line_cost_as_per_cm']    = 0;
-        //         $item['profit_loss']            = 0;
-        //         $item['sewing_start_date']      = 0;
-        //         $item['running_days']           = 0;
-        //         $item['input']                  = 0;
-        //         $item['output']                 = 0;
-        //         $item['out_d_p_prod_qty']       = 0;
-        //         $item['d_prod_date']            = '';
-        //         // ... add the rest of your enforced fields here if needed
-
+        //     // Stuff missing attributes into prev
+        //     $prev = $prev->map(function ($item) use ($prototype, $cpm) {
+        //         foreach ($prototype as $attr => $value) {
+        //             if (!isset($item[$attr])) {
+        //                 $item[$attr] = $value;
+        //             }
+        //         }
+        //         // Force overwrite for some fields
+        //         // $item['day_working_hour']     = 0;
+        //         $item['cpm']                 = $cpm;
+        //         if ($item['_serial'] == 2) { // AS THERE IS NOT PRODUCTION ON THE GIVEN DATE THE FOLLOWING ARE MARKED AS ZERO
+        //             // dd($item['cm']);
+        //             $item['cm']                  = (float)$item['cm'];
+        //             $item['in_d_p_prod_qty']     = 0;
+        //             $item['achieved_efficiency'] = 0;
+        //             // $item['line_earn_as_per_cm'] = 0;
+        //             // $item['profit_loss']         = 0;
+        //             $item['input']               = 0;
+        //             $item['output']              = 0;
+        //             $item['out_d_p_prod_qty'] = 0;
+        //             $item['line_cost_as_per_cm'] = 0;
+        //             $item['line_earn_as_per_cm'] = 0;
+        //             $item['profit_loss'] = 0;
+        //         }
         //         return $item;
         //     });
 
-        //     // Merge by lp_key (take current, but override reject/wip from prev)
+        //     // Merge current and prev by lp_key
         //     $merged = $prev->map(function ($p) use ($current) {
+        //         $p["cm"] = (float)$p["cm"];
+        //         // dd((float)$p["cm"]);
         //         return $current->has($p['lp_key'])
         //             ? array_merge($current[$p['lp_key']], [
         //                 'total_reject' => $p['total_reject'] ?? 0,
         //                 'wip'          => $p['wip'] ?? 0,
+        //                 'cm'           => (float)$p['cm'] ?? 0
         //             ])
-        //             : $p; // prev-only rows should stay
-        //     })->union($current); // keep any extra current rows
+        //             : $p; // Keep prev-only rows
+        //     })->union($current); // Add current-only rows
 
         //     return [$key => $merged->values()];
         // });
+
+        // $productionData = $mergedProductionData;
+
+
+        $allKeys = $productionData->keys()->union($prevData->keys());
+        $allKeys2 = $productionData->keys()
+            ->merge($prevData->keys())
+            ->unique()
+            ->sort()
+            ->values();
+        // dd($productionData->keys(), $prevData->keys(), $allKeys, $allKeys2);
+
+        $productionData = $allKeys2->mapWithKeys(function ($key) use ($productionData, $prevData, $line_loading_plan) {
+            $current = collect($productionData->get($key, []))->keyBy('lp_key');
+            $prev    = collect($prevData->get($key, []))->map(function ($item) use ($line_loading_plan) {
+                if (isset($line_loading_plan[$item['hr_line_id']])) {
+                    $item['plan_target'] = $line_loading_plan[$item['hr_line_id']]->plan_target;
+                }
+                return $item;
+            })->keyBy('lp_key');
+
+            // Pick a prototype row to stuff missing attributes
+            $prototype = $current->first() ?? $prev->first() ?? [];
+
+            // Stuff prev items with attributes that only exist on the current (or prototype/defaults)
+            $prev = $prev->map(function ($item) use ($prototype) {
+                // If you want to keep your explicit list, replace this with the long assignment block you had.
+                // array_merge keeps prev's values, prototype fills the missing ones.
+                $item = array_merge($prototype, $item);
+
+                // And force the fields you always want to zero-out / override:
+                $item['in_d_p_prod_qty']        = 0;
+                $item['achieved_efficiency']    = 0;
+                $item['line_earn_as_per_cm']    = 0;
+                $item['single_item_man_hrs']    = 0;
+                $item['line_cost_as_per_cm']    = 0;
+                $item['profit_loss']            = 0;
+                $item['sewing_start_date']      = 0;
+                $item['running_days']           = 0;
+                $item['input']                  = 0;
+                $item['output']                 = 0;
+                $item['out_d_p_prod_qty']       = 0;
+                $item['d_prod_date']            = '';
+                // ... add the rest of your enforced fields here if needed
+
+                return $item;
+            });
+
+            // Merge by lp_key (take current, but override reject/wip from prev)
+            $merged = $prev->map(function ($p) use ($current) {
+                return $current->has($p['lp_key'])
+                    ? array_merge($current[$p['lp_key']], [
+                        'total_reject' => $p['total_reject'] ?? 0,
+                        'wip'          => $p['wip'] ?? 0,
+                    ])
+                    : $p; // prev-only rows should stay
+            })->union($current); // keep any extra current rows
+
+            return [$key => $merged->values()];
+        });
 
         return [
             'summary' => [

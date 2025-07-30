@@ -16,59 +16,101 @@ class DataImport implements ToCollection, WithHeadingRow
         $rows = json_decode(json_encode($rows));
         // dd($rows);
         $hr_units = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->get()->keyBy('hr_unit_id');
-        
+        $product_ids = collect($rows)->pluck('product_id');
+        $products = DB::table('pms.products')->whereIn('id', $product_ids)->get()->keyBy('id');
         foreach ($rows as $row) {            
-            if($row->associate_id){
+            if($row->subject_id && $row->product_id && $row->major_code && $row->minor_code){
+                if($row->type == 'floor'){
+                    $subject_type = 'App\Models\Hr\Floor';
+                } else if($row->type == 'employee'){
+                    $subject_type = 'App\Models\Employee';
+                }
                 // dd($row->associate_id);
-                $user = Employee::where('associate_id', $row->associate_id)->first();
+                // $user = Employee::where('associate_id', $row->associate_id)->first();
                 $code = $row->major_code.$row->minor_code;
                 $unit = $hr_units[$row->unit_id]->hr_unit_short_name;
                 $count_batch = FixedAssetBatch::where('batch','LIKE',"%".$code."%")->count();
                 $batchStartNo = ($count_batch+1);
                 $batchNo =  $unit.'-'.$code.'-'.date('ymd').'-'.$batchStartNo;
                 // dd($batchStartNo);
-                $cost_center = DB::table('pms.cost_centres')->where('hr_unit_id', $row->unit_id)->where('hr_department_id', $row->department_id)->first();
-                if($user && $cost_center){
+                $cost_center = NULL;
+                if(isset($row->unit_id) && isset($row->department_id)){
+                    $cost_center = DB::table('pms.cost_centres')->where('hr_unit_id', $row->unit_id)->where('hr_department_id', $row->department_id)->first()->id;
+                }
+                $product_info = $products[$row->product_id];
+                $expense_account_id = $product_info->asset_dep_exp_account_id ?? $product_info->expense_account_id;
+                $accumulated_account_id = $product_info->asset_acc_dep_account_id;
+                $cwip_account_id = $product_info->cwip_asset_account_id;
+                $asset_account_id = $product_info->asset_account_id;
+                $description = NULL;
+                if(isset($row->expense_account_id)){
+                    $expense_account_id = $row->expense_account_id;
+                }
+                if(isset($row->accumulated_account_id)){
+                    $accumulated_account_id = $row->accumulated_account_id;
+                }
+                if(isset($row->cwip_account_id)){
+                    $cwip_account_id = $row->cwip_account_id;
+                }
+                if(isset($row->asset_account_id)){
+                    $asset_account_id = $row->asset_account_id;
+                }
+                if(isset($row->description)){
+                    $description = $row->description;
+                }
+                if(isset($row->model_no)){
+                    $description .= ' Model: '. $row->model_no;
+                }
+                if(isset($row->brand)){
+                    $description = ' Brand: '.$row->brand;
+                }
+                
+                // if($user && $cost_center){
                     // dd($row->associate_id, $user->id);
                     $purchase_date = Date::excelToDateTimeObject($row->purchase_date)->format('Y-m-d');
                     $assign_date = Date::excelToDateTimeObject($row->assign_date)->format('Y-m-d');
                     $qry = new FixedAssetBatch;
-                    $qry->product_id  = $row->product_id;
-                    $qry->subject_type = 'App\Models\Employee';
-                    $qry->subject_id = $user->as_id;
+                    $qry->product_id  = $row->product_id;//
+                    $qry->subject_type = $subject_type;//
+                    $qry->subject_id = $row->subject_id;//
                     $qry->requisition_delivery_item_id = 0;
                     $qry->created_by = auth()->user()->id;
-                    $qry->description = $row->description;
-                    $qry->purchase_date = $purchase_date;
-                    $qry->assign_date = $assign_date;
-                    $qry->depreciation_start_date = $assign_date;
-                    $qry->vendor = $row->vendor;
-                    $qry->serial_number = $row->serial_number;
+                    $qry->description = $description;//
+                    $qry->purchase_date = $purchase_date;//
+                    $qry->assign_date = $assign_date;//
+                    $qry->depreciation_start_date = $assign_date;//
+                    $qry->vendor = isset($row->vendor) ?? NULL;
+                    $qry->serial_number = $row->serial_number;//
                     $qry->batch = $batchNo;
-                    $qry->cost_centre_id = $cost_center->id;
-                    $qry->depreciation_rate = $row->depreciation_rate;
-                    $qry->expense_account_id = $row->expense_account_id;
-                    $qry->accumulated_account_id = $row->accumulated_account_id;
-                    $qry->cwip_account_id = $row->cwip_account_id;
-                    $qry->asset_account_id = $row->asset_account_id;
+                    $qry->cost_centre_id = $row->cost_centre_id ?? $cost_center;//
+                    $qry->depreciation_rate = $row->depreciation_rate;//
+
+                    $qry->expense_account_id = $expense_account_id;
+                    $qry->accumulated_account_id = $accumulated_account_id;
+                    $qry->cwip_account_id = $cwip_account_id;
+                    $qry->asset_account_id = $asset_account_id;
+
                     $qry->depreciation_method_id = 1;
-                    $qry->unit_id = $row->unit_id;
-                    $qry->product_unit_id = 12;
-                    $qry->qty = 1;
-                    $qry->value = $row->price;
-                    $qry->price = $row->price;
-                    $qry->hr_location_id = 7;
-                    $qry->version = $row->version;
-                    $qry->invoice_number = $row->invoice_number;
+                    $qry->unit_id = $row->unit_id;//
+                    $qry->product_unit_id = $row->product_unit_id;//
+                    $qry->qty =$row->qty;//
+                    $qry->value = $row->price;//
+                    $qry->price = $row->price;//
+                    $qry->hr_location_id = $row->hr_location_id;//
+                    $qry->version = isset($row->version) ?? NULL;
+                    $qry->invoice_number = isset($row->invoice_number) ?? NULL;
                     $qry->save();
+
+                    for($qi = 1; $qi <= $row->qty; $qi++){
+                        $fabi = new FixedAssetBatchItem;
+                        $fabi->fixed_asset_batch_id = $qry->id;
+                        $fabi->asset_code = $code . '-' . ($batchStartNo * 100000 + $qi);
+                        $fabi->asset_value = isset($row->unit_price) ? $row->unit_price : $row->price;
+                        $fabi->created_by = auth()->user()->id;
+                        $fabi->save();    
+                    }
                     
-                    $fabi = new FixedAssetBatchItem;
-                    $fabi->fixed_asset_batch_id = $qry->id;
-                    $fabi->asset_code = $code . '-' .$batchStartNo.str_pad(1, 5, '0', STR_PAD_LEFT);
-                    $fabi->asset_value = $row->price;
-                    $fabi->created_by = auth()->user()->id;
-                    $fabi->save();
-                }                   
+                // }
             }
         }
     }

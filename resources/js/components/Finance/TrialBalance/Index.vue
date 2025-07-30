@@ -271,23 +271,12 @@
                                   <!-- <td style="text-align: left;white-space: nowrap;">
                                                                         {{ data.code }}
                                                                     </td>  -->
-                                  <td
-                                    style="text-align: left; white-space: nowrap"
-                                    :style="
-                                      data.ledgers.length > 0 ? 'font-weight:bold;' : ''
-                                    "
-                                  >
-                                    {{ data.name }}
+                                  <td style="text-align: left; white-space: nowrap" :style="data.ledgers.length > 0 ? 'font-weight:bold;' : ''">{{ data.name }}</td>
+                                  <td style="text-align: right; white-space: nowrap">
+                                    {{ data.opening_balance > 0 ? numberFormat(data.opening_balance) : 0 }}
                                   </td>
                                   <td style="text-align: right; white-space: nowrap">
-                                    {{
-                                      data.opening_balance > 0 ? data.opening_balance : 0
-                                    }}
-                                  </td>
-                                  <td style="text-align: right; white-space: nowrap">
-                                    {{
-                                      data.opening_balance < 0 ? -data.opening_balance : 0
-                                    }}
+                                    {{ data.opening_balance < 0 ? numberFormat(-data.opening_balance) : 0 }}
                                   </td>
                                   <td style="text-align: right; white-space: nowrap">
                                     {{ numberFormat(data.debit) }}
@@ -296,14 +285,10 @@
                                     {{ numberFormat(data.credit) }}
                                   </td>
                                   <td style="text-align: right; white-space: nowrap">
-                                    {{
-                                      data.closing_balance > 0 ? data.closing_balance : 0
-                                    }}
+                                    {{ data.closing_balance > 0 ? numberFormat(data.closing_balance) : 0 }}
                                   </td>
                                   <td style="text-align: right; white-space: nowrap">
-                                    {{
-                                      data.closing_balance < 0 ? -data.closing_balance : 0
-                                    }}
+                                    {{ data.closing_balance < 0 ? numberFormat(-data.closing_balance) : 0 }}
                                   </td>
                                 </tr>
                               </template>

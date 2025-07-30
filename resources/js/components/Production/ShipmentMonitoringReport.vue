@@ -47,7 +47,7 @@
                         </div>
                     </div>
                     <div class="row" v-else>
-                        <div class="col-sm-12 p-0">
+                        <div class="col-sm-12 p-2">
                             <div class="row pt-2">
                                 <div class="col">
                                     <div class="form-group has-float-label">
@@ -106,7 +106,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-12 p-0">
+                        <div class="col-md-12 p-2">
                             <div class="panel">
                                 <div class="panel-body p-0" id="report-section">
                                     <div class="report-section-fixed pb-0">
@@ -124,6 +124,8 @@
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Color</th>
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">PO Ex-Fty</th>
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">PO Qty</th>
+                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Split PO</th>
+                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Split PO Qty</th>
                                                     <!-- <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Plan Qty</th> -->
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Cutting</th>
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Sewing</th>
@@ -143,6 +145,7 @@
                                                     <tr :key="`${i}_week`">
                                                         <td colspan="10"><strong style="font-size:14px;">Week {{ week.week_no }} ({{ week.start+' To '+week.end }})</strong></td>
                                                         <td style="text-align: center;"><strong>{{ weekTotalPoQty(week) }}</strong></td>
+                                                        <td colspan="2"></td>
                                                         <td style="text-align: center;"><strong>{{ weekTotalCutting(week) }}</strong></td>
                                                         <td style="text-align: center;"><strong>{{ weekTotalSewing(week) }}</strong></td>
                                                         <td style="text-align: center;"><strong>{{ weekTotalWash(week) }}</strong></td>
@@ -166,6 +169,8 @@
                                                         <td style="text-align: center;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 180px;">{{ po.clr_name }}</td>
                                                         <td style="text-align: center;white-space: nowrap;background: #daffda;">{{ po.po_ex_fty }}</td>
                                                         <td style="text-align: center;">{{ po.po_qty }}</td>
+                                                        <td style="text-align: center;">{{ po.ref_po_no }}</td>
+                                                        <td style="text-align: center;">{{ po.ref_po_qty }}</td>
                                                         <!-- <td style="text-align: center;">{{ po.target_qty }}</td> -->
                                                         <td style="text-align: center;">{{ po.cutting }}</td>
                                                         <td style="text-align: center;">{{ po.sewing }}</td>

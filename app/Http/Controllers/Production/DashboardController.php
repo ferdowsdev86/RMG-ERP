@@ -4407,6 +4407,7 @@ class DashboardController extends Controller
             ->leftJoin('mr_material_color as c','po.clr_id','c.clr_id')
             ->whereBetween('po.po_ex_fty', [$from_date, $to_date])
             ->where('o.unit_id', $unit_id)
+            ->where('po.po_qty','>',0)
             ->select('po.po_id','po.po_no','o.mr_buyer_b_id as b_id','po.po_qty','o.order_id',
             'o.order_code','o.order_qty','o.mr_style_stl_id as stl_id','po.clr_id',
             DB::raw("(CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name,' (',c.clr_addt_name,')') ELSE c.clr_name END) as clr_name"),

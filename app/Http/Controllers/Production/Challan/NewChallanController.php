@@ -859,7 +859,7 @@ class NewChallanController extends Controller
                     return (Object)[
                         'clr_id' => $data->pm_clr_id,
                         'art_id' => $data->article_id,
-                        'unit_id' => $request->to_unit_id
+                        'unit_id' => $request->to_unit
                     ];
                 })->values();
 
@@ -890,7 +890,7 @@ class NewChallanController extends Controller
                 {
                     foreach ($rolls as $key => $roll) {
                         $rollUpdate = FabricColorRoll::where('id',$roll->id)->update([
-                            'unit_id' =>  $request->to_unit_id, 'stl_id' => null,'order_id' => null,'po_id' => null,'act_width' => null,'act_yds' => null,
+                            'unit_id' =>  $request->to_unit, 'stl_id' => null,'order_id' => null,'po_id' => null,'act_width' => null,'act_yds' => null,
                             'shrinkage_group' => null,'shade' => null,'total_point' => null,'avg_point' => null,
                             'fabric_length' => null,'fp_status' => 0, 'fp_comment' => null,'fp_by' => null,
                             'fp_date' => null,'total_first_pt' => null,'total_second_pt' => null,'total_third_pt' => null,
@@ -899,7 +899,7 @@ class NewChallanController extends Controller
                             'declaration_weight' => null,'physical_weight' => null,'weight' => null,'weight_remarks' => null,
                             'fab_weight' => null,'weight_record_date' => null,'avg_shrinkage_length' => null,
                             'avg_shrinkage_width' => null,'binable' => 0,'remarks' => null,'wash_shrinkage_status' => 0,'gi_details_id' => null,
-                            'inspection_result_id' => $inspection_result_list[$request->to_unit_id][$roll->pm_clr_id.'_'.$roll->article_id]
+                            'inspection_result_id' => $inspection_result_list[$request->to_unit][$roll->pm_clr_id.'_'.$roll->article_id]
                         ]);
                         if($rollUpdate)
                         {
@@ -909,7 +909,7 @@ class NewChallanController extends Controller
                 }else{
 
                     $rollUpdate = FabricColorRoll::whereIn('id',collect($request->rolls)->pluck('id')->toArray())->update([
-                        'unit_id' => $request->to_unit_id,'inspection_result_id' => $inspection_result_list[$request->to_unit_id][$roll->pm_clr_id.'_'.$roll->art_id]]);
+                        'unit_id' => $request->to_unit,'inspection_result_id' => $inspection_result_list[$request->to_unit][$roll->pm_clr_id.'_'.$roll->art_id]]);
                     if($rollUpdate)
                     {
                         $roll_counter = count($request->rolls);

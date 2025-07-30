@@ -213,8 +213,8 @@
                                                                 <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ order.b_name }}</td>
                                                                 <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;overflow: hidden;text-overflow: ellipsis;max-width: 150px;white-space: nowrap;vertical-align: top;" :title="order.style_no">{{ order.style_no }}</td>
                                                                 <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ order.order_no }}</td>
-                                                                <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;white-space: nowrap;">{{ dateFormat(order.order_delivery_date) }}</td>
                                                                 <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;white-space: nowrap;">{{ months[parseInt(order.order_month) - 1]+'-'+order.order_year }}</td>
+                                                                <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;white-space: nowrap;">{{ dateFormat(order.order_delivery_date) }}</td>
                                                                 <td v-if="j===0" :rowspan="order.po_list.length" style="text-align: center;vertical-align: top;">{{ numberFormat(order.order_qty) }}</td>
                                                                 <td style="text-align: center;vertical-align: top;">{{ j+1 }}</td>
                                                                 <td style="text-align: center;vertical-align: top;white-space: nowrap;">{{ po.po_no }}</td>

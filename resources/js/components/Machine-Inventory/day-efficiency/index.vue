@@ -385,7 +385,7 @@
                                                     {{ item.efficiency_percentage??0 }}%
                                                 </td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'CPM ($)')).isVisible">
-                                                    {{ numberFormat(item.cpm, 2, '.', ',') }}
+                                                    {{ numberFormat(item.cpm, 3, '.', ',') }}
                                                 </td>
 
                                                 <td v-if="(availableColumn.find(({ name }) => name === 'Line Cost as per CPM')).isVisible"
@@ -424,12 +424,13 @@
                                         <td :colspan="isDownload ? '8' : '3'">&nbsp;</td>
                                         <td v-text="new_format.summary.stl_smv"></td>
                                         <td v-text="new_format.summary.production_smv"></td>
-                                        <td v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible" v-text="new_format.summary.number_worker"></td>
-                                        <td v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible" v-text="new_format.summary.plan_target"></td>
+                                        <td v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible" v-text="totalNumberWorker2(new_format.data)"></td>
+                                        <td v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible" v-text="totalPlanTarget2(new_format.data)"></td>
                                         <td v-text=""></td>
-                                        <td v-if="(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible" v-text="new_format.summary.plan_man_hrs"></td>
+                                        <td v-if="(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible" v-text="totalPlanManHrs2(new_format.data)"></td>
                                         <td v-if="(availableColumn.find(({ name }) => name === 'Costing SAH*')).isVisible" v-text="new_format.summary.costing_sah"></td>
-                                        <td v-if="(availableColumn.find(({ name }) => name === 'Plan SAH*')).isVisible" v-text="new_format.summary.plan_sah"></td>
+                                        <td v-if="(availableColumn.find(({ name }) => name === 'Plan SAH*')).isVisible" v-text="_totalPlanSah2(new_format.data)"></td>
+                                        <!-- <td v-text="totalPlanEfficiency2(new_format.data) + '%'"></td> -->
                                         <td v-text="new_format.summary.plan_efficiency + '%'"></td>
                                         <td v-text="totalCM2(new_format.data)"></td>
                                         <td v-text="totalMO2(new_format.data)"></td>
@@ -1401,12 +1402,12 @@ export default {
                 'type': 2,
                 'costing_smv': this.new_format.summary.stl_smv,
                 'sewing_smv': this.new_format.summary.production_smv,
-                'plan_manpower': this.new_format.summary.number_worker,
-                'plan_target': this.new_format.summary.plan_target,
+                'plan_manpower': this.totalNumberWorker2(this.new_format.data, false),
+                'plan_target': this.totalPlanTarget2(this.new_format.data, false),
                 // 'plan_working_hour': this.new_format.summary.plan_man_hrs,
-                'plan_man_hour': this.summary.plan_man_hrs,
+                'plan_man_hour': this.totalPlanManHrs2(this.new_format.data, false),
                 'costing_sah': this.new_format.summary.costing_sah,
-                'plan_sah': this.new_format.summary.plan_sah,
+                'plan_sah': this._totalPlanSah2(this.new_format.data, false),
                 'plan_target_efficiency': this.new_format.summary.plan_efficiency,
                 'precost_cm': this.totalCM2(this.new_format.data, false).toFixed(4),
                 'manpower': this.totalMO2(this.new_format.data, false),
@@ -1429,7 +1430,7 @@ export default {
                 // 'profit_vs_loss': this.totalProfitLoss2(this.new_format.data, false).toFixed(2),
                 'profit_vs_loss': (this.totalLineEarnPerCpm2(this.new_format.data, false) - (this.totalDayManHour2(this.new_format.data, false) * this.new_format.data[0][0].cpm * 60)).toFixed(2)
             })
-            // console.log(data);
+            // console.log(this.insertableDataset);
             // console.table(this.insertableDataset);
         },
         getPlanEffi(item) {
@@ -1884,7 +1885,8 @@ export default {
                 _data.map(d => {
                     // console.log(d)
                     if (d.cm != undefined) {
-                        cms += parseFloat(d.cm);
+                        // console.log(parseFloat(d.cm)??0)
+                        cms += isNaN(d.cm) || isNaN(parseFloat(d.cm)) ? 0 : parseFloat(d.cm);
                     }
 
                 })
@@ -1917,7 +1919,120 @@ export default {
 
             return cms;
         },
+        totalPlanEfficiency2(data, isNumberFormat = true) {
+            let sahs = this._totalPlanSah2(data, false);
+            let manHrs = this.totalPlanManHrs2(data, false);
 
+            let eff = manHrs > 0 ? (sahs / manHrs) * 100 : 0;
+
+            if (isNumberFormat) {
+                return this.numberFormat(eff, 2, '.', ',');
+            }
+
+            return eff;
+        },
+
+        _totalPlanSah2(data, isNumberFormat = true) {
+            let sahs = [];
+
+            data.map(_data => {
+                _data.map(d => {
+                    // console.log(d._serial + '<-serial = mo->' + d.mo)\
+                        // console.log(d)
+                    if (d.plan_sah != undefined) {
+                        sahs[d.hr_line_id] = parseFloat(d.plan_sah);
+                    }
+
+                })
+            });
+
+            // console.log(workers)
+            var res = sahs.reduce((accumulator, currentValue) => {
+                return accumulator + currentValue
+            }, 0);
+
+            if (isNumberFormat) {
+                return this.numberFormat(res, 2, '.', ',')
+            }
+
+            return res;
+        },
+        
+        totalPlanManHrs2(data, isNumberFormat = true) {
+            let manHrs = [];
+
+            data.map(_data => {
+                _data.map(d => {
+                    // console.log(d._serial + '<-serial = mo->' + d.mo)\
+                        // console.log(d)
+                    if (d.plan_man_w_h != undefined) {
+                        manHrs[d.hr_line_id] = parseFloat(d.plan_man_w_h);
+                    }
+
+                })
+            });
+
+            // console.log(workers)
+            var res = manHrs.reduce((accumulator, currentValue) => {
+                return accumulator + currentValue
+            }, 0);
+
+            if (isNumberFormat) {
+                return this.numberFormat(res, 0, '.', ',')
+            }
+
+            return res;
+        },
+
+        totalNumberWorker2(data, isNumberFormat = true) {
+            let workers = [];
+
+            data.map(_data => {
+                _data.map(d => {
+                    // console.log(d._serial + '<-serial = mo->' + d.mo)
+                    if (d.number_worker != undefined) {
+                        workers[d.hr_line_id] = parseFloat(d.number_worker);
+                    }
+
+                })
+            });
+
+            // console.log(workers)
+            var res = workers.reduce((accumulator, currentValue) => {
+                return accumulator + currentValue
+            }, 0);
+
+            if (isNumberFormat) {
+                return this.numberFormat(res, 0, '.', ',')
+            }
+
+            return res;
+        },
+
+        totalPlanTarget2(data, isNumberFormat = true) {
+            let targets = [];
+
+            data.map(_data => {
+                _data.map(d => {
+                    // console.log(d._serial + '<-serial = mo->' + d.mo)
+                    if (d.plan_target != undefined) {
+                        targets[d.hr_line_id] = parseFloat(d.plan_target);
+                    }
+
+                })
+            });
+
+            // console.log(targets)
+            var res = targets.reduce((accumulator, currentValue) => {
+                return accumulator + currentValue
+            }, 0);
+
+            if (isNumberFormat) {
+                return this.numberFormat(res, 0, '.', ',')
+            }
+
+            return res;
+        },
 
         totalMO2(data, isNumberFormat = true) {
             let mos = [];

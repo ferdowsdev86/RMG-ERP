@@ -385,7 +385,7 @@
                                                     {{ item.efficiency_percentage??0 }}%
                                                 </td>
                                                 <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'CPM ($)')).isVisible">
-                                                    {{ numberFormat(item.cpm, 2, '.', ',') }}
+                                                    {{ numberFormat(item.cpm, 3, '.', ',') }}
                                                 </td>
 
                                                 <td v-if="(availableColumn.find(({ name }) => name === 'Line Cost as per CPM')).isVisible"

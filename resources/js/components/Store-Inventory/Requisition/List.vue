@@ -150,6 +150,7 @@
                         You are changing delivery status of requisition number#{{ dsChange.requisition_no }}
                         <div class="row">
                             <div class="col-lg-12">
+                                <label class="font-weight-bold" v-if="dsInitial"><input type="radio" v-model="dsChange.val" :value="0"> Initial</label>
                                 <label class="font-weight-bold"><input type="radio" v-model="dsChange.val" :value="2"> Partial</label>
                                 <label class="font-weight-bold"><input type="radio" v-model="dsChange.val" :value="1"> Complete</label>
                             </div>
@@ -157,8 +158,8 @@
                     </v-card-title>
                     <v-card-actions>
                         <v-spacer></v-spacer>
-                        <v-btn class="btn btn-primary text-white" @click="deliveryStatusChangeModal = false">Cancel</v-btn>
-                        <v-btn class="btn btn-danger text-white" text @click="dsChangeConfirm">OK</v-btn>
+                        <v-btn class="btn btn-danger text-white" @click="deliveryStatusChangeModal = false">Cancel</v-btn>
+                        <v-btn class="btn btn-success text-white" text @click="dsChangeConfirm">OK</v-btn>
                         <v-spacer></v-spacer>
                     </v-card-actions>
                 </v-card>
@@ -194,6 +195,7 @@
                 filterInvoiceInput: "",
                 dialogDelete: false,
                 deliveryStatusChangeModal: false,
+                dsInitial: true,
                 dsChange: {
                     id: "",
                     val: ""
@@ -568,6 +570,14 @@
                     });
             },
             changeDeliveryStatus(data, k){
+                console.log(data);
+                this.dsChange = {
+                    id: "",
+                    val: ""
+                }
+                if(parseFloat(data.issue_qty) > 0){
+                    this.dsInitial = false;
+                }
                 this.deliveryStatusChangeModal = true;
                 this.dsChange.id = data.id;
                 this.dsChange.requisition_no = data.requisition_no;
@@ -578,13 +588,17 @@
                 try {
                     axios.post(this.url + "/store_inventory/requisition/update-delivery-status", {params: this.dsChange})
                     .then((rsp) => {
-                        if (rsp.data === 1) {
+                        console.log(rsp);
+                        if (rsp.data.sts === 'success') {
                             this.deliveryStatusChangeModal = false;
                             this.$refs.inside.reset();
-                            $.notify('Delivery status successfully updated', 'success');
-                        } else {
-                            $.notify('Unable to update the record', 'error');
+                            this.dsChange = {
+                                id: "",
+                                val: ""
+                            }
                         }
+                        
+                        $.notify(rsp.data.msg, rsp.data.sts);
                     });
                 } catch (e) {
                     console.log(e);

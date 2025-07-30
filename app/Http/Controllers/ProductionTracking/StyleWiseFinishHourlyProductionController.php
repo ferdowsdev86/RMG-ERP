@@ -900,7 +900,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
 
                 // calculate total IN and OUT
                 $totalInOut = DB::table("daily_productions as dp")
-                    ->select(DB::raw("CONCAT_WS('-', dp.stl_id, dp.status) as ss_key"), DB::raw("CONCAT_WS('-', dp.stl_id, dp.clr_id, dp.status) as scs_key"), DB::raw("SUM(dp.prod_qty) as total"))
+                    ->select(DB::raw("CONCAT_WS('-', dp.stl_id, dp.status) as ss_key"), DB::raw("CONCAT_WS('-', dp.stl_id, dp.clr_id, dp.status) as scs_key"), DB::raw("SUM(dp.prod_qty+dp.reject_qty) as total"))
                     ->leftJoin("pt_sewing_daily_line_targets as pt", "pt.id", "dp.pt_daily_line_target_id")
                     ->where("dp.stl_id", $request->stl_id)
                     ->when($colorCondition, function ($query) use ($request) {
@@ -915,7 +915,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
 
                 // Get Todays Productions
                 $todaysProduction = DB::table("daily_productions as dp")
-                    ->select(DB::raw("SUM(dp.prod_qty) as total"))
+                    ->select(DB::raw("SUM(dp.prod_qty+dp.reject_qty) as total"))
                     ->leftJoin("pt_sewing_daily_line_targets as pt", "pt.id", "dp.pt_daily_line_target_id")
                     ->where("dp.stl_id", $request->stl_id)
                     ->when($colorCondition, function ($query) use ($request) {
@@ -961,7 +961,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
             // 🔄 Get available PO-wise productionable quantity (In - Out)
             $availablePoData = DB::table("daily_productions as dp")
                 ->select(
-                    DB::raw("SUM(dp.prod_qty) as total"),
+                    DB::raw("SUM(dp.prod_qty+dp.reject_qty) as total"),
                     DB::raw("CONCAT_WS('-', pt.hr_line_id, dp.po_id, dp.status) as lps_key"),
                     "pt.hr_line_id",
                     "dp.po_id",

@@ -11,6 +11,7 @@ use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Models\Merch\MrPurchaseOrder;
 use Illuminate\Support\Facades\Cache;
 use App\Repository\Hr\EmployeeRepository;
 use App\Repository\Hr\AttendanceRepository;
@@ -4491,5 +4492,37 @@ class DashboardController extends Controller
         return response()->json($data);
 
 
+    }
+
+    public function shipmentMonitoringDataUpdate(Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $po_data = $request->po_data;
+            $count = 0;
+            foreach ($po_data as $key => $value) {
+                $Po = MrPurchaseOrder::findOrFail($value['po_id']);
+                if($Po)
+                {
+                    $Po->inspection_date = $value['inspection_date'];
+                    $Po->actual_shipped_date = $value['actual_shipped_date'];
+                    $Po->scan_qty = $value['scan_qty'];
+                    if($Po->save()){
+                        $count++;
+                    }
+                }
+            }
+            if($count > 0)
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'Data has been saved';
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
     }
 }

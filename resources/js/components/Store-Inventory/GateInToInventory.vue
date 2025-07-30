@@ -1908,7 +1908,7 @@
                     { sl: 24, name: "Leftover", isVisible: true, isDisabled: false },
                     { sl: 25, name: "Store In Hand", isVisible: false, isDisabled: false },
                     { sl: 26, name: "Receive", isVisible: true, isDisabled: false },
-                    { sl: 27, name: "Issue", isVisible: true, isDisabled: false },
+                    { sl: 27, name: "Issue", isVisible: false, isDisabled: false },
                     { sl: 28, name: "Receive Date", isVisible: true, isDisabled: false },
                     { sl: 29, name: "Claimed Yds.", isVisible: true, isDisabled: false },
                     { sl: 20, name: "Claimed Roll Count", isVisible: true, isDisabled: false },

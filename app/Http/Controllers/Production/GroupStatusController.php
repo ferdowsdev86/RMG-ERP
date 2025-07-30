@@ -1560,7 +1560,8 @@ class GroupStatusController extends Controller
             $allChallans = DB::table('mbm_production.pr_challan_master as pcm')
                 ->select([
                     'po.po_id',
-                    'pcm.unit_id',
+                    // 'pcm.unit_id',
+                    DB::raw('CASE WHEN o.prod_unit = 16 THEN 16 ELSE pcm.unit_id END as unit_id'),
                     'pcm.mr_buyer_b_id',
                     'po.selling_fob',
                     'po.po_ex_fty',
@@ -1569,6 +1570,7 @@ class GroupStatusController extends Controller
                 ])
                 ->leftJoin('mbm_production.pr_challan_child as pcc', 'pcm.id', '=', 'pcc.pr_challan_master_id')
                 ->leftJoin('mr_purchase_order as po', 'pcc.po_id', '=', 'po.po_id')
+                ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
                 ->where('pcm.challan_type', 0)
                 ->whereBetween('pcm.challan_date', [$request->prod_start_date, $endDateReport])
                 ->get()

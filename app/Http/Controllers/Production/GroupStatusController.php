@@ -1557,7 +1557,7 @@ class GroupStatusController extends Controller
             $plannedPoIds = $poList->keys();
 
             // STEP 2: Load all challans in one query and tag type
-            $allChallans = DB::table('mbm_production.pr_challan_master as pcm')
+            /*$allChallans = DB::table('mbm_production.pr_challan_master as pcm')
                 ->select([
                     'po.po_id',
                     // 'pcm.unit_id',
@@ -1574,8 +1574,27 @@ class GroupStatusController extends Controller
                 ->where('pcm.challan_type', 0)
                 ->whereBetween('pcm.challan_date', [$request->prod_start_date, $endDateReport])
                 ->get()
-                ->groupBy('po_id'); 
-            
+                ->groupBy('po_id');*/ 
+            $allChallans = DB::table('mbmcomm.export_master as pcm')
+                ->select([
+                    'po.po_id',
+                    DB::raw('CASE WHEN o.prod_unit = 16 THEN 16 ELSE f.hr_unit END as unit_id'),
+                    'o.mr_buyer_b_id',
+                    'po.selling_fob',
+                    'po.po_ex_fty',
+                    DB::raw('pcc.inv_qty as shift_qty'),
+                    'pcm.ex_factory_date as challan_date',
+                ])
+                ->leftJoin('cm_file as f', 'pcm.file_id', '=', 'f.id')
+                ->leftJoin('mbmcomm.export_child_po_info as pcc', 'pcm.id', '=', 'pcc.export_master_id')
+                ->leftJoin('mr_purchase_order as po', 'pcc.mr_purchase_order_id', '=', 'po.po_id')
+                ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
+                ->whereIn('pcm.lc_type', [1,2])
+                ->where('pcm.is_hub', '<>', 1)
+                ->whereBetween('pcm.ex_factory_date', [$request->prod_start_date, $endDateReport])
+                ->get()
+                ->groupBy('po_id');
+            // dd($allChallans);
             // STEP 3: Aggregate all
             $final = [];
 
@@ -2212,7 +2231,7 @@ class GroupStatusController extends Controller
                     });*/
                 $getPoList = $getPoQuery->groupBy('po.po_id')->orderBy('po.po_ex_fty')->get();
             }else {
-                $getPoQuery = DB::table('mbm_production.pr_challan_master as pcm')
+                /*$getPoQuery = DB::table('mbm_production.pr_challan_master as pcm')
                     ->select([
                         'o.mr_buyer_b_id as buyer_id', 'o.order_code', 'po.po_qty', 'po.po_no', 'po.po_ex_fty', 'o.order_delivery_date', 'o.order_qty', 's.stl_no', 'c.clr_name',
                         'o.prod_unit as prod_unit_id',
@@ -2230,7 +2249,27 @@ class GroupStatusController extends Controller
                     ->where('pcm.challan_type', 0)
                     ->whereIn('o.prod_unit', $input->unit)
                     // ->whereIn('pcm.unit_id', $input->unit)
-                    ->whereBetween('pcm.challan_date', [$input->prod_start_date, $endDateReport]);
+                    ->whereBetween('pcm.challan_date', [$input->prod_start_date, $endDateReport]);*/
+                $getPoQuery = DB::table('mbmcomm.export_master as pcm')
+                ->select([
+                        'o.mr_buyer_b_id as buyer_id', 'o.order_code', 'po.po_qty', 'po.po_no', 'po.po_ex_fty', 'o.order_delivery_date', 'o.order_qty', 's.stl_no', 'c.clr_name',
+                        'o.prod_unit as prod_unit_id',
+                        'po.po_id',
+                        // 'pcm.unit_id',
+                        'po.selling_fob',
+                        DB::raw('SUM(pcc.inv_qty) as achieve'),
+                        'pcm.ex_factory_date as challan_date',
+                    ])
+                // ->leftJoin('cm_file as f', 'pcm.file_id', '=', 'f.id')
+                ->leftJoin('mbmcomm.export_child_po_info as pcc', 'pcm.id', '=', 'pcc.export_master_id')
+                ->leftJoin('mr_purchase_order as po', 'pcc.mr_purchase_order_id', '=', 'po.po_id')
+                ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', '=', 's.stl_id')
+                ->leftJoin('mr_material_color as c', 'po.clr_id', '=', 'c.clr_id')
+                ->whereIn('o.prod_unit', $input->unit)
+                ->whereIn('pcm.lc_type', [1,2])
+                ->where('pcm.is_hub', '<>', 1)
+                ->whereBetween('pcm.ex_factory_date', [$input->prod_start_date, $endDateReport]);
                 if($request->type == 'ship') {
                     $getPoQuery->whereBetween('po.po_ex_fty', [$input->prod_start_date, $endDateReport]);
                 } elseif($request->type == 'early ship') {
@@ -2239,7 +2278,7 @@ class GroupStatusController extends Controller
                     $getPoQuery->where('po.po_ex_fty', '<', $input->prod_start_date);
                 }
                 if(isset($request->b_id) && $request->b_id != null) {
-                    $getPoQuery->where('pcm.mr_buyer_b_id', $request->b_id);
+                    $getPoQuery->where('o.mr_buyer_b_id', $request->b_id);
                 }
                 $getPoList = $getPoQuery->groupBy('po.po_id')->orderBy('po.po_ex_fty')->get();
             }

@@ -148,8 +148,11 @@
                                     <a data-toggle="tooltip" @click="onSetDate('month')" data-placement="top" title="" data-original-title="Year Month"  class="nav-year nav-year-all" :class="fields.setModal == 'month'?'nav-year-active':''">
                                         Month
                                     </a>
-                                    <a data-toggle="tooltip" @click="onSetDate('range')"  data-placement="top" title="" data-original-title="Date Range"  class="nav-year nav-year-all nowrap" :class="fields.setModal == 'range'?'nav-year-active':''">
+                                    <a data-toggle="tooltip" @click="onSetDate('range')"  data-placement="top" title="" data-original-title="Date Range"  class="nav-year nav-year-all-default nowrap" :class="fields.setModal == 'range'?'nav-year-active':''">
                                         Date Range
+                                    </a>
+                                    <a data-toggle="tooltip" @click="showGSLProd()"  data-placement="top" title="" data-original-title="Date Range"  class="btn btn-xs pull-right" :class="fields.gsl_unit_flag?'btn-success':'btn-outline-success'" style="margin-top:2px;">
+                                       &nbsp; GSL &nbsp;
                                     </a>
                                 </h4></div>
                                 <div class="panel-body" style="padding: 1px; padding-bottom: 5px !important;">
@@ -164,32 +167,64 @@
                                                 <th nowrap class="text-center table-indigo text-black1">Early Ship</th>
                                                 <th nowrap class="text-center table-indigo text-black1">Late Ship</th>
                                                 <th nowrap class="text-center table-indigo text-black1">Total Ship</th>
+                                                <th nowrap class="text-center table-indigo text-black1">Ship (%)</th>
                                                 <th nowrap class="text-center table-indigo text-black1">Ship Value</th>
                                               </tr>
                                             </thead>
                                             <tbody>
                                                 <tr v-if="summarizedBuyers.length > 1" class="font-weight-bold bg-info sticky-head-sec bg-info">
                                                     <td class="text-center">Total</td>
-                                                    <td class="text-center">{{ numberFormat(totalSummary.target_qty) }}</td>
-                                                    <td class="text-center">{{ numberFormat(totalSummary.ship_qty) }}</td>
+                                                    <td class="text-center">
+                                                        <!-- {{ numberFormat(totalSummary.target_qty) }} -->
+                                                        <a class="fwb text-white" @click="targetShipmentDetails('target', numberFormat(totalSummary.target_qty))">{{ numberFormat(totalSummary.target_qty) }}</a>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <!-- {{ numberFormat(totalSummary.ship_qty) }} -->
+                                                        <a class="fwb text-white" @click="targetShipmentDetails('ship', numberFormat(totalSummary.ship_qty))">{{ numberFormat(totalSummary.ship_qty) }}</a>
+                                                    </td>
                                                     <td class="text-center">{{ numberFormat(totalSummary.balance_qty) }}</td>
-                                                    <td class="text-center">{{ numberFormat(totalSummary.early_ship_qty) }}</td>
-                                                    <td class="text-center">{{ numberFormat(totalSummary.late_ship_qty) }}</td>
-                                                    <td class="text-center">{{ numberFormat(totalSummary.total_ship) }}</td>
+                                                    <td class="text-center">
+                                                        <!-- {{ numberFormat(totalSummary.early_ship_qty) }} -->
+                                                        <a class="fwb text-white" @click="targetShipmentDetails('early ship', numberFormat(totalSummary.early_ship_qty))">{{ numberFormat(totalSummary.early_ship_qty) }}</a>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <!-- {{ numberFormat(totalSummary.late_ship_qty) }} -->
+                                                        <a class="fwb text-white" @click="targetShipmentDetails('late ship', numberFormat(totalSummary.late_ship_qty))">{{ numberFormat(totalSummary.late_ship_qty) }}</a>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <!-- {{ numberFormat(totalSummary.total_ship) }} -->
+                                                        <a class="fwb text-white" @click="targetShipmentDetails('total ship', numberFormat(totalSummary.total_ship))">{{ numberFormat(totalSummary.total_ship) }}</a>
+                                                    </td>
+                                                    <td class="text-center" :class="(totalSummary.target_qty - totalSummary.total_ship) < 0?'text-success':''">
+                                                        {{ shipPercentage(totalSummary.target_qty, totalSummary.total_ship) }}
+                                                    </td>
                                                     <td class="text-center">${{ numberFormat(Math.round(totalSummary.total_value)) }}</td>
                                                 </tr>
                                                 <tr v-for="buyer in summarizedBuyers" :key="buyer.buyer_id">
                                                     <td class="table-active">{{ buyer.buyer_name }}</td>
-                                                    <td class="text-center">{{ numberFormat(buyer.target_qty) }}</td>
-                                                    <td class="text-center">{{ numberFormat(buyer.ship_qty) }}</td>
+                                                    <td class="text-center">
+                                                        <a class="text-primary" @click="targetShipmentDetails('target', numberFormat(buyer.target_qty), buyer.buyer_id, buyer.buyer_name)">{{ numberFormat(buyer.target_qty) }}</a>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <a class="text-primary" @click="targetShipmentDetails('ship', numberFormat(buyer.ship_qty), buyer.buyer_id, buyer.buyer_name)">{{ numberFormat(buyer.ship_qty) }}</a>
+                                                    </td>
                                                     <td class="text-center" :class="buyer.balance_qty < 0?getShortfallClass(buyer.balance_qty):''">{{ numberFormat(Math.abs(buyer.balance_qty)) }}</td>
-                                                    <td class="text-center">{{ numberFormat(buyer.early_ship_qty) }}</td>
-                                                    <td class="text-center">{{ numberFormat(buyer.late_ship_qty) }}</td>
-                                                    <td class="text-center">{{ numberFormat(buyer.total_ship) }}</td>
+                                                    <td class="text-center">
+                                                        <a class="text-primary" @click="targetShipmentDetails('early ship', numberFormat(buyer.early_ship_qty), buyer.buyer_id, buyer.buyer_name)">{{ numberFormat(buyer.early_ship_qty) }}</a>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <a class="text-primary" @click="targetShipmentDetails('late ship', numberFormat(buyer.late_ship_qty), buyer.buyer_id, buyer.buyer_name)">{{ numberFormat(buyer.late_ship_qty) }}</a>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <a class="text-primary" @click="targetShipmentDetails('total ship', numberFormat(buyer.total_ship), buyer.buyer_id, buyer.buyer_name)">{{ numberFormat(buyer.total_ship) }}</a>
+                                                    </td>
+                                                    <td class="text-center" :class="(buyer.target_qty - buyer.total_ship) < 0?'text-success':''">
+                                                        {{ shipPercentage(buyer.target_qty, buyer.total_ship) }}
+                                                    </td>
                                                     <td class="text-center">${{ numberFormat(Math.round(buyer.total_value)) }}</td>
                                                 </tr>
                                                 <tr v-if="summarizedBuyers.length === 0">
-                                                    <td colspan="8"><h4 class="text-center">No data found!</h4></td>
+                                                    <td colspan="9"><h4 class="text-center">No data found!</h4></td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -221,7 +256,7 @@
                     <div class="row">
                         <div class="col-sm-6 p-2">
                             <div class="relative_section">
-                                <div class="panel efficiency-section" style="">
+                                <div class="panel efficiency-section mb-0" style="">
                                     <!-- <div class="panel-heading"><h4 class="">Efficiency </h4></div> -->
                                     <div class="panel-body table-responsive">
                                         <table class="table table-sm table-bordered w-100 mb-1">
@@ -286,6 +321,42 @@
                                                 </tr>
                                             </tbody>
                                         </table>
+                                        <div class="row">
+                                            <div v-for="(effUnit, u) in eff_data.data" class="col-sm-4 p-1">
+                                                <div class="panel mb-0" style="align-items: center;">
+                                                    <div class="panel-body border h-100" style="display: flex; flex-direction: column; justify-content: center;">
+                                                        <h4 class="text-green text-center fwb" style="line-height: 0px; margin-top: 10px;">
+                                                            <template v-if="effUnit.unit_id == 1">MBM</template>
+                                                            <template v-if="effUnit.unit_id == 2">CEIL</template>
+                                                            <template v-if="effUnit.unit_id == 3">AQL</template>
+                                                        </h4>
+                                                        <div class="top-row">
+                                                            <div class="percentage">{{ effUnit.daily_actual_eff }}%</div>
+                                                            <div class="mini-chart">
+                                                                <svg width="100%" height="100%" viewBox="0 0 200 40" preserveAspectRatio="none">
+                                                                    <path d="M0,20
+                                                                            L60,18
+                                                                            L100,26
+                                                                            L140,18
+                                                                            L200,20
+                                                                            L200,40
+                                                                            L0,40
+                                                                            Z"
+                                                                        fill="#cfd9e6" :stroke="(effUnit.daily_plan_eff - effUnit.daily_actual_eff) < 0 ? '#25c16f' : '#ff6060'" stroke-width="1.5"/>
+                                                                </svg>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="target-row">
+                                                            <div class="target-label">Target: <span>{{ effUnit.daily_plan_eff }}%</span></div>
+                                                            <div class="change-box" :style="{background: (effUnit.daily_plan_eff - effUnit.daily_actual_eff) < 0 ? '#53bf82' : '#ff6060'}">
+                                                            <i v-if="(effUnit.daily_plan_eff - effUnit.daily_actual_eff) < 0">⬆</i><i v-else>⬇</i> {{Math.abs(effUnit.daily_plan_eff - effUnit.daily_actual_eff).toFixed(2)}}%
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
 
                                 </div>
@@ -563,8 +634,9 @@
                                 <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
                                 <i class="las la-chevron-left"></i>
                                 </a>
-                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Buyer Wise Details </h5>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Details Report </h5>
                             </div>
+                            <div class="col-md-4 d-flex"></div>
                             <div class="col-md-4 d-flex justify-content-end">
                                 <div>
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -579,9 +651,12 @@
                             <div class="modal-content-result" id="content-result-common">
                                 <div class="panel">
                                     <div v-if="!modal_result.loader" class="panel-body pl-0 pr-0">
-                                        <h5 class="text-center font-weight-bold">Buyer - {{ modal_result.title }}  Details Report</h5>
-
-
+                                        <h5 class="text-center font-weight-bold">Buyer - {{ modal_result.title }}  Details Report (<span class="text-capitalize">{{ modal_result.type }}</span>)</h5>
+                                        <h5 class="text-center font-weight-bold">Qty - {{ modal_result.total_qty }}</h5>
+                                        <template>
+                                            <h5 class="text-center font-weight-bold" v-if="fields.setModal == 'month'">Month Of: {{ fields.prod_month }}</h5>
+                                            <h5 class="text-center font-weight-bold" v-else>Date: {{ fields.prod_start_date }} to {{ fields.prod_end_date }}</h5>
+                                        </template>
                                         <div class="table-responsive" style="max-height: calc(100vh - 190px)">
                                         <table class="table table-bordered table-fixed table-head table-quick" id="itemList" style= "width:100%">
                                             <thead>
@@ -593,31 +668,35 @@
                                                     <th class="bg-custom text-white">Product </th> -->
                                                     <th nowrap class="bg-custom text-white">Order Qty</th>
                                                     <th nowrap class="bg-custom text-white">PO No</th>
-                                                    <th class="bg-custom text-white">PO Qty</th>
                                                     <th class="bg-custom text-white">Color</th>
+                                                    <th class="bg-custom text-white">PO Qty</th>
                                                     <th class="bg-custom text-white">PO Ex-fty</th>
                                                     <!-- <th class="bg-custom text-white">FOB</th> -->
-                                                    <th class="bg-custom text-white">Ship Qty</th>
-                                                    <th class="bg-custom text-white">Short Qty</th>
+                                                    <template v-if="modal_result.type != 'target'">
+                                                        <th class="bg-custom text-white">Ship Qty</th>
+                                                        <th class="bg-custom text-white">Short/Exc Qty</th>
+                                                    </template>
                                                 </tr>
                                             </thead>
 
                                             <tbody class="xyz-body">
                                                 <template v-for="item in modal_result.data">
-                                                    <tr  class="">
-                                                        <td nowrap class="bg-custom1">{{ item.order_code }}</td>
+                                                    <tr class="">
+                                                        <td nowrap class="bg-custom1 text-center">{{ item.order_code }}</td>
                                                         <td class="bg-custom1">{{ item.order_delivery_date }}</td>
                                                         <td class="bg-custom1" nowrap>
-                                                            <a data-toggle="tooltip" data-placement="top" :title="item.stl_no" :data-original-title="item.stl_no">{{ item.stl_no.length >= 15 ? item.stl_no.substring(0,15) + ".." : item.stl_no }}</a>
+                                                            <a data-toggle="tooltip" data-placement="top" :title="item.stl_no" :data-original-title="item.stl_no">{{ item.stl_no.length >= 25 ? item.stl_no.substring(0,25) + ".." : item.stl_no }}</a>
                                                         </td>
 
-                                                        <td class="bg-custom1">{{ item.order_qty }}</td>
+                                                        <td class="bg-custom1 text-center">{{ item.order_qty }}</td>
                                                         <td class="bg-custom1">{{ item.po_no }}</td>
                                                         <td class="bg-custom1">{{ item.clr_name }}</td>
+                                                        <td class="bg-custom1 text-center">{{ item.po_qty }}</td>
                                                         <td class="bg-custom1">{{ item.po_ex_fty }}</td>
-                                                        <td class="bg-custom1">{{ item.po_qty }}</td>
-                                                        <td class="bg-custom1">{{ item.achieve }}</td>
-                                                        <td class="bg-custom1">{{ item.po_qty - item.achieve }}</td>
+                                                    <template v-if="modal_result.type != 'target'">
+                                                        <td class="bg-custom1 text-center">{{ item.achieve }}</td>
+                                                        <td class="bg-custom1 text-center" :class="(item.po_qty - item.achieve) < 0?'text-success':''">{{ Math.abs(item.po_qty - item.achieve) }}</td>
+                                                    </template>
                                                     </tr>
                                                 </template>
 
@@ -680,6 +759,8 @@ export default {
             modal_result: {
                 loader: true,
                 title: '',
+                type: '',
+                total_qty: 0,
                 data: [],
                 summary: {}
             },
@@ -695,7 +776,8 @@ export default {
                 prod_start_date: '',
                 prod_end_date: '',
                 prod_month: '',
-                setModal: 'month'
+                setModal: 'month',
+                gsl_unit_flag: false
             },
             load_data: {
                 loader: true,
@@ -746,7 +828,7 @@ export default {
                 production_date: null
             },
             productionDetailsModal:false,
-            productionOpr:null
+            productionOpr:null,
         };
     },
     created() {
@@ -1251,14 +1333,21 @@ export default {
         },
         loadUnitShipWiseData() {
             if (!this.fields.unit.length) return;
-
+            this.fields.gsl_unit_flag = false;
             this.load_tar_arch.summary = {};
+            const requiredUnits = [1, 2, 3];
+            const hasAllUnits = requiredUnits.every(u => this.fields.unit.includes(u));
 
+            const units = [...this.fields.unit]; // create a shallow copy
+
+            if (hasAllUnits) {
+                units.push(16);
+            }
             for (const buyer in this.load_tar_arch.data) {
                 const dailyData = this.load_tar_arch.data[buyer];
                 const summary = {};
 
-                for (const unit of this.fields.unit) {
+                for (const unit of units) {
                     const unitData = dailyData?.[unit];
                     if (!unitData) continue;
 
@@ -1275,7 +1364,30 @@ export default {
                 this.load_tar_arch.summary[buyer] = summary;
             }
         },
+        showGSLProd() {
+            this.load_tar_arch.summary = {};
+            this.fields.gsl_unit_flag = true;
+            const units = [16];
+            for (const buyer in this.load_tar_arch.data) {
+                const dailyData = this.load_tar_arch.data[buyer];
+                const summary = {};
+                for (const unit of units) {
+                    const unitData = dailyData?.[unit];
+                    if (!unitData) continue;
 
+                    for (const key in unitData) {
+                      const value = unitData[key];
+
+                      // Only sum numeric values
+                      if (typeof value === 'number') {
+                        summary[key] = (summary[key] || 0) + value;
+                      }
+                    }
+                }
+
+                this.load_tar_arch.summary[buyer] = summary;
+            }
+        },
         loadUnitEffWiseData() {
             if (this.fields.unit.length > 0) {
                 this.eff_data.summary = {};
@@ -2020,6 +2132,46 @@ export default {
         onClickAttDetails() {
             this.hrReportModal = true;
             // $("#hr-report-content").modal('show');
+        },
+        async targetShipmentDetails(type, total_qty, bId = null, buyerName = null) {
+            if(parseInt(total_qty) == 0) {
+                return ;
+            }
+            this.modal_result.loader = true;
+            this.modal_result.title = buyerName??'ALL';
+            this.modal_result.type = type;
+            this.modal_result.total_qty = total_qty;
+            $("#right_modal_common").modal('show');
+            let data = {
+                fields: this.fields,
+                type: type,
+                b_id: bId
+            };
+            await axios.get(this.url+'/production/target-shipment-details', {
+                params: data
+            })
+            .then(response => {
+                if(response.data.type === 'success'){
+                    this.modal_result.data = response.data.data;
+                    this.modal_result.loader = false;
+                }else{
+                    console.log(response.data.type);
+                }
+            })
+            .finally(error => {
+                this.load_data.loader = false;
+            })
+        },
+        shipPercentage(target, ship) {
+            target = Number(target);
+            ship = Number(ship);
+
+            if (target > 0) {
+                return ((ship / target) * 100).toFixed(2) + '%';
+            } else if (target === 0 && ship > 0) {
+                return '∞';
+            }
+            return '0%';
         }
     },
 };
@@ -2103,7 +2255,6 @@ export default {
         padding-left:5px;
         padding-right:5px;
         vertical-align: middle;
-        text-align: center;
     }
     .production-sidepa {
         margin-left: 3rem !important;
@@ -2200,6 +2351,21 @@ export default {
         background: unset !important;
         color: unset !important;
     }
+    .nav-year-all-default {
+        background: unset;
+        color: #fff;
+        border-color: #d3d3d3;
+    }
+    .nav-year-all-default:hover {
+        background: #0db5c8;
+        background: -moz-linear-gradient(left,#0db5c8 0,#089bab 100%);
+        background: -webkit-gradient(left top,right top,color-stop(0,#0db5c8),color-stop(100%,#089bab));
+        background: -webkit-linear-gradient(left, #0db5c8 0, #089bab 100%);
+        background: -o-linear-gradient(left,#0db5c8 0,#089bab 100%);
+        background: -ms-linear-gradient(left,#0db5c8 0,#089bab 100%);
+        background: linear-gradient(to right, #0db5c8 0, #089bab 100%) !important;
+        border-color: #027581;
+    }
     .text-warning {
         --bs-text-opacity: 1;
         color: rgba(var(--bs-warning-rgb), var(--bs-text-opacity)) !important;
@@ -2273,6 +2439,62 @@ export default {
         top: 0;
         background: #343a40;
         color: #fff;
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .percentage {
+      font-size: 17px;
+      font-weight: bold;
+      color: #003366;
+      flex-shrink: 0;
+      margin-right: 10px;
+    }
+
+    .mini-chart {
+      width: 100%;
+      height: 50px;
+      flex-grow: 1;
+    }
+
+    .target-row {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      margin-top: 5px;
+      align-items:center;
+    }
+
+    .target-label {
+      background: #fff6a0;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #555;
+      width:57%;
+      border: 1px solid #dedede;
+    }
+
+    .target-label span {
+      color: red;
+      font-weight: bold;
+    }
+    .change-box {
+      color: #fff;
+      font-weight: bold;
+      border-radius: 4px;
+      padding: 1px 12px;
+      display: flex;
+      align-items: center;
+      width:40%;
+    }
+
+    .change-box i {
+      font-style: normal;
+      font-size: 14px;
     }
 
 </style>

@@ -371,7 +371,7 @@ class ExportEntryController extends Controller
                 }
             }
             $type = null;
-            if($request->buyer_id == 68 && in_array($request->country_id,[283,30,99,167,223])) //68=Levis and BRASIL,Brazil,India,Pakistan,Turkey
+            if($request->buyer_id == 68 && !in_array($request->country_id,[283,30,99,167,223])) //68=Levis and BRASIL,Brazil,India,Pakistan,Turkey
             {
                 $type=1;
             }elseif (in_array($request->buyer_id,[51,157,159])) {//OVS,ITX,UCB
@@ -814,11 +814,11 @@ class ExportEntryController extends Controller
                     }
                 }
                 $type = null;
-                if($request->buyer_id == 68 && in_array($request->country_id,[283,30,99,167,223])) //68=Levis and BRASIL,Brazil,India,Pakistan,Turkey
+                if($request->buyer_id == 68 && !in_array($request->country_id,[283,30,99,167,223])) //68=Levis and BRASIL,Brazil,India,Pakistan,Turkey
                 {
                     $type=1;
                 }elseif (in_array($request->buyer_id,[51,157,159])) {//OVS,ITX,UCB
-                $type=1;
+                    $type=1;
                 }
                 $collection = collect($request->all())->only([
                     "invoice_date", "exp_no", "exp_date", "ship_mode_id", "inco_term_id", "country_id", "port_of_loading",
@@ -1400,6 +1400,7 @@ class ExportEntryController extends Controller
                     WHEN cnt.cnt_code = 'UPIM' THEN 'UPIM'
                     WHEN cnt.cnt_code = 'USA' THEN 'OVS-USA'
                     WHEN (cnt.cnt_code = 'Mexico' OR cnt.cnt_code = 'MESSICO') THEN 'OVS-MX'
+                    WHEN cnt.cnt_code = 'India' THEN 'OVS-IN'
                     END AS headline"),
                     DB::raw("REPLACE(d.po_no,'.','') as po_no"),
                     DB::raw("CONCAT(REPLACE(d.po_no,'.',''),' ',(CASE WHEN cnt.cnt_code = 'ITALY' THEN 'OVS-IT'
@@ -1411,6 +1412,7 @@ class ExportEntryController extends Controller
                     WHEN cnt.cnt_code = 'UPIM' THEN 'UPIM'
                     WHEN cnt.cnt_code = 'USA' THEN 'OVS-USA'
                     WHEN (cnt.cnt_code = 'Mexico' OR cnt.cnt_code = 'MESSICO') THEN 'OVS-MX'
+                    WHEN cnt.cnt_code = 'India' THEN 'OVS-IN'
                     END)) as style"),
                     'ps.packing_qty as qty',
                     'c.inv_qty',
@@ -1442,6 +1444,7 @@ class ExportEntryController extends Controller
                     WHEN cnt.cnt_code = 'UPIM' THEN '6'
                     WHEN cnt.cnt_code = 'USA' THEN '7'
                     WHEN (cnt.cnt_code = 'Mexico' OR cnt.cnt_code = 'MESSICO') THEN '8'
+                     WHEN cnt.cnt_code = 'India' THEN '9'
                     END AS headline_sorting")
                 )
                 ->whereIn('c.mr_purchase_order_id', $export_po_ids)
@@ -1825,6 +1828,8 @@ class ExportEntryController extends Controller
                     WHEN cnt.cnt_code = 'SOUTH EAST ASIA' THEN 'OVS-SA'
                     WHEN cnt.cnt_code = 'UPIM' THEN 'UPIM'
                     WHEN cnt.cnt_code = 'USA' THEN 'OVS-USA'
+                    WHEN cnt.cnt_code = 'India' THEN 'OVS-IN'
+                    WHEN (cnt.cnt_code = 'Mexico' OR cnt.cnt_code = 'MESSICO') THEN 'OVS-MX'
                     END AS headline"),
                     DB::raw("REPLACE(d.po_no,'.','') as po_no"),'d.po_id',
                     DB::raw("CONCAT(REPLACE(d.po_no,'.',''),' ',(CASE WHEN cnt.cnt_code = 'ITALY' THEN 'OVS-IT'
@@ -1835,6 +1840,8 @@ class ExportEntryController extends Controller
                     WHEN cnt.cnt_code = 'SOUTH EAST ASIA' THEN 'OVS-SA'
                     WHEN cnt.cnt_code = 'UPIM' THEN 'UPIM'
                     WHEN cnt.cnt_code = 'USA' THEN 'OVS-USA'
+                    WHEN cnt.cnt_code = 'India' THEN 'OVS-IN'
+                    WHEN (cnt.cnt_code = 'Mexico' OR cnt.cnt_code = 'MESSICO') THEN 'OVS-MX'
                     END)) as style"),
                     'ps.packing_qty as qty',
                     'c.unit_price',
@@ -1863,6 +1870,8 @@ class ExportEntryController extends Controller
                     WHEN cnt.cnt_code = 'SOUTH EAST ASIA' THEN '5'
                     WHEN cnt.cnt_code = 'UPIM' THEN '6'
                     WHEN cnt.cnt_code = 'USA' THEN '7'
+                    WHEN (cnt.cnt_code = 'Mexico' OR cnt.cnt_code = 'MESSICO') THEN '8'
+                    WHEN cnt.cnt_code = 'India' THEN '9'
                     END AS headline_sorting"),'s.mr_product_pallete_name as size'
                 )
                 ->whereIn('c.mr_purchase_order_id', $export_po_ids)

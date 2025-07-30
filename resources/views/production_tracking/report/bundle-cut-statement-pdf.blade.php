@@ -86,7 +86,15 @@
             @foreach($po_data as $po)
                 <tr>
                     <td>{{ ++$i }}</td>
-                    <td>{{ $po->po_no??null }}</td>
+                    <td>
+                        {{ $po->po_no??null }}
+                        @if($po->split_po_no && $po->split_po_no != null)
+                        <span class="text-red">
+                            <br>
+                            Split-{{ $po->split_po_no }}
+                        </span>
+                        @endif
+                    </td>
                     @foreach($sizes as $size)
                         <td>{{ $po->size[$size['size_no']] ?? 0 }}</td>
                     @endforeach

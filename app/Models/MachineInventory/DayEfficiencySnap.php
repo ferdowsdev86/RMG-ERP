@@ -70,4 +70,30 @@ class DayEfficiencySnap extends Model
         return $this->belongsTo(User::class, 'created_by', 'id');
     }
 
+    public static function hasSnapShot(int $unit, Carbon $date)
+    {
+        return self::_querySnapshot($unit, $date)->exists();
+    }
+
+    public static function getSnapShot(int $unit, Carbon $date)
+    {
+        return self::_querySnapshot($unit, $date, )->first();
+    }
+
+    public static function getSnapShotWithDetails(int $unit, Carbon $date)
+    {
+        return self::_querySnapshot($unit, $date, true)->first();
+    }
+
+    private static function _querySnapshot(int $unit, Carbon $date, bool $withDetails = false)
+    {
+        $query = self::where("unit_id", $unit)
+                     ->where("report_date", $date);
+
+        if ($withDetails) {
+            $query->with('details');
+        }
+
+        return $query;
+    }
 }

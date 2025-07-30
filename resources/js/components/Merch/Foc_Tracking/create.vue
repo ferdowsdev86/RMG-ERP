@@ -48,6 +48,14 @@
                                                 <label for="buyer">Buyer</label>
                                             </div>
                                             <div class="form-group has-required has-float-label">
+                                                <v-select class="select-data " v-model="inputField.foc_type"
+                                                    :options="foc_type" label="name"
+                                                    :reduce="(foc) => foc.id" placeholder="Choose FOC Type..."
+                                                        style="text-align: center;">
+                                                </v-select>
+                                                <label for="foc_type">FOC Type</label>
+                                            </div>
+                                            <div class="form-group has-required has-float-label" v-if="parseInt(inputField.foc_type) != 11">
                                                 <v-select class="select-data" id="contract_id"
                                                     v-model="inputField.contract_id" :options="contract"
                                                     label="lc_contract_no" :reduce="(contract) => contract.id"
@@ -56,16 +64,6 @@
                                                 </v-select>
                                                 <label for="contract_id">Sales Contract</label>
                                             </div>
-                                            <!-- <div class="col-3"> -->
-                                            <div class="form-group has-required has-float-label">
-                                                <v-select class="select-data " v-model="inputField.foc_type"
-                                                    :options="foc_type" label="name"
-                                                    :reduce="(foc) => foc.id" placeholder="Choose FOC Type..."
-                                                        style="text-align: center;">
-                                                </v-select>
-                                                <label for="foc_type">FOC Type</label>
-                                            </div>
-                                        <!-- </div> -->
                                         </div>
                                         <div class="col-3">
                                             <div class="form-group has-float-label">
@@ -367,6 +365,7 @@ export default {
             garmentsType: [],
             seasonList: [],
             brandList: [],
+            foc_type: [],
             color: null,
             inputField: {
                 buyer: null,
@@ -730,7 +729,7 @@ export default {
                 $.notify("Supplier is required!", "error");
             } else if (!this.inputField.unit) {
                 $.notify("Unit is required!", "error");
-            } else if (!this.inputField.contract_id) {
+            } else if (parseInt(this.inputField.foc_type) != 11 && !this.inputField.contract_id) {
                 $.notify("Contract is required!", "error");
             } else if (!this.inputField.tt) {
                 $.notify("TT is required!", "error");

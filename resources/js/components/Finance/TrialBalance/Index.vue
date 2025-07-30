@@ -290,10 +290,10 @@
                                     }}
                                   </td>
                                   <td style="text-align: right; white-space: nowrap">
-                                    {{ data.debit }}
+                                    {{ numberFormat(data.debit) }}
                                   </td>
                                   <td style="text-align: right; white-space: nowrap">
-                                    {{ data.credit }}
+                                    {{ numberFormat(data.credit) }}
                                   </td>
                                   <td style="text-align: right; white-space: nowrap">
                                     {{
@@ -464,31 +464,27 @@ export default {
               }
               let debit = 0;
               if (account.ledgers.length > 0) {
-                debit = Math.round(
+                debit = 
                   Object.values(this.report_data.transactions)
                     .filter((item) => account.ledgers.includes(item.id))
                     .reduce(
                       (total, { debit }) => parseFloat(total) + parseFloat(debit || 0),
                       0
-                    )
-                );
+                    );
               } else {
-                debit = Math.round(this.report_data.transactions[account.id]?.debit || 0);
+                debit = this.report_data.transactions[account.id]?.debit || 0;
               }
               let credit = 0;
               if (account.ledgers.length > 0) {
-                credit = Math.round(
+                credit = 
                   Object.values(this.report_data.transactions)
                     .filter((item) => account.ledgers.includes(item.id))
                     .reduce(
                       (total, { credit }) => parseFloat(total) + parseFloat(credit || 0),
                       0
-                    )
-                );
+                    );
               } else {
-                credit = Math.round(
-                  this.report_data.transactions[account.id]?.credit || 0
-                );
+                credit = this.report_data.transactions[account.id]?.credit || 0;
               }
               const closing_balance =
                 //!account.code.startsWith("50") && !account.code.startsWith("40")
@@ -674,7 +670,7 @@ export default {
       return moment(date).format("DD-MMM-YYYY");
     },
     numberFormat(value) {
-      return new Intl.NumberFormat("en-IN").format(value);
+      return new Intl.NumberFormat("en-IN").format(parseFloat(value).toFixed(2));
     },
     printReport() {
       var base_url = window.location.origin;

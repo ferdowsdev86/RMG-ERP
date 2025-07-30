@@ -70,18 +70,20 @@
                     <div class="col-4">
                         <div class="d-flex flex-row-reverse bd-highlight w-100">
                             <div class="bd-highlight">
-                                <a type="button" class="btn btn-success btn-sm"
+                                <button type="button" class="btn btn-sm btn-primary" @click="excelDownload"><i class="fa fa-file-excel-o"></i></button>
+                                <!-- <a type="button" class="btn btn-success btn-sm"
                                     :href="'/ind_eng/line_wise_efficiency_excel_data/' + fields.unit_id + '/' + fields.line_id + '/' + fields.start_date + '/' + fields.end_date"
                                     tabindex="0" style="color: white;" target="_blank">
                                     <i class="fa fa-file-excel-o"></i>
-                                </a>
+                                </a> -->
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="table-responsive">
-                    <table class="table table-hover table-bordered table-sm">
+                <div class="table-responsive" id="printArea">
+                    <LineEfficiencyAnalysisTable :data="input_field.data"></LineEfficiencyAnalysisTable>
+                    <!-- <table class="table table-hover table-bordered table-sm">
                         <thead>
                             <tr class="sticky-top">
                                 <th scope="col" class="t_head">Floor</th>
@@ -105,189 +107,36 @@
                             </tr>
                             <template v-else>
                                 <template v-for="(line_data, line_index) in input_field.data">
-                                    <tr>
-                                        <!-- <tr v-if="line_index == 0"> -->
-                                            <th scope="row">{{ line_data.hr_floor_name }}</th>
-                                            <td>{{ line_data.hr_line_name }}</td>
-                                            <td>{{ line_data.production_date }}</td>
-                                            <td>
-                                                {{
-                                                    parseFloat((line_data.number_worker == null || isNaN(line_data.number_worker) ? 0 :
-                                                        parseFloat(line_data.number_worker)) *
-                                                        (line_data.hour == null || isNaN(line_data.hour) ? 0 :
-                                                            parseFloat(line_data.hour))).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td>{{ numberFormat(line_data.man_hrs, 2, '.', ',') }}</td>
-                                            <td>
-                                                {{
-                                                    parseFloat(((line_data.stl_smv == null || isNaN(line_data.stl_smv) ? 0 :
-                                                        parseFloat(line_data.stl_smv)) *
-                                                        (line_data.plan_target == null || isNaN(line_data.plan_target) ? 0 :
-                                                            parseFloat(line_data.plan_target))) / 60).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td>
-                                                {{ numberFormat(line_data.achieve_sah, 2, '.', ',') }}
-                                                <!-- {{
-                                                    parseFloat(((line_data.output_qty == null || isNaN(line_data.output_qty) ?
-                                                        0 : parseFloat(line_data.output_qty)) *
-                                                        (line_data.production_smv == null || isNaN(line_data.production_smv) ? 0 :
-                                                            parseFloat(line_data.production_smv))) / 60).toFixed(2)
-                                                }} -->
-                                            </td>
-                                            <td>
-                                                {{ line_data.plan_target_efficiency ? line_data.plan_target_efficiency + '%' : '' }}
-                                            </td>
-                                            <td>{{ numberFormat(line_data.efficiency_percentage, 2, '.', ',') }}%</td>
-                                            <td>{{ line_data.plan_target }}</td>
-                                            <td>{{ line_data.output_qty }}</td>
-                                            <td>{{ line_data.remarks }}</td>
-                                        </tr>
-                                        <!-- <tr v-else>
-                                            <td>{{ line_data.hr_line_name }}</td>
-                                            <td>
-                                                {{
-                                                    parseFloat((line_data.number_worker == null || isNaN(line_data.number_worker) ? 0 :
-                                                        parseFloat(line_data.number_worker)) *
-                                                        (line_data.hour == null || isNaN(line_data.hour) ? 0 :
-                                                            parseFloat(line_data.hour))).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td>{{ line_data.total_man_hrs }}</td>
-                                            <td>
-                                                {{
-                                                    parseFloat(((line_data.production_smv == null || isNaN(line_data.production_smv) ? 0 :
-                                                        parseFloat(line_data.production_smv)) *
-                                                        (line_data.plan_target == null || isNaN(line_data.plan_target) ? 0 :
-                                                            parseFloat(line_data.plan_target))) / 60).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td>
-                                                {{
-                                                    parseFloat(((line_data.output_qty == null || isNaN(line_data.output_qty) ?
-                                                        0 : parseFloat(line_data.output_qty)) *
-                                                        (line_data.production_smv == null || isNaN(line_data.production_smv) ? 0 :
-                                                            parseFloat(line_data.production_smv))) / 60).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td>
-                                                {{ line_data.plan_target_efficiency ? line_data.plan_target_efficiency + '%' : '' }}
-                                            </td>
-                                            <td>{{ line_data.efficiency_percentage }}%</td>
-                                            <td>{{ line_data.plan_target }}</td>
-                                            <td>
-                                                {{ line_data.output_qty }}
-                                            </td>
-                                            <td>{{ line_data.remarks }}</td>
-
-                                        </tr> -->
-                                    <!-- </tr> -->
-                                    <!-- <template v-for="(item, item_index) in line_data">
-                                        <tr v-if="item_index == 0">
-                                            <th scope="row" :rowspan="line_data.length">{{ item.hr_floor_name }}</th>
-                                            <td>{{ item.hr_line_name }}</td>
-                                            <td>
-                                                {{
-                                                    parseFloat((item.number_worker == null || isNaN(item.number_worker) ? 0 :
-                                                        parseFloat(item.number_worker)) *
-                                                        (item.hour == null || isNaN(item.hour) ? 0 :
-                                                            parseFloat(item.hour))).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td>{{ item.total_man_hrs }}</td>
-                                            <td>
-                                                {{
-                                                    parseFloat(((item.production_smv == null || isNaN(item.production_smv) ? 0 :
-                                                        parseFloat(item.production_smv)) *
-                                                        (item.plan_target == null || isNaN(item.plan_target) ? 0 :
-                                                            parseFloat(item.plan_target))) / 60).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td>
-                                                {{
-                                                    parseFloat(((item.output_qty == null || isNaN(item.output_qty) ?
-                                                        0 : parseFloat(item.output_qty)) *
-                                                        (item.production_smv == null || isNaN(item.production_smv) ? 0 :
-                                                            parseFloat(item.production_smv))) / 60).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td>
-                                                {{ item.plan_target_efficiency ? item.plan_target_efficiency + '%' : '' }}
-                                            </td>
-                                            <td>{{ item.efficiency_percentage }}%</td>
-                                            <td>{{ item.plan_target }}</td>
-                                            <td>{{ item.output_qty }}</td>
-                                            <td>{{ item.remarks }}</td>
-                                        </tr>
-                                        <tr v-else>
-                                            <td>{{ item.hr_line_name }}</td>
-                                            <td>
-                                                {{
-                                                    parseFloat((item.number_worker == null || isNaN(item.number_worker) ? 0 :
-                                                        parseFloat(item.number_worker)) *
-                                                        (item.hour == null || isNaN(item.hour) ? 0 :
-                                                            parseFloat(item.hour))).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td>{{ item.total_man_hrs }}</td>
-                                            <td>
-                                                {{
-                                                    parseFloat(((item.production_smv == null || isNaN(item.production_smv) ? 0 :
-                                                        parseFloat(item.production_smv)) *
-                                                        (item.plan_target == null || isNaN(item.plan_target) ? 0 :
-                                                            parseFloat(item.plan_target))) / 60).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td>
-                                                {{
-                                                    parseFloat(((item.output_qty == null || isNaN(item.output_qty) ?
-                                                        0 : parseFloat(item.output_qty)) *
-                                                        (item.production_smv == null || isNaN(item.production_smv) ? 0 :
-                                                            parseFloat(item.production_smv))) / 60).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td>
-                                                {{ item.plan_target_efficiency ? item.plan_target_efficiency + '%' : '' }}
-                                            </td>
-                                            <td>{{ item.efficiency_percentage }}%</td>
-                                            <td>{{ item.plan_target }}</td>
-                                            <td>
-                                                {{ item.output_qty }}
-                                            </td>
-                                            <td>{{ item.remarks }}</td>
-
-                                        </tr>
-
-                                    </template> -->
-                                    <!-- <tr>
-                                        <th scope="row" class="t-total" colspan="2">Total/Avg</th>
-                                        <td class="t-total" v-html="calculate_plan_man_hours(line_data)"></td>
-                                        <td class="t-total" v-html="calculate_actual_man_hours(line_data)"></td>
-                                        <td class="t-total" v-html="calculate_plan_sah(line_data)"></td>
-                                        <td class="t-total" v-html="calculate_actual_sah(line_data)"></td>
-                                        <td class="t-total" v-html="calculate_plan_efficiency(line_data)"></td>
-                                        <td class="t-total" v-html="calculate_efficiency(line_data)"></td>
-                                        <td class="t-total" v-html="calculate_plan_target(line_data)"></td>
-                                        <td class="t-total" v-html="calculate_actual_output(line_data)"></td>
-                                        <td class="t-total"></td>
-                                    </tr> -->
+                                    <tr v-if="line_index == 0">
+                                        <th scope="row" :rowspan="input_field.data.length">{{ line_data.hr_floor_name }}</th>
+                                        <td :rowspan="input_field.data.length">{{ line_data.hr_line_name }}</td>
+                                        <td>{{ line_data.production_date }}</td>
+                                        <td>{{ line_data.plan_man_hrs }}</td>
+                                        <td>{{ line_data.total_man_hrs }}</td>
+                                        <td>{{ line_data.plan_sah }}</td>
+                                        <td>{{ line_data.sah }}</td>
+                                        <td>{{ line_data.plan_eff + '%' }}</td>
+                                        <td>{{ line_data.efficiency_percentage }}%</td>
+                                        <td>{{ line_data.plan_target }}</td>
+                                        <td>{{ line_data.output_qty }}</td>
+                                        <td>{{ line_data.remarks }}</td>
+                                    </tr>
+                                    <tr v-else>
+                                        <td>{{ line_data.production_date }}</td>
+                                        <td>{{ line_data.plan_man_hrs }}</td>
+                                        <td>{{ line_data.total_man_hrs }}</td>
+                                        <td>{{ line_data.plan_sah }}</td>
+                                        <td>{{ line_data.sah }}</td>
+                                        <td>{{ line_data.plan_eff + '%' }}</td>
+                                        <td>{{ line_data.efficiency_percentage }}%</td>
+                                        <td>{{ line_data.plan_target }}</td>
+                                        <td>{{ line_data.output_qty }}</td>
+                                        <td>{{ line_data.remarks }}</td>
+                                    </tr>
                                 </template>
-                                <!-- <tr class="t-footer">
-                                    <th scope="row" class="t-total" colspan="2">{{ input_field.unit_name }} Total/Avg</th>
-                                    <td class="t-total" v-html="calculate_grant_plan_man_hours(input_field.data)"></td>
-                                    <td class="t-total" v-html="calculate_grant_actual_man_hours(input_field.data)"></td>
-                                    <td class="t-total" v-html="calculate_grant_plan_sah(input_field.data)"></td>
-                                    <td class="t-total" v-html="calculate_grant_actual_sah(input_field.data)"></td>
-                                    <td class="t-total" v-html="calculate_grant_plan_efficiency(input_field.data)"></td>
-                                    <td class="t-total" v-html="calculate_grant_efficiency(input_field.data)"></td>
-                                    <td class="t-total" v-html="calculate_grant_plan_target(input_field.data)"></td>
-                                    <td class="t-total" v-html="calculate_grant_actual_output(input_field.data)"></td>
-                                    <td class="t-total"></td>
-                                </tr> -->
                             </template>
                         </tbody>
-                    </table>
+                    </table> -->
                 </div>
 
             </div>
@@ -296,7 +145,7 @@
 </template>
 
 <script>
-
+import LineEfficiencyAnalysisTable from './LineEfficiencyAnalysisTable.vue';
 
 export default {
     name: "Ie_Line_Efficiency_Analysis",
@@ -321,6 +170,8 @@ export default {
     },
 
     props: ["data"],
+
+    components: { LineEfficiencyAnalysisTable },
 
     mounted() {
         const date = new Date();
@@ -347,6 +198,25 @@ export default {
 
     },
     methods: {
+        excelDownload() {
+            this.isDownload = true;
+            setTimeout(function() {
+                var myBlob =  new Blob( [$("#printArea").html()] , {type:'application/vnd.ms-excel'});
+                var url = window.URL.createObjectURL(myBlob);
+                var a = document.createElement("a");
+                document.body.appendChild(a);
+                a.href = url;
+                a.download = "Day-efficiency-report.xls";
+                a.click();
+            }, 200);
+
+            setTimeout(function() { window.URL.revokeObjectURL(url); }, 300);
+
+            let self = this;
+            setTimeout(function() {
+                self.isDownload = false;
+            }, 500);
+        },
         async getLines() {
             console.log('fires');
             await axios.get(`/ind_eng/line_efficiency_analysis/get_lines/${this.fields.unit_id}`)
@@ -366,7 +236,11 @@ export default {
             // console.log(this.fields.unit_id, this.fields.line_id, this.fields.start_date, this.fields.end_date );
             if (this.fields.unit_id != null && this.fields.line_id != null && this.fields.start_date != null && this.fields.end_date != null ) {
                 await axios
-                    .post(`/ind_eng/line_efficiency_analysis/get_data`, { fields: this.fields, })
+                    .get(`/ind_eng/line_efficiency_analysis/get_data`, { 
+                        params: {
+                            fields:  this.fields
+                        }
+                    })
                     .then(function (response) {
                         console.log(response);
                         self.input_field.unit_name = response.data.unit_name;

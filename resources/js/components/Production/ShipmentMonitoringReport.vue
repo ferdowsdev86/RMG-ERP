@@ -12,6 +12,16 @@
                             <h5 class="ml-3 font-weight-bold modal-head-mobile">Shipment Monitoring</h5>
                         </div>
                         <div class="col text-right">
+                            <button v-if="!edit" type="button" class="btn btn-sm btn-info hidden-print"
+                                @click="edit=true" data-toggle="tooltip" data-placement="top" title=""
+                                data-original-title="Edit Data" style="font-size: 14px">
+                                <i class="fa fa-edit"></i> Edit
+                            </button>
+                            <button v-if="edit" type="button" class="btn btn-sm btn-primary hidden-print"
+                                @click="saveData()" data-toggle="tooltip" data-placement="top" title=""
+                                data-original-title="Save Data" style="font-size: 14px" :disabled="btnLoader">
+                                <i class="fa" :class="btnLoader ? 'fa-spinner fa-spin' : 'fa-save'"></i> Save
+                            </button>
                             <button type="button" class="btn btn-sm btn-warning hidden-print"
                                 @click="printReport()" data-toggle="tooltip" data-placement="top" title=""
                                 data-original-title="Print Report" style="font-size: 14px">
@@ -180,9 +190,24 @@
                                                         <td style="text-align: center;">{{ po.shipped }}</td>
                                                         <td style="text-align: center;" :style="parseFloat(po.short_excess) < 0 ? 'color:red;' : ''">{{ po.short_excess }}</td>
                                                         <td style="text-align: center;">{{ po.shipped_pct }}%</td>
-                                                        <td style="text-align: center;"><input type="date" class="form-control" v-model="po.inspection_date" /></td>
-                                                        <td style="text-align: center;"><input type="date" class="form-control" v-model="po.actual_shipped_date" /></td>
-                                                        <td style="text-align: center;"><input type="text" class="form-control" v-model="po.scan_qty" /></td>
+                                                        <td style="text-align: center;">
+                                                            <template v-if="!edit">{{ po.inspection_date }}</template>
+                                                            <template v-else>
+                                                                <input type="date" class="form-control" v-model="po.inspection_date" />
+                                                            </template>
+                                                        </td>
+                                                        <td style="text-align: center;">
+                                                            <template v-if="!edit">{{ po.actual_shipped_date }}</template>
+                                                            <template v-else>
+                                                                <input type="date" class="form-control" v-model="po.actual_shipped_date" />
+                                                            </template>
+                                                        </td>
+                                                        <td style="text-align: center;">
+                                                            <template v-if="!edit">{{ po.scan_qty }}</template>
+                                                            <template v-else>
+                                                                <input type="text" class="form-control" v-model="po.scan_qty" />
+                                                            </template>
+                                                        </td>
                                                     </tr>
                                                 </template>
                                             </tbody>
@@ -220,7 +245,9 @@ export default {
                 order_to_delivery_date:null,
                 po_from_ex_fty:null,
                 po_to_ex_fty:null
-            }
+            },
+            edit:false,
+            btnLoader:false
         }
     },
     computed: {
@@ -355,6 +382,39 @@ export default {
             a.click();
             setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },
+        async saveData()
+        {
+            if(this.btnLoader) return;
+            if(confirm("Are you sure to save this data"))
+            {
+                const po_data = this.report_data.values
+                ?.flatMap(item => item.po_list)
+                ?.filter(po =>
+                    po.inspection_date !== null && po.inspection_date !== '' ||
+                    po.actual_shipped_date !== null && po.actual_shipped_date !== '' ||
+                    po.scan_qty !== null && po.scan_qty !== ''
+                );
+                if(!po_data.length)
+                {
+                    $.notify('Please modify any data','error');
+                    return;
+                }
+                this.btnLoader = true;
+                await axios.post('/production/shipment-monitoring-data-update', {
+                        po_data: po_data
+                    }).then(response => {
+                        this.btnLoader = false;
+                        $.notify(response.data.message,response.data.status);
+                        if(response.data.status === 'success')
+                        {
+                            this.edit = false;
+                        }
+                    }).catch(error => {
+                        console.error('error:', error);
+                    });
+            }
+            
+        }
     }
 }
 </script>

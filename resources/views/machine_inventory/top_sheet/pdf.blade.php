@@ -74,7 +74,7 @@
         }
         th, td {
             border: 1px solid #ddd;
-            padding: 8px;
+            padding: 2px 5px;
             text-align: center;
         }
         th {
@@ -91,6 +91,10 @@
         }
         .page-break {
             page-break-after: always; /* Forces a page break after this element */
+        }
+        .details-table th,
+        .details-table td{
+            font-size: 10px !important;
         }
     </style>
 </head>
@@ -134,7 +138,7 @@
                         
                     </div>
                 </div>
-                <table>
+                <table class="details-table">
                     <thead>
                         <tr>
                             <th rowspan="2">Floor</th>
@@ -142,10 +146,10 @@
                             <th colspan="2">W. Hour</th>
                             <th colspan="3">Day Qty.</th>
                             <th colspan="3">Month Qty</th>
-                            <th colspan="4">SAH Status</th>
-                            <th colspan="2">Man Hours</th>
-                            <th colspan="2">Efficiency (%)</th>
-                            <th colspan="3">Profit/Loss</th>
+                            {{-- <th colspan="4">SAH Status</th>
+                            <th colspan="2">Man Hours</th> --}}
+                            <th colspan="4">Efficiency (%)</th>
+                            {{-- <th colspan="3">Profit/Loss</th> --}}
                         </tr>
                         <tr>
                             <th>Day</th>
@@ -156,17 +160,19 @@
                             <th>MTD Plan</th>
                             <th>MTD Output</th>
                             <th>MTD Devi.</th>
-                            <th>Plan Day SAH</th>
+                            {{-- <th>Plan Day SAH</th>
                             <th>Day Achieve SAH</th>
                             <th>Plan MTD SAH</th>
                             <th>MTD Achieve SAH</th>
                             <th>Day Hours</th>
-                            <th>MTD Hours</th>
-                            <th>Day%</th>
-                            <th>MTD %</th>
-                            <th>Earn MTD</th>
+                            <th>MTD Hours</th> --}}
+                            <th>Plan Day%</th>
+                            <th>Plan MTD %</th>
+                            <th>Achive Day%</th>
+                            <th>Achive MTD %</th>
+                            {{-- <th>Earn MTD</th>
                             <th>Cost MTD</th>
-                            <th>P/L- MTD</th>
+                            <th>P/L- MTD</th> --}}
                         </tr>
                     </thead>
                     <tbody>
@@ -182,17 +188,19 @@
                                 <td>{{ number_format($item['monthly_plan_target'], 0, '.', ',') }}</td>
                                 <td>{{ number_format($item['monthly_output_qty'], 0, '.', ',') }}</td>
                                 <td class="{{ ($item['monthly_output_qty'] - $item['monthly_plan_target']) < 0 ? 'text-danger' : 'text-success' }}">{{ number_format($item['monthly_output_qty'] - $item['monthly_plan_target'], 0, '.', ',') }}</td>
-                                <td>{{ number_format($item['plan_day_sah'], 2, '.', ',') }}</td>
+                                {{-- <td>{{ number_format($item['plan_day_sah'], 2, '.', ',') }}</td>
                                 <td>{{ number_format($item['day_achieve_sah'], 2, '.', ',') }}</td>
                                 <td>{{ number_format($item['monthly_plan_day_sah'], 2, '.', ',') }}</td>
                                 <td>{{ number_format($item['monthly_day_achieve_sah'], 2, '.', ',') }}</td>
                                 <td>{{ number_format($item['total_man_hrs'], 2, '.', ',') }}</td>
-                                <td>{{ number_format($item['monthly_day_man_hrs'], 2, '.', ',') }}</td>
-                                <td>{{ number_format($item['eff_day'], 2, '.', ',') }}%</td>
-                                <td>{{ number_format(($item['monthly_day_achieve_sah'] / $item['monthly_day_man_hrs']) * 100, 2, '.', ',') }}%</td>
-                                <td>{{ number_format($item['earn_mtd'], 2, '.', ',') }}</td>
+                                <td>{{ number_format($item['monthly_day_man_hrs'], 2, '.', ',') }}</td> --}}
+                                <td style="background-color:#fffacc;">{{ $item['plan_eff_day'] }}%</td>
+                                <td style="background-color:#fffacc;">{{ $item['plan_eff_mtd'] }}%</td>
+                                <td style="background-color: #c7eed8;">{{ number_format($item['eff_day'], 2, '.', ',') }}%</td>
+                                <td style="background-color: #c7eed8;">{{ number_format(($item['monthly_day_achieve_sah'] / $item['monthly_day_man_hrs']) * 100, 2, '.', ',') }}%</td>
+                                {{-- <td>{{ number_format($item['earn_mtd'], 2, '.', ',') }}</td>
                                 <td>{{ number_format($item['cost_mtd'], 2, '.', ',') }}</td>
-                                <td class="{{ ($item['earn_mtd'] - $item['cost_mtd']) < 0 ? 'text-danger' : 'text-success' }}">{{ number_format($item['earn_mtd'] - $item['cost_mtd'], 2, '.', ',') }}</td>
+                                <td class="{{ ($item['earn_mtd'] - $item['cost_mtd']) < 0 ? 'text-danger' : 'text-success' }}">{{ number_format($item['earn_mtd'] - $item['cost_mtd'], 2, '.', ',') }}</td> --}}
                             </tr>
                         @endforeach
                         <tr style="font-weight: bold; background-color: #f2f2f2;">
@@ -207,17 +215,19 @@
                             <td>{{ totalMonthlyPlanTarget($details_data['data']) }}</td>
                             <td>{{ totalMonthlyOutputQty($details_data['data']) }}</td>
                             <td class="{{ (totalMonthlyOutputQty($details_data['data'], false) - totalMonthlyPlanTarget($details_data['data'], false)) < 0 ? 'text-danger' : 'text-success' }}">{{ totalMonthlyDeviation($details_data['data']) }}</td>
-                            <td>{{ $details_data['summary']['total_plan_sah'] }}</td>
+                            {{-- <td>{{ $details_data['summary']['total_plan_sah'] }}</td>
                             <td>{{ totalDayAchieveSah($details_data['data']) }}</td>
                             <td>{{ totalMonthlyPlanSah($details_data['data']) }}</td>
                             <td>{{ totalMonthlyAchieveSah($details_data['data']) }}</td>
                             <td>{{ totalDayHrs($details_data['data']) }}</td>
-                            <td>{{ totalMtdHrs($details_data['data']) }}</td>
-                            <td>{{ $details_data['total_day_avg_eff'] }}%</td>
-                            <td>{{ number_format((totalMonthlyAchieveSah($details_data['data'], false) / totalMtdHrs($details_data['data'], false)) * 100, 2, '.', ',') }}%</td>
-                            <td>{{ totalEarnMtd($details_data['data']) }}</td>
+                            <td>{{ totalMtdHrs($details_data['data']) }}</td> --}}
+                            <td style="background-color:#fffacc;">{{ $details_data['total_plan_day_eff'] }}%</td>
+                            <td style="background-color:#fffacc;">{{ $details_data['total_plan_month_eff'] }}%</td>
+                            <td style="background-color: #c7eed8;">{{ $details_data['total_day_avg_eff'] }}%</td>
+                            <td style="background-color: #c7eed8;">{{ number_format((totalMonthlyAchieveSah($details_data['data'], false) / totalMtdHrs($details_data['data'], false)) * 100, 2, '.', ',') }}%</td>
+                            {{-- <td>{{ totalEarnMtd($details_data['data']) }}</td>
                             <td>{{ totalCostMtd($details_data['data']) }}</td>
-                            <td class="{{ (totalEarnMtd($details_data['data'], false) - totalCostMtd($details_data['data'], false)) < 0 ? 'text-danger' : 'text-success' }}">{{ totalPLMtd($details_data['data']) }}</td>
+                            <td class="{{ (totalEarnMtd($details_data['data'], false) - totalCostMtd($details_data['data'], false)) < 0 ? 'text-danger' : 'text-success' }}">{{ totalPLMtd($details_data['data']) }}</td> --}}
                         </tr>
                     </tbody>
                 </table>

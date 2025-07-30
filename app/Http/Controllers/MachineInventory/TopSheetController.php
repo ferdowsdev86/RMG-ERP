@@ -763,7 +763,7 @@ class TopSheetController extends Controller
         $endDate = $reportDate->toDateString();
         // $unitIds = array_diff($fields->unit_id, ['8']);
 
-        // dd($reportDate, $startDate, $endDate, $unitIds);
+
 
         $smvJsonKeys = [1 => '$.mbm', 2 => '$.ceil', 3 => '$.aql'];
         $smvProdCase = collect($smvJsonKeys)->map(function ($key, $unit) {
@@ -793,6 +793,34 @@ class TopSheetController extends Controller
         // $params['endDate'] = $endDate;
         $params['unit'] = [$fields->unit_id];
         $planDateUnit = [];
+
+        $getFloorPlanEff = DB::table('line_loading_plan_edge as llpe')
+            ->select(
+                // 'llpe.line',
+                'llpe.unit_id',
+                'llte.plan_date','l.hr_line_floor_id as floor_id',DB::raw("CONCAT_WS('_',llte.plan_date,l.hr_line_floor_id) as date_floor"),
+                DB::raw('SUM(plan_target) as plan_target'),
+                DB::raw('AVG(plan_eff) as plan_eff'),
+                DB::raw('CONCAT_WS("_", llpe.unit_id, llte.plan_date) as unit_date')
+            )
+            ->leftJoin('line_loading_target_edge as llte', 'llpe.id', '=', 'llte.line_loading_id')
+            ->leftJoin('hr_line as l', 'llpe.line_id', '=', 'l.hr_line_id')
+            ->where('llpe.unit_id', $fields->unit_id)
+            ->whereBetween('llte.plan_date', [$startDate, $fields->production_date])
+            ->whereNotIn('llpe.line_id', [406, 644, 645, 646])
+            ->groupBy('llpe.unit_id', 'llte.plan_date', 'llpe.line_id','l.hr_line_floor_id')
+            ->get();
+        $floorPlanEffData = collect($getFloorPlanEff)
+            ->groupBy('floor_id', true)
+            ->map(function ($group) {
+                $floor = [];
+                $floor['day_wise_eff'] =  $group->groupBy('plan_date')->map(function($p){
+                    return round($p->avg('plan_eff'),2);
+                });
+                $floor['month_eff'] = round(collect($floor['day_wise_eff'])->avg(),2);
+                return $floor;
+            });
+
 
         // $productionData = DB::table('pt_sewing_daily_line_targets as a')
         //     ->leftJoin('daily_productions as d', 'd.pt_daily_line_target_id', '=', 'a.id')
@@ -1545,83 +1573,88 @@ class TopSheetController extends Controller
         $lineManHrs = collect($lineManHrs)->map(function ($item) {
             return array_sum($item);
         });
-        $productionData = $productionData->groupBy(['hr_floor_id', 'hr_line_id'])->map(function ($item) use (&$floorPlanTarget, &$floorPlanSah, &$dayWorkingHour, &$floorWiseData, $mtdPlanTarget, $mtdOutput, $deviation, $mtdLineManHrs, $mtdTotalManPower, $mtdDayWorkingHours, $mtdPlanSah, $mtdLineSah, $mtdCost, $mtdEarn, $profit, &$lineManHrs) {
+        $productionData = $productionData->groupBy(['hr_floor_id', 'hr_line_id'])->map(function ($item) use (&$floorPlanTarget, &$floorPlanSah, &$dayWorkingHour, &$floorWiseData, 
+        $mtdPlanTarget, $mtdOutput, $deviation, $mtdLineManHrs, $mtdTotalManPower, $mtdDayWorkingHours, $mtdPlanSah, $mtdLineSah, $mtdCost, $mtdEarn, $profit, &$lineManHrs,$floorPlanEffData,$reportDate) {
 
             // dd($mtdTotalManPower, $mtdPlanTarget);
-            
+            $floor_id = $item->first()->first()['hr_floor_id'];
             // dd($item->first()->first()['floor_serial']);
-            $floorPlanTarget[$item->first()->first()['hr_floor_id']] = $item->map(function ($_item) {
+            $floorPlanTarget[$floor_id] = $item->map(function ($_item) {
                 return $_item->avg('plan_target');
             })->sum();
-            $floorPlanSah[$item->first()->first()['hr_floor_id']] = $item->map(function ($_item) {
+            $floorPlanSah[$floor_id] = $item->map(function ($_item) {
                 return $_item->avg('plan_sah');
             })->sum();
             $item->map(function ($_item) use (&$dayWorkingHour) {
                 $dayWorkingHour[$_item->first()['hr_line_id']] = $_item->avg('day_working_hour');
             });
-            if (!isset($floorWiseData[$item->first()->first()['hr_floor_id']])) {
-                $floorWiseData[$item->first()->first()['hr_floor_id']] = [];
+            if (!isset($floorWiseData[$floor_id])) {
+                $floorWiseData[$floor_id] = [];
             }
 
-            $floorWiseData[$item->first()->first()['hr_floor_id']]['serial'] = $item->first()->first()['floor_serial'];
+            $floorWiseData[$floor_id]['floor_id'] = $floor_id;
+            $floorWiseData[$floor_id]['serial'] = $item->first()->first()['floor_serial'];
 
-            $floorWiseData[$item->first()->first()['hr_floor_id']]['hr_floor_name'] = $item->first()->first()['hr_floor_name'];
-            $floorWiseData[$item->first()->first()['hr_floor_id']]['present_mp'] = $item->map(function ($_item) {
+            $floorWiseData[$floor_id]['hr_floor_name'] = $item->first()->first()['hr_floor_name'];
+            $floorWiseData[$floor_id]['present_mp'] = $item->map(function ($_item) {
                 return $_item->avg('total_man_power');
             })->sum();
 
 
-            $floorWiseData[$item->first()->first()['hr_floor_id']]['mtd_present_mp'] = $mtdTotalManPower[$item->first()->first()['hr_floor_id']];
+            $floorWiseData[$floor_id]['mtd_present_mp'] = $mtdTotalManPower[$floor_id];
             // dd($mtdTotalManPower);
 
 
-            $floorWiseData[$item->first()->first()['hr_floor_id']]['plan_target'] = $floorPlanTarget[$item->first()->first()['hr_floor_id']];
-            $floorWiseData[$item->first()->first()['hr_floor_id']]['output_qty'] = $item->map(function ($_item) {
+            $floorWiseData[$floor_id]['plan_target'] = $floorPlanTarget[$floor_id];
+            $floorWiseData[$floor_id]['output_qty'] = $item->map(function ($_item) {
                 return $_item->sum('total_prod_qty');
             })->sum();
-            $floorWiseData[$item->first()->first()['hr_floor_id']]['day_dev'] = $floorWiseData[$item->first()->first()['hr_floor_id']]['output_qty'] - $floorWiseData[$item->first()->first()['hr_floor_id']]['plan_target'];
-            $floorWiseData[$item->first()->first()['hr_floor_id']]['plan_day_sah'] = $floorPlanSah[$item->first()->first()['hr_floor_id']];
-            $floorWiseData[$item->first()->first()['hr_floor_id']]['day_achieve_sah'] = $item->map(function ($_item) {
+            $floorWiseData[$floor_id]['day_dev'] = $floorWiseData[$floor_id]['output_qty'] - $floorWiseData[$floor_id]['plan_target'];
+            $floorWiseData[$floor_id]['plan_day_sah'] = $floorPlanSah[$floor_id];
+            $floorWiseData[$floor_id]['day_achieve_sah'] = $item->map(function ($_item) {
                 return $_item->sum('sah');
             })->sum();
-            $floorWiseData[$item->first()->first()['hr_floor_id']]['total_man_hrs'] = $lineManHrs[$item->first()->first()['hr_floor_id']];
+            $floorWiseData[$floor_id]['total_man_hrs'] = $lineManHrs[$floor_id];
             
-            $floorWiseData[$item->first()->first()['hr_floor_id']]['day_man_hrs_in_floor'] = $floorWiseData[$item->first()->first()['hr_floor_id']]['present_mp'] > 0 ? round($floorWiseData[$item->first()->first()['hr_floor_id']]['total_man_hrs'] / $floorWiseData[$item->first()->first()['hr_floor_id']]['present_mp'], 2) : 0;
+            $floorWiseData[$floor_id]['day_man_hrs_in_floor'] = $floorWiseData[$floor_id]['present_mp'] > 0 ? round($floorWiseData[$floor_id]['total_man_hrs'] / $floorWiseData[$floor_id]['present_mp'], 2) : 0;
 
-            $floorWiseData[$item->first()->first()['hr_floor_id']]['eff_day'] = $floorWiseData[$item->first()->first()['hr_floor_id']]['total_man_hrs'] > 0 ? round(($floorWiseData[$item->first()->first()['hr_floor_id']]['day_achieve_sah'] / $floorWiseData[$item->first()->first()['hr_floor_id']]['total_man_hrs']) * 100, 2) : 0;
+            $floorWiseData[$floor_id]['eff_day'] = $floorWiseData[$floor_id]['total_man_hrs'] > 0 ? round(($floorWiseData[$floor_id]['day_achieve_sah'] / $floorWiseData[$floor_id]['total_man_hrs']) * 100, 2) : 0;
 
-            // $floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_day_working_hour'] = !empty($mtdDayWorkingHours[$item->first()->first()['hr_floor_id']]) ? round($mtdDayWorkingHours[$item->first()->first()['hr_floor_id']], 2) : 0;
+            // $floorWiseData[$floor_id]['monthly_day_working_hour'] = !empty($mtdDayWorkingHours[$floor_id]) ? round($mtdDayWorkingHours[$floor_id], 2) : 0;
 
-            // dd($floorWiseData[$item->first()->first()['hr_floor_id']]['day_man_hrs_in_floor'].'='.$floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_day_working_hour']);
+            // dd($floorWiseData[$floor_id]['day_man_hrs_in_floor'].'='.$floorWiseData[$floor_id]['monthly_day_working_hour']);
 
-            $floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_plan_target'] = !empty($mtdPlanTarget[$item->first()->first()['hr_floor_id']]) ? round($mtdPlanTarget[$item->first()->first()['hr_floor_id']], 2) : 0;
+            $floorWiseData[$floor_id]['monthly_plan_target'] = !empty($mtdPlanTarget[$floor_id]) ? round($mtdPlanTarget[$floor_id], 2) : 0;
 
-            $floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_output_qty'] = !empty($mtdOutput[$item->first()->first()['hr_floor_id']]) ? round($mtdOutput[$item->first()->first()['hr_floor_id']], 2) : 0;
+            $floorWiseData[$floor_id]['monthly_output_qty'] = !empty($mtdOutput[$floor_id]) ? round($mtdOutput[$floor_id], 2) : 0;
 
-            $floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_plan_day_sah'] = !empty($mtdPlanSah[$item->first()->first()['hr_floor_id']]) ? round($mtdPlanSah[$item->first()->first()['hr_floor_id']], 2) : 0;
+            $floorWiseData[$floor_id]['monthly_plan_day_sah'] = !empty($mtdPlanSah[$floor_id]) ? round($mtdPlanSah[$floor_id], 2) : 0;
 
-            $floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_day_achieve_sah'] = !empty($mtdLineSah[$item->first()->first()['hr_floor_id']]) ? round($mtdLineSah[$item->first()->first()['hr_floor_id']], 2) : 0;
+            $floorWiseData[$floor_id]['monthly_day_achieve_sah'] = !empty($mtdLineSah[$floor_id]) ? round($mtdLineSah[$floor_id], 2) : 0;
 
-            $floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_day_man_hrs'] = !empty($mtdLineManHrs[$item->first()->first()['hr_floor_id']]) ? round($mtdLineManHrs[$item->first()->first()['hr_floor_id']], 2) : 0;
-
-
-
-            $floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_day_working_hour'] = $floorWiseData[$item->first()->first()['hr_floor_id']]['mtd_present_mp'] > 0 ? round($floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_day_man_hrs'] / $floorWiseData[$item->first()->first()['hr_floor_id']]['mtd_present_mp'], 2) : 0;
+            $floorWiseData[$floor_id]['monthly_day_man_hrs'] = !empty($mtdLineManHrs[$floor_id]) ? round($mtdLineManHrs[$floor_id], 2) : 0;
 
 
 
-            $floorWiseData[$item->first()->first()['hr_floor_id']]['earn_mtd'] = !empty($mtdEarn[$item->first()->first()['hr_floor_id']]) ? round($mtdEarn[$item->first()->first()['hr_floor_id']], 2) : 0;
+            $floorWiseData[$floor_id]['monthly_day_working_hour'] = $floorWiseData[$floor_id]['mtd_present_mp'] > 0 ? round($floorWiseData[$floor_id]['monthly_day_man_hrs'] / $floorWiseData[$floor_id]['mtd_present_mp'], 2) : 0;
 
-            $floorWiseData[$item->first()->first()['hr_floor_id']]['cost_mtd'] = !empty($mtdCost[$item->first()->first()['hr_floor_id']]) ? round($mtdCost[$item->first()->first()['hr_floor_id']], 2) : 0;
 
-            $floorWiseData[$item->first()->first()['hr_floor_id']]['pl_mtd'] = $floorWiseData[$item->first()->first()['hr_floor_id']]['earn_mtd'] - $floorWiseData[$item->first()->first()['hr_floor_id']]['cost_mtd'];
 
-            $floorWiseData[$item->first()->first()['hr_floor_id']]['eff_mtd'] = round($floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_day_achieve_sah'] / $floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_day_man_hrs'] * 100, 2);
+            $floorWiseData[$floor_id]['earn_mtd'] = !empty($mtdEarn[$floor_id]) ? round($mtdEarn[$floor_id], 2) : 0;
 
-            // dump('day-sah: '.$floorWiseData[$item->first()->first()['hr_floor_id']]['day_achieve_sah'] .'/ total-man-hrs'. $floorWiseData[$item->first()->first()['hr_floor_id']]['total_man_hrs']);
-            // dump("mtd-sah: " . $floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_day_achieve_sah'] . '/ mtd-day-man-hrs: ' . $floorWiseData[$item->first()->first()['hr_floor_id']]['monthly_day_man_hrs']);
+            $floorWiseData[$floor_id]['cost_mtd'] = !empty($mtdCost[$floor_id]) ? round($mtdCost[$floor_id], 2) : 0;
 
-            // dd('day-eff', $floorWiseData[$item->first()->first()['hr_floor_id']]['eff_day'], 'mtd-eff', $floorWiseData[$item->first()->first()['hr_floor_id']]['eff_mtd']);
+            $floorWiseData[$floor_id]['pl_mtd'] = $floorWiseData[$floor_id]['earn_mtd'] - $floorWiseData[$floor_id]['cost_mtd'];
+
+            $floorWiseData[$floor_id]['eff_mtd'] = round($floorWiseData[$floor_id]['monthly_day_achieve_sah'] / $floorWiseData[$floor_id]['monthly_day_man_hrs'] * 100, 2);
+
+
+            $floorWiseData[$floor_id]['plan_eff_mtd'] = $floorPlanEffData[$floor_id]['month_eff'] ?? 0;
+            $floorWiseData[$floor_id]['plan_eff_day'] = $floorPlanEffData[$floor_id]['day_wise_eff'][$reportDate->toDateString()] ?? 0;
+            // dump('day-sah: '.$floorWiseData[$floor_id]['day_achieve_sah'] .'/ total-man-hrs'. $floorWiseData[$floor_id]['total_man_hrs']);
+            // dump("mtd-sah: " . $floorWiseData[$floor_id]['monthly_day_achieve_sah'] . '/ mtd-day-man-hrs: ' . $floorWiseData[$floor_id]['monthly_day_man_hrs']);
+
+            // dd('day-eff', $floorWiseData[$floor_id]['eff_day'], 'mtd-eff', $floorWiseData[$floor_id]['eff_mtd']);
 
             return $item;
         });
@@ -1656,11 +1689,14 @@ class TopSheetController extends Controller
         }
 
         $data['unit_name'] = $unitName;
+        $data['unit_id'] = $fields->unit_id;
         $data['production_date'] = $fields->production_date;
         $data['total_day_plan_target'] = collect($floorWiseData)->sum('plan_target');
         $data['total_day_output'] = collect($floorWiseData)->sum('output_qty');
         $data['total_earn_mtd'] = collect($floorWiseData)->sum('earn_mtd');
         $data['total_cost_mtd'] = collect($floorWiseData)->sum('cost_mtd');
+        $data['total_plan_day_eff'] = round(collect($floorWiseData)->avg('plan_eff_day'),2);
+        $data['total_plan_month_eff'] = round(collect($floorWiseData)->avg('plan_eff_mtd'),2);
         $data['total_day_avg_eff'] = collect($floorWiseData)->sum('total_man_hrs') > 0 ? round(collect($floorWiseData)->sum('day_achieve_sah') / collect($floorWiseData)->sum('total_man_hrs') * 100, 2) : 0;
         $data['bar_chart'] = collect($floorWiseData)->map(function ($item) {
             return [
@@ -1705,6 +1741,7 @@ class TopSheetController extends Controller
     }
     public function pdfDownload(Request $request)
     {
+
         // Increase pcre.backtrack_limit dynamically
         ini_set('pcre.backtrack_limit', '2000000'); // Set to 2,000,000 (adjust as needed)
         // dd($request->all());

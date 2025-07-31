@@ -3719,6 +3719,24 @@ class DashboardController extends Controller
 
         $purchase_orders = $purchaseData['purchase_orders'];
         $poIds = $purchase_orders->pluck('po_id')->all();
+        $orderIds = [];
+
+        if($type == 3)
+        {
+            $planData = DB::table('line_loading_plan as llp')
+            ->join('mr_order_entry as o','llp.order_no','o.order_code')
+            ->join('line_loading_target as llt','llp.id','llt.line_loading_id')
+            ->selectRaw("llp.style_no,llp.order_no,o.order_id,o.mr_buyer_b_id as b_id,SUM(plan_target) as target_qty,
+            o.order_delivery_date,o.order_month,o.order_year,o.order_qty")
+            ->whereBetween('llt.plan_date', [$from_date, $to_date])
+            ->where('llp.unit_id', $unit_id)
+            ->when($buyer_id != 0,function($q) use ($buyer_id){
+                $q->where('o.mr_buyer_b_id',$buyer_id);
+            })
+            ->groupBy('o.order_id')
+            ->get();
+            $orderIds = collect($planData)->pluck('order_id')->unique()->values()->toArray();
+        }
 
         if ($request->opr_id == 5) {
             $query = DB::table('mbm_production.pr_challan_child as pc')
@@ -3730,7 +3748,9 @@ class DashboardController extends Controller
             ->leftJoin('mr_material_color as mmc', 'po.clr_id', 'mmc.clr_id')
             ->whereBetween('pm.challan_date', [$from_date, $to_date])
             ->where([['pm.unit_id', $unit_id],['pm.challan_type',0]])
-            // ->whereIn('pc.po_id',$poIds)
+            ->when(count($orderIds) > 0,function($q) use ($orderIds){
+                    $q->whereNotIn('o.order_id',$orderIds);
+                })
             ->when($buyer_id != 0,function($q) use ($buyer_id){
                 $q->where('o.mr_buyer_b_id',$buyer_id);
             })
@@ -3995,24 +4015,7 @@ class DashboardController extends Controller
                 'operation' => 'Plan',
             ];
         }else {
-            $orderIds = [];
-
-            if($type == 3)
-            {
-                $planData = DB::table('line_loading_plan as llp')
-                ->join('mr_order_entry as o','llp.order_no','o.order_code')
-                ->join('line_loading_target as llt','llp.id','llt.line_loading_id')
-                ->selectRaw("llp.style_no,llp.order_no,o.order_id,o.mr_buyer_b_id as b_id,SUM(plan_target) as target_qty,
-                o.order_delivery_date,o.order_month,o.order_year,o.order_qty")
-                ->whereBetween('llt.plan_date', [$from_date, $to_date])
-                ->where('llp.unit_id', $unit_id)
-                ->when($buyer_id != 0,function($q) use ($buyer_id){
-                    $q->where('o.mr_buyer_b_id',$buyer_id);
-                })
-                ->groupBy('o.order_id')
-                ->get();
-                $orderIds = collect($planData)->pluck('order_id')->unique()->values()->toArray();
-            }
+            
 
             $query = DB::table('daily_productions as dp')
                 ->select('po.po_no', 'po.po_qty', 'po.po_ex_fty',DB::raw("COALESCE(os.os_order_code,o.order_code) as order_code"),

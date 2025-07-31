@@ -4,9 +4,9 @@
             <div class="col-md-12 pb-1">
                 <div class="panel" style="border:1px solid #dee2e6;border-radius:0 !important;">
                     <div class="panel-heading text-center bg-primary">
-                        <h4 class="font-weight-bold text-white">Sewing Production & Efficiency Dashboard</h4>
+                        <h4 class="font-weight-bold text-white">Sewing Production & Efficiency Dashboard ({{ details_data.production_date ? dateFormat(details_data.production_date) : '' }})</h4>
                     </div>
-                    <div class="panel-body" style="border-radius:0 !important;">
+                    <div class="panel-body py-0" style="border-radius:0 !important;">
                         <div class="row" style="margin-left:-20px !important;margin-right:-20px !important;" :id="`graph_content_${uk}`" :ref="`graph_content_${uk}`">
 
                             <div class="col-md-12">
@@ -20,8 +20,8 @@
                                                     style="font-size: 10px;color: black; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" title="Plan Target Qty">Plan Target Qty</h6>
                                             </div>
                                             <div class="panel-body text-center"
-                                                style="padding-top: 5px;height: 40px;"><b
-                                                    style="font-size:15px;">{{ numberFormat(details_data.total_day_plan_target, 2, '.', ',') }}</b>
+                                                style="padding-top: 5px;height: 30px;"><b
+                                                    style="font-size:12px;">{{ numberFormat(details_data.total_day_plan_target, 2, '.', ',') }}</b>
                                             </div>
                                         </div>
                                         <div class="panel text-center"
@@ -32,8 +32,8 @@
                                                     style="font-size: 10px;color: black; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" title="Achievement Qty">Achievement Qty</h6>
                                             </div>
                                             <div class="panel-body text-center"
-                                                style="padding-top: 5px;height: 40px;"><b
-                                                    style="font-size:15px;">{{ numberFormat(details_data.total_day_output, 2, '.', ',') }}</b>
+                                                style="padding-top: 5px;height: 30px;"><b
+                                                    style="font-size:12px;">{{ numberFormat(details_data.total_day_output, 2, '.', ',') }}</b>
                                             </div>
                                         </div>
                                         <div class="panel text-center"
@@ -44,8 +44,8 @@
                                                     style="font-size: 10px;color: black; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" title="Deviation Qty">Deviation Qty</h6>
                                             </div>
                                             <div class="panel-body text-center"
-                                                style="padding-top: 5px;height: 40px;"><b
-                                                    style="font-size:15px;" :class="details_data.total_day_output - details_data.total_day_plan_target < 0 ? 'text-danger': 'text-success'">{{ numberFormat((details_data.total_day_output - details_data.total_day_plan_target), 2, '.', ',') }}</b>
+                                                style="padding-top: 5px;height: 30px;"><b
+                                                    style="font-size:12px;" :class="details_data.total_day_output - details_data.total_day_plan_target < 0 ? 'text-danger': 'text-success'">{{ numberFormat((details_data.total_day_output - details_data.total_day_plan_target), 2, '.', ',') }}</b>
                                             </div>
                                         </div>
                                         <div class="panel text-center"
@@ -56,8 +56,8 @@
                                                     style="font-size: 10px;color: black; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" title="Eff. Achievement">Eff. Achievement</h6>
                                             </div>
                                             <div class="panel-body text-center"
-                                                style="padding-top: 5px;height: 40px;"><b
-                                                    style="font-size:15px;" v-text="`${details_data.total_day_avg_eff}%`"></b>
+                                                style="padding-top: 5px;height: 30px;"><b
+                                                    style="font-size:12px;" v-text="`${details_data.total_day_avg_eff}%`"></b>
                                             </div>
                                         </div>
                                     </div>
@@ -72,8 +72,8 @@
                                                             style="font-size: 12px;color: black;">Floor wise
                                                             Production Target vs Achievement</h6>
                                                     </div>
-                                                    <div class="panel-body">
-                                                        <div ref="barChart" style="width: 100%; height: 257px;">
+                                                    <div class="panel-body" style="height: 230px;">
+                                                        <div ref="barChart" style="width: 100%; height: 210px;">
                                                         </div>
                                                     </div>
                                                 </div>
@@ -85,8 +85,8 @@
                                                         style="padding-top: 10px;height: 40px;border-radius: 10px 10px 0 0;">
                                                         <h6 class="mb-3 font-weight-bold text-white" style="font-size: 12px;color: black;">MTD Earn vs Cost ({{ details_data.unit_name }})</h6>
                                                     </div>
-                                                    <div class="panel-body">
-                                                        <div ref="pieChart" style="width: 100%; height: 257px;">
+                                                    <div class="panel-body" style="height: 230px;">
+                                                        <div ref="pieChart" style="width: 100%; height: 210px;">
                                                         </div>
                                                     </div>
                                                 </div>
@@ -94,19 +94,22 @@
                                             <div class="p-2" style="width:25%;">
                                                 <div class="panel"  style="box-shadow: 0 1px 3px 0 rgba(0,0,0,0.5);border-radius: 10px;">
                                                     <div class="panel-heading  bg-primary text-center"
-                                                        style="padding-top: 10px;height: 40px;border-radius: 10px 10px 0 0;"></div>
-                                                    <div class="panel-body" style=" height: 287px;">
-                                                        <div><b>Month: </b>
-                                                            {{ details_data.production_date ? dateFormatMonth(details_data.production_date) : '' }}
-                                                        </div>
-                                                        <div><b>Duration:
-                                                            </b>{{ details_data.production_date ? dateFormat(details_data.production_date) : '' }}
-                                                            to
-                                                            {{ details_data.production_date ? dateFormat(details_data.production_date) : '' }}
-                                                        </div>
-                                                        <div><b>Manpower Budget: </b> Person</div>
-                                                        <div><b>Preset: </b> Person</div>
-                                                        <div><b>Deviation: </b> Person</div>
+                                                        style="padding-top: 10px;height: 40px;border-radius: 10px 10px 0 0;">
+                                                        <h6 class="mb-3 font-weight-bold text-white" style="font-size: 12px;color: black;">Floor Wise Eff. Achievement</h6>
+                                                    </div>
+                                                    <div class="panel-body" style="display: flex;flex-wrap: wrap;justify-content: center;gap: 1rem;height: 230px;">
+                                                        <template v-if="details_data.data.length > 0">
+                                                            <template v-for="(item, i) in details_data.data">
+                                                                <div :key="i" style="flex: 0 0 calc(33.333% - 1rem);box-sizing: border-box;">
+                                                                    <div
+                                                                        class="circular-progress"
+                                                                        :style="`--value: ${item.eff_day}; --color: #089bab;--size:70px;--border:10px;`">
+                                                                        <span style="font-size: small;">{{item.eff_day}}%</span>
+                                                                    </div>
+                                                                    {{ item.hr_floor_name }}
+                                                                </div>
+                                                            </template>
+                                                        </template>
                                                     </div>
                                                 </div>
 
@@ -114,18 +117,18 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="row mt-0">
+                                <!-- <div class="row mt-0">
                                     <template v-if="details_data.data.length == 0">
-                                        <div class="col-md-12"></div>
+                                        <div class="col-md-12"><h6 class="mb-3 font-weight-bold text-white" style="font-size: 12px;color: black;"></h6></div>
                                     </template>
                                     <template v-else>
                                         <div class="col-md-12 pt-0 px-2 pb-2"
                                             style="display:flex;justify-content:space-between;" :style="`${ details_data.data.length > 6 ? 'flex-warp:wrap;' : ''}`">
                                             <template v-for="(item, i) in details_data.data">
                                                 <div class="text-center font-weight-bold p-0 m-2" :key="i"
-                                                    style="box-shadow: 0 1px 3px 0 rgba(0,0,0,0.5);border-radius: 10px;"
-                                                    :style="`width:${ details_data.data.length > 6 ? 15 : (100/ details_data.data.length)}%;`">
+                                                    style="box-shadow: 0 1px 3px 0 rgba(0,0,0,0.5);border-radius: 10px;">
                                                     <div class="panel">
+                                                        
                                                         <div class="panel-heading bg-primary"
                                                             style="padding-top: 10px;height: 40px;border-radius: 10px 10px 0 0;">
                                                             <h6 class="mb-3 font-weight-bold text-white" style="font-size: 10px;color: black;">Eff. Achievement-{{ item.hr_floor_name }}</h6>
@@ -151,14 +154,13 @@
                                                                     {{ item.eff_day }}%
                                                                 </text>
                                                             </svg>
-                                                        </div>
+                                                        </div> 
                                                     </div>
                                                 </div>
                                             </template>
                                         </div>
-
                                     </template>
-                                </div>
+                                </div> -->
                             </div>
                         </div>
                     </div>
@@ -181,10 +183,10 @@
                             <th scope="col" class="t_head" colspan="2">W. Hour</th>
                             <th scope="col" class="t_head" colspan="3">Day Qty.</th>
                             <th scope="col" class="t_head" colspan="3">Month Qty</th>
-                            <th scope="col" class="t_head" colspan="4">SAH Status</th>
-                            <th scope="col" class="t_head" colspan="2">Man Hours</th>
-                            <th scope="col" class="t_head" colspan="2">Efficiency (%)</th>
-                            <th scope="col" class="t_head" colspan="3">Profit/Loss</th>
+                            <!-- <th scope="col" class="t_head" colspan="4">SAH Status</th> -->
+                            <!-- <th scope="col" class="t_head" colspan="2">Man Hours</th> -->
+                            <th scope="col" class="t_head" colspan="4">Efficiency (%)</th>
+                            <!-- <th scope="col" class="t_head" colspan="3">Profit/Loss</th> -->
                         </tr>
                         <tr class="sticky-top">
                             <th scope="col" class="t_head">Day</th>
@@ -195,17 +197,19 @@
                             <th scope="col" class="t_head">MTD Plan</th>
                             <th scope="col" class="t_head">MTD Output</th>
                             <th scope="col" class="t_head">MTD Devi.</th>
-                            <th scope="col" class="t_head">Plan Day SAH</th>
+                            <!-- <th scope="col" class="t_head">Plan Day SAH</th>
                             <th scope="col" class="t_head">Day Achieve SAH</th>
                             <th scope="col" class="t_head">Plan MTD SAH</th>
-                            <th scope="col" class="t_head">MTD Achieve SAH</th>
-                            <th scope="col" class="t_head">Day Hours</th>
-                            <th scope="col" class="t_head">MTD Hours</th>
-                            <th scope="col" class="t_head">Day%</th>
-                            <th scope="col" class="t_head">MTD %</th>
-                            <th scope="col" class="t_head">Earn MTD</th>
+                            <th scope="col" class="t_head">MTD Achieve SAH</th> -->
+                            <!-- <th scope="col" class="t_head">Day Hours</th>
+                            <th scope="col" class="t_head">MTD Hours</th> -->
+                            <th scope="col" class="t_head">Plan Day%</th>
+                            <th scope="col" class="t_head">Plan MTD %</th>
+                            <th scope="col" class="t_head">Achieve Day%</th>
+                            <th scope="col" class="t_head">Achieve MTD %</th>
+                            <!-- <th scope="col" class="t_head">Earn MTD</th>
                             <th scope="col" class="t_head">Cost MTD</th>
-                            <th scope="col" class="t_head">P/L- MTD</th>
+                            <th scope="col" class="t_head">P/L- MTD</th> -->
 
 
                         </tr>
@@ -216,7 +220,7 @@
                         </tr>
                         <template v-for="(item, line_index) in details_data.data">
                             <tr>
-                                <th scope="row">{{ item.hr_floor_name }}</th>
+                                <th scope="row" style="font-weight: 700; color: #559aa9; cursor: pointer;" @click="floor_id=item.floor_id;floor_eff_modal=true;">{{ item.hr_floor_name }}</th>
                                 <td>{{ item.present_mp }}</td>
                                 <td>{{ numberFormat(parseFloat(item.day_man_hrs_in_floor), 2, '.', ',') }}</td>
                                 <td>{{ item.monthly_day_working_hour }}</td>
@@ -239,19 +243,17 @@
                                         : parseFloat(item.monthly_output_qty)) - parseFloat(item.monthly_plan_target == null
                                             || isNaN(item.monthly_plan_target) ? 0 : parseFloat(item.monthly_plan_target)), 0, '.', ',') }}
                                 </td>
-                                <td>{{ numberFormat(item.plan_day_sah, 2, '.', ',') }}</td>
+                                <!-- <td>{{ numberFormat(item.plan_day_sah, 2, '.', ',') }}</td>
                                 <td>{{ numberFormat(item.day_achieve_sah, 2, '.', ',') }}</td>
                                 <td>{{ numberFormat(item.monthly_plan_day_sah, 2, '.', ',') }}</td>
                                 <td>{{ numberFormat(item.monthly_day_achieve_sah, 2, '.', ',') }}</td>
                                 <td>{{ numberFormat(item.total_man_hrs, 2, '.', ',') }}</td>
-                                <td>{{ numberFormat(item.monthly_day_man_hrs, 2, '.', ',') }}</td>
-                                <td>
-                                    {{ item.eff_day }}%
-                                </td>
-                                <td>
-                                    {{ numberFormat(item.eff_mtd, 2, '.', ',') }}%
-                                </td>
-                                <td>{{ numberFormat(item.earn_mtd, 2, '.', ',') }}</td>
+                                <td>{{ numberFormat(item.monthly_day_man_hrs, 2, '.', ',') }}</td> -->
+                                <td style="background-color:#fffacc;">{{ item.plan_eff_day }}%</td>
+                                <td style="background-color:#fffacc;">{{ item.plan_eff_mtd }}%</td>
+                                <td style="background-color: #c7eed8;">{{ item.eff_day }}%</td>
+                                <td style="background-color: #c7eed8;">{{ numberFormat(item.eff_mtd, 2, '.', ',') }}%</td>
+                                <!-- <td>{{ numberFormat(item.earn_mtd, 2, '.', ',') }}</td>
                                 <td>{{ numberFormat(item.cost_mtd, 2, '.', ',') }}</td>
                                 <td
                                     :class="(parseFloat(item.earn_mtd == null || isNaN(item.earn_mtd) ? 0 : parseFloat(item.earn_mtd)) - parseFloat(item.cost_mtd == null || isNaN(item.cost_mtd) ? 0 : parseFloat(item.cost_mtd))) < 0 ? 'text-danger' : 'text-success'">
@@ -261,7 +263,7 @@
                                             parseFloat(item.cost_mtd == null || isNaN(item.cost_mtd) ? 0 :
                                                 parseFloat(item.cost_mtd))), 2, '.', ',')
                                     }}
-                                </td>
+                                </td> -->
 
                             </tr>
 
@@ -278,22 +280,25 @@
                             <td style="font-weight: 700;" v-text="totalMonthlyPlanTarget(details_data.data)"></td>
                             <td style="font-weight: 700;" v-text="totalMonthlyOutputQty(details_data.data)"></td>
                             <td style="font-weight: 700;" v-html="totalMonthlyDeviation(details_data.data)"></td>
-                            <td style="font-weight: 700;" v-text="details_data.summary.total_plan_sah"></td>
+                            <!-- <td style="font-weight: 700;" v-text="details_data.summary.total_plan_sah"></td>
                             <td style="font-weight: 700;" v-text="totalDayAchieveSah(details_data.data)"></td>
                             <td style="font-weight: 700;" v-text="totalMonthlyPlanSah(details_data.data)"></td>
                             <td style="font-weight: 700;" v-text="totalMonthlyAchieveSah(details_data.data)"></td>
                             <td style="font-weight: 700;" v-text="details_data.summary.total_day_man_hrs"></td>
-                            <td style="font-weight: 700;" v-text="totalMtdHrs(details_data.data)"></td>
-                            <td style="font-weight: 700;" v-text="`${details_data.total_day_avg_eff}%`"></td>
-                            <td style="font-weight: 700;" v-text="`${numberFormat(totalMonthlyAchieveSah(details_data.data, false) / totalMtdHrs(details_data.data, false) * 100, 2, '.', ',')}%`"></td>
-                            <td style="font-weight: 700;" v-text="totalEarnMtd(details_data.data)"></td>
+                            <td style="font-weight: 700;" v-text="totalMtdHrs(details_data.data)"></td> -->
+                            <td style="font-weight: 700;background-color:#fffacc;" v-text="`${details_data.total_plan_day_eff}%`"></td>
+                            <td style="font-weight: 700;background-color:#fffacc;" v-text="`${details_data.total_plan_month_eff}%`"></td>
+                            <td style="font-weight: 700;background-color: #c7eed8;" v-text="`${details_data.total_day_avg_eff}%`"></td>
+                            <td style="font-weight: 700;background-color: #c7eed8;" v-text="`${numberFormat(totalMonthlyAchieveSah(details_data.data, false) / totalMtdHrs(details_data.data, false) * 100, 2, '.', ',')}%`"></td>
+                            <!-- <td style="font-weight: 700;" v-text="totalEarnMtd(details_data.data)"></td>
                             <td style="font-weight: 700;" v-text="totalCostMtd(details_data.data)"></td>
-                            <td style="font-weight: 700;" v-html="totalPLMtd(details_data.data)"></td>
+                            <td style="font-weight: 700;" v-html="totalPLMtd(details_data.data)"></td> -->
                         </tr>
                     </tbody>
                 </table>
             </div>
         </div>
+        <FloorEfficiencyReport v-if="floor_eff_modal" :unit_id="details_data.unit_id" :production_date="details_data.production_date" :floor_id="floor_id" @hideModal="floor_eff_modal=false" />
     </div>
 </template>
 
@@ -303,13 +308,14 @@
     import { PieChart } from 'echarts/charts';
     import { TooltipComponent, GridComponent,TitleComponent,LegendComponent  } from 'echarts/components';
     import { CanvasRenderer } from 'echarts/renderers';
-
+    import FloorEfficiencyReport from './FloorEfficiencyReport.vue';
     // Register the necessary components
     echarts.use([BarChart, PieChart, TooltipComponent, GridComponent, CanvasRenderer,TitleComponent,LegendComponent  ]);
 
     export default {
         name: 'TopSheetDetails',
         props: [ 'details_data', 'uk', 'download_link'],
+        components:{FloorEfficiencyReport},
         data() {
             return {
                 loading:false,
@@ -318,6 +324,8 @@
                     unit_id: null,
                     production_date: null,
                 },
+                floor_id:null,
+                floor_eff_modal:false,
                 input_field: {
                     unit_name: null,
                     production_date: null,
@@ -835,4 +843,37 @@
     transform: rotate(-90deg);
     transform-origin: 50% 50%;
     }
+    .circular-progress {
+  --size: 120px;
+  --border: 12px;
+  --value: 0;
+  --color: #4caf50;
+
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: conic-gradient(var(--color) calc(var(--value) * 1%), #e0e0e0 0%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: background 0.4s ease;
+  margin: 0 auto;
+}
+
+.circular-progress::before {
+  content: "";
+  position: absolute;
+  width: calc(100% - var(--border) * 2);
+  height: calc(100% - var(--border) * 2);
+  background: #fff;
+  border-radius: 50%;
+}
+
+.circular-progress span {
+  position: relative;
+  font-weight: bold;
+  color: black;
+  font-size: 0.6em;
+}
 </style>

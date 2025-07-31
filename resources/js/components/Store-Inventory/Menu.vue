@@ -142,6 +142,9 @@
                     <router-link v-if="canAny(['Store Issue List'])" tag="li" :to="{ name: 'storeIssueList' }" :class="{ active: isActive('store-issue') }">
                         <a class="iq-waves-effect"><i class="las la-folder-plus"></i> List</a>
                     </router-link>
+                    <router-link v-if="canAny(['Issue Disposal List'])" tag="li" :to="{ name: 'issueDisposalList' }" :class="{ active: isActive('issue-disposal-list') }">
+                        <a class="iq-waves-effect"><i class="las la-list-ol"></i> Disposal List</a>
+                    </router-link>
                 </ul>
             </li>
 

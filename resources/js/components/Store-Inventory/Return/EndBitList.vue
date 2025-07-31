@@ -132,8 +132,10 @@
                                                                     <span v-else>End Bits</span>
                                                                 </th>
                                                                 <th nowrap class="vertical-align" width="80">Sup&nbsp;Roll</th>
+                                                                <!-- <th nowrap class="vertical-align" width="50">Style</th> -->
                                                                 <th nowrap class="vertical-align" width="50">Order</th>
                                                                 <th nowrap class="vertical-align" width="50">Color</th>
+                                                                <!-- <th nowrap class="vertical-align" width="50">Article</th> -->
                                                                 <th nowrap class="vertical-align" width="50">Shrinkage</th>
                                                                 <th nowrap class="vertical-align" width="50">Shade</th>
                                                                 <!-- <th nowrap class="vertical-align" width="80">B/Width</th> -->
@@ -165,8 +167,10 @@
                                                                         <input type="number" v-model="roll.qty" class="form-control">
                                                                     </td>
                                                                     <td class="text-center">{{ roll.sup_roll_no }}</td>
+                                                                    <!-- <td class="text-center">{{ roll.stl_no }}</td> -->
                                                                     <td class="text-center">{{ roll.order_code }}</td>
                                                                     <td class="text-center">{{ roll.clr_name }}</td>
+                                                                    <!-- <td class="text-center">{{ roll.art_name }}</td> -->
                                                                     <td class="text-center">{{ roll.shrinkage_group }}</td>
                                                                     <td class="text-center">{{ roll.shade }}</td>
                                                                     <td class="text-center">{{ roll.act_width }}</td>
@@ -228,6 +232,10 @@
                                                             </th>
                                                             <th nowrap class="vertical-align" width="120">Roll </th>
                                                             <th nowrap class="vertical-align" width="80">Sup&nbsp;Roll</th>
+                                                            <th nowrap class="vertical-align" width="80">Style</th>
+                                                            <th nowrap class="vertical-align" width="80">Order</th>
+                                                            <th nowrap class="vertical-align" width="80">Color</th>
+                                                            <th nowrap class="vertical-align" width="80">Article</th>
                                                             <th nowrap class="vertical-align" width="50">Shrinkage</th>
                                                             <th nowrap class="vertical-align" width="50">Shade</th>
                                                             <!-- <th nowrap class="vertical-align" width="80">B/Width</th> -->
@@ -243,6 +251,10 @@
                                                                 </td>
                                                                 <td class="text-center">{{ roll.roll_no }}</td>
                                                                 <td class="text-center">{{ roll.sup_roll_no }}</td>
+                                                                <td class="text-center">{{ roll.stl_no }}</td>
+                                                                <td class="text-center">{{ roll.order_code }}</td>
+                                                                <td class="text-center">{{ roll.clr_name }}</td>
+                                                                <td class="text-center">{{ roll.art_name }}</td>
                                                                 <td class="text-center">{{ roll.shrinkage_group }}</td>
                                                                 <td class="text-center">{{ roll.shade }}</td>
                                                                 <td class="text-center">{{ roll.act_width }}</td>
@@ -251,7 +263,7 @@
                                                         </template>
                                                         <template v-else>
                                                             <tr>
-                                                                <td colspan="7" class="text-center">No data found!</td>
+                                                                <td colspan="10" class="text-center">No data found!</td>
                                                             </tr>
                                                         </template>
                                                     </tbody>
@@ -493,7 +505,10 @@ export default {
                     <tr>
                         <td class="text-center">${roll.roll_no}</td>
                         <td class="text-center">${roll.sup_roll_no}</td>
+                        <td class="text-center">${roll.stl_no}</td>
                         <td class="text-center">${roll.order_code}</td>
+                        <td class="text-center">${roll.clr_name}</td>
+                        <td class="text-center">${roll.art_name}</td>
                         <td class="text-center">${roll.shrinkage_group}</td>
                         <td class="text-center">${roll.shade}</td>
                         <td class="text-center">${roll.act_width}</td>
@@ -535,7 +550,10 @@ export default {
                             <tr class="text-center active">
                                 <th width="120">Roll</th>
                                 <th width="80">Sup Roll</th>
+                                <th width="80">Style No.</th>
                                 <th width="80">Order No.</th>
+                                <th width="80">Color</th>
+                                <th width="80">Article</th>
                                 <th width="50">Shrinkage</th>
                                 <th width="50">Shade</th>
                                 <th width="80">A/Width</th>
@@ -576,7 +594,7 @@ export default {
                 params: row
             })
             .then(response => {
-                console.log(response.data)
+                // console.log(response.data)
                 if(response.data.type === 'success'){
                     this.roll_ids = [];
                     this.result.rolls = response.data.values;

@@ -1439,6 +1439,7 @@ class StoreReturnController extends Controller
                 // ->whereColumn('si.qty', '!=', 'si.remaining_qty')
                 ->whereIn('fcr.unit_id', $unitPermissions)
                 ->where('si.roll', 'LIKE', '%'.$request->code.'%')
+                ->where('si.laysheet_status', 0)
                 ->distinct()
                 ->limit(30)
                 ->get()

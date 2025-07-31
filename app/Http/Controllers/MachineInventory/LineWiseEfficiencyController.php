@@ -484,7 +484,7 @@ class LineWiseEfficiencyController extends Controller
 
     private function _line_target_data_new($fields)
     {
-        // dd($fields);
+
         $reportDate = Carbon::parse($fields->production_date);
         $startDate = $reportDate->copy()->startOfMonth()->toDateString();
         $endDate = $reportDate->toDateString();
@@ -731,7 +731,10 @@ class LineWiseEfficiencyController extends Controller
         $lineManHrs = [];
         $output = [];
         $planEffByFloor = [];
-
+        if(isset($fields->floor_id) && !empty($fields->floor_id))
+        {
+           $productionData = $productionData->where('hr_floor_id',$fields->floor_id);
+        }
         $x = $productionData->map(function ($item) use (&$lineSah, &$output, $lineNDateWiseSMVs, $fields, &$costingSah, &$planEffByFloor, $line_loading_plan) {
             if (!isset($planEffByFloor[$item->hr_floor_id])) {
                 $planEffByFloor[$item->hr_floor_id] = [];
@@ -789,6 +792,8 @@ class LineWiseEfficiencyController extends Controller
         // dd($planEffByFloor);
 
         $returnableData = [];
+
+        
         $x->map(function ($item) use (&$returnableData, $line_loading_plan, $lineSah, $output, $costingSah) {
 
             

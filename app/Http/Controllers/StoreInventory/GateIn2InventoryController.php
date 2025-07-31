@@ -3899,6 +3899,10 @@ class GateIn2InventoryController extends Controller
                             DB::raw("SUM(CASE WHEN inv.roll_stage = 3 THEN inv.remaining_qty ELSE 0 END) as leftover"),
                             DB::raw("COUNT(CASE WHEN inv.roll_stage = 3 THEN 1 END) as leftover_rolls"),
 
+                            // issued qty and roll count
+                            DB::raw("SUM(inv.issued_qty) as issue"),
+                            DB::raw("COUNT(CASE WHEN inv.issued_qty > 0 THEN 1 END) as issue_rolls"),
+
                             // Gate-in details
                             DB::raw("GROUP_CONCAT(DISTINCT gi.id SEPARATOR ', ') as gi_ids"),
                             DB::raw("GROUP_CONCAT(DISTINCT gi.challan_no SEPARATOR ', ') as challan_no"),
@@ -4137,6 +4141,7 @@ class GateIn2InventoryController extends Controller
                         'receive'               => (float) 0,
                         // 'issue'                 => $row->issue,
                         'issue'                 => (float) 0,
+                        'issue_rolls'           => (int) 0,
                     ];
                 }
 
@@ -4152,6 +4157,9 @@ class GateIn2InventoryController extends Controller
                                                                     + (float)$groupedData[$key]['inventory_qty'] 
                                                                     + $groupedData[$key]['stock_qty'] 
                                                                     + $groupedData[$key]['leftover'];
+
+                    $groupedData[$key]['issue']                 = round((float)$row->issue, 2);
+                    $groupedData[$key]['issue_rolls']           = (int)$row->issue_rolls;
                     // $groupedData[$key]['issue']                 = $row->issue;
                 }
                 
@@ -4267,29 +4275,88 @@ class GateIn2InventoryController extends Controller
         // });
 
 
-        // Perform filter operations
-        if (request()->has('has_incomplete') && request()->has_incomplete == 'true' && 
-        ((!request()->has('has_stock') || request()->has_stock == 'false') && (!request()->has('has_leftover') || request()->has_leftover == 'false') && (!request()->has('has_inventory') || request()->has_inventory == 'false'))
-        ) {
-            $collectionOfGrpData = $collectionOfGrpData->where('incomplete_stock_qty', '>', 0);
-        }
+        // // Perform filter operations
+        // if (request()->has('has_incomplete') && request()->has_incomplete == 'true' && 
+        // ((!request()->has('has_stock') || request()->has_stock == 'false') && (!request()->has('has_leftover') || request()->has_leftover == 'false') && (!request()->has('has_inventory') || request()->has_inventory == 'false'))
+        // ) {
+        //     $collectionOfGrpData = $collectionOfGrpData->where('incomplete_stock_qty', '>', 0);
+        // }
 
-        if (request()->has('has_inventory') && request()->has_inventory == 'true' && 
-        ((!request()->has('has_stock') || request()->has_stock == 'false') && (!request()->has('has_leftover') || request()->has_leftover == 'false') && (!request()->has('has_incomplete') || request()->has_incomplete == 'false'))
-        ) {
-            $collectionOfGrpData = $collectionOfGrpData->where('inventory_qty', '>', 0);
-        }
+        // if (request()->has('has_inventory') && request()->has_inventory == 'true' && 
+        // ((!request()->has('has_stock') || request()->has_stock == 'false') && (!request()->has('has_leftover') || request()->has_leftover == 'false') && (!request()->has('has_incomplete') || request()->has_incomplete == 'false'))
+        // ) {
+        //     $collectionOfGrpData = $collectionOfGrpData->where('inventory_qty', '>', 0);
+        // }
 
-        if (request()->has('has_stock') && request()->has_stock == 'true' && 
-        ((!request()->has('has_inventory') || request()->has_inventory == 'false') && (!request()->has('has_leftover') || request()->has_leftover == 'false') && (!request()->has('has_incomplete') || request()->has_incomplete == 'false'))
-        ) {
-            $collectionOfGrpData = $collectionOfGrpData->where('stock_qty', '>', 0);
-        }
+        // if (request()->has('has_stock') && request()->has_stock == 'true' && 
+        // ((!request()->has('has_inventory') || request()->has_inventory == 'false') && (!request()->has('has_leftover') || request()->has_leftover == 'false') && (!request()->has('has_incomplete') || request()->has_incomplete == 'false'))
+        // ) {
+        //     $collectionOfGrpData = $collectionOfGrpData->where('stock_qty', '>', 0);
+        // }
 
-        if (request()->has('has_leftover') && request()->has_leftover == 'true' && 
-        ((!request()->has('has_inventory') || request()->has_inventory == 'false') && (!request()->has('has_stock') || request()->has_stock == 'false') && (!request()->has('has_incomplete') || request()->has_incomplete == 'false'))
-        ) {
-            $collectionOfGrpData = $collectionOfGrpData->where('leftover', '>', 0);
+        // if (request()->has('has_leftover') && request()->has_leftover == 'true' && 
+        // ((!request()->has('has_inventory') || request()->has_inventory == 'false') && (!request()->has('has_stock') || request()->has_stock == 'false') && (!request()->has('has_incomplete') || request()->has_incomplete == 'false'))
+        // ) {
+        //     $collectionOfGrpData = $collectionOfGrpData->where('leftover', '>', 0);
+        // }
+
+        // // Extract filter requirements from the request
+        // $require_incomplete = request()->has('has_incomplete') && request()->has_incomplete == 'true';
+        // $require_inventory = request()->has('has_inventory') && request()->has_inventory == 'true';
+        // $require_stock = request()->has('has_stock') && request()->has_stock == 'true';
+        // $require_leftover = request()->has('has_leftover') && request()->has_leftover == 'true';
+
+        // // Apply the filter with combination logic
+        // $collectionOfGrpData = $collectionOfGrpData->filter(function ($item) use ($require_incomplete, $require_inventory, $require_stock, $require_leftover) {
+        //     $pass = true;
+
+        //     // Check has_incomplete filter (AND logic)
+        //     if ($require_incomplete && $item['incomplete_stock_qty'] <= 0) {
+        //         $pass = false;
+        //     }
+
+        //     // Check has_inventory filter (AND logic)
+        //     if ($require_inventory && $item['inventory_qty'] <= 0) {
+        //         $pass = false;
+        //     }
+
+        //     // Check has_stock and has_leftover filters (OR logic when both selected)
+        //     if ($require_stock && $require_leftover) {
+        //         // Both selected: require at least one to be true
+        //         if ($item['stock_qty'] <= 0 && $item['leftover'] <= 0) {
+        //             $pass = false;
+        //         }
+        //     } else if ($require_stock && $item['stock_qty'] <= 0) {
+        //         // Only has_stock selected: require stock_qty > 0
+        //         $pass = false;
+        //     } else if ($require_leftover && $item['leftover'] <= 0) {
+        //         // Only has_leftover selected: require leftover > 0
+        //         $pass = false;
+        //     }
+
+        //     return $pass;
+        // });
+
+        if (!request()->has('with_remaining') || request()->with_remaining == 'false') {
+            $selected_quantities = [];
+            if (request()->has('has_incomplete') && request()->has_incomplete == 'true') {
+                $selected_quantities[] = 'incomplete_stock_qty';
+            }
+            if (request()->has('has_inventory') && request()->has_inventory == 'true') {
+                $selected_quantities[] = 'inventory_qty';
+            }
+            if (request()->has('has_stock') && request()->has_stock == 'true') {
+                $selected_quantities[] = 'stock_qty';
+            }
+            if (request()->has('has_leftover') && request()->has_leftover == 'true') {
+                $selected_quantities[] = 'leftover';
+            }
+
+            $collectionOfGrpData = $collectionOfGrpData->filter(function ($item) use ($selected_quantities) {
+                return empty($selected_quantities) || collect($selected_quantities)->contains(function ($qty) use ($item) {
+                    return isset($item[$qty]) && $item[$qty] > 0;
+                });
+            });
         }
 
         $itemIds = $collectionOfGrpData->whereNotIn("item_id", $itemIdNotIn)->pluck('item_id')->unique()->values()->toArray();

@@ -2647,8 +2647,11 @@ class ReportBuilderController extends Controller
             $q->where('bc.amend_date','<=',$LcAmendDate);
         })
         ->groupBy('ic.import_id')
-        ->select('bc.amend_date','ic.import_id','bc.amend_no')
+        ->select('bc.amend_date','ic.import_id','bc.amend_no','bc.id as amend_id','bc.lc_charge','bc.amend_value')
         ->get()->keyBy('import_id');
+        $amendIds = collect($amend_data)->pluck('amend_id')->unique()->filter()->toArray();
+        $insurance_data = DB::table('mbmcomm.btb_child_insurance')->whereIn('btb_child_id',$amendIds)
+        ->selectRaw("btb_child_id,SUM(insurance_charge) as insurance_charge")->where('insurance_charge','>',0)->groupBy('btb_child_id')->get()->keyBy('btb_child_id');
 
         $ImportIds = $amend_data->pluck('import_id')->unique()->toArray();
 
@@ -2668,7 +2671,8 @@ class ReportBuilderController extends Controller
         'sm.shipping_mode_name as ship_mode','sup.sup_name as supplier_name','im.inv_no as invoice_no','im.inv_date as invoice_date',
         'im.package as pkg','im.pkg_value as value','im.fab_qty as fabric_qty','sc.ship_company_name as company','be.entry_no as ben',
         'be.entry_date as bed','be.hs_code','im.assessment as assesment_date','bnk.short_code as bank','c.currency_name as currency',
-        'im.delivery as delivery_date','btb.lc_date',
+        'ba.acceptance_comm','btb.lc_status','btb.lc_currency','ba.value as accp_value',
+        'im.delivery as delivery_date','btb.lc_date','btb.lc_type_id',
         DB::raw("CASE WHEN btb.mr_cat_id = '2,3' OR btb.mr_cat_id = '3,2' THEN 'ACC'
          WHEN btb.mr_cat_id = '1' THEN 'FAB'
          WHEN btb.mr_cat_id = '2' THEN 'ACC'
@@ -2699,10 +2703,16 @@ class ReportBuilderController extends Controller
         ->orderBy('im.id')
         ->get();
 
+        $currencies = DB::table('currencies')->pluck('currency_name','id')->toArray();
+        $lc_types = DB::table('mbmcomm.setup_lc_type')->pluck('lc_type_name','id')->toArray();
+
         return [
             'imports' => $imports,
             'total_value' => $imports->sum('value'),
             'amend_data' => $amend_data,
+            'insurance_data' => $insurance_data,
+            'currencies' => $currencies,
+            'lc_types' => $lc_types,
         ];
     }
     public function import_history_report($input)

@@ -926,13 +926,16 @@
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Supplier</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>ILC No</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>ILC Date</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Local/Foreign</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>LC Type</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Amend No</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Amend Date</b></td>
-                                                
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>BL No</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>BL Date</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Pkg</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Currency</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Value</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Payment Value (BDT)</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Fabric Qty</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Shipping Company</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>Bill Of Entry</b></td>
@@ -953,12 +956,16 @@
                                                 <td style="white-space:nowrap;text-align:left;vertical-align:top !important;">{{ data.supplier_name }}</td>
                                                 <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.ilc_number }}</td>
                                                 <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.lc_date }}</td>
+                                                <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.lc_status }}</td>
+                                                <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ resultData.lc_types[data.lc_type_id] ?? null }}</td>
                                                 <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ resultData.amend_data[data.id]?.amend_no }}</td>
                                                 <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ resultData.amend_data[data.id]?.amend_date }}</td>
                                                 <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.bl_no }}</td>
                                                 <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.bl_date }}</td>
                                                 <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.pkg }}</td>
+                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ resultData.currencies[data.lc_currency] ?? null  }}</td>
                                                 <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ data.value }}</td>
+                                                <td style="white-space:nowrap;text-align:right;vertical-align:top !important;">{{ paymentValue(data) }}</td>
                                                 <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.fabric_qty }}</td>
                                                 <td style="white-space:nowrap;text-align:left;vertical-align:top !important;">{{ data.company }}</td>
                                                 <td style="white-space:nowrap;text-align:center;vertical-align:top !important;">{{ data.ben }}</td>
@@ -4778,6 +4785,36 @@ export default {
     },
 
     methods: {
+        paymentValue(import_data)
+        {
+            const import_id = import_data.id;
+            const import_values = parseFloat(import_data.value) || 0;
+            const accp_commission = parseFloat(import_data.acceptance_comm) || 0;
+            const accp_value = parseFloat(import_data.accp_value) || 0;
+            const amend_value = parseFloat(this.resultData.amend_data[import_id]?.amend_value) || 0;
+            const lc_charge = parseFloat(this.resultData.amend_data[import_id]?.lc_charge) || 0;
+            const ins_charge = parseFloat(this.resultData.insurance_data[this.resultData.amend_data[import_id]?.amend_id]?.insurance_charge) || 0;
+
+            let lc_value = 0, ins_value = 0, comm_value = 0;
+
+            if (amend_value > 0) {
+                lc_value = (import_values / amend_value) * lc_charge;
+                ins_value = (import_values / amend_value) * ins_charge;
+            }
+
+            if (accp_value > 0) {
+                comm_value = (import_values / accp_value) * accp_commission;
+            }
+
+            // Final result with safe fallback
+            const total = [lc_value, ins_value, comm_value]
+                .map(val => isNaN(val) ? 0 : val)
+                .reduce((sum, val) => sum + val, 0)
+                .toFixed(2);
+
+            return total;
+
+        },
         reportPreview() {
             $("html, body").animate(
                 {

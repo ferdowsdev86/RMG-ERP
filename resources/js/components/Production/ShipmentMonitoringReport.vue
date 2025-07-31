@@ -136,7 +136,6 @@
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">PO Qty</th>
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Split PO</th>
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Split PO Qty</th>
-                                                    <!-- <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Plan Qty</th> -->
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Cutting</th>
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Sewing</th>
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Wash</th>
@@ -148,32 +147,56 @@
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Inspection Dt.</th>
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Actual Shipped Dt.</th>
                                                     <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Pack Quantity/<br>Scan Complete Qty</th>
+                                                    <th style="text-align: center;white-space: nowrap;" class="bg-primary text-white sticky-head">Audit Status</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <template v-for="(week,i) in weeklyPoData">
-                                                    <tr :key="`${i}_week`">
-                                                        <td style="background-color: #fffacc;" colspan="10"><strong style="font-size:14px;">Week {{ week.week_no }} ({{ week.start+' To '+week.end }})</strong></td>
-                                                        <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalPoQty(week) }}</strong></td>
-                                                        <td colspan="2" style="background-color: #fffacc;"></td>
-                                                        <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalCutting(week) }}</strong></td>
-                                                        <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalSewing(week) }}</strong></td>
-                                                        <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalWash(week) }}</strong></td>
-                                                        <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalFinishing(week) }}</strong></td>
-                                                        <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalPacking(week) }}</strong></td>
-                                                        <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalShipped(week) }}</strong></td>
-                                                        <td style="text-align: center;background-color: #fffacc;"><strong :style="{color: weekTotalShortAccess(week) < 0 ? 'red' : ''}">{{ weekTotalShortAccess(week) }}</strong></td>
-                                                        <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalShippedPct(week) }}%</strong></td>
-                                                        <td colspan="3" style="background-color: #fffacc;"></td>
+                                                <tr>
+                                                    <td style="background-color: #c7eed8;" colspan="10"><strong style="font-size:14px;">Running Week {{ report_data.current_week_data.week_no }} ({{ report_data.current_week_data.start+' To '+report_data.current_week_data.end }})</strong></td>
+                                                    <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalPoQty(report_data.current_week_data,'all') }}</strong></td>
+                                                    <td colspan="2" style="background-color: #c7eed8;"></td>
+                                                    <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalCutting(report_data.current_week_data,'all') }}</strong></td>
+                                                    <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalSewing(report_data.current_week_data,'all') }}</strong></td>
+                                                    <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalWash(report_data.current_week_data,'all') }}</strong></td>
+                                                    <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalFinishing(report_data.current_week_data,'all') }}</strong></td>
+                                                    <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalPacking(report_data.current_week_data,'all') }}</strong></td>
+                                                    <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalShipped(report_data.current_week_data,'all') }}</strong></td>
+                                                    <td style="text-align: center;background-color: #c7eed8;"><strong :style="{color: currentWeekTotalShortAccess(report_data.current_week_data,'all') < 0 ? 'red' : ''}">{{ currentWeekTotalShortAccess(report_data.current_week_data,'all') }}</strong></td>
+                                                    <td style="text-align: center;background-color: #c7eed8;"><strong>{{ currentWeekTotalShippedPct(report_data.current_week_data,'all') }}%</strong></td>
+                                                    <td colspan="4" style="background-color: #c7eed8;"></td>
+                                                </tr>
+                                                <template v-if="(report_data.current_week_data.po_list?.audited || []).length > 0">
+                                                    
+
+                                                    
+                                                    <tr>
+                                                        <td colspan="10" style="background-color: #daffda;">
+                                                            <strong style="font-size:14px;">
+                                                                 <i class="fa hidden-print cursor-pointer fs-18 mr-3"
+                                                                        :class="audit_po_list ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"
+                                                                        @click="audit_po_list = !audit_po_list"></i>
+                                                                Audit Complete
+                                                            </strong>
+                                                        </td>
+                                                        <td style="text-align: center;background-color: #daffda;"><strong>{{ currentWeekTotalPoQty(report_data.current_week_data,'audited') }}</strong></td>
+                                                        <td colspan="2" style="background-color: #daffda;"></td>
+                                                        <td style="text-align: center;background-color: #daffda;"><strong>{{ currentWeekTotalCutting(report_data.current_week_data,'audited') }}</strong></td>
+                                                        <td style="text-align: center;background-color: #daffda;"><strong>{{ currentWeekTotalSewing(report_data.current_week_data,'audited') }}</strong></td>
+                                                        <td style="text-align: center;background-color: #daffda;"><strong>{{ currentWeekTotalWash(report_data.current_week_data,'audited') }}</strong></td>
+                                                        <td style="text-align: center;background-color: #daffda;"><strong>{{ currentWeekTotalFinishing(report_data.current_week_data,'audited') }}</strong></td>
+                                                        <td style="text-align: center;background-color: #daffda;"><strong>{{ currentWeekTotalPacking(report_data.current_week_data,'audited') }}</strong></td>
+                                                        <td style="text-align: center;background-color: #daffda;"><strong>{{ currentWeekTotalShipped(report_data.current_week_data,'audited') }}</strong></td>
+                                                        <td style="text-align: center;background-color: #daffda;"><strong :style="{color: currentWeekTotalShortAccess(report_data.current_week_data,'audited') < 0 ? 'red' : ''}">{{ currentWeekTotalShortAccess(report_data.current_week_data,'audited') }}</strong></td>
+                                                        <td style="text-align: center;background-color: #daffda;"><strong>{{ currentWeekTotalShippedPct(report_data.current_week_data,'audited') }}%</strong></td>
+                                                        <td colspan="4" style="background-color: #daffda;"></td>
                                                     </tr>
-                                                    <tr v-for="(po,j) in week.po_list" :key="i+'_'+j">
+                                                    <tr  v-show="audit_po_list" v-for="(po,j) in (report_data.current_week_data.po_list?.audited || [])" :key="i+'_'+j+'_audited'">
                                                         <td style="text-align: center;">{{ j+1 }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ po.b_name }}</td>
                                                         <td style="text-align: center;overflow: hidden;text-overflow: ellipsis;max-width: 150px;white-space: nowrap;" :title="po.stl_no">{{ po.stl_no }}</td>
                                                         <td style="text-align: center;">{{ po.order_code }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ months[parseInt(po.order_month) - 1]+'-'+po.order_year }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ po.order_delivery_date }}</td>
-                                                        
                                                         <td style="text-align: center;">{{ po.order_qty }}</td>
                                                         <td style="text-align: center;white-space: nowrap;">{{ po.po_no }}</td>
                                                         <td style="text-align: center;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 180px;">{{ po.clr_name }}</td>
@@ -181,7 +204,6 @@
                                                         <td style="text-align: center;">{{ po.po_qty }}</td>
                                                         <td style="text-align: center;">{{ po.ref_po_no }}</td>
                                                         <td style="text-align: center;">{{ po.ref_po_qty }}</td>
-                                                        <!-- <td style="text-align: center;">{{ po.target_qty }}</td> -->
                                                         <td style="text-align: center;">{{ po.cutting }}</td>
                                                         <td style="text-align: center;">{{ po.sewing }}</td>
                                                         <td style="text-align: center;">{{ po.wash }}</td>
@@ -190,7 +212,57 @@
                                                         <td style="text-align: center;">{{ po.shipped }}</td>
                                                         <td style="text-align: center;" :style="parseFloat(po.short_excess) < 0 ? 'color:red;' : ''">{{ po.short_excess }}</td>
                                                         <td style="text-align: center;">{{ po.shipped_pct }}%</td>
-                                                        <td style="text-align: center;">
+                                                        <td style="text-align: center;">{{ po.inspection_date }}</td>
+                                                        <td style="text-align: center;">{{ po.actual_shipped_date }}</td>
+                                                        <td style="text-align: center;">{{ po.scan_qty }}</td>
+                                                        <td style="text-align: center;">Complete</td>
+                                                    </tr>
+                                                </template>
+                                                <template v-if="(report_data.current_week_data.po_list?.non_audited || []).length > 0">
+                                                    <tr>
+                                                        <td colspan="10" style="background-color: bisque;">
+                                                            <strong style="font-size:14px;">
+                                                                 <i class="fa hidden-print cursor-pointer fs-18 mr-3"
+                                                                        :class="non_audit_po_list ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"
+                                                                        @click="non_audit_po_list = !non_audit_po_list"></i>
+                                                                Audit Pending
+                                                            </strong>
+                                                        </td>
+                                                        <td style="text-align: center;background-color: bisque;"><strong>{{ currentWeekNonAuditedTotalPoQty }}</strong></td>
+                                                        <td colspan="2" style="background-color: bisque;"></td>
+                                                        <td style="text-align: center;background-color: bisque;"><strong>{{ currentWeekNonAuditedTotalCutting }}</strong></td>
+                                                        <td style="text-align: center;background-color: bisque;"><strong>{{ currentWeekNonAuditedTotalSewing }}</strong></td>
+                                                        <td style="text-align: center;background-color: bisque;"><strong>{{ currentWeekNonAuditedTotalWash }}</strong></td>
+                                                        <td style="text-align: center;background-color: bisque;"><strong>{{ currentWeekNonAuditedTotalFinishing }}</strong></td>
+                                                        <td style="text-align: center;background-color: bisque;"><strong>{{ currentWeekNonAuditedTotalPacking }}</strong></td>
+                                                        <td style="text-align: center;background-color: bisque;"><strong>{{ currentWeekNonAuditedTotalShipped }}</strong></td>
+                                                        <td style="text-align: center;background-color: bisque;"><strong :style="{color: currentWeekNonAuditedTotalShortAccess < 0 ? 'red' : ''}">{{ currentWeekNonAuditedTotalShortAccess }}</strong></td>
+                                                        <td style="text-align: center;background-color: bisque;"><strong>{{ currentWeekNonAuditedTotalShippedPct }}%</strong></td>
+                                                        <td colspan="4" style="background-color: bisque;"></td>
+                                                    </tr>
+                                                    <tr v-show="non_audit_po_list" v-for="(po,j) in currentWeekNonAditPoList" :key="i+'_'+j+'_non_audited'">
+                                                        <td style="text-align: center;">{{ j+1 }}</td>
+                                                        <td style="text-align: center;white-space: nowrap;">{{ po.b_name }}</td>
+                                                        <td style="text-align: center;overflow: hidden;text-overflow: ellipsis;max-width: 150px;white-space: nowrap;" :title="po.stl_no">{{ po.stl_no }}</td>
+                                                        <td style="text-align: center;">{{ po.order_code }}</td>
+                                                        <td style="text-align: center;white-space: nowrap;">{{ months[parseInt(po.order_month) - 1]+'-'+po.order_year }}</td>
+                                                        <td style="text-align: center;white-space: nowrap;">{{ po.order_delivery_date }}</td>
+                                                        <td style="text-align: center;">{{ po.order_qty }}</td>
+                                                        <td style="text-align: center;white-space: nowrap;">{{ po.po_no }}</td>
+                                                        <td style="text-align: center;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 180px;">{{ po.clr_name }}</td>
+                                                        <td style="text-align: center;white-space: nowrap;background: #daffda;">{{ po.po_ex_fty }}</td>
+                                                        <td style="text-align: center;">{{ po.po_qty }}</td>
+                                                        <td style="text-align: center;">{{ po.ref_po_no }}</td>
+                                                        <td style="text-align: center;">{{ po.ref_po_qty }}</td>
+                                                        <td style="text-align: center;">{{ po.cutting }}</td>
+                                                        <td style="text-align: center;">{{ po.sewing }}</td>
+                                                        <td style="text-align: center;">{{ po.wash }}</td>
+                                                        <td style="text-align: center;">{{ po.finishing }}</td>
+                                                        <td style="text-align: center;">{{ po.packing }}</td>
+                                                        <td style="text-align: center;">{{ po.shipped }}</td>
+                                                        <td style="text-align: center;" :style="parseFloat(po.short_excess) < 0 ? 'color:red;' : ''">{{ po.short_excess }}</td>
+                                                        <td style="text-align: center;">{{ po.shipped_pct }}%</td>
+                                                         <td style="text-align: center;">
                                                             <template v-if="!edit">{{ po.inspection_date }}</template>
                                                             <template v-else>
                                                                 <input type="date" class="form-control" v-model="po.inspection_date" />
@@ -208,8 +280,151 @@
                                                                 <input type="text" class="form-control" v-model="po.scan_qty" />
                                                             </template>
                                                         </td>
+                                                        <td style="text-align: center;">
+                                                            <input v-if="edit" type="checkbox" @change="e => setChecked(po, e.target.checked)" :checked="parseInt(po.audit_status) === 2 ? true : false" />
+                                                        </td>
                                                     </tr>
                                                 </template>
+                                                <!-- Start :: Upcoming Week -->
+                                                <template v-if="report_data.next_week_data.length > 0">
+                                                    <tr><td colspan="25" style="background-color: #b5edff;"><strong style="font-size:14px;">Upcoming Week</strong></td></tr>
+                                                    <template v-for="(week,i) in report_data.next_week_data">
+                                                        <tr :key="`${i}_week`">
+                                                            <td style="background-color: #fffacc;" colspan="10">
+                                                                <strong style="font-size:14px;">
+                                                                    <i class="fa hidden-print cursor-pointer fs-18 mr-3"
+                                                                        :class="week.expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"
+                                                                        @click="week.expand = !week.expand"></i>
+                                                                    Week {{ week.week_no }} ({{ week.start+' To '+week.end }})
+                                                                </strong>
+                                                            </td>
+                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalPoQty(week) }}</strong></td>
+                                                            <td colspan="2" style="background-color: #fffacc;"></td>
+                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalCutting(week) }}</strong></td>
+                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalSewing(week) }}</strong></td>
+                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalWash(week) }}</strong></td>
+                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalFinishing(week) }}</strong></td>
+                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalPacking(week) }}</strong></td>
+                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalShipped(week) }}</strong></td>
+                                                            <td style="text-align: center;background-color: #fffacc;"><strong :style="{color: weekTotalShortAccess(week) < 0 ? 'red' : ''}">{{ weekTotalShortAccess(week) }}</strong></td>
+                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalShippedPct(week) }}%</strong></td>
+                                                            <td colspan="4" style="background-color: #fffacc;"></td>
+                                                        </tr>
+                                                        <tr v-show="week.expand" v-for="(po,j) in week.po_list" :key="i+'_'+j">
+                                                            <td style="text-align: center;">{{ j+1 }}</td>
+                                                            <td style="text-align: center;white-space: nowrap;">{{ po.b_name }}</td>
+                                                            <td style="text-align: center;overflow: hidden;text-overflow: ellipsis;max-width: 150px;white-space: nowrap;" :title="po.stl_no">{{ po.stl_no }}</td>
+                                                            <td style="text-align: center;">{{ po.order_code }}</td>
+                                                            <td style="text-align: center;white-space: nowrap;">{{ months[parseInt(po.order_month) - 1]+'-'+po.order_year }}</td>
+                                                            <td style="text-align: center;white-space: nowrap;">{{ po.order_delivery_date }}</td>
+                                                            <td style="text-align: center;">{{ po.order_qty }}</td>
+                                                            <td style="text-align: center;white-space: nowrap;">{{ po.po_no }}</td>
+                                                            <td style="text-align: center;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 180px;">{{ po.clr_name }}</td>
+                                                            <td style="text-align: center;white-space: nowrap;background: #daffda;">{{ po.po_ex_fty }}</td>
+                                                            <td style="text-align: center;">{{ po.po_qty }}</td>
+                                                            <td style="text-align: center;">{{ po.ref_po_no }}</td>
+                                                            <td style="text-align: center;">{{ po.ref_po_qty }}</td>
+                                                            <td style="text-align: center;">{{ po.cutting }}</td>
+                                                            <td style="text-align: center;">{{ po.sewing }}</td>
+                                                            <td style="text-align: center;">{{ po.wash }}</td>
+                                                            <td style="text-align: center;">{{ po.finishing }}</td>
+                                                            <td style="text-align: center;">{{ po.packing }}</td>
+                                                            <td style="text-align: center;">{{ po.shipped }}</td>
+                                                            <td style="text-align: center;" :style="parseFloat(po.short_excess) < 0 ? 'color:red;' : ''">{{ po.short_excess }}</td>
+                                                            <td style="text-align: center;">{{ po.shipped_pct }}%</td>
+                                                            <td style="text-align: center;">
+                                                                <template v-if="!edit">{{ po.inspection_date }}</template>
+                                                                <template v-else>
+                                                                    <input type="date" class="form-control" v-model="po.inspection_date" />
+                                                                </template>
+                                                            </td>
+                                                            <td style="text-align: center;">
+                                                                <template v-if="!edit">{{ po.actual_shipped_date }}</template>
+                                                                <template v-else>
+                                                                    <input type="date" class="form-control" v-model="po.actual_shipped_date" />
+                                                                </template>
+                                                            </td>
+                                                            <td style="text-align: center;">
+                                                                <template v-if="!edit">{{ po.scan_qty }}</template>
+                                                                <template v-else>
+                                                                    <input type="text" class="form-control" v-model="po.scan_qty" />
+                                                                </template>
+                                                            </td>
+                                                            <td></td>
+                                                        </tr>
+                                                    </template>
+                                                </template>
+                                                <!-- End :: Upcoming Week -->
+
+                                                <!-- Start :: Previous Week -->
+                                                <template v-if="report_data.previous_week_data.length > 0">
+                                                    <tr><td colspan="25" style="background-color: #ffd68c;"><strong style="font-size:14px;">Previous Week</strong></td></tr>
+                                                    <template v-for="(week,i) in report_data.previous_week_data">
+                                                        <tr :key="`${i}_week`">
+                                                            <td style="background-color: #fffacc;" colspan="10">
+                                                                <strong style="font-size:14px;">
+                                                                    <i class="fa hidden-print cursor-pointer fs-18 mr-3"
+                                                                        :class="week.expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"
+                                                                        @click="week.expand = !week.expand"></i>
+                                                                    Week {{ week.week_no }} ({{ week.start+' To '+week.end }})</strong>
+                                                            </td>
+                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalPoQty(week) }}</strong></td>
+                                                            <td colspan="2" style="background-color: #fffacc;"></td>
+                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalCutting(week) }}</strong></td>
+                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalSewing(week) }}</strong></td>
+                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalWash(week) }}</strong></td>
+                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalFinishing(week) }}</strong></td>
+                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalPacking(week) }}</strong></td>
+                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalShipped(week) }}</strong></td>
+                                                            <td style="text-align: center;background-color: #fffacc;"><strong :style="{color: weekTotalShortAccess(week) < 0 ? 'red' : ''}">{{ weekTotalShortAccess(week) }}</strong></td>
+                                                            <td style="text-align: center;background-color: #fffacc;"><strong>{{ weekTotalShippedPct(week) }}%</strong></td>
+                                                            <td colspan="4" style="background-color: #fffacc;"></td>
+                                                        </tr>
+                                                        <tr v-show="week.expand" v-for="(po,j) in week.po_list" :key="i+'_'+j">
+                                                            <td style="text-align: center;">{{ j+1 }}</td>
+                                                            <td style="text-align: center;white-space: nowrap;">{{ po.b_name }}</td>
+                                                            <td style="text-align: center;overflow: hidden;text-overflow: ellipsis;max-width: 150px;white-space: nowrap;" :title="po.stl_no">{{ po.stl_no }}</td>
+                                                            <td style="text-align: center;">{{ po.order_code }}</td>
+                                                            <td style="text-align: center;white-space: nowrap;">{{ months[parseInt(po.order_month) - 1]+'-'+po.order_year }}</td>
+                                                            <td style="text-align: center;white-space: nowrap;">{{ po.order_delivery_date }}</td>
+                                                            <td style="text-align: center;">{{ po.order_qty }}</td>
+                                                            <td style="text-align: center;white-space: nowrap;">{{ po.po_no }}</td>
+                                                            <td style="text-align: center;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 180px;">{{ po.clr_name }}</td>
+                                                            <td style="text-align: center;white-space: nowrap;background: #daffda;">{{ po.po_ex_fty }}</td>
+                                                            <td style="text-align: center;">{{ po.po_qty }}</td>
+                                                            <td style="text-align: center;">{{ po.ref_po_no }}</td>
+                                                            <td style="text-align: center;">{{ po.ref_po_qty }}</td>
+                                                            <td style="text-align: center;">{{ po.cutting }}</td>
+                                                            <td style="text-align: center;">{{ po.sewing }}</td>
+                                                            <td style="text-align: center;">{{ po.wash }}</td>
+                                                            <td style="text-align: center;">{{ po.finishing }}</td>
+                                                            <td style="text-align: center;">{{ po.packing }}</td>
+                                                            <td style="text-align: center;">{{ po.shipped }}</td>
+                                                            <td style="text-align: center;" :style="parseFloat(po.short_excess) < 0 ? 'color:red;' : ''">{{ po.short_excess }}</td>
+                                                            <td style="text-align: center;">{{ po.shipped_pct }}%</td>
+                                                            <td style="text-align: center;">
+                                                                <template v-if="!edit">{{ po.inspection_date }}</template>
+                                                                <template v-else>
+                                                                    <input type="date" class="form-control" v-model="po.inspection_date" />
+                                                                </template>
+                                                            </td>
+                                                            <td style="text-align: center;">
+                                                                <template v-if="!edit">{{ po.actual_shipped_date }}</template>
+                                                                <template v-else>
+                                                                    <input type="date" class="form-control" v-model="po.actual_shipped_date" />
+                                                                </template>
+                                                            </td>
+                                                            <td style="text-align: center;">
+                                                                <template v-if="!edit">{{ po.scan_qty }}</template>
+                                                                <template v-else>
+                                                                    <input type="text" class="form-control" v-model="po.scan_qty" />
+                                                                </template>
+                                                            </td>
+                                                            <td>{{ parseInt(po.audit_status) === 1 ? '' : 'Complete' }}</td>
+                                                        </tr>
+                                                    </template>
+                                                </template>
+                                                <!-- End :: Previous Week -->
                                             </tbody>
                                         </table>
                                     </div>
@@ -247,48 +462,83 @@ export default {
                 po_to_ex_fty:null
             },
             edit:false,
-            btnLoader:false
+            btnLoader:false,
+            audit_po_list:true,
+            non_audit_po_list:true,
+            upcoming_po_list:false,
+            previous_po_list:false,
         }
     },
     computed: {
-  weeklyPoData() {
-    const data = this.report_data?.values || [];
-
-    if (!data.length) return [];
-
-    const hasSearch = Object.values(this.search).some(val => val !== null && val !== '');
-
-    if (!hasSearch) {
-      return data;
-    }
-
-    return data.map(week => {
-      const filteredPoList = week.po_list.filter(po => {
-        return (
-          (this.search.b_id === null || po.b_id == this.search.b_id) &&
-          (this.search.style_no === null || po.stl_no?.toLowerCase().includes(this.search.style_no.toLowerCase())) &&
-          (this.search.order_no === null || po.order_code?.toLowerCase().includes(this.search.order_no.toLowerCase())) &&
-          (this.search.po_no === null || po.po_no?.toLowerCase().includes(this.search.po_no.toLowerCase())) &&
-          (this.search.clr_name === null || po.clr_name?.toLowerCase().includes(this.search.clr_name.toLowerCase())) &&
-          (this.search.order_from_delivery_date === null || new Date(po.order_delivery_date) >= new Date(this.search.order_from_delivery_date)) &&
-          (this.search.order_to_delivery_date === null || new Date(po.order_delivery_date) <= new Date(this.search.order_to_delivery_date)) &&
-          (this.search.po_from_ex_fty === null || new Date(po.po_ex_fty) >= new Date(this.search.po_from_ex_fty)) &&
-          (this.search.po_to_ex_fty === null || new Date(po.po_ex_fty) <= new Date(this.search.po_to_ex_fty))
-        );
-      });
-
-      return {
-        ...week,
-        po_list: filteredPoList
-      };
-    }).filter(week => week.po_list.length > 0);
-  }
-}
-,
+        currentWeekNonAditPoList() {
+            const data = this.report_data.current_week_data.po_list?.non_audited || [];
+            if (!data.length) return [];
+            const hasSearch = Object.values(this.search).some(val => val !== null && val !== '');
+            if (!hasSearch) {
+                return data;
+            }
+            return data.filter(po => {
+                return (
+                    (this.search.b_id === null || po.b_id == this.search.b_id) &&
+                    (this.search.style_no === null || po.stl_no?.toLowerCase().includes(this.search.style_no.toLowerCase())) &&
+                    (this.search.order_no === null || po.order_code?.toLowerCase().includes(this.search.order_no.toLowerCase())) &&
+                    (this.search.po_no === null || po.po_no?.toLowerCase().includes(this.search.po_no.toLowerCase())) &&
+                    (this.search.clr_name === null || po.clr_name?.toLowerCase().includes(this.search.clr_name.toLowerCase())) &&
+                    (this.search.order_from_delivery_date === null || new Date(po.order_delivery_date) >= new Date(this.search.order_from_delivery_date)) &&
+                    (this.search.order_to_delivery_date === null || new Date(po.order_delivery_date) <= new Date(this.search.order_to_delivery_date)) &&
+                    (this.search.po_from_ex_fty === null || new Date(po.po_ex_fty) >= new Date(this.search.po_from_ex_fty)) &&
+                    (this.search.po_to_ex_fty === null || new Date(po.po_ex_fty) <= new Date(this.search.po_to_ex_fty))
+                );
+            });
+        },
+        currentWeekNonAuditedTotalPoQty()
+        {
+            return parseFloat(this.currentWeekNonAditPoList.reduce((total,{po_qty}) => parseFloat(total)+parseFloat(po_qty||0),0));
+        },
+        currentWeekNonAuditedTotalCutting()
+        {
+            return this.currentWeekNonAditPoList.reduce((total,{cutting}) => parseFloat(total)+parseFloat(cutting||0),0);
+        },
+        currentWeekNonAuditedTotalSewing()
+        {
+            return this.currentWeekNonAditPoList.reduce((total,{sewing}) => parseFloat(total)+parseFloat(sewing||0),0);
+        },
+        currentWeekNonAuditedTotalWash()
+        {
+            return this.currentWeekNonAditPoList.reduce((total,{wash}) => parseFloat(total)+parseFloat(wash||0),0);
+        },
+        currentWeekNonAuditedTotalFinishing()
+        {
+            return this.currentWeekNonAditPoList.reduce((total,{finishing}) => parseFloat(total)+parseFloat(finishing||0),0);
+        },
+        currentWeekNonAuditedTotalPacking()
+        {
+            return this.currentWeekNonAditPoList.reduce((total,{packing}) => parseFloat(total)+parseFloat(packing||0),0);
+        },
+        currentWeekNonAuditedTotalShipped()
+        {
+            return parseFloat(this.currentWeekNonAditPoList.reduce((total,{shipped}) => parseFloat(total)+parseFloat(shipped||0),0));
+        },
+        currentWeekNonAuditedTotalShortAccess()
+        {
+            const po_qty = this.currentWeekNonAuditedTotalPoQty;
+            const shipped_qty = this.currentWeekNonAuditedTotalShipped;
+            return shipped_qty > 0 ? (shipped_qty - po_qty) : 0;
+        },
+        currentWeekNonAuditedTotalShippedPct()
+        {
+            const po_qty = this.currentWeekNonAuditedTotalPoQty;
+            const shipped_qty = this.currentWeekNonAuditedTotalShipped;
+            return po_qty > 0 ? Math.round((shipped_qty/po_qty)*100) : 0;
+        },
+    },
     created() {
         this.fetchData();
     },
     methods:{
+        setChecked(po, checked) {
+            po.audit_status = checked ? 2 : 1;
+        },
         weekTotalPoQty(week)
         {
             return parseFloat(week.po_list.reduce((total,{po_qty}) => parseFloat(total)+parseFloat(po_qty||0),0));
@@ -329,6 +579,93 @@ export default {
             const shipped_qty = this.weekTotalShipped(week);
             return po_qty > 0 ? Math.round((shipped_qty/po_qty)*100) : 0;
         },
+
+
+        //Current Week
+        currentWeekTotalPoQty(week,type)
+        {
+            const audited_po_qty = parseFloat((week.po_list?.audited || []).reduce((total,{po_qty}) => parseFloat(total)+parseFloat(po_qty||0),0));
+            let non_audit_po_qty = 0;
+            if(type === 'all')
+            {
+                non_audit_po_qty += parseFloat(this.currentWeekNonAuditedTotalPoQty);
+            }
+            return parseFloat(audited_po_qty)+parseFloat(non_audit_po_qty);
+            
+        },
+        currentWeekTotalCutting(week,type)
+        {
+            const audited_cut_qty = (week.po_list?.audited || []).reduce((total,{cutting}) => parseFloat(total)+parseFloat(cutting||0),0);
+            let non_audit_cut_qty = 0;
+            if(type === 'all')
+            {
+                non_audit_cut_qty += parseFloat(this.currentWeekNonAuditedTotalCutting);
+            }
+            return parseFloat(audited_cut_qty)+parseFloat(non_audit_cut_qty);
+        },
+        currentWeekTotalSewing(week,type)
+        {
+            const audited_sewing_qty = (week.po_list?.audited || []).reduce((total,{sewing}) => parseFloat(total)+parseFloat(sewing||0),0);
+            let non_audit_sewing_qty = 0;
+            if(type === 'all')
+            {
+                non_audit_sewing_qty += parseFloat(this.currentWeekNonAuditedTotalSewing);
+            }
+            return parseFloat(audited_sewing_qty)+parseFloat(non_audit_sewing_qty);
+        },
+        currentWeekTotalWash(week,type)
+        {
+            const audited_wash_qty = (week.po_list?.audited || []).reduce((total,{wash}) => parseFloat(total)+parseFloat(wash||0),0);
+            let non_audit_wash_qty = 0;
+            if(type === 'all')
+            {
+                non_audit_wash_qty += parseFloat(this.currentWeekNonAuditedTotalWash);
+            }
+            return parseFloat(audited_wash_qty)+parseFloat(non_audit_wash_qty);
+        },
+        currentWeekTotalFinishing(week,type)
+        {
+            const audited_finishing_qty = (week.po_list?.audited || []).reduce((total,{finishing}) => parseFloat(total)+parseFloat(finishing||0),0);
+            let non_audit_finishing_qty = 0;
+            if(type === 'all')
+            {
+                non_audit_finishing_qty += parseFloat(this.currentWeekNonAuditedTotalFinishing);
+            }
+            return parseFloat(audited_finishing_qty)+parseFloat(non_audit_finishing_qty);
+        },
+        currentWeekTotalPacking(week,type)
+        {
+            const audited_packing_qty = (week.po_list?.audited || []).reduce((total,{packing}) => parseFloat(total)+parseFloat(packing||0),0);
+            let non_audit_packing_qty = 0;
+            if(type === 'all')
+            {
+                non_audit_packing_qty += parseFloat(this.currentWeekNonAuditedTotalPacking);
+            }
+            return parseFloat(audited_packing_qty)+parseFloat(non_audit_packing_qty);
+        },
+        currentWeekTotalShipped(week,type)
+        {
+            const audited_shipped_qty = parseFloat((week.po_list?.audited || []).reduce((total,{shipped}) => parseFloat(total)+parseFloat(shipped||0),0));
+            let non_audit_shipped_qty = 0;
+            if(type === 'all')
+            {
+                non_audit_shipped_qty += parseFloat(this.currentWeekNonAuditedTotalShipped);
+            }
+            return parseFloat(audited_shipped_qty)+parseFloat(non_audit_shipped_qty);
+        },
+        currentWeekTotalShortAccess(week,type)
+        {
+            const po_qty = this.currentWeekTotalPoQty(week,type);
+            const shipped_qty = this.currentWeekTotalShipped(week,type);
+            return shipped_qty > 0 ? (shipped_qty - po_qty) : 0;
+        },
+        currentWeekTotalShippedPct(week,type)
+        {
+            const po_qty = this.currentWeekTotalPoQty(week,type);
+            const shipped_qty = this.currentWeekTotalShipped(week,type);
+            return po_qty > 0 ? Math.round((shipped_qty/po_qty)*100) : 0;
+        },
+
         resetAll(){
             this.search={
                 b_id:null,
@@ -387,12 +724,10 @@ export default {
             if(this.btnLoader) return;
             if(confirm("Are you sure to save this data"))
             {
-                const po_data = this.report_data.values
-                ?.flatMap(item => item.po_list)
-                ?.filter(po =>
+                const po_data = this.report_data.current_week_data.po_list?.non_audited.filter(po =>
                     po.inspection_date !== null && po.inspection_date !== '' ||
                     po.actual_shipped_date !== null && po.actual_shipped_date !== '' ||
-                    po.scan_qty !== null && po.scan_qty !== ''
+                    po.scan_qty !== null && po.scan_qty !== '' || parseInt(po.audit_status) === 2
                 );
                 if(!po_data.length)
                 {
@@ -408,6 +743,7 @@ export default {
                         if(response.data.status === 'success')
                         {
                             this.edit = false;
+                            this.fetchData();
                         }
                     }).catch(error => {
                         console.error('error:', error);

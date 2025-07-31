@@ -4416,7 +4416,8 @@ class DashboardController extends Controller
             'o.order_code','o.order_qty','o.mr_style_stl_id as stl_id','po.clr_id',
             DB::raw("(CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name,' (',c.clr_addt_name,')') ELSE c.clr_name END) as clr_name"),
             'po.po_delivery_country as cnt_id','po.po_ex_fty','o.order_delivery_date','po.ref_po_no','po.ref_po_qty',
-            'po.inspection_date','po.actual_shipped_date','po.scan_qty','o.order_month','o.order_year')
+            'po.inspection_date','po.actual_shipped_date','po.scan_qty','o.order_month','o.order_year','po.audit_status',
+            DB::raw("(CASE WHEN po.audit_status = 2 THEN 'audited' ELSE 'non_audited' END) as audit_type"))
             ->orderBy('po.po_ex_fty','asc')
             ->orderBy('po.clr_id','asc')
             ->get();
@@ -4455,9 +4456,11 @@ class DashboardController extends Controller
         ->groupBy('pc.po_id')
         ->get()->keyBy('po_id');
 
-        $weeklyRanges = [];
         $currentStart = $firstWeekStart->copy();
-
+        $today = Carbon::today();
+        $currentWeekData = [];
+        $previousWeekData = [];
+        $nextWeekData = [];
         while ($currentStart->lte($lastWeekEnd)) {
             $weekEnd = $currentStart->copy()->addDays(6);
             $weeklyData = [
@@ -4466,35 +4469,42 @@ class DashboardController extends Controller
                 'week_no'   => $currentStart->copy()->isoWeek(),       // ISO week number
                 'week_year' => $currentStart->copy()->isoWeekYear(),   // ISO week year (important near year boundaries)
                 'po_list' => [],
+                'expand' => false
             ];
 
             $weeklyPo = $purchase_orders->whereBetween('po_ex_fty',[$currentStart->toDateString(),$weekEnd->toDateString()])->values();
             foreach ($weeklyPo as $po) {
-                $po->b_name = $buyers[$po->b_id] ?? null;
-                $po->stl_no = $styles[$po->stl_id] ?? null;
-                $po->cnt_name = $countries[$po->cnt_id] ?? null;
-                $po->cutting = $productionData[$po->po_id.'_1']->total_prod_qty ?? 0;
-                $po->sewing = $productionData[$po->po_id.'_2']->total_prod_qty ?? 0;
-                $po->wash = $productionData[$po->po_id.'_9']->total_prod_qty ?? 0;
-                $po->finishing = $productionData[$po->po_id.'_3']->total_prod_qty ?? 0;
-                $po->packing = $packingData[$po->po_id]->packing_qty ?? 0;
-                $po->shipped = $shippedData[$po->po_id]->shipped_qty ?? 0;
+                $po->b_name       = $buyers[$po->b_id] ?? null;
+                $po->stl_no       = $styles[$po->stl_id] ?? null;
+                $po->cnt_name     = $countries[$po->cnt_id] ?? null;
+                $po->cutting      = $productionData[$po->po_id.'_1']->total_prod_qty ?? 0;
+                $po->sewing       = $productionData[$po->po_id.'_2']->total_prod_qty ?? 0;
+                $po->wash         = $productionData[$po->po_id.'_9']->total_prod_qty ?? 0;
+                $po->finishing    = $productionData[$po->po_id.'_3']->total_prod_qty ?? 0;
+                $po->packing      = $packingData[$po->po_id]->packing_qty ?? 0;
+                $po->shipped      = $shippedData[$po->po_id]->shipped_qty ?? 0;
                 $po->short_excess = $po->shipped-$po->po_qty;
-                $po->shipped_pct = $po->shipped > 0 && $po->po_qty > 0 ? round(($po->shipped/$po->po_qty)*100) : 0;
-                $po->target_qty = 0;
+                $po->shipped_pct  = $po->shipped > 0 && $po->po_qty > 0 ? round(($po->shipped/$po->po_qty)*100) : 0;
+                $po->target_qty   = 0;
+                $po->audit_status = (int) $po->audit_status;
             }
             $weeklyData['po_list'] = $weeklyPo; 
-            $weeklyRanges[] = $weeklyData;
-            $currentStart->addWeek(); // move to next Thursday
+            if ($today->between($currentStart, $weekEnd)) {
+                $currentWeekData    = $weeklyData;
+            }elseif($today > $currentStart){
+                $previousWeekData[] = $weeklyData;
+            }else{
+                $nextWeekData[]     = $weeklyData;
+            }
+            $currentStart->addWeek();
         }
-
-        // dd($weeklyRanges);
-
-        $data['values'] = $weeklyRanges;
-        $data['unit'] = DB::table('hr_unit')->where('hr_unit_id',$unit_id)->value('hr_unit_name');
+        $currentWeekData['expand'] =  true;
+        $currentWeekData['po_list'] =  collect($currentWeekData['po_list'])->groupBy('audit_type')->toArray();
+        $data['current_week_data']  = $currentWeekData;
+        $data['next_week_data']     = $nextWeekData;
+        $data['previous_week_data'] = $previousWeekData;
+        $data['unit']               = DB::table('hr_unit')->where('hr_unit_id',$unit_id)->value('hr_unit_name');
         return response()->json($data);
-
-
     }
 
     public function shipmentMonitoringDataUpdate(Request $request)
@@ -4511,6 +4521,7 @@ class DashboardController extends Controller
                     $Po->inspection_date = $value['inspection_date'];
                     $Po->actual_shipped_date = $value['actual_shipped_date'];
                     $Po->scan_qty = $value['scan_qty'];
+                    $Po->audit_status = $value['audit_status'];
                     if($Po->save()){
                         $count++;
                     }

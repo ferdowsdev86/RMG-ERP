@@ -1180,15 +1180,21 @@ class StoreReturnController extends Controller
         $data['type'] = 'error';
         try {
             $getRoll = DB::table('mbm_store_inventory.st_inventory as si')
-                ->select('si.id as inv_id','fcr.roll_no', 'fcr.sup_roll_no', 'o.order_code', 'fcr.shrinkage_group', 'fcr.shade', 'si.laysheet_remaining_qty as qty', 'si.order_id', 'si.clr_id', 'fcr.art_id', 'si.unit_id', 'fcr.act_width')
+                ->select('si.id as inv_id','fcr.roll_no', 'fcr.sup_roll_no', 'o.order_code', 'fcr.shrinkage_group', 'fcr.shade', 'si.laysheet_remaining_qty as qty', 'si.order_id', 'si.clr_id', 'fcr.art_id', 'si.unit_id', 'fcr.act_width', 's.stl_no', 'a.art_name',
+                    DB::raw("CONCAT_WS(' ', c.clr_name, c.clr_addt_name) as clr_name"),
+                )
                 ->join('mbm_store_inventory.fabric_color_rolls as fcr', 'si.roll', 'fcr.roll_no')
                 ->leftJoin('mr_order_entry as o', 'o.order_id', 'si.order_id')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                ->leftJoin('mr_article as a', 'si.art_id', 'a.id')
+                ->leftJoin('mr_material_color as c', 'si.clr_id', 'c.clr_id')
                 ->where('si.laysheet_remaining_qty', '>', 0)
                 ->where('si.unit_id', $request->unit_id)
                 ->where('si.order_id', $request->order_id)
                 ->where('si.clr_id', $request->clr_id)
                 ->get()
                 ->unique('roll_no');
+            // dd($getRoll);
             $data['values'] = $getRoll;
             $data['type'] = 'success';
         } catch (\Exception $e) {
@@ -1246,6 +1252,7 @@ class StoreReturnController extends Controller
             }
             foreach ($requestRolls as $key => $roll) {
                 $requisitionRolls[] = [
+                    'return_id' => $issueId,
                     'roll_no' => $roll['roll_no'],
                     'qty' => $roll['qty']
                 ];
@@ -1313,6 +1320,9 @@ class StoreReturnController extends Controller
                     ->bulkup($update);
                 }
             }
+
+            // st return roll create
+            DB::table('mbm_store_inventory.st_return_roll')->insertOrIgnore($requisitionRolls);
 
             DB::commit();
             $data['type'] = 'success';

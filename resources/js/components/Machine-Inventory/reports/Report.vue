@@ -545,6 +545,14 @@
 
                                     </template>
                                 </template>
+                                <template v-else-if="fields.report_type === 'day-efficiency2'">
+                                    <template v-for="(data, unit) in resultData">
+                                        <h3 class="text-center mt-4 mb-2">{{  unit  }}</h3>
+                                            <SnapshotTable2
+                                                :data="data"
+                                                :key="unit"></SnapshotTable2>
+                                    </template>
+                                </template>
                                 <template v-else>
                                     <div class="row m-0" id="report-section-print">
                                         <div class="col-12" style="margin-bottom: 20px;" v-if="!lineWiseDesignation && !lineWiseOperation">
@@ -1037,13 +1045,14 @@
     </div>
 </template>
 <script>
+    import SnapshotTable2 from "../day-efficiency/SnapshotTable2.vue";
     import * as XLSX from "xlsx";
     import moment from "moment";
     import OperatorSkillSummary from './OperatorSkillSummary';
     import PgSkillMatrix from './PgSkillMatrix';
     export default {
         name: "IE-Adv-Filter-Report",
-        components:{OperatorSkillSummary,PgSkillMatrix},
+        components:{OperatorSkillSummary,PgSkillMatrix, SnapshotTable2},
         data() {
             return {
                 returnedUnits: [],

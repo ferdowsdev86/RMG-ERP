@@ -85,7 +85,7 @@ class DayEfficiencySnap extends Model
         return self::_querySnapshot($unit, $date, true)->first();
     }
 
-    public static function getSnapShotWithDetailsByDateRange(int $unit, Array $dateRange, $lineId = null)
+    public static function getSnapShotWithDetailsByDateRange($unit, Array $dateRange, $lineId = null)
     {
         return self::_querySnapshotByDateRange($unit, $dateRange, $lineId)->get();
     }
@@ -102,9 +102,13 @@ class DayEfficiencySnap extends Model
         return $query;
     }
 
-    private static function _querySnapshotByDateRange(int $unit, array $dateRange, $lineId)
+    private static function _querySnapshotByDateRange($unit, array $dateRange, $lineId)
     {
-        $query = self::where("unit_id", $unit)
+        if (gettype($unit) == 'int') {
+            $unit = [$unit];
+        }
+
+        $query = self::whereIn("unit_id", $unit)
                     ->whereBetween("report_date", [$dateRange[0], $dateRange[1]]);
 
         if ($lineId !== null) {

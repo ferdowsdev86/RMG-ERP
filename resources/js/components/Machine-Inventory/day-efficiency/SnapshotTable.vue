@@ -279,21 +279,21 @@ export default {
 
 .sub_header>th:nth-child(4) {
     position: sticky;
-    left: 297px;
+    left: 283px;
     z-index: 0;
     background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);
     color: white;
 }
 .sub_header>th:nth-child(5) {
     position: sticky;
-    left: 397px;
+    left: 383px;
     z-index: 0;
     background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);
     color: white;
 }
 .sub_header>th:nth-child(6) {
     position: sticky;
-    left: 522px;
+    left: 508px;
     z-index: 0;
     background: linear-gradient(to right, rgb(8, 155, 171) 0px, rgb(13, 181, 200) 100%);
     color: white;
@@ -324,21 +324,21 @@ export default {
 
  .body_part>th:nth-child(4) {
     position: sticky;
-    left: 297px;
+    left: 283px;
     z-index: 0;
     background: white;
     color: black;
 }
  .body_part>th:nth-child(5) {
     position: sticky;
-    left: 397px;
+    left: 383px;
     z-index: 0;
     background: white;
     color: black;
 }
  .body_part>th:nth-child(6) {
     position: sticky;
-    left: 522px;
+    left: 508px;
     z-index: 0;
     background: white;
     color: black;

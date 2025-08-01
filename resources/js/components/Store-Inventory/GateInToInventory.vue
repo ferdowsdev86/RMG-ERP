@@ -21,6 +21,9 @@
                                         <v-card-title class="custom-header">
                                             Gate in to Inventory
                                         </v-card-title>
+                                        <a v-if="fields.unit != null && parseInt(fields.category) == 1 && fields.has_stock" style="position:absolute; right:90px; top:10px;" class="btn btn-sm btn-outline-primary" @click="onClickDisposal(3)">
+                                            <i class="fa fa-plus"></i> Disposal
+                                        </a>
                                         <div class="btn-group column-hide-show" role="group" style="position:absolute; right:10px; top:10px;">
                                             <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                 <i class="lar la-eye-slash"></i>
@@ -55,7 +58,7 @@
                                     </div>
                                     <div class="panel-body">
                                         <div class="row mb-1">
-                                            <div class="col-md-2 pb-0" style="max-width: 9.666667%;">
+                                            <div class="col-md-2 pb-0 pr-0 pl-1" style="max-width: 9.666667%;">
                                                 <div class="form-group has-float-label has-required select-search-group">
                                                     <v-select
                                                         v-model="fields.unit"
@@ -71,12 +74,11 @@
                                                     <label for="unit">Unit</label>
                                                 </div>
                                             </div>
-                                            <div class="col-md-2 pb-0" style="max-width: 9.666667%;">
+                                            <div class="col-md-2 pb-0 pr-0 pl-1" style="max-width: 7.666667%;">
                                                 <div class="form-group has-float-label has-required select-search-group">
                                                    
                                                     <v-select
                                                                     v-model="fields.buyer"
-                                                                    class="custom-select"
                                                                     :options="attributes.buyers"
                                                                     label="label"
                                                                     :reduce="buyer => buyer.value"
@@ -88,7 +90,7 @@
                                                 </div>
                                             </div>
 
-                                            <div class="col-md-2 pb-0" style="max-width: 9.666667%;">
+                                            <div class="col-md-2 pb-0 pr-0 pl-1" style="max-width: 9.666667%;">
                                                 <div class="form-group has-float-label has-required select-search-group">
                                                     <v-select
                                                         v-model="fields.report_type"
@@ -104,7 +106,7 @@
                                                 </div>
                                             </div>
 
-                                            <div class="col-md-2 pb-0" style="max-width: 9.666667%;">
+                                            <div class="col-md-2 pb-0 pr-0 pl-1" style="max-width: 9.666667%;">
                                                 <div class="form-group has-float-label has-required select-search-group">
                                                     <v-select
                                                         v-model="fields.category"
@@ -1752,6 +1754,115 @@
                     </div>
                 </div>
             </div>
+            <!-- Disposal modal -->
+            <div class="modal right fade" id="disposal_modal" tabindex="-1" role="dialog" aria-labelledby="disposal_modal" data-backdrop="false"  aria-hidden="true">
+              <div class="modal-dialog modal-lg right-modal-width" role="document" >
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="row w-100">
+                            <div class="col-md-4 d-flex">
+                                <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report" >
+                                <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common" style="font-weight: 700;">
+                                    {{ disposal_info.stage == 2?'Stock':'LeftOver' }} Order Roll Info
+                                </h5>
+                            </div>
+                            <div class="col-4 p-0 text-center">
+
+                            </div>
+                            <div class="col-md-4 d-flex justify-content-end">
+                                <div>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" >
+                                    <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <div class="h-min-400">
+                          <div class="modal-content-result" id="content-result-common">
+                            <div v-if="disposal_info.loading" class="animationLoading">
+                                <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div>
+                            </div>
+                            <div v-else class="item_section">
+                                <div class="panel mb-0" style="border: 1px solid #ccc; border-radius: 5px; margin-top: 5px;">
+                                    <div class="panel-body mb--0">
+                                        <div class="row">
+                                            <div class="col-sm-4 pb-0 pt-1">
+                                                <h4 class="m-1">Total Qty: {{ parseInt(disposal_info.total_qty) }}</h4>
+                                            </div>
+                                            <div class="col-sm-4 pb-0 pt-1">
+                                                <h4 class="text-red m-1">Selected Qty: {{ parseInt(disposal_info.selected_qty) }}</h4>
+                                            </div>
+                                            <div class="col-sm-4 pb-0 pt-1">
+                                                <a v-if="disposal_info.selected_qty > 0" class="btn btn-sm btn-success hidden-print"
+                                                    @click="onSaveDisposal()" data-toggle="tooltip" data-placement="top"
+                                                    title="Save on disposal" data-original-title="Save on disposal"
+                                                    style="font-size: 14px">
+                                                    <i class="fa fa-save"></i> Save
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="panel">
+                                    <div class="panel-body pl-0 pr-0 pt-1" style="position: relative;">
+                                        <div class="table-responsive">
+                                            <div class="cost_making">
+                                                <table class="table table-bordered table-hover table-fixed table-head item-table-head" border="1">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="bg-primary text-white" style="vertical-align: middle;" width="2%">
+                                                                <div class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-top: -22px;">
+                                                                    <input type="checkbox" class="custom-control-input" id="all_check" v-model="all_area_check" value="false" @click="checkAllRow($event)">
+                                                                    <label class="custom-control-label" for="all_check"></label>
+                                                                </div>
+                                                            </th>
+                                                            <th colspan="1" class="bg-primary text-white" style="vertical-align: middle;" width="5%">Buyer</th>
+                                                            <th nowrap class="bg-primary text-white" style="vertical-align: middle;" width="5%">Style</th>
+                                                            <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Order</th>
+                                                            <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Item</th>
+                                                            <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Stock Qty</th>
+                                                            <th nowrap class="bg-primary text-white" style="vertical-align: middle;" width="5%">Order Type</th>
+                                                            <th nowrap class="bg-primary text-white" style="vertical-align: middle;" width="5%">Color</th>
+                                                            <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Article</th>
+                                                        </tr>
+                                                    </thead>
+
+                                                    <tbody>
+                                                        <tr v-for="row in disposal_info.data">
+                                                            <td>
+                                                                <div class="custom-control custom-checkbox custom-control-inline move-checkbox" style="margin-top: -22px;">
+                                                                    <input @change="onChangeRow($event, row)" type="checkbox" class="custom-control-input" :id="row.group_key" v-model="row.checked" :value="row">
+                                                                    <label class="custom-control-label" :for="row.group_key"></label>
+                                                               </div>
+                                                            </td>
+                                                            <td>{{ row.b_shortname }}</td>
+                                                            <td nowrap="">{{ row.stl_no }}</td>
+                                                            <td>{{ row.order_code }}</td>
+                                                            <td>{{ row.item_name }}</td>
+                                                            <td>{{ row.qty }}</td>
+                                                            <td>{{ row.order_type_label }}</td>
+                                                            <td nowrap="">{{ row.clr_full_name }}</td>
+                                                            <td nowrap="">{{ row.art_name }}</td>
+                                                        </tr>
+                                                    </tbody>
+
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                          </div>
+                        </div>
+                    </div>
+                </div>
+              </div>
+            </div>
         </div>
     </div>
     <!-- /.page-content -->
@@ -1783,6 +1894,14 @@
                 viewType:'view',
                 warehouses: [],
                 binLists: [],
+                disposal_info:{
+                    loading: false,
+                    data:[],
+                    stage: 0,
+                    total_qty: 0,
+                    selected_qty: 0,
+                    isCheckRowAll: false
+                },
                 roll_info:{
                     loading: false,
                     fields:{},
@@ -1908,7 +2027,7 @@
                     { sl: 24, name: "Leftover", isVisible: true, isDisabled: false },
                     { sl: 25, name: "Store In Hand", isVisible: false, isDisabled: false },
                     { sl: 26, name: "Receive", isVisible: true, isDisabled: false },
-                    { sl: 27, name: "Issue", isVisible: true, isDisabled: false },
+                    { sl: 27, name: "Issue", isVisible: false, isDisabled: false },
                     { sl: 28, name: "Receive Date", isVisible: true, isDisabled: false },
                     { sl: 29, name: "Claimed Yds.", isVisible: true, isDisabled: false },
                     { sl: 20, name: "Claimed Roll Count", isVisible: true, isDisabled: false },
@@ -2922,6 +3041,84 @@
                     }
                 });
 
+            },
+            async onClickDisposal(stage) {
+                $("#disposal_modal").modal('show');
+                this.disposal_info.loading = true;
+                this.disposal_info.stage = stage;
+                let data = {
+                    unit: this.fields.unit,
+                    buyer: this.fields.buyer,
+                    category: this.fields.category,
+                    report_type: this.fields.report_type,
+                    stage: stage,
+                };
+                await axios.get(this.url+'/store_inventory/order-disposal-list', {
+                    params: data
+                })
+                .then(response => {
+                    if(response.data.type === 'success'){
+                        this.disposal_info.data = response.data.data;
+                        this.disposal_info.total_qty = response.data.total_qty;
+                        this.disposal_info.selected_qty = 0;
+                        this.disposal_info.loading = false;
+                    }else{
+                        $.notify(response.data.message, response.data.type);
+                    }
+                })
+                .finally(error => {
+                    this.disposal_info.loading = false;
+                })
+            },
+            onChangeRow(event, row){
+                this.stockDisposalQty();
+            },
+            checkAllRow(event) {
+                if (event.target.checked) {
+                    this.disposal_info.isCheckRowAll = true;
+                    this.disposal_info.data.forEach((item) => {
+                        item.checked = true;
+                    });
+                } else {
+                    // User is unchecking all items
+                    this.disposal_info.isCheckRowAll = false;
+                    this.disposal_info.data.forEach((item) => {
+                        if (item.checked) {
+                            item.checked = false;
+                        }
+                    });
+                }
+                this.stockDisposalQty();
+            },
+            stockDisposalQty() {
+                this.disposal_info.selected_qty = this.disposal_info.data
+                .filter(item => item.checked)
+                .reduce((sum, item) => sum + parseFloat(item.qty || 0), 0);
+            },
+            async onSaveDisposal() {
+                let concent = confirm("Are you sure you want to disposal this quantity?");
+                if (concent) {
+                    $('.app-loader').show();
+                    let data = {
+                        unit_id: this.fields.unit,
+                        stage: this.disposal_info.stage,
+                        total_qty: this.disposal_info.selected_qty,
+                        data: this.disposal_info.data
+                    };
+                    await http.post(this.url+'/store_inventory/order-disposal-save', data)
+                    .then(response => {
+                        $('.app-loader').hide();
+                        $.notify(response.data.message, response.data.type);
+                        if(response.data.type == 'success'){
+                            this.getReport('web', 1, true);
+                            $("#disposal_modal").modal('hide');
+
+                        }
+                    })
+                    .finally(error => {
+                        $('.app-loader').hide(); 
+                    })
+                }
             }
         },
     };
@@ -3230,7 +3427,7 @@
     }
 
     .custom-control-label {
-        margin: 0; /* Remove any unnecessary margins */
+        margin: 6px; /* Remove any unnecessary margins */
         font-size: 14px; /* Adjust the font size */
         line-height: 1.2; /* Make sure text aligns well with the checkbox */
         display: inline-block; /* Ensures label stays inline with the checkbox */

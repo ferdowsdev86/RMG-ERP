@@ -183,6 +183,15 @@ const router = new VueRouter({
             },
             props: true
         },
+        {
+            path: '/store_inventory/issue-disposal-list',
+            name: 'issueDisposalList',
+            component: () => import('../components/Store-Inventory/Issue/StoreIssueDisposalList'),
+            meta: {
+                title: 'Issue Disposal List',
+            },
+            props: true
+        },
         // {
         //     path: '/store_inventory/display-roll-activity',
         //     name: 'displayRollActivity',

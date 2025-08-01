@@ -47,6 +47,81 @@ class StoreIssueController extends Controller
         return view('store_inventory.issue.list');
     }
 
+    public function issueDisposalList(){
+        return view('store_inventory.issue.disposal-list');
+    }
+
+    public function issueDisposalListData(){
+        $qry = DB::table('mbm_store_inventory.st_disposal as sd')
+        ->join('hr_unit as u', 'u.hr_unit_id', 'sd.unit_id')
+        ->join('users as us', 'us.id', 'sd.created_by')
+        ->whereIn('sd.unit_id', auth()->user()->unit_permissions())
+        ->select(
+            'us.name as user',
+            'u.hr_unit_short_name as unit',
+            'sd.*'
+        )
+        ->get();
+        return response()->json($qry);
+    }
+
+    public function issueDisposalDetails($id){
+        $qry = DB::table('mbm_store_inventory.st_disposal_details as stdd')
+        ->leftJoin('mr_cat_item as item', 'item.id', 'stdd.item_id')
+        ->leftJoin('mr_order_entry as order', 'order.order_id', 'stdd.order_id')
+        ->leftJoin('mr_buyer as buyer', 'buyer.b_id', 'order.mr_buyer_b_id')
+        ->leftJoin('mr_season as season', 'season.se_id', 'order.mr_season_se_id')
+        ->leftJoin('mr_style as style', 'style.stl_id', 'order.mr_style_stl_id')
+        ->leftJoin('mr_material_color as color', 'color.clr_id', 'stdd.clr_id')
+        ->leftJoin('mr_article as art', 'art.id', 'stdd.art_id')
+        ->leftJoin('uom', 'uom.id', 'stdd.uom_id')
+        ->where('stdd.disposal_id', $id)
+        ->select(
+            'stdd.order_qty',
+            'stdd.qty',
+            'stdd.roll_data',
+            'stdd.item_type as type',
+            'item.item_name',
+            'order.order_code',
+            'color.clr_name as color',
+            'art.art_name as article',
+            'uom.measurement_short_name as uom',
+            'season.se_name as season',
+            'style.stl_no as style',
+            'buyer.b_shortname as buyer',
+        )
+        ->get();
+        if(request()->has('type') && request()->type == 'excel'){
+            $info = DB::table('mbm_store_inventory.st_disposal')->where('id', $id)->first();
+            $arr = [];
+            foreach($qry as $ftc){
+                $roll_decode = json_decode($ftc->roll_data);
+                $sl = 1;
+                foreach($roll_decode as $roll_ftc){
+                    $arr[] = [
+                        'Sl' => $sl++,
+                        'Buyer' => $ftc->buyer,
+                        'Style' => $ftc->style,
+                        'Season' => $ftc->season,
+                        'Order Code' => $ftc->order_code,
+                        'Item Name' => $ftc->item_name,
+                        'Type' => $ftc->type == 1 ? 'Fabric' : 'Accessories' ,
+                        'Color' => $ftc->color,
+                        'Article' => $ftc->article,
+                        'Order Qty' => $ftc->order_qty,
+                        'Qty' => $ftc->qty,
+                        'UoM' => $ftc->uom,
+                        'Roll No' => $roll_ftc->roll,
+                        'Roll Qty' => $roll_ftc->qty
+                    ];
+                }
+            }
+
+            return (new FastExcel(collect($arr)))->download('issue-disposal-roll-history-'.$info->code.'.xlsx');
+        }
+
+        return response()->json($qry);
+    }
 
     public function dataTable(Request $request)
     {
@@ -2624,6 +2699,7 @@ class StoreIssueController extends Controller
                             'issue_id' => $issueId,
                             'issue_details_id' => $detailsId,
                             'roll_no' => $value['roll'],
+                            'qty' => $value['remaining_qty']??0,
                         ];
                     }
                     // $details[] = $issueDetails;
@@ -2996,6 +3072,7 @@ class StoreIssueController extends Controller
                                 'issue_id' => $issueId,
                                 'issue_details_id' => $detailsId,
                                 'roll_no' => $rollS['roll'],
+                                'qty' => $rollS['issuing_qty'],
                             ];
                         }
                     }

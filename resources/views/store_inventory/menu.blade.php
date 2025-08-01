@@ -187,7 +187,10 @@
                         href="{{ url('store_inventory/requisition/relaxation') }}"><i class="las la-list-ol"></i> Relaxation</a></li>
                 @endif
                 @if($user->can('Store Issue List'))
-                <li class="@if($segment3 == 'store-issue') active @endif"><a href="{{ url('store_inventory/store-issue') }}"><i class="las la-folder-plus"></i> List</a></li>
+                <li class="@if($segment3 == 'store-issue') active @endif"><a href="{{ url('store_inventory/store-issue') }}"><i class="las la-folder-plus"></i> List</a></li>                
+                @endif
+                @if($user->can('Issue Disposal List'))
+                <li class="@if($segment3 == 'issue-disposal-list') active @endif"><a href="{{ url('store_inventory/issue-disposal-list') }}"><i class="las la-list"></i> Disposal List</a></li>
                 @endif
             </ul>
         </li>

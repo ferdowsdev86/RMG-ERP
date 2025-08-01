@@ -29,13 +29,21 @@ class RequisitionController extends Controller
     }
 
     public function deliveryStatusChange(Request $req){
+        $rsp['sts'] = 'error';
         $req = $req->params;
         $qry = StoreInventoryRequisition::find($req['id']);
+        if($qry->issue_qty > 0 && $req['val'] === (int) 0){
+            $rsp['msg'] = 'This requisition already issued';
+            return $rsp;
+        }
         $qry->delivery_status = $req['val'];
         if($qry->save()){
-            return 1;
+            $rsp['msg'] = 'Delivery status successfully updated';
+            $rsp['sts'] = 'success';
+            return $rsp;
         }
-        return 0;
+        $rsp['msg'] = 'Unable to update delivery status!';
+        return $rsp;
     }
 
     public function storeRequisitionList(Request $request)
@@ -1603,6 +1611,7 @@ class RequisitionController extends Controller
                     return $query->where('inv.order_id', $ordClrExp[1]);
                 })
                 // ->where('inv.order_id', $ordClrExp[1])
+                ->where('inv.roll_stage', 1)
                 ->where('inv.item_id', $ordClrExp[3])
                 ->where('inv.clr_id', $ordClrExp[2]);
             if($ordClrExp[5] == 4){

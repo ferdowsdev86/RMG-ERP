@@ -7679,4 +7679,267 @@ class GateIn2InventoryController extends Controller
         }
         return $data;
     }
+
+    public function getOrdDisposal(Request $request)
+    {
+        // dd($request->all());
+        $data['type'] = 'error';
+        try {
+            $ordKeys = [
+                1 => 'Bulk',
+                2 => 'Sample',
+                3 => 'Combine',
+                4 => 'Chemical',
+                5 => 'SMS',
+                6 => 'Sample Courier',
+                7 => '2nd quality',
+                8 => 'Liability',
+                9 => 'Excess Quantity',
+                10 => 'Replenishment',
+                11 => 'Development',
+            ];
+
+            /*$caseSql = "CASE";
+            foreach ($ordKeys as $key => $label) {
+                $caseSql .= " WHEN o.order_type = {$key} THEN " . DB::getPdo()->quote($label);
+            }
+            $caseSql .= " ELSE 'Dummy' END";*/
+            /*$getQuery = DB::table('mbm_store_inventory.st_inventory as si')
+                ->select(['si.unit_id', 'si.item_id', 'si.order_id', 'si.clr_id', 'si.art_id',  'o.order_code',  'o.order_qty',  's.stl_no',  'a.art_name',  'c.clr_name',  'c.clr_addt_name',
+                    DB::raw("CONCAT_WS(' ', c.clr_name, c.clr_addt_name) as clr_full_name"),
+                    DB::raw("CONCAT(si.unit_id, '-', si.item_id, '-', IFNULL(si.order_id, 0), '-', IFNULL(si.clr_id, 0), '-', IFNULL(si.art_id, 0)) as group_key"),
+                    DB::raw("SUM(si.remaining_qty) as qty"),
+                    'i.item_name',
+                    'b.b_shortname',
+                    DB::raw("$caseSql as order_type_label"),
+                    DB::raw("'0' as checked")
+                ])
+                ->leftJoin('mr_cat_item as i', 'si.item_id', 'i.id')
+                ->leftJoin('mr_buyer as b', 'si.buyer_id', 'b.b_id')
+                ->leftJoin('mr_order_entry as o', 'si.order_id', '=', 'o.order_id')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', '=', 's.stl_id')
+                ->leftJoin('mr_article as a', 'si.art_id', '=', 'a.id')
+                ->leftJoin('mr_material_color as c', 'si.clr_id', '=', 'c.clr_id')
+                ->where('si.roll_stage', 2)
+                ->where('si.remaining_qty', '>', 0)
+                ->where('si.unit_id', $request->unit)
+                ->whereNotNull('si.roll');
+
+            // Optional buyer filter
+            if (!empty($request->buyer)) {
+                $getQuery->where('si.buyer_id', $request->buyer);
+            }
+
+            $getQuery->groupBy(DB::raw("CONCAT(si.unit_id, '-', si.item_id, '-', IFNULL(si.order_id, 0), '-', IFNULL(si.clr_id, 0), '-', IFNULL(si.art_id, 0))"));
+
+            $getData = $getQuery->orderBy('si.buyer_id', 'asc')->orderBy('si.item_id', 'asc')->get();*/
+            $getQuery = DB::table('mbm_store_inventory.st_inventory as si')
+                ->select(['si.unit_id', 'si.item_id', 'si.order_id', 'si.style_id', 'si.clr_id', 'si.art_id', 'si.buyer_id', 'si.uom_id',  
+                    DB::raw("CONCAT(si.unit_id, '-', si.item_id, '-', IFNULL(si.order_id, 0), '-', IFNULL(si.clr_id, 0), '-', IFNULL(si.art_id, 0)) as group_key"),
+                    DB::raw("SUM(si.remaining_qty) as qty"),
+                    DB::raw("CONCAT('[', GROUP_CONCAT(JSON_OBJECT('roll', si.roll, 'qty', si.remaining_qty)), ']') as roll_data")
+                ])
+                ->where('si.roll_stage', $request->stage)
+                ->where('si.remaining_qty', '>', 0)
+                ->where('si.unit_id', $request->unit)
+                ->whereNotNull('si.roll');
+
+            // Optional buyer filter
+            if (!empty($request->buyer)) {
+                $getQuery->where('si.buyer_id', $request->buyer);
+            }
+            if (!empty($request->report_type) && $request->report_type != 1) {
+                $getQuery->leftJoin('mbm_store_inventory.gate_in as g', 'si.gate_in_id', 'g.id');
+                if($request->report_type == 4) {
+                    $getQuery->where('g.pi_type', 1);
+                }else{
+                    $getQuery->where('g.pi_type', 0);
+                }
+            }
+
+            $getQuery->groupBy(DB::raw("CONCAT(si.unit_id, '-', si.item_id, '-', IFNULL(si.order_id, 0), '-', IFNULL(si.clr_id, 0), '-', IFNULL(si.art_id, 0))"));
+
+            $getData = $getQuery->orderBy('si.buyer_id', 'asc')->orderBy('si.item_id', 'asc')->get();
+
+            if(count($getData) > 0) {
+                $stlId = collect($getData)->pluck('style_id')->unique()->values();
+                $ordId = collect($getData)->pluck('order_id')->unique()->values();
+                $getStyle = DB::table('mr_style')
+                    ->select('stl_id', 'stl_no')
+                    ->whereIn('stl_id', $stlId)
+                    ->pluck('stl_no', 'stl_id');
+                $getOrder = DB::table('mr_order_entry')
+                    ->select('order_id', 'order_code', 'order_type', 'order_qty')
+                    ->whereIn('order_id', $ordId)
+                    ->get()
+                    ->keyBy('order_id');
+                $getClr = material_color_by_id();
+                $getArt = collect(article_by_id())->pluck('art_name', 'id');
+                $getItem = collect(item_by_id())->pluck('item_name', 'id');
+                $getBuyer = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+                $getData = collect($getData)->map(function($q)use($getStyle, $getOrder, $getClr, $getArt, $getItem, $getBuyer, $ordKeys){
+                    $ord = $getOrder[$q->order_id]??'';
+                    $q->checked = false;
+                    $q->order_code = $ord->order_code??null;
+                    $q->order_type = $ord->order_type??null;
+                    $q->order_qty = $ord->order_qty??null;
+                    $q->order_type_label = null;
+                    if($q->order_type != null) {
+                        $q->order_type_label = $ordKeys[$q->order_type]??null;
+                    }
+
+                    $q->stl_no = $getStyle[$q->style_id]??null;
+                    if (in_array($q->item_id, [23, 227, 739])) {
+                        $itemId = 23;
+                    } else if (in_array($q->item_id, [58, 620, 175])) {
+                        $itemId = 58;
+                    }  else if (in_array($q->item_id, [24, 67, 94, 95])) {
+                        $itemId = 24;
+                    } else {
+                        $itemId = $q->item_id;
+                    }
+                    $q->item_name = $getItem[$itemId]??null;
+                    $q->b_shortname = $getBuyer[$q->buyer_id]??null;
+                    $q->art_name = $getArt[$q->art_id]??null;
+                    $q->clr_full_name = trim(($getClr[$q->clr_id]->clr_name)??''.' '.($getClr[$q->clr_id]->clr_addt_name??''));
+                    unset($q->unit_id, $q->item_id, $q->order_id, $q->style_id, $q->clr_id, $q->art_id);
+                    return $q;
+                });
+            }
+            
+            $data['type'] = 'success';
+            $data['data'] = $getData;
+            $data['total_qty'] = collect($getData)->sum('qty')??0;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function saveOrdDisposal(Request $request)
+    {
+        // dd($request->all());
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $getData = collect($request->data)->where('checked', true)->values()->all();
+            $getKeyData = collect($getData)->pluck('group_key')->unique()->values();
+            $getStock = DB::table('mbm_store_inventory.st_stocks')
+                ->select(
+                    'id', 'receive_stock', 'leftover_qty', 'stock',
+                    DB::raw("CONCAT(unit_id, '-', item_id, '-', IFNULL(order_id, 0), '-', IFNULL(clr_id, 0), '-', IFNULL(art_id, 0)) as group_key")
+                )
+                ->whereIn(DB::raw("CONCAT(unit_id, '-', item_id, '-', IFNULL(order_id, 0), '-', IFNULL(clr_id, 0), '-', IFNULL(art_id, 0))"), $getKeyData)
+                ->get()
+                ->keyBy('group_key');
+
+            $stage = $request->stage;
+            $disposalId = DB::table('mbm_store_inventory.st_disposal')
+                ->insertGetId([
+                    'code' => date('ymdHis').rand(100, 999),
+                    'stage' => $stage,
+                    'total_qty' => $request->total_qty,
+                    'unit_id' => $request->unit_id,
+                    'created_by' => auth()->user()->id,
+                ]);
+
+            $insetStock = [];
+            $insetDisposal = [];
+            $updateStock = [];
+            foreach ($getData as $key => $row) {
+                $groupKeyExp = explode('-', $row['group_key']);
+                $unitId = $groupKeyExp[0];
+                $itemId = $groupKeyExp[1];
+                $orderId = $groupKeyExp[2];
+                $clrId = $groupKeyExp[3];
+                $artId = $groupKeyExp[4];
+                // 0 = unit, 1 = item, 2 = order, 3 = clr_id, 4 = art_id
+                $inventoryQuery = StInventory::where('unit_id', $unitId)
+                    ->where('item_id', $itemId)
+                    ->where('order_id', $orderId)
+                    ->where('clr_id', $clrId)
+                    ->where('art_id', $artId)
+                    ->whereNotNull('roll');
+
+                if ($stage == 2) {
+                    $inventoryQuery->where('roll_stage', 2)->update(['roll_stage' => 3]);
+                } else {
+                    $inventoryQuery->where('roll_stage', 3)->update(['remaining_qty' => 0]);
+                }
+                
+                $ord = [
+                    'unit_id' => $unitId,
+                    'item_id' => $itemId,
+                    'order_id' => $orderId,
+                    'clr_id' => $clrId,
+                    'art_id' => $artId,
+                    'order_qty' => $row['order_qty'],
+                    'uom_id' => $row['uom_id'],
+                    'item_type' => 1,
+                ];
+                if(isset($getStock[$row['group_key']])) {
+                    $stock = $getStock[$row['group_key']];
+                    if($stage == 2) {
+                        $updateStock[] = [
+                            'data' => [
+                                'stock' => max($stock->stock - $row['qty'], 0),
+                                'leftover_qty' => $stock->leftover_qty + $row['qty'],
+                            ],
+                            'keyval' => $stock->id,
+                        ];
+                    }else {
+                        $updateStock[] = [
+                            'data' => [
+                                'leftover_qty' => max($stock->leftover_qty - $row['qty'], 0),
+                            ],
+                            'keyval' => $stock->id,
+                        ];
+                    }
+                    
+                }else {
+                    $insOrd = $ord;
+                    $insOrd['garment_qty'] = $row['order_qty'];
+                    $insOrd['leftover_qty'] =  $stage == 2 ? $row['qty'] : 0;
+                    $insetStock[] = $insOrd;
+                }
+                $ord['disposal_id'] = $disposalId;
+                $ord['roll_data'] = $row['roll_data'];
+                $ord['stage'] = $stage;
+                $ord['qty'] = $row['qty'];
+                $insetDisposal[] = $ord;
+            }
+            // dd($updateStock, $insetStock, $insetDisposal);
+            // insert stock
+            if (count($insetStock) > 0) {
+                $chunkStockInsert = collect($insetStock)->chunk(70);
+                foreach ($chunkStockInsert as $key => $n) {
+                    DB::table('mbm_store_inventory.st_stocks')->insertOrIgnore(collect($n)->toArray());
+                }
+            }
+            // insert disposal
+            if (count($insetDisposal) > 0) {
+                $chunkDisposalInsert = collect($insetDisposal)->chunk(70);
+                foreach ($chunkDisposalInsert as $key => $n) {
+                    DB::table('mbm_store_inventory.st_disposal_details')->insertOrIgnore(collect($n)->toArray());
+                }
+            }
+            // update inventory
+            if (count($updateStock) > 0) {
+                $chunkedStockUpdate = array_chunk($updateStock, 100);
+                foreach ($chunkedStockUpdate as $key => $update) {
+                    (new QueryExtra)
+                        ->table('mbm_store_inventory.st_stocks')
+                        ->whereKey('id')
+                        ->bulkup($update);
+                }
+            }
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Rolls successfully disposed';
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
 }

@@ -463,6 +463,10 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     Route::post('move-to-inprocess', 'GateIn2InventoryController@moveToInprocess');
 
+    // disposal
+    Route::get('order-disposal-list', 'GateIn2InventoryController@getOrdDisposal');
+    Route::post('order-disposal-save', 'GateIn2InventoryController@saveOrdDisposal');
+
     //setup
     Route::group(['prefix' => 'setup'], function () {
         Route::resource('/defect_point', 'Setup\DefectPointController');
@@ -523,6 +527,10 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('store-issue-list', 'StoreIssueController@issueList');
 
     Route::get('issue-list', 'StoreIssueController@dataTable');
+
+    Route::get('issue-disposal-list', 'StoreIssueController@issueDisposalList');
+    Route::get('issue-disposal-list-data', 'StoreIssueController@issueDisposalListData');
+    Route::get('issue-disposal-details/{id}', 'StoreIssueController@issueDisposalDetails');
 });
 
 // issue return

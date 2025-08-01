@@ -8,7 +8,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Models\MachineInventory\DayEfficiencySnap;
 use App\Exports\MachineInventory\ExportLineWiseEfficiency;
+use App\Http\Resources\MachineInventory\LineWiseEfficiencyResource;
 
 class LineWiseEfficiencyController extends Controller
 {
@@ -29,7 +31,7 @@ class LineWiseEfficiencyController extends Controller
      * Show the form for editing the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Response|\Illuminate\Http\JsonResponse|\App\Http\Resources\MachineInventory\LineWiseEfficiencyResource
      */
     public function edit($id, Request $request)
     {
@@ -38,9 +40,19 @@ class LineWiseEfficiencyController extends Controller
         // if (!empty($fields->old)) {
             // $data = $this->line_target_data($fields);
         // }
-        $data = $this->_line_target_data_new($fields);
+        if (DayEfficiencySnap::hasSnapShot((int)$fields->unit_id, Carbon::parse($fields->production_date))) {
+            $data = $this->_line_target_data_from_snapshot($fields);
+            $mode = 'snapshot';
+        } else {
+            $data = $this->_line_target_data_new($fields);
+            $mode = 'generated';
+        }
 
-        return $data;
+        return new LineWiseEfficiencyResource($data, $mode);
+
+        // $data = $this->_line_target_data_new($fields);
+
+        // return $data;
     }
 
     private function line_target_data($fields)
@@ -484,13 +496,9 @@ class LineWiseEfficiencyController extends Controller
 
     private function _line_target_data_new($fields)
     {
-        // dd($fields);
         $reportDate = Carbon::parse($fields->production_date);
         $startDate = $reportDate->copy()->startOfMonth()->toDateString();
         $endDate = $reportDate->toDateString();
-        // $unitIds = array_diff($fields->unit_id, ['8']);
-
-        // dd($reportDate, $startDate, $endDate, $unitIds);
 
         $smvJsonKeys = [1 => '$.mbm', 2 => '$.ceil', 3 => '$.aql'];
         $smvProdCase = collect($smvJsonKeys)->map(function ($key, $unit) {
@@ -515,58 +523,8 @@ class LineWiseEfficiencyController extends Controller
             WHERE latest_ie.rn = 1
         ";
 
-        // $params['date'] = $reportDate;
-        // $params['startDate'] = $startDate;
-        // $params['endDate'] = $endDate;
         $params['unit'] = [$fields->unit_id];
         $planDateUnit = [];
-
-        // $productionData = DB::table('pt_sewing_daily_line_targets as a')
-        //     ->leftJoin('daily_productions as d', 'd.pt_daily_line_target_id', '=', 'a.id')
-        //     ->leftJoin('mr_style as s', 's.stl_id', '=', 'd.stl_id')
-        //     ->leftJoin(DB::raw("($latestIEsmvSubquery) as ie_smv"), function ($join) {
-        //         $join->on('ie_smv.stl_id', '=', 'd.stl_id')
-        //             ->on('ie_smv.line_id', '=', 'a.hr_line_id');
-        //     })
-        //     ->leftJoin('mr_buyer as b', 'b.b_id', 's.mr_buyer_b_id')
-        //     ->leftJoin('hr_line as l', 'a.hr_line_id', 'l.hr_line_id')
-        //     ->leftJoin('hr_floor as f', 'a.hr_floor_id', 'f.hr_floor_id')
-        //     ->leftJoin('mr_order_bom_other_costing as bc', 'bc.mr_order_entry_order_id', 'd.order_id')
-        //     ->leftJoin('mr_product_type as t', 's.prd_type_id', 't.prd_type_id')
-        //     ->select(
-        //         'a.id',
-        //         'a.hr_line_id',
-        //         'd.stl_id',
-        //         'd.prod_unit_id',
-        //         'd.prod_date',
-        //         DB::raw("COALESCE(ie_smv.smv, $smvProdCaseSql) as production_smv"),
-        //         DB::raw("SUM(CASE WHEN d.status = 'In' THEN d.prod_qty ELSE 0 END) as in_d_p_prod_qty"),
-        //         DB::raw("SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) as total_prod_qty"),
-        //         DB::raw("ROUND(CASE 
-        //                     WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0 
-        //                     THEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty * COALESCE(ie_smv.smv, $smvProdCaseSql) ELSE 0 END) / 60 
-        //                     ELSE 0 
-        //                 END, 2) as sah"),
-        //         DB::raw("ROUND((AVG(CASE 
-        //                     WHEN COALESCE(ie_smv.smv, $smvProdCaseSql) > 0 
-        //                     THEN (plan_target * COALESCE(ie_smv.smv, $smvProdCaseSql)) / 60 
-        //                     ELSE NULL 
-        //                 END) / NULLIF(a.number_worker * COALESCE(a.hour, 0), 0)) * 100, 2) as plan_efficiency"),
-        //         DB::raw("ROUND((CASE 
-        //                     WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0 
-        //                     THEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty * COALESCE(ie_smv.smv, $smvProdCaseSql) ELSE 0 END) / 60 
-        //                     ELSE 0 
-        //                 END / NULLIF(a.total_man_hrs, 0)) * 100, 2) as achieved_efficiency")
-        //     )
-        //     ->where('a.opr_id', Line::OPR_SEWING)
-        //     ->where('a.production_date', $fields->production_date)
-        //     ->where('a.hr_unit_id', $fields->unit_id)
-        //     ->where('a.hour', '>', 0)
-        //     ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
-        //     ->groupBy('a.id', 'a.hr_line_id', 'd.stl_id', 'd.prod_unit_id', 'd.prod_date', 'ie_smv.smv')
-        //     ->orderBy("a.hr_line_id", "ASC")
-        //     ->get();
-
         
         $productionData = DB::table('pt_sewing_daily_line_targets as a')
             ->leftJoin('daily_productions as d', 'd.pt_daily_line_target_id', '=', 'a.id')
@@ -772,7 +730,6 @@ class LineWiseEfficiencyController extends Controller
             }
             $lineSah[$item->hr_line_id] += $item->sah;
 
-
             // Working with line SAH
             if (!isset($costingSah[$item->hr_line_id])) {
                 $costingSah[$item->hr_line_id] = 0;
@@ -785,8 +742,6 @@ class LineWiseEfficiencyController extends Controller
         $planEffByFloor = collect($planEffByFloor)->map(function ($item) {
             return round(collect($item)->avg('plan_eff'), 2);
         })->toArray();
-
-        // dd($planEffByFloor);
 
         $returnableData = [];
         $x->map(function ($item) use (&$returnableData, $line_loading_plan, $lineSah, $output, $costingSah) {
@@ -903,6 +858,81 @@ class LineWiseEfficiencyController extends Controller
             ],
             'production_date' => $fields->production_date,
         ];
+    }
+
+    private function _line_target_data_from_snapshot($fields)
+    {
+        $data = DayEfficiencySnap::getSnapShotWithDetails((int)$fields->unit_id, Carbon::parse($fields->production_date));
+        $detailsData = $data->details->where('type', 1);
+        $returningData = [];
+        $planEffByFloor = [];
+        // dd($detailsData->groupBy(['floor_id', 'line_id']));
+        $detailsData->groupBy(['floor_id', 'line_id'])->map(function ($item, $key) use (&$returningData, &$planEffByFloor) { // floor scope
+            // dump($key);
+            // dd($item->first()->first()->first());
+            $returningData[$key] = [];
+            $planEffByFloor[$key] = [];
+            $item->map(function ($_item, $_key) use (&$returningData, &$planEffByFloor, $key) {
+                $planEffByFloor[$key][$_key] = $_item->first()->plan_target_efficiency;
+                $returningData[$key][$_key] = [
+                    'hr_line_name' => $_item->first()->line_name,
+                    'hr_floor_name' => $_item->first()->floor_name,
+                    'plan_man_hrs' => $_item->first()->plan_man_hour,
+                    'total_man_hrs' => $_item->first()->total_day_man_hrs,
+                    'plan_target' => $_item->first()->plan_target,
+                    'plan_eff' => $_item->first()->plan_target_efficiency,
+                    'plan_sah' => $_item->first()->plan_sah,
+                    'sah' => $_item->filter(function ($__item) {
+                        return $__item->output_qty > 0;
+                    })->sum('day_sah'),
+                    'costing_sah' => $_item->first()->costing_sah,
+                    'output_qty' => $_item->sum('output_qty'),
+                    'hr_floor_id' => $_item->first()->floor_id,
+                    'hr_line_id' => $_item->first()->line_id,
+                    'efficiency_percentage' => $_item->first()->line_efficiency,
+                ];
+                // dd($_item);
+            });
+        });
+        // dd($planEffByFloor);
+
+        $responseData = [];
+        // $responseData['value'] = collect($returningData->map(function ($item) {
+        //     return collect($item)->values()->toArray();
+        // }))->values()->toArray();
+        $responseData['value'] = collect($returningData)
+            ->map(function ($item) {
+                return array_values((array) $item);
+            })
+            ->values()
+            ->toArray();
+
+        switch ((int)$fields->unit_id) {
+            case 1: 
+                $responseData['unit_name'] = 'MBM';
+                break;
+            case 2: 
+                $responseData['unit_name'] = 'CEIL';
+                break;
+            case 3: 
+                $responseData['unit_name'] = 'AQL';
+                break;
+        }
+
+        $responseData['summary'] = [
+            'plan_efficiency' => $data->details->where('type', 2)->first()->line_efficiency,
+            'plan_efficiency_by_floor' => collect($planEffByFloor)->map(function ($item) {
+                $values = array_map('floatval', $item);
+                $average = count($values) > 0 ? array_sum($values) / count($values) : 0;
+
+                return number_format($average, 2);
+            })->toArray()
+        ];
+
+        $responseData['production_date'] = $fields->production_date;
+
+        // dd($returningData);
+        return $responseData;
     }
 
     public function line_wise_efficiency_excel_data($unit_id, $production_date)

@@ -925,7 +925,7 @@ class LineWiseEfficiencyController extends Controller
         }
 
         $responseData['summary'] = [
-            'plan_efficiency' => $data->details->where('type', 2)->first()->line_efficiency,
+            'plan_efficiency' => $data->details->where('type', 2)->first()->plan_target_efficiency,
             'plan_efficiency_by_floor' => collect($planEffByFloor)->map(function ($item) {
                 $values = array_map('floatval', $item);
                 $average = count($values) > 0 ? array_sum($values) / count($values) : 0;

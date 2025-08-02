@@ -371,7 +371,7 @@ export default {
         calculate_costing_sah(line_data, fixed = true) {
             let costing_sah = 0;
             Object.values(line_data).forEach((item) => {
-                costing_sah += item.costing_sah;
+                costing_sah += parseFloat(item.costing_sah??0);
             });
             if (fixed) {
                 return parseFloat(costing_sah).toFixed(2);
@@ -399,8 +399,9 @@ export default {
         calculate_plan_sah(line_data, fixed = true) {
             let plan_sah = 0;
             Object.values(line_data).forEach((item) => {
-                plan_sah += item.plan_sah;
+                plan_sah += parseFloat(item.plan_sah);
             });
+            // console.log("PlanSah: " + plan_sah);
             if (fixed) {
                 return parseFloat(plan_sah).toFixed(2);
             }

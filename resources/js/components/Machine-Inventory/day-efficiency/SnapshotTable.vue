@@ -97,7 +97,7 @@
                             {{ item.plan_sah }}
                         </td>
                         <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan Target Effi* %')).isVisible">
-                            {{ item.plan_target_efficiency }}
+                            {{ item.plan_target_efficiency }}%
                         </td>
                         <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Product CM ($)')).isVisible">${{ item.precost_cm }}</td>
                         <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'MO')).isVisible">{{ item.manpower }}</td>

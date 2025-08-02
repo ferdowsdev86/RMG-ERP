@@ -104,9 +104,13 @@ class DayEfficiencySnap extends Model
 
     private static function _querySnapshotByDateRange($unit, array $dateRange, $lineId)
     {
-        if (gettype($unit) == 'int') {
+        if (gettype($unit) == 'string') {
+            $unit = intval($unit);
+        }
+        if (gettype($unit) == 'integer') {
             $unit = [$unit];
         }
+        // dd(gettype($unit));
 
         $query = self::whereIn("unit_id", $unit)
                     ->whereBetween("report_date", [$dateRange[0], $dateRange[1]]);

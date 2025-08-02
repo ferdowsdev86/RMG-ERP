@@ -95,7 +95,7 @@
                             <p style="text-align: center;">
                                 <b>Date : {{ snapshotData.report_date }}</b>
                             </p>
-                            <p class="text-center">Saved By: {{ snapshotData.saved_by }} @ {{ snapshotData.saved_at }}</p>
+                            <p class="text-center" v-show="false">Saved @: {{ snapshotData.saved_at }}</p>
                         </div>
                     </template>
                     <template v-else-if="dataMode == 'generated'">
@@ -455,16 +455,16 @@
                                         <tr v-if="generatedData.values.length" style="font-weight: 700; background: cornsilk; top: 32px; text-align: center;" class="body_part sticky-top sub_header">
                                             <th scope="row" style="width: 745px; display: inline-block; text-align: left;" class="t_body">Total</th>
                                             <td :colspan="isDownload ? '8' : '3'">&nbsp;</td>
-                                            <td v-text="new_format.summary.stl_smv"></td>
-                                            <td v-text="new_format.summary.production_smv"></td>
+                                            <td v-text="generatedData.summary.stl_smv"></td>
+                                            <td v-text="generatedData.summary.production_smv"></td>
                                             <td v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible" v-text="totalNumberWorker2(generatedData.values)"></td>
                                             <td v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible" v-text="totalPlanTarget2(generatedData.values)"></td>
                                             <td v-text=""></td>
                                             <td v-if="(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible" v-text="totalPlanManHrs2(generatedData.values)"></td>
-                                            <td v-if="(availableColumn.find(({ name }) => name === 'Costing SAH*')).isVisible" v-text="new_format.summary.costing_sah"></td>
+                                            <td v-if="(availableColumn.find(({ name }) => name === 'Costing SAH*')).isVisible" v-text="generatedData.summary.costing_sah"></td>
                                             <td v-if="(availableColumn.find(({ name }) => name === 'Plan SAH*')).isVisible" v-text="_totalPlanSah2(generatedData.values)"></td>
                                             <!-- <td v-text="totalPlanEfficiency2(new_format.data) + '%'"></td> -->
-                                            <td v-text="new_format.summary.plan_efficiency + '%'"></td>
+                                            <td v-text="generatedData.summary.plan_efficiency + '%'"></td>
                                             <td v-text="totalCM2(generatedData.values)"></td>
                                             <td v-text="totalMO2(generatedData.values)"></td>
                                             <td v-text="totalHP2(generatedData.values)"></td>

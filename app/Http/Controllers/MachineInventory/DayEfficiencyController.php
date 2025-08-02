@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\MachineInventory;
 
+use App\Http\Resources\MachineInventory\DayEfficiencyGeneratedResource;
 use Exception;
 use Carbon\Carbon;
 use App\Models\Hr\Line;
@@ -42,20 +43,32 @@ class DayEfficiencyController extends Controller
      * Show the form for editing the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response|array|\App\Http\Resources\MachineInventory\DayEfficiencySnapResource
+     * @return \Illuminate\Http\Response|array|\App\Http\Resources\MachineInventory\DayEfficiencySnapResource|\App\Http\Resources\MachineInventory\DayEfficiencyGeneratedResource
      */
     public function edit($id, Request $request)
     {
         $fields = json_decode($request->fields);
+        // dd($fields->explicitlyWantsGenerate);
 
-        // if (DayEfficiencySnap::hasSnapShot((int)$fields->unit_id, Carbon::parse($fields->production_date))) {
-        //     return new DayEfficiencySnapResource(DayEfficiencySnap::getSnapShotWithDetails((int)$fields->unit_id, Carbon::parse($fields->production_date)));
-        // }
-        $data = $this->line_target_data($fields);
+        if (!$fields->explicitlyWantsGenerate) {
+            if (DayEfficiencySnap::hasSnapShot((int)$fields->unit_id, Carbon::parse($fields->production_date))) {
+                return new DayEfficiencySnapResource(DayEfficiencySnap::getSnapShotWithDetails((int)$fields->unit_id, Carbon::parse($fields->production_date)));
+            } else {
+                $data2 = $this->_line_target_data_new($fields);
 
-        $data2 = $this->_line_target_data_new($fields);
+                return new DayEfficiencyGeneratedResource($data2);
+            }
+        } else {
+            $data2 = $this->_line_target_data_new($fields);
 
-        return ['old_format' => $data, 'new_format' => $data2];
+            return new DayEfficiencyGeneratedResource($data2);
+        }
+        
+        // $data = $this->line_target_data($fields);
+
+        // $data2 = $this->_line_target_data_new($fields);
+
+        // return ['old_format' => $data, 'new_format' => $data2];
     }
 
     private function _sewingWips($fields, $line_loading_plan)

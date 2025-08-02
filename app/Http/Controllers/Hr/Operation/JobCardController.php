@@ -167,15 +167,20 @@ class JobCardController extends Controller
                         }
                     }
                 }
-                
+
                 $value['in_date'] = $date;
 
                 //check OT hour if out time exist
                 $shiftBill = json_decode(json_encode($input['shift_bill']));
                 if($intime != null && $outtime != null && $info['as_ot'] != 0){
+                    if($attendance != null && $outtime == date('H:i:s', strtotime($attendance->out_time)) && $attendance->out_time != $value['out_time']) {
+                        $value['out_time'] = $attendance->out_time;
+                    }
+                    
                     $punch = (object)$value;
                     $employee = (object)$info;
                     $getOtBreak = $this->overtimeRepository->calculateOvertimeBreak($punch, $employee, $shiftBill);
+                    // dd($getOtBreak);
                     // $value['ot_hour'] = $this->overtimeRepository->calculateOvertime($punch, $employee, $shiftBill);
                     $value['ot_hour'] = $getOtBreak['ot']??0;
                     $value['break_minute'] = $getOtBreak['break_time']??0;

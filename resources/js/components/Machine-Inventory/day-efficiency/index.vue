@@ -4,7 +4,7 @@
             type="button" 
             class="btn btn-sm btn-info" 
             style="position: absolute; right: 180px; top: 90px; cursor: pointer; z-index: 1;" 
-            v-if="input_field.data.length > 0 && canAny(['Save Day Efficiency Data', 'Alter Day Efficiency Data']) && displaySaveDataBtn" 
+            v-if="dataMode == 'generated' && generatedData.values.length > 0 && canAny(['Save Day Efficiency Data', 'Alter Day Efficiency Data']) && displaySaveDataBtn" 
             @click="openSnapshotModal()">
             <i class="las la-save"></i> 
             Saved Data
@@ -32,8 +32,16 @@
                         </div>
                     </div>
                     <div class="col pb-0">
+                        <div class="form-group text-center" v-if="dataMode == 'snapshot' && snapshotData.details.length > 0 && canAny(['Save Day Efficiency Data', 'Alter Day Efficiency Data'])">
+                            <button type="button" class="btn btn-sm btn-info" @click="getListData(true)">
+                                <i class="fa fa-cogs" aria-hidden="true"></i>
+                                Regenerate
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col pb-0">
                         <div class="form-group text-center pull-right">
-                            <button type="button" class="btn btn-success" @click="getListData()">
+                            <button type="button" class="btn btn-sm btn-success" @click="getListData()">
                                 <i class="fa fa-cogs" aria-hidden="true"></i>
                                 Generate
                             </button>
@@ -44,10 +52,10 @@
         </div>
 
         <div class="panel panel-info">
-            <div class="panel-body">
-                <div class="row">
+            <div class="panel-body" style="overflow-x: auto;">
+                <div class="row" :class="dataMode == 'snapshot' ? 'snaphost-by-bg' : ''">
                     <div class="col-4">
-                        <div class="btn-group column-hide-show" role="group">
+                        <div class="btn-group column-hide-show" role="group" v-if="dataMode == 'generated'">
                             <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 <i class="lar la-eye-slash"></i>
                             </button>
@@ -79,14 +87,38 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-4">
-                        <p style="text-align: center;">
-                            <b>Unit : {{ input_field.unit_name }}</b>
-                        </p>
-                        <p style="text-align: center;">
-                            <b>Date : {{ input_field.production_date }}</b>
-                        </p>
-                    </div>
+                    <template v-if="dataMode == 'snapshot'">
+                        <div class="col-4">
+                            <p style="text-align: center;">
+                                <b>Unit : {{ snapshotData.unit }}</b>
+                            </p>
+                            <p style="text-align: center;">
+                                <b>Date : {{ snapshotData.report_date }}</b>
+                            </p>
+                            <p class="text-center" v-show="false">Saved @: {{ snapshotData.saved_at }}</p>
+                        </div>
+                    </template>
+                    <template v-else-if="dataMode == 'generated'">
+                        <div class="col-4">
+                            <p style="text-align: center;">
+                                <b>Unit : {{ generatedData.unit_name }}</b>
+                            </p>
+                            <p style="text-align: center;">
+                                <b>Date : {{ generatedData.production_date }}</b>
+                            </p>
+                        </div>
+                    </template>
+                    <template v-else>
+                        <div class="col-4">
+                            <p style="text-align: center;">
+                                <b>Unit : {{ input_field.unit_name }}</b>
+                            </p>
+                            <p style="text-align: center;">
+                                <b>Date : {{ input_field.production_date }}</b>
+                            </p>
+                        </div>
+                    </template>
+                    
                     <div class="col-4">
                         <div class="d-flex flex-row-reverse bd-highlight w-100">
                             <div class="bd-highlight">
@@ -100,7 +132,371 @@
                         </div>
                     </div>
                 </div>
-                <div class="table-responsive" style="height: calc(100vh - 250px) !important; " id="printArea">
+                <template v-if="dataMode == 'snapshot'">
+                    <div class="col">
+                        <SnapshotTable :data="snapshotData.details" :meta="{unit: snapshotData.unit, report_date: snapshotData.report_date, saved_at: snapshotData.saved_at, saved_by: snapshotData.saved_by}"></SnapshotTable>
+                    </div>
+                </template>
+                <template v-else-if="dataMode == 'generated'">
+                    <div class="table-responsive" style="height: calc(100vh - 250px) !important; " id="printArea">
+                        <table class="table table-hover table-bordered table-sm day_efficiency_table" border="1">
+                            <thead>
+                                <tr class="main_header_top" style="text-align: center;">
+                                    <th scope="col" class="t_head" colspan="6" style="display: block;">Order Details</th>
+                                    <th scope="col" class="t_head" :colspan="Number((availableColumn.find(({ name }) => name === 'Buyer')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Product Category')).isVisible)" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible||(availableColumn.find(({ name }) => name === 'Product Category')).isVisible">
+                                        Order Details
+                                    </th>
+                                    <th scope="col" class="t_head" :colspan="Number((availableColumn.find(({ name }) => name === 'FOB')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Costing SMV')).isVisible)" v-if="(availableColumn.find(({ name }) => name === 'FOB')).isVisible || (availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible||(availableColumn.find(({ name }) => name === 'Costing SMV')).isVisible">
+                                        SMV
+                                    </th>
+                                    <th scope="col" class="t_head" :colspan="Number((availableColumn.find(({ name }) => name === 'Plan MP')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Target')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan WH')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan SAH')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan SAH*')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Target Effi %')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Target Effi* %')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Product CM ($)')).isVisible)" v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible||(availableColumn.find(({ name }) => name === 'Plan WH')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible||(availableColumn.find(({ name }) => name === 'Plan SAH')).isVisible||(availableColumn.find(({ name }) => name === 'Plan SAH*')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Target Effi %')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Target Effi* %')).isVisible||(availableColumn.find(({ name }) => name === 'Product CM ($)')).isVisible">
+                                        Plan
+                                    </th>
+                                    <th scope="col" class="t_head" :colspan="Number((availableColumn.find(({ name }) => name === 'MO')).isVisible) + Number((availableColumn.find(({ name }) => name === 'HP')).isVisible) + Number((availableColumn.find(({ name }) => name === 'IM')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Total Manpower')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Vs Present MP')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Day Working Hour')).isVisible)" v-if="(availableColumn.find(({ name }) => name === 'MO')).isVisible||(availableColumn.find(({ name }) => name === 'HP')).isVisible||(availableColumn.find(({ name }) => name === 'IM')).isVisible||(availableColumn.find(({ name }) => name === 'Total Manpower')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Vs Present MP')).isVisible||(availableColumn.find(({ name }) => name === 'Day Working Hour')).isVisible">
+                                        Total Worker Present
+                                    </th>
+                                    <th scope="col" class="t_head"
+                                    :colspan="
+                                    Number((availableColumn.find(({ name }) => name === 'Input Qty (Pcs)')).isVisible)
+                                    + Number((availableColumn.find(({ name }) => name === 'Total Output Qty (Pcs)')).isVisible)
+                                    + Number((availableColumn.find(({ name }) => name === 'WIP')).isVisible)
+                                    + Number((availableColumn.find(({ name }) => name === 'Sewing Start Date')).isVisible)
+                                    + Number((availableColumn.find(({ name }) => name === 'Running Days')).isVisible)
+                                    + Number((availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible)
+                                    + Number((availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible)
+                                    + Number((availableColumn.find(({ name }) => name === 'Day SAH')).isVisible)
+                                    + Number((availableColumn.find(({ name }) => name === 'Efficiency %')).isVisible)
+                                    + Number((availableColumn.find(({ name }) => name === 'Avg. Efficiency %')).isVisible)
+                                    "
+                                        v-if="
+                                            (availableColumn.find(({ name }) => name === 'Input Qty (Pcs)')).isVisible
+                                            ||(availableColumn.find(({ name }) => name === 'Total Output Qty (Pcs)')).isVisible
+                                            ||(availableColumn.find(({ name }) => name === 'WIP')).isVisible
+                                            ||(availableColumn.find(({ name }) => name === 'Sewing Start Date')).isVisible
+                                            ||(availableColumn.find(({ name }) => name === 'Running Days')).isVisible
+                                            ||(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible
+                                            ||(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible
+                                            ||(availableColumn.find(({ name }) => name === 'Day SAH')).isVisible
+                                            ||(availableColumn.find(({ name }) => name === 'Efficiency %')).isVisible
+                                            ||(availableColumn.find(({ name }) => name === 'Avg. Efficiency %')).isVisible
+                                            ">
+                                        Productivity & Efficiency
+                                    </th>
+                                    <th scope="col" class="t_head"
+                                    :colspan="
+                                    Number((availableColumn.find(({ name }) => name === 'CPM ($)')).isVisible)
+                                    + Number((availableColumn.find(({ name }) => name === 'Line Cost as per CPM')).isVisible)
+                                    + Number((availableColumn.find(({ name }) => name === 'Line Earn as per CM')).isVisible)
+                                    + Number((availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible)
+                                    + Number((availableColumn.find(({ name }) => name === 'Remarks')).isVisible)
+                                    " v-if="
+                                            (availableColumn.find(({ name }) => name === 'CPM ($)')).isVisible
+                                            ||(availableColumn.find(({ name }) => name === 'Line Cost as per CPM')).isVisible
+                                            ||(availableColumn.find(({ name }) => name === 'Line Earn as per CM')).isVisible
+                                            ||(availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible
+                                            ||(availableColumn.find(({ name }) => name === 'Remarks')).isVisible
+                                            "
+                                    >Budgeted Profit/ Loss</th>
+                                    <th scope="col" class="t_head">&nbsp;</th>
+                                </tr>
+                                <tr class="sticky-top sub_header" style="text-align: center;">
+                                    <th scope="col" class="t_head" style="width: 50px !important; display: inline-block;">Floor</th>
+                                    <th scope="col" class="t_head" style="width: 50px !important; display: inline-block; white-space: nowrap;">Line</th>
+                                    <th scope="col" class="t_head" style="width: 250px !important; display: inline-block; white-space: nowrap;">Order No/Style</th>
+                                    <th scope="col" class="t_head" style="width: 105px !important; display: inline-block; white-space: nowrap;">MBM Order No.</th>
+                                    <th scope="col" class="t_head" style="width: 100px !important; display: inline-block; white-space: nowrap;">PO NO</th>
+                                    <th scope="col" class="t_head" style="width: 190px; display: inline-block;">Color</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible" style=" white-space: nowrap;">Buyer</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Product Category')).isVisible">Product Category</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'FOB')).isVisible">FOB</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Costing SMV')).isVisible" data-name="Costing SMV | Style SMV">Costing SMV</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible" data-name="Production SMV | Sewing SMV | Calculation">Sewing SMV</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible">Plan MP</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible">Plan Target</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Plan WH')).isVisible">Plan WH</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible">Plan Man Hour</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Plan SAH')).isVisible">Plan SAH</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Costing SAH*')).isVisible">Costing SAH</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Plan SAH*')).isVisible">Plan SAH</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Plan Target Effi %')).isVisible">Plan Target Effi %</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Plan Target Effi* %')).isVisible">Plan Target Effi %</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Product CM ($)')).isVisible">Precost CM ($)</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'MO')).isVisible">MO</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'HP')).isVisible">HP</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'IM')).isVisible">IM</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Total Manpower')).isVisible">Total Manpower</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Plan Vs Present MP')).isVisible">Plan Vs Present MP</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Day Working Hour')).isVisible">Day Working Hour</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Input Qty (Pcs)')).isVisible">Input Qty (Pcs)</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Total Output Qty (Pcs)')).isVisible">Total Output Qty (Pcs)</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible">WIP</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Sewing Start Date')).isVisible">Sewing Start Date</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Running Days')).isVisible">Running Days</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible">Man Hours Per(PO)</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible">Total Day Man Hour</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Day SAH')).isVisible">Day SAH</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Efficiency %')).isVisible">Efficiency %</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Avg. Efficiency %')).isVisible">Line Efficiency %</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'CPM ($)')).isVisible">CPM ($)</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Line Cost as per CPM')).isVisible">Line Cost as per CPM</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Line Earn as per CM')).isVisible">Line Earn as per CM</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible">Profit/Loss</th>
+                                    <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Remarks')).isVisible">Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-if="generatedData.values.length == 0">
+                                    <td colspan="36">No Data Found!</td>
+                                </tr>
+                                <template v-else>
+                                    <template v-if="generatedData.values.length">
+                                        <template v-for="(line_data, lk) in generatedData.values">
+                                            <template v-for="(item, pk) in line_data">
+                                                <tr v-if="pk == 0" class="body_part" style="text-align: center;" :key="`${lk}_${pk}`">
+                                                    <th scope="row" style="width: 50px; display: inline-block;" class="t_body">
+                                                        {{ item.hr_floor_name }}
+                                                    </th>
+                                                    <th style="width: 50px; display: inline-block;" class="t_body">
+                                                        {{ item.hr_line_name }}
+                                                    </th>
+                                                    <th style="width: 250px; display: inline-block;" class="t_body" v-html="item.stl_no"></th>
+                                                    <th style="width: 105px; display: inline-block;" class="t_body">{{ item.order_code }}</th>
+                                                    <th style="width: 100px; display: inline-block; min-height: 32px;" class="t_body"><span v-if="item._serial == 2" style="color: red;">*</span> {{ item.po_no }}</th>
+                                                    <th style="width: 190px; display: inline-block; text-wrap: initial;" class="t_body">{{ item.color_name }}</th>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible">{{ item.buyer }}</td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Product Category')).isVisible">{{ item.prd_type_name }}</td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'FOB')).isVisible">{{ item.agent_fob }}</td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Costing SMV')).isVisible" data-name="Costing SMV | Style SMV">{{ parseInt(item.stl_smv) > 0 ? item.stl_smv : 'IE INCOMPLETE' }}</td>
+                                                    <td
+                                                        style="font-weight: 700;"
+                                                        :style="item._serial == 1 ? 'cursor: pointer; color: rgb(13, 181, 200)' : 'color: black;'"
+                                                        class="t_body"
+                                                        v-if="availableColumn.find(({ name }) => name === 'Sewing SMV')?.isVisible"
+                                                        data-name="Production SMV | Sewing SMV | Calculation"
+                                                        @click="item._serial == 1 && openSMVModal(item)"
+                                                    >
+                                                        {{ Number(item.production_smv) > 0 ? item.production_smv : 'IE INCOMPLETE' }}
+                                                    </td>
+                                                    <td class="t_body" :rowspan="line_data.length" v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible">{{ numberFormat(item.number_worker, 0, '.', ',') }}</td>
+                                                    <td class="t_body" :rowspan="line_data.length" v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible">{{ numberFormat(item.plan_target, 0, '.', ',') }}</td>
+                                                    <td class="t_body" :rowspan="line_data.length" v-if="(availableColumn.find(({ name }) => name === 'Plan WH')).isVisible">{{ item.hour }}</td>
+                                                    <td class="t_body" :rowspan="line_data.length" v-if="(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible" :data-number-of-worker="item.number_worker">
+                                                        {{ item.plan_man_w_h }}
+                                                    </td>
+                                                    <!-- <td class="t_body" :rowspan="line_data.length" v-if="(availableColumn.find(({ name }) => name === 'Plan SAH')).isVisible">
+                                                        {{ item.costing_sah }}
+                                                    </td> -->
+                                                    <td class="t_body" :rowspan="line_data.length" v-if="(availableColumn.find(({ name }) => name === 'Costing SAH*')).isVisible">
+                                                        {{ item.costing_sah }}
+                                                    </td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan SAH*')).isVisible">
+                                                        {{ item.plan_sah }}
+                                                    </td>
+                                                    <td class="t_body" :rowspan="line_data.length" v-if="(availableColumn.find(({ name }) => name === 'Plan Target Effi %')).isVisible">
+                                                        {{ item.plan_efficiency??0 + '%' }}
+                                                    </td>
+                                                    <td class="t_body" :rowspan="line_data.length" v-if="(availableColumn.find(({ name }) => name === 'Plan Target Effi* %')).isVisible">
+                                                        {{ item.plan_target_efficiency??0 + '%' }}
+                                                    </td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Product CM ($)')).isVisible">${{ parseFloat(item.cm) > 0 ? item.cm : 0 }}</td>
+                                                    <td class="t_body" :rowspan="line_data.length" v-if="(availableColumn.find(({ name }) => name === 'MO')).isVisible">{{ item.mo }}</td>
+                                                    <td class="t_body" :rowspan="line_data.length" v-if="(availableColumn.find(({ name }) => name === 'HP')).isVisible">{{ item.helper }}</td>
+                                                    <td class="t_body" :rowspan="line_data.length" v-if="(availableColumn.find(({ name }) => name === 'IM')).isVisible">{{ item.iron_man }}</td>
+                                                    <td class="t_body" :rowspan="line_data.length" @click="worker_calculation(item)" style="color: #0db5c8; cursor: pointer;" v-if="(availableColumn.find(({ name }) => name === 'Total Manpower')).isVisible">
+                                                        <b>
+                                                            {{
+                                                                (item.total_man_power == null || isNaN(item.total_man_power) ? 0 :
+                                                                    parseFloat(item.total_man_power))
+
+                                                            }}
+                                                        </b>
+                                                    </td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan Vs Present MP')).isVisible">
+                                                        {{ item.plan_vs_present_manpower }}
+                                                    </td>
+                                                    <td class="t_body" :rowspan="line_data.length" :data-day-working-hour-centicimal="item.day_working_hour_centicimal" @click="worker_calculation(item)" style="color: #0db5c8; cursor: pointer;" v-if="(availableColumn.find(({ name }) => name === 'Day Working Hour')).isVisible">
+                                                        <b>
+                                                            {{ floating2Point(parseFloat(item.day_working_hour??0)) }}
+                                                        </b>
+                                                    </td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Input Qty (Pcs)')).isVisible">{{ numberFormat(item.in_d_p_prod_qty, 0, '.', ',') }}</td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Total Output Qty (Pcs)')).isVisible">{{ numberFormat(item.out_d_p_prod_qty, 0, '.', ',') }}</td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible">
+                                                        {{ numberFormat(item.wip, 0, '.', ',') }}
+                                                    </td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Sewing Start Date')).isVisible">{{ item.sewing_start_date }}</td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Running Days')).isVisible">{{ item.running_days }}</td>
+                                                    <td class="t_body"  v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible">{{ numberFormat(item.single_item_man_hrs), 2, '.', ','}}</td>
+                                                    <td class="t_body" :rowspan="line_data.length" v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible"><b>{{ item.total_man_hrs }}</b></td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Day SAH')).isVisible">
+                                                        {{ item.sah }}
+                                                    </td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Efficiency %')).isVisible">
+                                                        {{ item.efficiency_percentage??0 }}%
+                                                    </td>
+
+                                                    <td class="t_body" :rowspan="line_data.length" v-if="(availableColumn.find(({ name }) => name === 'Avg. Efficiency %')).isVisible">
+                                                        <b>{{ item.line_achieve_efficiency??0 }}%</b>
+                                                    </td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'CPM ($)')).isVisible">
+                                                        {{ item.cpm }}
+                                                    </td>
+                                                    <td v-if="(availableColumn.find(({ name }) => name === 'Line Cost as per CPM')).isVisible"
+                                                        class="t_body"
+                                                        data-formula="day man hrs * cpm * 60"
+                                                        :data-cpm="item.cpm"
+                                                        :data-day-man-hrs="item.single_item_man_hrs">
+                                                        
+                                                        {{ item.line_cost_as_per_cm??'-' }}
+                                                    </td>
+
+                                                    <td v-if="(availableColumn.find(({ name }) => name === 'Line Earn as per CM')).isVisible"
+                                                        class="t_body"
+                                                        data-formula="total production * plan cm"
+                                                        :data-total-production="item.out_d_p_prod_qty"
+                                                        :data-plan-cm="item.cm">
+                                                        
+                                                        {{ item.line_earn_as_per_cm??'-' }}
+                                                    </td>
+
+                                                    <td class="t_body"
+                                                        v-if="(availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible"
+                                                        :style="`background: ${item.profit_loss} < 0 ? '#ef4f4f' : '#c9f0da'}`">
+                                                        
+                                                        {{ item.profit_loss??'-' }}
+                                                    </td>
+                                                    <td class="t_body" @click="remarks_modal(item)" style="color: #0db5c8; cursor: pointer; background: #e2f4f8;" v-if="(availableColumn.find(({ name }) => name === 'Remarks')).isVisible">{{
+                                                        item.remarks }}</td>
+                                                </tr>
+                                                <tr v-else class="body_part" style="text-align: center;">
+                                                    <th class="t_body" scope="row" style="width: 50px; display: inline-block;">
+                                                        {{ item.hr_floor_name }}
+                                                    </th>
+                                                    <th class="t_body" style="width: 50px; display: inline-block;">
+                                                        {{ item.hr_line_name }}
+                                                    </th>
+                                                    <th class="t_body" style="width: 250px; display: inline-block;" v-html="item.stl_no"></th>
+                                                    <th class="t_body" style="width: 105px; display: inline-block;">{{ item.order_code }}</th>
+                                                    <th class="t_body" style="width: 100px; display: inline-block; min-height: 32px;"><span v-if="item._serial == 2" style="color: red;">*</span> {{ item.po_no }}</th>
+                                                    <th class="t_body" style="width: 190px; display: inline-block; text-wrap: initial;">{{ item.color_name }}</th>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible">{{ item.buyer }}</td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Product Category')).isVisible">{{ item.prd_type_name }}</td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'FOB')).isVisible">{{ item.agent_fob }}</td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Costing SMV')).isVisible" data-name="Costing SMV | Style SMV">{{ parseInt(item.stl_smv) > 0 ? item.stl_smv : 'IE INCOMPLETE' }}</td>
+                                                    <td
+                                                        style="font-weight: 700;"
+                                                        :style="item._serial == 1 ? 'cursor: pointer; color: rgb(13, 181, 200)' : 'color: black;'"
+                                                        class="t_body"
+                                                        v-if="availableColumn.find(({ name }) => name === 'Sewing SMV')?.isVisible"
+                                                        data-name="Production SMV | Sewing SMV | Calculation"
+                                                        @click="item._serial == 1 && openSMVModal(item)"
+                                                    >
+                                                        {{ Number(item.production_smv) > 0 ? item.production_smv : 'IE INCOMPLETE' }}
+                                                    </td>
+
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan SAH*')).isVisible">
+                                                        {{ item.plan_sah }}
+                                                    </td>
+                                                    
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Product CM ($)')).isVisible">${{ parseFloat(item.cm) > 0 ? item.cm : 0 }}</td>
+                                                    
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Plan Vs Present MP')).isVisible">
+                                                        {{ item.plan_vs_present_manpower }}
+                                                    </td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Input Qty (Pcs)')).isVisible">{{ numberFormat(item.in_d_p_prod_qty, 0, '.', ',') }}</td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Total Output Qty (Pcs)')).isVisible">{{ numberFormat(item.out_d_p_prod_qty, 0, '.', ',') }}</td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible">
+                                                        {{ numberFormat(item.wip, 0, '.', ',') }}
+                                                    </td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Sewing Start Date')).isVisible">{{ item.sewing_start_date }}</td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Running Days')).isVisible">{{ item.running_days }}</td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible">{{ numberFormat(item.single_item_man_hrs, 2, '.', ',') }}</td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Day SAH')).isVisible">
+                                                        {{ item.sah }}
+                                                    </td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'Efficiency %')).isVisible">
+                                                        {{ item.efficiency_percentage??0 }}%
+                                                    </td>
+                                                    <td class="t_body" v-if="(availableColumn.find(({ name }) => name === 'CPM ($)')).isVisible">
+                                                        {{ numberFormat(item.cpm, 2, '.', ',') }}
+                                                    </td>
+
+                                                    <td v-if="(availableColumn.find(({ name }) => name === 'Line Cost as per CPM')).isVisible"
+                                                        class="t_body"
+                                                        data-formula="day man hrs * cpm * 60"
+                                                        :data-cpm="item.cpm"
+                                                        :data-day-man-hrs="item.single_item_man_hrs">
+                                                        
+                                                        {{ item.line_cost_as_per_cm??'-' }}
+                                                    </td>
+
+                                                    <td v-if="(availableColumn.find(({ name }) => name === 'Line Earn as per CM')).isVisible"
+                                                        class="t_body"
+                                                        data-formula="total production * plan cm"
+                                                        :data-total-production="item.out_d_p_prod_qty"
+                                                        :data-plan-cm="item.cm">
+                                                        {{ item.line_earn_as_per_cm??'-' }}
+                                                    </td>
+
+                                                    <td class="t_body"
+                                                        v-if="(availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible"
+                                                        :style="`background: ${(item.out_d_p_prod_qty * item.cm - item.single_item_man_hrs * item.cpm * 60).toFixed(2) < 0 ? '#ef4f4f' : '#c9f0da'}`">
+                                                        {{ item.profit_loss??'-' }}
+                                                    </td>
+
+
+                                                    <td class="t_body" @click="remarks_modal(item)" style="color: #0db5c8; cursor: pointer; background: #e2f4f8;" v-if="(availableColumn.find(({ name }) => name === 'Remarks')).isVisible">{{
+                                                        item.remarks }}</td>
+                                                </tr>
+                                            </template>
+                                            
+                                        </template>
+
+                                        <tr v-if="generatedData.values.length" style="font-weight: 700; background: cornsilk; top: 32px; text-align: center;" class="body_part sticky-top sub_header">
+                                            <th scope="row" style="width: 745px; display: inline-block; text-align: left;" class="t_body">Total</th>
+                                            <td :colspan="isDownload ? '8' : '3'">&nbsp;</td>
+                                            <td v-text="generatedData.summary.stl_smv"></td>
+                                            <td v-text="generatedData.summary.production_smv"></td>
+                                            <td v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible" v-text="totalNumberWorker2(generatedData.values)"></td>
+                                            <td v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible" v-text="totalPlanTarget2(generatedData.values)"></td>
+                                            <td v-text=""></td>
+                                            <td v-if="(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible" v-text="totalPlanManHrs2(generatedData.values)"></td>
+                                            <td v-if="(availableColumn.find(({ name }) => name === 'Costing SAH*')).isVisible" v-text="generatedData.summary.costing_sah"></td>
+                                            <td v-if="(availableColumn.find(({ name }) => name === 'Plan SAH*')).isVisible" v-text="_totalPlanSah2(generatedData.values)"></td>
+                                            <!-- <td v-text="totalPlanEfficiency2(new_format.data) + '%'"></td> -->
+                                            <td v-text="generatedData.summary.plan_efficiency + '%'"></td>
+                                            <td v-text="totalCM2(generatedData.values)"></td>
+                                            <td v-text="totalMO2(generatedData.values)"></td>
+                                            <td v-text="totalHP2(generatedData.values)"></td>
+                                            <td v-text="totalIM2(generatedData.values)"></td>
+                                            <td v-text="totalManPower2(generatedData.values)"></td>
+                                            <td v-text="totalPlanVsPresentManPower2(generatedData.values)"></td>
+                                            <td title="hh:mm" v-text="totalDayWorkingHrs2(generatedData.values)"></td>
+                                            <td v-if="(availableColumn.find(({ name }) => name === 'Input Qty (Pcs)')).isVisible" v-text="totalInputQty2(generatedData.values)"></td>
+                                            <td v-if="(availableColumn.find(({ name }) => name === 'Total Output Qty (Pcs)')).isVisible" v-text="totalOutputQty2(generatedData.values)"></td>
+                                            <td v-if="(availableColumn.find(({ name }) => name === 'WIP')).isVisible" v-text="totalWip2(generatedData.values)"></td>
+                                            <td colspan="2"></td>
+                                            <td v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible" v-text="totalDayManHour2(generatedData.values)"></td>
+                                            <td v-if="(availableColumn.find(({ name }) => name === 'Day Man Hour')).isVisible" v-text="totalDayManHour2(generatedData.values)"></td>
+                                            <td v-if="(availableColumn.find(({ name }) => name === 'Day SAH')).isVisible" v-text="totalDaySah2(generatedData.values)"></td>
+                                            <td v-text="unitEfficiency2(generatedData.values)" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="Calculate based on only defined man hours row greater than 0"></td>
+                                            <td v-text="unitAvgEfficiency2(generatedData.values)"></td>
+                                            <td v-if="(availableColumn.find(({ name }) => name === 'CPM ($)')).isVisible">-</td>
+                                            <!-- <td v-if="(availableColumn.find(({ name }) => name === 'Line Cost as per CPM')).isVisible" v-text="totalLineCostPerCpm2(generatedData.values)"></td> -->
+                                            <td v-if="(availableColumn.find(({ name }) => name === 'Line Cost as per CPM')).isVisible" :title="'total day man hrs * cpm * 60 = '+totalDayManHour2(generatedData.values, false) +'*'+ '0.04' + '*' + '60'" :data-left-operand="totalDayManHour2(generatedData.values, false) +'*'+ generatedData.values[0][0].cpm + '*' + '60'" v-text="numberFormat(totalDayManHour2(generatedData.values, false) * generatedData.values[0][0].cpm * 60, 2, '.', ',')"></td>
+                                            <td v-if="(availableColumn.find(({ name }) => name === 'Line Earn as per CM')).isVisible" v-text="totalLineEarnPerCpm2(generatedData.values)"></td>
+                                            <td v-if="(availableColumn.find(({ name }) => name === 'Profit/Loss')).isVisible" v-text="numberFormat(totalLineEarnPerCpm2(generatedData.values, false) - (totalDayManHour2(generatedData.values, false) * generatedData.values[0][0].cpm * 60), 2, '.', ',')"></td>
+                                        </tr>
+                                    </template>
+                                    
+                                </template>
+
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                </template>
+                <div v-else class="table-responsive" style="height: calc(100vh - 250px) !important; " id="printArea">
                     <table class="table table-hover table-bordered table-sm day_efficiency_table" border="1">
                         <thead>
                             <tr class="main_header_top" style="text-align: center;">
@@ -111,7 +507,7 @@
                                 <th scope="col" class="t_head" :colspan="Number((availableColumn.find(({ name }) => name === 'FOB')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Costing SMV')).isVisible)" v-if="(availableColumn.find(({ name }) => name === 'FOB')).isVisible || (availableColumn.find(({ name }) => name === 'Sewing SMV')).isVisible||(availableColumn.find(({ name }) => name === 'Costing SMV')).isVisible">
                                     SMV
                                 </th>
-                                <th scope="col" class="t_head" :colspan="Number((availableColumn.find(({ name }) => name === 'Plan MP')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Target')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan WH')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan SAH')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan SAH*')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Target Effi %')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Target Effi* %')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Product CM ($)')).isVisible)" v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible||(availableColumn.find(({ name }) => name === 'Plan WH')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible||(availableColumn.find(({ name }) => name === 'Plan SAH')).isVisible||(availableColumn.find(({ name }) => name === 'Plan SAH*')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Target Effi %')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Target Effi* %')).isVisible||(availableColumn.find(({ name }) => name === 'Product CM ($)')).isVisible">
+                                <th scope="col" class="t_head" :colspan="Number((availableColumn.find(({ name }) => name === 'Plan MP')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Target')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan WH')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan SAH')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Costing SAH*')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan SAH*')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Target Effi %')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Target Effi* %')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Product CM ($)')).isVisible)" v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible||(availableColumn.find(({ name }) => name === 'Plan WH')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible||(availableColumn.find(({ name }) => name === 'Costing SAH*')).isVisible||(availableColumn.find(({ name }) => name === 'Plan SAH')).isVisible||(availableColumn.find(({ name }) => name === 'Plan SAH*')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Target Effi %')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Target Effi* %')).isVisible||(availableColumn.find(({ name }) => name === 'Product CM ($)')).isVisible">
                                     Plan
                                 </th>
                                 <th scope="col" class="t_head" :colspan="Number((availableColumn.find(({ name }) => name === 'MO')).isVisible) + Number((availableColumn.find(({ name }) => name === 'HP')).isVisible) + Number((availableColumn.find(({ name }) => name === 'IM')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Total Manpower')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Plan Vs Present MP')).isVisible) + Number((availableColumn.find(({ name }) => name === 'Day Working Hour')).isVisible)" v-if="(availableColumn.find(({ name }) => name === 'MO')).isVisible||(availableColumn.find(({ name }) => name === 'HP')).isVisible||(availableColumn.find(({ name }) => name === 'IM')).isVisible||(availableColumn.find(({ name }) => name === 'Total Manpower')).isVisible||(availableColumn.find(({ name }) => name === 'Plan Vs Present MP')).isVisible||(availableColumn.find(({ name }) => name === 'Day Working Hour')).isVisible">
@@ -159,6 +555,7 @@
                                         ||(availableColumn.find(({ name }) => name === 'Remarks')).isVisible
                                         "
                                 >Budgeted Profit/ Loss</th>
+                                <th scope="col" class="t_head">&nbsp;</th>
                             </tr>
                             <tr class="sticky-top sub_header" style="text-align: center;">
                                 <th scope="col" class="t_head" style="width: 50px !important; display: inline-block;">Floor</th>
@@ -167,7 +564,7 @@
                                 <th scope="col" class="t_head" style="width: 105px !important; display: inline-block; white-space: nowrap;">MBM Order No.</th>
                                 <th scope="col" class="t_head" style="width: 100px !important; display: inline-block; white-space: nowrap;">PO NO</th>
                                 <th scope="col" class="t_head" style="width: 190px; display: inline-block;">Color</th>
-                                <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible" style=" white-space: nowrap;">Buyer</th>
+                                <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Buyer')).isVisible" style="white-space: nowrap;">Buyer</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Product Category')).isVisible">Product Category</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'FOB')).isVisible">FOB</th>
                                 <th scope="col" class="t_head" v-if="(availableColumn.find(({ name }) => name === 'Costing SMV')).isVisible" data-name="Costing SMV | Style SMV">Costing SMV</th>
@@ -1087,7 +1484,7 @@
 import { number } from 'echarts/core';
 // import { data } from 'jquery';
 import SavedDayEffiDisplayModal from './SavedDayEffiDisplayModal.vue';
-
+import SnapshotTable from './SnapshotTable.vue';
 
 export default {
     name: "IE_Day_Efficiency_List",
@@ -1197,10 +1594,37 @@ export default {
                 'plan_man_hrs': null,
                 'plan_efficiency': null,
             }
+            },
+            dataMode: null,
+            generatedData: {
+                mode: null,
+                unit_name: null,
+                production_date: null,
+                values: [],
+                summary: {
+                    number_worker: null,
+                    plan_target: null,
+                    plan_sah: null,
+                    costing_sah: null,
+                    plan_man_hrs: null,
+                    plan_efficiency: null,
+                    stl_smv: null,
+                    production_smv: null
+                }
+            },
+            snapshotData: {
+                mode: null,
+                unit_id: null,
+                unit: null,
+                report_date: null,
+                serial: null,
+                saved_by: null,
+                saved_at: null,
+                details: [],
             }
         };
     },
-    components: { SavedDayEffiDisplayModal },
+    components: { SavedDayEffiDisplayModal, SnapshotTable },
     props: ["data"],
     mounted() {
         const date = new Date();
@@ -1337,7 +1761,7 @@ export default {
             this.isSnapshotModalOpen = true;
         },
         populateInsertableDataset() {
-            let data = this.new_format.data
+            let data = this.generatedData.values;
             this.insertableDataset = [];
             data.map(item => {
                 if (item.length > 0) {
@@ -1400,39 +1824,136 @@ export default {
             // total column
             this.insertableDataset.push({
                 'type': 2,
-                'costing_smv': this.new_format.summary.stl_smv,
-                'sewing_smv': this.new_format.summary.production_smv,
-                'plan_manpower': this.totalNumberWorker2(this.new_format.data, false),
-                'plan_target': this.totalPlanTarget2(this.new_format.data, false),
-                // 'plan_working_hour': this.new_format.summary.plan_man_hrs,
-                'plan_man_hour': this.totalPlanManHrs2(this.new_format.data, false),
-                'costing_sah': this.new_format.summary.costing_sah,
-                'plan_sah': this._totalPlanSah2(this.new_format.data, false),
-                'plan_target_efficiency': this.new_format.summary.plan_efficiency,
-                'precost_cm': this.totalCM2(this.new_format.data, false).toFixed(4),
-                'manpower': this.totalMO2(this.new_format.data, false),
-                'helper': this.totalHP2(this.new_format.data, false),
-                'iron_man': this.totalIM2(this.new_format.data, false),
-                'total_manpower': this.totalManPower2(this.new_format.data, false),
-                'plan_vs_present_manpower': this.totalPlanVsPresentManPower2(this.new_format.data, false),
-                'day_working_hour': this.totalDayWorkingHrs2(this.new_format.data, false),
-                'input_qty': this.totalInputQty2(this.new_format.data, false),
-                'output_qty': this.totalOutputQty2(this.new_format.data, false),
-                'wip': this.totalWip2(this.new_format.data, false),
-                'man_hours_per_po': this.totalDayManHour2(this.new_format.data, false),
-                'total_day_man_hrs': this.totalDayManHour2(this.new_format.data, false),
-                'day_sah': this.totalDaySah2(this.new_format.data, false).toFixed(2),
-                'efficiency': this.unitEfficiency2(this.new_format.data, false).toFixed(2),
-                'line_efficiency': this.unitAvgEfficiency2(this.new_format.data, false).toFixed(2),
-                // 'line_cost_as_per_cm': this.totalLineCostPerCpm2(this.new_format.data, false).toFixed(2),
-                'line_cost_as_per_cm': (this.totalDayManHour2(this.new_format.data, false) * this.new_format.data[0][0].cpm * 60).toFixed(2),
-                'line_earn_as_per_cm': this.totalLineEarnPerCpm2(this.new_format.data, false).toFixed(2),
-                // 'profit_vs_loss': this.totalProfitLoss2(this.new_format.data, false).toFixed(2),
-                'profit_vs_loss': (this.totalLineEarnPerCpm2(this.new_format.data, false) - (this.totalDayManHour2(this.new_format.data, false) * this.new_format.data[0][0].cpm * 60)).toFixed(2)
+                'costing_smv': this.generatedData.summary.stl_smv,
+                'sewing_smv': this.generatedData.summary.production_smv,
+                'plan_manpower': this.totalNumberWorker2(this.generatedData.values, false),
+                'plan_target': this.totalPlanTarget2(this.generatedData.values, false),
+                // 'plan_working_hour': this.generatedData.summary.plan_man_hrs,
+                'plan_man_hour': this.totalPlanManHrs2(this.generatedData.values, false),
+                'costing_sah': this.generatedData.summary.costing_sah,
+                'plan_sah': this._totalPlanSah2(this.generatedData.values, false),
+                'plan_target_efficiency': this.generatedData.summary.plan_efficiency,
+                'precost_cm': this.totalCM2(this.generatedData.values, false).toFixed(4),
+                'manpower': this.totalMO2(this.generatedData.values, false),
+                'helper': this.totalHP2(this.generatedData.values, false),
+                'iron_man': this.totalIM2(this.generatedData.values, false),
+                'total_manpower': this.totalManPower2(this.generatedData.values, false),
+                'plan_vs_present_manpower': this.totalPlanVsPresentManPower2(this.generatedData.values, false),
+                'day_working_hour': this.totalDayWorkingHrs2(this.generatedData.values, false),
+                'input_qty': this.totalInputQty2(this.generatedData.values, false),
+                'output_qty': this.totalOutputQty2(this.generatedData.values, false),
+                'wip': this.totalWip2(this.generatedData.values, false),
+                'man_hours_per_po': this.totalDayManHour2(this.generatedData.values, false),
+                'total_day_man_hrs': this.totalDayManHour2(this.generatedData.values, false),
+                'day_sah': this.totalDaySah2(this.generatedData.values, false).toFixed(2),
+                'efficiency': this.unitEfficiency2(this.generatedData.values, false).toFixed(2),
+                'line_efficiency': this.unitAvgEfficiency2(this.generatedData.values, false).toFixed(2),
+                // 'line_cost_as_per_cm': this.totalLineCostPerCpm2(this.generatedData.values, false).toFixed(2),
+                'line_cost_as_per_cm': (this.totalDayManHour2(this.generatedData.values, false) * this.generatedData.values[0][0].cpm * 60).toFixed(2),
+                'line_earn_as_per_cm': this.totalLineEarnPerCpm2(this.generatedData.values, false).toFixed(2),
+                // 'profit_vs_loss': this.totalProfitLoss2(this.generatedData.values, false).toFixed(2),
+                'profit_vs_loss': (this.totalLineEarnPerCpm2(this.generatedData.values, false) - (this.totalDayManHour2(this.generatedData.values, false) * this.generatedData.values[0][0].cpm * 60)).toFixed(2)
             })
             // console.log(this.insertableDataset);
             // console.table(this.insertableDataset);
         },
+        // populateInsertableDataset() {
+        //     let data = this.new_format.data
+        //     this.insertableDataset = [];
+        //     data.map(item => {
+        //         if (item.length > 0) {
+        //             item.map(_item => {
+        //                 // console.log(_item)
+        //                 this.insertableDataset.push({
+        //                     'type': 1,
+        //                     'floor_id': _item.hr_floor_id,
+        //                     'floor_name': _item.hr_floor_name,
+        //                     'line_id': _item.hr_line_id,
+        //                     'line_name': _item.hr_line_name,
+        //                     'style_id': _item.stl_id,
+        //                     'style_no': _item.stl_no,
+        //                     'order_id': _item.order_id,
+        //                     'order_code': _item.order_code,
+        //                     'po_id': _item.po_id,
+        //                     'po_no': _item.po_no,
+        //                     'color_id': _item.clr_id,
+        //                     'color_name': _item.color_name,
+        //                     'buyer': _item.buyer,
+        //                     'product_category': _item.prd_type_name,
+        //                     'fob': _item.agent_fob,
+        //                     'costing_smv': _item.stl_smv,
+        //                     'sewing_smv': _item.production_smv,
+        //                     'plan_manpower': _item.number_worker,
+        //                     'plan_target': _item.plan_target,
+        //                     'plan_working_hour': _item.hour,
+        //                     'plan_man_hour': _item.plan_man_w_h,
+        //                     'costing_sah': _item.costing_sah,
+        //                     'plan_sah': _item.plan_sah,
+        //                     // 'plan_efficiency': _item.plan_efficiency,
+        //                     'plan_target_efficiency': _item.plan_target_efficiency,
+        //                     'precost_cm': _item.cm,
+        //                     'manpower': _item.mo,
+        //                     'helper': _item.helper,
+        //                     'iron_man': _item.iron_man,
+        //                     'total_manpower': _item.total_man_power,
+        //                     'plan_vs_present_manpower': _item.plan_vs_present_manpower,
+        //                     'day_working_hour': _item.day_working_hour,
+        //                     'input_qty': _item.in_d_p_prod_qty,
+        //                     'output_qty': _item.out_d_p_prod_qty,
+        //                     'wip': _item.wip,
+        //                     'sewing_start_date': _item.sewing_start_date,
+        //                     'running_days': _item.running_days,
+        //                     'man_hours_per_po': _item.single_item_man_hrs ,
+        //                     'total_day_man_hrs': _item.total_man_hrs,
+        //                     'day_sah': _item.sah,
+        //                     'efficiency': _item.efficiency_percentage,
+        //                     'line_efficiency': _item.line_achieve_efficiency,
+        //                     'cpm': _item.cpm,
+        //                     'line_cost_as_per_cm': _item.line_cost_as_per_cm,
+        //                     'line_earn_as_per_cm': _item.line_earn_as_per_cm,
+        //                     'profit_vs_loss': _item.profit_loss,
+        //                     'remarks': _item.remarks
+        //                 })
+        //             })
+        //         }
+        //     });
+
+        //     // total column
+        //     this.insertableDataset.push({
+        //         'type': 2,
+        //         'costing_smv': this.new_format.summary.stl_smv,
+        //         'sewing_smv': this.new_format.summary.production_smv,
+        //         'plan_manpower': this.totalNumberWorker2(this.new_format.data, false),
+        //         'plan_target': this.totalPlanTarget2(this.new_format.data, false),
+        //         // 'plan_working_hour': this.new_format.summary.plan_man_hrs,
+        //         'plan_man_hour': this.totalPlanManHrs2(this.new_format.data, false),
+        //         'costing_sah': this.new_format.summary.costing_sah,
+        //         'plan_sah': this._totalPlanSah2(this.new_format.data, false),
+        //         'plan_target_efficiency': this.new_format.summary.plan_efficiency,
+        //         'precost_cm': this.totalCM2(this.new_format.data, false).toFixed(4),
+        //         'manpower': this.totalMO2(this.new_format.data, false),
+        //         'helper': this.totalHP2(this.new_format.data, false),
+        //         'iron_man': this.totalIM2(this.new_format.data, false),
+        //         'total_manpower': this.totalManPower2(this.new_format.data, false),
+        //         'plan_vs_present_manpower': this.totalPlanVsPresentManPower2(this.new_format.data, false),
+        //         'day_working_hour': this.totalDayWorkingHrs2(this.new_format.data, false),
+        //         'input_qty': this.totalInputQty2(this.new_format.data, false),
+        //         'output_qty': this.totalOutputQty2(this.new_format.data, false),
+        //         'wip': this.totalWip2(this.new_format.data, false),
+        //         'man_hours_per_po': this.totalDayManHour2(this.new_format.data, false),
+        //         'total_day_man_hrs': this.totalDayManHour2(this.new_format.data, false),
+        //         'day_sah': this.totalDaySah2(this.new_format.data, false).toFixed(2),
+        //         'efficiency': this.unitEfficiency2(this.new_format.data, false).toFixed(2),
+        //         'line_efficiency': this.unitAvgEfficiency2(this.new_format.data, false).toFixed(2),
+        //         // 'line_cost_as_per_cm': this.totalLineCostPerCpm2(this.new_format.data, false).toFixed(2),
+        //         'line_cost_as_per_cm': (this.totalDayManHour2(this.new_format.data, false) * this.new_format.data[0][0].cpm * 60).toFixed(2),
+        //         'line_earn_as_per_cm': this.totalLineEarnPerCpm2(this.new_format.data, false).toFixed(2),
+        //         // 'profit_vs_loss': this.totalProfitLoss2(this.new_format.data, false).toFixed(2),
+        //         'profit_vs_loss': (this.totalLineEarnPerCpm2(this.new_format.data, false) - (this.totalDayManHour2(this.new_format.data, false) * this.new_format.data[0][0].cpm * 60)).toFixed(2)
+        //     })
+        //     // console.log(this.insertableDataset);
+        //     // console.table(this.insertableDataset);
+        // },
         getPlanEffi(item) {
             const smv = parseFloat(item.production_smv || 0);
             const target = parseFloat(item.plan_target || 0);
@@ -2737,12 +3258,40 @@ export default {
         columnName(text) {
             return text.name.replace(/(?:_)/g, " ");
         },
-        async getListData() {
+        async getListData(explicitlyWantsGenerate = false) {
             let self = this;
+            self.dataMode = null
+            self.generatedData = {
+                mode: null,
+                unit_name: null,
+                production_date: null,
+                value: [],
+                summary: {
+                    number_worker: null,
+                    plan_target: null,
+                    plan_sah: null,
+                    costing_sah: null,
+                    plan_man_hrs: null,
+                    plan_efficiency: null,
+                    stl_smv: null,
+                    production_smv: null
+                }
+            },
+            self.snapshotData = {
+                mode: null,
+                unit_id: null,
+                unit: null,
+                report_date: null,
+                serial: null,
+                saved_by: null,
+                saved_at: null,
+                details: [],
+            }
             self.displaySaveDataBtn = false;
             this.input_field.unit_name = null;
             this.input_field.production_date = null;
             this.input_field.data = [];
+            this.fields.explicitlyWantsGenerate = explicitlyWantsGenerate;
             if (this.fields.unit_id && this.fields.production_date) {
                 await axios
                     .get(`/ind_eng/day_efficiency/${this.fields.unit_id}/edit`, {
@@ -2751,29 +3300,43 @@ export default {
                         }
                     })
                     .then(function (response) {
-                        self.input_field.unit_name = response.data.old_format.unit_name;
-                        self.input_field.production_date = response.data.old_format.production_date;
-                        self.input_field.unit_id = self.fields.unit_id;
-                        self.input_field.data = response.data.old_format.value ? Object.values(response.data.old_format.value) : [];
-                        self.summary = response.data.old_format.summary ?? {
-                            'number_worker': null,
-                            'plan_efficiency': null,
-                            'plan_sah': null,
-                            'plan_man_hrs': null,
-                            'plan_efficiency': null,
-                        };
+                        if (response.data.data == undefined) {
+                            self.input_field.unit_name = response.data.old_format.unit_name;
+                            self.input_field.production_date = response.data.old_format.production_date;
+                            self.input_field.unit_id = self.fields.unit_id;
+                            self.input_field.data = response.data.old_format.value ? Object.values(response.data.old_format.value) : [];
+                            self.summary = response.data.old_format.summary ?? {
+                                'number_worker': null,
+                                'plan_efficiency': null,
+                                'plan_sah': null,
+                                'plan_man_hrs': null,
+                                'plan_efficiency': null,
+                            };
 
-                        self.new_format.data = response.data.new_format.value ? Object.values(response.data.new_format.value) : [];
-                        self.new_format.prev_data = response.data.new_format.prev_value ? Object.values(response.data.new_format.prev_value) : [];
-                        self.new_format.summary = response.data.new_format.summary ?? {
-                            'number_worker': null,
-                            'plan_efficiency': null,
-                            'plan_sah': null,
-                            'plan_man_hrs': null,
-                            'plan_efficiency': null,
-                        };
+                            self.new_format.data = response.data.new_format.value ? Object.values(response.data.new_format.value) : [];
+                            self.new_format.prev_data = response.data.new_format.prev_value ? Object.values(response.data.new_format.prev_value) : [];
+                            self.new_format.summary = response.data.new_format.summary ?? {
+                                'number_worker': null,
+                                'plan_efficiency': null,
+                                'plan_sah': null,
+                                'plan_man_hrs': null,
+                                'plan_efficiency': null,
+                            };
 
-                        self.displaySaveDataBtn = true;
+                            self.displaySaveDataBtn = true;
+                        } 
+                        if (response.data.data) {
+                            if (response.data.data.mode == 'snapshot') {
+                                self.dataMode = response.data.data.mode;
+                                self.snapshotData = response.data.data
+                            }
+                            if (response.data.data.mode == 'generated') {
+                                self.dataMode = response.data.data.mode;
+                                self.generatedData = response.data.data
+
+                                self.displaySaveDataBtn = true;
+                            }
+                        }
                     });
 
             }
@@ -3116,6 +3679,24 @@ export default {
   height: 100%;
   background-color: #4caf50;
   transition: width 0.3s ease-in-out;
+}
+
+.snaphost-by-bg {
+    position: relative;
+    padding-left: 2em; /* Adjust for space for the icon */
+}
+
+.snaphost-by-bg::before {
+    content: "\f030"; /* Unicode for `la-camera` icon */
+    font-family: "Line Awesome Free"; /* Line Awesome font */
+    font-weight: 900;
+    position: absolute;
+    right: 60px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 5em;
+    color: rgba(0, 0, 0, 0.2); /* Light "background" feel */
+    pointer-events: none; /* Let clicks go through */
 }
 
 </style>

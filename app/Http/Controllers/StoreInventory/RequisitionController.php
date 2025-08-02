@@ -1616,6 +1616,7 @@ class RequisitionController extends Controller
                     return $query->where('inv.order_id', $ordClrExp[1]);
                 })
                 // ->where('inv.order_id', $ordClrExp[1])
+                ->where('inv.roll_stage', 1)
                 ->where('inv.item_id', $ordClrExp[3])
                 ->where('inv.clr_id', $ordClrExp[2]);
             if($ordClrExp[5] == 4){

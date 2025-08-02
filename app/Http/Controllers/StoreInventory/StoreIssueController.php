@@ -2699,6 +2699,7 @@ class StoreIssueController extends Controller
                             'issue_id' => $issueId,
                             'issue_details_id' => $detailsId,
                             'roll_no' => $value['roll'],
+                            'qty' => $value['remaining_qty']??0,
                         ];
                     }
                     // $details[] = $issueDetails;
@@ -3071,6 +3072,7 @@ class StoreIssueController extends Controller
                                 'issue_id' => $issueId,
                                 'issue_details_id' => $detailsId,
                                 'roll_no' => $rollS['roll'],
+                                'qty' => $rollS['issuing_qty'],
                             ];
                         }
                     }

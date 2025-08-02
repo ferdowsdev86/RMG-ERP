@@ -21,7 +21,10 @@
                                         <v-card-title class="custom-header">
                                             Gate in to Inventory
                                         </v-card-title>
-                                        <a v-if="fields.unit != null && parseInt(fields.category) == 1 && fields.has_stock" style="position:absolute; right:90px; top:10px;" class="btn btn-sm btn-outline-primary" @click="onClickDisposal(3)">
+                                        <a href="/store_inventory/issue-disposal-list" style="position:absolute; right:90px; top:10px;" class="btn btn-sm btn-primary text-white">
+                                            <i class="fa fa-list"></i> Disposal List
+                                        </a>
+                                        <a v-if="fields.unit != null && parseInt(fields.category) == 1 && fields.has_stock" style="position:absolute; right:225px; top:10px;" class="btn btn-sm btn-outline-primary" @click="onClickDisposal(3)">
                                             <i class="fa fa-plus"></i> Disposal
                                         </a>
                                         <div class="btn-group column-hide-show" role="group" style="position:absolute; right:10px; top:10px;">

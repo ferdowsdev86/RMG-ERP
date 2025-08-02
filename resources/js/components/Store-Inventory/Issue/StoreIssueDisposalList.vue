@@ -27,8 +27,8 @@
                                 <th class="py-1">Code</th>
                                 <th class="py-1">Qty</th>
                                 <th class="py-1">Unit</th>
-                                <th class="py-1">Created by</th>
-                                <th class="py-1">Created at</th>
+                                <th class="py-1">Approved by</th>
+                                <th class="py-1">Approved at</th>
                                 <th class="py-1">Stage</th>
                                 <th class="py-1">Action</th>    
                             </tr>
@@ -51,6 +51,9 @@
                                         <i class="fa fa-eye"></i>
                                     </button>
                                 </td>
+                            </tr>
+                            <tr v-if="parseFloat(rspData.length) === 0">
+                                <td colspan="8" class="text-center text-danger">No Records Found</td>
                             </tr>
                         </tbody>
                     </table>

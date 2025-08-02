@@ -3357,6 +3357,12 @@ class CutPlanController extends Controller
                         'order_data' => json_encode($orders),
                         'created_by' => auth()->user()->id
                     ]);
+                    // bundle wise po history
+                    DB::table('mbm_production.bundle_po_history')
+                        ->insert([
+                            'bundle_id' => $master_data->id,
+                            'po_info' => json_encode($poData)
+                        ]);
                     $size_shade_data = [];
                     // dd(collect($marker->size_po[8])->where('qty', '>', 0));
                     // if($request->bundle_category == 2){}
@@ -3675,6 +3681,8 @@ class CutPlanController extends Controller
             DB::table('mbm_production.bundle_cut_slips')->where('bcm_id', $bundle->id)->delete();
             // change lock status open cut_plan_marker_statement
             DB::table('mbm_production.cut_plan_marker_statement')->where('id', $bundle->st_marker_id)->update(['lock_status' => 0]);
+            // delete bundle po history
+            DB::table('mbm_production.bundle_po_history')->where('bundle_id', $bundle->id)->delete();
             // delete bundle
             $bundle->delete();
             $data['type'] = 'success';

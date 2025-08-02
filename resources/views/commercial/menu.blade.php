@@ -253,6 +253,14 @@ $segment5 = request()->segment(5);
                     </a>
                 </li>
                 @endif
+                @if (auth()->user()->can('Sample Courier Document Payment Collection'))
+                <li class="@if ($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'sample-courier' && $segment4 == 'payment-collection') active @endif">
+                    <a href="{{ url('commercial/export/sample-courier/payment-collection') }}">
+                        <i class="fa fa-ship"></i>
+                        Sample Courier Document
+                    </a>
+                </li>
+                @endif
             </ul>
         </li>
         @endif

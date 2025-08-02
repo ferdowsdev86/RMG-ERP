@@ -122,7 +122,7 @@ class BillApprovalController extends Controller
         ->where('status', $sts)
         ->whereIn('approval_name',['cf_bill','bill_approval','tt_rtgs_bill','tt_bill','sub_contract_bill_approval'])
         ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver',
-        'Cost and Freight Bill Reviewer','TT RTGS Level One','TT RTGS Level Two','TT RTGS Level Three','TT RTGS Level Four','TT Bill Submiitter','TT HOD','TT Audit','TT Audit Head','TT Management Approval','TT Settlement','Courier Document Finance Approve','Sub Contract Bill CEO','Sub Contract Bill DMD','Sub Contract Bill Finance Head'])
+        'Cost and Freight Bill Reviewer','TT RTGS Level One','TT RTGS Level Two','TT RTGS Level Three','TT RTGS Level Four','TT Bill Submiitter','TT HOD','TT Next 2 HOD','TT Management Approval','TT Settlement','Courier Document Finance Approve','Sub Contract Bill CEO','Sub Contract Bill DMD','Sub Contract Bill Finance Head'])
         // ->where('notified_id','LIKE',"%".auth()->user()->id."%")
         ->whereRaw("FIND_IN_SET(?, notified_id)", [auth()->user()->id])
         ->when($request->filled('search'), function ($q) use ($request) {
@@ -301,32 +301,34 @@ class BillApprovalController extends Controller
                             $comment = $request->comment ? $request->comment : (in_array($billReceive->bill_receive_type,[10,15]) ? 'Rejected By Merchandiser' : 'Rejected');
                         }
                     }else{
+                        $get_dept_id = DB::table('hr_as_basic_info')->where('associate_id', auth()->user()->associate_id)->first();
                         if($billReceive->tt_rtgs == 2){
                             // dd(auth()->user()->canany(['TT HOD']));
                             $getProcess = BillReceive::getTTProcess();
                             $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
                             // dd($approvalProcess);
-                            //0=Initial,1=Sent to HOD,2=HOD Rejected,3=Sent to Merchant,4=Merchant Rejected,5=Sent to Audit,6=Audit Rejected,7=Sent to Finance,8=Finance Rejected,9=Finance Approved,10=Sent Bill Reveiwer ,11=Bill Reviewer Accept,12=Bill Reviewer Reject,13=Audit Review,14=Finance Reviewer,15=Finance Rejected,16=Complete,51=Sent to CEO,52=Sent to DMD
-                            if(auth()->user()->canany(['TT Bill Submiitter']) && $billReceive->status == 1)//HOD Approve
+                            //0=Initial,1=Sent to HOD,2=HOD Rejected,3=Sent to Merchant,4=Merchant Rejected,5=Sent to Audit,6=Audit Rejected,7=Sent to Finance,8=Finance Rejected,9=Finance Approved,10=Sent Bill Reveiwer ,11=Bill Reviewer Accept,12=Bill Reviewer Reject,13=Audit Review,14=Finance Reviewer,15=Finance Rejected,16=Complete,51=Sent to CEO,52=Sent to DMD,53=Next to HOD Approval
+                            if(auth()->user()->canany(['TT HOD']) && $billReceive->status == 1)//HOD Approve
                             {
+                                // dd($request->status);
                                 $approval_status = $request->status == 5 ? 1 : 2;
-                                $bill_status = $request->status == 5 ? 17 : 2;
+                                $bill_status = $request->status == 5 ? 53 : 2;
                                 $comment = $request->status == 5 ? ($request->comment ? $request->comment : 'Approved') : 'Rejected';
                             }
-                            if(auth()->user()->canany(['TT HOD']) && $billReceive->status == 17){//audit approve
-                                $approval_status = $request->status == 5 ? 1 : 2;
-                                $bill_status = $request->status == 5 ? 19 : 18;
-                                $comment = $request->status == 5 ? ($request->comment ? $request->comment : 'Approved') : 'Rejected';
-                            }
-                            if(auth()->user()->canany(['TT Audit']) && $billReceive->status == 5){ //audit head approve
-                                $approval_status = $request->status == 5 ? 1 : 2;
-                                $bill_status = $request->status == 5 ? 21 : 20;
-                                $comment = $request->status == 5 ? ($request->comment ? $request->comment : 'Approved') : 'Rejected';
-                            }
-                            if(auth()->user()->canany(['TT Audit Head']) && $billReceive->status == 7){//management approve
-                                $approval_status = $request->status == 5 ? 1 : 2;
-                                $bill_status = $request->status == 5 ? 5 : 2;
-                                $comment = $request->status == 5 ? ($request->comment ? $request->comment : 'Approved') : 'Rejected';
+                            if(auth()->user()->canany(['TT Next 2 HOD']) && $billReceive->status == 53){//management approve
+                                $billStatus = 9;
+                                if($get_dept_id && ($get_dept_id->as_department_id == $billReceive->department_id)){
+                                    if(!empty($approval['process_details']['max_amount'])){
+                                        if($billReceive->amount >= $approval['process_details']['max_amount'] && $billReceive->currency == 1){//USD
+                                            $billStatus = 52;
+                                        }
+                                    }
+
+                                    $approval_status = $request->status == 5 ? 1 : 2;
+                                    $bill_status = $request->status == 5 ? $billStatus : 2;
+                                    $comment = $request->status == 5 ? ($request->comment ? $request->comment : 'Approved') : 'Rejected';
+                                }
+
                             }
                             if(auth()->user()->canany(['TT Management Approval']) && $billReceive->status == 52){//management approve
                                 $approval_status = $request->status == 5 ? 1 : 2;
@@ -335,7 +337,7 @@ class BillApprovalController extends Controller
                             }
                             if(auth()->user()->canany(['TT Settlement']) && in_array($billReceive->status,[9])){//management approve
                                 $approval_status = $request->status == 5 ? 1 : 2;
-                                $bill_status = $request->status == 5 ? 9 : 2;
+                                $bill_status = $request->status == 5 ? 16 : 2;
                                 $comment = $request->status == 5 ? ($request->comment ? $request->comment : 'Approved') : 'Rejected';
                             }
                         } else {
@@ -447,7 +449,7 @@ class BillApprovalController extends Controller
                                     $users =  User::permission($nextProcess['permission'])->get();
                                     $notification_data['url'] = url('/bill-audit');
                                     $notification_data['title'] = "New ".strtolower($billReceive->bill->bill_type)." bill sent for approval. Bill Invoice No. $billReceive->invoice_no";
-                                }elseif (in_array($billReceive->status,[7,9,17,19,21,22,51,52])) {
+                                }elseif (in_array($billReceive->status,[7,9,17,19,21,22,51,52,53])) {
                                     if(!empty($approval['process_details']['max_amount']))
                                     {
                                         if($billReceive->amount >= $approval['process_details']['max_amount'] && $billReceive->currency == 1)//1=USD
@@ -563,7 +565,7 @@ class BillApprovalController extends Controller
                 }
 
                 // dd($billReceive->status);
-                if(in_array($billReceive->status,[1,5,7,9,16,17,19,21,22,51,52]))
+                if(in_array($billReceive->status,[1,5,7,9,16,17,19,21,22,51,52,53]))
                 {
                     $data['type'] = 'success';
                     $data['message'] = "Approved";

@@ -32,11 +32,16 @@ class RequisitionController extends Controller
         $rsp['sts'] = 'error';
         $req = $req->params;
         $qry = StoreInventoryRequisition::find($req['id']);
-        if($qry->issue_qty > 0 && $req['val'] === (int) 0){
+        if($qry->issue_qty > 0 && (int) $req['val'] === 0){
             $rsp['msg'] = 'This requisition already issued';
             return $rsp;
         }
-        $qry->delivery_status = $req['val'];
+        
+        if((int) $req['val'] === 0){
+            $qry->status = $req['val'];
+        }
+
+        $qry->delivery_status = $req['val'];        
         if($qry->save()){
             $rsp['msg'] = 'Delivery status successfully updated';
             $rsp['sts'] = 'success';

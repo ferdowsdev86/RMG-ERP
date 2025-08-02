@@ -228,7 +228,7 @@ class TopSheetController extends Controller
                             ->values(); // Reset index after sort
         }
 
-        
+
 
         $styleIds = null_clean_array($query->pluck('stl_id')->unique()->toArray());
 
@@ -391,7 +391,7 @@ class TopSheetController extends Controller
                 if ($lineItem->first()->hr_line_id != '406') {
 
                     $lineItem->map(function($dp) use (&$totalSahFloor, &$totalPlanTargetFloor, $currentDaysPlan) {
-                        $planTarget = (!empty($currentDaysPlan[$dp->hr_line_id]) && !empty($currentDaysPlan[$dp->hr_line_id][$dp->stl_no])) 
+                        $planTarget = (!empty($currentDaysPlan[$dp->hr_line_id]) && !empty($currentDaysPlan[$dp->hr_line_id][$dp->stl_no]))
                                             ? $currentDaysPlan[$dp->hr_line_id][$dp->stl_no]->sum('plan_target')
                                             : 0;
 
@@ -493,7 +493,7 @@ class TopSheetController extends Controller
                 }
             });
 
-            
+
             // $totalHrs = collect($dayWorkingHours['hr_floor_id'])->avg();
 
             // DECIMAL to SEXAGESIMAL
@@ -717,7 +717,7 @@ class TopSheetController extends Controller
         $data['value'] = $line_target_data;
         $data['unit_name'] = '';
         switch ($fields->unit_id) {
-            case 1: 
+            case 1:
                 $data['unit_name'] = 'MBM';
                 break;
             case 2:
@@ -764,7 +764,7 @@ class TopSheetController extends Controller
         $endDate = $reportDate->toDateString();
         // $unitIds = array_diff($fields->unit_id, ['8']);
         $snapshotData = DayEfficiencySnap::getSnapShotWithDetailsByDateRange($fields->unit_id, [$startDate, $endDate])->keyBy('report_date');
-        // dd($snapshotData);
+        // dd(collect($snapshotData['2025-07-31']->details)->last());
 
         $smvJsonKeys = [1 => '$.mbm', 2 => '$.ceil', 3 => '$.aql'];
         $smvProdCase = collect($smvJsonKeys)->map(function ($key, $unit) {
@@ -828,7 +828,7 @@ class TopSheetController extends Controller
             ->where("unit_id", $fields->unit_id)->first();
 
         $cpm = !is_null($cpm) ? (float) $cpm->cpm : 0;
-        
+
         $monthlyProductionData = DB::table('pt_sewing_daily_line_targets as a')
             ->leftJoin('daily_productions as d', 'd.pt_daily_line_target_id', '=', 'a.id')
             ->leftJoin('mr_style as s', 's.stl_id', '=', 'd.stl_id')
@@ -851,7 +851,7 @@ class TopSheetController extends Controller
                 'b.b_shortname as buyer',
                 'bc.agent_fob',
                 't.prd_type_name',
-                'a.hr_unit_id as prod_unit_id', 
+                'a.hr_unit_id as prod_unit_id',
                 'a.production_date',
                 'd.stl_id',
                 'd.e_stl_no as stl_no',
@@ -871,19 +871,19 @@ class TopSheetController extends Controller
                 DB::raw("ROUND(AVG($smvProdCaseSql), 2) as production_smv"),
                 DB::raw("ROUND(AVG($smvStlCaseSql), 2) as stl_smv"),
                 // DB::raw("CASE WHEN d.prod_qty > 0 THEN (SUM(d.prod_qty) * AVG($smvProdCaseSql)) / 60 ELSE 0 END as sah"),
-                DB::raw("ROUND(CASE 
-                        WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0 
-                        THEN 
-                            SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty * ($smvProdCaseSql) ELSE 0 END) 
-                            / 60 
-                        ELSE 0 
+                DB::raw("ROUND(CASE
+                        WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0
+                        THEN
+                            SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty * ($smvProdCaseSql) ELSE 0 END)
+                            / 60
+                        ELSE 0
                     END, 2) as sah"),
-                    DB::raw("ROUND(CASE 
-                        WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0 
-                        THEN 
-                            SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty * ($smvStlCaseSql) ELSE 0 END) 
-                            / 60 
-                        ELSE 0 
+                    DB::raw("ROUND(CASE
+                        WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0
+                        THEN
+                            SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty * ($smvStlCaseSql) ELSE 0 END)
+                            / 60
+                        ELSE 0
                     END, 2) as costing_sah"),
                 "a.mo",
                 "a.helper",
@@ -899,21 +899,21 @@ class TopSheetController extends Controller
                 // DB::raw("((plan_target*AVG($smvProdCaseSql))/60) as plan_sah"),
                 // DB::raw("AVG((plan_target*($smvProdCaseSql))/60) as plan_sah"),
                 DB::raw("ROUND(AVG(CASE WHEN $smvProdCaseSql > 0 THEN (plan_target * ($smvProdCaseSql)) / 60 ELSE NULL END), 2) as plan_sah"),
-                DB::raw("ROUND((AVG(CASE 
-                        WHEN $smvProdCaseSql > 0 
-                        THEN (plan_target * ($smvProdCaseSql)) / 60 
-                        ELSE NULL 
+                DB::raw("ROUND((AVG(CASE
+                        WHEN $smvProdCaseSql > 0
+                        THEN (plan_target * ($smvProdCaseSql)) / 60
+                        ELSE NULL
                     END) / NULLIF(a.number_worker * COALESCE(a.hour, 0), 0)
                 ) * 100, 2) as plan_efficiency"),
 
-                DB::raw("ROUND((CASE 
-                        WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0 
-                        THEN SUM(CASE 
-                            WHEN d.status = 'Out' 
-                            THEN d.prod_qty * ($smvProdCaseSql) 
-                            ELSE 0 
-                        END) / 60 
-                        ELSE 0 
+                DB::raw("ROUND((CASE
+                        WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0
+                        THEN SUM(CASE
+                            WHEN d.status = 'Out'
+                            THEN d.prod_qty * ($smvProdCaseSql)
+                            ELSE 0
+                        END) / 60
+                        ELSE 0
                     END / NULLIF(a.total_man_hrs, 0)
                 ) * 100, 2) as achieved_efficiency"),
                 DB::raw("ROUND(SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) * bc.cm, 2) as line_earn_as_per_cm"),
@@ -934,21 +934,21 @@ class TopSheetController extends Controller
             ->orderBy("l.serial", "ASC")
             ->get();
 
-        // introducing plan 
+        // introducing plan
         $monthlyLineLoadingPlan = DB::table("line_loading_plan_edge as p")
                                 ->select("p.line_id",
-                                                "p.line", 
-                                                // "p.order_no", 
+                                                "p.line",
+                                                // "p.order_no",
                                                 DB::raw("GROUP_CONCAT(DISTINCT p.order_no SEPARATOR ', ') as orders"),
-                                                // "p.style_no", 
+                                                // "p.style_no",
                                                 DB::raw("GROUP_CONCAT(DISTINCT p.style_no SEPARATOR ', ') as styles"),
-                                                // "p.po_no", 
+                                                // "p.po_no",
                                                 DB::raw("GROUP_CONCAT(DISTINCT p.po_no SEPARATOR ', ') as pos"),
-                                                // "p.color_name", 
+                                                // "p.color_name",
                                                 DB::raw("GROUP_CONCAT(DISTINCT p.color_name SEPARATOR ', ') as colors"),
-                                                // DB::raw("AVG(p.manpower) as manpower"), 
-                                                DB::raw("AVG(p.plan_eff) as plan_eff"), 
-                                                // DB::raw("AVG(p.cm) as cm"), 
+                                                // DB::raw("AVG(p.manpower) as manpower"),
+                                                DB::raw("AVG(p.plan_eff) as plan_eff"),
+                                                // DB::raw("AVG(p.cm) as cm"),
                                                 "t.plan_date",
                                                 // DB::raw("SUM(t.plan_target) as plan_target")
                                                 )
@@ -984,7 +984,7 @@ class TopSheetController extends Controller
                 return $_item->first()->plan_eff;
             });
         });
-        
+
         $mtdDataSets = [];
         $mtdPlanSah = [];
         $mtdPlanTarget = [];
@@ -1006,11 +1006,11 @@ class TopSheetController extends Controller
 
         $monthlyProductionData->map(function ($dateItem, $dKey) use ($snapshotData, $monthlyLineLoadingPlan, $cpm, &$mtdPlanTarget, &$mtdOutput, &$mtdTotalManPower, &$mtdDataSets, &$mtdPlanSah, &$mtdLineSah, &$mtdLineManHrs, &$mtdFloorPlanTarget, &$mtdFloorPlanSah, &$mtdDayWorkingHour, &$mtdFloorWiseData, &$mtdCost, &$mtdEarn, &$mtdProfitLoss, $lineNDateWiseSMVs, $fields, &$snapshotOutput, &$snapshotEarn, &$snapshotSah) { // EACH DATE SCOPE
             // dd($dKey, $snapshotData[$dKey]);
-            // The following variable holds only specific dates data 
+            // The following variable holds only specific dates data
             // dd($snapshotData[$dKey]->details);
             $snapshotDataOnSpecificDate = !empty($snapshotData[$dKey]) && isset($snapshotData[$dKey]->details) ? $snapshotData[$dKey]->details->where('type', 1) : null;
             $snapshotDataOnSpecificDataByFloor = !is_null($snapshotDataOnSpecificDate) ? $snapshotDataOnSpecificDate->where('type', 1)->groupBy('floor_id') : null;
-            
+
             $snapshotOutput[$dKey] = !is_null($snapshotDataOnSpecificDataByFloor) ? $snapshotDataOnSpecificDataByFloor->map(function ($item) {
                 return $item->sum('output_qty');
             })->toArray() : null;
@@ -1044,7 +1044,7 @@ class TopSheetController extends Controller
             $mtdCost[$dKey] = [];
             $mtdEarn[$dKey] = [];
             $mtdProfitLoss[$dKey] = [];
-            
+
             $dateItem->map(function ($item) use ($snapshotDataOnSpecificDate, $cpm, $planData, $dKey, &$mtdPlanTarget, &$mtdOutput, &$mtdTotalManPower, &$mtdPlanSah, &$mtdLineSah, &$mtdLineManHrs, &$mtdCost, &$mtdEarn, $lineNDateWiseSMVs, $fields) {
                 // if (!is_null($snapshotDataOnSpecificDate)) {
                 //     // $dayEfficiencyData = $snapshotDataOnSpecificDate->details;
@@ -1056,8 +1056,8 @@ class TopSheetController extends Controller
                 $lineSpecificSnapshotDataAll = null;
                 $lineNPoSpecificSnapshotData = null;
                 $lineSpecificSnapshotDataFirst = null;
-                if (!is_null($snapshotDataOnSpecificDate) 
-                    && $snapshotDataOnSpecificDate->groupBy('line_id') 
+                if (!is_null($snapshotDataOnSpecificDate)
+                    && $snapshotDataOnSpecificDate->groupBy('line_id')
                     && isset($snapshotDataOnSpecificDate->groupBy('line_id')[$item->hr_line_id])) {
                     $lineSpecificSnapshotDataAll = $snapshotDataOnSpecificDate->groupBy('line_id')[$item->hr_line_id];
                     $lineSpecificSnapshotDataFirst = $snapshotDataOnSpecificDate->groupBy('line_id')[$item->hr_line_id]->first();
@@ -1124,8 +1124,8 @@ class TopSheetController extends Controller
                 //     $mtdOutput[$dKey][$item->hr_floor_id] = $snapshotOutput;
                 // }
 
-                
-                
+
+
                 if (!isset($mtdTotalManPower[$dKey][$item->hr_floor_id])) {
                     $mtdTotalManPower[$dKey][$item->hr_floor_id] = [];
                 }
@@ -1140,7 +1140,7 @@ class TopSheetController extends Controller
                 //     $mtdTotalManPower[$dKey][$item->hr_floor_id] = 0;
                 // }
                 // $mtdTotalManPower[$dKey][$item->hr_floor_id] += $item->total_man_power;
-                
+
                 if (!isset($mtdLineSah[$dKey][$item->hr_floor_id])) {
                     $mtdLineSah[$dKey][$item->hr_floor_id] = 0;
                 }
@@ -1163,7 +1163,7 @@ class TopSheetController extends Controller
                 if (!is_null($snapshotPlanSah)) { // REPLACE WITH SNAPSHOT
                     $mtdPlanSah[$dKey][$item->hr_floor_id][$item->hr_line_id] = $snapshotPlanSah;
                 }
-                
+
                 if (!isset($mtdCost[$dKey][$item->hr_floor_id])) {
                     $mtdCost[$dKey][$item->hr_floor_id] = [];
                 }
@@ -1172,7 +1172,7 @@ class TopSheetController extends Controller
                 }
                 // if (!is_null($snapshotLineCostAsPerCm)) {
                 //     $mtdCost[$dKey][$item->hr_floor_id][$item->hr_line_id] = $snapshotLineCostAsPerCm;
-                // } 
+                // }
                 // $mtdCost[$dKey][$item->hr_floor_id] += $item->total_man_hrs * $cpm * 60;
 
                 if (!isset($mtdEarn[$dKey][$item->hr_floor_id])) {
@@ -1189,7 +1189,7 @@ class TopSheetController extends Controller
                 return array_sum($_item);
             })->toArray();
         })->toArray();
-        
+
         foreach ($mtdTotalManPower as $date => $items) {
             foreach ($items as $id => $value) {
                 if (!isset($result[$id])) {
@@ -1200,14 +1200,14 @@ class TopSheetController extends Controller
         }
         $mtdTotalManPower = $result;
         unset($result);
-        
+
         // PLAN TARGET
         $mtdPlanTarget = collect($mtdPlanTarget)->map(function ($item) {
             return collect($item)->map(function ($_item) {
                 return array_sum($_item);
             })->toArray();
         })->toArray();
-        
+
         foreach ($mtdPlanTarget as $date => $items) {
             foreach ($items as $id => $value) {
                 if (!isset($result[$id])) {
@@ -1404,7 +1404,7 @@ class TopSheetController extends Controller
                 'b.b_shortname as buyer',
                 'bc.agent_fob',
                 't.prd_type_name',
-                'a.hr_unit_id as prod_unit_id', 
+                'a.hr_unit_id as prod_unit_id',
                 'a.production_date',
                 'd.stl_id',
                 'd.e_stl_no as stl_no',
@@ -1424,19 +1424,19 @@ class TopSheetController extends Controller
                 DB::raw("ROUND(AVG($smvProdCaseSql), 2) as production_smv"),
                 DB::raw("ROUND(AVG($smvStlCaseSql), 2) as stl_smv"),
                 // DB::raw("CASE WHEN d.prod_qty > 0 THEN (SUM(d.prod_qty) * AVG($smvProdCaseSql)) / 60 ELSE 0 END as sah"),
-                DB::raw("ROUND(CASE 
-                        WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0 
-                        THEN 
-                            SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty * ($smvProdCaseSql) ELSE 0 END) 
-                            / 60 
-                        ELSE 0 
+                DB::raw("ROUND(CASE
+                        WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0
+                        THEN
+                            SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty * ($smvProdCaseSql) ELSE 0 END)
+                            / 60
+                        ELSE 0
                     END, 2) as sah"),
-                    DB::raw("ROUND(CASE 
-                        WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0 
-                        THEN 
-                            SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty * ($smvStlCaseSql) ELSE 0 END) 
-                            / 60 
-                        ELSE 0 
+                    DB::raw("ROUND(CASE
+                        WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0
+                        THEN
+                            SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty * ($smvStlCaseSql) ELSE 0 END)
+                            / 60
+                        ELSE 0
                     END, 2) as costing_sah"),
                 "a.mo",
                 "a.helper",
@@ -1452,21 +1452,21 @@ class TopSheetController extends Controller
                 // DB::raw("((plan_target*AVG($smvProdCaseSql))/60) as plan_sah"),
                 // DB::raw("AVG((plan_target*($smvProdCaseSql))/60) as plan_sah"),
                 DB::raw("ROUND(AVG(CASE WHEN $smvProdCaseSql > 0 THEN (plan_target * ($smvProdCaseSql)) / 60 ELSE NULL END), 2) as plan_sah"),
-                DB::raw("ROUND((AVG(CASE 
-                        WHEN $smvProdCaseSql > 0 
-                        THEN (plan_target * ($smvProdCaseSql)) / 60 
-                        ELSE NULL 
+                DB::raw("ROUND((AVG(CASE
+                        WHEN $smvProdCaseSql > 0
+                        THEN (plan_target * ($smvProdCaseSql)) / 60
+                        ELSE NULL
                     END) / NULLIF(a.number_worker * COALESCE(a.hour, 0), 0)
                 ) * 100, 2) as plan_efficiency"),
 
-                DB::raw("ROUND((CASE 
-                        WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0 
-                        THEN SUM(CASE 
-                            WHEN d.status = 'Out' 
-                            THEN d.prod_qty * ($smvProdCaseSql) 
-                            ELSE 0 
-                        END) / 60 
-                        ELSE 0 
+                DB::raw("ROUND((CASE
+                        WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0
+                        THEN SUM(CASE
+                            WHEN d.status = 'Out'
+                            THEN d.prod_qty * ($smvProdCaseSql)
+                            ELSE 0
+                        END) / 60
+                        ELSE 0
                     END / NULLIF(a.total_man_hrs, 0)
                 ) * 100, 2) as achieved_efficiency"),
                 DB::raw("ROUND(SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) * bc.cm, 2) as line_earn_as_per_cm"),
@@ -1514,21 +1514,21 @@ class TopSheetController extends Controller
             ->get()
             ->keyBy('grp_k');
 
-        // introducing plan 
+        // introducing plan
         $line_loading_plan = DB::table("line_loading_plan_edge as p")
                                 ->select("p.line_id",
-                                                "p.line", 
-                                                // "p.order_no", 
+                                                "p.line",
+                                                // "p.order_no",
                                                 DB::raw("GROUP_CONCAT(DISTINCT p.order_no SEPARATOR ', ') as orders"),
-                                                // "p.style_no", 
+                                                // "p.style_no",
                                                 DB::raw("GROUP_CONCAT(DISTINCT p.style_no SEPARATOR ', ') as styles"),
-                                                // "p.po_no", 
+                                                // "p.po_no",
                                                 DB::raw("GROUP_CONCAT(DISTINCT p.po_no SEPARATOR ', ') as pos"),
-                                                // "p.color_name", 
+                                                // "p.color_name",
                                                 DB::raw("GROUP_CONCAT(DISTINCT p.color_name SEPARATOR ', ') as colors"),
-                                                // DB::raw("AVG(p.manpower) as manpower"), 
-                                                DB::raw("AVG(p.plan_eff) as plan_eff"), 
-                                                // DB::raw("AVG(p.cm) as cm"), 
+                                                // DB::raw("AVG(p.manpower) as manpower"),
+                                                DB::raw("AVG(p.plan_eff) as plan_eff"),
+                                                // DB::raw("AVG(p.cm) as cm"),
                                                 "t.plan_date",
                                                 // DB::raw("SUM(t.plan_target) as plan_target")
                                                 )
@@ -1549,11 +1549,13 @@ class TopSheetController extends Controller
         $floorWiseData = [];
         $currentDateSanpshot = isset($snapshotData[$fields->production_date]) ? $snapshotData[$fields->production_date]->details : null;
         // dd($currentDateSanpshot);
+        $currentDateSanpshotTotal = $currentDateSanpshot ->where('type',2)->first() ?? collect([]);
+
         $productionData = $productionData->map(function ($item) use ($currentDateSanpshot, $productionByLine, $cpm, $lineWisePOQty, $line_loading_plan, &$lineSah, &$lineManHrs, &$costingSah, $lineNDateWiseSMVs, $fields) {
             $snapshotOfSepcificLine = !is_null($currentDateSanpshot) && isset($currentDateSanpshot->groupBy('line_id')[$item->hr_line_id]) ? $currentDateSanpshot->groupBy('line_id')[$item->hr_line_id] : null;
             $snapshotOfSepcificLineFirst = !is_null($snapshotOfSepcificLine) ? $snapshotOfSepcificLine->first() : null;
             // dd($snapshotOfSepcificLine);
-            
+
             $initialProductionSMV = $item->production_smv;
 
             if (!is_null($lineNDateWiseSMVs)) {
@@ -1624,12 +1626,12 @@ class TopSheetController extends Controller
 
             return collect($item)->toArray();
         });
-        
+
         $lineManHrs = collect($lineManHrs)->map(function ($item) {
             return array_sum($item);
         });
         // dd($lineManHrs);
-        $productionData = $productionData->groupBy(['hr_floor_id', 'hr_line_id'])->map(function ($item) use ($currentDateSanpshot, &$floorPlanTarget, &$floorPlanSah, &$dayWorkingHour, &$floorWiseData, 
+        $productionData = $productionData->groupBy(['hr_floor_id', 'hr_line_id'])->map(function ($item) use ($currentDateSanpshot, &$floorPlanTarget, &$floorPlanSah, &$dayWorkingHour, &$floorWiseData,
         $mtdPlanTarget, $mtdOutput, $deviation, $mtdLineManHrs, $mtdTotalManPower, $mtdDayWorkingHours, $mtdPlanSah, $mtdLineSah, $mtdCost, $mtdEarn, $profit, &$lineManHrs,$floorPlanEffData,$reportDate) {
 
             // dd($mtdTotalManPower, $mtdPlanTarget);
@@ -1643,7 +1645,7 @@ class TopSheetController extends Controller
             $snapshotSah = null;
             if (!is_null($currentDateSanpshot)) {
                 $currentSnapshotByFloor = $currentDateSanpshot->groupBy('floor_id');
-                
+
                 $snapshotPlanTarget = $currentSnapshotByFloor[$floor_id]->groupBy('line_id')->map(function ($item) {
                     // line wise average
                     return $item->avg('plan_target');
@@ -1718,7 +1720,7 @@ class TopSheetController extends Controller
                 return $_item->sum('sah');
             })->sum();
             $floorWiseData[$floor_id]['total_man_hrs'] = $lineManHrs[$floor_id]; // ALREADY REPLACED EARLIER ON PREVIOUS LOOP BY SNAPSHOT [IF ANY]
-            
+
             $floorWiseData[$floor_id]['day_man_hrs_in_floor'] = $floorWiseData[$floor_id]['present_mp'] > 0 ? round($floorWiseData[$floor_id]['total_man_hrs'] / $floorWiseData[$floor_id]['present_mp'], 2) : 0;
 
             $floorWiseData[$floor_id]['eff_day'] = $floorWiseData[$floor_id]['total_man_hrs'] > 0 ? round(($floorWiseData[$floor_id]['day_achieve_sah'] / $floorWiseData[$floor_id]['total_man_hrs']) * 100, 2) : 0;
@@ -1780,17 +1782,17 @@ class TopSheetController extends Controller
 
         $unitName = '-';
         switch ($fields->unit_id) {
-            case '1': 
+            case '1':
                 $unitName = 'MBM';
                 break;
-            case '2': 
+            case '2':
                 $unitName = 'CEIL';
                 break;
-            case '3': 
+            case '3':
                 $unitName = 'AQL';
                 break;
         }
-
+        $data['snapshot_total'] = $currentDateSanpshotTotal;
         $data['unit_name'] = $unitName;
         $data['unit_id'] = $fields->unit_id;
         $data['production_date'] = $fields->production_date;
@@ -1835,12 +1837,12 @@ class TopSheetController extends Controller
                     'production_date' => $request->production_date,
                 ]);
             }
-            
+
             return response()->json($data, 200);
         } catch (Exception $exception) {
             return response()->json(["message" => $exception->getMessage(), "status" => "error"], 400);
         }
-        
+
     }
     public function pdfDownload(Request $request)
     {
@@ -1880,7 +1882,7 @@ class TopSheetController extends Controller
             // ]));
 
             // dd($data);
-            
+
             $data[$unitId]['snapshot'] = $request->snapshot[$key];
         }
 

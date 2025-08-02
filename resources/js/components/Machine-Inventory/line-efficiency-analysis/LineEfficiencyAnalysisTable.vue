@@ -14,6 +14,7 @@
                     <th scope="col" class="t_head">Efficiency</th>
                     <th scope="col" class="t_head">Plan Target</th>
                     <th scope="col" class="t_head">Actual Output</th>
+                    <th scope="col" class="t_head">Mode</th>
                     <th scope="col" class="t_head">Remarks</th>
                 </tr>
 
@@ -36,6 +37,7 @@
                             <td>{{ _data.efficiency_percentage }}%</td>
                             <td>{{ _data.plan_target }}</td>
                             <td>{{ _data.output_qty }}</td>
+                            <td :data-snapshot-by="_data.meta ?? 'not-yet'">{{ _data.mode }}</td>
                             <td>{{ _data.remarks }}</td>
                         </tr>
                         <tr v-else :key="idx">
@@ -48,6 +50,7 @@
                             <td>{{ _data.efficiency_percentage }}%</td>
                             <td>{{ _data.plan_target }}</td>
                             <td>{{ _data.output_qty }}</td>
+                            <td :data-snapshot-by="_data.meta ?? 'not-yet'">{{ _data.mode }}</td>
                             <td>{{ _data.remarks }}</td>
                         </tr>
                     </template>

@@ -15,6 +15,7 @@ use App\Exports\Hr\SalarySheetExport;
 use App\Models\Merch\FactoryCapacity;
 use App\Repository\Hr\SalaryRepository;
 use App\Repository\Hr\EmployeeRepository;
+use App\Models\MachineInventory\DayEfficiencySnap;
 use SebastianBergmann\CodeCoverage\Report\Xml\Totals;
 
 class ReportBuilderController extends Controller
@@ -439,9 +440,15 @@ class ReportBuilderController extends Controller
             $urldata = http_build_query($input) . "\n";
             $input['columns'] = collect($input['columns'])->sortBy('sl');
 
-            $result['data'] = $input['report_type'] == 'day-efficiency'
-                            ? $this->dayEfficiencyData($input)
-                            : $getData;
+            $result['data'] = $getData;
+            
+            if ($input['report_type'] == 'day-efficiency') {
+                $result['data'] = $this->dayEfficiencyData($input);
+            }
+
+            if ($input['report_type'] == 'day-efficiency2') {
+                $result['data'] = $this->_dayEfficiencyDataNew($input);
+            }
 
             $result['totalSalary'] = collect($getData)->sum('salary');
             $result['input'] = $input;
@@ -652,6 +659,18 @@ class ReportBuilderController extends Controller
 
         return $data;
 
+    }
+
+    private function _dayEfficiencyDataNew($fields)
+    {
+        return DayEfficiencySnap::getSnapShotWithDetailsByDateRange(
+                                $fields['unit'], 
+                                [
+                                        $fields['from_date'], 
+                                        $fields['to_date']
+                                    ]
+                                )
+                ->groupBy('unit');
     }
 
     private function dayEfficiencyData($fields)

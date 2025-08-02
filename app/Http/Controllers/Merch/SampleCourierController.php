@@ -70,7 +70,8 @@ class SampleCourierController extends Controller{
         15 => 'Finance Rejected',
         16 => 'Complete',
         51 => 'Sent to CEO',
-        52 => 'Sent to DMD'
+        52 => 'Sent to DMD',
+        53 => 'Sent to Management'
     ];
 
     public function order_create(Request $request){

@@ -198,13 +198,13 @@ import LineEfficiencyAnalysisModal from './LineEfficiencyAnalysisModal.vue';
                 })
                 .then(response => {
                     this.loader=false;
-                    this.unit_name = response.data.unit_name;
-                    this.report_data = response.data.value ? Object.values(response.data.value) : [];
-                    this.summary = response.data.summary;
+                    this.unit_name = response.data.data.unit_name;
+                    this.report_data = response.data.data.values ? Object.values(response.data.data.values) : [];
+                    this.summary = response.data.data.summary;
                 });
         },
          
-         calculate_costing_sah(line_data, fixed = true) {
+        calculate_costing_sah(line_data, fixed = true) {
             let costing_sah = 0;
             Object.values(line_data).forEach((item) => {
                 costing_sah += item.costing_sah;

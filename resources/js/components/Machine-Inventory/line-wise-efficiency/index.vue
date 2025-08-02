@@ -46,7 +46,7 @@
                             <b>Date : {{ input_field.production_date }}</b>
                         </p>
                     </div>
-                    <div class="col-4">
+                    <div class="col-4" :class="dataMode == 'snapshot' ? 'snaphost-by-bg' : ''">
                         <div class="d-flex flex-row-reverse bd-highlight w-100">
                             <div class="bd-highlight">
                                 <button type="button" class="btn btn-sm btn-primary" @click="excelDownload"><i class="fa fa-file-excel-o"></i></button>
@@ -159,7 +159,8 @@
                                         <td class="t-total" v-html="calculate_actual_sah(line_data)"></td>
                                         <!-- <td class="t-total" v-html="numberFormat((summary.floor_sah[line_data[0].hr_floor_id]/calculate_plan_man_hours(line_data)) * 100, 2, '.', ',') + '%'"></td> -->
                                         <!-- <td class="t-total" v-html="`${summary.plan_efficiency_by_floor[line_data[0].hr_floor_id]}%`"></td> -->
-                                        <td class="t-total" v-html="`${summary.plan_efficiency_by_floor?.[String(line_data[0].hr_floor_id)] || 0}%`"></td>
+                                        <!-- <td class="t-total" v-html="`${summary.plan_efficiency_by_floor?.[String(line_data[0].hr_floor_id)] || 0}%`"></td> -->
+                                        <td class="t-total" v-html="`${numberFormat(calculate_costing_sah(line_data, false) / calculate_actual_man_hours(line_data, false) * 100, 2, '.', ',')}%`"></td>
                                          <!-- <td>{{ Object.keys(summary.plan_efficiency_by_floor[line_data[0].hr_floor_id]) }}</td> -->
                                         <td class="t-total" v-html="calculate_efficiency(line_data, true, true)"></td>
                                         <!-- <td class="t-total" v-html="summary.floor_plan_target[line_data[0].hr_floor_id]"></td> -->
@@ -218,10 +219,11 @@ export default {
                 data: []
             },
             summary: {
-                'plan_efficiency': null
+                'plan_efficiency': null,
             },
             lineEfficiencyData: [],
             modalOpendLine: null,
+            dataMode: null,
             // summary: {
             //     line_plan_target: null,
             //     floor_plan_target: null,
@@ -301,11 +303,12 @@ export default {
                         }
                     })
                     .then(function (response) {
-                        self.input_field.unit_name = response.data.unit_name;
-                        self.input_field.production_date = response.data.production_date;
+                        self.dataMode = response.data.data.mode;
+                        self.input_field.unit_name = response.data.data.unit_name;
+                        self.input_field.production_date = response.data.data.production_date;
                         self.input_field.unit_id = self.fields.unit_id;
-                        self.input_field.data = response.data.value ? Object.values(response.data.value) : [];
-                        self.summary = response.data.summary;
+                        self.input_field.data = response.data.data.values ? Object.values(response.data.data.values) : [];
+                        self.summary = response.data.data.summary;
                         // self.summary = response.data.summary ?? {
                         //     line_plan_target: null,
                         //     floor_plan_target: null,
@@ -369,7 +372,7 @@ export default {
         calculate_costing_sah(line_data, fixed = true) {
             let costing_sah = 0;
             Object.values(line_data).forEach((item) => {
-                costing_sah += item.costing_sah;
+                costing_sah += parseFloat(item.costing_sah??0);
             });
             if (fixed) {
                 return parseFloat(costing_sah).toFixed(2);
@@ -397,8 +400,9 @@ export default {
         calculate_plan_sah(line_data, fixed = true) {
             let plan_sah = 0;
             Object.values(line_data).forEach((item) => {
-                plan_sah += item.plan_sah;
+                plan_sah += parseFloat(item.plan_sah);
             });
+            // console.log("PlanSah: " + plan_sah);
             if (fixed) {
                 return parseFloat(plan_sah).toFixed(2);
             }
@@ -641,5 +645,23 @@ export default {
     bottom: 0;
     z-index: 0 !important;
 
+}
+
+.snaphost-by-bg {
+    position: relative;
+    padding-left: 2em; /* Adjust for space for the icon */
+}
+
+.snaphost-by-bg::before {
+    content: "\f030"; /* Unicode for `la-camera` icon */
+    font-family: "Line Awesome Free"; /* Line Awesome font */
+    font-weight: 900;
+    position: absolute;
+    right: 60px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 5em;
+    color: rgba(0, 0, 0, 0.2); /* Light "background" feel */
+    pointer-events: none; /* Let clicks go through */
 }
 </style>

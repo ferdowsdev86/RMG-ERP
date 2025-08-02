@@ -64,6 +64,35 @@ class CustomController extends Controller{
     }
 
     public function index(){
+        $qry = DB::table('pms.entries as e')
+        ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+        ->join('pms.chart_of_accounts as coa', 'coa.id', 'ei.chart_of_account_id')
+        ->whereIn('ei.chart_of_account_id', [592,752,753,754,755,756,757,758,759,760,761,1029,1037,1086,1095])
+        ->whereBetween('e.date', ['2024-11-01', '2025-06-30'])
+        ->whereIn('ei.unit_id', [2, 8, 17])
+        ->select(
+            'coa.name',
+            'coa.code',
+            'ei.chart_of_account_id',
+            DB::raw("sum(case when ei.debit_credit = 'D' then amount else 0 end) as debit"),
+            DB::raw("sum(case when ei.debit_credit = 'C' then amount else 0 end) as credit")
+        )
+        ->groupBy(['ei.chart_of_account_id', 'ei.debit_credit'])
+        ->get();
+        // $dr = collect($qry)->sum('debit');
+        // $cr = collect($qry)->sum('credit');
+        $arr = [];
+        foreach($qry as $ftc){
+            $arr[] = [
+                'Ledger' => $ftc->name,
+                'Code' => $ftc->code,
+                'Debit' => $ftc->debit,
+                'Credit' => $ftc->credit
+            ];
+        }
+        return (new FastExcel(collect($arr)))->download('payable-before-Oct-31-24-payment-from-Nov-01-24.xlsx');
+        return $qry;
+
         return 3;
         $master_entry = DB::table('pms.entries as e')
         ->where('e.date', '<=', '2024-10-30')

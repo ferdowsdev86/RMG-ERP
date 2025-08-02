@@ -68,8 +68,10 @@ class BillReceive extends Model
         14 => 'Finance Reviewer',
         15 => 'Finance Rejected', 
         16 => 'Complete', 
+        16 => 'Complete', 
         51 => 'Sent to CEO', 
-        52 => 'Sent to DMD'
+        52 => 'Sent to DMD',
+        53 => 'Sent to Management',
     ];
 
     public static $freightModes = [

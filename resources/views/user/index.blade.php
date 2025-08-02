@@ -1455,7 +1455,7 @@
                           </div>
                         @endif
 
-                        @if($user->canany(['Store Management Report', 'Order Allocation Dashboard','Fabric Dashboard','GSL Challan','Thread Stock Data']))
+                        @if($user->canany(['Store Management Report', 'Order Allocation Dashboard','Fabric Dashboard','GSL Challan','Thread Stock Data','Stock Report']))
                           <div class="col-lg-12">
                            <div class="iq-card iq-accordion-block m-2">
                               <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -1614,7 +1614,7 @@
                                                 </a>
                                             </div>
                                             @endif
-                                            
+
                                             @if($user->can('Cutting Reconciliation Report'))
                                             <div class="col-sm-25  ml-4 mr-0">
                                                 <a href="{{ url('/cutting-reconciliation-report') }}">

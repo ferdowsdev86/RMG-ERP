@@ -1190,6 +1190,7 @@ class TopSheetController extends Controller
             })->toArray();
         })->toArray();
 
+        $result = [];
         foreach ($mtdTotalManPower as $date => $items) {
             foreach ($items as $id => $value) {
                 if (!isset($result[$id])) {
@@ -1208,6 +1209,7 @@ class TopSheetController extends Controller
             })->toArray();
         })->toArray();
 
+        $result = [];
         foreach ($mtdPlanTarget as $date => $items) {
             foreach ($items as $id => $value) {
                 if (!isset($result[$id])) {
@@ -1224,6 +1226,7 @@ class TopSheetController extends Controller
 
         // OUTPUT
         // dump($mtdOutput);
+        $result = [];
         foreach ($mtdOutput as $date => $items) {
             if (isset($snapshotOutput[$date])) { // REPLACE WITH SNAPSHOT [IF ANY]
                 $items = $snapshotOutput[$date];
@@ -1260,6 +1263,7 @@ class TopSheetController extends Controller
             })->toArray();
         })->toArray();
 
+        $result = [];
         foreach ($mtdLineManHrs as $date => $items) {
             foreach ($items as $id => $value) {
                 if (!isset($result[$id])) {
@@ -1308,6 +1312,7 @@ class TopSheetController extends Controller
             })->toArray();
         })->toArray();
 
+        $result = [];
         foreach ($mtdPlanSah as $date => $items) {
             foreach ($items as $id => $value) {
                 if (!isset($result[$id])) {
@@ -1320,6 +1325,7 @@ class TopSheetController extends Controller
         unset($result);
 
         // ACHIEVE SAH
+        $result = [];
         foreach ($mtdLineSah as $date => $items) {
             if (isset($snapshotSah[$date])) { // REPLACE WITH SNAPSHOT [IF ANY]
                 $items = $snapshotSah[$date];
@@ -1341,6 +1347,7 @@ class TopSheetController extends Controller
             })->toArray();
         })->toArray();
 
+        $result = [];
         foreach ($mtdCost as $date => $items) { // ALREADY REPLACED FROM THE PREVIOUS LOOP [IF ANY]
             foreach ($items as $id => $value) {
                 if (!isset($result[$id])) {
@@ -1354,6 +1361,7 @@ class TopSheetController extends Controller
 
         // dd($snapshotEarn, $mtdEarn);
         // EARN
+        $result = [];
         foreach ($mtdEarn as $date => $items) {
             if (isset($snapshotEarn[$date])) { // REPLACE WITH SNAPSHOT [IF ANY]
                 $items = $snapshotEarn[$date];
@@ -1548,8 +1556,40 @@ class TopSheetController extends Controller
         $dayWorkingHour = [];
         $floorWiseData = [];
         $currentDateSanpshot = isset($snapshotData[$fields->production_date]) ? $snapshotData[$fields->production_date]->details : null;
+        $desId = isset($snapshotData[$fields->production_date]) ? $snapshotData[$fields->production_date]->id : null;
+        // dd($currentDateSanpshot, $desId);
+
+        $totalManHrsFromSnapshot = null;
+        $totalDaySahFromSnapshot = null;
+        $totalDayManHrs = null;
+        $totalDaySah = null;
+        if (!is_null($desId)) {
+            $totalManHrsFromSnapshot = DB::table(DB::raw('(SELECT floor_id, line_id, MAX(total_day_man_hrs) AS total_day_man_hrs
+                FROM mbm_ie.day_efficiency_details
+                WHERE des_id = '.$desId.' AND type = 1
+                GROUP BY floor_id, line_id) AS sub'))
+                ->select('floor_id', DB::raw('SUM(total_day_man_hrs) as total_man_hrs'))
+                ->groupBy('floor_id')
+                ->get()->keyBy('floor_id');
+
+            $totalDaySahFromSnapshot = DB::table('mbm_ie.day_efficiency_details as d')
+                ->select('d.floor_id', DB::raw('SUM(d.day_sah) as total_day_sah'))
+                ->where('d.des_id', $desId)
+                ->where('d.type', 1)
+                ->where('d.output_qty', '>', 0)
+                ->groupBy('d.floor_id')
+                ->get()->keyBy('floor_id');
+
+            $totalDayManHrs = $totalManHrsFromSnapshot->sum('total_man_hrs');
+            $totalDaySah = $totalDaySahFromSnapshot->sum('total_day_sah');
+        }
+
+        // dd($totalManHrsFromSnapshot, $totalDaySahFromSnapshot, $totalDayManHrs, $totalDaySah);
+        
+
+        // dd($totalManHrsFromSnapshot, $totalDaySahFromSnapshot);
         // dd($currentDateSanpshot);
-        $currentDateSanpshotTotal = $currentDateSanpshot ->where('type',2)->first() ?? collect([]);
+        // $currentDateSanpshotTotal = $currentDateSanpshot->where('type',2)->first() ?? collect([]);
 
         $productionData = $productionData->map(function ($item) use ($currentDateSanpshot, $productionByLine, $cpm, $lineWisePOQty, $line_loading_plan, &$lineSah, &$lineManHrs, &$costingSah, $lineNDateWiseSMVs, $fields) {
             $snapshotOfSepcificLine = !is_null($currentDateSanpshot) && isset($currentDateSanpshot->groupBy('line_id')[$item->hr_line_id]) ? $currentDateSanpshot->groupBy('line_id')[$item->hr_line_id] : null;
@@ -1631,7 +1671,7 @@ class TopSheetController extends Controller
             return array_sum($item);
         });
         // dd($lineManHrs);
-        $productionData = $productionData->groupBy(['hr_floor_id', 'hr_line_id'])->map(function ($item) use ($currentDateSanpshot, &$floorPlanTarget, &$floorPlanSah, &$dayWorkingHour, &$floorWiseData,
+        $productionData = $productionData->groupBy(['hr_floor_id', 'hr_line_id'])->map(function ($item) use ($totalManHrsFromSnapshot, $totalDaySahFromSnapshot, $currentDateSanpshot, &$floorPlanTarget, &$floorPlanSah, &$dayWorkingHour, &$floorWiseData,
         $mtdPlanTarget, $mtdOutput, $deviation, $mtdLineManHrs, $mtdTotalManPower, $mtdDayWorkingHours, $mtdPlanSah, $mtdLineSah, $mtdCost, $mtdEarn, $profit, &$lineManHrs,$floorPlanEffData,$reportDate) {
 
             // dd($mtdTotalManPower, $mtdPlanTarget);
@@ -1661,15 +1701,18 @@ class TopSheetController extends Controller
                 })->sum(); // sum from floor
                 // dd($snapshotTotalManpower);
                 $snapshotOutputQty = $currentSnapshotByFloor[$floor_id]->sum('output_qty');
-                $snapshotSah = $currentSnapshotByFloor[$floor_id]
-                    ->filter(function ($item) {
-                        return $item->output_qty > 0;
-                    })
-                    ->sum('day_sah');
+                // $snapshotSah = $currentSnapshotByFloor[$floor_id]
+                //     ->filter(function ($item) {
+                //         return $item->output_qty > 0 && $item->type == 1;
+                //     })->sum('day_sah');
+                // dump($item->first()->first()['hr_floor_name'] . ' = '.$snapshotSah);
 
                 $currentSnapshotByLine = $currentDateSanpshot->groupBy('line_id');
                 $snapshotDayWorkingHrs = $currentSnapshotByLine[$line_id]->avg('day_working_hour');
             }
+
+            // $totalManHrsFromSnapshot[$floor_id]; 
+            $snapshotSah = $totalDaySahFromSnapshot[$floor_id]->total_day_sah;
             // dd($item->map(function ($_item) { // REPLACE WITH SNAPSHOT [IF ANY]
             //     return $_item->avg('plan_target');
             // })->sum());
@@ -1719,7 +1762,7 @@ class TopSheetController extends Controller
             $floorWiseData[$floor_id]['day_achieve_sah'] = !is_null($snapshotSah) ? $snapshotSah : $item->map(function ($_item) {
                 return $_item->sum('sah');
             })->sum();
-            $floorWiseData[$floor_id]['total_man_hrs'] = $lineManHrs[$floor_id]; // ALREADY REPLACED EARLIER ON PREVIOUS LOOP BY SNAPSHOT [IF ANY]
+            $floorWiseData[$floor_id]['total_man_hrs'] = $totalManHrsFromSnapshot[$floor_id]->total_man_hrs;//$lineManHrs[$floor_id]; // ALREADY REPLACED EARLIER ON PREVIOUS LOOP BY SNAPSHOT [IF ANY]
 
             $floorWiseData[$floor_id]['day_man_hrs_in_floor'] = $floorWiseData[$floor_id]['present_mp'] > 0 ? round($floorWiseData[$floor_id]['total_man_hrs'] / $floorWiseData[$floor_id]['present_mp'], 2) : 0;
 
@@ -1776,7 +1819,7 @@ class TopSheetController extends Controller
             'total_day_man_hrs' => collect($lineManHrs)->values()->sum(),
             'mtd_total_day_man_hrs' => collect($mtdLineManHrs)->values()->sum()
         ];
-        $data['unit_day_man_hrs'] = array_sum($dayWorkingHour) / count($dayWorkingHour);
+        $data['unit_day_man_hrs'] = count($dayWorkingHour) > 0 ? array_sum($dayWorkingHour) / count($dayWorkingHour) : 0;
         $data['total_sah_for_efficiency'] = array_sum($lineSah);
         $data['value'] = collect($floorWiseData)->sortBy('serial')->values()->toArray();
 
@@ -1792,7 +1835,9 @@ class TopSheetController extends Controller
                 $unitName = 'AQL';
                 break;
         }
-        $data['snapshot_total'] = $currentDateSanpshotTotal;
+        // dd($currentDateSanpshotTotal);
+        // $data['snapshot_total'] = $currentDateSanpshotTotal;
+        $data['snapshot_total'] = ['total_day_man_hrs' => $totalDayManHrs, 'day_sah' => $totalDaySah, 'line_efficiency' => $totalDayManHrs > 0 ? round(($totalDaySah / $totalDayManHrs) * 100, 2) : 0];
         $data['unit_name'] = $unitName;
         $data['unit_id'] = $fields->unit_id;
         $data['production_date'] = $fields->production_date;

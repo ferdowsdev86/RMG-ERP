@@ -1006,26 +1006,27 @@ class TopSheetController extends Controller
 
         $monthlyProductionData->map(function ($dateItem, $dKey) use ($snapshotData, $monthlyLineLoadingPlan, $cpm, &$mtdPlanTarget, &$mtdOutput, &$mtdTotalManPower, &$mtdDataSets, &$mtdPlanSah, &$mtdLineSah, &$mtdLineManHrs, &$mtdFloorPlanTarget, &$mtdFloorPlanSah, &$mtdDayWorkingHour, &$mtdFloorWiseData, &$mtdCost, &$mtdEarn, &$mtdProfitLoss, $lineNDateWiseSMVs, $fields, &$snapshotOutput, &$snapshotEarn, &$snapshotSah) { // EACH DATE SCOPE
             // dd($dKey, $snapshotData[$dKey]);
-            // The following variable holds only specific dates data
-            $snapshotDataOnSpecificDate = isset($snapshotData[$dKey]) ? $snapshotData[$dKey]->details->where('type', 1) : null;
-            $snapshotDataOnSpecificDataByFloor = $snapshotDataOnSpecificDate->where('type', 1)->groupBy('floor_id');
+            // The following variable holds only specific dates data 
+            // dd($snapshotData[$dKey]->details);
+            $snapshotDataOnSpecificDate = !empty($snapshotData[$dKey]) && isset($snapshotData[$dKey]->details) ? $snapshotData[$dKey]->details->where('type', 1) : null;
+            $snapshotDataOnSpecificDataByFloor = !is_null($snapshotDataOnSpecificDate) ? $snapshotDataOnSpecificDate->where('type', 1)->groupBy('floor_id') : null;
             
-            $snapshotOutput[$dKey] = $snapshotDataOnSpecificDataByFloor->map(function ($item) {
+            $snapshotOutput[$dKey] = !is_null($snapshotDataOnSpecificDataByFloor) ? $snapshotDataOnSpecificDataByFloor->map(function ($item) {
                 return $item->sum('output_qty');
-            })->toArray();
+            })->toArray() : null;
 
-            $snapshotEarn[$dKey] = $snapshotDataOnSpecificDataByFloor->map(function ($item) {
+            $snapshotEarn[$dKey] = !is_null($snapshotDataOnSpecificDataByFloor) ? $snapshotDataOnSpecificDataByFloor->map(function ($item) {
                 return $item->sum('line_earn_as_per_cm');
-            })->toArray();
+            })->toArray() : null;
 
             // $snapshotSah[$dKey] = $snapshotDataOnSpecificDataByFloor->map(function ($item) {
             //     return $item->sum('day_sah'); // ADD CONDITION IF output_qty > 0
             // })->toArray();
-            $snapshotSah[$dKey] = $snapshotDataOnSpecificDataByFloor->map(function ($items) {
+            $snapshotSah[$dKey] = !is_null($snapshotDataOnSpecificDataByFloor) ? $snapshotDataOnSpecificDataByFloor->map(function ($items) {
                 return $items->filter(function ($item) {
                     return $item->output_qty > 0;
                 })->sum('day_sah');
-            })->toArray();
+            })->toArray() : null;
             // dump($snapshotOutput);
 
             $planData = $monthlyLineLoadingPlan[$dKey] ?? null;
@@ -1054,6 +1055,7 @@ class TopSheetController extends Controller
                 $lineSpecificSnapshotData = null;
                 $lineSpecificSnapshotDataAll = null;
                 $lineNPoSpecificSnapshotData = null;
+                $lineSpecificSnapshotDataFirst = null;
                 if (!is_null($snapshotDataOnSpecificDate) 
                     && $snapshotDataOnSpecificDate->groupBy('line_id') 
                     && isset($snapshotDataOnSpecificDate->groupBy('line_id')[$item->hr_line_id])) {
@@ -1548,7 +1550,7 @@ class TopSheetController extends Controller
         $currentDateSanpshot = isset($snapshotData[$fields->production_date]) ? $snapshotData[$fields->production_date]->details : null;
         // dd($currentDateSanpshot);
         $productionData = $productionData->map(function ($item) use ($currentDateSanpshot, $productionByLine, $cpm, $lineWisePOQty, $line_loading_plan, &$lineSah, &$lineManHrs, &$costingSah, $lineNDateWiseSMVs, $fields) {
-            $snapshotOfSepcificLine = isset($currentDateSanpshot->groupBy('line_id')[$item->hr_line_id]) ? $currentDateSanpshot->groupBy('line_id')[$item->hr_line_id] : null;
+            $snapshotOfSepcificLine = !is_null($currentDateSanpshot) && isset($currentDateSanpshot->groupBy('line_id')[$item->hr_line_id]) ? $currentDateSanpshot->groupBy('line_id')[$item->hr_line_id] : null;
             $snapshotOfSepcificLineFirst = !is_null($snapshotOfSepcificLine) ? $snapshotOfSepcificLine->first() : null;
             // dd($snapshotOfSepcificLine);
             
@@ -1747,7 +1749,7 @@ class TopSheetController extends Controller
 
             $floorWiseData[$floor_id]['pl_mtd'] = $floorWiseData[$floor_id]['earn_mtd'] - $floorWiseData[$floor_id]['cost_mtd'];
 
-            $floorWiseData[$floor_id]['eff_mtd'] = round($floorWiseData[$floor_id]['monthly_day_achieve_sah'] / $floorWiseData[$floor_id]['monthly_day_man_hrs'] * 100, 2);
+            $floorWiseData[$floor_id]['eff_mtd'] = $floorWiseData[$floor_id]['monthly_day_man_hrs'] > 0 ? round($floorWiseData[$floor_id]['monthly_day_achieve_sah'] / $floorWiseData[$floor_id]['monthly_day_man_hrs'] * 100, 2) : 0;
 
 
             $floorWiseData[$floor_id]['plan_eff_mtd'] = $floorPlanEffData[$floor_id]['month_eff'] ?? 0;

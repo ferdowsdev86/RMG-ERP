@@ -1510,8 +1510,8 @@
                                                 </a>
                                               </div>
                                               @endif
-                                            @if($user->can('Thread Stock Data'))
-                                            <div class="col-sm-25  ml-4 mr-0">
+                                              @if($user->can('Thread Stock Data'))
+                                              <div class="col-sm-25  ml-4 mr-0">
                                                 <a href="{{ url('/store_inventory/thread-stock') }}">
                                                   <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                                     <div class="feature-i-small iq-bg-primary d-block mauto">
@@ -1519,6 +1519,20 @@
                                                     </div>
                                                       <div class="feature-icon-small">
                                                           <h5>Thread Stock</h5>
+                                                      </div>
+                                                  </div>
+                                                </a>
+                                              </div>
+                                              @endif
+                                              @if($user->canany(['Stock Report']))
+                                              <div class="col-sm-25  ml-4 mr-0">
+                                                <a href="{{ url('/store_inventory/gate-in-to-inventory') }}">
+                                                  <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                    <div class="feature-i-small iq-bg-info d-block mauto">
+                                                      <i class="las la-book"></i>
+                                                    </div>
+                                                      <div class="feature-icon-small">
+                                                          <h5>Stock Report</h5>
                                                       </div>
                                                   </div>
                                                 </a>

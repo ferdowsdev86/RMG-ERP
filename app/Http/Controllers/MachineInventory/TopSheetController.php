@@ -1557,6 +1557,7 @@ class TopSheetController extends Controller
         $floorWiseData = [];
         $currentDateSanpshot = isset($snapshotData[$fields->production_date]) ? $snapshotData[$fields->production_date]->details : null;
         $desId = isset($snapshotData[$fields->production_date]) ? $snapshotData[$fields->production_date]->id : null;
+        // dd($currentDateSanpshot, $desId);
 
         $totalManHrsFromSnapshot = null;
         $totalDaySahFromSnapshot = null;
@@ -1573,7 +1574,7 @@ class TopSheetController extends Controller
 
             $totalDaySahFromSnapshot = DB::table('mbm_ie.day_efficiency_details as d')
                 ->select('d.floor_id', DB::raw('SUM(d.day_sah) as total_day_sah'))
-                ->where('d.des_id', '.$desId.')
+                ->where('d.des_id', $desId)
                 ->where('d.type', 1)
                 ->where('d.output_qty', '>', 0)
                 ->groupBy('d.floor_id')
@@ -1582,6 +1583,8 @@ class TopSheetController extends Controller
             $totalDayManHrs = $totalManHrsFromSnapshot->sum('total_man_hrs');
             $totalDaySah = $totalDaySahFromSnapshot->sum('total_day_sah');
         }
+
+        // dd($totalManHrsFromSnapshot, $totalDaySahFromSnapshot, $totalDayManHrs, $totalDaySah);
         
 
         // dd($totalManHrsFromSnapshot, $totalDaySahFromSnapshot);

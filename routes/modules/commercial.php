@@ -335,6 +335,11 @@ Route::post('commercial/export/sales_contract/lc_amendment_forwarding', 'Commerc
 Route::resource('commercial/export/bank_submission', 'Commercial\Export\BankSubmission\BankSubmissionController');
 Route::get('commercial/export/bank_submission_datatable', 'Commercial\Export\BankSubmission\BankSubmissionController@dataTable');
 
+Route::group(['prefix' => 'commercial/export/sample-courier', 'namespace' => 'Commercial\Export\SampleCourier'], function () {
+    Route::resource('payment-collection', 'PaymentCollectionController');
+    Route::get('payment-collection-data', 'PaymentCollectionController@getData');
+    Route::get('payment-collection-data/get-info', 'PaymentCollectionController@getInfo');
+});
 //--EXPORT-LC Entry
 
 //Contract PI

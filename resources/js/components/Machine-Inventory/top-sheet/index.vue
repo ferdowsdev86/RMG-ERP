@@ -113,7 +113,7 @@
                                                     </div>
                                                     <div class="panel-body text-center"
                                                         style="padding-top: 5px;height: 40px;"><b
-                                                            style="font-size:15px;" v-text="`${input_field.total_day_avg_eff}%`"></b>
+                                                            style="font-size:15px;" v-text="`${snap_total?.line_efficiency ?? 0}%`"></b>
                                                     </div>
                                                 </div>
                                             </div>

@@ -186,7 +186,8 @@
                                     <td class="t-total" v-html="`${summary.plan_efficiency}%`"></td>
                                     <td class="t-total" v-html="calculate_grant_efficiency(input_field.data, true, true)"></td>
                                     <!-- <td class="t-total" v-html="summary.total_plan_target"></td> -->
-                                    <td class="t-total" v-html="calculate_grant_plan_target(input_field.data)"></td>
+                                     <td class="t-total" v-if="summary.total_plan_target != undefined && summary.total_plan_target != null && parseInt(summary.total_plan_target) > 0" v-html="summary.total_plan_target"></td>
+                                    <td class="t-total" v-else v-html="calculate_grant_plan_target(input_field.data)"></td>
                                     <td class="t-total" v-html="calculate_grant_actual_output(input_field.data)"></td>
                                     <td class="t-total"></td>
                                 </tr>

@@ -1224,9 +1224,7 @@ class DayEfficiencyController extends Controller
                                 ->groupBy('line_id')
                                 ->get()->keyBy('line_id');
 
-        // dd($line_loading_plan);
 
-        // dump($line_loading_plan->avg('plan_eff'));
 
         // $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
         // $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
@@ -1653,6 +1651,7 @@ class DayEfficiencyController extends Controller
         return [
             'summary' => [
                 'number_worker' => $totalNumberWorker,
+                'plan_target_from_plan' => $line_loading_plan->sum('plan_target'),
                 'plan_target' => $totalPlanTarget,
                 'plan_sah' => round($totalPlanSah, 2),
                 'costing_sah' => round($totalCostingSah, 2),
@@ -1669,6 +1668,7 @@ class DayEfficiencyController extends Controller
             'value' => $productionData,
             'prev_value' => $prevData, // contains previous wip informations
             'unit_name' => $unitName,
+            'unit_id' => $fields->unit_id,
             'production_date' => $fields->production_date,
         ];
 

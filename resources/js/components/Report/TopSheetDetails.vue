@@ -57,7 +57,7 @@
                                             </div>
                                             <div class="panel-body text-center"
                                                 style="padding-top: 5px;height: 30px;"><b
-                                                    style="font-size:12px;" v-text="`${details_data.total_day_avg_eff}%`"></b>
+                                                    style="font-size:12px;" v-text="`${parseFloat(snap_total.line_efficiency) > 0 ? snap_total.line_efficiency : details_data.total_day_avg_eff}%`"></b>
                                             </div>
                                         </div>
                                     </div>
@@ -288,7 +288,8 @@
                             <td style="font-weight: 700;" v-text="totalMtdHrs(details_data.data)"></td> -->
                             <td style="font-weight: 700;background-color:#fffacc;" v-text="`${details_data.total_plan_day_eff}%`"></td>
                             <td style="font-weight: 700;background-color:#fffacc;" v-text="`${details_data.total_plan_month_eff}%`"></td>
-                            <td style="font-weight: 700;background-color: #c7eed8;" v-text="`${details_data.total_day_avg_eff}%`"></td>
+                            <!-- <td style="font-weight: 700;background-color: #c7eed8;" v-text="`${snap_total.line_efficiency}%`"></td> -->
+                            <td style="font-weight: 700;background-color: #c7eed8;" v-text="`${parseFloat(snap_total.line_efficiency) > 0 ? snap_total.line_efficiency : details_data.total_day_avg_eff}%`"></td>
                             <td style="font-weight: 700;background-color: #c7eed8;" v-text="`${numberFormat(totalMonthlyAchieveSah(details_data.data, false) / totalMtdHrs(details_data.data, false) * 100, 2, '.', ',')}%`"></td>
                             <!-- <td style="font-weight: 700;" v-text="totalEarnMtd(details_data.data)"></td>
                             <td style="font-weight: 700;" v-text="totalCostMtd(details_data.data)"></td>
@@ -314,7 +315,7 @@
 
     export default {
         name: 'TopSheetDetails',
-        props: [ 'details_data', 'uk', 'download_link'],
+        props: [ 'details_data', 'uk', 'download_link','snap_total'],
         components:{FloorEfficiencyReport},
         data() {
             return {
@@ -348,7 +349,8 @@
                 summary: {
                     floor_plan_target: null,
                     total_plan_target: null,
-                }
+                },
+                snap_total: null,
             }
         },
         mounted() {

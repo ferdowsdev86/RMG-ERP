@@ -173,10 +173,14 @@ class JobCardController extends Controller
                 //check OT hour if out time exist
                 $shiftBill = json_decode(json_encode($input['shift_bill']));
                 if($intime != null && $outtime != null && $info['as_ot'] != 0){
-                    if($attendance != null && $outtime == date('H:i:s', strtotime($attendance->out_time)) && $attendance->out_time != $value['out_time']) {
-                        $value['out_time'] = $attendance->out_time;
+                    if (isset($attendance) && !empty($attendance->out_time)) {
+                        $formattedOutTime = date('H:i:s', strtotime($attendance->out_time));
+
+                        if ($outtime === $formattedOutTime && $attendance->out_time !== $value['out_time']) {
+                            $value['out_time'] = $attendance->out_time;
+                        }
                     }
-                    
+
                     $punch = (object)$value;
                     $employee = (object)$info;
                     $getOtBreak = $this->overtimeRepository->calculateOvertimeBreak($punch, $employee, $shiftBill);

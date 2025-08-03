@@ -113,7 +113,7 @@
                                                     </div>
                                                     <div class="panel-body text-center"
                                                         style="padding-top: 5px;height: 40px;"><b
-                                                            style="font-size:15px;" v-text="`${input_field.total_day_avg_eff}%`"></b>
+                                                            style="font-size:15px;" v-text="`${parseFloat(snap_total.line_efficiency) > 0 ? snap_total.line_efficiency : input_field.total_day_avg_eff}%`"></b>
                                                     </div>
                                                 </div>
                                             </div>
@@ -328,7 +328,28 @@
                                     <tr>
                                         <td style="font-weight: 700;">Total</td>
                                         <td style="font-weight: 700;" v-text="totalPresentManPower(input_field.data)"></td>
-                                        <td style="font-weight: 700;" v-text="totalPresentManPower(input_field.data) > 0 ? numberFormat(summary.total_day_man_hrs / totalPresentManPower(input_field.data), 2, '.', ',') : 0"></td>
+                                        <td
+                                            style="font-weight: 700;"
+                                            v-if="snap_total.total_day_man_hrs != null && parseInt(snap_total.total_day_man_hrs) > 0"
+                                            :data-day-man-hrs="snap_total.total_day_man_hrs"
+                                            :data-total-present-man-power="totalPresentManPower(input_field.data)"
+                                            v-text="totalPresentManPower(input_field.data) > 0 
+                                                ? numberFormat(snap_total.total_day_man_hrs / totalPresentManPower(input_field.data), 2, '.', ',') 
+                                                : 0">
+                                        </td>
+
+                                        <td
+                                            style="font-weight: 700;"
+                                            v-else
+                                            :data-day-man-hrs="summary.total_day_man_hrs"
+                                            :data-total-present-man-power="totalPresentManPower(input_field.data)"
+                                            v-text="totalPresentManPower(input_field.data) > 0 
+                                                ? numberFormat(summary.total_day_man_hrs / totalPresentManPower(input_field.data), 2, '.', ',') 
+                                                : 0">
+                                        </td>
+
+                                        <!-- <td style="font-weight: 700;" v-if="snap_total.total_day_man_hrs != undefined && snap_total.total_day_man_hr != null && parseInt(snap_total.total_day_man_hr) > 0" :data-day-man-hrs="snap_total.total_day_man_hrs" :data-total-present-man-power="totalPresentManPower(input_field.data)" v-text="totalPresentManPower(input_field.data) > 0 ? numberFormat(snap_total.total_day_man_hrs / totalPresentManPower(input_field.data), 2, '.', ',') : 0"></td>
+                                        <td style="font-weight: 700;" v-else :data-day-man-hrs="summary.total_day_man_hrs" :data-total-present-man-power="totalPresentManPower(input_field.data)" v-text="totalPresentManPower(input_field.data) > 0 ? numberFormat(summary.total_day_man_hrs / totalPresentManPower(input_field.data), 2, '.', ',') : 0"></td> -->
                                         <td style="font-weight: 700;" v-text="totalMtdManPower(input_field.data) > 0 ? numberFormat(summary.mtd_total_day_man_hrs / totalMtdManPower(input_field.data), 2, '.', ',') : 0"></td>
                                         <!-- <td style="font-weight: 700;" v-text="totalMtd(input_field.data)"></td> -->
                                         <td style="font-weight: 700;" v-text="summary.total_plan_target"></td>
@@ -339,14 +360,14 @@
                                         <td style="font-weight: 700;" v-html="totalMonthlyDeviation(input_field.data)"></td>
                                         <td style="font-weight: 700;" v-text="summary.total_plan_sah"></td>
                                         <!-- <td style="font-weight: 700;" v-text="totalDayAchieveSah(input_field.data)"></td> -->
-                                        <td style="font-weight: 700;" >{{ snap_total.day_sah }}</td>
+                                        <td style="font-weight: 700;" >{{ snap_total.day_sah ?? totalDayAchieveSah(input_field.data) }}</td>
                                         <td style="font-weight: 700;" v-text="totalMonthlyPlanSah(input_field.data)"></td>
                                         <td style="font-weight: 700;" v-text="totalMonthlyAchieveSah(input_field.data)"></td>
-                                        <td style="font-weight: 700;" v-text="snap_total.total_day_man_hrs"></td>
+                                        <td style="font-weight: 700;" v-text="snap_total.total_day_man_hrs ?? summary.total_day_man_hrs"></td>
                                         <!-- <td style="font-weight: 700;" v-text="summary.total_day_man_hrs"></td> -->
                                         <td style="font-weight: 700;" v-text="totalMtdHrs(input_field.data)"></td>
                                         <!-- <td style="font-weight: 700;" v-text="`${input_field.total_day_avg_eff}%`"></td> -->
-                                        <td style="font-weight: 700;" v-text="`${snap_total.line_efficiency}%`"></td>
+                                        <td style="font-weight: 700;" v-text="`${parseFloat(snap_total.line_efficiency) > 0 ? snap_total.line_efficiency : input_field.total_day_avg_eff}%`"></td>
                                         <td style="font-weight: 700;" v-text="`${numberFormat(totalMonthlyAchieveSah(input_field.data, false) / totalMtdHrs(input_field.data, false) * 100, 2, '.', ',')}%`"></td>
                                         <td style="font-weight: 700;" v-text="totalEarnMtd(input_field.data)"></td>
                                         <td style="font-weight: 700;" v-text="totalCostMtd(input_field.data)"></td>

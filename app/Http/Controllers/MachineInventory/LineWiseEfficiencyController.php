@@ -653,6 +653,12 @@ class LineWiseEfficiencyController extends Controller
                 return $item->keyBy('date');
             });
 
+        $lineIds = DB::table("hr_line")
+            ->select('hr_line_id')
+            ->where('hr_line_unit_id', $fields->unit_id)
+            ->where('opr_id', LINE::OPR_SEWING)
+            ->get()->pluck('hr_line_id')->toArray();
+
         // introducing plan 
         $line_loading_plan = DB::table("line_loading_plan_edge as p")
                                 ->select("p.line_id",
@@ -669,15 +675,38 @@ class LineWiseEfficiencyController extends Controller
                                                 DB::raw("AVG(p.plan_eff) as plan_eff"), 
                                                 // DB::raw("AVG(p.cm) as cm"), 
                                                 "t.plan_date",
-                                                // DB::raw("SUM(t.plan_target) as plan_target")
+                                                DB::raw("SUM(t.plan_target) as plan_target")
                                                 )
                                 ->leftJoin("line_loading_target_edge as t", "t.line_loading_id", "p.id")
                                 ->where("p.unit_id", $fields->unit_id)
                                 ->where("p.plan_month_year", Carbon::parse($fields->production_date)->format('Y-m'))
                                 ->where('t.plan_date', $fields->production_date)
-                                ->whereIn("p.line_id", $productionData->pluck('hr_line_id')->unique())
+                                ->whereIn("p.line_id", $lineIds)
                                 ->groupBy('line_id')
                                 ->get()->keyBy('line_id');
+
+        $unitFloors = DB::table('cuttingedgedb.hr_line as l')
+            ->leftJoin('cuttingedgedb.hr_floor as f', 'f.hr_floor_id', '=', 'l.hr_line_floor_id')
+            ->select('l.hr_line_id', 'f.hr_floor_id')
+            ->where('l.hr_line_unit_id', $fields->unit_id)
+            ->whereIn('l.hr_line_id', $lineIds)
+            ->where('l.opr_id', LINE::OPR_SEWING)
+            ->get()->keyBy('hr_line_id');
+
+        // Plan Targets
+        $planTargetsByLine = $line_loading_plan->map(function ($item) {
+            return $item->plan_target;
+        });
+        $line_loading_plan = $line_loading_plan->map(function ($item) use ($unitFloors) {
+            $item->floor_id = $unitFloors[$item->line_id]->hr_floor_id;
+
+            return $item;
+        });
+        $lineLoadingPlanGroupByFloor = $line_loading_plan->groupBy('floor_id');
+        $planTargetByFloor = $lineLoadingPlanGroupByFloor->map(function ($item) {
+            return $item->sum('plan_target');
+        });
+        $planTargetsTotal = $line_loading_plan->sum('plan_target');
 
         // dump($line_loading_plan->avg('plan_eff'));
 
@@ -742,9 +771,11 @@ class LineWiseEfficiencyController extends Controller
             return $item;
         })->groupBy(['hr_floor_id', 'hr_line_id']);
 
+        // dd($planEffByFloor);
         $planEffByFloor = collect($planEffByFloor)->map(function ($item) {
             return round(collect($item)->avg('plan_eff'), 2);
         })->toArray();
+        // dd());
 
         $returnableData = [];
 
@@ -854,12 +885,19 @@ class LineWiseEfficiencyController extends Controller
                 break;
         }
 
+        // dd($planEffByFloor);
         return [
             'value' => $returnableData,
             'unit_name' => $unitName,
             'summary' => [
                 'plan_efficiency' => round($line_loading_plan->avg('plan_eff'), 2),
-                'plan_efficiency_by_floor' => $planEffByFloor,
+                'plan_efficiency_by_floor' => collect($planEffByFloor),
+                'total_plan_target' => $planTargetsTotal,
+                'plan_target_by_line' => $planTargetsByLine,
+                'plan_target_by_floor' => $planTargetByFloor,
+
+                // 'plan_target_line_wise' => $line_loading_plan
+                // 'plan_efficiency_by_floor_in_json' => json_encode($planEffByFloor),
             ],
             'production_date' => $fields->production_date,
         ];
@@ -931,7 +969,7 @@ class LineWiseEfficiencyController extends Controller
                 $average = count($values) > 0 ? array_sum($values) / count($values) : 0;
 
                 return number_format($average, 2);
-            })->toArray()
+            })
         ];
 
         $responseData['production_date'] = $fields->production_date;

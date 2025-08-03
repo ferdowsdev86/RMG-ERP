@@ -63,12 +63,12 @@
                     <div class="row px-3" v-else>
                         <div class="col-sm-12 p-0" v-for="(unitData, uk) in result_data" :key="uk">
                             <div class="row pt-2">
-                                <h3 style="margin: 0 auto;">{{ uk == 0 ? 'MBM' : uk == 1 ? 'CEIL' : uk == 2 ? 'AQL' : '-'  }} TOP SHEET DATA</h3>
+                                <h3 style="margin: 0 auto;">{{ unitData.unit_name  }} TOP SHEET DATA</h3>
                             </div>
                             <div class="panel">
                                 <div class="panel-body p-0" id="report-section">
                                     <div class="col-md-12 px-2 py-0" id="report-section-fixed">
-                                        <TopSheetData :download_link="download_link" :details_data="unitData" :uk="uk" :key="uk" :ref="`tsd_${uk}`"></TopSheetData>
+                                        <TopSheetData :download_link="download_link" :details_data="unitData" :snap_total="unitData.snap_total" :uk="uk" :key="uk" :ref="`tsd_${uk}`"></TopSheetData>
                                     </div>
                                 </div>
                             </div>
@@ -243,6 +243,7 @@ export default {
                                 // console.log(item)
                                 item.data = item.value ? Object.values(item.value) : [];
                                 item.summary = item.summary;
+                                item.snap_total = item.snapshot_total;
                                 return item;
                             });
                         })

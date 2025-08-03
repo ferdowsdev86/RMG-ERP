@@ -64,6 +64,7 @@
                     <tr v-for="(item, d) in data" class="body_part" style="text-align: center;" :style="item.type == 2 ? 'background: cornsilk': ''" :key="d">
                         <template v-if="item.type == 2">
                             <th class="text-left" colspan="6">Total</th>
+                            <th colspan="3">&nbsp;</th>
                         </template>
                         <template v-if="item.type == 1">
                             <th scope="row" style="" class="t_body">

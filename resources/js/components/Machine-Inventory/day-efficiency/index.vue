@@ -458,7 +458,7 @@
                                             <td v-text="generatedData.summary.stl_smv"></td>
                                             <td v-text="generatedData.summary.production_smv"></td>
                                             <td v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible" v-text="totalNumberWorker2(generatedData.values)"></td>
-                                            <td v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible" v-text="numberFormat(generatedData.summary.plan_target_from_plan, 0, ',', '.')"></td>
+                                            <td v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible" v-text="numberFormat(generatedData.summary.plan_target_from_plan, 0, '.', ',')"></td>
                                             <!-- <td v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible" v-text="totalPlanTarget2(generatedData.values)"></td> -->
                                             <td v-text=""></td>
                                             <td v-if="(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible" v-text="totalPlanManHrs2(generatedData.values)"></td>
@@ -1767,7 +1767,8 @@ export default {
             data.map(item => {
                 if (item.length > 0) {
                     item.map(_item => {
-                        // console.log(_item)
+                        // console.log(this.generatedData.summary.plan_targets_by_lines)
+                        // console.log(this.generatedData.summary.plan_targets_by_lines[_item.hr_line_id])
                         this.insertableDataset.push({
                             'type': 1,
                             'floor_id': _item.hr_floor_id,
@@ -1788,7 +1789,7 @@ export default {
                             'costing_smv': _item.stl_smv,
                             'sewing_smv': _item.production_smv,
                             'plan_manpower': _item.number_worker,
-                            'plan_target': _item.plan_target,
+                            'plan_target': this.generatedData.summary.plan_targets_by_lines[_item.hr_line_id] ?? 0,
                             'plan_working_hour': _item.hour,
                             'plan_man_hour': _item.plan_man_w_h,
                             'costing_sah': _item.costing_sah,
@@ -1856,7 +1857,7 @@ export default {
                 // 'profit_vs_loss': this.totalProfitLoss2(this.generatedData.values, false).toFixed(2),
                 'profit_vs_loss': (this.totalLineEarnPerCpm2(this.generatedData.values, false) - (this.totalDayManHour2(this.generatedData.values, false) * this.generatedData.values[0][0].cpm * 60)).toFixed(2)
             })
-            console.log(this.insertableDataset);
+            // console.log(this.insertableDataset);
             // console.table(this.insertableDataset);
         },
         // populateInsertableDataset() {

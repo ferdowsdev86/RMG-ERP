@@ -1641,7 +1641,7 @@ class TopSheetController extends Controller
                                                 DB::raw("AVG(p.plan_eff) as plan_eff"),
                                                 // DB::raw("AVG(p.cm) as cm"),
                                                 "t.plan_date",
-                                                // DB::raw("SUM(t.plan_target) as plan_target")
+                                                DB::raw("SUM(t.plan_target) as plan_target")
                                                 )
                                 ->leftJoin("line_loading_target_edge as t", "t.line_loading_id", "p.id")
                                 ->where("p.unit_id", $fields->unit_id)
@@ -1650,6 +1650,31 @@ class TopSheetController extends Controller
                                 ->whereIn("p.line_id", $productionData->pluck('hr_line_id')->unique())
                                 ->groupBy('line_id')
                                 ->get()->keyBy('line_id');
+
+        $unitFloors = DB::table('cuttingedgedb.hr_line as l')
+            ->leftJoin('cuttingedgedb.hr_floor as f', 'f.hr_floor_id', '=', 'l.hr_line_floor_id')
+            ->select('l.hr_line_id', 'f.hr_floor_id')
+            ->where('l.hr_line_unit_id', $fields->unit_id)
+            ->whereIn('l.hr_line_id', $productionData->pluck('hr_line_id')->unique())
+            ->where('l.opr_id', LINE::OPR_SEWING)
+            ->get()->keyBy('hr_line_id');
+
+        // Plan Targets
+        $planTargetsByLine = $line_loading_plan->map(function ($item) {
+            return $item->plan_target;
+        });
+        $line_loading_plan = $line_loading_plan->map(function ($item) use ($unitFloors) {
+            $item->floor_id = $unitFloors[$item->line_id]->hr_floor_id;
+
+            return $item;
+        });
+        $lineLoadingPlanGroupByFloor = $line_loading_plan->groupBy('floor_id');
+        $planTargetByFloor = $lineLoadingPlanGroupByFloor->map(function ($item) {
+            return $item->sum('plan_target');
+        });
+        $planTargetsTotal = $line_loading_plan->sum('plan_target');
+
+        // dd($planTargetsByLine, $planTargetByFloor, $planTargetsTotal);
 
         $costingSah = [];
         $lineSah = [];
@@ -1846,7 +1871,7 @@ class TopSheetController extends Controller
             return array_sum($item);
         });
         // dd($lineManHrs);
-        $productionData = $productionData->groupBy(['hr_floor_id', 'hr_line_id'])->map(function ($item) use ($totalManHrsFromSnapshot, $totalDaySahFromSnapshot, $currentDateSanpshot, &$floorPlanTarget, &$floorPlanSah, &$dayWorkingHour, &$floorWiseData,
+        $productionData = $productionData->groupBy(['hr_floor_id', 'hr_line_id'])->map(function ($item) use ($planTargetByFloor, $totalManHrsFromSnapshot, $totalDaySahFromSnapshot, $currentDateSanpshot, &$floorPlanTarget, &$floorPlanSah, &$dayWorkingHour, &$floorWiseData,
         $mtdPlanTarget, $mtdOutput, $deviation, $mtdLineManHrs, $mtdTotalManPower, $mtdDayWorkingHours, $mtdPlanSah, $mtdLineSah, $mtdCost, $mtdEarn, $profit, &$lineManHrs,$floorPlanEffData,$reportDate) {
 
             $floor_id = $item->first()->first()['hr_floor_id'];
@@ -1923,8 +1948,14 @@ class TopSheetController extends Controller
             $floorWiseData[$floor_id]['mtd_present_mp'] = $mtdTotalManPower[$floor_id];
             // dd($mtdTotalManPower);
 
-
-            $floorWiseData[$floor_id]['plan_target'] = $floorPlanTarget[$floor_id];
+            if (is_null($currentDateSanpshot)) { // generated
+                $floorWiseData[$floor_id]['plan_target'] = $planTargetByFloor[$floor_id];// if present date data is generated
+                
+                // remove current date snapshot data from it and add current date generated data;
+                $mtdPlanTarget[$floor_id] = $mtdPlanTarget[$floor_id] - $floorPlanTarget[$floor_id] + $planTargetByFloor[$floor_id];
+            } else { // snapshot
+                $floorWiseData[$floor_id]['plan_target'] = $floorPlanTarget[$floor_id]; // if present date data is snapshot
+            }
 
             // REPLACE WITH SNAPSHOT IF ANY
             $floorWiseData[$floor_id]['output_qty'] = !is_null($snapshotOutputQty) ? $snapshotOutputQty : $item->map(function ($_item) {
@@ -1993,12 +2024,16 @@ class TopSheetController extends Controller
         $data = [];
         $data['summary'] = [
             'floor_plan_target' => $floorPlanTarget,
-            'total_plan_target' => array_sum($floorPlanTarget),
+            'total_plan_target' => is_null($currentDateSanpshot) ? array_sum($planTargetByFloor->toArray()) : array_sum($floorPlanTarget),
             'floor_plan_sah' => $floorPlanSah,
             'total_plan_sah' => round(array_sum($floorPlanSah), 2),
             // 'line_man_hrs' => collect($lineManHrs)->values()->toArray(),
             'total_day_man_hrs' => collect($lineManHrs)->values()->sum(),
-            'mtd_total_day_man_hrs' => collect($mtdLineManHrs)->values()->sum()
+            'mtd_total_day_man_hrs' => collect($mtdLineManHrs)->values()->sum(),
+
+            'plan_target_by_floor' => $planTargetByFloor,
+            'plan_target_total' => $planTargetsTotal,
+            'current_date_data_mode' => $currentDateSanpshot == null ? 'generated' : 'snapshot',
         ];
         $data['unit_day_man_hrs'] = count($dayWorkingHour) > 0 ? array_sum($dayWorkingHour) / count($dayWorkingHour) : 0;
         $data['total_sah_for_efficiency'] = array_sum($lineSah);

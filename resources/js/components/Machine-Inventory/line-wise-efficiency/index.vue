@@ -167,7 +167,8 @@
                                         <td class="t-total">{{ summary.plan_efficiency_by_floor[line_data[0].hr_floor_id] }}%</td>
                                         <td class="t-total" v-html="calculate_efficiency(line_data, true, true)"></td>
                                         <!-- <td class="t-total" v-html="summary.floor_plan_target[line_data[0].hr_floor_id]"></td> -->
-                                        <td class="t-total" v-html="calculate_plan_target(line_data)"></td>
+                                        <td class="t-total" v-if="dataMode == 'generated' && summary.plan_target_by_floor != undefined && summary.plan_target_by_floor[line_data[0].hr_floor_id] != undefined" v-html="summary.plan_target_by_floor[line_data[0].hr_floor_id]"></td>
+                                        <td class="t-total" v-else v-html="calculate_plan_target(line_data)"></td>
                                         <td class="t-total" v-html="calculate_actual_output(line_data)"></td>
                                         <td class="t-total"></td>
                                     </tr>

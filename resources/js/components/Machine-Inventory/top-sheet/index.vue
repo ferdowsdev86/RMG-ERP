@@ -328,7 +328,28 @@
                                     <tr>
                                         <td style="font-weight: 700;">Total</td>
                                         <td style="font-weight: 700;" v-text="totalPresentManPower(input_field.data)"></td>
-                                        <td style="font-weight: 700;" v-text="totalPresentManPower(input_field.data) > 0 ? numberFormat(summary.total_day_man_hrs / totalPresentManPower(input_field.data), 2, '.', ',') : 0"></td>
+                                        <td
+                                            style="font-weight: 700;"
+                                            v-if="snap_total.total_day_man_hrs != null && parseInt(snap_total.total_day_man_hrs) > 0"
+                                            :data-day-man-hrs="snap_total.total_day_man_hrs"
+                                            :data-total-present-man-power="totalPresentManPower(input_field.data)"
+                                            v-text="totalPresentManPower(input_field.data) > 0 
+                                                ? numberFormat(snap_total.total_day_man_hrs / totalPresentManPower(input_field.data), 2, '.', ',') 
+                                                : 0">
+                                        </td>
+
+                                        <td
+                                            style="font-weight: 700;"
+                                            v-else
+                                            :data-day-man-hrs="summary.total_day_man_hrs"
+                                            :data-total-present-man-power="totalPresentManPower(input_field.data)"
+                                            v-text="totalPresentManPower(input_field.data) > 0 
+                                                ? numberFormat(summary.total_day_man_hrs / totalPresentManPower(input_field.data), 2, '.', ',') 
+                                                : 0">
+                                        </td>
+
+                                        <!-- <td style="font-weight: 700;" v-if="snap_total.total_day_man_hrs != undefined && snap_total.total_day_man_hr != null && parseInt(snap_total.total_day_man_hr) > 0" :data-day-man-hrs="snap_total.total_day_man_hrs" :data-total-present-man-power="totalPresentManPower(input_field.data)" v-text="totalPresentManPower(input_field.data) > 0 ? numberFormat(snap_total.total_day_man_hrs / totalPresentManPower(input_field.data), 2, '.', ',') : 0"></td>
+                                        <td style="font-weight: 700;" v-else :data-day-man-hrs="summary.total_day_man_hrs" :data-total-present-man-power="totalPresentManPower(input_field.data)" v-text="totalPresentManPower(input_field.data) > 0 ? numberFormat(summary.total_day_man_hrs / totalPresentManPower(input_field.data), 2, '.', ',') : 0"></td> -->
                                         <td style="font-weight: 700;" v-text="totalMtdManPower(input_field.data) > 0 ? numberFormat(summary.mtd_total_day_man_hrs / totalMtdManPower(input_field.data), 2, '.', ',') : 0"></td>
                                         <!-- <td style="font-weight: 700;" v-text="totalMtd(input_field.data)"></td> -->
                                         <td style="font-weight: 700;" v-text="summary.total_plan_target"></td>

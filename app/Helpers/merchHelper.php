@@ -79,10 +79,9 @@ if(!function_exists('wash_type_by_id')){
 if(!function_exists('product_type_by_id')){
     function product_type_by_id()
     {
-       return  Cache::remember('product_type_by_id', Carbon::now()->addHour(12), function () {
-            return DB::table('mr_product_type')->get()->keyBy('prd_type_id')->toArray();
+        return  Cache::remember('product_type_by_id', Carbon::now()->addHour(12), function () {
+            return DB::table('mr_product_type')->select('prd_type_id', 'prd_type_name')->get()->keyBy('prd_type_id')->toArray();
         });
-
     }
 }
 

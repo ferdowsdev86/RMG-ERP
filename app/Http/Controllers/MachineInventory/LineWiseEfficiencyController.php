@@ -675,7 +675,7 @@ class LineWiseEfficiencyController extends Controller
                                                 DB::raw("AVG(p.plan_eff) as plan_eff"), 
                                                 // DB::raw("AVG(p.cm) as cm"), 
                                                 "t.plan_date",
-                                                // DB::raw("SUM(t.plan_target) as plan_target")
+                                                DB::raw("SUM(t.plan_target) as plan_target")
                                                 )
                                 ->leftJoin("line_loading_target_edge as t", "t.line_loading_id", "p.id")
                                 ->where("p.unit_id", $fields->unit_id)
@@ -685,7 +685,7 @@ class LineWiseEfficiencyController extends Controller
                                 ->groupBy('line_id')
                                 ->get()->keyBy('line_id');
 
-        // dd($line_loading_plan->avg('plan_eff'));
+        // dd($line_loading_plan->sum('plan_target'));
 
         // dump($line_loading_plan->avg('plan_eff'));
 
@@ -871,6 +871,8 @@ class LineWiseEfficiencyController extends Controller
             'summary' => [
                 'plan_efficiency' => round($line_loading_plan->avg('plan_eff'), 2),
                 'plan_efficiency_by_floor' => collect($planEffByFloor),
+                'total_plan_target' => $line_loading_plan->sum('plan_target'),
+                // 'plan_target_line_wise' => $line_loading_plan
                 // 'plan_efficiency_by_floor_in_json' => json_encode($planEffByFloor),
             ],
             'production_date' => $fields->production_date,

@@ -458,7 +458,8 @@
                                             <td v-text="generatedData.summary.stl_smv"></td>
                                             <td v-text="generatedData.summary.production_smv"></td>
                                             <td v-if="(availableColumn.find(({ name }) => name === 'Plan MP')).isVisible" v-text="totalNumberWorker2(generatedData.values)"></td>
-                                            <td v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible" v-text="totalPlanTarget2(generatedData.values)"></td>
+                                            <td v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible" v-text="numberFormat(generatedData.summary.plan_target_from_plan, 0, ',', '.')"></td>
+                                            <!-- <td v-if="(availableColumn.find(({ name }) => name === 'Plan Target')).isVisible" v-text="totalPlanTarget2(generatedData.values)"></td> -->
                                             <td v-text=""></td>
                                             <td v-if="(availableColumn.find(({ name }) => name === 'Plan Man Hour')).isVisible" v-text="totalPlanManHrs2(generatedData.values)"></td>
                                             <td v-if="(availableColumn.find(({ name }) => name === 'Costing SAH*')).isVisible" v-text="generatedData.summary.costing_sah"></td>

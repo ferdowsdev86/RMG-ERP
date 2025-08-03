@@ -943,7 +943,7 @@ class LineWiseEfficiencyController extends Controller
                 $average = count($values) > 0 ? array_sum($values) / count($values) : 0;
 
                 return number_format($average, 2);
-            })->toArray()
+            })
         ];
 
         $responseData['production_date'] = $fields->production_date;

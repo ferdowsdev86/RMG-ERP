@@ -1224,7 +1224,6 @@ class DayEfficiencyController extends Controller
                                 ->groupBy('line_id')
                                 ->get()->keyBy('line_id');
 
-        // dd($line_loading_plan);
 
         // dump($line_loading_plan->avg('plan_eff'));
 

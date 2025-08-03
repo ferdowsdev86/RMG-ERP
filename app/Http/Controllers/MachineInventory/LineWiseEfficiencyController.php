@@ -750,9 +750,11 @@ class LineWiseEfficiencyController extends Controller
             return $item;
         })->groupBy(['hr_floor_id', 'hr_line_id']);
 
+        // dd($planEffByFloor);
         $planEffByFloor = collect($planEffByFloor)->map(function ($item) {
             return round(collect($item)->avg('plan_eff'), 2);
         })->toArray();
+        // dd());
 
         $returnableData = [];
 
@@ -862,12 +864,14 @@ class LineWiseEfficiencyController extends Controller
                 break;
         }
 
+        // dd($planEffByFloor);
         return [
             'value' => $returnableData,
             'unit_name' => $unitName,
             'summary' => [
                 'plan_efficiency' => round($line_loading_plan->avg('plan_eff'), 2),
-                'plan_efficiency_by_floor' => $planEffByFloor,
+                'plan_efficiency_by_floor' => collect($planEffByFloor),
+                // 'plan_efficiency_by_floor_in_json' => json_encode($planEffByFloor),
             ],
             'production_date' => $fields->production_date,
         ];

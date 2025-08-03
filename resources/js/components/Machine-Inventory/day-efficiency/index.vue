@@ -3327,11 +3327,18 @@ export default {
                             self.displaySaveDataBtn = true;
                         } 
                         if (response.data.data) {
+
                             if (response.data.data.mode == 'snapshot') {
+                                self.input_field.unit_name = response.data.data.unit;
+                                self.input_field.production_date = response.data.data.production_date;
+                                self.input_field.unit_id = response.data.data.unit_id;
                                 self.dataMode = response.data.data.mode;
                                 self.snapshotData = response.data.data
                             }
                             if (response.data.data.mode == 'generated') {
+                                self.input_field.unit_name = response.data.data.unit_name;
+                                self.input_field.production_date = response.data.data.production_date;
+                                self.input_field.unit_id = response.data.data.unit_id;
                                 self.dataMode = response.data.data.mode;
                                 self.generatedData = response.data.data
 
@@ -3442,6 +3449,7 @@ export default {
         worker_calculation_data_store() {
             this.btn_loader = true;
             this.worker_input_field.total_man_hrs = this.totalManHrs;
+            console.log(this.fields);
             axios
                 .put("/ind_eng/day_efficiency/" + this.worker_input_field.id, this.worker_input_field)
                 .then((res) => {
@@ -3450,6 +3458,8 @@ export default {
                         this.worker_calculation_dialog = false;
                         this.fields.production_date = this.input_field.production_date;
                         this.fields.unit_id = this.input_field.unit_id;
+                        console.log(this.input_field)
+                        console.log(this.fields)
                         this.getListData();
                     }
                     $.notify(res.data.message, res.data.type);

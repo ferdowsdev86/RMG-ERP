@@ -1668,6 +1668,7 @@ class DayEfficiencyController extends Controller
             'value' => $productionData,
             'prev_value' => $prevData, // contains previous wip informations
             'unit_name' => $unitName,
+            'unit_id' => $fields->unit_id,
             'production_date' => $fields->production_date,
         ];
 

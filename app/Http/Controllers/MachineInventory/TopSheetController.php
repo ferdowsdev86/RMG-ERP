@@ -822,6 +822,27 @@ class TopSheetController extends Controller
                 $floor['month_eff'] = round(collect($floor['day_wise_eff'])->avg(),2);
                 return $floor;
             });
+        $getLinePlanEff = DB::table('line_loading_plan_edge as llpe')
+            ->select(
+                // 'llpe.line',
+                'llpe.unit_id',
+                'llte.plan_date','l.hr_line_floor_id as floor_id',DB::raw("CONCAT_WS('_',llte.plan_date,l.hr_line_floor_id) as date_floor"),
+                DB::raw('SUM(plan_target) as plan_target'),
+                DB::raw('AVG(plan_eff) as plan_eff'),
+                DB::raw('CONCAT_WS("_", llpe.unit_id, llte.plan_date) as unit_date')
+            )
+            ->leftJoin('line_loading_target_edge as llte', 'llpe.id', '=', 'llte.line_loading_id')
+            ->leftJoin('hr_line as l', 'llpe.line_id', '=', 'l.hr_line_id')
+            ->where('llpe.unit_id', $fields->unit_id)
+            ->whereBetween('llte.plan_date', [$startDate, $fields->production_date])
+            ->whereNotIn('llpe.line_id', [406, 644, 645, 646])
+            ->groupBy('llpe.unit_id', 'llte.plan_date', 'llpe.line_id')
+            ->get();
+        $lineEffData = collect($getLinePlanEff)
+            ->groupBy('plan_date', true)
+            ->map(function ($group) {
+                return round($group->avg('plan_eff'),2);
+            });
 
         $cpm = DB::table("mbm_ie.ie_unit_cpm")
             ->select("cpm")
@@ -1198,7 +1219,7 @@ class TopSheetController extends Controller
                 $mtdCost[$dKey] = [];
                 $mtdEarn[$dKey] = [];
                 $mtdProfitLoss[$dKey] = [];
-                
+
                 $dateItem->map(function ($item) use ($cpm, $planData, $dKey, &$mtdPlanTarget, &$mtdOutput, &$mtdTotalManPower, &$mtdPlanSah, &$mtdLineSah, &$mtdLineManHrs, &$mtdCost, &$mtdEarn, $lineNDateWiseSMVs, $fields) {
                     $initialProductionSMV = $item->production_smv;
 
@@ -1232,8 +1253,8 @@ class TopSheetController extends Controller
                     }
                     $mtdOutput[$dKey][$item->hr_floor_id] += $item->total_prod_qty;
 
-                    
-                    
+
+
                     if (!isset($mtdTotalManPower[$dKey][$item->hr_floor_id])) {
                         $mtdTotalManPower[$dKey][$item->hr_floor_id] = [];
                     }
@@ -1248,7 +1269,7 @@ class TopSheetController extends Controller
                     //     $mtdTotalManPower[$dKey][$item->hr_floor_id] = 0;
                     // }
                     // $mtdTotalManPower[$dKey][$item->hr_floor_id] += $item->total_man_power;
-                    
+
                     if (!isset($mtdLineSah[$dKey][$item->hr_floor_id])) {
                         $mtdLineSah[$dKey][$item->hr_floor_id] = 0;
                     }
@@ -1268,7 +1289,7 @@ class TopSheetController extends Controller
                     if (!isset($mtdPlanSah[$dKey][$item->hr_floor_id][$item->hr_line_id])) {
                         $mtdPlanSah[$dKey][$item->hr_floor_id][$item->hr_line_id] = $planEff > 0 ? round(($planEff / 100) * ($item->number_worker * $item->plan_hour), 2) : 0;
                     }
-                    
+
                     if (!isset($mtdCost[$dKey][$item->hr_floor_id])) {
                         $mtdCost[$dKey][$item->hr_floor_id] = [];
                     }
@@ -1688,7 +1709,7 @@ class TopSheetController extends Controller
         }
 
         // dd($totalManHrsFromSnapshot, $totalDaySahFromSnapshot, $totalDayManHrs, $totalDaySah);
-        
+
 
         // dd($totalManHrsFromSnapshot, $totalDaySahFromSnapshot);
         // dd($currentDateSanpshot);
@@ -1696,13 +1717,13 @@ class TopSheetController extends Controller
 
         $productionData = $productionData->map(function ($item) use ($currentDateSanpshot, $productionByLine, $cpm, $lineWisePOQty, $line_loading_plan, &$lineSah, &$lineManHrs, &$costingSah, $lineNDateWiseSMVs, $fields) {
             // dd($currentDateSanpshot);
-            
+
             // dd($snapshotOfSepcificLine);
 
             if(!is_null($currentDateSanpshot)){
                 $snapshotOfSepcificLine = !is_null($currentDateSanpshot) && isset($currentDateSanpshot->groupBy('line_id')[$item->hr_line_id]) ? $currentDateSanpshot->groupBy('line_id')[$item->hr_line_id] : null;
                 $snapshotOfSepcificLineFirst = !is_null($snapshotOfSepcificLine) ? $snapshotOfSepcificLine->first() : null;
-            
+
                 $initialProductionSMV = $item->production_smv;
 
                 if (!is_null($lineNDateWiseSMVs)) {
@@ -1885,7 +1906,7 @@ class TopSheetController extends Controller
                 $snapshotDayWorkingHrs = $currentSnapshotByLine[$line_id]->avg('day_working_hour');
             }
 
-            // $totalManHrsFromSnapshot[$floor_id]; 
+            // $totalManHrsFromSnapshot[$floor_id];
             // dd($totalDaySahFromSnapshot);
             $snapshotSah = !is_null($totalDaySahFromSnapshot) && !empty($totalDaySahFromSnapshot[$floor_id]) && isset($totalDaySahFromSnapshot[$floor_id]->total_day_sah) ? $totalDaySahFromSnapshot[$floor_id]->total_day_sah : null;
             // dd($item->map(function ($_item) { // REPLACE WITH SNAPSHOT [IF ANY]
@@ -1942,7 +1963,7 @@ class TopSheetController extends Controller
             $floorWiseData[$floor_id]['total_man_hrs'] = $lineManHrs[$item->first()->first()['hr_floor_id']];
             // dd($floorWiseData[$item->first()->first()['hr_floor_id']]);
             $floorWiseData[$floor_id]['total_man_hrs'] = (!is_null($totalManHrsFromSnapshot) && !empty($totalManHrsFromSnapshot[$floor_id]) && isset($totalManHrsFromSnapshot[$floor_id]->total_man_hrs))
-                ? $totalManHrsFromSnapshot[$floor_id]->total_man_hrs 
+                ? $totalManHrsFromSnapshot[$floor_id]->total_man_hrs
                 : $floorWiseData[$floor_id]['total_man_hrs'];//$lineManHrs[$floor_id]; // ALREADY REPLACED EARLIER ON PREVIOUS LOOP BY SNAPSHOT [IF ANY]
 
             $floorWiseData[$floor_id]['day_man_hrs_in_floor'] = $floorWiseData[$floor_id]['present_mp'] > 0 ? round($floorWiseData[$floor_id]['total_man_hrs'] / $floorWiseData[$floor_id]['present_mp'], 2) : 0;
@@ -2026,8 +2047,8 @@ class TopSheetController extends Controller
         $data['total_day_output'] = collect($floorWiseData)->sum('output_qty');
         $data['total_earn_mtd'] = collect($floorWiseData)->sum('earn_mtd');
         $data['total_cost_mtd'] = collect($floorWiseData)->sum('cost_mtd');
-        $data['total_plan_day_eff'] = round(collect($floorWiseData)->avg('plan_eff_day'),2);
-        $data['total_plan_month_eff'] = round(collect($floorWiseData)->avg('plan_eff_mtd'),2);
+        $data['total_plan_day_eff'] = $lineEffData[$fields->production_date];
+        $data['total_plan_month_eff'] = round(collect($lineEffData)->values()->avg(),2);
         $data['total_day_avg_eff'] = collect($floorWiseData)->sum('total_man_hrs') > 0 ? round(collect($floorWiseData)->sum('day_achieve_sah') / collect($floorWiseData)->sum('total_man_hrs') * 100, 2) : 0;
         $data['bar_chart'] = collect($floorWiseData)->map(function ($item) {
             return [

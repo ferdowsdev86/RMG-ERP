@@ -653,6 +653,12 @@ class LineWiseEfficiencyController extends Controller
                 return $item->keyBy('date');
             });
 
+        $lineIds = DB::table("hr_line")
+            ->select('hr_line_id')
+            ->where('hr_line_unit_id', $fields->unit_id)
+            ->where('opr_id', LINE::OPR_SEWING)
+            ->get()->pluck('hr_line_id')->toArray();
+
         // introducing plan 
         $line_loading_plan = DB::table("line_loading_plan_edge as p")
                                 ->select("p.line_id",
@@ -675,9 +681,11 @@ class LineWiseEfficiencyController extends Controller
                                 ->where("p.unit_id", $fields->unit_id)
                                 ->where("p.plan_month_year", Carbon::parse($fields->production_date)->format('Y-m'))
                                 ->where('t.plan_date', $fields->production_date)
-                                ->whereIn("p.line_id", $productionData->pluck('hr_line_id')->unique())
+                                ->whereIn("p.line_id", $lineIds)
                                 ->groupBy('line_id')
                                 ->get()->keyBy('line_id');
+
+        // dd($line_loading_plan->avg('plan_eff'));
 
         // dump($line_loading_plan->avg('plan_eff'));
 

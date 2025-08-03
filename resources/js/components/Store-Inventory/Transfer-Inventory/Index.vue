@@ -67,7 +67,7 @@
                                         }}</a>
                                 </template>
                                 
-                                <a class="btn btn-success btn-sm" href="/production/newchallan/list">Create Challan</a>
+                                <a class="btn btn-success btn-sm" href="/production/newchallan/list">Create</a>
                                 <!-- <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm"> <i class="la la-refresh"></i> Refresh </a> -->
                                 <button type="button" class="btn btn-success btn-sm" @click="createModal = true" v-if="false"> <i class="las la-plus-circle"></i> Add New </button>
                             </div>

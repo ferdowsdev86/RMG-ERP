@@ -2033,7 +2033,7 @@ class StoreIssueController extends Controller
                     $queryStock->where('item_type', $request->type);
                 }
             $getStock = $queryStock->get();
-
+            // dd($getStock);
             $getItems = collect($getStock)->pluck('item_id')->unique();
             $getInventory = [];
             if(isset($request->type) && $request->type == 1 && count($getItems) > 0){
@@ -2047,6 +2047,7 @@ class StoreIssueController extends Controller
                     ->where('inv.remaining_qty', '>', 0)
                     ->get()
                     ->groupBy('item_clr', true);
+                    // dd($getInventory);
             }
             // requisition
             $reqQuery = DB::table('mbm_store_inventory.st_requisition as sr')
@@ -2055,6 +2056,7 @@ class StoreIssueController extends Controller
                 ->where('sr.order_id', $request->order_id);
 
             $requisitions = $reqQuery->get();
+            // dd($requisitions);
             $reqRolls = [];
             foreach ($requisitions as $key => $req) {
                 $seg = json_decode('[' . $req->qty_seg . ']', true);

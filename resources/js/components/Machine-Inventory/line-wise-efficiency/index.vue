@@ -147,6 +147,9 @@
                                         </tr>
 
                                     </template>
+                                    <!-- <tr>
+                                        <td colspan="10">{{ line_data }}</td>
+                                    </tr> -->
                                     <tr>
                                         <th scope="row" class="t-total" colspan="2">Total/Avg</th>
                                         <td class="t-total" v-html="numberFormat(calculate_costing_sah(line_data, false) * 60 / calculate_actual_output(line_data, false), 2, '.', ',')"></td>
@@ -160,8 +163,8 @@
                                         <!-- <td class="t-total" v-html="numberFormat((summary.floor_sah[line_data[0].hr_floor_id]/calculate_plan_man_hours(line_data)) * 100, 2, '.', ',') + '%'"></td> -->
                                         <!-- <td class="t-total" v-html="`${summary.plan_efficiency_by_floor[line_data[0].hr_floor_id]}%`"></td> -->
                                         <!-- <td class="t-total" v-html="`${summary.plan_efficiency_by_floor?.[String(line_data[0].hr_floor_id)] || 0}%`"></td> -->
-                                        <td class="t-total" v-html="`${numberFormat(calculate_costing_sah(line_data, false) / calculate_actual_man_hours(line_data, false) * 100, 2, '.', ',')}%`"></td>
-                                         <!-- <td>{{ Object.keys(summary.plan_efficiency_by_floor[line_data[0].hr_floor_id]) }}</td> -->
+                                        <!-- <td class="t-total" v-html="`${numberFormat(calculate_costing_sah(line_data, false) / calculate_actual_man_hours(line_data, false) * 100, 2, '.', ',')}%`"></td> -->
+                                        <td class="t-total">{{ summary.plan_efficiency_by_floor[line_data[0].hr_floor_id] }}%</td>
                                         <td class="t-total" v-html="calculate_efficiency(line_data, true, true)"></td>
                                         <!-- <td class="t-total" v-html="summary.floor_plan_target[line_data[0].hr_floor_id]"></td> -->
                                         <td class="t-total" v-html="calculate_plan_target(line_data)"></td>
@@ -309,6 +312,11 @@ export default {
                         self.input_field.unit_id = self.fields.unit_id;
                         self.input_field.data = response.data.data.values ? Object.values(response.data.data.values) : [];
                         self.summary = response.data.data.summary;
+                        console.log(self.summary.plan_efficiency_by_floor[89])
+                        // if (self.summary.plan_efficiency_by_floor_in_json != undefined) {
+                        //     self.summary.plan_efficiency_by_floor = JSON.parse(self.summary.plan_efficiency_by_floor_in_json)
+                        //     console.log(self.summary.plan_efficiency_by_floor);
+                        // }
                         // self.summary = response.data.summary ?? {
                         //     line_plan_target: null,
                         //     floor_plan_target: null,

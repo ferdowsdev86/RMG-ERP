@@ -17,6 +17,7 @@ class DayEfficiencyGeneratedResource extends JsonResource
         // dd($this);
         return [
             'mode' => 'generated',
+            'unit_id' => $this['unit_id'],
             'unit_name' => $this['unit_name'],
             'production_date' => $this['production_date'],
             'values' => $this['value']->toArray(),

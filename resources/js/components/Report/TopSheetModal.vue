@@ -63,7 +63,7 @@
                     <div class="row px-3" v-else>
                         <div class="col-sm-12 p-0" v-for="(unitData, uk) in result_data" :key="uk">
                             <div class="row pt-2">
-                                <h3 style="margin: 0 auto;">{{ uk == 0 ? 'MBM' : uk == 1 ? 'CEIL' : uk == 2 ? 'AQL' : '-'  }} TOP SHEET DATA</h3>
+                                <h3 style="margin: 0 auto;">{{ unitData.unit_name  }} TOP SHEET DATA</h3>
                             </div>
                             <div class="panel">
                                 <div class="panel-body p-0" id="report-section">

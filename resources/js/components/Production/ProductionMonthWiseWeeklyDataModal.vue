@@ -9,7 +9,7 @@
                                 data-placement="top" title="" data-original-title="Back to List">
                                 <i class="las la-chevron-left"></i>
                             </a>
-                            <h5 class="ml-3 font-weight-bold">{{ type == 1 ? 'This Week Production Details' : 'Next Week Production Details' }} {{ $parent.productionDetailsModalLoader ? '' : (production_data.from_date+' To '+production_data.to_date) }}</h5>
+                            <h5 class="ml-3 font-weight-bold">{{ type == 1 ? 'This Week Production Details' : ( type == 2 ? 'Next Week Production Details' : 'Previous Week Production Details') }} {{ $parent.productionDetailsModalLoader ? '' : (production_data.from_date+' To '+production_data.to_date) }}</h5>
                         </div>
                         <div class="col text-right">
                             <button type="button" class="btn btn-sm btn-warning hidden-print"
@@ -116,7 +116,7 @@
 
                                     <div class="col-md-12 px-2 py-0" id="report-section-fixed">
                                         <div style="width:100%;text-align: center;">
-                                            <h3 style="font-weight:bold;margin: 0;">{{ type == 1 ? 'This Week Production Details' : 'Next Week Production Details' }} </h3>
+                                            <h3 style="font-weight:bold;margin: 0;">{{ type == 1 ? 'This Week Production Details' : ( type == 2 ? 'Next Week Production Details' : 'Previous Week Production Details') }} </h3>
                                             <h5 style="font-weight:bold;margin: 0;">Date: {{ $parent.productionDetailsModalLoader ? '' : (production_data.from_date+' To '+production_data.to_date) }}</h5>
                                         </div>
                                         <table class="table table-sm table-bordered w-100 custom-table" border="1">

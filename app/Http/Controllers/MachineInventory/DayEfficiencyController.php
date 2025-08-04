@@ -1224,7 +1224,29 @@ class DayEfficiencyController extends Controller
                                 ->groupBy('line_id')
                                 ->get()->keyBy('line_id');
 
+        // $unitFloors = DB::table('cuttingedgedb.hr_line as l')
+        //     ->leftJoin('cuttingedgedb.hr_floor as f', 'f.hr_floor_id', '=', 'l.hr_line_floor_id')
+        //     ->select('l.hr_line_id', 'f.hr_floor_id')
+        //     ->where('l.hr_line_unit_id', $fields->unit_id)
+        //     ->whereIn('l.hr_line_id', $productionData->pluck('hr_line_id')->unique())
+        //     ->where('l.opr_id', LINE::OPR_SEWING)
+        //     ->get()->keyBy('hr_line_id');
 
+        // Plan Targets
+        $planTargetsByLine = $line_loading_plan->map(function ($item) {
+            return $item->plan_target;
+        });
+        // $line_loading_plan = $line_loading_plan->map(function ($item) use ($unitFloors) {
+        //     $item->floor_id = $unitFloors[$item->line_id]->hr_floor_id;
+
+        //     return $item;
+        // });
+        // $lineLoadingPlanGroupByFloor = $line_loading_plan->groupBy('floor_id');
+        // $planTargetByFloor = $lineLoadingPlanGroupByFloor->map(function ($item) {
+        //     return $item->sum('plan_target');
+        // });
+        // $planTargetsTotal = $line_loading_plan->sum('plan_target');
+        // dd($planTargetsByLine, $planTargetByFloor, $planTargetsTotal);
 
         // $line_loading_plan_l_p = $line_loading_plan->groupBy(['line_id', 'po_no']);
         // $line_loading_plan_l_o = $line_loading_plan->groupBy(['line_id', 'order_no']);
@@ -1366,231 +1388,6 @@ class DayEfficiencyController extends Controller
             return $item->avg('costing_sah');
         })->sum();
 
-        // $productionData = $productionData->map(function ($item, $key) use($prevData) {
-        //     if (isset($prevData[$key])) {
-        
-        //         $prevData[$key]->map(function ($_item) use (&$item) {
-        //             // dd($item);
-        //             $keyByLp = $item->keyBy('lp_key');
-        //             // dd($keyByLp);
-
-        //             if (!isset($keyByLp[$_item['lp_key']])) {
-        //                 $item[] = $_item;
-        //             }
-        //             if (isset($keyByLp[$_item['lp_key']])) {
-        //                 $item[0]['total_reject'] = $keyByLp[$_item['lp_key']]['total_reject'];
-        //                 $item[0]['wip'] = $keyByLp[$_item['lp_key']]['wip'];
-        //             }
-                    
-        //         });
-        //         return $item;
-        //     } else {
-        //         return $item;
-        //     }
-            
-        // });
-
-        // $productionData = $productionData->map(function ($item, $key) use ($prevData) {
-        //     if (isset($prevData[$key])) {
-        //         $keyByLp = $item->keyBy('lp_key');
-
-        //         $prevData[$key]->each(function ($_item) use (&$item, $keyByLp) {
-        //             $lp = $_item['lp_key'];
-
-        //             if (!$keyByLp->has($lp)) {
-        //                 $item->push($_item);
-        //             } else {
-        //                 $item = $item->transform(function ($row) use ($lp, $keyByLp) {
-        //                     if ($row['lp_key'] === $lp) {
-        //                         $row['total_reject'] = $keyByLp[$lp]['total_reject'];
-        //                         $row['wip']          = $keyByLp[$lp]['wip'];
-        //                     }
-        //                     dd($row, $keyByLp[$lp]['total_reject'], $keyByLp[$lp]['wip']);
-        //                     return $row;
-        //                 });
-        //             }
-        //         });
-
-        //         return $item;
-        //     }
-
-        //     return $item;
-        // });
-
-        // $productionData = $productionData->map(function ($item, $key) use ($prevData) {
-        //     $item = collect($item); // Ensure it's a collection
-
-        //     if (isset($prevData[$key])) {
-        //         $keyByLp = $item->keyBy('lp_key');
-
-        //         $prevData[$key]->each(function ($_item) use (&$item, $keyByLp) {
-        //             $lp = $_item['lp_key'];
-
-        //             if (!$keyByLp->has($lp)) {
-        //                 $item->push($_item);
-        //             } else {
-        //                 $index = $item->search(fn ($i) => $i['lp_key'] === $lp);
-        //                 if ($index !== false) {
-        //                     $row = $item[$index];
-        //                     $row['total_reject'] = $keyByLp[$lp]['total_reject'];
-        //                     $row['wip']          = $keyByLp[$lp]['wip'];
-        //                     $item[$index]        = $row; // replace updated row
-        //                 }
-        //             }
-        //         });
-        //     }
-
-        //     return $item;
-        // });
-
-        // $productionData = $productionData->map(function ($item, $key) use ($prevData) {
-        //     $item = collect($item); // ensure it's a collection
-
-        //     if (isset($prevData[$key])) {
-        //         $prevData[$key]->each(function ($_item) use (&$item) {
-        //             $keyByLp = $item->keyBy('lp_key');
-        //             $lpKey = $_item['lp_key'];
-
-        //             if (!$keyByLp->has($lpKey)) {
-        //                 $item->push($_item);
-        //             } else {
-        //                 // Find index of the matching element
-        //                 $index = $item->search(fn ($row) => $row['lp_key'] === $lpKey);
-        //                 if ($index !== false) {
-        //                     $item->put($index, array_merge(
-        //                         $item[$index],
-        //                         [
-        //                             'total_reject' => $keyByLp[$lpKey]['total_reject'],
-        //                             'wip'          => $keyByLp[$lpKey]['wip'],
-        //                         ]
-        //                     ));
-        //                 }
-        //             }
-        //         });
-        //     }
-
-        //     return $item->values(); // reindex
-        // });
-
-        // dd($prevData);
-        // $productionData = $productionData->map(function ($item, $key) use ($prevData) {
-        //     $current = collect($item)->keyBy('lp_key');
-        //     $prev    = collect($prevData[$key] ?? [])->keyBy('lp_key');
-
-        //     $data = $current->values()->first();
-        //     // some attributes are not in $prev comes from wip record, need to stuffing those records
-        //     $prev = $prev->map(function($item) use ($data) {
-        //         $item['id'] = $data['id'];
-        //         $item['mr_operation_type_id'] = $data['mr_operation_type_id'];
-        //         $item['total_man_hrs'] = $data['total_man_hrs'];
-        //         $item['number_worker'] = $data['number_worker'];
-        //         $item['plan_hour'] = $data['plan_hour'];
-        //         $item['in_d_p_prod_qty'] = 0;
-        //         $item['total_prod_qty'] = $data['total_prod_qty'];
-        //         $item['sah'] = $data['sah'];
-        //         $item['costing_sah'] = $data['costing_sah'];
-        //         $item['mo'] = $data['mo'];
-        //         $item['helper'] = $data['helper'];
-        //         $item['iron_man'] = $data['iron_man'];
-        //         $item['plan_vs_present_manpower'] = $data['plan_vs_present_manpower'];
-        //         $item['total_man_power'] = $data['total_man_power'];
-        //         $item['avg_w_h'] = $data['avg_w_h'];
-        //         $item['plan_target'] = $data['plan_target'];
-        //         $item['plan_man_w_h'] = $data['plan_man_w_h'];
-        //         $item['plan_smv'] = $data['plan_smv'];
-        //         $item['plan_sah'] = $data['plan_sah'];
-        //         $item['plan_efficiency'] = $data['plan_efficiency'];
-        //         $item['achieved_efficiency'] = 0;
-        //         $item['line_earn_as_per_cm'] = 0;
-        //         $item['cpm'] = $data['cpm'];
-        //         $item['single_item_man_hrs'] = 0;
-        //         $item['line_cost_as_per_cm'] = 0;
-        //         $item['profit_loss'] = 0;
-        //         $item['sewing_start_date'] = 0;
-        //         $item['running_days'] = 0;
-        //         $item['input'] = 0;
-        //         $item['output'] = 0;
-        //         $item['out_d_p_prod_qty'] = 0;
-        //         $item['hour'] = $data['hour'];
-        //         $item['day_working_hour'] = $data['hour'];
-        //         $item['day_working_hour_centicimal'] = $data['hour'];
-        //         $item['d_prod_date'] = '';
-        //         $item['plan_target_efficiency'] = $data['plan_target_efficiency'];
-        //         $item['efficiency_percentage'] = $data['efficiency_percentage'];
-        //         $item['line_achieve_efficiency'] = $data['line_achieve_efficiency'];
-
-        //         return $item;
-        //     });
-        //     // dd($data, $prev);
-
-        //     // Merge & update fields
-        //     $merged = $prev->map(function ($p) use ($current) {
-        //         return $current->has($p['lp_key'])
-        //             ? array_merge($current[$p['lp_key']], [
-        //                 'total_reject' => $p['total_reject'],
-        //                 'wip'          => $p['wip']
-        //             ])
-        //             : $p;
-        //     })->union($current);
-
-        //     return $merged->values();
-        // });
-
-        // $allKeys = collect($productionData)->keys()->merge(collect($prevData)->keys())->unique();
-
-        // $mergedProductionData = $allKeys->mapWithKeys(function ($key) use ($productionData, $prevData, $cpm) {
-        //     $current = collect($productionData[$key] ?? [])->keyBy('lp_key');
-        //     $prev    = collect($prevData[$key] ?? [])->keyBy('lp_key');
-
-        //     // Pick a prototype row for filling attributes (from current if available, else first prev)
-        //     $prototype = $current->first() ?? $prev->first() ?? [];
-
-        //     // Stuff missing attributes into prev
-        //     $prev = $prev->map(function ($item) use ($prototype, $cpm) {
-        //         foreach ($prototype as $attr => $value) {
-        //             if (!isset($item[$attr])) {
-        //                 $item[$attr] = $value;
-        //             }
-        //         }
-        //         // Force overwrite for some fields
-        //         // $item['day_working_hour']     = 0;
-        //         $item['cpm']                 = $cpm;
-        //         if ($item['_serial'] == 2) { // AS THERE IS NOT PRODUCTION ON THE GIVEN DATE THE FOLLOWING ARE MARKED AS ZERO
-        //             // dd($item['cm']);
-        //             $item['cm']                  = (float)$item['cm'];
-        //             $item['in_d_p_prod_qty']     = 0;
-        //             $item['achieved_efficiency'] = 0;
-        //             // $item['line_earn_as_per_cm'] = 0;
-        //             // $item['profit_loss']         = 0;
-        //             $item['input']               = 0;
-        //             $item['output']              = 0;
-        //             $item['out_d_p_prod_qty'] = 0;
-        //             $item['line_cost_as_per_cm'] = 0;
-        //             $item['line_earn_as_per_cm'] = 0;
-        //             $item['profit_loss'] = 0;
-        //         }
-        //         return $item;
-        //     });
-
-        //     // Merge current and prev by lp_key
-        //     $merged = $prev->map(function ($p) use ($current) {
-        //         $p["cm"] = (float)$p["cm"];
-        //         // dd((float)$p["cm"]);
-        //         return $current->has($p['lp_key'])
-        //             ? array_merge($current[$p['lp_key']], [
-        //                 'total_reject' => $p['total_reject'] ?? 0,
-        //                 'wip'          => $p['wip'] ?? 0,
-        //                 'cm'           => (float)$p['cm'] ?? 0
-        //             ])
-        //             : $p; // Keep prev-only rows
-        //     })->union($current); // Add current-only rows
-
-        //     return [$key => $merged->values()];
-        // });
-
-        // $productionData = $mergedProductionData;
-
-
         $allKeys = $productionData->keys()->union($prevData->keys());
         $allKeys2 = $productionData->keys()
             ->merge($prevData->keys())
@@ -1661,6 +1458,7 @@ class DayEfficiencyController extends Controller
                 // 'plan_efficiency_c' => round(($totalCostingSah / $totalPlanManHrs) * 100, 2),
                 'stl_smv' => $totalProduction > 0 ? round(($totalCostingSah * 60) / $totalProduction, 2) : 0,
                 'production_smv' => $totalProduction > 0 ? round(($totalAchieveSah * 60) / $totalProduction, 2): 0,
+                'plan_targets_by_lines' => $planTargetsByLine,
                 // 'costing_sah' => $costingSah,
                 // 'line_sah' => collect($lineSah)->toArray(),
                 // 'line_man_hrs' => collect($lineManHrs)->toArray(),

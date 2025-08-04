@@ -685,7 +685,28 @@ class LineWiseEfficiencyController extends Controller
                                 ->groupBy('line_id')
                                 ->get()->keyBy('line_id');
 
-        // dd($line_loading_plan->sum('plan_target'));
+        $unitFloors = DB::table('cuttingedgedb.hr_line as l')
+            ->leftJoin('cuttingedgedb.hr_floor as f', 'f.hr_floor_id', '=', 'l.hr_line_floor_id')
+            ->select('l.hr_line_id', 'f.hr_floor_id')
+            ->where('l.hr_line_unit_id', $fields->unit_id)
+            ->whereIn('l.hr_line_id', $lineIds)
+            ->where('l.opr_id', LINE::OPR_SEWING)
+            ->get()->keyBy('hr_line_id');
+
+        // Plan Targets
+        $planTargetsByLine = $line_loading_plan->map(function ($item) {
+            return $item->plan_target;
+        });
+        $line_loading_plan = $line_loading_plan->map(function ($item) use ($unitFloors) {
+            $item->floor_id = $unitFloors[$item->line_id]->hr_floor_id;
+
+            return $item;
+        });
+        $lineLoadingPlanGroupByFloor = $line_loading_plan->groupBy('floor_id');
+        $planTargetByFloor = $lineLoadingPlanGroupByFloor->map(function ($item) {
+            return $item->sum('plan_target');
+        });
+        $planTargetsTotal = $line_loading_plan->sum('plan_target');
 
         // dump($line_loading_plan->avg('plan_eff'));
 
@@ -871,7 +892,10 @@ class LineWiseEfficiencyController extends Controller
             'summary' => [
                 'plan_efficiency' => round($line_loading_plan->avg('plan_eff'), 2),
                 'plan_efficiency_by_floor' => collect($planEffByFloor),
-                'total_plan_target' => $line_loading_plan->sum('plan_target'),
+                'total_plan_target' => $planTargetsTotal,
+                'plan_target_by_line' => $planTargetsByLine,
+                'plan_target_by_floor' => $planTargetByFloor,
+
                 // 'plan_target_line_wise' => $line_loading_plan
                 // 'plan_efficiency_by_floor_in_json' => json_encode($planEffByFloor),
             ],

@@ -38,7 +38,7 @@
                     <div class="row" v-else>
                         <div class="col-sm-12 p-2">
                             <div class="panel">
-                                <div class="panel-body p-0" id="report-section">
+                                <div class="panel-body p-0" id="specific-floor-efficiency">
                                     <table class="table table-hover table-bordered table-sm" border="1">
                                         <thead>
                                             <tr class="sticky-top bg-primary text-white">
@@ -293,7 +293,7 @@ import LineEfficiencyAnalysisModal from './LineEfficiencyAnalysisModal.vue';
             return numberFormat ? parseFloat(actual_output).toFixed(2) : actual_output;
         },
         excelDownload() {
-            var myBlob =  new Blob( [$("#report-section").html()] , {type:'application/vnd.ms-excel'});
+            var myBlob =  new Blob( [$("#specific-floor-efficiency").html()] , {type:'application/vnd.ms-excel'});
             var url = window.URL.createObjectURL(myBlob);
             var a = document.createElement("a");
             document.body.appendChild(a);

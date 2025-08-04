@@ -1083,7 +1083,6 @@ class FabricInitialInventoryController extends Controller
                     }
                 }
 
-
                 // }
 
                 // dd($gateIn->pi_type == 1);
@@ -1380,7 +1379,7 @@ class FabricInitialInventoryController extends Controller
                                 'receive_qty'       => $n['qty'],
                                 'created_by'        => auth()->user()->id,
                                 'updated_by'        => $cq_qry ? auth()->user()->id : NULL,
-                                'log'               => $log
+                                'log'               => json_encode($log)
                             ];
                             $rslt = StStocks::updateOrCreate($check_data, $other_data);
                             if(!$rslt){

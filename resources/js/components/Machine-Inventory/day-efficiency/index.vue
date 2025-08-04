@@ -1828,7 +1828,8 @@ export default {
                 'costing_smv': this.generatedData.summary.stl_smv,
                 'sewing_smv': this.generatedData.summary.production_smv,
                 'plan_manpower': this.totalNumberWorker2(this.generatedData.values, false),
-                'plan_target': this.totalPlanTarget2(this.generatedData.values, false),
+                'plan_target': this.generatedData.summary.plan_target_from_plan,
+                // 'plan_target': this.totalPlanTarget2(this.generatedData.values, false),
                 // 'plan_working_hour': this.generatedData.summary.plan_man_hrs,
                 'plan_man_hour': this.totalPlanManHrs2(this.generatedData.values, false),
                 'costing_sah': this.generatedData.summary.costing_sah,
@@ -1855,7 +1856,7 @@ export default {
                 // 'profit_vs_loss': this.totalProfitLoss2(this.generatedData.values, false).toFixed(2),
                 'profit_vs_loss': (this.totalLineEarnPerCpm2(this.generatedData.values, false) - (this.totalDayManHour2(this.generatedData.values, false) * this.generatedData.values[0][0].cpm * 60)).toFixed(2)
             })
-            // console.log(this.insertableDataset);
+            console.log(this.insertableDataset);
             // console.table(this.insertableDataset);
         },
         // populateInsertableDataset() {

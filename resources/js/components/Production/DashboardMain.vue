@@ -14,118 +14,7 @@
                     </div>
                     <div class="panel-body">
                         <div class="row">
-                            <!-- <div class="col-md-2 p-0 pt-3">
-                                <div class="d-flex justify-content-between align-items-center ml-3 my-2">
-                                    <div>
-                                        <strong>Daily</strong>
-                                    </div>
-                                    <div>
-                                        <p class="rounded border text-center">
-                                            <input type="date" v-model="previous_date"
-                                            @change.prevent="handleDateChange" />
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div ref="pieChart" style="width: 100%; height: 257px;"></div>
-                                <div v-if="firstLoading">
-                                    <center>
-                                        <div class="spinner-border text-primary" role="status">
-                                            <span class="sr-only">Loading...</span>
-                                        </div>
-                                    </center>
-                                </div>
-
-                            </div> -->
                             <div class="col-md-6">
-                                <div class="card border">
-                                    <div class="card-header bg-primary py-1">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <div>
-                                                <strong>Weekly Production</strong>
-                                            </div>
-                                            <div>
-                                                <input type="week" class="bg-white form-control" v-model="weeklyDate" @change.prevent="handleWeekChange" />
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="card-body p-0">
-                                        <div ref="barChart" style="width: 100%; height: 360px;"></div>
-                                        <div v-if="secondLoading">
-                                            <center>
-                                                <div class="spinner-border text-primary" role="status">
-                                                    <span class="sr-only">Loading...</span>
-                                                </div>
-                                            </center>
-                                        </div>
-                                    </div>
-                                </div>
-
-                            </div>
-                            <!-- <div class="col-md-5">
-                                <div ref="lineChartMonthly" style="width: 100%; height: 257px;"></div>
-                                <div v-if="loading">
-                                    <center>
-                                        <div class="spinner-border text-primary" role="status">
-                                            <span class="sr-only">Loading...</span>
-                                        </div>
-                                    </center>
-                                </div>
-                                <p class="text-center">Monthly - <input type="month" v-model="monthlyDate"
-                                        @change.prevent="getMonthlyData" /></p>
-                            </div> -->
-                            <!--Start :: Buyer Wise Daily Production -->
-                            <div class="col-md-6">
-                                <!-- <div class="d-flex justify-content-between align-items-center my-2">
-                                    <div>
-                                        <strong>Buyer Wise Daily Production</strong>
-                                    </div>
-                                    <div>
-                                        <p class="rounded border text-center">
-                                        <input type="date" v-model="previous_date"  @change.prevent="dailyProductionReport" /></p>
-                                    </div>
-                                </div> -->
-                                <!-- <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100">
-                                    <thead>
-                                        <tr>
-                                            <th class="text-center bg-custom text-white">SL</th>
-                                            <th class="text-center bg-custom text-white">Buyer</th>
-                                            <th class="text-center bg-custom text-white">Cutting</th>
-                                            <th class="text-center bg-custom text-white">Sewing</th>
-                                            <th class="text-center bg-custom text-white">Washing</th>
-                                            <th class="text-center bg-custom text-white">Finishing</th>
-                                            <th class="text-center bg-custom text-white">Shipment</th>
-                                        </tr>
-                                    </thead>
-
-                                    <tbody>
-                                        <template  v-if="firstLoading">
-                                            <tr>
-                                                <td colspan="7" class="text-center">Loading...</td>
-                                            </tr>
-                                        </template>
-                                        <template v-else>
-                                            <tr v-for="(item, index) in date_wise_prod.buyer" :key="index">
-                                                <td data-label="SL" class="text-center">{{ ++index }}</td>
-                                                <td data-label="Buyer" class="nowrap text-center">{{ item.buyer_name }}</td>
-                                                <td data-label="Cutting" class="text-center cursor-pointer" @click.prevent="getDailyProdDetails(1, item.b_id, item.cutting)">{{ item.cutting?item.cutting:0 }}</td>
-                                                <td data-label="Sewing" class="text-center cursor-pointer" @click.prevent="getDailyProdDetails(2, item.b_id, item.sewing)">{{ item.sewing?item.sewing:0 }}</td>
-                                                <td data-label="Washing" class="text-center cursor-pointer" @click.prevent="getDailyProdDetails(9, item.b_id, item.wash)">{{ item.wash?item.wash:0 }}</td>
-                                                <td data-label="Finishing" class="text-center cursor-pointer" @click.prevent="getDailyProdDetails(3, item.b_id, item.finishing)">{{ item.finishing?item.finishing:0 }}</td>
-                                                <td data-label="Shipment" class="text-center cursor-pointer" @click.prevent="getDailyProdDetails(5, item.b_id, item.shipped)">{{ item.shipped?item.shipped:0 }}</td>
-                                            </tr>
-                                            <tr>
-                                                <td colspan="2" class="font-weight-bold">Total</td>
-                                                <td data-label="Cutting" class="text-center cursor-pointer font-weight-bold" @click.prevent="getDailyProdDetails(1, 0, date_wise_prod.summary.cutting)">{{ date_wise_prod.summary.cutting?date_wise_prod.summary.cutting:0 }}</td>
-                                                <td data-label="Sewing" class="text-center cursor-pointer font-weight-bold" @click.prevent="getDailyProdDetails(2, 0, date_wise_prod.summary.sewing)">{{ date_wise_prod.summary.sewing?date_wise_prod.summary.sewing:0 }}</td>
-                                                <td data-label="Washing" class="text-center cursor-pointer font-weight-bold" @click.prevent="getDailyProdDetails(9, 0, date_wise_prod.summary.wash)">{{ date_wise_prod.summary.wash?date_wise_prod.summary.wash:0 }}</td>
-                                                <td data-label="Finishing" class="text-center cursor-pointer font-weight-bold" @click.prevent="getDailyProdDetails(3, 0, date_wise_prod.summary.finishing)">{{ date_wise_prod.summary.finishing?date_wise_prod.summary.finishing:0 }}</td>
-                                                <td data-label="Shipment" class="text-center cursor-pointer font-weight-bold" @click.prevent="getDailyProdDetails(5, 0, date_wise_prod.summary.shipped)">{{ date_wise_prod.summary.shipped?date_wise_prod.summary.shipped:0 }}</td>
-                                            </tr>
-                                        </template>
-
-                                    </tbody>
-                                </table> -->
                                 <div class="card border">
                                     <div class="card-header bg-primary py-1">
                                         <div class="d-flex justify-content-between align-items-center">
@@ -133,66 +22,200 @@
                                                 <strong>Production</strong>
                                             </div>
                                             <div>
-
-                                                <input type="date" v-model="previous_date" class="form-control bg-white"  @change.prevent="dailyProductionReport();loadEffData();" />
+                                                <input type="date" v-model="previous_date" class="form-control bg-white"  @change.prevent="dailyProductionReport();loadEffData();getfloorEffData();loadHr();loadAbsent();" />
                                             </div>
                                         </div>
                                     </div>
                                     <div class="card-body p-3 table-responsive" >
                                         <table class="table table-sm table-bordered w-100 mb-1">
-                                            <thead>
-                                                <tr class="text-center">
-                                                    <th></th>
-                                                    <th>Plan</th>
-                                                    <th>Achieve</th>
-                                                    <th>Short/Excess</th>
-                                                    <th>Achieve(%)</th>
-                                                </tr>
-                                            </thead>
+
                                             <tbody>
-                                                <template  v-if="load_data.loader">
+                                                <tr class="table-success">
+                                                    <th colspan="6" class="text-center"><strong>Production</strong></th>
+                                                </tr>
+                                                <tr class="text-center">
+                                                    <th>Type</th>
+                                                    <th>Cutting</th>
+                                                    <th>Sewing</th>
+                                                    <th>Wash</th>
+                                                    <th>Finishing</th>
+                                                    <th>Shipment</th>
+                                                </tr>
+                                                <template v-if="load_prod.loader">
                                                     <tr>
-                                                        <td colspan="5" class="text-center">Loading...</td>
+                                                        <td colspan="6" class="text-center">Loading...</td>
                                                     </tr>
                                                 </template>
                                                 <template v-else>
-                                                    <template v-for="(prod, opr) in load_data.summary">
-                                                        <tr>
-                                                            <td :class="opr == 'cutting'?'table-indigo':opr == 'sewing'?'table-success':'table-warning'" class="text-left" colspan="5" style="border: 1px solid #ccc;"><h5 class="capitalize fwb">{{ opr }}</h5></td>
-                                                        </tr>
-                                                        <tr class="middle-tr">
-                                                            <td class="text-center table-active">Day</td>
-                                                            <td class="text-center">{{ prod.daily_plan_target }}</td>
-                                                            <td class="text-center">{{ prod.daily_prod_qty }}</td>
-                                                            <td class="text-center">
-                                                                <b :class="getShortfallClass(prod.daily_short)">
-                                                                    {{ Math.abs(prod.daily_short) }}
-                                                                </b>
-                                                            </td>
-                                                            <td class="text-center">{{ calcAchievePercentage(prod.daily_plan_target, prod.daily_prod_qty) }}%</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td nowrap class="text-center table-active">MTD</td>
-                                                            <td class="text-center">{{ prod.mtd_plan_target }}</td>
-                                                            <td class="text-center">{{ prod.mtd_prod_qty }}</td>
-                                                            <td class="text-center">
-                                                                <b :class="getShortfallClass(prod.mtd_short)">
-                                                                    {{ Math.abs(prod.mtd_short) }}
-                                                                </b>
-                                                            </td>
-                                                            <td class="text-center">{{ calcAchievePercentage(prod.mtd_plan_target, prod.mtd_prod_qty) }}%</td>
-                                                        </tr>
-                                                        <tr v-if="opr != 'finishing'">
-                                                            <td colspan="5" style="padding: 5.5px; border: 0px;"></td>
-                                                        </tr>
-                                                    </template>
+                                                    <tr class="text-center">
+                                                        <th>Plan</th>
+                                                        <td>{{load_prod.summary['cutting'].daily_plan_target}}</td>
+                                                        <td>{{load_prod.summary['sewing'].daily_plan_target}}</td>
+                                                        <td>{{load_prod.summary['wash'].daily_plan_target}}</td>
+                                                        <td>{{load_prod.summary['finishing'].daily_plan_target}}</td>
+                                                        <td>{{load_prod.summary['shipment'].daily_plan_target}}</td>
+                                                    </tr>
+                                                    <tr class="text-center">
+                                                        <th>Achieve</th>
+                                                        <td>{{load_prod.summary['cutting'].daily_prod_qty}}</td>
+                                                        <td>{{load_prod.summary['sewing'].daily_prod_qty}}</td>
+                                                        <td>{{load_prod.summary['wash'].daily_prod_qty}}</td>
+                                                        <td>{{load_prod.summary['finishing'].daily_prod_qty}}</td>
+                                                        <td>{{load_prod.summary['shipment'].daily_prod_qty}}</td>
+                                                    </tr>
+                                                    <tr class="text-center">
+                                                        <th>Achieve (%)</th>
+                                                        <td>{{calcAchievePercentage(load_prod.summary['cutting'].daily_plan_target,load_prod.summary['cutting'].daily_prod_qty)}}%</td>
+                                                        <td>{{calcAchievePercentage(load_prod.summary['sewing'].daily_plan_target,load_prod.summary['sewing'].daily_prod_qty)}}%</td>
+                                                        <td>{{calcAchievePercentage(load_prod.summary['wash'].daily_plan_target,load_prod.summary['wash'].daily_prod_qty)}}%</td>
+                                                        <td>{{calcAchievePercentage(load_prod.summary['finishing'].daily_plan_target,load_prod.summary['finishing'].daily_prod_qty)}}%</td>
+                                                        <td>{{calcAchievePercentage(load_prod.summary['shipment'].daily_plan_target,load_prod.summary['shipment'].daily_prod_qty)}}%</td>
+                                                    </tr>
                                                 </template>
+                                            </tbody>
+                                        </table>
+                                        <table class="table table-sm table-bordered w-100 mb-1">
+
+                                            <tbody>
+                                                 <tr class="table-info">
+                                                    <th :colspan="Object.keys(floorEffData).length ? (floorEffData?.data.length + 2): 6" class="text-center"><strong>Efficiency</strong></th>
+                                                </tr>
+                                                <template v-if="Object.keys(floorEffData).length === 0 ">
+                                                    <tr><td :colspan="Object.keys(floorEffData).length ? (floorEffData?.data.length + 2): 6" class="text-center">Loading...</td></tr>
+                                                </template>
+                                                <template v-else>
+                                                    <tr class="text-center">
+                                                        <th>Type</th>
+                                                        <th>Efficiency</th>
+                                                        <th v-for="(item,i) in floorEffData.data" :key="i">{{ item.hr_floor_name }}</th>
+                                                    </tr>
+                                                    <tr class="text-center">
+                                                        <th>Plan</th>
+                                                        <td>{{ floorEffData.total_plan_day_eff }}%</td>
+                                                        <td v-for="(item,i) in floorEffData.data" :key="i">{{  item.plan_eff_day }}%</td>
+                                                    </tr>
+                                                    <tr class="text-center">
+                                                        <th>Achieve</th>
+                                                        <td>{{parseFloat(floorEffData.snap_total.line_efficiency) > 0 ? floorEffData.snap_total.line_efficiency : floorEffData.total_day_avg_eff}}%</td>
+                                                        <td v-for="(item,i) in floorEffData.data" :key="i">{{  item.eff_day }}%</td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                        <table class="table table-sm table-bordered w-100 mb-1">
+
+                                            <tbody>
+                                                <tr  class="table-warning"> <th colspan="8" class="text-center">HR</th></tr>
+                                                <template v-if="load_data.loader">
+                                                    <tr> <td colspan="8" class="text-center">Loading...</td></tr>
+                                                </template>
+                                                <template v-else>
+                                                    <tr class="text-center">
+                                                        <th>Type</th>
+                                                        <th>Budget</th>
+                                                        <th>Onroll</th>
+                                                        <th>Present</th>
+                                                        <th>Leave</th>
+                                                        <th>Holiday</th>
+                                                        <th>Absent</th>
+                                                        <th>Absent (%)</th>
+                                                    </tr>
+                                                    <tr class="text-center">
+                                                        <th>Worker</th>
+                                                        <td></td>
+                                                        <td>{{load_data.summary.worker_onroll }}</td>
+                                                        <td>{{load_data.summary.worker_present }}</td>
+                                                        <td>{{load_data.summary.worker_leave }}</td>
+                                                        <td>{{load_data.summary.worker_holiday }}</td>
+                                                        <td>{{load_data.summary.worker_absent }}</td>
+                                                        <td>{{ parseFloat(load_data.summary.worker_onroll) > 0 ? (parseFloat(load_data.summary.worker_absent)/parseFloat(load_data.summary.worker_onroll)*100).toFixed(2) : 0 }}%</td>
+                                                    </tr>
+                                                    <tr class="text-center">
+                                                        <th>Staff</th>
+                                                        <td></td>
+                                                        <td>{{load_data.summary.staff_onroll }}</td>
+                                                        <td>{{load_data.summary.staff_present }}</td>
+                                                        <td>{{load_data.summary.staff_leave }}</td>
+                                                        <td>{{load_data.summary.staff_holiday }}</td>
+                                                        <td>{{load_data.summary.staff_absent }}</td>
+                                                         <td>{{ parseFloat(load_data.summary.staff_onroll) > 0 ? (parseFloat(load_data.summary.staff_absent)/parseFloat(load_data.summary.staff_onroll)*100).toFixed(2) : 0 }}%</td>
+                                                    </tr>
+                                                    <tr class="text-center">
+                                                        <th>Total</th>
+                                                        <td></td>
+                                                        <th>{{load_data.summary.total_onroll }}</th>
+                                                        <th>{{load_data.summary.total_present }}</th>
+                                                        <th>{{load_data.summary.total_leave }}</th>
+                                                        <th>{{load_data.summary.total_holiday }}</th>
+                                                        <th>{{load_data.summary.total_absent }}</th>
+                                                         <th>{{ parseFloat(load_data.summary.total_onroll) > 0 ? (parseFloat(load_data.summary.total_absent)/parseFloat(load_data.summary.total_onroll)*100).toFixed(2) : 0 }}%</th>
+                                                    </tr>
+                                                </template>
+
                                             </tbody>
                                         </table>
                                     </div>
                                 </div>
 
                             </div>
+                            <div class="col-md-6 col-sm-12 col-xs-12" >
+                                <div class="card border">
+                                    <div class="card-header bg-primary py-1">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <strong>Weekly Shipment Target Vs Achieve</strong>
+                                            </div>
+                                            <div class="d-flex">
+                                                <input type="date" class="bg-white form-control mr-3" v-model="shipmentTargetFromDate"  @change="changeShipmentWeekDate()" />
+                                                <input type="date" class="bg-white form-control" v-model="shipmentTargettoDate" @change="changeShipmentWeekDate()" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="card-footer py-2">
+                                        <div class="d-flex justify-content-end align-items-center">
+
+                                            <button type="button" class="btn btn-md btn-outline-primary month-btn"  @click="shipmentMonitoringReportData()">
+                                                <i class="fa fa-truck" aria-hidden="true"></i>
+                                                Shipment Monitoring
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="card-body py-0 table-responsive" style="height:341px;">
+                                        <table class="table table-sm table-bordered w-100 mb-1">
+                                            <thead>
+                                                <tr class="text-center">
+                                                    <th>Buyer</th>
+                                                    <th>Target Qty</th>
+                                                    <th>Ship Qty</th>
+                                                    <th>Balance</th>
+                                                    <th>Percentage</th>
+                                                </tr>
+                                            </thead>
+                                            <template v-if="shipmentTargetAcieveWeek.loader">
+                                                <tr><td colspan="5" class="text-center">...Loading</td></tr>
+                                            </template>
+                                            <template v-else>
+                                                <tr v-for="(buyer,i) in shipmentTargetAcieveWeek.data.buyers" :key="i" class="text-center">
+                                                    <td>{{ buyer.b_name }}</td>
+                                                    <td @click="shipmentTargetAcievePoData('week','target',buyer.b_id)" class="text-primary cursor-pointer">{{ buyer.target }}</td>
+                                                    <td @click="shipmentTargetAcievePoData('week','shipped',buyer.b_id)" class="text-primary cursor-pointer">{{ buyer.shipped }}</td>
+                                                    <td>{{ buyer.balance }}</td>
+                                                    <td>{{ buyer.percentage }}%</td>
+                                                </tr>
+                                                <tr class="text-center">
+                                                    <th>Total</th>
+                                                    <th @click="shipmentTargetAcievePoData('week','target')" class="text-primary cursor-pointer">{{ shipmentTargetAcieveWeek.data.total_target }}</th>
+                                                    <th @click="shipmentTargetAcievePoData('week','shipped')" class="text-primary cursor-pointer">{{ shipmentTargetAcieveWeek.data.total_shipped }}</th>
+                                                    <th>{{ shipmentTargetAcieveWeek.data.total_balance }}</th>
+                                                    <th>{{ shipmentTargetAcieveWeek.data.percentage }}%</th>
+                                                </tr>
+                                            </template>
+                                        </table>
+                                    </div>
+                                </div>
+
+                            </div>
+
                             <!--End :: Buyer Wise Daily Production -->
                             <!--Start :: Production Month Wise Buyer Production -->
                             <div class="col-md-6 col-sm-12 col-xs-12" >
@@ -215,6 +238,13 @@
                                                     This Month
                                                 </button>
 
+
+                                            </div>
+                                            <div class="text-right">
+                                                <button type="button" class="btn btn-md btn-outline-primary ml-3 month-btn" @click="getProductionMonthWiseWeeklyData(3)">
+                                                    <i class="fa fa-calendar" aria-hidden="true"></i>
+                                                    Previous Week
+                                                </button>
                                                 <button type="button" class="btn btn-md btn-outline-primary ml-3 month-btn" @click="getProductionMonthWiseWeeklyData(1)">
                                                     <i class="fa fa-calendar" aria-hidden="true"></i>
                                                     This Week
@@ -223,12 +253,6 @@
                                                 <button type="button" class="btn btn-md btn-outline-primary ml-3 month-btn"  @click="getProductionMonthWiseWeeklyData(2)">
                                                     <i class="fa fa-calendar" aria-hidden="true"></i>
                                                     Next Week
-                                                </button>
-                                            </div>
-                                            <div class="text-right">
-                                                <button type="button" class="btn btn-md btn-outline-primary month-btn"  @click="shipmentMonitoringReportData()">
-                                                    <i class="fa fa-truck" aria-hidden="true"></i>
-                                                    Shipment Monitoring
                                                 </button>
                                             </div>
                                         </div>
@@ -312,8 +336,60 @@
 
                             </div>
                             <!--End :: Production Month Wise Buyer Production -->
+
+                            <div class="col-md-6 col-sm-12 col-xs-12" >
+                                <div class="card border">
+                                    <div class="card-header bg-primary py-1">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <strong>Monthly Shipment Target Vs Achieve</strong>
+                                            </div>
+                                            <div>
+                                                <input type="month" class="bg-white form-control" v-model="shipmentMonth" @change.prevent="shipmentTargetAcieveData('month')" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="card-body table-responsive" style="min-height:190px;">
+                                        <table class="table table-sm table-bordered w-100 mb-1">
+                                            <thead>
+                                                <tr class="text-center">
+                                                    <th>Buyer</th>
+                                                    <th>Target Qty</th>
+                                                    <th>Ship Qty</th>
+                                                    <th>Balance</th>
+                                                    <th>Percentage</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template v-if="shipmentTargetAcieveMonth.loader">
+                                                    <tr><td colspan="5" class="text-center">...Loading</td></tr>
+                                                </template>
+                                                <template v-else>
+                                                    <tr v-for="(buyer,i) in shipmentTargetAcieveMonth.data.buyers" :key="i" class="text-center">
+                                                        <td>{{ buyer.b_name }}</td>
+                                                        <td @click="shipmentTargetAcievePoData('month','target',buyer.b_id)" class="text-primary cursor-pointer">{{ buyer.target }}</td>
+                                                        <td @click="shipmentTargetAcievePoData('month','shipped',buyer.b_id)" class="text-primary cursor-pointer">{{ buyer.shipped }}</td>
+                                                        <td>{{ buyer.balance }}</td>
+                                                        <td>{{ buyer.percentage }}%</td>
+                                                    </tr>
+                                                    <tr class="text-center">
+                                                        <th>Total</th>
+                                                        <th @click="shipmentTargetAcievePoData('month','target')" class="text-primary cursor-pointer">{{ shipmentTargetAcieveMonth.data.total_target }}</th>
+                                                        <th @click="shipmentTargetAcievePoData('month','shipped')" class="text-primary cursor-pointer">{{ shipmentTargetAcieveMonth.data.total_shipped }}</th>
+                                                        <th>{{ shipmentTargetAcieveMonth.data.total_balance }}</th>
+                                                        <th>{{ shipmentTargetAcieveMonth.data.percentage }}%</th>
+                                                    </tr>
+                                                </template>
+
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                            </div>
+
                             <!--Start :: Shipment Date Wise Buyer Production -->
-                            <div class="col-md-6 col-sm-12 col-xs-12">
+                            <div class="col-md-12 col-sm-12 col-xs-12">
                                 <div class="card border">
                                     <div class="card-header bg-primary py-1">
                                         <div class="d-flex justify-content-between align-items-center">
@@ -326,67 +402,62 @@
                                         </div>
                                     </div>
                                     <div class="card-body p-3">
-                                        <div class="panel-body table-responsive p-0">
-                                            <table class="table table-sm table-bordered w-100 mb-1">
-                                                <thead>
-                                                    <tr class="text-center">
-                                                        <th></th>
-                                                        <th>ManPower</th>
-                                                        <th>Avg W. H</th>
-                                                        <th>Plan</th>
-                                                        <th>Achieve</th>
-                                                        <th>Man Hours</th>
-                                                        <th>Achieve SAH</th>
-                                                        <th>
-                                                            <a data-toggle="tooltip" data-placement="top" title="Plan Efficiency (%)" data-original-title="Plan Efficiency (%)">Plan Eff.(%)</a>
-                                                        </th>
-                                                        <th>
-                                                            <a data-toggle="tooltip" data-placement="top" title="Achieve Efficiency (%)" data-original-title="Achieve Efficiency (%)">Ach. Eff.(%)</a>
-                                                        </th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <template  v-if="load_data.loader || eff_data.loader">
-                                                        <tr>
-                                                            <td colspan="9" class="text-center">Loading...</td>
-                                                        </tr>
-                                                    </template>
-                                                    <template v-else>
-                                                        <tr>
-                                                            <td class="text-center"><b>Day</b></td>
-                                                            <td class="text-center">{{ eff_data.summary.daily_number_worker }}</td>
-                                                            <td class="text-center">{{ eff_data.summary.daily_avg_w_h }}</td>
-                                                            <td class="text-center">{{ load_data.summary.sewing.daily_plan_target }}</td>
-                                                            <td class="text-center">{{ load_data.summary.sewing.daily_prod_qty }}</td>
-                                                            <td class="text-center">{{ eff_data.summary.daily_man_hrs }}</td>
-                                                            <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_sah).toFixed(2) }}</td>
-                                                            <td class="text-center">{{ parseFloat(eff_data.summary.daily_plan_eff).toFixed(2) }}%</td>
-                                                            <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_eff).toFixed(2) }}%</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td class="text-center"><b>MTD</b></td>
-                                                            <td class="text-center">{{ eff_data.summary.mtd_number_worker }}</td>
-                                                            <td class="text-center">{{ eff_data.summary.mtd_avg_w_h }}</td>
-                                                            <td class="text-center">{{ load_data.summary.sewing.mtd_plan_target }}</td>
-                                                            <td class="text-center">{{ load_data.summary.sewing.mtd_prod_qty }}</td>
-                                                            <td class="text-center">{{ eff_data.summary.mtd_man_hrs }}</td>
-                                                            <td class="text-center">{{ parseFloat(eff_data.summary.mtd_actual_sah).toFixed(2) }}</td>
-                                                            <td class="text-center">{{ parseFloat(eff_data.summary.mtd_plan_eff).toFixed(2) }}%</td>
-                                                            <td class="text-center">{{ parseFloat(eff_data.summary.mtd_actual_eff).toFixed(2) }}%</td>
-                                                        </tr>
-                                                    </template>
 
-                                                </tbody>
-                                            </table>
-                                        </div>
                                         <div class="row">
-                                            <div class="col-md-7">
-                                                <div class="panel-body border">
-                                                    <div ref="EfficiencyLineChart" style="width: 100%; height: 214px;"></div>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-5 d-flex" style="align-items: center;">
-                                                <div class="panel-body border h-100" v-if="!eff_data.loader" style="    display: flex;flex-direction: column;justify-content: center;">
+
+                                            <div class="col-md-6">
+                                                <table class="table table-sm table-bordered w-100 mb-1">
+                                                    <thead>
+                                                        <tr class="text-center">
+                                                            <th></th>
+                                                            <th>ManPower</th>
+                                                            <th>Avg W. H</th>
+                                                            <th>Plan</th>
+                                                            <th>Achieve</th>
+                                                            <th>Man Hours</th>
+                                                            <th>Achieve SAH</th>
+                                                            <th>
+                                                                <a data-toggle="tooltip" data-placement="top" title="Plan Efficiency (%)" data-original-title="Plan Efficiency (%)">Plan Eff.(%)</a>
+                                                            </th>
+                                                            <th>
+                                                                <a data-toggle="tooltip" data-placement="top" title="Achieve Efficiency (%)" data-original-title="Achieve Efficiency (%)">Ach. Eff.(%)</a>
+                                                            </th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <template  v-if="load_prod.loader || eff_data.loader">
+                                                            <tr>
+                                                                <td colspan="9" class="text-center">Loading...</td>
+                                                            </tr>
+                                                        </template>
+                                                        <template v-else>
+                                                            <tr>
+                                                                <td class="text-center"><b>Day</b></td>
+                                                                <td class="text-center">{{ eff_data.summary.daily_number_worker }}</td>
+                                                                <td class="text-center">{{ eff_data.summary.daily_avg_w_h }}</td>
+                                                                <td class="text-center">{{ load_prod.summary.sewing.daily_plan_target }}</td>
+                                                                <td class="text-center">{{ load_prod.summary.sewing.daily_prod_qty }}</td>
+                                                                <td class="text-center">{{ eff_data.summary.daily_man_hrs }}</td>
+                                                                <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_sah).toFixed(2) }}</td>
+                                                                <td class="text-center">{{ parseFloat(eff_data.summary.daily_plan_eff).toFixed(2) }}%</td>
+                                                                <td class="text-center">{{ parseFloat(eff_data.summary.daily_actual_eff).toFixed(2) }}%</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="text-center"><b>MTD</b></td>
+                                                                <td class="text-center">{{ eff_data.summary.mtd_number_worker }}</td>
+                                                                <td class="text-center">{{ eff_data.summary.mtd_avg_w_h }}</td>
+                                                                <td class="text-center">{{ load_prod.summary.sewing.mtd_plan_target }}</td>
+                                                                <td class="text-center">{{ load_prod.summary.sewing.mtd_prod_qty }}</td>
+                                                                <td class="text-center">{{ eff_data.summary.mtd_man_hrs }}</td>
+                                                                <td class="text-center">{{ parseFloat(eff_data.summary.mtd_actual_sah).toFixed(2) }}</td>
+                                                                <td class="text-center">{{ parseFloat(eff_data.summary.mtd_plan_eff).toFixed(2) }}%</td>
+                                                                <td class="text-center">{{ parseFloat(eff_data.summary.mtd_actual_eff).toFixed(2) }}%</td>
+                                                            </tr>
+                                                        </template>
+
+                                                    </tbody>
+                                                </table>
+                                                 <div class="panel-body border w-50" v-if="!eff_data.loader" style="    display: flex;flex-direction: column;justify-content: center;">
                                                     <div class="top-row">
                                                         <div class="percentage">{{parseFloat(eff_data.summary.daily_actual_eff).toFixed(2)}}%</div>
                                                         <div class="mini-chart">
@@ -412,6 +483,11 @@
                                                     </div>
                                                     </div>
                                             </div>
+                                            <div class="col-md-6">
+                                                <div class="panel-body border">
+                                                    <div ref="EfficiencyLineChart" style="width: 100%; height: 214px;"></div>
+                                                </div>
+                                            </div>
 
                                         </div>
                                     </div>
@@ -419,196 +495,192 @@
 
 
 
-                                <!-- <div class="d-flex justify-content-between align-items-center my-2">
-                                    <div>
-                                        <b style="font-size: 11px;">Based On Shipment</b>
-                                        <span style="font-size: 10px;font-weight: bold;">
-                                            {{ basedOnShipmentDateData.length > 0 ? '(Target Qty : '+numberFormat(basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.po_qty||0),0))+')' : '' }}
-                                        </span>
-                                    </div>
-                                    <div class="d-flex align-items-center">
-                                        <div class="form-group has-float-label mb-0">
-                                            <input type="date" v-model="shipmentFromDate" @change.prevent="getBasedOnShipmentDateData" class="form-control" style="height: 30px;" />
-                                            <label>From Date</label>
-                                        </div>
-                                        <div class="form-group has-float-label mb-0 ml-2">
-                                            <input type="date" v-model="shipmentToDate" @change.prevent="getBasedOnShipmentDateData" class="form-control" style="height: 30px;" />
-                                            <label>To Date</label>
-                                        </div>
-                                    </div>
-                                </div>
-                                <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100">
-                                    <thead>
-                                        <tr>
-                                            <th class="text-center bg-custom text-white">SL</th>
-                                            <th class="text-center bg-custom text-white">Buyer</th>
-                                            <th class="text-center bg-custom text-white">Contract Qty</th>
-                                            <th class="text-center bg-custom text-white">Cutting</th>
-                                            <th class="text-center bg-custom text-white">Sewing</th>
-                                            <th class="text-center bg-custom text-white">Washing</th>
-                                            <th class="text-center bg-custom text-white">Finishing</th>
-                                            <th class="text-center bg-custom text-white">Shipment</th>
-                                            <th class="text-center bg-custom text-white">Balance</th>
-                                        </tr>
-                                    </thead>
 
-                                    <tbody>
-                                        <template  v-if="basedOnShipmentLoader">
-                                            <tr>
-                                                <td colspan="9" class="text-center">Loading...</td>
-                                            </tr>
-                                        </template>
-                                        <template v-else>
-                                            <template v-if="basedOnShipmentDateData.length > 0">
-                                                <tr v-for="(item, index) in basedOnShipmentDateData" :key="index">
-                                                    <td data-label="SL" class="text-center">{{ ++index }}</td>
-                                                    <td data-label="Buyer" class="nowrap text-center">{{ item.b_name }}</td>
-                                                    <td data-label="Contract Qty" class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(2, 0, item.b_id)">{{ item.po_qty }}</td>
-                                                    <td data-label="Cutting" class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(2, 1, item.b_id)">{{ item.cutting }}</td>
-                                                    <td data-label="Sewing" class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(2, 2, item.b_id)">{{ item.sewing }}</td>
-                                                    <td data-label="Washing" class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(2, 9, item.b_id)">{{ item.washing }}</td>
-                                                    <td data-label="Finishing" class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(2, 3, item.b_id)">{{ item.finishing }}</td>
-                                                    <td data-label="Shipment" class="text-center cursor-pointer" @click.prevent="getProductionReportDetails(2, 5, item.b_id)">{{ item.shipment }}</td>
-                                                    <td data-label="Balance" class="text-center cursor-pointer" :class="(item.po_qty - item.shipment) < 0 ? 'text-danger' : ''">{{ item.po_qty - item.shipment }}</td>
-                                                </tr>
-                                                <tr>
-                                                    <td style="vertical-align: bottom;" colspan="2" class="font-weight-bold">Total</td>
-                                                    <td data-label="Contract Qty" style="vertical-align: bottom;" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 0, 0)">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.po_qty||0),0) }}</td>
-                                                    <td data-label="Cutting" style="vertical-align: bottom;" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 1, 0)">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.cutting||0),0) }}</td>
-                                                    <td data-label="Sewing" style="vertical-align: bottom;" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 2, 0)">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.sewing||0),0) }}</td>
-                                                    <td data-label="Washing" style="vertical-align: bottom;" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 9, 0)">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.washing||0),0) }}</td>
-                                                    <td data-label="Finishing" style="vertical-align: bottom;" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 3, 0)">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.finishing||0),0) }}</td>
-                                                    <td data-label="Shipment" style="vertical-align: bottom;" :style="basedOnShipmentDateData.filter(item => parseInt(item.check_production) > 0).reduce((total,b) => parseInt(total)+parseInt(b.shipment||0),0) > 0 && basedOnShipmentDateData.filter(item => parseInt(item.check_production) === 0).reduce((total,b) => parseInt(total)+parseInt(b.shipment||0),0) > 0 ? 'padding:0px;' : ''" class="text-center cursor-pointer font-weight-bold" @click.prevent="getProductionReportDetails(2, 5, 0)">
-                                                        <template v-if="basedOnShipmentDateData.filter(item => parseInt(item.check_production) > 0).reduce((total,b) => parseInt(total)+parseInt(b.shipment||0),0) > 0 && basedOnShipmentDateData.filter(item => parseInt(item.check_production) === 0).reduce((total,b) => parseInt(total)+parseInt(b.shipment||0),0) > 0">
-                                                            <table class="table table-borderless m-0">
-                                                                <tr v-if="basedOnShipmentDateData.filter(item => parseInt(item.check_production) > 0).reduce((total,b) => parseInt(total)+parseInt(b.shipment||0),0) > 0"><td class="text-center" style="font-size:9px;">{{ basedOnShipmentDateData.filter(item => parseInt(item.check_production) > 0).reduce((total,b) => parseInt(total)+parseInt(b.shipment||0),0) }}</td></tr>
-                                                                <tr v-if="basedOnShipmentDateData.filter(item => parseInt(item.check_production) === 0).reduce((total,b) => parseInt(total)+parseInt(b.shipment||0),0) > 0"><td class="text-center" style="font-size:9px;">{{ basedOnShipmentDateData.filter(item => parseInt(item.check_production) === 0).reduce((total,b) => parseInt(total)+parseInt(b.shipment||0),0) }} (OS)</td></tr>
-                                                                <tr><td class="text-center">{{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.shipment||0),0) }}</td></tr>
-                                                            </table>
-                                                        </template>
-                                                        <template v-else>
-                                                            {{ basedOnShipmentDateData.reduce((total,b) => parseInt(total)+parseInt(b.shipment||0),0) }}
-                                                        </template>
-
-                                                    </td>
-                                                    <td data-label="Balance" style="vertical-align: bottom;" class="text-center cursor-pointer font-weight-bold">
-                                                        {{ basedOnShipmentDateData.map(item => parseInt(item.po_qty||0) - parseInt(item.shipment||0)).filter(item => parseFloat(item) > 0).reduce((total,value) => parseInt(total)+parseInt(value||0),0) }}
-                                                    </td>
-                                                </tr>
-                                            </template>
-                                            <template v-else>
-                                                <tr><td colspan="9"></td></tr>
-                                            </template>
-
-                                        </template>
-
-                                    </tbody>
-                                </table> -->
                             </div>
 
                             <!--End :: Shipment Date Wise Buyer Production -->
-                            <!--Start :: Buyer Wise Monthly Production -->
-                            <!-- <div class="col">
-                                <table class="table table-borderless w-100 mb-0">
-                                    <tbody>
-                                        <tr>
-                                            <td style="height:38px;text-align: left;"><b style="font-size: 11px;">Buyer Wise Monthly Production</b></td>
-                                            <td style="height:38px;text-align: right;display: flex;justify-content: end;">
-                                            <button type="button" class="btn btn-sm btn-outline-primary" @click="getBuyerWeeklyData(1)" style="font-size: 10px;font-weight: bold;"><i class="fa fa-calendar-o" aria-hidden="true"></i> This Week</button>
-                                            <button type="button" class="btn btn-sm btn-outline-primary ml-3"  @click="getBuyerWeeklyData(2)" style="font-size: 10px;font-weight: bold;"><i class="fa fa-calendar" aria-hidden="true"></i> Next Week</button>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                                <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100">
-                                    <thead>
-                                        <tr>
-                                            <th class="text-center bg-custom text-white">SL</th>
-                                            <th class="text-center bg-custom text-white">Buyer</th>
-                                            <th class="text-center bg-custom text-white">Cutting</th>
-                                            <th class="text-center bg-custom text-white">Sewing</th>
-                                            <th class="text-center bg-custom text-white">Washing</th>
-                                            <th class="text-center bg-custom text-white">Finishing</th>
-                                            <th class="text-center bg-custom text-white">Shipment</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody v-if="loading">
-                                        <tr>
-                                            <td colspan="7">
-                                                <center>
-                                                    <div class="spinner-border text-primary" role="status">
-                                                        <span class="sr-only">Loading...</span>
-                                                    </div>
-                                                </center>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                    <tbody v-else>
-                                        <template v-if="buyerWiseProductionData && buyerWiseProductionData.length > 0">
-                                            <tr v-for="(item, index) in buyerWiseProductionData" :key="index">
-                                                <td class="text-center">{{ index+1 }}</td>
-                                                <td class="nowrap text-center">{{ item.b_shortname }}</td>
-                                                <td class="text-center cursor-pointer" @click.prevent="getProdDetails(1, item.b_id, item.cutting)">{{ item.cutting }}</td>
-                                                <td class="text-center cursor-pointer" @click.prevent="getProdDetails(2, item.b_id, item.sewing)">{{ item.sewing }}</td>
-                                                <td class="text-center cursor-pointer" @click.prevent="getProdDetails(9, item.b_id, item.washing)">{{ item.washing }}</td>
-                                                <td class="text-center cursor-pointer" @click.prevent="getProdDetails(3, item.b_id, item.finishing)">{{ item.finishing }}</td>
-                                                <td class="text-center cursor-pointer" @click.prevent="getProdDetails(5, item.b_id, item.shipment)">{{ item.shipment }}</td>
-                                            </tr>
-                                            <tr>
-                                                <td colspan="2" class="font-weight-bold">Total</td>
-                                                <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProdDetails(1, 0, sumOfColumn('cutting'))">{{ sumOfColumn('cutting') }}</td>
-                                                <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProdDetails(2, 0, sumOfColumn('sewing'))">{{ sumOfColumn('sewing') }}</td>
-                                                <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProdDetails(9, 0, sumOfColumn('washing'))">{{ sumOfColumn('washing') }}</td>
-                                                <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProdDetails(3, 0, sumOfColumn('finishing'))">{{ sumOfColumn('finishing') }}</td>
-                                                <td class="text-center cursor-pointer font-weight-bold" @click.prevent="getProdDetails(5, 0, sumOfColumn('shipment'))">{{ sumOfColumn('shipment') }}</td>
-                                            </tr>
-                                        </template>
-                                        <template v-else>
-                                            <tr>
-                                                <td colspan="7" class="text-center">No data found</td>
-                                            </tr>
-                                        </template>
-                                    </tbody>
-                                </table>
-                            </div> -->
-                            <!--End :: Buyer Wise Monthly Production -->
 
+                             <div class="col-md-12">
+                                <div class="row">
+                                    <div class="col pl-2 pr-1">
+                                        <!-- <div class="panel bg-success-subtle mb-0"><div class="panel-heading text-primary"><h4 class="text-white text-center">Human Resource </h4></div></div> -->
+                                        <div class="panel mb-1 mt-2">
+                                            <div class="panel-heading nav-year-heading flex items-baseline gap-x-5 bg-primary text-center">
+                                                <div class="bg-stroke block h-px flex-1"></div>
+                                                <h4 class="font-bold text-balance text-2xl text-white text-uppercase fwb">Human Resource</h4>
+                                                <div class="bg-stroke block h-px flex-1"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-3 p-2">
+                                        <div class="panel mb-0">
+                                            <!-- <div class="panel-heading"><h4 class="">Human Resource </h4></div> -->
+                                            <div class="panel-body table-responsive">
+                                                <div class="position-relative">
+                                                    <table class="table table-sm table-bordered w-100 mb-1">
+                                                        <thead class="table-dark">
+                                                            <tr>
+                                                                <th class="text-center text-white"></th>
+                                                                <th class="text-center text-white">Total</th>
+                                                                <th nowrap class="text-center text-white">Worker</th>
+                                                                <th nowrap class="text-center text-white">Staff</th>
+
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr>
+                                                                <td class="text-center table-active">Budget</td>
+                                                                <td class="text-center"></td>
+                                                                <td class="text-center"></td>
+                                                                <td class="text-center"></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="text-center table-active">OnRoll</td>
+                                                                <td class="text-center">{{ load_data.summary.total_onroll }}</td>
+                                                                <td class="text-center">{{ load_data.summary.worker_onroll }}</td>
+                                                                <td class="text-center">{{ load_data.summary.staff_onroll }}</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td nowrap class="text-center table-active">Present</td>
+                                                                <td class="text-center">{{ load_data.summary.total_present }}</td>
+                                                                <td class="text-center">{{ load_data.summary.worker_present }}</td>
+                                                                <td class="text-center">{{ load_data.summary.staff_present }}</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td nowrap class="text-center table-active">Absent</td>
+                                                                <td class="text-center">{{ load_data.summary.total_absent }}</td>
+                                                                <td class="text-center">{{ load_data.summary.worker_absent }}</td>
+                                                                <td class="text-center">{{ load_data.summary.staff_absent }}</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td nowrap class="text-center table-active">Leave</td>
+                                                                <td class="text-center">{{ load_data.summary.total_leave }}</td>
+                                                                <td class="text-center">{{ load_data.summary.worker_leave }}</td>
+                                                                <td class="text-center">{{ load_data.summary.staff_leave }}</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td nowrap class="text-center table-active">Holiday</td>
+                                                                <td class="text-center">{{ load_data.summary.total_holiday }}</td>
+                                                                <td class="text-center">{{ load_data.summary.worker_holiday }}</td>
+                                                                <td class="text-center">{{ load_data.summary.staff_holiday }}</td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                    <table class="table table-sm table-bordered w-100 mb-1">
+                                                        <tr>
+                                                            <td>
+                                                                <a @click="hrReportModal=true" class="btn btn-sm btn-primary">Details Report</a>
+                                                            </td>
+                                                            <td colspan="2" class="text-center">
+                                                                <h4 class="text-success">MMR - {{ load_data.summary.mmr }}</h4>
+                                                            </td>
+                                                        </tr>
+                                                    </table>
+                                                    <table class="table table-sm table-bordered w-100 mb-1">
+                                                        <thead class="table-dark">
+                                                            <tr>
+                                                                <th class="text-center text-white">OverTime</th>
+                                                                <th class="text-center text-white">Plan</th>
+                                                                <th nowrap class="text-center text-white">Actual</th>
+                                                                <th nowrap class="text-center text-white">OT Diff.</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr>
+                                                                <td class="text-center table-active">Day</td>
+                                                                <td class="text-center">{{ parseFloat(load_data.summary.day_avg_ot_plan).toFixed(2) }}</td>
+                                                                <td class="text-center">{{ parseFloat(load_data.summary.day_avg_ot_achive).toFixed(2) }}</td>
+                                                                <td class="text-center">
+                                                                    <b :class="getShortfallClass(parseInt(load_data.summary.day_avg_ot_achive)-parseInt(load_data.summary.day_avg_ot_plan))">
+                                                                        {{ parseFloat(Math.abs(load_data.summary.day_avg_ot_plan - load_data.summary.day_avg_ot_achive)).toFixed(2) }}
+                                                                        <!-- {{ parseFloat(load_data.summary.day_var_ot_hour).toFixed(2) }} -->
+
+                                                                    </b>
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="text-center table-active">MTD</td>
+                                                                <td class="text-center">{{ parseFloat(load_data.summary.mtd_avg_ot_plan).toFixed(2) }}</td>
+                                                                <td class="text-center">{{ parseFloat(load_data.summary.mtd_avg_ot_achive).toFixed(2) }}</td>
+                                                                <td class="text-center">
+                                                                    <b :class="getShortfallClass(parseInt(load_data.summary.mtd_avg_ot_achive)-parseInt(load_data.summary.mtd_avg_ot_plan))">
+                                                                        {{ parseFloat(Math.abs(load_data.summary.mtd_avg_ot_plan - load_data.summary.mtd_avg_ot_achive)).toFixed(2) }}
+                                                                        <!-- {{ parseFloat(load_data.summary.mtd_var_ot_hour).toFixed(2) }} -->
+                                                                    </b>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                                <div v-if="load_data.loader" class="overlay"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-7 position-relative p-2">
+                                        <div class="row">
+                                            <div class="col-sm-7 p-1">
+                                                <div class="panel mb-0">
+                                                    <div class="panel-body">
+                                                        <div v-if="load_data.date_wise_ot !== null" ref="otLineChart" style="width: 100%; height: 330px;"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-5 p-1">
+                                                <div class="panel mb-0">
+                                                    <div class="panel-body">
+                                                        <div v-if="load_data.date_wise_ot !== null" ref="otSectionLineChart" style="width: 100%; height: 330px;"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div v-if="load_data.loader" class="overlay"></div>
+                                    </div>
+                                    <div class="col-sm-2 p-2">
+                                        <div class="panel mb-0">
+                                            <!-- <div class="panel-heading"><h4 class="">Day Wise Absent </h4></div> -->
+                                            <div class="panel-body position-relative">
+                                                <div style="width: 100%; height: 330px; overflow: auto;">
+                                                    <table class="table table-sm table-bordered w-100 mb-1">
+                                                        <thead class="table-dark">
+                                                            <tr class="sticky-head-dark">
+                                                                <th class="text-center text-white">Date</th>
+                                                                <th class="text-center text-white">Absent</th>
+                                                                <th nowrap class="text-center text-white">Absent(%)</th>
+
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <template v-for="(abs, k) in load_absent_data.date_wise_absent_summary">
+                                                                <tr>
+                                                                    <td nowrap class="text-center table-active">{{ k }}</td>
+                                                                    <td class="text-center">{{ abs.absent_count }}</td>
+                                                                    <td class="text-center">{{ parseFloat(abs.absent_percent).toFixed(2) }}%</td>
+                                                                </tr>
+                                                            </template>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                            <div v-if="load_absent_data.loader" class="overlay"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="col-md-12">
+
+            <!-- <div class="col-md-12">
                 <div class="panel iq-card-block iq-card-stretch iq-card-height" style="height: calc(100% - 10px);">
                     <div class="panel-heading d-flex justify-content-between">
                         <h6>Efficiency</h6>
                     </div>
                     <div class="panel-body">
                         <div class="row">
-
-                            <!-- <div class="col-md-2">
-
-                                <div class="d-block justify-content-between align-items-center ml-3 my-2">
-                                    <div class="text-center">
-                                        <strong>Daily Plan vs Achieved Efficiency</strong>
-                                    </div>
-                                    <div class="text-center">
-                                        <p class="rounded border text-center">
-                                            <input type="date" v-model="dailyDate" @change="handleDateChange" />
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div v-if="thirdLoading">
-                                    <center>
-                                        <div class="spinner-border text-primary" role="status">
-                                            <span class="sr-only">Loading...</span>
-                                        </div>
-                                    </center>
-                                </div>
-
-                                <div ref="EfficiencyPieChart" style="width: 100%; height: 257px;"></div>
-
-                            </div> -->
                             <div class="col-md-12">
 
                                 <div class="d-flex justify-content-between align-items-center ml-3 my-2">
@@ -636,8 +708,8 @@
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="col-md-12">
+            </div> -->
+            <!-- <div class="col-md-12">
                 <div class="panel iq-card-block iq-card-stretch iq-card-height" style="height: calc(100% - 10px);">
                     <div class="panel-heading d-flex justify-content-between">
                         <h6>Manpower</h6>
@@ -649,7 +721,7 @@
                                     <span>Daily Attendance</span>
                                     <input type="date" v-model="dailyDateMp" @change="getManpowerData" class="float-right" />
                                 </p>
-                                <!-- <div style="overflow: auto;"> -->
+
                                 <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100">
                                     <thead>
                                         <tr>
@@ -715,12 +787,12 @@
                                         </tr>
                                     </tbody>
                                 </table>
-                                <!-- </div> -->
+
                                 <p class="justify-content-between">
                                     <span>Dept wise Daily Attendance</span>
                                     <input type="date" v-model="dailyDateDept" @change="getDeptAttnData" class="float-right" />
                                 </p>
-                                <!-- <div style="overflow: auto;"> -->
+
                                 <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100">
                                     <thead>
                                         <tr>
@@ -782,7 +854,7 @@
                                         </tr>
                                     </tbody>
                                 </table>
-                                <!-- </div> -->
+
                                 <p class="justify-content-between">
                                     <span>Dept wise Daily OT Hour</span>
                                     <input type="date" v-model="dailyDateOT" @change="getOTData" class="float-right" />
@@ -854,7 +926,7 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> -->
             <!-- <div class="col-md-6 mbm-erp">
                 <div class="panel iq-card-block iq-card-stretch iq-card-height" style="height: calc(100% - 10px);">
                     <div class="panel-heading d-flex justify-content-between">
@@ -1319,10 +1391,83 @@
                 </div>
             </div>
         </div>
+        <div v-if="shipmentTargetPoModal" id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:95% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <a class="view prev_btn-job" @click="shipmentTargetPoModal = false" data-toggle="tooltip" data-dismiss="modal"
+                            data-placement="top" title="" data-original-title="Back to List">
+                            <i class="las la-chevron-left"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title capitalize w-100" id="modal-title-right">{{ shipmentPoData.type === 'month' ? 'Monthly' : 'Weekly' }} Shipment Target VS Achieve</h5>
+
+                    </div>
+                    <div class="modal-body">
+                        <div class="col-md-12 px-0">
+
+
+                            <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100 custom-modal-table mb-0 floor-wise production-dashboard-table-responsive">
+                                <thead>
+                                    <tr class="sticky-head">
+                                        <th class="bg-primary text-white">Sl</th>
+                                        <th class="bg-primary text-white">Buyer</th>
+                                        <th class="bg-primary text-white">Style</th>
+                                        <th class="bg-primary text-white">Order No</th>
+                                        <th class="bg-primary text-white">PO No</th>
+                                        <th class="bg-primary text-white">Country</th>
+                                        <th class="bg-primary text-white">Color</th>
+                                        <th class="bg-primary text-white">PO Ex-Fty</th>
+                                        <th class="bg-primary text-white">PO Qty</th>
+
+                                        <template v-if="shipmentPoData.category === 'shipped'">
+                                            <th class="bg-primary text-white">Shipped Qty</th>
+                                            <th class="bg-primary text-white">Challan No</th>
+                                        </template>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template v-if="Object.keys(shipmentPoData.values).length">
+                                        <tr class="text-center">
+                                            <th colspan="8" class="text-right">Total</th>
+                                            <th>{{(shipmentPoData.values[(shipmentPoData.category === 'target') ? 'target_po' : 'shipped_po']).reduce((total,{po_qty}) => parseInt(total)+parseInt(po_qty||0),0)}}</th>
+                                            <template v-if="shipmentPoData.category === 'shipped'">
+                                            <th>{{(shipmentPoData.values[(shipmentPoData.category === 'target') ? 'target_po' : 'shipped_po']).reduce((total,{shipped_qty}) => parseInt(total)+parseInt(shipped_qty||0),0)}}</th>
+                                            <th></th>
+                                            </template>
+                                        </tr>
+                                        <tr v-for="(po,i) in shipmentPoData.values[(shipmentPoData.category === 'target') ? 'target_po' : 'shipped_po']" :key="i">
+                                            <td class="text-center">{{i+1}}</td>
+                                            <td class="text-center">{{buyers.find(b => parseInt(b.b_id) === parseInt(po.buyer_id))?.b_shortname}}</td>
+                                            <td class="text-left">{{po.stl_no}}</td>
+                                            <td class="text-center">{{po.order_code}}</td>
+                                            <td class="text-center">{{po.po_no}}</td>
+                                            <td class="text-center">{{po.cnt_name}}</td>
+                                            <td class="text-center">{{po.clr_name}}</td>
+                                            <td class="text-center">{{po.po_ex_fty}}</td>
+                                            <td class="text-center">{{po.po_qty}}</td>
+
+                                            <template v-if="shipmentPoData.category === 'shipped'">
+                                                <td class="text-center">{{po.shipped_qty}}</td>
+                                                <td class="text-center">{{po.challan_no}}</td>
+                                            </template>
+                                        </tr>
+                                    </template>
+                                    <template v-else>
+                                        <tr><td :colspan="shipmentPoData.category === 'target' ? 9 : 11" class="text-center"><i class="fa fa-spinner fa-spin"></i></td></tr>
+                                    </template>
+                                </tbody>
+
+                            </table>
+                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
         <BuyerWeeklyDataModal v-if="buyerWeeklyModal" :item="buyerWeeklyData" :type="buyerWeeklyModalType" @hideModal="buyerWeeklyModal = false" />
         <ProductionDetailsModal v-if="productionDetailsModal" :production_data="productionDetailsData" :type="productionDetailsType" @hideModal="productionDetailsModal = false" />
         <ProductionMonthWiseWeeklyDataModal v-if="productionMonthWeeklyDetailsModal" :production_data="productionMonthWeeklyDetails" :type="productionMonthWeeklyDetailsType" @hideModal="productionMonthWeeklyDetailsModal = false" />
         <ShipmentMonitoringReport v-if="shipmentMonitoring" :search_data="shipmentMonitoringSearchParams" @hideModal="shipmentMonitoring = false" />
+        <HrAttDetails v-if="hrReportModal" :fields="{report_date:previous_date,unit:[selectedUnit]}" @hideModal="hrReportModal = false" />
     </div>
 </template>
 <script>
@@ -1336,6 +1481,7 @@ import ProductionDetailsModal from './ProductionDetailsModal.vue';
 import ProductionMonthWiseWeeklyDataModal from './ProductionMonthWiseWeeklyDataModal.vue';
 import moment from 'moment-timezone';
 import ShipmentMonitoringReport from './ShipmentMonitoringReport.vue';
+import HrAttDetails from "../Report/HrAttDetails.vue";
 
 function makeProductionDashboardTablesResponsive() {
         const tables = document.querySelectorAll('.production-dashboard-table-responsive'); // Select all tables
@@ -1361,7 +1507,7 @@ export default {
     props: ['daily_block', 'weekly_data', 'monthly_effi_data', 'cunit', 'unit_wise_daily_production_target',
     'unit_wise_daily_production_achieved','units_shipment', 'date_wise_prod','current_month','date','previous_date','buyers'],
     components:{
-        BuyerWeeklyDataModal,ProductionDetailsModal,ProductionMonthWiseWeeklyDataModal,ShipmentMonitoringReport
+        BuyerWeeklyDataModal,ProductionDetailsModal,ProductionMonthWiseWeeklyDataModal,ShipmentMonitoringReport,HrAttDetails
     },
     data() {
         const today = new Date();
@@ -1370,11 +1516,42 @@ export default {
         const year = today.getFullYear();
         const month = today.getMonth() + 1;
         const currentMonth = `${year}-${month.toString().padStart(2, '0')}`;
+
         return {
-            load_data: {
+            url: window.location.origin,
+            shipmentWeek:null,
+            shipmentMonth:null,
+            shipmentTargetFromDate:null,
+            shipmentTargettoDate:null,
+            shipmentTargetAcieveWeek:{
+                loader:false,
+                data:[]
+            },
+            shipmentTargetAcieveMonth:{
+                loader:false,
+                data:[]
+            },
+            floorEffData:{},
+            load_prod: {
                 loader: false,
                 data: {},
                 summary: {}
+            },
+            load_data: {
+                loader: true,
+                data: {},
+                summary: {},
+                date_wise_ot: {},
+                section_wise_ot: {},
+                date_wise_ot_summary: {},
+                section_wise_ot_summary: {},
+                date_wise_absent: {},
+                date_wise_absent_summary: {},
+            },
+            load_absent_data: {
+                loader: true,
+                date_wise_absent: {},
+                date_wise_absent_summary: {},
             },
             eff_data: {
                 loader: false,
@@ -1472,6 +1649,14 @@ export default {
                 'CEIL',
                 'AQL',
             ],
+            shipmentPoData:{
+                loader:false,
+                type:null,
+                category:null,
+                values:[]
+            },
+            shipmentTargetPoModal:false,
+            hrReportModal: false,
             firstLoading: false,
             secondLoading: false,
             thirdLoading: false,
@@ -1552,26 +1737,47 @@ export default {
         this.shipmentFromDate = this.date.monthStartDate;
         this.shipmentToDate = this.date.monthEndDate;
         this.previous_date = this.previous_date;
+        this.shipmentMonth = moment().format('YYYY-MM');
+        const today = moment();
+        const startOfWeek = today.clone().day(today.day() >= 4 ? 4 : -3);
+        const endOfWeek = startOfWeek.clone().add(6, 'days');
+        this.shipmentTargetFromDate = startOfWeek.format('YYYY-MM-DD');
+        this.shipmentTargettoDate = endOfWeek.format('YYYY-MM-DD');
+
         // this.eff_date = this.previous_date;
         this.dailyProductionReport();
+        this.getfloorEffData();
+        this.shipmentTargetAcieveData('week');
+        this.shipmentTargetAcieveData('month');
         this.getBasedOnProductionMonthData();
+        this.loadHr();
+        this.loadAbsent();
         // this.getBasedOnShipmentDateData();
         this.loadEffData();
+
         // this.getMonthlyData();
         // this.getDailyEfficiency();
-        this.getMonthlyEfficiency();
-        this.getManpowerData();
-        this.getDeptAttnData();
-        this.getOTData();
+        // this.getMonthlyEfficiency();
+        // this.getManpowerData();
+        // this.getDeptAttnData();
+        // this.getOTData();
 
     },
     mounted() {
         //this.pieChart();
-        this.barChart(this.barChartData);
+        // this.barChart(this.barChartData);
         // this.lineChartMonthly(this.lineChartDataMonthly);
         this.lineChartMonthlyEffi(this.lineChartDataMonthlyEffi);
     },
     methods: {
+
+        changeShipmentWeekDate()
+        {
+            if(this.shipmentTargetFromDate && this.shipmentTargettoDate)
+            {
+                this.shipmentTargetAcieveData('week');
+            }
+        },
         shipmentMonitoringReportData()
         {
             this.shipmentMonitoringSearchParams = {
@@ -1603,6 +1809,7 @@ export default {
                 po_to_ex_fty:''
             };
         },
+
         getDailyProdDetails(opr_id, b_id, value){
             if(value > 0){
                 this.modalLoading = true;
@@ -1837,13 +2044,18 @@ export default {
              this.loadEffData();
             // this.getBasedOnShipmentDateData();
             this.getDailyProductionTargets();
-            this.getWeeklyData();
+            this.getfloorEffData();
+            this.shipmentTargetAcieveData('week');
+            this.shipmentTargetAcieveData('month');
+            this.loadHr();
+            this.loadAbsent();
+            //this.getWeeklyData();
             // this.getMonthlyData();
             // this.getDailyEfficiency();
-            this.getMonthlyEfficiency();
-            this.getManpowerData();
-            this.getDeptAttnData();
-            this.getOTData();
+            // this.getMonthlyEfficiency();
+            // this.getManpowerData();
+            // this.getDeptAttnData();
+            // this.getOTData();
         },
         handleWeekChange(e) {
             e.preventDefault();
@@ -1891,6 +2103,7 @@ export default {
             this.weekEndDate = friday.toISOString().split('T')[0];
             this.getWeeklyData();
         },
+
         formatDate(date) {
             const year = date.getFullYear();
             const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -2804,45 +3017,47 @@ export default {
                     this.firstLoading = false;
                 });
         },
-        async dailyProductionReport()
+        async getfloorEffData()
         {
-            // this.firstLoading = true;
-            // axios.get('/production', {
-            //     params: {
-            //         dailyDate: this.previous_date,
-            //         unit_id: this.selectedUnit,
-            //         changed_date_status:'yes'
-            //     }
-            // })
-            //     .then(response => {
-            //         this.pieChartData[0].value = response.data.target || "0";
-            //         this.pieChartData[1].value = response.data.achieved || "0";
-            //         this.pieChartData[2].value = response.data.plan || "0";
-            //         // this.pieChart();
-            //         this.modalData = response.data;
-            //         this.firstLoading = false;
-            //         this.date_wise_prod = response.data.prod_data // develop
-            //         this.dailyDate = response.data.previousDate;
-            //         this.previous_date = response.data.previousDate;
-            //     })
-            //     .catch(error => {
-            //         console.error('API error:', error);
-            //         this.firstLoading = false;
-            //     });
+
+            const fields = {
+                production_date: this.previous_date,
+                unit_id: [this.selectedUnit]
+            };
+            this.floorEffData = {};
+            await axios.get(`/ind_eng/top_sheet_data?${$.param(fields)}`)
+                                    .then(res => {
+                                        this.floorEffData = Object.values(res.data).map(item => {
+                                            // console.log(item)
+                                            item.data = item.value ? Object.values(item.value) : [];
+                                            item.summary = item.summary;
+                                            item.snap_total = item.snapshot_total;
+                                            return item;
+                                        })[0];
+                                        console.log( this.floorEffData);
+                                    });
+        },
+        async loadHr() {
             const fields = {
                 report_date: this.previous_date,
                 unit: [this.selectedUnit]
             }
             this.load_data.loader = true;
-            await axios.get('/production/overall-prod-data', {
+            await axios.get(this.url+'/production/overall-hr-data', {
                 params: fields
             })
             .then(response => {
                 if(response.data.type === 'success'){
-                    this.load_data.data = response.data.data.values;
+                    this.load_data.data = response.data.values;
+                    this.load_data.date_wise_ot = response.data.date_ot;
+                    this.load_data.section_wise_ot = response.data.section_ot;
+                    // this.load_data.date_wise_absent = response.data.date_absent;
                     this.loadUnitLoadWiseData();
+                    setTimeout(() => {
+                      this.otLineChart();
+                      this.otSectionLineChart();
+                    }, 1000);
                     this.load_data.loader = false;
-                    this.pageLoader = false;
                 }else{
                     console.log(response.data.type);
                 }
@@ -2851,9 +3066,160 @@ export default {
                 this.load_data.loader = false;
             })
         },
-        loadUnitLoadWiseData() {
+        async loadAbsent() {
+            const fields = {
+                report_date: this.previous_date,
+                unit: [this.selectedUnit]
+            }
+            this.load_absent_data.loader = true;
+            await axios.get(this.url+'/production/overall-hr-absent-data', {
+                params: fields
+            })
+            .then(response => {
+                if(response.data.type === 'success'){
+                    this.load_absent_data.date_wise_absent = response.data.data;
+                    this.loadUnitAbsentLoadWiseData();
+                    this.load_absent_data.loader = false;
+                }else{
+                    console.log(response.data.type);
+                }
+            })
+            .finally(error => {
+                this.load_absent_data.loader = false;
+            })
+        },
+        async shipmentTargetAcievePoData(type,category,b_id=null)
+        {
+            this.shipmentTargetPoModal = true;
+            this.shipmentPoData.loader = true;
+            this.shipmentPoData.category = category;
+            this.shipmentPoData.type = type;
+            this.shipmentPoData.values = {};
+            let fields = {};
+            fields.unit_id = this.selectedUnit;
+            fields.b_id = b_id;
+            if(type === 'month')
+            {
+                fields.production_month = this.shipmentMonth;
+            }else{
+                fields.from_date = this.shipmentTargetFromDate;
+                fields.to_date = this.shipmentTargettoDate;
+            }
+
+            await axios.get('/production/shipment-target-achieve-po-data', {
+                params: fields
+            })
+            .then(response => {
+                 this.shipmentPoData.values = response.data;
+                 this.shipmentPoData.loader = false;
+            });
+        },
+        async shipmentTargetAcieveData(type)
+        {
+            let fields = {};
+            if(type === 'month')
+            {
+                fields.production_month = this.shipmentMonth;
+                fields.unit_id = this.selectedUnit;
+                this.shipmentTargetAcieveMonth.loader = true;
+            }else{
+                fields.unit_id = this.selectedUnit;
+                fields.from_date = this.shipmentTargetFromDate;
+                fields.to_date = this.shipmentTargettoDate;
+                this.shipmentTargetAcieveWeek.loader = true;
+            }
+
+
+            await axios.get('/production/shipment-target-achieve-data', {
+                params: fields
+            })
+            .then(response => {
+                 if(type === 'month')
+                {
+                    this.shipmentTargetAcieveMonth.data = response.data;
+                    this.shipmentTargetAcieveMonth.loader = false;
+                }else{
+                    this.shipmentTargetAcieveWeek.data = response.data;
+                    this.shipmentTargetAcieveWeek.loader = false;
+                }
+            });
+
+        },
+        async dailyProductionReport()
+        {
+            const fields = {
+                report_date: this.previous_date,
+                unit: [this.selectedUnit]
+            }
+            this.load_prod.loader = true;
+            await axios.get('/production/overall-production-data', {
+                params: fields
+            })
+            .then(response => {
+                if(response.data.type === 'success'){
+                    this.load_prod.data = response.data.data.values;
+                    this.loadUnitProdLoadWiseData();
+                    this.load_prod.loader = false;
+                    this.pageLoader = false;
+                }else{
+                    console.log(response.data.type);
+                }
+            })
+            .finally(error => {
+                this.load_prod.loader = false;
+            })
+        },
+
+        loadUnitProdLoadWiseData() {
             const unit = [this.selectedUnit];
             if (unit.length > 0) {
+                this.load_prod.summary = {};
+
+                unit.forEach(unit => {
+                    const unitData = this.load_prod.data[unit] || {};
+
+                    Object.keys(unitData).forEach(key => {
+                        const item = unitData[key];
+                        if (typeof item === 'object' && item !== null && !Array.isArray(item)) {
+                            if (!this.load_prod.summary[key]) {
+                                this.load_prod.summary[key] = {};
+                            }
+
+                            Object.keys(item).forEach(subKey => {
+                                const subItem = item[subKey];
+                                if (typeof subItem === 'object' && subItem !== null && !Array.isArray(subItem)) {
+                                    if (!this.load_prod.summary[key][subKey]) {
+                                        this.load_prod.summary[key][subKey] = {};
+                                    }
+
+                                    Object.keys(subItem).forEach(innerKey => {
+                                        const value = parseFloat(subItem[innerKey]) || 0;
+                                        this.load_prod.summary[key][subKey][innerKey] =
+                                            (this.load_prod.summary[key][subKey][innerKey] || 0) + value;
+                                    });
+                                } else {
+                                    const value = parseFloat(subItem) || 0;
+                                    this.load_prod.summary[key][subKey] =
+                                        (this.load_prod.summary[key][subKey] || 0) + value;
+                                }
+                            });
+
+                        } else {
+                            const value = parseFloat(item) || 0;
+                            this.load_prod.summary[key] = (this.load_prod.summary[key] || 0) + value;
+                        }
+                    });
+                });
+
+                if (this.load_prod.summary.mmr > 0 && unit.length > 1) {
+                    this.load_prod.summary.mmr = parseFloat(this.load_prod.summary.mmr / unit.length).toFixed(2);
+                }
+            }
+        },
+        loadUnitLoadWiseData() {
+             const unit = [this.selectedUnit];
+            if (unit.length > 0) {
+
                 this.load_data.summary = {};
 
                 unit.forEach(unit => {
@@ -2891,11 +3257,348 @@ export default {
                         }
                     });
                 });
-
-                if (this.load_data.summary.mmr > 0 && unit.length > 1) {
-                    this.load_data.summary.mmr = parseFloat(this.load_data.summary.mmr / unit.length).toFixed(2);
+                const validUnits = unit.filter(v => v !== undefined && v !== 8);
+                if (this.load_data.summary.mmr > 0 && validUnits.length > 1) {
+                    this.load_data.summary.mmr = parseFloat(this.load_data.summary.mmr / validUnits.length).toFixed(2);
+                }
+                if (this.load_data.summary.day_var_ot_hour > 0 && unit.length > 1) {
+                    this.load_data.summary.day_var_ot_hour = parseFloat(this.load_data.summary.day_var_ot_hour / unit.length).toFixed(2);
+                }
+                if (this.load_data.summary.mtd_var_ot_hour > 0 && unit.length > 1) {
+                    this.load_data.summary.mtd_var_ot_hour = parseFloat(this.load_data.summary.mtd_var_ot_hour / unit.length).toFixed(2);
+                }
+                if (this.load_data.summary.day_avg_ot_achive > 0 && unit.length > 1) {
+                    this.load_data.summary.day_avg_ot_achive = parseFloat(this.load_data.summary.day_avg_ot_achive / unit.length).toFixed(2);
+                }
+                if (this.load_data.summary.day_avg_ot_plan > 0 && unit.length > 1) {
+                    this.load_data.summary.day_avg_ot_plan = parseFloat(this.load_data.summary.day_avg_ot_plan / unit.length).toFixed(2);
+                }
+                if (this.load_data.summary.mtd_avg_ot_achive > 0 && unit.length > 1) {
+                    this.load_data.summary.mtd_avg_ot_achive = parseFloat(this.load_data.summary.mtd_avg_ot_achive / unit.length).toFixed(2);
+                }
+                if (this.load_data.summary.mtd_avg_ot_plan > 0 && unit.length > 1) {
+                    this.load_data.summary.mtd_avg_ot_plan = parseFloat(this.load_data.summary.mtd_avg_ot_plan / unit.length).toFixed(2);
                 }
             }
+        },
+        loadUnitAbsentLoadWiseData() {
+            const unit = [this.selectedUnit];
+            if (unit.length > 0) {
+
+                // absent count
+                this.load_absent_data.date_wise_absent_summary = {};
+                Object.keys(this.load_absent_data.date_wise_absent).forEach(date => {
+                  if (!this.load_absent_data.date_wise_absent_summary[date]) {
+                    this.load_absent_data.date_wise_absent_summary[date] = { absent_count: 0, absent_percent: 0 };
+                  }
+
+                  unit.forEach(unit => {
+                    const unitData = this.load_absent_data.date_wise_absent[date][unit] || {};
+                    this.load_absent_data.date_wise_absent_summary[date].absent_count += unitData.absent_count || 0;
+                    this.load_absent_data.date_wise_absent_summary[date].absent_percent += unitData.absent_percent || 0;
+                  });
+
+                  const unitCount = unit.length;
+                  if (unitCount > 0) {
+                    this.load_absent_data.date_wise_absent_summary[date].absent_percent = parseFloat(
+                      (this.load_absent_data.date_wise_absent_summary[date].absent_percent / unitCount).toFixed(2)
+                    );
+                  }
+                });
+
+            }
+        },
+        otLineChart() {
+            const unit = [this.selectedUnit];
+            const otChartContainer = this.$refs.otLineChart;
+            if (!otChartContainer) return;
+            if (this.otChart) {
+              this.otChart.dispose();
+            }
+            const chart = echarts.init(otChartContainer);
+
+            this.load_data.date_wise_ot_summary = {};
+
+            Object.keys(this.load_data.date_wise_ot).forEach(date => {
+              if (!this.load_data.date_wise_ot_summary[date]) {
+                this.load_data.date_wise_ot_summary[date] = { plan_avg_ot: 0, achieve_avg_ot: 0 };
+              }
+
+              unit.forEach(unit => {
+                const unitData = this.load_data.date_wise_ot[date][unit] || {};
+                this.load_data.date_wise_ot_summary[date].plan_avg_ot += parseFloat(unitData.plan_avg_ot) || 0;
+                this.load_data.date_wise_ot_summary[date].achieve_avg_ot += parseFloat(unitData.achieve_avg_ot) || 0;
+              });
+
+              const unitCount = unit.length;
+              if (unitCount > 0) {
+                this.load_data.date_wise_ot_summary[date].plan_avg_ot = parseFloat(
+                  (this.load_data.date_wise_ot_summary[date].plan_avg_ot / unitCount).toFixed(2)
+                );
+                this.load_data.date_wise_ot_summary[date].achieve_avg_ot = parseFloat(
+                  (this.load_data.date_wise_ot_summary[date].achieve_avg_ot / unitCount).toFixed(2)
+                );
+              }
+            });
+
+            const labels = Object.keys(this.load_data.date_wise_ot_summary).sort();
+
+            const planOtData = labels.map(date => this.load_data.date_wise_ot_summary[date].plan_avg_ot);
+            const actualOtData = labels.map(date => this.load_data.date_wise_ot_summary[date].achieve_avg_ot);
+
+            const options = {
+              tooltip: {
+                trigger: 'axis',
+                formatter: params => {
+                  let tooltip = `${params[0].axisValue}<br/>`;
+                  params.forEach(item => {
+                    tooltip += `${item.marker} ${item.seriesName}: ${item.data}<br/>`;
+                  });
+                  return tooltip;
+                }
+              },
+              legend: {
+                data: ['Planned AVG OT', 'Actual AVG OT', 'Red Alert']
+              },
+              grid: {
+                left: '5%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+              },
+              xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: labels,
+                axisLabel: {
+                    rotate: 60,
+                    formatter: val => {
+                      const [year, month, day] = val.split('-');
+                      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                      return `${monthNames[parseInt(month, 10) - 1]}-${day}`;
+                    }
+                }
+              },
+              yAxis: {
+                type: 'value',
+                name: 'OT AVG Value',
+                min: 0,
+                // max: 10,
+                // interval: 1,
+                nameTextStyle: {
+                    padding: [0, 0, 0, 10] // [top, right, bottom, left]
+                }
+              },
+              series: [
+                {
+                    name: 'Planned AVG OT',
+                    type: 'line',
+                    data: planOtData,
+                    smooth: true,
+                    lineStyle: { color: '#2196F3' },
+                    itemStyle: { color: '#2196F3' }
+                },
+                {
+                    name: 'Actual AVG OT',
+                    type: 'line',
+                    data: actualOtData,
+                    smooth: true,
+                    lineStyle: { color: '#4CAF50' },
+                    itemStyle: { color: '#4CAF50' },
+                    markLine: {
+                    silent: false,
+                    symbol: 'none',
+                    data: [
+                      {
+                        yAxis: 4,
+                        lineStyle: {
+                          color: 'red',
+                          type: 'dashed',
+                          width: 2
+                        },
+                        label: {
+                          formatter: 'Varier 4',
+                          position: 'end',
+                          color: 'red',
+                          fontWeight: 'bold'
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                    name: 'Red Alert',
+                    type: 'line',
+                    data: new Array(labels.length).fill(4),  // constant value
+                    lineStyle: {
+                      color: 'red',
+                      type: 'dashed',
+                      width: 2
+                    },
+                    itemStyle: { color: 'red' },
+                    symbol: 'none',
+                    // symbol: 'circle',
+                    symbolSize: 1,
+                    label: {
+                        show: true,
+                        position: 'right',
+                        formatter: (params) => {
+                          return params.dataIndex === labels.length - 1 ? `Varier ${params.value}` : '';
+                        },
+                        color: 'red',
+                        fontWeight: 'bold',
+                        fontSize: 10,
+                        rotate: 75
+                    },
+                    tooltip: {
+                      show: false
+                    },
+                    z: 1
+                }
+              ]
+            };
+
+            chart.setOption(options);
+            this.otChart = chart;
+            this.$nextTick(() => {
+                chart.resize();
+            });
+            window.addEventListener('resize', () => chart.resize());
+        },
+        otSectionLineChart() {
+            const unit = [this.selectedUnit];
+            const otSectionChartContainer = this.$refs.otSectionLineChart;
+            if (!otSectionChartContainer) return;
+            if (this.otSectionChart) {
+              this.otSectionChart.dispose();
+            }
+            const chart = echarts.init(otSectionChartContainer);
+
+            this.load_data.section_wise_ot_summary = {};
+
+            Object.keys(this.load_data.section_wise_ot).forEach(section => {
+              if (!this.load_data.section_wise_ot_summary[section]) {
+                this.load_data.section_wise_ot_summary[section] = { plan_ot_hour: 0, achive_ot_hour: 0 };
+              }
+
+              unit.forEach(unit => {
+                const unitData = this.load_data.section_wise_ot[section][unit] || {};
+                this.load_data.section_wise_ot_summary[section].plan_ot_hour += parseFloat(unitData.plan_ot_hour) || 0;
+                this.load_data.section_wise_ot_summary[section].achive_ot_hour += parseFloat(unitData.achive_ot_hour) || 0;
+              });
+
+              const unitCount = unit.length;
+              if (unitCount > 0) {
+                this.load_data.section_wise_ot_summary[section].plan_ot_hour = parseFloat(
+                  (this.load_data.section_wise_ot_summary[section].plan_ot_hour / unitCount).toFixed(2)
+                );
+                this.load_data.section_wise_ot_summary[section].achive_ot_hour = parseFloat(
+                  (this.load_data.section_wise_ot_summary[section].achive_ot_hour / unitCount).toFixed(2)
+                );
+              }
+            });
+
+            const labels = Object.keys(this.load_data.section_wise_ot_summary).sort();
+
+            const planOtData = labels.map(section => this.load_data.section_wise_ot_summary[section].plan_ot_hour);
+            const actualOtData = labels.map(section => this.load_data.section_wise_ot_summary[section].achive_ot_hour);
+
+            const options = {
+              tooltip: {
+                trigger: 'axis',
+                formatter: params => {
+                  let tooltip = `${params[0].axisValue}<br/>`;
+                  params.forEach(item => {
+                    tooltip += `${item.marker} ${item.seriesName}: ${item.data}<br/>`;
+                  });
+                  return tooltip;
+                }
+              },
+              legend: {
+                data: ['Planned OT', 'Actual OT', 'Red Alert']
+              },
+              grid: {
+                left: '8%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+              },
+              xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: labels,
+                axisLabel: {
+                    rotate: 60,
+                }
+              },
+              yAxis: {
+                type: 'value',
+                name: 'OT Value',
+                min: 0,
+                // interval: 1,
+                nameTextStyle: {
+                    padding: [10, 10, 10, 10] // [top, right, bottom, left]
+                }
+              },
+              series: [
+                {
+                    name: 'Planned OT',
+                    type: 'bar',
+                    data: planOtData,
+                    smooth: true,
+                    barWidth: 5,
+                    lineStyle: { color: '#2196F3' },
+                    itemStyle: { color: '#2196F3' }
+                },
+                {
+                    name: 'Actual OT',
+                    type: 'bar',
+                    data: actualOtData,
+                    smooth: true,
+                    barWidth: 5,
+                    lineStyle: { color: '#4CAF50' },
+                    itemStyle: { color: '#4CAF50' }
+                },
+                {
+                    name: 'Red Alert',
+                    type: 'line',
+                    data: new Array(labels.length).fill(4),  // constant value
+                    lineStyle: {
+                      color: 'red',
+                      type: 'dashed',
+                      width: 2
+                    },
+                    itemStyle: { color: 'red' },
+                    symbol: 'none',
+                    // symbol: 'circle',
+                    symbolSize: 1,
+                    label: {
+                        show: true,
+                        // position: 'end',
+                        // formatter: 'Varier 4',
+                        position: 'right',
+                        formatter: (params) => {
+                          return params.dataIndex === labels.length - 1 ? `Varier ${params.value}` : '';
+                        },
+                        color: 'red',
+                        fontWeight: 'bold',
+                        fontSize: 10,
+                        rotate: 75
+                    },
+                    tooltip: {
+                      show: false
+                    },
+                    z: 1
+                }
+              ]
+            };
+
+            chart.setOption(options);
+            this.otSectionChart = chart;
+            this.$nextTick(() => {
+                chart.resize();
+            });
+            window.addEventListener('resize', () => chart.resize());
         },
         async loadEffData() {
             const fields = {
@@ -3612,5 +4315,10 @@ div#floor-wise-modal .sticky-head {
     .change-box i {
       font-style: normal;
       font-size: 14px;
+    }
+    .table-bordered th,
+    .table-bordered td{
+        font-family: Calibri, Candara, Segoe, Segoe UI, Optima, Arial, sans-serif;
+        padding: 1px 2px !important;
     }
 </style>

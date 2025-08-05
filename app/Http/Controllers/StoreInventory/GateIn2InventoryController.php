@@ -7130,7 +7130,8 @@ class GateIn2InventoryController extends Controller
 
                 $inventoryKeyByRoll = $inventory->keyBy('roll');
 
-                collect($_nonDeletableRolls)->map(function ($roll) use ($inventoryKeyByRoll, &$fabricColorRollIdsKeyByRoll) {
+                $newInsertingRolls = [];
+                collect($_nonDeletableRolls)->map(function ($roll) use ($inventoryKeyByRoll, &$fabricColorRollIdsKeyByRoll, &$newInsertingRolls) {
                     // $remainingQty = (float)$inventoryKeyByRoll[$roll]->remaining_qty;
                     // $fabricColorRollId = $fabricColorRollIdsKeyByRoll[$roll];
 
@@ -7160,6 +7161,9 @@ class GateIn2InventoryController extends Controller
                     // create new fabric color rolls
                     $insertableData = (array) $fabricColorRollIdsKeyByRoll[$roll]; // Convert object to array
                     $insertableData['roll_no'] = $insertableData['roll_no'] . '01';
+
+                    $newInsertingRolls[] = $insertableData['roll_no'] . '01';
+
                     $insertableData['inv_yds'] = $remainingQty;
                     $insertableData['inv_mtr'] = $remainingQty + 0.9144;
                     $insertableData['ref_fcr_id'] = $fabricColorRollId;
@@ -7180,12 +7184,19 @@ class GateIn2InventoryController extends Controller
                     // DB::table("mbm_store_inventory.fabric_color_rolls")->insert($insertableData);
                 });
 
+                $rolls = array_merge($_nonDeletableRolls, $newInsertingRolls);
+                $mutateFabricColorRolls = DB::table("mbm_store_inventory.fabric_color_rolls")->select('*')->whereIn("roll_no", $rolls)->get()->keyBy('roll_no');
+
+                TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Inventory', 'Roll', $mutateFabricColorRolls, $fabricColorRollIdsKeyByRoll, 'roll_no', ['description' => 'New roll created, due to unbin operation']);
+
                 // instead of deletion update the remaining qty as 0 and mark ase 6 [dedicate to this case senario]
                 DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $_nonDeletableRolls)->update([
                     'remaining_qty' => 0,
                     'roll_stage' => 6
                 ]);
             }
+            $mutateInventory = DB::table('mbm_store_inventory.st_inventory')->select('*')->whereIn('roll', $rolls)->get();
+            TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $mutateInventory, $inventory, 'roll', ['description' => 'Roll deleted due to Unbin Operation.']);
 
             // dd($_deletableRolls, $_nonDeletableRolls);
 
@@ -7196,7 +7207,7 @@ class GateIn2InventoryController extends Controller
             $redusableStock = $inventory->sum('remaining_qty');
 
             $rollCollections = collect($request->rolls);
-            DB::enableQueryLog();
+            // DB::enableQueryLog();
             $stocks = DB::table('mbm_store_inventory.st_stocks')
                         ->whereIn('order_id', $rollCollections->pluck('order_id')->unique()->toArray())
                         ->whereIn('art_id', $rollCollections->pluck('art_id')->unique()->toArray())
@@ -7206,6 +7217,17 @@ class GateIn2InventoryController extends Controller
                         ->get();
 
             $stock = $stocks->first();
+
+            // $orderId = $rollCollections->pluck('order_id')->unique()->toArray();
+            // $clrId = $rollCollections->pluck('clr_id')->unique()->toArray();
+            // $artId = $rollCollections->pluck('art_id')->unique()->toArray();
+            // $itemId = $rollCollections->pluck('item_id')->unique()->toArray();
+            // $unitId = $request->unit_id;
+
+            // if (is_null($stock)) {
+            //     $this->_createNewStockByOrdClrArtItmUnit($orderId, $clrId, $artId, $itemId, $unitId);
+            // }
+            // dd($rollCollections, $stock);
             // dd(DB::getQueryLog(), $stocks);
 
             // $stock = DB::table('mbm_store_inventory.st_stocks')->select('*')->where('id', $request->stock_id);
@@ -7215,12 +7237,17 @@ class GateIn2InventoryController extends Controller
 
             // $stock = $stock->first();
 
+            $initialStockQuery = DB::table("mbm_store_inventory.st_stocks")->where("id", $stock->id)->get();
             DB::table('mbm_store_inventory.st_stocks')->where('id', $stock->id)->update([
                 'qty' => (float)$stock->qty - (float)$redusableStock,
                 'receive_qty' => (float)$stock->qty - (float)$redusableStock,
             ]);
+            $mutateStockQuery = DB::table("mbm_store_inventory.st_stocks")->where("id", $stock->id)->get();
+
+            TableActivityLog::createLog($operationId, StInventory::class, 'Stock', 'Roll', $mutateStockQuery, $initialStockQuery, 'id', ['description' => 'Stock Update Due to Unbin Operation.']);
 
             DB::commit();
+            // DB::rollback();
 
             return response()->json(['message' => 'Roll moved to inprocess', 'data' => [
                 'redusable_stock' => $redusableStock
@@ -7231,6 +7258,31 @@ class GateIn2InventoryController extends Controller
             return response()->json(['message' => $exception->getMessage()], 400);
         }
     }
+
+    // private function _createNewStockByOrdClrArtItmUnit($orderId, $colorId, $articleId, $itemId, $unitId)
+    // {
+    //     $currentStockInInventory = DB::table("mbm_store_inventory.st_inventory as si")
+    //         ->select(
+    //             DB::raw("ROUND(SUM(si.remaining_qty), 2) as total"),
+    //             "si.roll_stage"
+    //         )
+    //         ->where('order_id', $orderId)
+    //         ->where('clr_id', $colorId)
+    //         ->where('art_id', $articleId)
+    //         ->where('item_id', $itemId)
+    //         ->where('unit_id', $unitId)
+    //         ->groupBy("si.roll_stage")
+    //         ->get()->first();
+
+    //     if (is_null($currentStockInInventory)) {
+    //         throw new UserDisplayableException('Invalid Operation!');
+    //     }
+
+    //     $stStock = new StStocks;
+    //     if ()
+
+    //     dd($currentStockInInventory);
+    // }
 
     public function syncTotalTest(Request $request){
 

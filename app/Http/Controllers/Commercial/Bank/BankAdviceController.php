@@ -25,7 +25,8 @@ class BankAdviceController extends Controller
 
     public function index()
     {
-//         DB::beginTransaction();
+
+        //         DB::beginTransaction();
 //         try {
 //             $offset = 0; // Set your offset here
 //             $limit = 300; // Set your limit here
@@ -315,7 +316,7 @@ class BankAdviceController extends Controller
                 }else{
                     $data['message'] = "Failed To Save Data";
                 }
-                dd('ok');
+                // dd('ok');
                 DB::commit();
             } catch (\Throwable $th) {
                 DB::rollBack();
@@ -875,6 +876,10 @@ class BankAdviceController extends Controller
                 ]);
                 $total_amount += $fcc_value;
                 $journalInfo['item_details'][] = ['key'=> 'FCC CHARGE AMOUNT','value'=> $fcc_value];
+            }else{
+                $data['type'] = 'error';
+                $data['message'] = 'FCC Charge Account Missing';
+                return $data;
             }
 
             if($cd_value > 0 && isset($bank_coa[1]))
@@ -890,6 +895,10 @@ class BankAdviceController extends Controller
                 ]);
                 $total_amount += $cd_value;
                 $journalInfo['item_details'][] = ['key'=> 'CD AMOUNT','value'=> $cd_value];
+            }else{
+                $data['type'] = 'error';
+                $data['message'] = 'CD Account Missing';
+                return $data;
             }
             if($fcy_value > 0 && isset($bank_coa[4]))
             {
@@ -904,6 +913,10 @@ class BankAdviceController extends Controller
                 ]);
                 $total_amount += $fcy_value;
                 $journalInfo['item_details'][] = ['key'=> 'FCY AMOUNT','value'=> $fcy_value];
+            }else{
+                $data['type'] = 'error';
+                $data['message'] = 'FCY Account Missing';
+                return $data;
             }
             if($fc_value > 0 && isset($bank_coa[2]))
             {
@@ -918,6 +931,10 @@ class BankAdviceController extends Controller
                 ]);
                 $total_amount += $fc_value;
                 $journalInfo['item_details'][] = ['key'=> 'FC AMOUNT','value'=> $fc_value];
+            }else{
+                $data['type'] = 'error';
+                $data['message'] = 'ERQ Account Missing';
+                return $data;
             }
             $export_master = ExportMaster::findOrFail($value['invoice_id']);
             $invoice_discount_amount = 0;
@@ -1052,7 +1069,7 @@ class BankAdviceController extends Controller
             $debitSum = number_format(collect($item_data)->sum('debit'), 2, '.', '');
             $creditSum = number_format(collect($item_data)->sum('credit'), 2, '.', '');
      
-            dd($debitSum,$creditSum,$item_data);
+           
             if ($debitSum != $creditSum) {
                 $data['type'] = 'error';
                 $data['message'] = 'Journal debit and credit balance mismatch';

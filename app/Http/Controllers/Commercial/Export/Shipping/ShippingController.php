@@ -376,7 +376,7 @@ class ShippingController extends Controller
                     }    
                 }
             }
-
+            dd('ok');
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Vessel Sail Date has been approved.';
@@ -420,7 +420,7 @@ class ShippingController extends Controller
                     return $data;
                 }
             }
-            
+            dd('pl');
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Vessel Sail Date has been approved.';
@@ -717,9 +717,10 @@ class ShippingController extends Controller
         $invoiceBank = DB::table('mbmcomm.export_master as a')
         ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
         ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
+        ->leftJoin('bank as ref_lean_bnk', 'b.ref_lien_bank_id', '=', 'ref_lean_bnk.id')
         ->leftJoin('mbmcomm.elc as elc', 'a.elc_id', '=', 'elc.id')
         ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
-        ->select(DB::raw("COALESCE(lean_bnk.short_code,leanb.short_code) as bank"))
+        ->selectRaw("COALESCE(lean_bnk.short_code,leanb.short_code) as bank,ref_lean_bnk.short_code as apparel_bank,a.lsa_status,a.total_actual_invoice_value")
         ->where('a.id',$data->id)
         ->first();
 
@@ -829,18 +830,9 @@ class ShippingController extends Controller
             ],[
                 'key' => 'Ship On Board (Vessel Sail) Date',
                 'value' => date('d-M-y',strtotime($data->vessel_sail))??''
-            ],
-            ['key'=> 'INVOICE QTY','value'=> $data->total_invoice_qty.' Pcs'],
-            ['key'=> 'INVOICE VALUE','value'=> 'USD '.$data->total_invoice_value],
-            ['key'=> 'INVOICE VALUE','value'=> 'BDT '.$total_amount],
-            ['key'=> 'EXCHANGE RATE','value'=> 'BDT '.$exchangeRate],
+            ]
         ];
 
-        // if($accountInfo['des'] == 'GITE to COGS'){
-        //     $total_amount = number_format($journalInfo['price'], 2, '.', '');
-        // }else{
-
-        // }
         $json_details = $journalInfo['item_details'];
         $default_coa = accountDefaultSettings();
         $journalInfo['debit_account_id'] = $default_coa['tre_acc_id'];
@@ -863,6 +855,8 @@ class ShippingController extends Controller
             'narration' => "Goods sold to ".($buyer[$data->buyer_id] ?? null).", $".$data->total_invoice_value."@$exchangeRate Fno: $file->file_no, Invno# $data->invoice_no, Bank: $invoiceBank->bank",
             'type' => 'export_receivable',
             'source' => $data->id,
+            'supplier_id' => $data->buyer_id,
+            'supplier_type' => 9
         ]);
 
         array_push($item_data, [
@@ -873,6 +867,8 @@ class ShippingController extends Controller
             'narration' => "Goods sold to ".($buyer[$data->buyer_id] ?? null).", $".$data->total_invoice_value."@$exchangeRate Fno: $file->file_no, Invno# $data->invoice_no, Bank: $invoiceBank->bank",
             'type' => 'export_receivable',
             'source' => $data->id,
+            'supplier_id' => $data->buyer_id,
+            'supplier_type' => 9
         ]);
 
         $result = $this->financeService->saveLedgerEntries(5, ($data->vessel_sail ? date('Y-m-d H:i:s',strtotime($data->vessel_sail)) : date('Y-m-d H:i:s')), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
@@ -891,6 +887,71 @@ class ShippingController extends Controller
                 'supplier_type'=> 9,
                 'entry_id' => $result['entry']->id
             ];
+            if($data->buyer_id ==  68 && $invoiceBank->lsa_status == 1)
+            {
+                $costCenter = $this->financeService->cost_center_by_unit_dept(21, 56);
+                $costCenterId = $costCenter->id;
+                $companyId = $costCenter->company_id??0;
+                foreach ($journalInfo['item_details'] as &$detail) {
+                    if ($detail['key'] === 'Bank') {
+                        $detail['value'] = $invoiceBank->apparel_bank;
+                        break;
+                    }
+                }
+                
+                unset($detail);
+                $json_details = $journalInfo['item_details'];
+                $json_data = (object)[
+                    'source_point' => $journalInfo['des'],
+                    'show_json_data' => 1,
+                    'details' => $json_details,
+                    'subject_id' => $data->id,
+                    'subject_type' => 'export_receivable',
+                    'unit_id' => 21
+                ];
+                $narration =  "Goods sold to ".($buyer[$data->buyer_id] ?? null).", $".$data->total_invoice_value."@$exchangeRate Fno: $file->file_no, Invno# $data->invoice_no, Bank: $invoiceBank->apparel_bank";
+                $total_actual_amount = number_format($invoiceBank->total_actual_invoice_value * $exchangeRate, 2, '.', '');
+                $item_data[0]['debit'] = $total_actual_amount;
+                $item_data[0]['narration'] = $narration;
+                $item_data[1]['credit'] = $total_actual_amount;
+                $item_data[1]['narration'] = $narration;
+                $apparelJournal = $this->financeService->saveLedgerEntries(5, ($data->vessel_sail ? date('Y-m-d H:i:s',strtotime($data->vessel_sail)) : date('Y-m-d H:i:s')), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
+                if($apparelJournal['success'] == true){
+                    $apparel_buyer_ledger = (object)[
+                        'supplier_id' => $data->buyer_id,
+                        'date' => $data->vessel_sail,
+                        'debit' => $total_actual_amount,
+                        'credit' => 0,
+                        'payment_type' => 'bank-transfer',
+                        'payment_details' => 'Trade Receivable',
+                        'notes' => "Invoice No. $data->invoice_no",
+                        'bank_account_id' => 0,
+                        'supplier_payment_id' => 0,
+                        'exchange_rate_id' =>  $exchangeRateId,
+                        'supplier_type'=> 9,
+                        'entry_id' => $apparelJournal['entry']->id
+                    ];
+                    $apparel_buyer_ledger_data =  $this->financeService->saveSupplierLedger($apparel_buyer_ledger,9);
+            
+                    if(!$apparel_buyer_ledger_data)
+                    {
+                        return [
+                            'status' => 'error',
+                            'message' => 'Failed to insert buyer ledger data for apparel'
+                        ];
+                    }else{
+                        return [
+                            'status' => 'success',
+                            'message' => 'Success',
+                        ];
+                    }
+                }else{
+                    return [
+                        'status' => 'error',
+                        'message' => 'Failed to create journal for apparel'
+                    ];
+                }
+            }
             $buyer_ledger_data =  $this->financeService->saveSupplierLedger($buyer_ledger,9);
             if(!$buyer_ledger_data)
             {

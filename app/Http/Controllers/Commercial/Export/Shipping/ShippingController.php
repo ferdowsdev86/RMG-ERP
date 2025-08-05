@@ -376,7 +376,7 @@ class ShippingController extends Controller
                     }    
                 }
             }
-            dd('ok');
+
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Vessel Sail Date has been approved.';
@@ -420,7 +420,7 @@ class ShippingController extends Controller
                     return $data;
                 }
             }
-            dd('pl');
+
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Vessel Sail Date has been approved.';

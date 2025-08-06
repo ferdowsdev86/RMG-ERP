@@ -779,7 +779,7 @@ class CutPlanController extends Controller
                 $orderId = $po_id_wise[$q->po_id]->order_id;
                 $gender = isset($ordWiseGender[$orderId])?$this->getGender($ordWiseGender[$orderId]):null;
                 $q->size_category = $sizeCategory[$q->size_no]??'REG';
-                $q->actual_size = $q->size_no;
+                
                 if(isset($pr_cutting_size[$country][$q->size_no]))
                 {
                     $cnt_size = collect($pr_cutting_size[$country][$q->size_no])->whereNotNull('text_size')->values();
@@ -796,7 +796,7 @@ class CutPlanController extends Controller
                 }else{
                     $q->size_no = $q->size_no;
                 }
-
+                $q->actual_size = $q->size_no;
                 $q->sorting_no = isset($size_sorting[$q->size_no]) ? $size_sorting[$q->size_no] : 9;
                 return $q;
             })->sortBy('sorting_no');
@@ -808,7 +808,7 @@ class CutPlanController extends Controller
                 $orderId = $po_id_wise[$q->po_id]->order_id;
                 $gender = isset($ordWiseGender[$orderId])?$this->getGender($ordWiseGender[$orderId]):null;
                 $q->size_category = $sizeCategory[$q->size_no]??'REG';
-                $q->actual_size = $q->size_no;
+                
                 if(isset($pr_cutting_size[$country][$q->size_no]))
                 {
                     $cnt_size = collect($pr_cutting_size[$country][$q->size_no])->whereNotNull('digit_size')->values();
@@ -825,7 +825,7 @@ class CutPlanController extends Controller
                 }else{
                     $q->size_no = $q->size_no;
                 }
-
+                $q->actual_size = $q->size_no;
                 // $q->size_no = isset($pr_cutting_size[$country][$q->size_no][0]) ? $pr_cutting_size[$country][$q->size_no][0]->digit_size : $q->size_no;
                 if(in_array($buyer_id,[51,54]) && strpos($q->size_no, '/') !== false)
                 {

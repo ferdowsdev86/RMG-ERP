@@ -863,78 +863,94 @@ class BankAdviceController extends Controller
 
             $total_amount = 0;
 
-            if($fcc_value > 0 && $journalInfo['fcc_charge'])
+            if($fcc_value > 0)
             {
-                array_push($item_data, [
-                    'cost_centre_id' => $costCenterId,
-                    'chart_of_account_id' => $journalInfo['fcc_charge'],
-                    'debit' => $fcc_value,
-                    'credit' => 0,
-                    'narration' => 'Transfer to FCC charge account from RIM value $'.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
-                    'type' => 'mbmcomm.cm_bank_advice_child',
-                    'source' => $journalInfo['details_id'],
-                ]);
-                $total_amount += $fcc_value;
-                $journalInfo['item_details'][] = ['key'=> 'FCC CHARGE AMOUNT','value'=> $fcc_value];
-            }else{
-                $data['type'] = 'error';
-                $data['message'] = 'FCC Charge Account Missing';
-                return $data;
+                if(!empty($journalInfo['fcc_charge']))
+                {
+                    array_push($item_data, [
+                        'cost_centre_id' => $costCenterId,
+                        'chart_of_account_id' => $journalInfo['fcc_charge'],
+                        'debit' => $fcc_value,
+                        'credit' => 0,
+                        'narration' => 'Transfer to FCC charge account from RIM value $'.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
+                        'type' => 'mbmcomm.cm_bank_advice_child',
+                        'source' => $journalInfo['details_id'],
+                    ]);
+                    $total_amount += $fcc_value;
+                    $journalInfo['item_details'][] = ['key'=> 'FCC CHARGE AMOUNT','value'=> $fcc_value];
+                }else{
+                    $data['type'] = 'error';
+                    $data['message'] = 'FCC Charge Account Missing';
+                    return $data;
+                }
+
             }
 
-            if($cd_value > 0 && isset($bank_coa[1]))
+            if($cd_value > 0)
             {
-                array_push($item_data, [
-                    'cost_centre_id' => $costCenterId,
-                    'chart_of_account_id' => $bank_coa[1]->chart_of_account_id,
-                    'debit' => $cd_value,
-                    'credit' => 0,
-                    'narration' => 'Transfer to CD account from RIM value $'.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
-                    'type' => 'mbmcomm.cm_bank_advice_child',
-                    'source' => $journalInfo['details_id'],
-                ]);
-                $total_amount += $cd_value;
-                $journalInfo['item_details'][] = ['key'=> 'CD AMOUNT','value'=> $cd_value];
-            }else{
-                $data['type'] = 'error';
-                $data['message'] = 'CD Account Missing';
-                return $data;
+                if(isset($bank_coa[1]) && !empty($bank_coa[1]))
+                {
+                    array_push($item_data, [
+                        'cost_centre_id' => $costCenterId,
+                        'chart_of_account_id' => $bank_coa[1]->chart_of_account_id,
+                        'debit' => $cd_value,
+                        'credit' => 0,
+                        'narration' => 'Transfer to CD account from RIM value $'.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
+                        'type' => 'mbmcomm.cm_bank_advice_child',
+                        'source' => $journalInfo['details_id'],
+                    ]);
+                    $total_amount += $cd_value;
+                    $journalInfo['item_details'][] = ['key'=> 'CD AMOUNT','value'=> $cd_value];
+                }else{
+                    $data['type'] = 'error';
+                    $data['message'] = 'CD Account Missing';
+                    return $data;
+                }
+
             }
-            if($fcy_value > 0 && isset($bank_coa[4]))
+            if($fcy_value > 0)
             {
-                array_push($item_data, [
-                    'cost_centre_id' => $costCenterId,
-                    'chart_of_account_id' => $bank_coa[4]->chart_of_account_id,
-                    'debit' => $fcy_value,
-                    'credit' => 0,
-                    'narration' => 'Transfer to FCY account from RIM value $'.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
-                    'type' => 'mbmcomm.cm_bank_advice_child',
-                    'source' => $journalInfo['details_id'],
-                ]);
-                $total_amount += $fcy_value;
-                $journalInfo['item_details'][] = ['key'=> 'FCY AMOUNT','value'=> $fcy_value];
-            }else{
-                $data['type'] = 'error';
-                $data['message'] = 'FCY Account Missing';
-                return $data;
+                if(isset($bank_coa[4]) && !empty($bank_coa[4]))
+                {
+                    array_push($item_data, [
+                        'cost_centre_id' => $costCenterId,
+                        'chart_of_account_id' => $bank_coa[4]->chart_of_account_id,
+                        'debit' => $fcy_value,
+                        'credit' => 0,
+                        'narration' => 'Transfer to FCY account from RIM value $'.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
+                        'type' => 'mbmcomm.cm_bank_advice_child',
+                        'source' => $journalInfo['details_id'],
+                    ]);
+                    $total_amount += $fcy_value;
+                    $journalInfo['item_details'][] = ['key'=> 'FCY AMOUNT','value'=> $fcy_value];
+                }else{
+                    $data['type'] = 'error';
+                    $data['message'] = 'FCY Account Missing';
+                    return $data;
+                }
+
             }
-            if($fc_value > 0 && isset($bank_coa[2]))
+            if($fc_value > 0)
             {
-                array_push($item_data, [
-                    'cost_centre_id' => $costCenterId,
-                    'chart_of_account_id' => $bank_coa[2]->chart_of_account_id,
-                    'debit' => $fc_value,
-                    'credit' => 0,
-                    'narration' => 'Transfer to ERQ account from RIM value $'.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
-                    'type' => 'mbmcomm.cm_bank_advice_child',
-                    'source' => $journalInfo['details_id'],
-                ]);
-                $total_amount += $fc_value;
-                $journalInfo['item_details'][] = ['key'=> 'FC AMOUNT','value'=> $fc_value];
-            }else{
-                $data['type'] = 'error';
-                $data['message'] = 'ERQ Account Missing';
-                return $data;
+                if(isset($bank_coa[2]) && !empty($bank_coa[2]))
+                {
+                    array_push($item_data, [
+                        'cost_centre_id' => $costCenterId,
+                        'chart_of_account_id' => $bank_coa[2]->chart_of_account_id,
+                        'debit' => $fc_value,
+                        'credit' => 0,
+                        'narration' => 'Transfer to ERQ account from RIM value $'.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
+                        'type' => 'mbmcomm.cm_bank_advice_child',
+                        'source' => $journalInfo['details_id'],
+                    ]);
+                    $total_amount += $fc_value;
+                    $journalInfo['item_details'][] = ['key'=> 'FC AMOUNT','value'=> $fc_value];
+                }else{
+                    $data['type'] = 'error';
+                    $data['message'] = 'ERQ Account Missing';
+                    return $data;
+                }
+
             }
             $export_master = ExportMaster::findOrFail($value['invoice_id']);
             $invoice_discount_amount = 0;
@@ -982,19 +998,27 @@ class BankAdviceController extends Controller
 
                 }
             }
-            if($dad_value > 0 && isset($bank_coa[3]))
+            if($dad_value > 0)
             {
-                array_push($item_data, [
-                    'cost_centre_id' => $costCenterId,
-                    'chart_of_account_id' => $bank_coa[3]->chart_of_account_id,
-                    'debit' => $dad_value,
-                    'credit' => 0,
-                    'narration' => 'Transfer to DAD account from RIM value $'.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
-                    'type' => 'mbmcomm.cm_bank_advice_child',
-                    'source' => $journalInfo['details_id'],
-                ]);
-                $total_amount += $dad_value;
-                $journalInfo['item_details'][] = ['key'=> 'DAD AMOUNT','value'=> $dad_value];
+                if(isset($bank_coa[3]) && !empty($bank_coa[3]))
+                {
+                    array_push($item_data, [
+                        'cost_centre_id' => $costCenterId,
+                        'chart_of_account_id' => $bank_coa[3]->chart_of_account_id,
+                        'debit' => $dad_value,
+                        'credit' => 0,
+                        'narration' => 'Transfer to DAD account from RIM value $'.$value['invoice_value'].'@'.$value['rate'].',Fno: '.$fileName.', Invno# '.$value['invoice_no'].', Bank: '.$bank_code,
+                        'type' => 'mbmcomm.cm_bank_advice_child',
+                        'source' => $journalInfo['details_id'],
+                    ]);
+                    $total_amount += $dad_value;
+                    $journalInfo['item_details'][] = ['key'=> 'DAD AMOUNT','value'=> $dad_value];
+                }else{
+                    $data['type'] = 'error';
+                    $data['message'] = 'DAD Account Missing';
+                    return $data;
+                }
+
             }
 
 
@@ -1068,8 +1092,8 @@ class BankAdviceController extends Controller
 
             $debitSum = number_format(collect($item_data)->sum('debit'), 2, '.', '');
             $creditSum = number_format(collect($item_data)->sum('credit'), 2, '.', '');
-     
-           
+
+
             if ($debitSum != $creditSum) {
                 $data['type'] = 'error';
                 $data['message'] = 'Journal debit and credit balance mismatch';

@@ -1185,14 +1185,16 @@ export default {
             if(!order.yr_mon){
                 return;
             }
+            this.updateBtn = false;
             let yrMonSplit = order.yr_mon.split('-');
             if(!yrMonSplit[1]){
                 $.notify('Production Month not found!', 'error');
                 this.updateBtn = false;
                 return;
-            }else{
-                this.updateBtn = true;
             }
+            // else{
+            //     this.updateBtn = true;
+            // }
 
             await axios.get(this.base_url+'/merch/unit-reservation-data', {
                 params: {

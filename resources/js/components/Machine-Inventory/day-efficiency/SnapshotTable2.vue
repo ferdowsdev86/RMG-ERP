@@ -296,7 +296,7 @@
 
 <script>
 export default {
-    name:'SnapshotTable',
+    name:'SnapshotTable2',
     props:[ 'data' ],
     data() {
         return {

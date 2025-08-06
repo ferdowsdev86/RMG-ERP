@@ -191,6 +191,7 @@ class SupplierLedgerController extends Controller
                 'e.subject_type'
             )
             ->orderBy('e.unit_id')
+            ->orderBy('e.date')
             ->get()
             ->groupBy('unit_id');
 

@@ -29,7 +29,7 @@ class NewChallanController extends Controller
     public function __construct(FinanceService $financeService)
     {
         ini_set('zlib.output_compression', 1);
-        // ini_set('max_execution_time', 1500);
+        ini_set('max_execution_time', 1500);
         $this->financeService = $financeService;
 
     }
@@ -439,6 +439,7 @@ class NewChallanController extends Controller
                 'clr_name' => $clrName,
                 'art_name' => $artName,
             ]);
+
             if (isset($request->tracking_id)) {
                 DB::table('tracking_booking')->where('id', $request->tracking_id)->update(['vehicle_no' => $request->vehicle_no, 'truck_load_date' => $request->challan_date]);
             }
@@ -770,9 +771,10 @@ class NewChallanController extends Controller
                 foreach ($request->rolls as $roll) {
                     $challan_rolls[] = collect($roll)->except(['serial','checked','id'])->merge(['fcr_id' => $roll['id'],'pr_challan_master_id'=>$pr_challan_master_id,'created_at' => $date])->all();
                 }
+
                 DB::table('mbm_production.pr_challan_child_general')->insert($challan_rolls);
 
-                 $rolls = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                $rolls = DB::table('mbm_store_inventory.fabric_color_rolls as f')
                         ->join('mbm_store_inventory.fabric_colors as c','f.fc_id','c.id')
                         ->join('mbm_store_inventory.gate_in as g','f.gi_id','g.id')
                         ->leftJoin('mr_order_entry as o','f.order_id','o.order_id')
@@ -879,6 +881,7 @@ class NewChallanController extends Controller
                             'updated_by' => $createdBy,
                         ]);
                     }
+
                     if(!isset($inspection_result_list[$value->unit_id][$value->clr_id][$value->art_id]))
                     {
                         $inspection_result_list[$value->unit_id][$value->clr_id.'_'.$value->art_id] = $inspection_results->id;
@@ -899,7 +902,7 @@ class NewChallanController extends Controller
                             'declaration_weight' => null,'physical_weight' => null,'weight' => null,'weight_remarks' => null,
                             'fab_weight' => null,'weight_record_date' => null,'avg_shrinkage_length' => null,
                             'avg_shrinkage_width' => null,'binable' => 0,'remarks' => null,'wash_shrinkage_status' => 0,'gi_details_id' => null,
-                            'inspection_result_id' => $inspection_result_list[$request->to_unit][$roll->pm_clr_id.'_'.$roll->article_id]
+                            'inspection_result_id' => $inspection_result_list[$request->to_unit][$roll->pm_clr_id.'_'.$roll->article_id] ?? null
                         ]);
                         if($rollUpdate)
                         {
@@ -909,7 +912,7 @@ class NewChallanController extends Controller
                 }else{
 
                     $rollUpdate = FabricColorRoll::whereIn('id',collect($request->rolls)->pluck('id')->toArray())->update([
-                        'unit_id' => $request->to_unit,'inspection_result_id' => $inspection_result_list[$request->to_unit][$roll->pm_clr_id.'_'.$roll->art_id]]);
+                        'unit_id' => $request->to_unit,'inspection_result_id' => $inspection_result_list[$request->to_unit][$roll->pm_clr_id.'_'.$roll->art_id] ?? null]);
                     if($rollUpdate)
                     {
                         $roll_counter = count($request->rolls);
@@ -923,7 +926,6 @@ class NewChallanController extends Controller
             $data['challan_id'] = $pr_challan_master_id;
             $data['type'] = 'success';
             $data['message'] = 'Challan Has Been Inserted Successfully';
-
             DB::commit();
             return $data;
         } catch (\Exception $e) {

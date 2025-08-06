@@ -225,14 +225,8 @@ class FocTrackingController extends Controller
             $data['items'] = collect(item_by_id())->whereNotIn('item_name', ['Thread', 'Zipper', 'Hidden Zipper', 'Drawcord', 'D-CORE']);
             $data['uom'] = uom_by_id();
             $data['color'] = material_color_by_id();
-            $data["productType"] = collect(product_type_by_id())->where('status', 1)->pluck(
-                "prd_type_name",
-                "prd_type_id"
-            );
-            $data["garmentsType"] = collect(garment_type_by_id())->where('status', 1)->pluck(
-                "gmt_name",
-                "gmt_id"
-            );
+            $data["productType"] = product_type_by_id();
+            $data["garmentsType"] = garment_type_by_id();
             //1 for bulk, 2 for sample, 3 for combine, 4 for chemical, 5 for SMS, 6 for Sample Courier, 7 for 2nd quality, 8 for Liability, 9 for Excess Quantity, 10 for replenishment, 11 for development, 99 for Dummy
             $data['foc_type'] = [
                 [
@@ -646,6 +640,8 @@ class FocTrackingController extends Controller
             $data['items'] = item_by_id();
             $data['uom'] = uom_by_id();
             $data['color'] = material_color_by_id();
+            $data["productType"] = product_type_by_id();
+            $data["garmentsType"] = garment_type_by_id();
             $data['foc_type'] = [
                 [
                     'id' => 1,
@@ -686,7 +682,15 @@ class FocTrackingController extends Controller
             $style = DB::table('mr_style')->whereIn('stl_id', $foc_items->pluck('style_id')->unique())->get()->keyBy('stl_id') ?? null;
             $foc_items = $foc_items->groupBy('group') ?? null;
             $data['foc_items'] = collect($foc_items)->map(function ($q) use ($style, $piDetails) {
-                $p = collect(['stl_no' => $style[$q->first()->style_id]->stl_no ?? null, 'hs_code' => $piDetails[$q->first()->id]->hs_code ?? null,'items' => $q]);
+                $p = collect([
+                    'stl_no'            => $style[$q->first()->style_id]->stl_no ?? null,
+                    'mr_season_se_id'   => (int) $style[$q->first()->style_id]->mr_season_se_id ?? null,
+                    'mr_brand_br_id'    => (int) $style[$q->first()->style_id]->mr_brand_br_id ?? null,
+                    'prd_type_id'       => (int) $style[$q->first()->style_id]->prd_type_id ?? null,
+                    'gmt_id'            => (int) $style[$q->first()->style_id]->gmt_id ?? null,
+                    'hs_code'           => $piDetails[$q->first()->id]->hs_code ?? null,
+                    'items'             => $q
+                ]);
                 // $p = collect(['hs_code' => $piDetails[$q->first()->id]->hs_code ?? null, 'items' => $q]);
                 return $p;
             });
@@ -728,9 +732,6 @@ class FocTrackingController extends Controller
             } else {
                 $bookingID = uniqid(rand(0, 10000)) . date('ymd') . $request->supplier;
             }
-
-
-
 
             $pi_master =  CmPiMaster::findOrFail($cm_pi_master_id);
             $pi_master->mr_supplier_sup_id = $request->supplier ?? null;
@@ -785,12 +786,39 @@ class FocTrackingController extends Controller
 
             foreach ($request->style as $style_key => $style_data) {
                 $style = Style::where('stl_no', $style_data["stl_no"])->where('mr_buyer_b_id', $request->buyer)->first();
-                if (!isset($style)) {
+                if (!isset($stl_cq)) {
+                    $mssg_id = DB::table('mr_product_size_group as mpsg')
+                    ->join('mr_stl_size_group as mssg', 'mssg.mr_product_size_group_id', 'mpsg.id')
+                    ->where('mpsg.b_id', $request->buyer)
+                    ->select(
+                        'mssg.id as mssg_id'
+                    )
+                    ->inRandomOrder()
+                    ->first();
+
                     $style = new Style();
-                    $style->stl_no = $style_data["stl_no"];
+                    $style->stl_no = ($mssg_id ? $mssg_id->mssg_id.'-' : '') . $style_data["stl_no"];
+                    $style->mr_season_se_id = $style_data["mr_season_se_id"];
+                    if(isset($style_data["mr_brand_br_id"])){
+                        $style->mr_brand_br_id = $style_data["mr_brand_br_id"];
+                    }
+                    if(isset($style_data["prd_type_id"])){
+                        $style->prd_type_id = $style_data["prd_type_id"];
+                    }
+                    if(isset($style_data["gmt_id"])){
+                        $style->gmt_id = $style_data["gmt_id"];
+                    }
+                    
                     $style->mr_buyer_b_id = $request->buyer;
                     $style->created_by = auth()->user()->id;
                     $style->save();
+
+                    //insert to style wise size group
+                    DB::table('mr_stl_size_group')->insert([
+                        'mr_product_size_group_id' => ($mssg_id ? $mssg_id->mssg_id : ''),
+                        'mr_style_stl_id' => $style->stl_id,
+                    ]);
+
                     DB::table('mr_stl_bom_other_costing')->insert([
                         'mr_style_stl_id' => $style->stl_id,
                     ]);
@@ -802,6 +830,20 @@ class FocTrackingController extends Controller
                             'mr_supplier_sup_id' => $request->supplier ?? null,
                         ]);
                     }
+                } else {
+                    $data = [];
+                    $data['mr_season_se_id'] = $style_data["mr_season_se_id"];
+                    if(isset($style_data["mr_brand_br_id"])){
+                        $data['mr_brand_br_id'] = $style_data["mr_brand_br_id"];
+                    }
+                    if(isset($style_data["prd_type_id"])){
+                        $data['prd_type_id'] = $style_data["prd_type_id"];
+                    }
+                    if(isset($style_data["gmt_id"])){
+                        $data['gmt_id'] = $style_data["gmt_id"];
+                    }
+                    
+                    Style::where('stl_no', $style_data["stl_no"])->where('mr_buyer_b_id', $request->buyer)->update($data);
                 }
 
                 $order_data['b_id'] = $request->buyer;

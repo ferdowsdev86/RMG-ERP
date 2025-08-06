@@ -79,7 +79,7 @@ if(!function_exists('wash_type_by_id')){
 if(!function_exists('product_type_by_id')){
     function product_type_by_id()
     {
-       return  Cache::remember('product_type_by_id', Carbon::now()->addHour(12), function () {
+        return  Cache::remember('product_type_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('mr_product_type')->get()->keyBy('prd_type_id')->toArray();
         });
 
@@ -304,7 +304,7 @@ if(!function_exists('special_machine_by_id')){
 if(!function_exists('garment_type_by_id')){
     function garment_type_by_id()
     {
-       return  Cache::remember('garment_type_by_id', Carbon::now()->addHour(12), function () {
+        return  Cache::remember('garment_type_by_id', Carbon::now()->addHour(12), function () {
             return DB::table('mr_garment_type')->get()->keyBy('gmt_id')->toArray();
         });
 

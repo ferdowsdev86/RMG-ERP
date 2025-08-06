@@ -286,7 +286,7 @@ class DailyLineTargetSetupService extends BaseService
                 // $getLineIds = array_merge($getLineIds, ["630", "631", "632", '633']);
                 // dd($getLineIds);
 
-                $getLinePlan = DB::table('line_loading_plan as p')
+                $getLinePlan = DB::table('line_loading_plan_edge as p')
                     ->select('p.allocated_qty', 'p.manpower', 'p.line', 'p.order_no', 'p.po_no',
                         'p.line_id',
                         // DB::raw("CASE
@@ -300,7 +300,7 @@ class DailyLineTargetSetupService extends BaseService
                     ->whereIn('p.line_id', $getLineIds)
                     ->orderBy('p.line', 'asc')
                     ->get();
-                $getLineTarget = DB::table('line_loading_plan as p')
+                $getLineTarget = DB::table('line_loading_plan_edge as p')
                     ->select(DB::raw("SUM(t.plan_target) as plan_target"),
                         'p.line_id',
                         // DB::raw("CASE
@@ -310,7 +310,7 @@ class DailyLineTargetSetupService extends BaseService
                         //         WHEN line_id = 631 THEN 451
                         //         ELSE line_id END AS line_id")
                     )
-                    ->leftJoin('line_loading_target as t', 'p.id', 't.line_loading_id')
+                    ->leftJoin('line_loading_target_edge as t', 'p.id', 't.line_loading_id')
                     ->where('p.unit_id', $unit_id)
                     ->whereIn('p.line_id', $getLineIds)
                     ->where('t.plan_date', $production_date)

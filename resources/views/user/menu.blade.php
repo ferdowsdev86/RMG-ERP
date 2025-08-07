@@ -1,4 +1,4 @@
-@section('nav')
+
 @php
    $user = auth()->user();
    $segment1 = request()->segment(1);
@@ -273,4 +273,3 @@
 
       </ul>
    </nav>
-@endsection

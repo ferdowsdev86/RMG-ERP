@@ -30,12 +30,10 @@ class HomeController extends Controller
         $associate_id = auth()->user()->associate_id;
         $leaves = array();
         if($associate_id){
-            $leaves= DB::table('hr_leave')
-                ->select('leave_status', 'leave_type', 'leave_from', 'leave_to')
+            $leaves= Leave::select('leave_status', 'leave_type', 'leave_from', 'leave_to')
                 ->where('leave_ass_id', $associate_id)
                 ->whereYear('leave_to', date('Y'))
                 ->orderBy('id', 'DESC')
-                // ->take(5)
                 ->get();
 
         }

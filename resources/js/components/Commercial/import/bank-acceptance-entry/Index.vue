@@ -780,7 +780,7 @@
                         <div class="modal-body">
                             <div class="container p-o">
                                 <div class="row">
-                                    <div class="col-md-3">
+                                    <div class="col-md-4">
                                         <div class="form-group has-float-label select-search-group has-required">
                                             <label for="unit"> Account Type </label>
                                             <div class="custom-input-div">
@@ -792,7 +792,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-md-3">
+                                    <div class="col-md-2">
                                         <div class="form-group has-float-label has-required">
                                             <input
                                                 type="date"
@@ -1138,7 +1138,7 @@ export default {
             viewData: {},
             editData: {},
             editIndex: "",
-            dad_erq:[{key:'DAD',value:3},{key:'ERQ',value:2},{key:'CD',value:1},{key:'DAD & ERQ',value:4}],
+            dad_erq:[{key:'DAD',value:3},{key:'ERQ',value:2},{key:'CD',value:1},{key:'DAD & ERQ',value:4},{key:"DAD & CD",value:5}],
             inputPaymentBillField: {
                 id: "",
                 date: null,
@@ -1231,6 +1231,9 @@ export default {
             if(this.inputPaymentBillField.dad_erq === 4)
             {
                 return this.attributes.bank_accounts[key].filter(item => [2,3].includes(parseInt(item.bat_id)));
+            }else if(this.inputPaymentBillField.dad_erq === 5)
+            {
+                return this.attributes.bank_accounts[key].filter(item => [1,3].includes(parseInt(item.bat_id)));
             }else{
                 return this.attributes.bank_accounts[key].filter(item => parseInt(item.bat_id) === parseInt(this.inputPaymentBillField.dad_erq));
             }

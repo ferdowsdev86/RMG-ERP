@@ -288,7 +288,9 @@ class PiForwardingController extends Controller
   public function pifowdinglist()
   {
     try {
-        $data = [];
+        $data = [
+            'btb_authorization' => auth()->user()->hasRole('Super Admin') || auth()->user()->canany(['BTB authorization without audit']) ? true : false
+        ];
         return view('commercial/import/pi/pi_forwarding_list', compact('data'));
     } catch (\Exception $e) {
       toastr()->error($e->getMessage());
@@ -318,7 +320,7 @@ class PiForwardingController extends Controller
         ->select(
         'a.pi_lc_portion',
         'a.pi_lc_portion_no',
-        'a.id','a.post_tt_no',
+        'a.id','a.post_tt_no','a.btb_authorization','a.btb_authorized_history',
         'a.pi_no',
         // DB::raw("(CASE WHEN a.pi_lc_portion_no is not null THEN a.pi_lc_portion_no ELSE a.pi_no END) as pi_no"),
         'a.total_pi_qty',
@@ -385,6 +387,12 @@ class PiForwardingController extends Controller
         })
         ->when($request->has('accessories') && $request->accessories === "true", function ($q) {
             $q->whereRaw("(SELECT pd.mr_cat_item_mcat_id FROM cm_pi_details as pd WHERE pd.pi_id = a.id LIMIT 1) = 2");
+        })
+        ->when($request->has('chemical') && $request->chemical === "true", function ($q) {
+            $q->where('a.pi_type',2);
+        })
+        ->when($request->has('machinaries') && $request->machinaries === "true", function ($q) {
+            $q->where('a.pi_type',3);
         });
 
         if ($request->has('pending_audit') && $request->pending_audit === "true") {
@@ -419,6 +427,22 @@ class PiForwardingController extends Controller
 
   }
 
+  public function btbAuthorization(CmPiMaster $pi)
+  {
+    try {
+      $pi->btb_authorization = 2;
+      $pi->btb_authorized_history = json_encode([
+        'name' => auth()->user()->name,
+        'datetime' => date('d-M-Y hh:ii:ss A')
+      ]);
+
+      $pi->save();
+
+      return response()->json(['message' => 'LC open authorization given successfully', 'status' => 'success'], 200);
+    } catch (Exception $exception) {
+      return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
+    }
+  }
   public function approve(CmPiMaster $pi)
   {
     try {
@@ -428,9 +452,7 @@ class PiForwardingController extends Controller
 
       $pi->audit_status = 1;
       $pi->audited_by = auth()->user()->id;
-
       $pi->save();
-
       return response()->json(['message' => 'This pi has been approved by Audit.', 'status' => 'success'], 200);
     } catch (Exception $exception) {
       return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);

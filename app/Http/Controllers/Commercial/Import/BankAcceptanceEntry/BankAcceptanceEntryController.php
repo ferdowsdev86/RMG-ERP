@@ -25,6 +25,7 @@ class BankAcceptanceEntryController extends Controller
     {
         $this->financeService = $financeService;
         ini_set('zlib.output_compression', 1);
+        ini_set('max_execution_time', 10000);
     }
 
     public function index()
@@ -184,7 +185,7 @@ class BankAcceptanceEntryController extends Controller
                 $bank_acceptance->update(collect($request->validated())
                 ->merge([
                     'updated_by'=>auth()->user()->id,
-                    'acceptance_commission_accounts' => json_encode($request->acceptance_commission_accounts),
+                    // 'acceptance_commission_accounts' => json_encode($request->acceptance_commission_accounts),
                     ])->all());
                 // $result = $this->ledger_data($bank_acceptance);
                 // if($result){
@@ -343,12 +344,15 @@ class BankAcceptanceEntryController extends Controller
                     'invoice_type'=>1,
                     'created_at' => date('Y-m-d H:i:s')
                 ]);
+                $currency_name = DB::table('currencies')->where('id',$request->currency_id)->value('currency_name');
+                $exchange_rate = $this->financeService->current_exchange_rate($currency_name == 'BDT' ? 'USD' : $currency_name,$request->date);
+                $buyingRate = $exchange_rate->buying_rate;
                 DB::table('mbmcomm.cm_bank_acceptance_imp')->where('id', $request->id)->update([
                     'dad_date'=>$request->date,
                     'days_of_int'=>$request->days_of_int,
                     'interest_rate'=>$request->interest_rate,
-                    'interest_amount'=>$request->interest_amount,
-                    'dad_amount'=>$request->dad_amount,
+                    'interest_amount'=> $currency_name == 'BDT' ? number_format($buyingRate*$request->interest_amount,2,'.','') : $request->interest_amount,
+                    'dad_amount'=> $currency_name == 'BDT' ? number_format($buyingRate*$request->dad_amount,2,'.','') : $request->dad_amount,
                     'currency_id' => $request->currency_id,
                     'dad_status'=>1,
                     'dad_erq'=> $request->dad_erq,
@@ -358,7 +362,7 @@ class BankAcceptanceEntryController extends Controller
                     'dad_user_id' =>  auth()->user()->id,
                     'accounts' => json_encode($request->accounts)
                 ]);
-                $exchange_rate = $this->financeService->current_exchange_rate($cm_bank_acpt->currency_name,$request->date);
+
                 $bank_coa =  $this->financeService->bank_coa($cm_bank_acpt->bank_id,$cm_bank_acpt->hr_unit_id);
                 $upas_interest_account_id = $bank_coa ? $bank_coa->upas_int_acc_id : null;//UPAS ACCOUNT
                 $upas_interest_payable_account_id = $bank_coa ? $bank_coa->upas_int_payable_acc_id : null;;//UPAS INTEREST ACCOUNT
@@ -373,10 +377,10 @@ class BankAcceptanceEntryController extends Controller
                 // $upas_expense_coa_account = $bank_coa ? $bank_coa->upas_expense_acc_id : null;//UPAS Expense
 
                 $default_coa = accountDefaultSettings();
-                $buyingRate = $exchange_rate->buying_rate;
 
-                $total_amount = number_format($request->dad_amount * $buyingRate,2,'.','');
-                $interest_amount = number_format($request->interest_amount * $buyingRate,2,'.','');
+
+                $total_amount = number_format($request->dad_amount * ($currency_name == 'BDT' ? 1 : $buyingRate),2,'.','');
+                $interest_amount = number_format($request->interest_amount * ($currency_name == 'BDT' ? 1 : $buyingRate),2,'.','');
                 $acceptance_value = number_format($total_amount - ($interest_amount ?? 0),2,'.','');
                 $paidAmount = number_format($total_amount,2,'.','');
                 // dd($total_amount,$interest_amount,$acceptance_value);
@@ -395,9 +399,9 @@ class BankAcceptanceEntryController extends Controller
                         ['key'=> 'FOREIGN/LOCAL','value'=> $cm_bank_acpt->lc_status],
                         ['key'=> 'TYPE','value'=> $cm_bank_acpt->lc_type_name],
                         ['key'=> 'B/L NO.','value'=> $import_master],
-                        ['key'=> 'DOCUMENT VALUE','value'=> $cm_bank_acpt->currency_name.' '.$cm_bank_acpt->value],
+                        ['key'=> 'DOCUMENT VALUE','value'=> $currency_name.' '.$cm_bank_acpt->value],
                         ['key'=> 'INTEREST RATE (%)','value'=> $request->interest_rate],
-                        ['key'=> 'INTEREST VALUE','value'=> $cm_bank_acpt->currency_name.' '.$request->interest_amount],
+                        ['key'=> 'INTEREST VALUE','value'=> $currency_name.' '.$request->interest_amount],
                         // ['key'=>  ($request->dad_erq == 2 ? 'ERQ' : 'DAD').' VALUE','value'=> $cm_bank_acpt->currency_name.' '.$request->dad_amount],
 
                     ],
@@ -510,7 +514,7 @@ class BankAcceptanceEntryController extends Controller
                 }
                 $paidAmount = 0;
                 foreach ($request->accounts as $account) {
-                    $bank_paid_amount = number_format($account['dad_amount'] * $buyingRate,2,'.','');
+                    $bank_paid_amount = number_format($account['dad_amount'] * ($currency_name == 'BDT' ? 1 : $buyingRate),2,'.','');
                     array_push($item_data, [
                         'cost_centre_id' => $cost_center ? $cost_center->id : null,
                         'chart_of_account_id' => $account['coa_id'],
@@ -565,7 +569,11 @@ class BankAcceptanceEntryController extends Controller
                 {
                     $json_data->details[] = ['key'=> 'LOAN CREATION EXCHANGE RATE','value'=> 'BDT '.$loanRate ];
                 }
-                $json_data->details[] = ['key'=> 'SETTLEMENT EXCHANGE RATE','value'=> 'BDT '.number_format($buyingRate,2,'.','')];
+                if($currency_name != 'BDT')
+                {
+                    $json_data->details[] = ['key'=> 'SETTLEMENT EXCHANGE RATE','value'=> 'BDT '.number_format($buyingRate,2,'.','')];
+                }
+
                 $json_data->details[] = ['key'=> 'DATE','value'=> date('d-M-y',strtotime($request->date))];
 
                 if((float) number_format(collect($item_data)->sum('debit'),2,'.','') == (float) number_format(collect($item_data)->sum('credit'),2,'.',''))
@@ -762,12 +770,14 @@ class BankAcceptanceEntryController extends Controller
             {
                 $old_data = $bank_acceptance->acceptance_commission_accounts ? collect(json_decode($bank_acceptance->acceptance_commission_accounts,true))->keyBy('id') : [];
                 $new_data = collect($data->acceptance_commission_accounts)->keyBy('id');
+
                 $removed_data = [];
                 $not_changed = [];
-                foreach ($old_data as $key => $comm) {
-                    if(isset($new_data[$key]))
+                foreach ($old_data as $id => $comm) {
+                    $key = number_format($comm['acceptance_comm'],2,'.','') . '_' . $comm['acceptance_comm_date'];
+                    if(isset($new_data[$id]))
                     {
-                        if($new_data[$key]['acceptance_comm'] != $comm['acceptance_comm'])
+                        if($key != (number_format($new_data[$id]['acceptance_comm'],2,'.','').'_'.$new_data[$id]['acceptance_comm_date']))
                         {
                             $removed_data[] = $comm;
                         }else{
@@ -778,9 +788,9 @@ class BankAcceptanceEntryController extends Controller
                     }
                 }
 
-                $amounts = collect($removed_data)->pluck('acceptance_comm')->toArray();
-                $entries = Entry::where('subject_id',$bank_acceptance->id)->whereIn('subject_type',['acceptance_commission','acceptance_commission_reverse'])
-                ->whereIn('debit',$amounts)
+                $entryIds = collect($removed_data)->pluck('entry_id')->toArray();
+                $entries = Entry::where('subject_id',$bank_acceptance->id)
+                ->whereIn('id',$entryIds)
                 ->where('date','>=','2025-05-01')->get();
 
                 if(!$entries->isEmpty())
@@ -826,7 +836,10 @@ class BankAcceptanceEntryController extends Controller
                         }
                     }
                 }
-                foreach ($data->acceptance_commission_accounts as $key => $value) {
+                $accpt_comm_accounts = $data->acceptance_commission_accounts;
+
+                foreach ($accpt_comm_accounts as $key => &$value) {
+
                     if(!in_array($value['id'],$not_changed))
                     {
                         list($id,$acceptance_comm,$acceptance_comm_date,$coa_id,$type,$status) = [
@@ -839,6 +852,7 @@ class BankAcceptanceEntryController extends Controller
                         ];
                         if($acceptance_comm_date >= '2025-05-01')
                         {
+                            $value['entry_id'] = '';
                             if($acceptance_comm > 0 && $coa_id)
                             {
                                 $lc_commission_json_data = (object)[
@@ -885,6 +899,8 @@ class BankAcceptanceEntryController extends Controller
                                     $commission_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($acceptance_comm_date)), 1, '', 'GIT', $lc_item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $lc_commission_json_data,[]);
                                     if($commission_journal['success'] == true)
                                     {
+                                        $value['entry_id'] = $commission_journal['entry']->id;
+
                                         $accpt_comm_jnl_flag = true;
                                     }else{
                                         $accpt_comm_jnl_flag = false;
@@ -899,6 +915,10 @@ class BankAcceptanceEntryController extends Controller
                     }
 
                 }
+
+                CmBankAcceptanceImp::findOrFail($data->id)->update([
+                    'acceptance_commission_accounts' => json_encode($accpt_comm_accounts),
+                ]);
             }else{
                 $accpt_comm_jnl_flag = true;
             }

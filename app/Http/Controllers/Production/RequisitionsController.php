@@ -118,15 +118,18 @@ class RequisitionsController extends Controller
     public function store(Request $request)
     {
         $data['type'] = 'error';
+        // dd($request->all());
         $validator = Validator::make($request->all(), [
             'requisition_date' => 'required',
         ]);
+        
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
                 $result['message'] = $message;
                 return $result;
             }
         }
+        
         $getItem = item_by_id();
         // dd($request->all());
         DB::beginTransaction();

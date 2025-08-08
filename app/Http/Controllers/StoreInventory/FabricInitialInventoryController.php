@@ -709,27 +709,46 @@ class FabricInitialInventoryController extends Controller
                         $inspection_result[$inspectionData->unit_id][$value->clr_id . '_' . $value->art_id] = $inspectionData->id;
                     }
                 }
-                $colors = collect($request->colors)->where('deletable', true)->all();
+                $colors = collect($request->colors)->all();//->where('deletable', true)->all();
+                // dd($colors);
                 $total_color = count($colors);
                 $dataTest = [];
                 $rollId = [];
                 $piWiseItem = [];
                 foreach ($colors as $key => $value) {
-
-                    $color = FabricColor::updateOrCreate(['id' => $value['id']], [
-                        'gi_id' => $request->gi_id,
-                        'art_id' => $value['art_id'],
-                        'pm_clr_id' => $value['clr_id'],
-                        'pm_clr_name' => $value['clr_name'],
-                        'pm_clr_addt_name' => $value['clr_addt_name'],
-                        'pm_clr_code' => $key,
-                        'total_roll' => count($value['rolls']),
-                        'total_inv_yds' => collect($value['rolls'])->sum('inv_yds'),
-                        'total_inv_mtr' => collect($value['rolls'])->sum('inv_mtr'),
-                        'created_by' => $user_id,
-                        'updated_by' => $user_id,
-                        'order_color' => json_encode($value['pi_colors'])
-                    ]);
+                    if(isset($request->auto_bin)){
+                        if(collect($value['rolls'])->where('id', null)->where('inv_yds', '>', 0)){
+                            $color = FabricColor::updateOrCreate(['id' => $value['id']], [
+                                'gi_id' => $request->gi_id,
+                                'art_id' => $value['art_id'],
+                                'pm_clr_id' => $value['clr_id'],
+                                'pm_clr_name' => $value['clr_name'],
+                                'pm_clr_addt_name' => $value['clr_addt_name'],
+                                'pm_clr_code' => $key,
+                                'total_roll' => count($value['rolls']),
+                                'total_inv_yds' => collect($value['rolls'])->sum('inv_yds'),
+                                'total_inv_mtr' => collect($value['rolls'])->sum('inv_mtr'),
+                                'created_by' => $user_id,
+                                'updated_by' => $user_id,
+                                'order_color' => json_encode($value['pi_colors'])
+                            ]);
+                        }
+                    } else {
+                        $color = FabricColor::updateOrCreate(['id' => $value['id']], [
+                            'gi_id' => $request->gi_id,
+                            'art_id' => $value['art_id'],
+                            'pm_clr_id' => $value['clr_id'],
+                            'pm_clr_name' => $value['clr_name'],
+                            'pm_clr_addt_name' => $value['clr_addt_name'],
+                            'pm_clr_code' => $key,
+                            'total_roll' => count($value['rolls']),
+                            'total_inv_yds' => collect($value['rolls'])->sum('inv_yds'),
+                            'total_inv_mtr' => collect($value['rolls'])->sum('inv_mtr'),
+                            'created_by' => $user_id,
+                            'updated_by' => $user_id,
+                            'order_color' => json_encode($value['pi_colors'])
+                        ]);    
+                    }
 
                     if ($color) {
 
@@ -1222,8 +1241,19 @@ class FabricInitialInventoryController extends Controller
                             }
 
                             // dd($p);
+                            $groupKey = "";
+                            if($row['order_id'] && $row['item_id'] && $row['aw_clr_id'] && $row['art_id']){
+                                $groupKey = $row['order_id'].'-';
+                            } else if($row['gi_order_id'] && $row['item_id'] && $row['aw_clr_id'] && $row['art_id']){
+                                $groupKey = $row['gi_order_id'].'-';
+                            } else {
+                                $groupKey = $request->unit_id.'-';
+                            }
 
-                            $p['groupKey'] = $request->unit_id.'-'.$row['gi_order_id'] ?? $row['order_id'].'-'.$row['item_id'].'-'.$row['aw_clr_id'].'-'.$row['art_id'];
+                            $groupKey .= $row['item_id'].'-'.$row['aw_clr_id'].'-'.$row['art_id'];
+
+                            $p['groupKey'] = $groupKey;
+                            //$request->unit_id.'-'.$row['gi_order_id'] ?? $row['order_id'].'-'.$row['item_id'].'-'.$row['aw_clr_id'].'-'.$row['art_id'];
                             $p['pi_consumption'] = $pi_consumption;
                             $p['garment_qty'] = $row['garments_qty'];
                             $p['order_qty'] = $row['item_order_qty'] ?? 0;
@@ -1238,6 +1268,7 @@ class FabricInitialInventoryController extends Controller
                     // dd($stInvData);
                     if(count($stInvData) > 0){
                         $clrWiseStock = collect($stInvData)->groupBy('groupKey', true);
+                        // dd($clrWiseStock);
                         $ordId = collect($selectItem)->pluck('order_id')->first();
                         $itemId = collect($selectItem)->pluck('item_id')->first();
                         // $stQuery = StStocks::where('order_id', $ordId)
@@ -1309,10 +1340,8 @@ class FabricInitialInventoryController extends Controller
                             // }
                         }
                     }
-                }else{
-
                 }
-
+                
                 // dd($selectItem);
 
                 // UPDATE fabric_color_rolls
@@ -1345,6 +1374,7 @@ class FabricInitialInventoryController extends Controller
                     }
                 }
                 // stock insert or update
+                // dd($stockInsertUpdate);
                 if(count($stockInsertUpdate) > 0){
                     $chunk = collect($stockInsertUpdate)->chunk(70);
                     foreach ($chunk as $key => $group) {

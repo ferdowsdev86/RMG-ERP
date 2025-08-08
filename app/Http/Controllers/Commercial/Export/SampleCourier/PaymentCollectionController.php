@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Commercial\Export\SampleCourier;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use App\Models\Merch\MrSampleCourier;
 use DB,Excel;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
@@ -17,6 +18,28 @@ class PaymentCollectionController extends Controller{
         ];
 
         return view('commercial.export.sample-courier.payment-collection', compact('data'));
+    }
+
+    public function store(Request $req){
+        // dd($req);
+        $qry = MrSampleCourier::find($req->id);
+        $qry->bill_submission_date = $req->bill_submission_date;
+        $qry->payment_receive_date = $req->payment_receive_date;
+        $qry->payment_receive_sts = $req->payment_receive_date ? 1 : $qry->payment_receive_sts;
+        $qry->is_rejected = $req->is_rejected ? 1 : $qry->is_rejected;
+        $qry->payment_reject_reason = $req->payment_reject_reason;
+        $qry->bill_submitted_by = $req->bill_submission_date ? auth()->user()->id : $qry->bill_submitted_by;
+        if($qry->save()){
+            return response()->json([
+                'error' => false,
+                'msg' => 'Sample Courier Document Payment Status Successfully Updated'
+            ]);
+        }
+
+        return response()->json([
+            'error' => true,
+            'msg' => 'Unable to save data'
+        ]);
     }
 
     public function getInfo(Request $req){
@@ -54,6 +77,15 @@ class PaymentCollectionController extends Controller{
         ->when($req->invoice_number, function($q) use ($req){
             $q->where('msc.invoice_number', $req->invoice_number);
         })
+        ->when($req->courier_date_from && $req->courier_date_to, function($q) use ($req){
+            $q->whereBetween('msc.courier_date', [$req->courier_date_from, $req->courier_date_to]);
+        })
+        ->when($req->invoice_date_from && $req->invoice_date_to, function($q) use ($req){
+            $q->whereBetween('msc.bill_submission_date', [$req->invoice_date_from, $req->invoice_date_to]);
+        })
+        ->when($req->payment_date_from && $req->payment_date_to, function($q) use ($req){
+            $q->whereBetween('msc.payment_receive_date', [$req->payment_date_from, $req->payment_date_to]);
+        })
         ->select(
             'msc.*',
             'unit.hr_unit_short_name as shipper',
@@ -63,7 +95,8 @@ class PaymentCollectionController extends Controller{
             'u.name as invoice_created_by',
             'u.associate_id'
         )
-        ->latest();
+        ->orderBy('payment_receive_from_buyer', 'asc')
+        ->orderBy('bill_submission_date', 'asc');
 
         if ($req->per_page == 'All' && $qry->count() > 0) {
             $per_page = $qry->count();

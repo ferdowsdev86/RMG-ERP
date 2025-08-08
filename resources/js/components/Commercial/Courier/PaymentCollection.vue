@@ -73,7 +73,14 @@
                                         <th class="py-1">Order Code</th>
                                         <th class="py-1">Way Bill No</th>
                                         <th class="py-1">Invoice</th>
+                                        <th class="py-1">Invoice Date</th>
                                         <th class="py-1">Courier</th>
+                                        <th class="py-1">Courier Date</th>
+                                        <th class="py-1">Bill Submission Date</th>
+                                        <th class="py-1">Payment Receive Status</th>
+                                        <th class="py-1">Payment Receive Date</th>
+                                        <th class="py-1">Created by</th>
+                                        <th class="py-1">Input Date</th>
                                         <th class="py-1">#</th>
                                     </tr>
                                 </thead>
@@ -85,12 +92,30 @@
                                         <td class="text-center">{{ dt.destination }}</td>
                                         <td class="text-center">{{ dt.order_details }}</td>
                                         <td class="text-center">
-                                            <a class="text-primary" @click="getInfo('way_bill_number', dt.way_bill_number)">{{ dt.way_bill_number }}</a>
+                                            <a class="text-primary" @click="getInfo('way_bill_number', dt.way_bill_number)">
+                                                {{ dt.way_bill_number }}
+                                            </a>
                                         </td>
                                         <td class="text-center">
-                                            <a class="text-primary" @click="getInfo('invoice_number', dt.invoice_number)">{{ dt.invoice_number }}</a>
+                                            <a class="text-primary" @click="getInfo('invoice_number', dt.invoice_number)">
+                                                {{ dt.invoice_number }}
+                                            </a>
                                         </td>
+                                        <td class="text-center">{{ dt.invoice_date }}</td>
                                         <td class="text-center">{{ dt.courier }}</td>
+                                        <td class="text-center">{{ dt.courier_date }}</td>
+                                        <td class="text-center">{{ dt.bill_submission_date }}</td>
+                                        <td class="text-center">
+                                            <label v-if="dt.payment_receive_status === 1">
+                                                <i class="fa fa-check text-success"></i>
+                                            </label>
+                                            <label v-else><i class="fa fa-times-circle text-danger"></i></label>
+                                        </td>
+                                        <td class="text-center">{{ dt.payment_receive_date ?? NULL }}</td>
+                                        <td class="text-center">
+                                            {{ dt.invoice_created_by ? dt.invoice_created_by+' ['+dt.associate_id+']' : NULL }}
+                                        </td>
+                                        <td class="text-center">{{ dt.created_at }}</td>
                                         <td class="text-center">
                                             <button class="btn btn-xs btn-primary" @click="editModalInfo(dt)">
                                                 <i class="fa fa-edit"></i>
@@ -279,6 +304,8 @@
     </div>
 </template>
 <script>
+import { NULL } from 'sass';
+
 export default {
     name: "SampleCourierDocumentPaymentCollection",
     components: {},

@@ -748,7 +748,11 @@ class ServiceBillingAdjustmentController extends BaseController{
 
     public function employee_iou_list(int $id)
     {
-        $iou_list = IOU::where('created_by',$id)->where([['aj_status','<>',2]])->whereNotNull('paid_by')->get();
+        $iou_list = IOU::where('employee_id',$id)
+        ->where('iou_category', 0)
+        ->where([['aj_status','<>',2]])
+        ->whereNotNull('paid_by')
+        ->get();
         return response()->json($iou_list);
     }
 

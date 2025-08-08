@@ -26,19 +26,19 @@ class HomeController extends Controller
      */
     public function index()
     {
-        
         // $att = $this->userAtt();
         $associate_id = auth()->user()->associate_id;
         $leaves = array();
         if($associate_id){
-            $leaves= Leave::where('leave_ass_id', $associate_id)
-                        ->whereYear('leave_to', date('Y'))
-                        ->orderBy('id', 'DESC')
-                        // ->take(5)
-                        ->get();
+            $leaves= Leave::select('leave_status', 'leave_type', 'leave_from', 'leave_to')
+                ->where('leave_ass_id', $associate_id)
+                ->whereYear('leave_to', date('Y'))
+                ->orderBy('id', 'DESC')
+                ->get();
 
         }
-        $habi = DB::table('hr_as_basic_info')->where('associate_id', auth()->user()->associate_id)->first();
+        $announcements = [];
+        /*$habi = DB::table('hr_as_basic_info')->where('associate_id', auth()->user()->associate_id)->first();
         if($habi != null){
             $announcements = DB::table('announcements as a')
                     ->orderBy('a.id', 'desc')
@@ -48,7 +48,7 @@ class HomeController extends Controller
                     ->toArray();
         }else{
             $announcements = [];
-        }
+        }*/
 
         if(in_array(auth()->user()->id, [41,190,485])){
             $display_log_ora = DB::table('error_ora_syn')
@@ -65,8 +65,9 @@ class HomeController extends Controller
         }else{
             $display_log = [];
         }
-
-        return view('user.index', compact('leaves','announcements', 'display_log'));
+        $user = auth()->user()->load('employee.designation', 'logs', 'roles', 'permissions');
+        // dd($user);
+        return view('user.index', compact('leaves','announcements', 'display_log', 'user'));
     }
 
 

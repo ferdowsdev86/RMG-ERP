@@ -1,10 +1,9 @@
 @php
-    $typeWiseCount = typewise_approval_count();
-    $leftCount = $typeWiseCount[5]??0;
-    $resignCount = $typeWiseCount[2]??0;
-    $maternityCount = maternity_approval_count();
+    $recruitCount = 0;
+    $leftCount = 0;
+    $resignCount = 0;
+    $maternityCount = 0;
     $leaveCount = leave_approval_count();
-    $recruitCount = recruit_approval_count();
     $assessmentCount = assessment_approval_count();
     $countApproval = ($leftCount+$resignCount+$maternityCount+$leaveCount+$recruitCount+$assessmentCount);
 @endphp

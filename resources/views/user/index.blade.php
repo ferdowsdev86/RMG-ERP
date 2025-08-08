@@ -1,4 +1,4 @@
-@extends('user.blade-layout')
+@extends('user.home-layout')
 @section('title', 'User Dashboard')
 @section('main-content')
 @push('css')
@@ -61,7 +61,7 @@
     h6 b{font-weight: 600;}
   </style>
 @endpush
-   @php $user = auth()->user(); @endphp
+   
    <div class="row">
       <div class="col-lg-4 m-0 p-0">
          <div class="col-sm-12 left-top-div">
@@ -81,22 +81,13 @@
                         <p class="mb-0">
                            {{ $user->employee->designation['hr_designation_name']??''}}</p>
                         <p class="mb-0">Joined
-                            <!-- {{ $user->employee['as_doj']->diffForHumans() }} -->
                             {{ $user->employee['as_doj']->diffForHumans(['parts' => 3,'join' => ', ']) }}
                         </p>
                         @else
-                           <p class="mb-0">Joined in ERP {{ $user->created_at->diffForHumans() }}</p>
+                           <p class="mb-0">Joined in ERP {{ $user->employee->as_doj->diffForHumans() }}</p>
                         @endif
                      </div>
-                     @php $last_login = $user->lastlogin(); @endphp
-                     {{-- @if($last_login)
-                     <ul class="doctoe-sedual d-flex align-items-center justify-content-between p-0 mt-4 mb-0">
-                        <li class="text-center">
-                           <h6 class="text-primary">Last Logged In </h6>
-                           <span>{{$last_login->login_at->diffForHumans() }}</span>
-                        </li>
-                     </ul>
-                     @endif --}}
+                     
                   </div>
                </div>
             </div>

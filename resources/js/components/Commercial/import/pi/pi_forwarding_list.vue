@@ -25,8 +25,16 @@
                                 <label class="custom-control-label" for="customCheck-2">Accessories</label>
                             </div>
                             <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
-                                <input type="checkbox" class="custom-control-input bg-warning me-1" id="customCheck-3" v-model="search_fields.pending_audit">
-                                <label class="custom-control-label" for="customCheck-3">Pending Audit</label>
+                                <input type="checkbox" class="custom-control-input bg-info me-1" id="customCheck-3" v-model="search_fields.chemical">
+                                <label class="custom-control-label" for="customCheck-3">Chemical</label>
+                            </div>
+                            <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                <input type="checkbox" class="custom-control-input bg-info me-1" id="customCheck-4" v-model="search_fields.machinaries">
+                                <label class="custom-control-label" for="customCheck-4">Machinaries</label>
+                            </div>
+                            <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                <input type="checkbox" class="custom-control-input bg-warning me-1" id="customCheck-5" v-model="search_fields.pending_audit">
+                                <label class="custom-control-label" for="customCheck-5">Pending Audit</label>
                             </div>
                             <a href="javascript:void(0)" class="btn btn-primary btn-sm ml-2" @click="searchPI"> <i class="las la-search"></i> Search </a>
                         </div>
@@ -102,7 +110,7 @@
                                                             <span v-else>-</span>
                                                         </template>
                                                         <template v-else-if="column.key === 'audit'">
-                                                            <template v-if="row['pi_item'] === 'Fabric'">
+                                                            <template v-if="row['pi_item']">
                                                                 <span :style="`text-transform: ${column.textTransform}`" v-if="row[column.key] == 'pending'" class="badge badge-warning">{{ row[column.key] }}</span>
                                                                 <span :style="`text-transform: ${column.textTransform}`" v-if="row[column.key] == 'approved'" class="badge badge-success">{{ row[column.key] }}</span>
                                                                 <span :style="`text-transform: ${column.textTransform}`" v-if="row[column.key] == 'rejected'" class="badge badge-danger">{{ row[column.key] }}</span>
@@ -163,7 +171,7 @@
                                                                 <i class="fa fa-file"></i>
                                                                 <span class="text-black">File</span>
                                                             </a>
-                                                            <template v-if="hasPermission('PI Audit') && row['pi_item'] === 'Fabric'">
+                                                            <template v-if="hasPermission('PI Audit')">
                                                                 <a v-if="row.audit_status == 0" type="button"  class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="auditApprove(row)">
                                                                     <i class="las la-check-circle"></i>
                                                                     <span class="text-black">Audit Approve</span>
@@ -171,6 +179,12 @@
                                                                 <a v-if="row.audit_status == 0" type="button"  class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="auditRejectModal(row)">
                                                                     <i class="las la-times-circle"></i>
                                                                     <span class="text-black">Audit Reject</span>
+                                                                </a>
+                                                            </template>
+                                                            <template v-if="attributes.btb_authorization">
+                                                                <a v-if="row.audit_status == 0 && parseInt(row.btb_authorization) === 1" type="button"  class="dropdown-item btn btn-sm btn-secondary hidden-print" @click="authorizeToLCOpen(row)">
+                                                                    <i class="las la-check-circle"></i>
+                                                                    <span class="text-black">Authorize to LC Open</span>
                                                                 </a>
                                                             </template>
                                                             <a v-if="parseInt(row.tt_foc_type) === 2
@@ -408,6 +422,7 @@ import { http } from "@/http";
 
 export default {
     name: "PIForwarding",
+    props:['attributes'],
     data() {
         return {
             file_dialog: false,
@@ -709,6 +724,23 @@ export default {
         },
         async searchPI() {
             this.getListData();
+        },
+        async authorizeToLCOpen(pi) {
+            if (confirm(`Are you sure you want to authorize this PI ${pi.pi_no} for open LC?`)) {
+                http.get(`/commercial/import/pi/btb-authorization/${pi.id}`).then(res => {
+                    $.notify(res.data.message,res.data.status);
+                    if (res.status == 200) {
+                        let index = this.options.responseData.findIndex(d => {
+                            return d.id == pi.id
+                        });
+                        if (index != -1) {
+                            this.options.responseData[index].btb_authorization = 2;
+                            this.options.responseData[index].btb_authorized_history = res.data.btb_authorized_history
+                        }
+                    }
+                })
+            }
+
         },
         async auditApprove(pi) {
             if (confirm(`Are you sure you want to approve PI ${pi.pi_no}?`)) {

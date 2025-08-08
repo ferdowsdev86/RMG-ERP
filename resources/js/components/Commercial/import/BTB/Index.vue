@@ -66,7 +66,7 @@
                                                                 <span v-if="parseInt(row.btb_type) === 1" class="label label-success" style="background:green !important;">TT</span>
                                                                 <span v-else-if="parseInt(row.btb_type) === 2" class="label label-warning" style="background:orange !important;">TT</span>
                                                                 <span v-else-if="parseInt(row.btb_type) === 3"  class="label label-danger"  style="background:darkred !important;">CHEMICAL</span>
-                                                                <span v-else-if="parseInt(row.btb_type) === 4"  class="label label-info"  style="background:chocolate !important;">MACHINARIS</span>
+                                                                <span v-else-if="parseInt(row.btb_type) === 4"  class="label label-info"  style="background:chocolate !important;">MACHINARIES</span>
                                                                 <span v-else-if="parseInt(row.btb_type) === 5"  class="label label-secondary"  style="background:#00b0ff !important">RTGS</span>
                                                                 <span v-else-if="parseInt(row.btb_type) === 6"  class="label label-secondary"  style="background:grey !important;">OTHERS</span>
                                                                 <span v-else-if="parseInt(row.btb_type) === 7"  class="label label-secondary"  style="background:grey !important;">TRADING</span>
@@ -1116,7 +1116,7 @@ export default {
                 {key:'TT',value:1},
                 // {key:'FOC TT',value:2},
                 {key:'Chemical',value:3},
-                {key:'Machinaris',value:4},
+                {key:'Machinaries',value:4},
                 {key:'RTGS',value:5},
                 {key:'Others',value:6},
                 {key:'Trading',value:7},
@@ -1531,7 +1531,7 @@ export default {
                 .includes(this.filterLCNumberInput.toLowerCase());
         },
 
-        setLCType(){            
+        setLCType(){
             if( parseInt(this.fields.btb_type) === 1 || parseInt(this.fields.btb_type) === 2)
             {
                 this.fields.lc_type_id = '7';
@@ -1846,7 +1846,7 @@ export default {
                     let pi_data = this.pi_list.filter((pi) => {
                         return parseInt(pi.pi_id) == parseInt(item);
                     })[0];
-                    this.total_pi_qty += parseFloat(pi_data.total_pi_qty);                    
+                    this.total_pi_qty += parseFloat(pi_data.total_pi_qty);
                     this.total_pi_value += parseFloat(pi_data.pi_lc_portion && pi_data.pi_lc_portion > 0 ? pi_data.pi_lc_portion : pi_data.total_pi_value);
                 });
             }

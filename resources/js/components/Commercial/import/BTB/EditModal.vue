@@ -829,7 +829,7 @@
                     {key:'TT',value:1},
                     // {key:'FOC TT',value:2},
                     {key:'Chemical',value:3},
-                    {key:'Machinaris',value:4},
+                    {key:'Machinaries',value:4},
                     {key:'RTGS',value:5},
                     {key:'Others',value:6},
                     {key:'MCon Trading',value:7},

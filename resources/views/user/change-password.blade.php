@@ -1,4 +1,4 @@
-@extends('user.layout')
+@extends('user.home-layout')
 @section('title', 'User Dashboard')
 @section('main-content')
 <div class="main-content">

@@ -1,3 +1,9 @@
+@php
+$grand_ob = 0;
+foreach($entries as $gob){
+    $grand_ob += $gob->op_bal;
+}
+@endphp
 <div class="row mb-3">
     <div class="col-md-12 text-center">
         <h2 class="mb-0"><strong class="fs-4">{{ $title }}</strong></h2>
@@ -10,47 +16,18 @@
 </div>
 
 <table class="table table-bordered export-table" id="export_data_excel" border="1">
-    <!-- <tr>
-        <th colspan="3">Group</th>
-        <th colspan="4">Ledger</th>
-        <th>From</th>
-        <th>To</th>
-        <th></th>
-    </tr>
-    <tr>
-        <td colspan="3">{{ '['.$account->accountGroup->code.'] '.$account->accountGroup->name }}</td>
-        <td colspan="4">{{ '['.$account->code.'] '.$account->name }}</td>
-        <td>{{ $from }}</td>
-        <td>{{ $to }}</td>
-        <td class="text-right"></td>
-    </tr> -->
     <tr class="text-center">
         <th width="50"><strong>Sl</strong></th>
         <td width="100"><strong>Date</strong></td>
         <td width="200"><strong>Cost Center</strong></td>
         <td width="140"><strong>Reference</strong></td>
+        <td width="125"><strong>Supplier<br>Ledger Hit</strong></td>
         <td width="300"><strong>Ledger</strong></td>
         <td style="white-space: normal;"><strong>Narration</strong></td>
         <td class="text-right" width="130"><strong>Debit</strong></td>
         <td class="text-right" width="130"><strong>Credit</strong></td>
         <td class="text-right" width="170"><strong>Balance</strong></td>
-    </tr>
-    {{-- <tr class="bg-lightgreen">
-        <td colspan="6" class="text-right">Opening Balance ({{ '['.$account->code.'] '.$account->name }})</td>
-        <!-- <td class="text-right" width="150">{{ $account->type == 'D' ? systemMoneyFormat($account->opening_balance) : 0 }}</td>
-        <td class="text-right" width="150">{{ $account->type == 'C' ? systemMoneyFormat($account->opening_balance) : 0 }}</td> -->
-        <td class="text-right" width="150">{{ $coa_ob > 0 ? systemMoneyFormat($coa_ob) : 0 }}</td>
-        <td class="text-right" width="150">{{ $coa_ob < 0 ? systemMoneyFormat(-$coa_ob) : 0 }}</td>
-        <td></td>
-    </tr> --}}
-
-    @php
-    $grand_ob = 0;
-    foreach($entries as $gob){
-        $grand_ob += $gob->op_bal;
-    }
-    @endphp
-
+    </tr>    
     <tr class="bg-lightgreen">   
         <td colspan="7">
             <h4 class="py-2 font-weight-bold">

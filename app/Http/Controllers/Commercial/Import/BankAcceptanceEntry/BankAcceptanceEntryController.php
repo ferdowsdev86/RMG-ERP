@@ -293,7 +293,7 @@ class BankAcceptanceEntryController extends Controller
             $non_audit_pi = $q->where('audit_status','<>',1);
             return [
                 'status' => $non_audit_pi->count() > 0 ? true  : false,
-                'message' => $non_audit_pi->count() > 0 ? implode(', ',$non_audit_pi->pluck('pi_no')->toArray()) : null
+                'message' => $non_audit_pi->count() > 0 ? implode(', ',$non_audit_pi->pluck('pi_no')->unique()->filter()->toArray()) : null
             ];
         });
 
@@ -863,7 +863,6 @@ class BankAcceptanceEntryController extends Controller
                     }
                 }
                 $accpt_comm_accounts = $data->acceptance_commission_accounts;
-
                 foreach ($accpt_comm_accounts as $key => &$value) {
 
                     if(!in_array($value['id'],$not_changed))
@@ -942,7 +941,7 @@ class BankAcceptanceEntryController extends Controller
 
                 }
 
-                CmBankAcceptanceImp::findOrFail($data->id)->update([
+                CmBankAcceptanceImp::findOrFail($bank_acceptance->id)->update([
                     'acceptance_commission_accounts' => json_encode($accpt_comm_accounts),
                 ]);
             }else{

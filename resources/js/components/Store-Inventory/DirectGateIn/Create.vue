@@ -3,23 +3,43 @@
         aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
         <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
-                <div class="modal-header">
-                    <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
-                        data-placement="top" title="" data-original-title="Payment Planning">
-                        <i class="las la-chevron-right"></i>
-                    </a>
-                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
-                        Create
-                    </h5>
-                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                <div class="modal-header p-2">
+                    <div class="row modal-title ">
+                        <div class="col-3 pb-0">
+                            <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
+                                data-placement="top" title="" data-original-title="Back to list">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                        </div>
+                        <div class="col-5 pb-0">
+                            <div v-if="filteredPiData.length > 0" class="form-group has-float-label ">
+                                <input
+                                    v-model="global_search"
+                                    type="text"
+                                    name="global_search"
+                                    id="global_search"
+                                    placeholder="filter by unit, buyer, supplier, booking, pi, styles, shipping mode and pi category"
+                                    class="form-control"
+                                    style="z-index: 2;"
+                                />
+                                <label for="global_search">Global Search</label>
+                            </div>
+                        </div>
+                        <div class="col-4 pb-0">
+                            <a :href="url+'/merch/manual-pi'" target="_blank" class="btn btn-sm btn-outline-success">Manual PI</a> &nbsp; 
+                            <a :href="url+'/merch/order-booking/create'" target="_blank" class="btn btn-sm btn-outline-primary">Create Booking</a>
+                            <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    
                 </div>
                 <div class="modal-body py-2" style="padding-top: 20px; margin-bottom: 80px">
                     <div class="container-fluid">
                         <div class="row">
-<!--
-                            <div class="col-md-1 text-center" style="flex: 0 0 9.33333333%;">
+                            <!-- <div class="col-md-1 text-center" style="flex: 0 0 9.33333333%;">
                                 <div class="toggle-container">
                                     <label class="toggle">
                                         <input type="checkbox" v-model="toggleText">
@@ -37,14 +57,14 @@
                                 </div>
                                 <span class="toggle-text">{{ toggleText }}</span>
                             </div> -->
-                            <div class="col-3 pb-0">
+                            <div class="col-3 pb-0 pr-0">
                                 <div class="form-group has-float-label has-required">
                                     <input type="text" v-model="inputField.supplier_name" @keyup.enter="getSupplierWisePi(2)" class="form-control" id="supplier"
                                         autocomplete="off" placeholder="Enter Supplier Name" />
                                     <label for="supplier">Supplier</label>
                                 </div>
                             </div>
-                            <div class="col-3 pb-0">
+                            <div class="col-3 pb-0 pr-0">
                                 <div class="form-group has-float-label has-required">
                                     <input type="text" v-model="inputField.courier_no" @keyup.enter="getSupplierWisePi(2)" class="form-control" id="CourierNo"
                                         autocomplete="off" placeholder="Courier No / BL / AWB" />
@@ -61,14 +81,14 @@
                                     <label for="supplier">Supplier</label>
                                 </div>
                             </div> -->
-                            <div class="col-3 pb-0">
+                            <div class="col-3 pb-0 pr-0">
                                 <div class="form-group has-float-label has-required">
                                     <input type="text" v-model="inputField.challan_no" class="form-control" id="challan_no"
                                         autocomplete="off" placeholder="Enter Challan No" />
                                     <label for="challan_no">Challan No</label>
                                 </div>
                             </div>
-                            <div class="col-3 pb-0">
+                            <div class="col-2 pb-0 pr-0">
                                 <div class="form-group has-required has-float-label">
                                     <v-select class="select-data" id="item" v-model="inputField.item"
                                         :options="[{ key: 1, value: 'Fabric' }, { key: 2, value: 'Accessories' }]"
@@ -87,7 +107,7 @@
                         </div>
                         <hr />
                         <div class="row">
-                            <div class="col-9 py-0">
+                            <div class="col-12 py-0">
                                 <div class=" table-responsive" style="height: calc(50vh - 100px); width: auto">
                                     <table class="table table-hover table-sm table-bordered" style="text-align: center">
                                         <thead>
@@ -162,8 +182,8 @@
                                                         </button>
                                                         <!-- <input type="checkbox" id="check" v-model="pi_data.check" :value="false" @change="check_all_pi_data_are_select_or_not()" /> -->
                                                     </td>
-                                                    <td  @click="directGateInDataGet(pi_data)">
-                                                        {{ pi_data.pi_no }}
+                                                    <td>
+                                                        <a :href="url+'/merch/proforma_invoice/pi_report/'+pi_data.id" class="text-success" target="_blank">{{ pi_data.pi_no }}</a>
                                                     </td>
                                                     <td>
                                                         {{ pi_data.unit_name }}
@@ -326,8 +346,8 @@
                                     </table>
                                 </div>
                             </div>
-                            <div class="col-3" style="border-left: 1px solid #eee">
-                                <div class="form-group" style="position: relative; width: max-content; position: relative;">
+                            <div class="col-12 hide" style="border-left: 1px solid #eee">
+                                <!-- <div class="form-group" style="position: relative; width: max-content; position: relative;">
                                     <input
                                         v-model="global_search"
                                         type="text"
@@ -351,7 +371,7 @@
                                         alt="filter here"
                                         style="width: 200px; display: block;"
                                     />
-                                </div>
+                                </div> -->
 
                                 <!-- <div class="form-group">
                                     <img src="http://localhost:8000/assets/images/filter_here.png" alt="filter here" style="width: 200px;">

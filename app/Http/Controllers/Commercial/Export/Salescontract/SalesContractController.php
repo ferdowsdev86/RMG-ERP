@@ -303,6 +303,18 @@ class SalesContractController extends Controller
     # Contract Sales list
     public function salesContractList()
     {
+        if(request()->has('search_text')){
+            $terms = request()->search_text;
+            $qry = DB::table('cm_sales_contract')
+            ->where('lc_contract_no', 'like', '%'.$terms.'%')
+            ->select(
+                'id',
+                'file_no_id as file_id',
+                'lc_contract_no as contract_no'
+            )
+            ->get();
+            return $qry;
+        }
      // $data['salesContractFile'] = DB::table('mr_file')->where('subject_type', 'sales_contract')->get()->keyBy('subject_id');
         $data['files']= DB::table('cm_file')->where('status',1)->get();
         $data['buyers']= DB::table('mr_buyer')->get();

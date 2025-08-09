@@ -863,7 +863,6 @@ class BankAcceptanceEntryController extends Controller
                     }
                 }
                 $accpt_comm_accounts = $data->acceptance_commission_accounts;
-
                 foreach ($accpt_comm_accounts as $key => &$value) {
 
                     if(!in_array($value['id'],$not_changed))
@@ -942,7 +941,7 @@ class BankAcceptanceEntryController extends Controller
 
                 }
 
-                CmBankAcceptanceImp::findOrFail($data->id)->update([
+                CmBankAcceptanceImp::findOrFail($bank_acceptance->id)->update([
                     'acceptance_commission_accounts' => json_encode($accpt_comm_accounts),
                 ]);
             }else{

@@ -99,7 +99,10 @@
                             </div>
                             <div class="col-lg-2">
                                 <div class="w-50 float-left">
-                                    <input type="number" step="0.1" class="form-control" placeholder="Fright Charge" v-model="fields.freight_charge">
+                                    <div class="form-group has-float-label">
+                                        <input type="number" step="0.1" class="form-control" placeholder="Fright Charge" v-model="fields.freight_charge">
+                                        <label for="">Fright Charge</label>
+                                    </div>                                    
                                 </div>
                                 <div class="w-50 float-left">
                                     <div class="form-group has-float-label">

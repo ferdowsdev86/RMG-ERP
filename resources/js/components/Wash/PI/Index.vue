@@ -80,8 +80,10 @@
                                             <th class="py-1">PI Date</th>
                                             <th class="py-1">Created by</th>
                                             <th class="py-1">Audited by</th>
-                                            <th class="py-1">Total Qty</th>
-                                            <th class="py-1">Total Value</th>                                            
+                                            <th class="py-1">PI Qty</th>
+                                            <th class="py-1">PI Value</th>
+                                            <th class="py-1">Freight Charge</th>
+                                            <th class="py-1">Total</th>
                                             <th class="py-1"></th>
                                         </tr>
                                     </thead>
@@ -100,7 +102,9 @@
                                             <td class="">{{ dt.created_by }}</td>
                                             <td class="">{{ dt.audited_by }}</td>
                                             <td class="text-center">{{ dt.pi_qty }}</td>
-                                            <td class="text-right">{{ dt.pi_value }}</td>                                            
+                                            <td class="text-right">{{ dt.pi_value }}</td>
+                                            <td class="text-right">{{ dt.freight_charge }}</td>
+                                            <td class="text-right">{{ parseFloat(dt.pi_value) + parseFloat((dt.freight_charge ?? 0)) }}</td>
                                             <td class="text-center">
                                                 <div class="btn-group" role="group" aria-label="Button group with nested dropdown">
                                                     <div class="btn-group" role="group">

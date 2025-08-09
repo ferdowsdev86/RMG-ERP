@@ -270,7 +270,7 @@ class BankAcceptanceEntryController extends Controller
 
     public function lc_invoice_list($btb_master_id)
     {
-        $data = DB::table('mbmcomm.import_master AS a')
+        $import_data = DB::table('mbmcomm.import_master AS a')
         ->select('a.id','a.transp_doc_no1 as bl_no','a.transp_doc_date as bl_date','a.transp_doc_date as sorting_date',
         DB::raw("(REPLACE(FORMAT(IFNULL(a.pkg_value,0), 2), ',', '')) AS value"),'g.file_no',
         DB::raw("CASE WHEN b.btb_type = '7' THEN mcons.name ELSE s.sup_name END AS sup_name"))
@@ -281,6 +281,27 @@ class BankAcceptanceEntryController extends Controller
         ->orderByDesc('a.id')
         ->where([['a.btb_master_id',$btb_master_id],['a.bank_acceptance_status',0]])
         ->get();
+
+        $importIds = $import_data->pluck('id')->toArray();
+
+        $importPi = DB::table('mbmcomm.import_child_pi as icp')
+        ->join('mbmcomm.import_child as ic','icp.import_child_id','ic.id')
+        ->join('cm_pi_master as pi','icp.cm_pi_master_id','pi.id')
+        ->select('icp.cm_pi_master_id','ic.import_id','pi.audit_status','pi.pi_no')
+        ->whereIn('ic.import_id',$importIds)
+        ->get()->groupBy('import_id')->map(function($q){
+            $non_audit_pi = $q->where('audit_status','<>',1);
+            return [
+                'status' => $non_audit_pi->count() > 0 ? true  : false,
+                'message' => $non_audit_pi->count() > 0 ? implode(', ',$non_audit_pi->pluck('pi_no')->toArray()) : null
+            ];
+        });
+
+        $data = collect($import_data)->map(function($q) use ($importPi){
+            $q->status = $importPi[$q->id]['status'] ?? false;
+            $q->message = $importPi[$q->id]['message'] ?? null;
+            return $q;
+        });
 
         return response()->json($data);
     }

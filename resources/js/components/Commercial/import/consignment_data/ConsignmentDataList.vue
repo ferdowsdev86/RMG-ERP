@@ -362,9 +362,12 @@
                                                                 {{ (parseInt(row_index) + parseInt(1)) }}
                                                             </template>
                                                             <template v-else-if="column.type === 'text'">
-
-                                                                    {{ row[column.key] }}
-
+                                                                <label v-if="column.key === 'packing_status'">
+                                                                    <span class="badge badge-success" v-if="parseInt(row[column.key]) === 2">Completed</span>
+                                                                    <span class="badge badge-warning" v-else-if="parseInt(row[column.key]) === 1">Draft</span>
+                                                                    <span class="badge badge-danger" v-else>No</span>
+                                                                </label>
+                                                                <span v-else>{{ row[column.key] }}</span>
                                                             </template>
                                                             <template v-else-if="column.type === 'link'">
                                                                 <a :href="column.url">{{ row[column.key] }}</a>
@@ -622,7 +625,12 @@
                                                                     {{ row.ship_mode_id ? shiiping_mode_list[parseInt(row.ship_mode_id)]?.shipping_mode_name : '' }}
                                                                 </template>
                                                                 <template v-else>
-                                                                    {{ row[column.key] }}
+                                                                    <label v-if="column.key === 'packing_status'">
+                                                                        <span class="badge badge-success" v-if="parseInt(row[column.key]) === 2">Completed</span>
+                                                                        <span class="badge badge-warning" v-else-if="parseInt(row[column.key]) === 1">Draft</span>
+                                                                        <span class="badge badge-danger" v-else>No</span>
+                                                                    </label>
+                                                                    <span v-else> {{ row[column.key] }} </span>
                                                                 </template>
                                                             </template>
                                                             <template v-else-if="column.type === 'link'">
@@ -855,12 +863,8 @@
                                                                     v-html="column.modifier(row[column.key], row)"></span>
                                                             </template>
                                                         </td>
-
                                                     </template>
-
                                                 </template>
-
-
                                             </tr>
                                         </tbody>
                                     </table>
@@ -1327,11 +1331,18 @@ export default {
                         orderable: true,
                     },
                     {
+                        title: 'Packing Status',
+                        type: 'text',
+                        key: 'packing_status',
+                        isVisible: true,
+                        orderable: true,
+                    },
+                    {
                         title: 'Action',
                         type: 'action',
                         key: 'actions',
                         isVisible: true,
-                        orderable: false,
+                        orderable: false, 
                         componentName: 'consignment-action'
                     }
                 ],

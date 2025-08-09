@@ -2771,6 +2771,16 @@ class ReportBuilderController extends Controller
 
     public function import_monitoring_report($input)
     {
+        $btbTyeps =  [
+            '0' => 'Regular',
+            '1' => 'TT',
+            '3' => 'Chemical',
+            '4' => 'Machinaries',
+            '5' => 'RTGS',
+            '6' => 'Others',
+            '7' => 'Trading',
+        ];
+
         $lc_types = DB::table('mbmcomm.setup_lc_type')->select('id','lc_type_name')->get()->keyBy('id');
         $tenor = DB::table('mbmcomm.setup_btb_from_date')->select('id','name')->get()->keyBy('id');
         $currencies = DB::table('currencies')->select('id','currency_name')->get()->keyBy('id');
@@ -2795,7 +2805,10 @@ class ReportBuilderController extends Controller
         ->when(isset($input['unit']) && !empty($input['unit']),function($q) use ($input){
             $q->where('f.hr_unit', $input['unit']);
         })
-        ->select('btb.id','u.hr_unit_short_name as unit','f.file_no','btb.lc_number as ilc_number','btb.total_amend_amount as lc_value',
+        ->when(isset($input['item']) && !empty($input['item']) && in_array($input['item'],['Chemical','Machinaries']),function($q) use ($input){
+            $q->where('btb.btb_type', $input['item']);
+        })
+        ->select('btb.id','u.hr_unit_short_name as unit','f.file_no','btb.lc_number','btb.total_amend_amount as lc_value','btb.btb_type',
         'sup.sup_name as supplier_name','bnk.short_code as bank','btb.lc_period as applicant_payment_term_at_bank','cnt.cnt_name as country',
         'btb.supplier_period as supplier_payment_term','btb.from_date_id','btb.lc_currency as currency','btb.lc_status as status','btb.lc_type_id','btb.lc_date',
         DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
@@ -2805,6 +2818,8 @@ class ReportBuilderController extends Controller
         )
         ->orderBy('btb.id','asc')
         ->get();
+
+        $btbIds = $btb_master->pluck('id')->toArray();
 
         $imports = DB::table('mbmcomm.import_master as im')
         ->leftJoin('mbmcomm.cm_bank_acceptance_imp as acc','im.cm_bank_acpt_id','acc.id')
@@ -2835,6 +2850,9 @@ class ReportBuilderController extends Controller
         ->when(isset($input['erp_suppliers']) && !empty($input['erp_suppliers']),function($q) use ($input){
             $q->whereIn('btb.mr_supplier_id',$input['erp_suppliers']);
         })
+        ->when(count($btbIds) > 0,function($q) use ($btbIds){
+            $q->whereIn('btb.id',$btbIds);
+        })
         ->when(isset($input['ilc_id']) && !empty($input['ilc_id']),function($q) use ($input){
             $q->whereIn('btb.id',$input['ilc_id']);
         })
@@ -2859,7 +2877,7 @@ class ReportBuilderController extends Controller
                 'rowspan' => collect($q)->count()
             ];
         });
-        $btb_master = collect($btb_master)->map(function($q) use ($imports,$tenor,$currencies,$lc_types){
+        $btb_master = collect($btb_master)->map(function($q) use ($imports,$tenor,$currencies,$lc_types,$btbTyeps){
             $import = isset($imports[$q->id]) ? $imports[$q->id] : [];
             if(collect($import)->count() > 0)
             {
@@ -2882,6 +2900,7 @@ class ReportBuilderController extends Controller
             $q->tenor = isset($tenor[$q->from_date_id]) ? $tenor[$q->from_date_id]->name : '';
             $q->currency = isset($$currencies[$q->currency]) ? $$currencies[$q->currency]->currency_name : '';
             $q->type = isset($lc_types[$q->lc_type_id]) ? $lc_types[$q->lc_type_id]->lc_type_name : '';
+            $q->btb_type = $btbTyeps[$q->btb_type] ?? null;
             return $q;
         });
 
@@ -2889,7 +2908,7 @@ class ReportBuilderController extends Controller
             $btb_master = collect($btb_master)->whereIn('buyer_id',$input['erp_buyers']);
         }
 
-        if(isset($input['item']) && !empty($input['item'])){
+        if(isset($input['item']) && !empty($input['item']) && !in_array($input['item'],['Chemical','Machinaries'])){
             $btb_master = collect($btb_master)->where('item',$input['item']);
         }
 

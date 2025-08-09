@@ -119,6 +119,14 @@
                                                                 <span>-</span>
                                                             </template>
                                                         </template>
+                                                        <template v-else-if="column.key === 'btb_authorization'">
+                                                            <template v-if="parseInt(row.btb_authorization) === 2">
+                                                                <span class="badge badge-success">Authorized For LC Open</span>
+                                                            </template>
+                                                            <template v-else>
+                                                                <span>-</span>
+                                                            </template>
+                                                        </template>
                                                         <template v-else>
                                                             <label v-if="parseInt(row.pi_type) === 5 && column.key === 'total_pi_value'">
                                                                 {{ row.pi_lc_portion > 0 ? row.pi_lc_portion : row[column.key] }}
@@ -587,6 +595,15 @@ export default {
                         title: "Audit Status",
                         type: "text",
                         key: "audit",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center',
+                        textTransform: 'capitalize'
+                    },
+                    {
+                        title: "BTB Special Authorization",
+                        type: "text",
+                        key: "btb_authorization",
                         isVisible: true,
                         orderable: false,
                         textAlign:'center',

@@ -102,11 +102,7 @@
         <table class="table table-bordered" style="width: 100%;">
             <tr class="text-center">
                 <th width="2%">SL</th>
-
                 <th width="5%">Order Ref No</th>
-
-
-
                 <th width="4%">Item</th>
                 <th width="6%">Article</th>
                 <th width="6%">Description</th>
@@ -118,17 +114,10 @@
                 </th>
                 <th width="4%">Pi Price</th>
                 <th width="4%">Pi Value</th>
-
             </tr>
-
-
             @foreach ($piDetails as $pi)
-
-
-
                 <tr class="text-center">
                     <td>{{ $i++ }}</td>
-
                     <td class="pi_order" id="pi_{{ $pi->id }}" data-pi-id="{{ $pi->id }}"
                         style="cursor: pointer;">
                         

@@ -1108,18 +1108,21 @@ class BTBController extends Controller
 
         ->leftJoin('cm_pi_master as rpm','pim.ref_pi_id','=','rpm.id')
         ->whereIn('pim.status',[1,6])
-        ->whereRaw("
-            CASE
-                WHEN EXISTS (
-                    SELECT 1
-                    FROM cm_pi_details
-                    WHERE cm_pi_details.pi_id = pim.id
-                    AND cm_pi_details.mr_cat_item_mcat_id = 1
-                )
-                THEN pim.audit_status = 1
-                ELSE TRUE
-            END
-        ")
+        ->where(function($q){
+            $q->where('pim.audit_status',1)->orWhere('pim.btb_authorization',2);
+        })
+        // ->whereRaw("
+        //     CASE
+        //         WHEN EXISTS (
+        //             SELECT 1
+        //             FROM cm_pi_details
+        //             WHERE cm_pi_details.pi_id = pim.id
+        //             AND cm_pi_details.mr_cat_item_mcat_id = 1
+        //         )
+        //         THEN pim.audit_status = 1
+        //         ELSE TRUE
+        //     END
+        // ")
         // ->where('pim.audit_status',1)
         ->when($lc_type == 1 || $lc_type == 2, function($q) use ($file_id,$lc_type){
             $q->where('pim.tt_foc_type',1)//1=TT,2=FOC TT PI
@@ -1281,18 +1284,21 @@ class BTBController extends Controller
         ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
         ->where([['pim.mr_supplier_sup_id',$request->mr_supplier_id],['pim.btb_status','<>',1]])
         ->whereIn('pim.status',[1,6])
-        ->whereRaw("
-            CASE
-                WHEN EXISTS (
-                    SELECT 1
-                    FROM cm_pi_details
-                    WHERE cm_pi_details.pi_id = pim.id
-                    AND cm_pi_details.mr_cat_item_mcat_id = 1
-                )
-                THEN pim.audit_status = 1
-                ELSE TRUE
-            END
-        ")
+        ->where(function($q){
+            $q->where('pim.audit_status',1)->orWhere('pim.btb_authorization',2);
+        })
+        // ->whereRaw("
+        //     CASE
+        //         WHEN EXISTS (
+        //             SELECT 1
+        //             FROM cm_pi_details
+        //             WHERE cm_pi_details.pi_id = pim.id
+        //             AND cm_pi_details.mr_cat_item_mcat_id = 1
+        //         )
+        //         THEN pim.audit_status = 1
+        //         ELSE TRUE
+        //     END
+        // ")
         // ->where('pim.audit_status',1)
         ->when($request->btb_type == 1 || $request->btb_type == 2, function($q) use ($request){
             $q->where('pim.tt_foc_type',1)//1=TT,2=FOC TT PI

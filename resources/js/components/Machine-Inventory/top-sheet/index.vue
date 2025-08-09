@@ -715,6 +715,9 @@ export default {
                             },
                             1500
                         );
+                        if (response.data && response.data.value && response.data.value.length == 0) {
+                            $.notify("No Record found.", "info");
+                        }
                         self.input_field.unit_name = response.data.unit_name;
                         self.input_field.production_date = response.data.production_date;
                         self.input_field.unit_id = self.fields.unit_id;

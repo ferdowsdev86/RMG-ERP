@@ -1105,7 +1105,7 @@ class ChalanController extends Controller
             ->when($request->filled('invoice_no'), function ($q) use ($request) {
                 $q->where('inv_no', $request->invoice_no);
             })
-            ->when($request->packing_status, function ($q){
+            ->when($request->packing_status && $request->packing_status === 'true', function ($q){
                 $q->where('packing_status', 0);
             })
             ->when($request->filled('bl_no'), function ($q) use ($request) {

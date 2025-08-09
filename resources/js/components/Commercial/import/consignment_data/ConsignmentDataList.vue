@@ -148,10 +148,10 @@
                                 <label for="supplier_id">Supplier</label>
                             </div>
                         </div>
-                        <div class="col-sm-4 col-md-2 px-1">
-                            <div class="form-group m-0 has-float-label">                                
-                                <label><input type="checkbox" v-model="options.filter.packing_status"> Show Packing Pending</label>
-                            </div>
+                        <div class="col-sm-4 col-md-2 px-1 text-center">
+                            <label class='mt-2 font-weight-bold'>
+                                <input type="checkbox" v-model="options.filter.packing_status"> Show Packing Pending
+                            </label>
                         </div>
                     </div>
                     <div class="row">

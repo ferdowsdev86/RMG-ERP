@@ -636,6 +636,27 @@
                             height: 50vh;overflow: scroll;
                             ">
                             <div class="container p-o">
+                                <div class="col-md-12" v-if="invoiceList.filter(item => item.status).length > 0">
+                                    <p class="text-danger">The following B/L acceptance cannot be created because its PI remains unaudited</p>
+                                    <table class="table table-bordered table-sm w-100">
+                                        <thead>
+                                            <tr class="text-center">
+                                                <th>B/L No.</th>
+                                                <th>PI Not Audited</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(bill,i) in invoiceList.filter(item => item.status)" :key="i">
+                                                <td class="text-center">
+                                                    {{ bill.bl_no }}
+                                                </td>
+                                                <td class="text-center">
+                                                    {{ bill.message }}
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                                 <table class="table table-bordered table-sm">
 
                                     <tbody>
@@ -677,7 +698,7 @@
                                                     {{ bill.value }}
                                                 </td>
                                                 <td class="text-center">
-                                                    <input type="checkbox" v-model="checkedInvoice" :value="bill.id"
+                                                    <input type="checkbox" v-model="checkedInvoice" :value="bill.id" :disabled="bill.status"
                                              :id="`bill_${bill.id}`" @change="updateCheckAll()" />
                                                 </td>
                                             </tr>
@@ -1272,7 +1293,7 @@ export default {
         },
         findBestCombination() {
             // Call the function when the button is clicked
-            const bestIds = this.target && this.invoiceList.length > 0 ? this.findBestSumWithIds(this.target.replace(/,/g, ''), this.invoiceList) : [];
+            const bestIds = this.target && this.invoiceList.length > 0 ? this.findBestSumWithIds(this.target.replace(/,/g, ''), this.invoiceList.filter(item => !item.status)) : [];
             if(bestIds.length > 0)
             {
                 this.checkedInvoice = bestIds;
@@ -1285,16 +1306,16 @@ export default {
             // Helper function to generate all possible sums with the corresponding IDs
             const findSums = (currentSum, currentIds, index) => {
                 if (index === items.length) {
-                // If we find a sum that's closer or exactly the target, or if it's an equal match but has fewer items
-                if (
-                    closestSum === null ||
-                    Math.abs(target - currentSum) < Math.abs(target - closestSum) ||
-                    (Math.abs(target - currentSum) === Math.abs(target - closestSum) && currentIds.length < bestCombination.length)
-                ) {
-                    closestSum = currentSum;
-                    bestCombination = [...currentIds];
-                }
-                return;
+                    // If we find a sum that's closer or exactly the target, or if it's an equal match but has fewer items
+                    if (
+                        closestSum === null ||
+                        Math.abs(target - currentSum) < Math.abs(target - closestSum) ||
+                        (Math.abs(target - currentSum) === Math.abs(target - closestSum) && currentIds.length < bestCombination.length)
+                    ) {
+                        closestSum = currentSum;
+                        bestCombination = [...currentIds];
+                    }
+                    return;
                 }
 
                 // Include the current item in the sum
@@ -1553,7 +1574,10 @@ export default {
             this.checkedInvoice = [];
             if(this.isCheckAll && this.invoice_list.length > 0){ // Check all
                 Object.values(this.invoice_list).forEach((item) => {
-                    this.checkedInvoice.push(item.id);
+                    if(!item.status)
+                    {
+                        this.checkedInvoice.push(item.id);
+                    }
                 });
             }
         },

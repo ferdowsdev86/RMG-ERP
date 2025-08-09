@@ -216,7 +216,7 @@ class LineWiseEfficiencyController extends Controller
             ->leftJoin("mbm_ie.ie_style_operations as o", "o.ie_style_smv_id", "s.id")
             ->whereIn("s.stl_id", $styleIds)
             ->where("o.date", $fields->production_date)
-            ->where("s.unit_id", $fields->unit_id)
+            ->where("s.unit_id", $fields->unit_id)->orderBy('o.date', 'desc')
             ->get()->groupBy("grp_key")->map(function ($item) {
                 return $item->keyBy('date');
             });
@@ -648,7 +648,7 @@ class LineWiseEfficiencyController extends Controller
             ->leftJoin("mbm_ie.ie_style_operations as o", "o.ie_style_smv_id", "s.id")
             ->whereIn("s.stl_id", $styleIds)
             ->where("o.date", "<=", $fields->production_date)
-            ->where("s.unit_id", $fields->unit_id)
+            ->where("s.unit_id", $fields->unit_id)->orderBy('o.date', 'desc')
             ->get()->groupBy("grp_key")->map(function ($item) {
                 return $item->keyBy('date');
             });

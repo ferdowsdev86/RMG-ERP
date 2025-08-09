@@ -21,7 +21,7 @@ foreach($entries as $gob){
         <td width="100"><strong>Date</strong></td>
         <td width="200"><strong>Cost Center</strong></td>
         <td width="140"><strong>Reference</strong></td>
-        <td width="300"><strong>Supplier<br>Ledger Hit</strong></td>
+        <td width="125"><strong>Supplier<br>Ledger Hit</strong></td>
         <td width="300"><strong>Ledger</strong></td>
         <td style="white-space: normal;"><strong>Narration</strong></td>
         <td class="text-right" width="130"><strong>Debit</strong></td>

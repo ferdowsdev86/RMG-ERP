@@ -57,7 +57,9 @@
                             <small v-if="errors.order_qty" class="text-danger">{{ errors.order_qty[0] }}</small>
                         </div>
                     </div>
-
+                    <div class="col-md-5">
+                        <h3 class="text-danger text-center">Please select single color for requisition at a time.</h3>
+                    </div>
                 </div>
             </div>
         </div>

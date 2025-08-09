@@ -1101,13 +1101,109 @@ class CutPlanController extends Controller
 
     public function marker_statement(int $id)
     {
-        // $marker_statements = DB::table('mbm_production.cut_plan_marker_statement as ms')
-        // ->join('mbm_production.cut_plan_marker as m','ms.cp_marker_id','m.id')
-        // ->join('mbm_production.cut_plan_master as cpm','ms.cpm_id','cpm.id')
-        // ->selectRaw("ms.*,m.total_plies,m.bg_lock_status,cpm.max_bundle_size, m.cut_no")
-        // ->where('ms.cpm_id',$id)
-        // ->orderBy('ms.id')
-        // ->get()->groupBy('cp_marker_id');
+        $marker_statements = DB::table('mbm_production.cut_plan_marker_statement as ms')
+            ->join('mbm_production.cut_plan_marker as m', 'ms.cp_marker_id', '=', 'm.id')
+            ->join('mbm_production.cut_plan_master as cpm', 'ms.cpm_id', '=', 'cpm.id')
+            ->leftJoin('mbm_production.laysheet as l', 'ms.id', '=', 'l.cpms_id')
+            ->selectRaw("ms.id, ms.cp_marker_id, ms.st_marker_no, ms.st_total_plies, ms.lock_status, ms.st_pattern, ms.shrinkage, ms.shades, ms.laysheet_status, m.total_plies, m.bg_lock_status, cpm.max_bundle_size, m.cut_no, l.status as lay_status")
+            ->where('ms.cpm_id', $id)
+            ->orderBy('ms.id')
+            ->get();
+
+        $getBundle = collect();
+        $maxBundleId = '';
+
+        if ($marker_statements->isNotEmpty()) {
+            $getIds = $marker_statements->pluck('id');
+
+            $getBundle = DB::table('mbm_production.bundle_cut_master as bcm')
+                ->select(
+                    'bcm.id',
+                    'bcm.code',
+                    'bcm.st_marker_id',
+                    DB::raw('GROUP_CONCAT(DISTINCT bcs.size_no ORDER BY bcs.id) as sizes')
+                )
+                ->leftJoin('mbm_production.bundle_cut_size as bcs', 'bcm.id', '=', 'bcs.bcm_id')
+                ->whereIn('bcm.st_marker_id', $getIds)
+                ->groupBy('bcm.st_marker_id', 'bcm.id', 'bcm.code')
+                ->get()
+                ->keyBy('st_marker_id');
+
+            $maxBundleId = $getBundle->max('id');
+        }
+
+        // Group by marker ID (cp_marker_id)
+        $groupedMarkers = $marker_statements->groupBy('cp_marker_id');
+
+        $data = [];
+
+        if ($groupedMarkers->isNotEmpty()) {
+            $firstGroup = $groupedMarkers->first();
+            $maxBundleSize = $firstGroup->first()->max_bundle_size;
+
+            $cuts = $groupedMarkers->map(function ($markers, $cp_marker_id) use ($getBundle) {
+                $first = $markers->first();
+                $cutNoDigit = preg_replace("/[^0-9]/", '', $first->cut_no) ?? null;
+
+                $usedPlies = $markers->sum('st_total_plies');
+                $lockStatus = $markers->contains('lock_status', 1) ? 1 : 0;
+                $maxMarkerId = $markers->max('id');
+
+                $markerData = $markers->map(function ($m) use ($getBundle, $cutNoDigit) {
+                    $bundle = $getBundle[$m->id] ?? null;
+
+                    return [
+                        'id' => $m->id,
+                        'st_marker_no' => $m->st_marker_no,
+                        'lay_status' => $m->lay_status,
+                        'laysheet_status' => $m->laysheet_status,
+                        'st_total_plies' => (int) $m->st_total_plies,
+                        'lock_status' => (int) $m->lock_status,
+                        'st_pattern' => $m->st_pattern,
+                        'shrinkage' => $m->shrinkage,
+                        'cut_no' => $m->cut_no,
+                        'cp_marker_id' => $m->cp_marker_id,
+                        'bundle_id' => $bundle->id ?? '',
+                        'code' => $bundle->code ?? '',
+                        'sizes' => $bundle->sizes ?? '',
+                        'shades' => json_decode($m->shades) ?: [[
+                            "shade_no" => '',
+                            "shade_qty" => '',
+                            "shade_remarks" => '',
+                            "initial_status" => 0,
+                            "initial_sizes" => []
+                        ]]
+                    ];
+                });
+
+                return [
+                    'cp_marker_id' => (int) $cp_marker_id,
+                    'total_plies' => (int) $first->total_plies,
+                    'used_plies' => $usedPlies,
+                    'lock_status' => $lockStatus,
+                    'max_marker_id' => $maxMarkerId,
+                    'bg_lock_status' => (int) $first->bg_lock_status,
+                    'cut_no' => $first->cut_no,
+                    'total_cut' => $markers->count(),
+                    'markers' => $markerData->values()->all()
+                ];
+            });
+
+            $data = [
+                'cpm_id' => $id,
+                'max_bundle_id' => $maxBundleId,
+                'max_bundle_size' => $maxBundleSize,
+                'cuts' => $cuts->values()->all()
+            ];
+        } else {
+            $data = [
+                'cpm_id' => $id,
+                'cuts' => []
+            ];
+        }
+
+        return response()->json($data);
+        /*
         $marker_statements = DB::table('mbm_production.cut_plan_marker_statement as ms')
         ->join('mbm_production.cut_plan_marker as m','ms.cp_marker_id','m.id')
         ->join('mbm_production.cut_plan_master as cpm','ms.cpm_id','cpm.id')
@@ -1116,15 +1212,22 @@ class CutPlanController extends Controller
         ->where('ms.cpm_id',$id)
         ->orderBy('ms.id')
         ->get();
-        // dd($marker_statements);
+        
         $getBundle = [];
         $maxBundleId = '';
         if(count($marker_statements) > 0){
             $getIds = array_column($marker_statements->toArray(), 'id');
-            $getBundle = DB::table('mbm_production.bundle_cut_master')->whereIn('st_marker_id', $getIds)->select('id', 'code', 'st_marker_id')->get()->keyBy('st_marker_id');
+            $getBundle = DB::table('mbm_production.bundle_cut_master as bcm')
+                ->select('bcm.id', 'bcm.code', 'bcm.st_marker_id',
+                    DB::raw('GROUP_CONCAT(DISTINCT bcs.size_no ORDER BY bcs.id) as sizes')
+                )
+                ->leftJoin('mbm_production.bundle_cut_size as bcs', 'bcm.id', 'bcs.bcm_id')
+                ->whereIn('bcm.st_marker_id', $getIds)
+                ->groupBy('bcm.st_marker_id')
+                ->get()->keyBy('st_marker_id');
             $maxBundleId = collect($getBundle)->max('id');
         }
-        // dd($maxBundleId);
+        
         $marker_statements = $marker_statements->groupBy('cp_marker_id');
         $data = collect([]);
         if(count($marker_statements) > 0){
@@ -1172,7 +1275,7 @@ class CutPlanController extends Controller
                 'cpm_id' => $id,
                 'cuts'  => []
             ];
-        }
+        }*/
         return response()->json($data);
     }
 
@@ -2984,7 +3087,7 @@ class CutPlanController extends Controller
                 })->keyBy('size_index');
                 return $q;
             });
-
+            $bundlePoInfo = json_encode($poData);
             $makerStatement = [];
             foreach ($markersData as $key => $cutMarker) {
                 if(count($makerStatement) == 0){
@@ -3361,7 +3464,7 @@ class CutPlanController extends Controller
                     DB::table('mbm_production.bundle_po_history')
                         ->insert([
                             'bundle_id' => $master_data->id,
-                            'po_info' => json_encode($poData)
+                            'po_info' => $bundlePoInfo
                         ]);
                     $size_shade_data = [];
                     // dd(collect($marker->size_po[8])->where('qty', '>', 0));

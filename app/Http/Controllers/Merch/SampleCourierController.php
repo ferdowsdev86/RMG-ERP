@@ -1792,12 +1792,27 @@ class SampleCourierController extends Controller{
     public function store(Request $e){
         //dd(array_sum($e->order_qty));
         //dd($e->all());
-
         $e->validate([
             "way_bill_number" => "required|unique:mr_sample_courier,way_bill_number". ($e->id ? ",$e->id" : '')
         ]);
 
-        $inv_no = time();
+        $count = MrSampleCourier::where('invoice_number', 'like', '%'. date('ymd') .'%')->count() + 1;
+        $year = date('y');
+        if($year == '00'){
+            $year = (date('Y') / 1000) .'K';
+        }
+
+        if($count < 10){
+            $code = '000'.$count;
+        } elseif($count < 100){
+            $code = '00'.$count;
+        } elseif($count < 1000){
+            $code = '0'.$count;
+        }
+
+        $code = $year.date('md').$code;
+
+        $inv_no = $e->invoice_number ?? $code;
         $cost_center = @$this->financeService->cost_center_by_unit_dept($e->shipper_id, auth()->user()->employee['as_department_id'])->id;
         $qry = $e->id ? MrSampleCourier::find($e->id) : new MrSampleCourier;
         $qry->cost_center_id = $cost_center;
@@ -1818,7 +1833,7 @@ class SampleCourierController extends Controller{
         $qry->payment_receive_from_buyer = $e->payment_receive_from_buyer == 'on' ? 1 : null;
         $qry->payment_receive_channel_from_buyer = $e->payment_receive_channel_from_buyer;
         $qry->invoice_number = $e->id ? $qry->invoice_number : $inv_no;
-
+        
         $order_codes = [];
         $codes = "";
         if($e->order_id){

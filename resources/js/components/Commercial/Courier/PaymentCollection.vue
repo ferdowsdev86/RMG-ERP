@@ -29,16 +29,54 @@
                                 <label :for="'courier_id'">Courier</label>
                             </div>
                         </div>
-                        <div class="col-md-2 pb-0">
+                        <div class="col-md-1 pb-0 pr-0">
                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                 <input v-model="filter.way_bill_number" class="form-control" :id="'way_bill_number'" placeholder="Way Bill Number">
                                 <label>Way Bill Number</label>
                             </div>
                         </div>
-                        <div class="col-md-2 pb-0">
+                        <div class="col-md-1 pb-0 pr-0">
                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                 <input v-model="filter.invoice_number" class="form-control" :id="'invoice_number'" placeholder="Invoice Number">
                                 <label>Invoice Number</label>
+                            </div>
+                        </div>
+                        <div class="col-md-2 pb-0">
+                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                <input type="date" v-model="filter.courier_date_from" class="form-control" placeholder="Courier Date From">
+                                <label>Courier Date From</label>
+                            </div>
+                        </div>
+                        <div class="col-md-2 pb-0">
+                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                <input type="date" v-model="filter.courier_date_to" class="form-control" placeholder="Courier Date To">
+                                <label>Courier Date To</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group row mb-0">
+                        <div class="col-md-2 pb-0">
+                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                <input type="date" v-model="filter.invoice_date_from" class="form-control" placeholder="Invoice Date From">
+                                <label>Bill Submission Date From</label>
+                            </div>
+                        </div>
+                        <div class="col-md-2 pb-0">
+                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                <input type="date" v-model="filter.invoice_date_to" class="form-control" placeholder="Invoice Date To">
+                                <label>Bill Submission Date To</label>
+                            </div>
+                        </div>
+                        <div class="col-md-2 pb-0">
+                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                <input type="date" v-model="filter.payment_date_from" class="form-control" placeholder="Payment Date From">
+                                <label>Payment Date From</label>
+                            </div>
+                        </div>
+                        <div class="col-md-2 pb-0">
+                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                <input type="date" v-model="filter.payment_date_to" class="form-control" placeholder="Payment Date To">
+                                <label>Payment Date To</label>
                             </div>
                         </div>
                         <div class="col-md-2 pb-0">
@@ -63,42 +101,69 @@
                                     <div id="six"></div>
                                 </div>
                             </div>
-                            <table v-else class="table table-bordered mb-0">
-                                <thead>
-                                    <tr class="text-center bg-primary">
-                                        <th class="py-1">Sl</th>
-                                        <th class="py-1">Shipper</th>
-                                        <th class="py-1">Buyer</th>
-                                        <th class="py-1">Destination</th>
-                                        <th class="py-1">Order Code</th>
-                                        <th class="py-1">Way Bill No</th>
-                                        <th class="py-1">Invoice</th>
-                                        <th class="py-1">Courier</th>
-                                        <th class="py-1">#</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr v-for="(dt, i) in rspData" :key="i">
-                                        <td class="text-center">{{ i+1 }}</td>
-                                        <td class="text-center">{{ dt.shipper }}</td>
-                                        <td>{{ dt.buyer }}</td>
-                                        <td class="text-center">{{ dt.destination }}</td>
-                                        <td class="text-center">{{ dt.order_details }}</td>
-                                        <td class="text-center">
-                                            <a class="text-primary" @click="getInfo('way_bill_number', dt.way_bill_number)">{{ dt.way_bill_number }}</a>
-                                        </td>
-                                        <td class="text-center">
-                                            <a class="text-primary" @click="getInfo('invoice_number', dt.invoice_number)">{{ dt.invoice_number }}</a>
-                                        </td>
-                                        <td class="text-center">{{ dt.courier }}</td>
-                                        <td class="text-center">
-                                            <button class="btn btn-xs btn-primary" @click="editModalInfo(dt)">
-                                                <i class="fa fa-edit"></i>
-                                            </button>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                            <div v-else class='table-responsive'>
+                                <table class="table table-bordered mb-0">
+                                    <thead>
+                                        <tr class="text-center bg-primary">
+                                            <th class="py-1">Sl</th>
+                                            <th class="py-1">Shipper</th>
+                                            <th class="py-1">Buyer</th>
+                                            <th class="py-1">Destination</th>
+                                            <th class="py-1">Order Code</th>
+                                            <th class="py-1">Way Bill No</th>
+                                            <th class="py-1">Invoice</th>
+                                            <th class="py-1">Invoice Date</th>
+                                            <th class="py-1">Courier</th>
+                                            <th class="py-1">Courier Date</th>
+                                            <th class="py-1">Bill Submission Date</th>
+                                            <th class="py-1">Payment Receive Status</th>
+                                            <th class="py-1">Payment Receive Date</th>
+                                            <th class="py-1">Created by</th>
+                                            <th class="py-1">Input Date</th>
+                                            <th class="py-1">#</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(dt, i) in rspData" :key="i">
+                                            <td class="text-center">{{ i+1 }}</td>
+                                            <td class="text-center">{{ dt.shipper }}</td>
+                                            <td>{{ dt.buyer }}</td>
+                                            <td class="text-center">{{ dt.destination }}</td>
+                                            <td class="text-center">{{ dt.order_details }}</td>
+                                            <td class="text-center">
+                                                <a class="text-primary" @click="getInfo('way_bill_number', dt.way_bill_number)">
+                                                    {{ dt.way_bill_number }}
+                                                </a>
+                                            </td>
+                                            <td class="text-center">
+                                                <a class="text-primary" @click="getInfo('invoice_number', dt.invoice_number)">
+                                                    {{ dt.invoice_number }}
+                                                </a>
+                                            </td>
+                                            <td class="text-center">{{ dt.invoice_date }}</td>
+                                            <td class="text-center">{{ dt.courier }}</td>
+                                            <td class="text-center">{{ dt.courier_date }}</td>
+                                            <td class="text-center">{{ dt.bill_submission_date }}</td>
+                                            <td class="text-center">
+                                                <label v-if="parseInt(dt.payment_receive_sts) === 1">
+                                                    <i class="fa fa-check text-success fa-2x"></i>
+                                                </label>
+                                                <label v-else><i class="fa fa-times-circle text-danger fa-2x"></i></label>
+                                            </td>
+                                            <td class="text-center">{{ dt.payment_receive_date ?? "" }}</td>
+                                            <td class="text-center">
+                                                {{ dt.invoice_created_by ? dt.invoice_created_by : "" }}
+                                            </td>
+                                            <td class="text-center">{{ dt.created_at }}</td>
+                                            <td class="text-center">
+                                                <button class="btn btn-xs btn-primary" @click="editModalInfo(dt)">
+                                                    <i class="fa fa-edit"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -239,7 +304,7 @@
                             <div class="row">
                                 <div class="col-lg-12 pb-1">
                                     <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                        <input type="date" v-model="fields.payment_received_date" class="form-control" placeholder="Payment Received Date">
+                                        <input type="date" v-model="fields.payment_receive_date" class="form-control" placeholder="Payment Received Date">
                                         <label>Payment Received Date</label>
                                     </div>
                                 </div>
@@ -247,17 +312,14 @@
                             <div class="row">
                                 <div class="col-lg-12 pb-1">
                                     <label>
-                                        <input type="radio" v-model="fields.payment_status" :value="0"> Reject
-                                    </label>
-                                    <label>
-                                        <input type="radio" v-model="fields.payment_status" :value="1"> Confirm
+                                        <input type="checkbox" v-model="fields.is_rejected"> Reject
                                     </label>
                                 </div>
                             </div>
                             <div class="row">
                                 <div class="col-lg-12 pb-1">
                                     <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                        <textarea v-model="fields.remarks" class="form-control" placeholder="Remarks"></textarea>
+                                        <textarea v-model="fields.payment_reject_reason" class="form-control" placeholder="Remarks"></textarea>
                                         <label>Remarks</label>
                                     </div>
                                 </div>
@@ -275,7 +337,6 @@
                 </div>
             </div>
         </div>
-
     </div>
 </template>
 <script>
@@ -306,10 +367,11 @@ export default {
                 'invoice_number': ''
             },
             fields: {
+                id: '',
                 bill_submission_date: '',
-                payment_received_date: '',
-                payment_status: '',
-                remarks: ''
+                payment_receive_date: '',
+                is_rejected: '',
+                payment_reject_reason: ''
             },
             meta: {},
             links: {},
@@ -341,11 +403,28 @@ export default {
                 console.log(err);
             });
         },
-        editModalInfo(){
+        editModalInfo(inf){
             this.editModalShow = true;
+            this.fields = {
+                id: inf.id,
+                bill_submission_date: inf.bill_submission_date,
+                payment_receive_date: inf.payment_receive_date,
+                is_rejected: inf.is_rejected,
+                payment_reject_reason: inf.payment_reject_reason
+            }
         },
         save(){
-            console.log(this.fields);
+            this.submitLoader = this.submitDisabled = true;
+            axios.post('/commercial/export/sample-courier/payment-collection', this.fields)
+            .then((rsp) => {
+                console.log(rsp);
+                this.getDataList();
+                this.editModalShow = false;
+                this.submitLoader = this.submitDisabled = false;
+            })
+            .catch((err) => {
+                console.log(err);
+            });
         },
         getInfo(type, data){
             this.modalLoader = this.modalShow = true;
@@ -359,7 +438,7 @@ export default {
             })
             .then((rsp) => {
                 console.log(rsp);
-                this.modalData = rsp.data;                
+                this.modalData = rsp.data;
                 this.modalLoader = false;
                 this.modalInfo = data;
             })

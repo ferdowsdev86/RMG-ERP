@@ -21,7 +21,7 @@
             </ul><!-- /.breadcrumb -->
         </div>
         @include('inc/message')
-        <pi-forwarding-list :dbdata="{{ json_encode($data) }}"  />
+        <pi-forwarding-list :attributes="{{ json_encode($data) }}"  />
 
 
     </div>

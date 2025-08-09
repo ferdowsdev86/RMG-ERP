@@ -160,6 +160,7 @@
                                                                         <th>PI NO</th>
                                                                         <th>Style</th>
                                                                         <th>Order</th>
+                                                                        <th>Group Qty</th>
                                                                         <th>Color</th>
                                                                         <th>Article</th>
                                                                         <th>Gmt Qty</th>
@@ -177,6 +178,7 @@
                                                                             <td>{{ pi.pi_no }}</td>
                                                                             <td>{{ pi.stl_no }}</td>
                                                                             <td>{{ pi.order_code }}</td>
+                                                                            <td>{{ pi.order_qty }}</td>
                                                                             <td>{{ pi.clr_combine_name }}</td>
                                                                             <td>{{ pi.art_name }}</td>
                                                                             <td>{{ pi.garment_qty }}</td>
@@ -208,7 +210,7 @@
                                                                             </template>
                                                                         </tr>
                                                                         <tr v-if="pi_info[0]?.uom_name != 'Yds'">
-                                                                            <td colspan="9">&nbsp;</td>
+                                                                            <td colspan="10">&nbsp;</td>
                                                                             <td class="text-right" style="color: green; font-weight: 700;">{{ numberFormat(totalYds, 2, '.', '') }}</td>
                                                                         </tr>
                                                                     </template>

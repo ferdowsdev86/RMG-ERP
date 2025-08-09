@@ -84,7 +84,7 @@
                             {{ $user->employee['as_doj']->diffForHumans(['parts' => 3,'join' => ', ']) }}
                         </p>
                         @else
-                           <p class="mb-0">Joined in ERP {{ $user->employee->as_doj->diffForHumans() }}</p>
+                           <p class="mb-0">Joined in ERP {{ $user->created_at->diffForHumans() }}</p>
                         @endif
                      </div>
                      

@@ -293,7 +293,7 @@ class BankAcceptanceEntryController extends Controller
             $non_audit_pi = $q->where('audit_status','<>',1);
             return [
                 'status' => $non_audit_pi->count() > 0 ? true  : false,
-                'message' => $non_audit_pi->count() > 0 ? implode(', ',$non_audit_pi->pluck('pi_no')->toArray()) : null
+                'message' => $non_audit_pi->count() > 0 ? implode(', ',$non_audit_pi->pluck('pi_no')->unique()->filter()->toArray()) : null
             ];
         });
 

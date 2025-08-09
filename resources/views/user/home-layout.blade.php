@@ -203,10 +203,12 @@
     <!-- Scripts -->
     
     <script src="{{asset('assets/js/smooth-scrollbar.js')}}"></script>
+    <script src="{{ asset('assets/js/bootstrap.min.js') }}"></script>
     <!-- Custom JavaScript -->
     @stack('js')
     <script>
     	jQuery(document).ready(function() {
+
 	        /*---------------------------------------------------------------------
 	        Scrollbar
 	        -----------------------------------------------------------------------*/

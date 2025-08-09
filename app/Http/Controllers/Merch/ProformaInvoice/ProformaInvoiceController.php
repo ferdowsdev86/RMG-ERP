@@ -2880,6 +2880,7 @@ class ProformaInvoiceController extends Controller
             "a.id",
             "a.pi_id",
             "a.pi_qty",
+            "a.freight_charge",
             "a.pi_value as greige_pi_value",
             "a.size as greige_size",
             "a.pi_unit_price as greige_unit_price",

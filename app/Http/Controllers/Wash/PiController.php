@@ -36,6 +36,7 @@ class PiController extends Controller{
             'pm.pi_date',
             'pm.btb_status',
             'pm.pi_type',
+            'pm.freight_charge',
             'bm.booking_no',
             'u.name as created_by',
             'aud.name as audited_by',

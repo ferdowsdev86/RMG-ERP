@@ -308,6 +308,7 @@ class FabricInitialInventoryController extends Controller
                     'icp.cm_pi_details_id as details_id',
                     'icp.order_id',
                     'o.order_code',
+                    'o.order_qty',
                     'ic.cm_pi_master_id as pi_id',
                     'icp.clr_id',
                     'icp.qty',
@@ -342,6 +343,7 @@ class FabricInitialInventoryController extends Controller
                     'pd.id as details_id',
                     'pd.order_id',
                     'o.order_code',
+                    'o.order_qty',
                     'dgi.pi_id',
                     'pd.clr_id',
                     'pd.pi_qty as qty',
@@ -479,7 +481,7 @@ class FabricInitialInventoryController extends Controller
                 ->leftJoin('mr_material_color as c', 'pid.clr_id', 'c.clr_id')
                 ->leftJoin('mr_order_entry as o', 'pid.order_id', 'o.order_id')
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-                ->selectRaw("pid.id, a.art_name,pid.pi_id,pid.order_id,o.order_code,pid.clr_id,pid.pi_qty,pid.pi_qty as qty,o.order_delivery_date,pi.pi_no,s.stl_no,
+                ->selectRaw("pid.id, a.art_name,pid.pi_id,pid.order_id,o.order_code,o.order_qty,pid.clr_id,pid.pi_qty,pid.pi_qty as qty,o.order_delivery_date,pi.pi_no,s.stl_no,
                                     CONCAT_WS('_',pid.pi_id,pid.order_id,pid.clr_id) as order_color,
                                     CONCAT_WS('_',pid.pi_id,pid.order_id) as order_pi,
                                     pid.garments_qty as garment_qty,pid.consumption,
@@ -505,7 +507,7 @@ class FabricInitialInventoryController extends Controller
                 ->leftJoin('mr_material_color as c', 'cs.clr_id', 'c.clr_id')
                 ->leftJoin('mr_order_entry as o', 'pid.order_id', 'o.order_id')
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-                ->selectRaw("pid.id, a.art_name,pid.order_id,o.order_code,cs.clr_id,cs.pi_qty,cs.pi_qty as qty,o.order_delivery_date,pid.pi_id,pi.pi_no,s.stl_no,
+                ->selectRaw("pid.id, a.art_name,pid.order_id,o.order_code,o.order_qty,cs.clr_id,cs.pi_qty,cs.pi_qty as qty,o.order_delivery_date,pid.pi_id,pi.pi_no,s.stl_no,
                                         CONCAT_WS('_',pid.pi_id,pid.order_id,cs.clr_id) as order_color,
                                         CONCAT_WS('_',pid.pi_id,pid.order_id) as order_pi,
                                         cs.garment_qty,cs.pi_unit_consumption as consumption,

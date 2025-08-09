@@ -87,18 +87,27 @@
                     </tr>
                 @endforeach
                 <tr class="font-bold text-center">
+                    <td colspan="{{$column_show ? 5  :3}}" class="text-right">Freight Charge</td>
+                    <td></td>
+                    <td colspan="2"></td>
+                    <td>{{ $pIMaster_qry->freight_charge }}</td>
+                    @if(!$column_show)
+                    <td></td>
+                    @endif
+                </tr>
+                <tr class="font-bold text-center">
                     <td colspan="{{$column_show ? 5  :3}}" class="text-right">Total</td>
                     <td>{{ $pIMaster->first()->total_pi_qty ?? '' }}</td>
                     <td colspan="2"></td>
                     <td>
                         @if((int) $pIMaster_qry->pi_type === 5)
                             @if(isset($pIMaster_qry->pi_lc_portion) && $pIMaster_qry->pi_lc_portion > 0)
-                                {{ $pIMaster_qry->pi_lc_portion }}
+                                {{ $pIMaster_qry->pi_lc_portion + $pIMaster_qry->freight_charge }}
                             @else 
-                                {{ $pIMaster_qry->total_pi_value }}
+                                {{ $pIMaster_qry->total_pi_value + $pIMaster_qry->freight_charge }}
                             @endif
                         @else 
-                            {{ isset($pIMaster_qry->total_pi_value) ? number_format($pIMaster_qry->total_pi_value, 2) : '' }}
+                            {{ isset($pIMaster_qry->total_pi_value) ? number_format($pIMaster_qry->total_pi_value + $pIMaster_qry->freight_charge, 2) : '' }}
                         @endif
                     </td>
                     @if(!$column_show)
@@ -334,6 +343,12 @@
                 @endforeach
 
                 <tr class="font-bold text-center">
+                    <td colspan="7" class="text-right">Freight Charge</td>
+                    <td></td>
+                    <td colspan="2"></td>
+                    <td>{{ $pIMaster_qry->freight_charge }}</td>
+                </tr>
+                <tr class="font-bold text-center">
                     <td colspan="7" class="text-right">Total
                     </td>
 
@@ -342,12 +357,12 @@
                     <td>
                         @if((int) $pIMaster_qry->pi_type === 5)
                             @if(isset($pIMaster_qry->pi_lc_portion) && $pIMaster_qry->pi_lc_portion > 0)
-                                {{ $pIMaster_qry->pi_lc_portion }}
+                                {{ $pIMaster_qry->pi_lc_portion + $pIMaster_qry->freight_charge }}
                             @else 
-                                {{ $pIMaster_qry->total_pi_value }}
+                                {{ $pIMaster_qry->total_pi_value + $pIMaster_qry->freight_charge }}
                             @endif
                         @else 
-                            {{ isset($pIMaster_qry->total_pi_value) ? number_format($pIMaster_qry->total_pi_value, 2) : '' }}
+                            {{ isset($pIMaster_qry->total_pi_value) ? number_format($pIMaster_qry->total_pi_value + $pIMaster_qry->freight_charge, 2) : '' }}
                         @endif
                     </td>
                 </tr>

@@ -36,6 +36,7 @@ class PiController extends Controller{
             'pm.pi_date',
             'pm.btb_status',
             'pm.pi_type',
+            'pm.freight_charge',
             'bm.booking_no',
             'u.name as created_by',
             'aud.name as audited_by',
@@ -91,6 +92,7 @@ class PiController extends Controller{
         });
         $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
+        $data['currencies'] = currency_by_id();
         $unit = unit_by_id();
         unset($unit[4], $unit[5]);
         $data['unit'] = $unit->values();
@@ -110,7 +112,7 @@ class PiController extends Controller{
             'details' => 'PI Details',
             'status' => 1
         ];
-        $data['info'] = CmPiMaster::with(['pi_details.item.mr_material_sub_category', 'mr_files'])->find($id);
+        $data['info'] = CmPiMaster::with(['pi_details.item.mr_material_sub_category', 'sales_contract', 'mr_files'])->find($id);
         $qry = BookingMaster::with(['bookings.item.mr_material_sub_category', 'bookings.uom', 'booking_details.order.style', 'booking_details.item.mr_material_sub_category'])->where('cm_pi_master_id', $id)->first();
         $data['qry'] = $qry ?? null;
         $collection = collect($data['qry']['booking_details']);
@@ -127,6 +129,7 @@ class PiController extends Controller{
         });        
         $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
+        $data['currencies'] = currency_by_id();
         $unit = unit_by_id();
         unset($unit[4], $unit[5]);
         $data['unit'] = $unit->values();
@@ -160,7 +163,7 @@ class PiController extends Controller{
             $bmQry->supplier_id         = $req['supplier_id'];            
             $bmQry->pi_category         = $req['pi_category'];
             $bmQry->ship_mode           = $req['ship_mode'];
-            $bmQry->hs_code             = $req['hs_code'];
+            $bmQry->hs_code             = isset($req['hs_code']) ?? '';
             $bmQry->last_shipment_date  = $req['last_shipment_date'];
             $bmQry->pi_payment_category = $req['tt_payment_type'];
             $bmQry->tt_status           = $req['tt_status'];
@@ -181,6 +184,12 @@ class PiController extends Controller{
                 $pim->pi_status             = "Active";
                 $pim->created_by            = auth()->user()->id;
                 $pim->pi_type               = 6;
+                $pim->freight_charge        = $req['freight_charge'] ?? 0;
+                $pim->freight_charge_currency_id    = $req['freight_charge_currency_id'];
+                if(isset($req['contract_info'])){
+                    $pim->contract_id           = $req['contract_info']->id;
+                    $pim->file_id               = $req['contract_info']->file_id;
+                }
                 $pim->save();
 
                 $old_ids = DB::table('mr_file')->where('subject_id', $pim->id)->pluck('id');

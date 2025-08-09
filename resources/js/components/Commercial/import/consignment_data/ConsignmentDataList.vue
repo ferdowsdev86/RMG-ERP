@@ -148,7 +148,11 @@
                                 <label for="supplier_id">Supplier</label>
                             </div>
                         </div>
-
+                        <div class="col-sm-4 col-md-2 px-1 text-center">
+                            <label class='mt-2 font-weight-bold'>
+                                <input type="checkbox" v-model="options.filter.packing_status"> Show Packing Pending
+                            </label>
+                        </div>
                     </div>
                     <div class="row">
                         <div class="col-sm-12 col-md-7">
@@ -1376,7 +1380,8 @@ export default {
                     delivery_date: '',
                     supplier: '',
                     from_doc_entry_date:'',
-                    to_doc_entry_date:''
+                    to_doc_entry_date:'',
+                    packing_status: ''
                 },
             },
 
@@ -1474,6 +1479,9 @@ export default {
             this.getListData()
         },
         'options.filter.supplier': function () {
+            this.getListData()
+        },
+        'options.filter.packing_status': function () {
             this.getListData()
         },
         "options.filter.from_doc_entry_date": function () {

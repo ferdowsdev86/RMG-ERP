@@ -106,6 +106,10 @@ class CmPiMaster extends Model
         return $this->belongsTo(CmFile::class,'file_id','id');
     }
 
+    public function sales_contract(){
+        return $this->belongsTo(SalesContract::class,'contract_id','id');
+    }
+
     // public function cm_pi_master_tt()
     // {
     //     return $this->hasMany(CmPiMasterTT::class,'pid','id');

@@ -20,11 +20,6 @@
                 <div v-else>
                     <template>
                         <div class="row">
-                            <div class="col-lg-12">
-                                <h4 class="font-weight-bold">PI Info</h4>
-                            </div>
-                        </div>
-                        <div class="row">
                             <div class="col-lg-2">
                                 <div class="form-group has-float-label has-required">
                                     <input type="text" class="form-control" id="pi-no"
@@ -57,7 +52,7 @@
                                     <label for="unit">Unit </label>
                                 </div>    
                             </div>
-                            <div class="col-lg-4">
+                            <div class="col-lg-2">
                                 <div class="form-group has-float-label has-required mb-0">
                                     <v-select v-model="fields.supplier_id" :options="suppliers"
                                         label="sup_name" :reduce="sup_name=> parseFloat(sup_name.sup_id)"
@@ -66,8 +61,6 @@
                                     <label for="supplier">PI Supplier</label>
                                 </div>
                             </div>
-                        </div>
-                        <div class="row">
                             <div class="col-lg-2">
                                 <div class="form-group has-float-label has-required">
                                     <v-select v-model="fields.ship_mode" :options="ship_modes"
@@ -78,37 +71,57 @@
                                     <label for="ship-mode">Ship Mode </label>
                                 </div>
                             </div>
+                        </div>
+                        <div class="row">
                             <div class="col-lg-2">
                                 <div class="custom-file">
                                     <input type="file" @change="onFileChange($event)" id="files" ref="files" multiple="multiple" class="custom-file-input">
                                     <label class="custom-file-label" v-html="file_content"></label>
                                 </div>
                             </div>
-                            <!-- <div class="col-lg-2">
-                                <div class="form-group has-float-label has-required">
-                                    <input type="text" class="form-control" placeholder="Enter HS Code..." v-model="fields.hs_code" autocomplete="off"/>
-                                    <label>HS Code</label>
-                                </div>
-                            </div> -->
                             <div class="col-lg-2">
                                 <div class="form-group has-float-label has-required">
-                                    <div  class="form-group has-float-label has-required">
-                                        <v-select id="tt_type" class="select-data" v-model="fields.tt_status" :options="tt_types" label="name" :reduce="(type) => type.value" placeholder="Choose PI Type..."></v-select>
-                                        <label for="tt_type">PI Type</label>
-                                    </div>
+                                    <v-select id="tt_type" class="select-data" v-model="fields.tt_status" :options="tt_types" label="name" :reduce="(type) => type.value" placeholder="Choose PI Type..."></v-select>
+                                    <label for="tt_type">PI Type</label>
                                 </div>
                             </div>
-                            <div class="col-lg-3" v-if="[1, 3].includes(parseFloat(fields.tt_status))">
+                            <div class="col-lg-2" v-if="[1, 3].includes(parseFloat(fields.tt_status))">
                                 <div class="form-group has-float-label">
                                     <v-select id="payment_type" class="select-data" v-model="fields.tt_payment_type" :options="tt_payment_types" label="name" :reduce="(type) => type.value" placeholder="Choose PI Payment Type..."></v-select>
                                     <label for="payment_type">PI Payment Type</label>
                                 </div>
                             </div>
-                            <div class="col-lg-3">
+                            <div class="col-lg-2">
                                 <div class="form-group has-float-label">
                                     <input type="date" class="form-control" id="last_shipment_date" placeholder="Last Shipment Date" v-model="fields.last_shipment_date"/>
                                     <label for="last_shipment_date">Last Shipment Date</label>
                                 </div>
+                            </div>
+                            <div class="col-lg-2">
+                                <div class="w-50 float-left">
+                                    <div class="form-group has-float-label">
+                                        <input type="number" step="0.1" class="form-control" placeholder="Fright Charge" v-model="fields.freight_charge">
+                                        <label for="">Fright Charge</label>
+                                    </div>                                    
+                                </div>
+                                <div class="w-50 float-left">
+                                    <div class="form-group has-float-label">
+                                        <v-select id="currency_id" v-model="fields.freight_charge_currency_id" :options="currencies" label="currency_name" :reduce="(dt) => dt.id"></v-select>
+                                        <label for="currency_id">Currency</label>
+                                    </div>
+                                </div>                                
+                            </div>
+                            <div class="col-lg-2">
+                                <div class="form-group has-float-label mb-0">
+                                    <v-select v-model="fields.contract_info" :filterable="false" :options="contract_list" label="contract_no"
+                                        :reduce="(contract) =>contract" id="contract_info" @search="onOrderSearch" placeholder="Search Contract No. ...">
+                                        <template slot="no-options">
+                                            Type to search Sales Contract No. ...
+                                        </template>
+                                    </v-select>
+                                    <label for="contract_info">Contract No</label>
+                                </div>
+                                <span v-html="fields.contract_no"></span>
                             </div>
                         </div>
                     </template>
@@ -249,6 +262,8 @@ export default {
             suppliers: [],
             uoms: [],
             order_qty: [],
+            contract_list:[],
+            currencies:[],
             file_content: "PI Upload",
             dinfo: {},
             fields: {
@@ -261,8 +276,11 @@ export default {
                 ship_mode: '',
                 tt_status: '',
                 last_shipment_date: '',
-                hs_code: '',
+                freight_charge: '',
+                freight_charge_currency_id: 1,
                 tt_payment_type: '',
+                contract_info: {},
+                contract_no: '',
                 bookings: [],
                 booking_details: [],
             },
@@ -272,19 +290,23 @@ export default {
     },
     created() {
         let info = this.attrs.info;
+        this.currencies = Object.values(this.attrs.currencies);
+        console.log(this.currencies);
         this.booking_master = this.attrs.qry;
         if(info){
             this.fields = {
                 id: info.id ?? 0,
                 unit_id: parseFloat(info.unit_id),
-                supplier_id: parseFloat(info.mr_supplier_sup_id),
+                supplier_id: parseInt(info.mr_supplier_sup_id),
                 pi_no: info.pi_no,
                 pi_date: info.pi_date,
                 pi_category: info.pi_category,
                 ship_mode: info.ship_mode,
                 tt_status: parseFloat(this.booking_master.tt_status),
                 last_shipment_date: info.last_shipment_date,
-                hs_code: info.hs_code,
+                freight_charge: info.freight_charge,
+                freight_charge_currency_id: info.freight_charge_currency_id,
+                contract_no: info.sales_contract?.lc_contract_no,
                 tt_payment_type: parseFloat(info.tt_payment_type)
             };    
             this.oldFiles = info.mr_files;
@@ -383,7 +405,29 @@ export default {
                     el.hs_code = dt.hs_code
                 }
             });
-        }
+        },
+        onOrderSearch(search, loading) {
+            if (search.length) {
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    loading(true);
+                    this.contract_list = [];
+                    axios
+                        .get(`/commercial/export/sales_contract/sales_contract_list?search_text=${search}`)
+                        .then((rsp) => {
+                            // console.log(rsp);
+                            this.contract_list = rsp.data;
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                }, 1000);
+            }
+        },
     }
 }
 </script>

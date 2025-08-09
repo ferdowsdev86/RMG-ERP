@@ -115,6 +115,10 @@
                             </select>
                             <label class="custom-input-label">Payment Receive Channel from Buyer <span class="text-danger req-tgl d-none">*</span></label>
                         </div>
+                        <div class="col-lg-3 receive_channel_invoice d-none">
+                            <input class="form-control" name="invoice_number" placeholder="Invoice Number">
+                            <label class="custom-input-label">Invoice Number</label>
+                        </div>
                     </div>
 
                     <div class="form-group row mb-4 payment_receive_from_buyer_toggle d-none">
@@ -142,7 +146,7 @@
                             <select class="form-control req-tgl" name="payment_receive_bank_id" id="payment_receive_bank_id">
                                 <option value="">Select</option>
                                 @foreach($banks as $pr_bank)
-                                <option value="{{ $pr_bank['id'] }}" @if($info && $info->payment_receive_bank_id == $pr_bank['id']) selected @endif>[{{ $pr_bank['short_code'] }}] {{ $pr_bank['bank_name'] }}</option>
+                                <option value="{{ $pr_bank['id'] }}" @if($info && $info->payment_receive_bank_id == $pr_bank['id'] || $pr_bank['id'] == 21) selected @endif>[{{ $pr_bank['short_code'] }}] {{ $pr_bank['bank_name'] }}</option>
                                 @endforeach
                             </select>
                             <label class="custom-input-label">Payment Receive Bank <span class="text-danger req-tgl d-none">*</span></label>
@@ -152,7 +156,7 @@
                             <select class="form-control req-tgl" name="payment_receive_bank_branch_id" id="payment_receive_bank_branch_id">
                                 <option value="">Select</option>
                                 @foreach($branches as $pr_branch)
-                                <option value="{{ $pr_branch['id'] }}" @if($info && $info->payment_receive_bank_branch_id == $pr_branch['id']) selected @endif>[{{ $pr_branch['branch_code'] }}] {{ $pr_branch['branch_name'] }}</option>
+                                <option value="{{ $pr_branch['id'] }}" @if($info && $info->payment_receive_bank_branch_id == $pr_branch['id'] || $pr_branch['id'] == 192) selected @endif>[{{ $pr_branch['branch_code'] }}] {{ $pr_branch['branch_name'] }}</option>
                                 @endforeach
                             </select>
                             <label class="custom-input-label">Payment Receive Bank Branch <span class="text-danger req-tgl d-none">*</span></label>
@@ -566,6 +570,13 @@ function getBuyerOrders(val){
         }
     });
 }
+
+$(document).on("change", "#payment_receive_channel_from_buyer", function(){
+    var val = $(":selected", this).val();
+    if(val == 2){
+        $(".receive_channel_invoice").removeClass('d-none');
+    }
+});
 
 $(document).on("change", "#receiver_id", function(){
     var id = $("option:selected", this).val();

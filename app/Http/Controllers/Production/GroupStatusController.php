@@ -1819,11 +1819,16 @@ class GroupStatusController extends Controller
             $smvProdCase = collect($smvJsonKeys)->map(function ($key, $unit) {
                 return "WHEN $unit THEN COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_production_smv, '$key')) AS DECIMAL(10,2)), 0)";
             })->implode(' ') . ' ELSE 0 END';
+
             $smvProdCaseSql = "CASE d.prod_unit_id $smvProdCase";
-            $smvStlCase = collect($smvJsonKeys)->map(function ($key, $unit) {
-                return "WHEN $unit THEN COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_stl_smv, '$key')) AS DECIMAL(10,2)), 0)";
-            })->implode(' ') . ' ELSE 0 END';
-            $smvStlCaseSql = "CASE d.prod_unit_id $smvStlCase";
+
+            // Final logic: prefer latest SMV from ie_style_smv, fallback to JSON
+            $finalSmvSql = "COALESCE(smv.smv, ($smvProdCaseSql))";
+
+            // $smvStlCase = collect($smvJsonKeys)->map(function ($key, $unit) {
+            //     return "WHEN $unit THEN COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(s.unit_wise_stl_smv, '$key')) AS DECIMAL(10,2)), 0)";
+            // })->implode(' ') . ' ELSE 0 END';
+            // $smvStlCaseSql = "CASE d.prod_unit_id $smvStlCase";
             $params['date'] = $reportDate;
             $params['startDate'] = $startDate;
             $params['endDate'] = $endDate;
@@ -1845,22 +1850,29 @@ class GroupStatusController extends Controller
             $productData = DB::table('pt_sewing_daily_line_targets as a')
                 ->leftJoin('daily_productions as d', 'd.pt_daily_line_target_id', '=', 'a.id')
                 ->leftJoin('mr_style as s', 's.stl_id', '=', 'd.stl_id')
+                // Join latest ie_style_smv record (by stl_id and unit_id)
+                ->leftJoin(DB::raw('(SELECT MAX(id) as id, stl_id, unit_id FROM mbm_ie.ie_style_smv GROUP BY stl_id, unit_id) as latest_smv'), function ($join) {
+                    $join->on('latest_smv.stl_id', '=', 's.stl_id');
+                    $join->on('latest_smv.unit_id', '=', 'a.hr_unit_id');
+                })
+                ->leftJoin('mbm_ie.ie_style_smv as smv', 'smv.id', '=', 'latest_smv.id')
                 // ->leftJoin('hr_line as line', 'a.hr_line_id', 'line.hr_line_id')
                 ->select(
                     // 'd.pt_daily_line_target_id',
+                    // 's.stl_id',
                     // 'line.hr_line_name',
                     'a.hr_line_id',
                     'a.hr_unit_id as prod_unit_id', 
                     'a.production_date',
                     'a.total_man_hrs', 'a.number_worker', 'a.hour as plan_hour',
                     DB::raw("SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) as total_prod_qty"),
-                    DB::raw("AVG(CASE WHEN d.status = 'Out' THEN $smvProdCaseSql ELSE 0 END) as production_smv"),
+                    DB::raw("AVG(CASE WHEN d.status = 'Out' THEN $finalSmvSql ELSE 0 END) as production_smv"),
                     // DB::raw("CASE WHEN d.prod_qty > 0 THEN (SUM(d.prod_qty) * AVG($smvProdCaseSql)) / 60 ELSE 0 END as sah"),
                     DB::raw("
                         CASE 
                             WHEN SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty ELSE 0 END) > 0 
                             THEN 
-                                SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty * ($smvProdCaseSql) ELSE 0 END) 
+                                SUM(CASE WHEN d.status = 'Out' THEN d.prod_qty * ($finalSmvSql) ELSE 0 END) 
                                 / 60 
                             ELSE 0 
                         END as sah
@@ -1885,15 +1897,15 @@ class GroupStatusController extends Controller
                 ->whereIn('a.hr_unit_id', $unitIds)
                 // ->where('a.production_date', $endDate)
                 // ->where('a.hr_line_id', 359) // 359
-                // ->where('line.hr_line_name', '33')
-                // ->whereIn('a.hr_unit_id', [2])
+                // ->where('line.hr_line_name', '8')
+                // ->whereIn('a.hr_unit_id', [1])
                 ->where('a.hour', '>', 0)
                 ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])
                 ->groupBy('a.id', 'a.hr_unit_id', 'a.production_date', 'a.total_man_hrs', 'a.number_worker'
                     // , 'd.id'
                 )
                 ->get();
-            // dd(collect($productData), collect($productData)->pluck('plan_sah', 'hr_line_name'), collect($productData)->pluck('total_man_hrs', 'hr_line_name'));
+            // dd(collect($productData), collect($productData)->pluck('sah', 'hr_line_name'), collect($productData)->pluck('production_smv', 'hr_line_name'));
             $groupData = function ($data, $planData = null, $isMtd = false, $date = null) {
                 return $data->groupBy('prod_unit_id', true)->map(function ($group, $unitId) use ($planData, $isMtd, $date) {
                     $totalManHrs = $group->sum('total_man_hrs');

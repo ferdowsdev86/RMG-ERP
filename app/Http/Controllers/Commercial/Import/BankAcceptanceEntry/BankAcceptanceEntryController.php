@@ -802,7 +802,12 @@ class BankAcceptanceEntryController extends Controller
                         {
                             $removed_data[] = $comm;
                         }else{
-                            $not_changed[] = $comm['id'];
+
+                            if(isset($new_data[$id]['entry_id']) && !empty($new_data[$id]['entry_id']))
+                            {
+                                $not_changed[] = $comm['id'];
+                            }
+
                         }
                     }else{
                         $removed_data[] = $comm;

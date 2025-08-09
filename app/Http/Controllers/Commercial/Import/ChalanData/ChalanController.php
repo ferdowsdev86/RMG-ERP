@@ -1039,6 +1039,7 @@ class ChalanController extends Controller
 
     public function listDataGet(Request $request)
     {
+        // dd($request->packing_status);
         $data = DB::table('mbmcomm.import_master AS a')
             ->select(
                 'a.id','a.policy_mail_status',
@@ -1075,6 +1076,8 @@ class ChalanController extends Controller
             ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
             ->join('cm_file AS cf', 'b.file_id', 'cf.id')
             ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
+            ->orderBy('packing_status', 'asc')
+            ->orderBy('delivery', 'desc')            
             // ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
             // ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
             // ->leftjoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
@@ -1101,6 +1104,9 @@ class ChalanController extends Controller
             })
             ->when($request->filled('invoice_no'), function ($q) use ($request) {
                 $q->where('inv_no', $request->invoice_no);
+            })
+            ->when($request->packing_status, function ($q){
+                $q->where('packing_status', 0);
             })
             ->when($request->filled('bl_no'), function ($q) use ($request) {
                 $q->where('transp_doc_no1', $request->bl_no);

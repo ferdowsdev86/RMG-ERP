@@ -148,7 +148,11 @@
                                 <label for="supplier_id">Supplier</label>
                             </div>
                         </div>
-
+                        <div class="col-sm-4 col-md-2 px-1 text-center">
+                            <label class='mt-2 font-weight-bold'>
+                                <input type="checkbox" v-model="options.filter.packing_status"> Show Packing Pending
+                            </label>
+                        </div>
                     </div>
                     <div class="row">
                         <div class="col-sm-12 col-md-7">
@@ -363,9 +367,9 @@
                                                             </template>
                                                             <template v-else-if="column.type === 'text'">
                                                                 <label v-if="column.key === 'packing_status'">
-                                                                    <span class="badge badge-success" v-if="parseInt(row[column.key]) === 2">Completed</span>
-                                                                    <span class="badge badge-warning" v-else-if="parseInt(row[column.key]) === 1">Draft</span>
-                                                                    <span class="badge badge-danger" v-else>No</span>
+                                                                    <span class="badge badge-success" v-if="parseInt(row[column.key]) == 2">Completed</span>
+                                                                    <span class="badge badge-warning" v-else-if="parseInt(row[column.key]) == 1">Draft</span>
+                                                                    <span class="badge badge-danger" v-else-if="parseInt(row[column.key]) == 0">No</span>
                                                                 </label>
                                                                 <span v-else>{{ row[column.key] }}</span>
                                                             </template>
@@ -626,9 +630,9 @@
                                                                 </template>
                                                                 <template v-else>
                                                                     <label v-if="column.key === 'packing_status'">
-                                                                        <span class="badge badge-success" v-if="parseInt(row[column.key]) === 2">Completed</span>
-                                                                        <span class="badge badge-warning" v-else-if="parseInt(row[column.key]) === 1">Draft</span>
-                                                                        <span class="badge badge-danger" v-else>No</span>
+                                                                        <span class="badge badge-success" v-if="parseInt(row[column.key]) == 2">Completed</span>
+                                                                        <span class="badge badge-warning" v-else-if="parseInt(row[column.key]) == 1">Draft</span>
+                                                                        <span class="badge badge-danger" v-else-if="parseInt(row[column.key]) == 0">No</span>
                                                                     </label>
                                                                     <span v-else> {{ row[column.key] }} </span>
                                                                 </template>
@@ -1376,7 +1380,8 @@ export default {
                     delivery_date: '',
                     supplier: '',
                     from_doc_entry_date:'',
-                    to_doc_entry_date:''
+                    to_doc_entry_date:'',
+                    packing_status: ''
                 },
             },
 
@@ -1474,6 +1479,9 @@ export default {
             this.getListData()
         },
         'options.filter.supplier': function () {
+            this.getListData()
+        },
+        'options.filter.packing_status': function () {
             this.getListData()
         },
         "options.filter.from_doc_entry_date": function () {

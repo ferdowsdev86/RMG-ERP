@@ -108,11 +108,11 @@
                                     <template v-if="parseInt(resultData.master_data.challan_type) === 3 && resultData.master_data.os_unit_id">
                                         To Address : <br />
                                         {{
-                                            $parent.attributes.os_units[resultData.master_data.os_unit_id]?.name || 'N/A'
+                                            $parent.attributes.os_units[resultData.master_data.os_unit_id]?.name || ''
                                     }}
                                     <br />
                                     {{
-                                            $parent.attributes.os_units[resultData.master_data.os_unit_id]?.address || 'N/A'
+                                            $parent.attributes.os_units[resultData.master_data.os_unit_id]?.address || ''
                                     }}
                                     </template>
                                     <template v-else>
@@ -205,24 +205,24 @@
                                         Vechicle No :
                                         {{ resultData.master_data.vehicle_no }}
                                     </td>
-                                    <td colspan="2">
+                                    <td>
                                         Order No. :
                                         {{ resultData.master_data.order_code }}
                                     </td>
-                                </tr>
-                                <tr>
                                     <td>
                                         Style No. :
                                         {{ resultData.master_data.style_no }}
                                     </td>
+                                </tr>
+                                <tr>
                                     <td>
                                         Color:
                                         {{ resultData.master_data.clr_name }}
                                     </td>
-                                    <td>Article: {{resultData.master_data.art_name}}</td>
+                                    <td colspan="2">Article: {{resultData.master_data.art_name}}</td>
                                 </tr>
                             </template>
-                            <template v-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && parseInt(resultData.master_data.to_unit_id) !== 16">
+                            <template v-else-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 1 && parseInt(resultData.master_data.to_unit_id) !== 16">
                                 <tr>
                                 <td>
                                     PI No. :

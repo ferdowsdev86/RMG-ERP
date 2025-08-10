@@ -73,7 +73,7 @@
                                             </th>
                                             <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;" nowrap>
                                                 Challan No.
-                                            <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
+                                            <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;" nowrap>
                                                 Roll&nbsp;No.
                                             </th>
                                             <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
@@ -113,10 +113,11 @@
                                                 <td class="text-center" nowrap>
                                                     {{ row.challan_no ?? '' }}
                                                 </td>
-                                                <td class="text-center">
+                                                <td class="text-center" nowrap>
                                                     {{ row.roll_no ?? '' }}
+                                                    <span v-if="row.is_claimed" class="mt-2 badge border border-danger text-danger mt-2">Claimed</span>
                                                 </td>
-                                                <td class="text-center">
+                                                <td class="text-center" nowrap>
                                                     {{ row.sup_roll_no ?? '' }}
                                                 </td>
                                                 <td class="text-center">
@@ -140,7 +141,7 @@
                                                     {{ row.inv_yds }}
                                                 </td>
                                                 <td>
-                                                    <input :disabled="row.disabled" type="checkbox" :id="`check_${index}`" :name="`check_${index}`" style="margin-right: 5px;" v-model="row.checked" />
+                                                    <input v-if="row.is_claimed == false" :disabled="row.disabled" type="checkbox" :id="`check_${index}`" :name="`check_${index}`" style="margin-right: 5px;" v-model="row.checked" />
                                                 </td>
                                             </tr>
                                         </template>
@@ -491,8 +492,14 @@ export default {
         },
         checkAll() {
             setTimeout(() => {
-                this.inspection_data = Object.values(this.inspection_data).map(r => {
-                    r.checked = this.checkAllStatus;
+                this.inspection_data = Object.values(this.inspection_data)
+                // .filter(r => {
+                //     return r.is_claimed == false;
+                // })
+                .map(r => {
+                    if (r.is_claimed == false) {
+                        r.checked = this.checkAllStatus;
+                    }
 
                     return r;
                 });

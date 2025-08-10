@@ -54,7 +54,7 @@ class RollsForCuttingController extends Controller
                 ->leftJoin('mbm_production.laysheet AS ls', 'lr.ls_id', '=', 'ls.id')
                 ->leftJoin('mbm_production.cut_plan_marker AS cm', 'ls.cp_marker_id', '=', 'cm.id')
                 ->where('f.unit_id', $unit)
-                ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE]);
+                ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_CLAIMED, FabricColorRoll::FABRIC_REPLACE]);
 
             if (!is_null($referenceClrIds) && count($referenceClrIds) > 0) {
                 $query = $query->whereIn('f.aw_clr_id', $referenceClrIds);

@@ -249,6 +249,7 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
 
     // bundle wise production entry
     Route::post('bundle-wise-production', 'BundleCutController@bundleProd');
+    Route::get('bundle-po-size-st/{id}','BundleCutController@getPoSizeRecords');
 
     // bundle statement
     Route::get('bundle-statement', 'BundleCutController@statement');

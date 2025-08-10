@@ -16,7 +16,7 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="card border">
-                                    <div class="card-header bg-primary py-1">
+                                    <div class="card-header bg-primary py-2">
                                         <div class="d-flex justify-content-between align-items-center">
                                             <div>
                                                 <strong>Production</strong>
@@ -31,9 +31,9 @@
 
                                             <tbody>
                                                 <tr class="table-success">
-                                                    <th colspan="6" class="text-center"><strong>Production</strong></th>
+                                                    <th colspan="6" class="text-center"><strong>Daily Production</strong></th>
                                                 </tr>
-                                                <tr class="text-center">
+                                                <tr class="text-center bg-primary">
                                                     <th>Type</th>
                                                     <th>Cutting</th>
                                                     <th>Sewing</th>
@@ -57,10 +57,10 @@
                                                     </tr>
                                                     <tr class="text-center">
                                                         <th>Achieve</th>
-                                                        <td>{{load_prod.summary['cutting'].daily_prod_qty}}</td>
-                                                        <td>{{load_prod.summary['sewing'].daily_prod_qty}}</td>
+                                                        <td class="text-primary cursor-pointer" @click="showProductionDetails('cutting')">{{load_prod.summary['cutting'].daily_prod_qty}}</td>
+                                                        <td class="text-primary cursor-pointer" @click="showProductionDetails('sewing')">{{load_prod.summary['sewing'].daily_prod_qty}}</td>
                                                         <td>{{load_prod.summary['wash'].daily_prod_qty}}</td>
-                                                        <td>{{load_prod.summary['finishing'].daily_prod_qty}}</td>
+                                                        <td class="text-primary cursor-pointer" @click="showProductionDetails('finishing')">{{load_prod.summary['finishing'].daily_prod_qty}}</td>
                                                         <td>{{load_prod.summary['shipment'].daily_prod_qty}}</td>
                                                     </tr>
                                                     <tr class="text-center">
@@ -84,7 +84,7 @@
                                                     <tr><td :colspan="Object.keys(floorEffData).length ? (floorEffData?.data.length + 2): 6" class="text-center">Loading...</td></tr>
                                                 </template>
                                                 <template v-else>
-                                                    <tr class="text-center">
+                                                    <tr class="text-center bg-primary">
                                                         <th>Type</th>
                                                         <th>Efficiency</th>
                                                         <th v-for="(item,i) in floorEffData.data" :key="i">{{ item.hr_floor_name }}</th>
@@ -96,7 +96,7 @@
                                                     </tr>
                                                     <tr class="text-center">
                                                         <th>Achieve</th>
-                                                        <td>{{parseFloat(floorEffData.snap_total.line_efficiency) > 0 ? floorEffData.snap_total.line_efficiency : floorEffData.total_day_avg_eff}}%</td>
+                                                        <td :class="(parseFloat(floorEffData.snap_total.line_efficiency) > 0 ? parseFloat(floorEffData.snap_total.line_efficiency) : parseFloat(floorEffData.total_day_avg_eff)) >= parseFloat(floorEffData.total_plan_day_eff) ? 'text-success' : 'text-danger'">{{parseFloat(floorEffData.snap_total.line_efficiency) > 0 ? floorEffData.snap_total.line_efficiency : floorEffData.total_day_avg_eff}}%</td>
                                                         <td v-for="(item,i) in floorEffData.data" :key="i">{{  item.eff_day }}%</td>
                                                     </tr>
                                                 </template>
@@ -110,7 +110,7 @@
                                                     <tr> <td colspan="8" class="text-center">Loading...</td></tr>
                                                 </template>
                                                 <template v-else>
-                                                    <tr class="text-center">
+                                                    <tr class="text-center bg-primary">
                                                         <th>Type</th>
                                                         <th>Budget</th>
                                                         <th>Onroll</th>
@@ -183,7 +183,7 @@
                                     <div class="card-body py-0 table-responsive" style="height:341px;">
                                         <table class="table table-sm table-bordered w-100 mb-1">
                                             <thead>
-                                                <tr class="text-center">
+                                                <tr class="text-center bg-primary">
                                                     <th>Buyer</th>
                                                     <th>Target Qty</th>
                                                     <th>Ship Qty</th>
@@ -260,7 +260,7 @@
                                     <div class="card-body px-1 py-0 table-responsive">
                                          <table class="table table-striped table-sm  table-bordered w-100">
                                             <thead>
-                                                <tr class="text-center">
+                                                <tr class="text-center bg-primary">
                                                     <th>SL</th>
                                                     <th>Buyer</th>
                                                     <th>Contract Qty</th>
@@ -352,7 +352,7 @@
                                     <div class="card-body table-responsive" style="min-height:190px;">
                                         <table class="table table-sm table-bordered w-100 mb-1">
                                             <thead>
-                                                <tr class="text-center">
+                                                <tr class="text-center bg-primary">
                                                     <th>Buyer</th>
                                                     <th>Target Qty</th>
                                                     <th>Ship Qty</th>
@@ -408,7 +408,7 @@
                                             <div class="col-md-6">
                                                 <table class="table table-sm table-bordered w-100 mb-1">
                                                     <thead>
-                                                        <tr class="text-center">
+                                                        <tr class="text-center  bg-primary">
                                                             <th></th>
                                                             <th>ManPower</th>
                                                             <th>Avg W. H</th>
@@ -1468,7 +1468,8 @@
         <ProductionMonthWiseWeeklyDataModal v-if="productionMonthWeeklyDetailsModal" :production_data="productionMonthWeeklyDetails" :type="productionMonthWeeklyDetailsType" @hideModal="productionMonthWeeklyDetailsModal = false" />
         <ShipmentMonitoringReport v-if="shipmentMonitoring" :search_data="shipmentMonitoringSearchParams" @hideModal="shipmentMonitoring = false" />
         <HrAttDetails v-if="hrReportModal" :fields="{report_date:previous_date,unit:[selectedUnit]}" @hideModal="hrReportModal = false" />
-    </div>
+        <ProductionDetails v-if="productionDetailsModal" :opr="productionOpr" @hideModal="productionDetailsModal = false" />
+   </div>
 </template>
 <script>
 import * as echarts from 'echarts/core';
@@ -1482,6 +1483,7 @@ import ProductionMonthWiseWeeklyDataModal from './ProductionMonthWiseWeeklyDataM
 import moment from 'moment-timezone';
 import ShipmentMonitoringReport from './ShipmentMonitoringReport.vue';
 import HrAttDetails from "../Report/HrAttDetails.vue";
+import ProductionDetails from '../Report/ProductionDetails.vue';
 
 function makeProductionDashboardTablesResponsive() {
         const tables = document.querySelectorAll('.production-dashboard-table-responsive'); // Select all tables
@@ -1507,7 +1509,7 @@ export default {
     props: ['daily_block', 'weekly_data', 'monthly_effi_data', 'cunit', 'unit_wise_daily_production_target',
     'unit_wise_daily_production_achieved','units_shipment', 'date_wise_prod','current_month','date','previous_date','buyers'],
     components:{
-        BuyerWeeklyDataModal,ProductionDetailsModal,ProductionMonthWiseWeeklyDataModal,ShipmentMonitoringReport,HrAttDetails
+        BuyerWeeklyDataModal,ProductionDetailsModal,ProductionMonthWiseWeeklyDataModal,ShipmentMonitoringReport,HrAttDetails,ProductionDetails
     },
     data() {
         const today = new Date();
@@ -1722,7 +1724,9 @@ export default {
             weekLabel: '',       // e.g. "Week 28, 2025"
             weekRange: '',       // e.g. "Saturday, July 5 – Friday, July 11"
             shipmentMonitoring:false,
-            shipmentMonitoringSearchParams:{}
+            shipmentMonitoringSearchParams:{},
+            productionDetailsModal:false,
+            productionOpr:null,
         };
     },
     created() {
@@ -1770,7 +1774,18 @@ export default {
         this.lineChartMonthlyEffi(this.lineChartDataMonthlyEffi);
     },
     methods: {
-
+        urlEncode(){
+            const params = new URLSearchParams({
+                unit:[this.selectedUnit],
+                report_date:this.previous_date
+            });
+            return params.toString();
+        },
+        showProductionDetails(opr)
+        {
+            this.productionOpr = opr;
+            this.productionDetailsModal = true;
+        },
         changeShipmentWeekDate()
         {
             if(this.shipmentTargetFromDate && this.shipmentTargettoDate)

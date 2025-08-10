@@ -2531,6 +2531,7 @@ export default {
                         { sl: 71, name: "dad" },
                         { sl: 72, name: "ex_rate" },
                         { sl: 73, name: "rdt" },
+                        { sl: 74, name: "certificate_origin_date" },
                     ];
                 this.fields.columns = this.availableColumn.filter(column => [1,2,3,4,5,6,14,18,19,20,21,22,23,24,35,36,37,40,49,50,51,52,63,64,65,66,67,68,69,70,71,72,73].includes(column.sl));
             }
@@ -2619,6 +2620,7 @@ export default {
                         { sl: 79, name: "dad" },
                         { sl: 80, name: "ex_rate" },
                         { sl: 81, name: "rdt" },
+                        { sl: 82, name: "certificate_origin_date" },
                     ];
                 this.fields.columns = this.availableColumn.filter(column => [1,2,3,4,5,6,10,11,15,19,20,21,22,23,24,25,26,27,28,29,30,31,48,57,58,59,60,61,62,74,75,76,77,78,79,80,81].includes(column.sl));
             }
@@ -2682,6 +2684,7 @@ export default {
                         { sl: 31, name: "fabric_description" },
                         { sl: 32, name: "garment_description" },
                         { sl: 33, name: "hs_code" },
+                        { sl: 34, name: "certificate_origin_date" },
                     ];
                 this.fields.columns = this.availableColumn;
             }

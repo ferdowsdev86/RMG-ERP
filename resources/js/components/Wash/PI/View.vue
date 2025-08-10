@@ -94,15 +94,41 @@
                                 </thead>
                                 <tbody>
                                     <tr v-for="(dt, i) in fields.bookings" :key="i">
-                                        <td width="100" class="text-center">{{ i+1 }}</td>
-                                        <td>{{ dt.item?.mr_material_sub_category?.msubcat_name }}</td>
-                                        <td>{{ dt.item?.item_name }}</td>
-                                        <td>{{ dt.hs_code }}</td>
-                                        <td width="150" class="text-center">{{ dt.qty }}</td>
-                                        <td width="200" class="text-center"></td>
-                                        <td width="150" class="text-center">{{ dt.pi_qty }}</td>
-                                        <td width="150" class="text-right">{{ dt.pi_unit_price }}</td>
-                                        <td width="150" class="text-right">{{ parseFloat(dt.pi_qty * dt.pi_unit_price).toFixed(2) }}</td>
+                                        <template v-if="parseFloat(dt.qty) > 0 || parseFloat(dt.pi_qty) > 0">
+                                            <td width="100" class="text-center">{{ i+1 }}</td>
+                                            <td>{{ dt.item?.mr_material_sub_category?.msubcat_name }}</td>
+                                            <td>{{ dt.item?.item_name }}</td>
+                                            <td>{{ dt.hs_code }}</td>
+                                            <td width="150" class="text-center">{{ dt.qty }}</td>
+                                            <td width="200" class="text-center"></td>
+                                            <td width="150" class="text-center">{{ dt.pi_qty }}</td>
+                                            <td width="150" class="text-right">{{ dt.pi_unit_price }}</td>
+                                            <td width="150" class="text-right">{{ parseFloat(dt.pi_qty * dt.pi_unit_price).toFixed(2) }}</td>    
+                                        </template>                                        
+                                    </tr>
+                                    <tr>
+                                        <td></td>
+                                        <td></td>
+                                        <td class="font-weight-bold">Freight Charge</td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td class="text-right">{{ fields.freight_charge }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td></td>
+                                        <td></td>
+                                        <td class="font-weight-bold">Total</td>
+                                        <td></td>
+                                        <td class="text-center">{{ booking_master.booking_qty }}</td>
+                                        <td></td>
+                                        <td class="text-center">{{ booking_master.pi_qty }}</td>
+                                        <td class="text-right"></td>
+                                        <td class="text-right">
+                                            {{ parseFloat(booking_master.pi_value) + parseFloat(fields.freight_charge) }}
+                                        </td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -132,17 +158,47 @@
                                 </thead>
                                 <tbody>
                                     <tr v-for="(dt, k) in fields.booking_details" :key="k">
-                                        <td width="100" class="text-center">{{ k+1 }}</td>
-                                        <td>{{ dt.order?.style?.stl_no }}</td>
-                                        <td class="text-center">{{ dt.order_qty }}</td>
-                                        <td>{{ dt.order?.order_code }}</td>
-                                        <td>{{ dt.item?.mr_material_sub_category?.msubcat_name }}</td>
-                                        <td>{{ dt.item?.item_name }}</td>
-                                        <td>{{ dt.hs_code }}</td>
-                                        <td width="100" class="text-center">{{ dt.qty }}</td>
-                                        <td width="100" class="text-center">{{ dt.pi_qty }}</td>
-                                        <td width="100" class="text-right">{{ dt.pi_unit_price }}</td>
-                                        <td width="150" class="text-right">{{ parseFloat(dt.pi_qty * dt.pi_unit_price).toFixed(2) }}</td>
+                                        <template v-if="parseFloat(dt.qty) > 0 || parseFloat(dt.pi_qty) > 0">
+                                            <td width="100" class="text-center">{{ k+1 }}</td>
+                                            <td>{{ dt.order?.style?.stl_no }}</td>
+                                            <td class="text-center">{{ dt.order_qty }}</td>
+                                            <td>{{ dt.order?.order_code }}</td>
+                                            <td>{{ dt.item?.mr_material_sub_category?.msubcat_name }}</td>
+                                            <td>{{ dt.item?.item_name }}</td>
+                                            <td>{{ dt.hs_code }}</td>
+                                            <td width="100" class="text-center">{{ dt.qty }}</td>
+                                            <td width="100" class="text-center">{{ dt.pi_qty }}</td>
+                                            <td width="100" class="text-right">{{ dt.pi_unit_price }}</td>
+                                            <td width="150" class="text-right">{{ parseFloat(dt.pi_qty * dt.pi_unit_price).toFixed(2) }}</td>    
+                                        </template>                                        
+                                    </tr>
+                                    <tr>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td class="font-weight-bold">Freight Charge</td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td class="text-right">{{ fields.freight_charge }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td class="font-weight-bold">Total</td>
+                                        <td></td>
+                                        <td class="text-center">{{ booking_master.booking_qty }}</td>
+                                        <td class="text-center">{{ booking_master.pi_qty }}</td>
+                                        <td class="text-right"></td>
+                                        <td class="text-right">
+                                            {{ parseFloat(booking_master.pi_value) + parseFloat(fields.freight_charge) }}
+                                        </td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -174,6 +230,10 @@ export default {
             order_qty: [],
             file_content: "PI Upload",
             dinfo: {},
+            total_qty: 0,
+            total_pi_value: 0,
+            total_freight: 0,
+            total_value: 0,
             fields: {
                 id: 0,
                 unit_id: '',
@@ -186,6 +246,7 @@ export default {
                 last_shipment_date: '',
                 hs_code: '',
                 tt_payment_type: '',
+                freight_charge: 0,
                 bookings: [],
                 booking_details: [],
             },
@@ -208,8 +269,10 @@ export default {
                 tt_status: parseFloat(this.booking_master.tt_status),
                 last_shipment_date: info.last_shipment_date,
                 hs_code: info.hs_code,
-                tt_payment_type: parseFloat(info.tt_payment_type)
-            };    
+                tt_payment_type: parseFloat(info.tt_payment_type),
+                freight_charge: info.freight_charge,
+            };
+
             this.oldFiles = info.mr_files;
             console.log(this.oldFiles);
         }

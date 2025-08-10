@@ -1188,6 +1188,7 @@ class SupplierLedgerController extends Controller
                 ->join('hr_unit as unit', 'unit.hr_unit_id', 'po.hr_unit_id')
                 ->where('e.subject_type', 'po-bill')
                 ->where('bm.status', '2')
+                ->where('bm.payment_status', '!=', '2')
                 ->where('bm.supplier_id', '>', 0)
                 ->where('bm.supplier_id', '<>', 12)
                 ->where('bm.supplier_id', $supplier_id)

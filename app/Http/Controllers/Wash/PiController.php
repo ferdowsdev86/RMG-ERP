@@ -182,13 +182,14 @@ class PiController extends Controller{
                 $pim->mr_buyer_b_id         = $bmQry->buyer_id;
                 $pim->mr_supplier_sup_id    = $req['supplier_id'];
                 $pim->pi_status             = "Active";
-                $pim->created_by            = auth()->user()->id;
-                $pim->pi_type               = 6;
+                $pim->created_by            = auth()->user()->id;                
+                $pim->tt_foc_type           = $req['tt_status'];
+                $pim->pi_type               = 4;
+                $pim->wash_pi               = 1;
                 $pim->freight_charge        = $req['freight_charge'] ?? 0;
                 $pim->freight_charge_currency_id    = $req['freight_charge_currency_id'];
                 if(isset($req['contract_info'])){
                     $pim->contract_id           = $req['contract_info']->id;
-                    $pim->file_id               = $req['contract_info']->file_id;
                 }
                 $pim->save();
 

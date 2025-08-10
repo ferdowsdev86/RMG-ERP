@@ -367,9 +367,9 @@
                                                             </template>
                                                             <template v-else-if="column.type === 'text'">
                                                                 <label v-if="column.key === 'packing_status'">
-                                                                    <span class="badge badge-success" v-if="parseInt(row[column.key]) == 2">Completed</span>
-                                                                    <span class="badge badge-warning" v-else-if="parseInt(row[column.key]) == 1">Draft</span>
-                                                                    <span class="badge badge-danger" v-else-if="parseInt(row[column.key]) == 0">No</span>
+                                                                    <span class="badge badge-success" v-if="parseInt(row[column.key]) === 2">Completed</span>
+                                                                    <span class="badge badge-warning" v-else-if="parseInt(row[column.key]) === 1">Draft</span>
+                                                                    <span class="badge badge-danger" v-else>No</span>
                                                                 </label>
                                                                 <span v-else>{{ row[column.key] }}</span>
                                                             </template>
@@ -630,9 +630,9 @@
                                                                 </template>
                                                                 <template v-else>
                                                                     <label v-if="column.key === 'packing_status'">
-                                                                        <span class="badge badge-success" v-if="parseInt(row[column.key]) == 2">Completed</span>
-                                                                        <span class="badge badge-warning" v-else-if="parseInt(row[column.key]) == 1">Draft</span>
-                                                                        <span class="badge badge-danger" v-else-if="parseInt(row[column.key]) == 0">No</span>
+                                                                        <span class="badge badge-success" v-if="parseInt(row[column.key]) === 2">Completed</span>
+                                                                        <span class="badge badge-warning" v-else-if="parseInt(row[column.key]) === 1">Draft</span>
+                                                                        <span class="badge badge-danger" v-else>No</span>
                                                                     </label>
                                                                     <span v-else> {{ row[column.key] }} </span>
                                                                 </template>

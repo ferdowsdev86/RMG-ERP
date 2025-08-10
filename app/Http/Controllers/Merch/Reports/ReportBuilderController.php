@@ -4636,7 +4636,7 @@ class ReportBuilderController extends Controller
                 });
             });
         });
-        
+
         /*$mornthbyr = collect($resBuyerUnit)->map(function($p, $ukey)use($getOrders, $months, $bryShortCode){
             return collect($p)->map(function($q, $bkey)use($getOrders, $months, $ukey, $bryShortCode){
                 return collect($months)->map(function ($x) use ($q, $bkey, $ukey, $getOrders, $bryShortCode) {
@@ -8798,6 +8798,7 @@ class ReportBuilderController extends Controller
     public function getForOrderOraOrders($unit, $input, $year, $month)
     {
         try {
+            return collect([]);
             return oracle_db()->table('mbm_order as a')
                 ->select(
                     // 'a.company as unit',

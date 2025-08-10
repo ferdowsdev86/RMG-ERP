@@ -27,6 +27,9 @@ class OrderEntry extends Model
     protected static $logName = 'order';
     protected static $logOnlyDirty = true;
 
+    const ORDER_TYPE_SMS = 5;
+    const ORDER_TYPE_LIABILITY = 8;
+
     public static function getResIdWiseOrder($rId)
     {
     	return OrderEntry::where('res_id', $rId)->select(DB::raw("SUM(order_qty) AS sum"))->first();

@@ -484,7 +484,7 @@
                                                                         </button>
                                                                     </td>
                                                                     <td colspan="2" class="text-right"><b>Total</b></td>
-                                                                    <td class="text-right pr-4"><b>{{fields.total_lc_charge}}</b></td>
+                                                                    <td class="text-right pr-4"><b>{{ fields.total_lc_charge }}</b></td>
                                                                     <td colspan="3"></td>
                                                                     <td class="text-right pr-4"><b>{{ fields.total_amend_amount }}</b></td>
                                                                     <!-- <td colspan="8"></td> -->
@@ -793,7 +793,7 @@
                                                 {{ pi.total_pi_qty }}
                                             </td>
                                             <td class="text-right">
-                                                {{ pi.pi_lc_portion && pi.pi_lc_portion > 0 ? pi.pi_lc_portion : pi.total_pi_value }}
+                                                {{ pi.pi_lc_portion && pi.pi_lc_portion > 0 ? pi.pi_lc_portion : parseFloat(pi.total_pi_value) + parseFloat(pi.freight_charge) }}
                                             </td>
                                             <td class="text-center">
                                                 <template v-if="parseInt(pi.block_status) === 1">
@@ -1110,6 +1110,7 @@ export default {
             isCheckAll: false,
             total_pi_qty:0,
             total_pi_value:0,
+            freight_charge: 0,
             warning_msg:'',
             btb_types:[
                 {key:'Regular',value:0},
@@ -1599,6 +1600,7 @@ export default {
             this.checkedPI = [];
             this.total_pi_qty = 0;
             this.total_pi_value = 0;
+            this.freight_charge = 0;
             this.dialog = true;
             this.modalType = 'Add';
             this.modalTitle = `BTB ENTRY`;
@@ -1841,13 +1843,15 @@ export default {
         {
             this.total_pi_qty = 0;
             this.total_pi_value = 0;
+            this.freight_charge = 0;
             if (this.checkedPI.length > 0) {
                 Object.values(this.checkedPI).forEach((item) => {
                     let pi_data = this.pi_list.filter((pi) => {
                         return parseInt(pi.pi_id) == parseInt(item);
                     })[0];
                     this.total_pi_qty += parseFloat(pi_data.total_pi_qty);
-                    this.total_pi_value += parseFloat(pi_data.pi_lc_portion && pi_data.pi_lc_portion > 0 ? pi_data.pi_lc_portion : pi_data.total_pi_value);
+                    this.total_pi_value += parseFloat(pi_data.pi_lc_portion && pi_data.pi_lc_portion > 0 ? pi_data.pi_lc_portion : pi_data.total_pi_value) + parseFloat(pi_data.freight_charge);
+                    this.freight_charge += parseFloat(pi_data.freight_charge);
                 });
             }
             this.total_pi_value = (this.total_pi_value).toFixed(2);
@@ -1862,7 +1866,7 @@ export default {
                         return parseInt(pi.pi_id) == parseInt(item);
                     })[0];
                     this.fields.btb_child[0].pi_id.push(pi_data);
-                    amount += parseFloat(pi_data.pi_lc_portion && pi_data.pi_lc_portion > 0 ? pi_data.pi_lc_portion : pi_data.total_pi_value);
+                    amount += parseFloat(pi_data.pi_lc_portion && pi_data.pi_lc_portion > 0 ? pi_data.pi_lc_portion : pi_data.total_pi_value) + parseFloat(pi_data.freight_charge);
                 });
                 this.fields.btb_child[0].amend_value = parseFloat(amount).toFixed(2);
                 this.fields.btb_child[0].amount = parseFloat(amount).toFixed(2);

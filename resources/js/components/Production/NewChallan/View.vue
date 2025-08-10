@@ -12,7 +12,7 @@
                         Challan View
                     </h5>
                     <v-spacer></v-spacer>
-                    <template v-if="Object.keys(resultData).length && parseInt(resultData.master_data.challan_type) !== 3 && parseInt(resultData.master_data.rm_garment) !== 1 && parseInt(resultData.master_data.material_type) !== 1 && parseInt(resultData.master_data.to_unit_id) !== 16">
+                    <template v-if="Object.keys(resultData).length &&  parseInt(resultData.master_data.to_unit_id) !== 16">
                         <button type="button" class="btn btn-sm btn-primary" @click="printFunction()" data-toggle="tooltip"
                             data-placement="top" title="" data-original-title="Print Report" style="font-size: 14px">
                             <i class="las la-print"></i>

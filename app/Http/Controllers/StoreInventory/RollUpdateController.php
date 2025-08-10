@@ -1055,7 +1055,7 @@ class RollUpdateController extends Controller
                 )
                 ->whereIn('fcr.gi_id', $giInIds)
                 ->where('fcr.unit_id', $request->unit_id)
-                ->whereIn('fcr.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE])
+                ->whereIn('fcr.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_CLAIMED, FabricColorRoll::FABRIC_REPLACE])
                 ->groupBy('fcr.roll_no')
                 ->orderBy('fcr.roll_no', 'ASC')
                 ->get();
@@ -2080,7 +2080,7 @@ class RollUpdateController extends Controller
             ->leftJoin('mr_material_color AS clr', 'f.aw_clr_id', 'clr.clr_id')
             ->leftJoin('mr_article AS art', 'f.art_id', 'art.id')
             ->whereIn('f.roll_no', $request->rolls)
-            ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE]);
+            ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_CLAIMED, FabricColorRoll::FABRIC_REPLACE]);
 
         $data['inspection_data'] = $query->get();
         // dd($data);

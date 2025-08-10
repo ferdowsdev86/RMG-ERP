@@ -1081,7 +1081,7 @@ class ReportBuilderController extends Controller
                 'f.fp_comment as comment_four_point'
             )
             ->where([['f.gi_id', $gi_id], ['f.unit_id', $unit_id]])
-            ->where('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE])
+            ->whereIn('f.roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_CLAIMED, FabricColorRoll::FABRIC_REPLACE])
             ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
                 $q->whereBetween('f.fp_date', [$from_date, $to_date]);
             });

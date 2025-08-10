@@ -1392,4 +1392,127 @@ class BundleCutController extends Controller
             ]);
         }
     }
+
+    public function getPoSizeRecords($id)
+    {
+        $data['type'] = 'error';
+        try {
+            $getPoInfo = DB::table('mbm_production.bundle_po_history')
+                ->select('po_info')
+                ->where('bundle_id', $id)
+                ->pluck('po_info')
+                ->first() ?? null;
+            $sizeNos = [];
+            if ($getPoInfo != null) {
+                $getPoInfo = json_decode($getPoInfo);
+                $getHeading = collect($getPoInfo)->first();
+                $sizesHeading = $getHeading->sizes ?? [];
+
+                // Get size_no
+                $sizeNos = collect($sizesHeading)->pluck('size_no', 'size_index')->all();
+            }
+            // bundle info
+            $getBundle = DB::table('mbm_production.bundle_cut_size_shade as csz')
+                ->select('csz.id', 'csz.bundle_category', 'csz.po_info', 'csz.po_id', 'csz.bc_size_id', 's.qty', 'm.cpm_id', 'm.id as bcm_id', 'cpms.cp_marker_id', 'cpms.id as cpms_id', 'bcs.size_no', 
+                    DB::raw("NULLIF(NULLIF(m.os_order_id, 0), '') as os_order_id"),
+                    // DB::raw("CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' (PPK)') END AS po_no"),
+                    // DB::raw("CASE 
+                    //             WHEN po.ref_po_no != '' 
+                    //                 THEN CASE 
+                    //                     WHEN po.po_type = 'ppk' THEN CONCAT(po.ref_po_no, ' (PPK)') 
+                    //                     ELSE po.ref_po_no 
+                    //                 END 
+                    //             ELSE po.po_no 
+                    //          END AS ref_po_no"),
+                    // DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) AS delivery_dt"),
+                    // 'c.cnt_name AS country'
+                )
+                ->join('mbm_production.bundle_cut_master AS m', 'm.id', 'csz.bcm_id')
+                ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
+                ->leftJoin('mbm_production.bundle_cut_size AS bcs', 'csz.bc_size_id', 'bcs.id')
+                ->leftJoin('mbm_production.cut_plan_marker_statement as cpms', 'm.st_marker_id', 'cpms.id')
+                // ->leftJoin('mr_purchase_order as po', 'csz.po_id', '=', 'po.po_id')
+                // ->leftJoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
+                ->where('m.id', $id)
+                ->get();
+            $poData = [];
+
+            foreach ($getBundle as $bundle) {
+                if ($bundle->bundle_category == 1) {
+                    $poData[] = [
+                        'size_no' => $bundle->size_no,
+                        'po_id' => $bundle->po_id,
+                        'po_qty' => $bundle->qty
+                    ];
+                } else {
+                    $decoded = json_decode($bundle->po_info);
+                    foreach ($decoded as $po) {
+                        $poData[] = [
+                            // 'ref_po_no' => $bundle->ref_po_no,
+                            // 'delivery_dt' => $bundle->delivery_dt,
+                            // 'po_no' => $bundle->po_no,
+                            // 'country' => $bundle->country,
+                            'size_no' => $bundle->size_no,
+                            'po_id' => $po->po_id,
+                            'po_qty' => $po->qty
+                        ];
+                    }
+                }
+            }
+            $getPoIds = collect($poData)->pluck('po_id')->unique()->values();
+            $getPoRecords = DB::table('mr_purchase_order as po')
+                ->select(
+                    'po.po_id',
+                    DB::raw("CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' (PPK)') END AS po_no"),
+                    DB::raw("CASE 
+                                WHEN po.ref_po_no != '' 
+                                    THEN CASE 
+                                        WHEN po.po_type = 'ppk' THEN CONCAT(po.ref_po_no, ' (PPK)') 
+                                        ELSE po.ref_po_no 
+                                    END 
+                                ELSE po.po_no 
+                             END AS ref_po_no"),
+                    DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) AS delivery_dt"),
+                    'c.cnt_name AS country'
+                )
+                ->leftJoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
+                ->whereIn('po.po_id', $getPoIds)
+                ->get()
+                ->keyBy('po_id');
+
+            $bundle_sizes = collect($poData)->groupBy('size_no', true)
+                ->map(function($q, $sk){
+                    return [
+                        'size_no' => $sk,
+                        'size_qty' => collect($q)->sum('po_qty'),
+                    ];
+                });
+
+            $bundleInfo = collect($poData)->groupBy('po_id')->map(function ($group) use($getPoRecords) {
+                $first = $group->first();
+                $poRecord = $getPoRecords[$first['po_id']]??'';
+                $po = (object) [
+                    'split_po_no' => ($poRecord->ref_po_no != $poRecord->po_no)?$poRecord->actual_po_no:null,
+                    'po_no' => $poRecord->ref_po_no ?: $poRecord->po_no,
+                    'delivery_dt' => $poRecord->delivery_dt,
+                    'country' => $poRecord->country,
+                    'size' => $group->groupBy('size_no')->map(fn($items) => $items->sum('po_qty')),
+                    'total_qty' => $group->sum('po_qty')
+                ];
+                return $po;
+            })->values();
+            // dd($sizeNos);
+            $data['data'] = [
+                'po_data' => $getPoInfo,
+                'po_sizes' => $sizeNos,
+                'bundle_info' => $bundleInfo,
+                'bundle_sizes' => $bundle_sizes,
+                'total_bundle_qty' => collect($bundleInfo)->sum('total_qty')??0
+            ];
+            $data['type'] = 'success';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
 }

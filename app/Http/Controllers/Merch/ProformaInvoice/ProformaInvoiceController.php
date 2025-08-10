@@ -114,6 +114,7 @@ class ProformaInvoiceController extends Controller
             ->leftJoin("cm_sales_contract as csc", "a.contract_id", "csc.id")
             ->orderBy("a.id", "DESC")
             ->whereNotIn('pi_type', [5,6])
+            ->whereIn('wash_pi', [0])
             ->when($request->filled('search'), function ($q) use ($request, $users) {
                 $value = $request->search;
                 $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');

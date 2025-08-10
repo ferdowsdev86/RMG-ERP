@@ -2082,7 +2082,7 @@ class TopSheetController extends Controller
         $data['total_day_output'] = collect($floorWiseData)->sum('output_qty');
         $data['total_earn_mtd'] = collect($floorWiseData)->sum('earn_mtd');
         $data['total_cost_mtd'] = collect($floorWiseData)->sum('cost_mtd');
-        $data['total_plan_day_eff'] = $lineEffData[$fields->production_date];
+        $data['total_plan_day_eff'] = $lineEffData[$fields->production_date]??0;
         $data['total_plan_month_eff'] = round(collect($lineEffData)->values()->avg(),2);
         $data['total_day_avg_eff'] = collect($floorWiseData)->sum('total_man_hrs') > 0 ? round(collect($floorWiseData)->sum('day_achieve_sah') / collect($floorWiseData)->sum('total_man_hrs') * 100, 2) : 0;
         $data['bar_chart'] = collect($floorWiseData)->map(function ($item) {

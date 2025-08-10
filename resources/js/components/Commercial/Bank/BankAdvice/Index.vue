@@ -76,17 +76,31 @@
             class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
             <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
                 <div class="modal-content">
-                    <div class="modal-header">
-                        <a class="view prev_btn-job" @click="dialog = false" data-toggle="tooltip" data-dismiss="modal"
-                            data-placement="top" title="" data-original-title="Back to BTB List">
-                            <i class="las la-chevron-left"></i>
-                        </a>
-                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
-                            {{ modalTitle }}
-                        </h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
+                    <div class="modal-header d-flex">
+                        <div class="col-md-7 p-0 d-flex">
+                            <a class="view prev_btn-job" @click="dialog = false" data-toggle="tooltip" data-dismiss="modal"
+                                data-placement="top" title="" data-original-title="Back to BTB List">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
+                                {{ modalTitle }}
+                            </h5>
+                        </div>
+                        <div class="col-md-5 p-0 text-right">
+                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                    @click="dialog = false">
+                                    <i class="las la-times"></i> Close
+                                </button>
+                                <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" :disabled="btnLoader"
+                                    @click="
+                                        modalType === 'Add' ? save() : update()
+                                    ">
+                                    <i class="fa" :class="btnLoader ? 'fa-spinner fa-spin' : 'fa-check-circle'"></i>
+                                    {{
+                                        modalType === "Add" ? "Save" : "Update"
+                                    }}
+                                </button>
+                            </div>
                     </div>
                     <div class="modal-body" style="padding-top: 0">
                         <form id="sampleModal">
@@ -113,232 +127,169 @@
                                         </div>
                                     </div>
                                     <div class="row" v-else>
-
-
                                         <div class="com-md-12">
-                                            <table class="table table-bordered table-sm" id="invoice_table">
+                                            <table class="table table-bordered table-sm w-100">
+                                                <thead>
+                                                    <tr class="text-center">
+                                                        <th>Bill No</th>
+                                                        <th>Bank</th>
+                                                        <th>File No.</th>
+                                                        <th>FC (%)</th>
+                                                        <th>CD (%)</th>
+                                                        <th>FCY (%)</th>
+                                                        <th>Tax Rate (%)</th>
+                                                        <th>RMG (%)</th>
+                                                    </tr>
+                                                </thead>
                                                 <tbody>
                                                     <tr>
-                                                        <td colspan="4" class="header px-0">
-                                                            <div class="col-md-12 px-1 pt-0 pb-3" v-if="modalType === 'Add'">
-                                                                <div class="form-group has-required has-float-label">
-                                                                    <v-select v-model="fields.bill_no" :filterable="false" @input="getBankAdviceData" :options="bankAdvices" label="bank_bill_no"
-                                                                    :reduce="(bank_advice) => bank_advice.bank_bill_no" @search="onSearch" id="file_no" placeholder="Search Bill No. ...">
-                                                                        <template slot="no-options">Type To Search Bill No. ...</template>
-                                                                    </v-select>
-                                                                    <label for="file_no">Bill No.</label>
-                                                                    <small v-if="errors.bill_no" class="text-danger">{{ errors.bill_no[0] }}</small>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-12 px-1 pt-0 pb-3" v-else>
-                                                                <div class="form-group has-float-label">
-                                                                    <input type="text" id="bill_no" class="form-control text-left" v-model="fields.bill_no" readonly />
-                                                                    <label for="bill_no">Bill No.</label>
-                                                                </div>
-                                                            </div>
+                                                        <td>
+                                                            <template v-if="modalType === 'Add'">
+                                                                <v-select v-model="fields.bill_no" :filterable="false" @input="getBankAdviceData" :options="bankAdvices" label="bank_bill_no"
+                                                                :reduce="(bank_advice) => bank_advice.bank_bill_no" @search="onSearch" id="file_no" style="width:200px;" placeholder="Search Bill No. ...">
+                                                                    <template slot="no-options">Type To Search Bill No. ...</template>
+                                                                </v-select>
+                                                            </template>
+                                                            <template v-else>
+                                                                <input type="text" id="bill_no" class="form-control text-left" v-model="fields.bill_no" readonly />
+                                                            </template>
                                                         </td>
-                                                        <td class="header px-0" colspan="2">
-                                                            <div class="col-md-12 px-1 pt-0 pb-3">
-                                                                <div class="form-group has-float-label">
-                                                                    <input type="text" id="bank_name" class="form-control" v-model="fields.bank_name" readonly />
-                                                                    <label for="bank_name">Bank</label>
-                                                                </div>
-                                                            </div>
-                                                        </td>
-
-                                                        <td class="header px-0" :colspan="modalType === 'Add' ? 11 : 10">
-                                                            <div v-if="error_msg" class="text-danger font-weight-bold">
-                                                                <marquee behavior="scroll" direction="left">{{ error_msg }}</marquee>
-                                                            </div>
-                                                        </td>
+                                                        <td><input type="text" id="bank_name" class="form-control" v-model="fields.bank_name" readonly /></td>
+                                                        <td><input type="text" id="file_no" class="form-control" v-model="fields.file_no" readonly /></td>
+                                                        <td><input type="text" id="fc_percentage" class="form-control text-right" @input="fcPercentage()" v-model="fields.fc_percentage" autocomplete="off" /></td>
+                                                   
+                                                        <td><input type="text" id="cd_percentage" class="form-control text-right" @input="cdPercentage(fields)" v-model="fields.cd_percentage" autocomplete="off" /></td>
+                                                        
+                                                        <td><input type="text" id="fcy_percentage" class="form-control text-right" @input="fcyPercentage(fields)" v-model="fields.fcy_percentage" autocomplete="off" /></td>
+                                                        
+                                                        <td> <input type="text" id="tax_rate" class="form-control text-right" @input="taxRate(fields)" v-model="fields.tax_rate" autocomplete="off" /></td>
+                                                      
+                                                        <td> <input type="text" id="rmg_percentage" class="form-control text-right" @input="rmgPercentage(fields)" v-model="fields.rmg_percentage" autocomplete="off" /></td>
                                                     </tr>
-                                                    <tr>
-                                                        <td class="header px-0" colspan="4">
-                                                            <div class="col-md-12 px-1 pt-0 pb-3">
-                                                                <div class="form-group has-float-label">
-                                                                    <input type="text" id="file_no" class="form-control" v-model="fields.file_no" readonly />
-                                                                    <label for="file_no">File No.</label>
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                        <td class="header px-0">
-                                                            <div class="col-md-12 px-1 pt-0 pb-3">
-                                                                <div class="form-group has-float-label">
-                                                                    <input type="text" id="fc_percentage" class="form-control text-right" @input="fcPercentage()" v-model="fields.fc_percentage" autocomplete="off" />
-                                                                    <label for="fc_percentage">Fc (%)</label>
-                                                                    <small v-if="errors.fc_percentage" class="text-danger">{{ errors.fc_percentage[0] }}</small>
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                        <td class="header px-0">
-                                                            <div class="col-md-12 px-1 pt-0 pb-3">
-                                                                <div class="form-group has-float-label">
-                                                                    <input type="text" id="cd_percentage" class="form-control text-right" @input="cdPercentage(fields)" v-model="fields.cd_percentage" autocomplete="off" />
-                                                                    <label for="cd_percentage">Cd (%)</label>
-                                                                    <small v-if="errors.cd_percentage" class="text-danger">{{ errors.cd_percentage[0] }}</small>
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                        <td class="header px-0">
-                                                            <div class="col-md-12 px-1 pt-0 pb-3">
-                                                                <div class="form-group has-float-label">
-                                                                    <input type="text" id="fcy_percentage" class="form-control text-right" @input="fcyPercentage(fields)" v-model="fields.fcy_percentage" autocomplete="off" />
-                                                                    <label for="fcy_percentage">FCY (%)</label>
-                                                                    <small v-if="errors.fcy_percentage" class="text-danger">{{ errors.fcy_percentage[0] }}</small>
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                        <td class="header px-0">
-                                                            <div class="col-md-12 px-1 pt-0 pb-3">
-                                                                <div class="form-group has-float-label">
-                                                                    <input type="text" id="tax_rate" class="form-control text-right" @input="taxRate(fields)" v-model="fields.tax_rate" autocomplete="off" />
-                                                                    <label for="tax_rate">Tax Rate (%)</label>
-                                                                    <small v-if="errors.tax_rate" class="text-danger">{{ errors.tax_rate[0] }}</small>
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                        <td class="header px-0">
-                                                            <div class="col-md-12 px-1 pt-0 pb-3">
-                                                                <div class="form-group has-float-label">
-                                                                    <input type="text" id="rmg_percentage" class="form-control text-right" @input="rmgPercentage(fields)" v-model="fields.rmg_percentage" autocomplete="off" />
-                                                                    <label for="rmg_percentage">Rmg (%)</label>
-                                                                    <small v-if="errors.rmg_percentage" class="text-danger">{{ errors.rmg_percentage[0] }}</small>
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                        <td class="header px-0"></td>
-                                                        <td class="header px-0"></td>
-                                                        <td class="header px-0">
-                                                            <div class="col-md-12 px-1 pt-0 pb-3">
-                                                                <div class="form-group has-required has-float-label">
-                                                                    <input type="text" id="dollar_rate" class="form-control text-right" @input="dollarRate(fields)" v-model="fields.dollar_rate" autocomplete="off" />
-                                                                    <label for="dollar_rate">Rate</label>
-                                                                    <small v-if="errors.dollar_rate" class="text-danger">{{ errors.dollar_rate[0] }}</small>
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                        <td class="header px-0">
-                                                            <div class="col-md-12 px-1 pt-0 pb-3">
-                                                                <div class="form-group has-required has-float-label">
-                                                                    <input type="date" id="date" class="form-control" v-model="fields.date" @change="setRDT" autocomplete="off" />
-                                                                    <label for="date">Date</label>
-                                                                    <small v-if="errors.date" class="text-danger">{{ errors.date[0] }}</small>
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                        <td class="text-center" v-if="modalType === 'Add'" :colspan="modalType === 'Add' ? 4 : 3" style="border-right:1px solid white;"></td>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div class="com-md-12" style="height:450px;overflow-y: scroll;">
+                                            <table class="table table-bordered table-sm" id="invoice_table w-100" >
+                                                <thead>
+                                                    <tr class="text-center sticky-head">
+                                                        <th>SL.</th>
+                                                        <th>Invoice No.</th>
+                                                        <th>Value <br>($)</th>
+                                                        <th>Rim Value <br>($)</th>
+                                                        <th>Fc Amount <br>($)</th>
+                                                        <th>Cd Amount <br>($)</th>
+                                                        <th>FCY Amount <br>($)</th>
+                                                        <th>Tax At <br>Source (৳)</th>
+                                                        <th>Rmg Fund <br>(৳)</th>
+                                                        <th>Fcc Charge <br>($)</th>
+                                                        <th>Discount Amount <br>($)</th>
+                                                        <th>Discount <br>Settlement <br>Amount ($)</th>
+                                                        <th>Int. Rate (%) <br>($)</th>
+                                                        <th>Int. Amount <br>($)</th>
+                                                        <th>Dad Amount <br>($)</th>
+                                                        <th>Stl Amount <br>($)</th>
+                                                        <th>Rate <br>(৳)</th>
+                                                        <th>RDT</th>
                                                     </tr>
-                                                    <tr>
-                                                        <td class="text-center"><b>SL.</b></td>
-                                                        <td class="text-center"><b>Invoice No.</b></td>
-                                                        <td class="text-center"><b>Value ($)</b></td>
-                                                        <td class="text-center"><b>Rim Value ($)</b></td>
-                                                        <td class="text-center" style="width:95px;"><b>Fc Amount ($)</b></td>
-                                                        <td class="text-center" style="width:90px;"><b>Cd Amount ($)</b></td>
-                                                        <td class="text-center"><b>FCY Amount ($)</b></td>
-                                                        <td class="text-center"><b>Tax At Source (৳)</b></td>
-                                                        <td class="text-center"><b>Rmg Fund (৳)</b></td>
-                                                        <td class="text-center"><b>Fcc Charge ($)</b></td>
-                                                        <td class="text-center"><b>Dad Amount ($)</b></td>
-                                                        <td class="text-center" style="width:95px;"><b>Disc. Amount ($)</b></td>
-                                                        <td class="text-center" style="width:70px;"><b>Int. Rate (%) ($)</b></td>
-                                                        <td class="text-center"><b>Int. Amount ($)</b></td>
-                                                        <td class="text-center" style="width:80px;"><b>Rate (৳)</b></td>
-                                                        <td class="text-center"><b>RDT</b></td>
-                                                        <td class="text-center" v-if="modalType === 'Add'">
-                                                            <input type="checkbox" v-model="isCheckAll" @click='checkAll()'>
+                                                    <tr class="sticky-head2">
+                                                        <td>
+                                                            <div class="form-check"  v-if="modalType === 'Add'">
+                                                            <input class="form-check-input" type="checkbox" v-model="isCheckAll" @click='checkAll()' id="defaultCheck1">
+                                                            <label class="form-check-label" for="defaultCheck1"></label>
+                                                            </div>
                                                         </td>
+                                                        <th>Total</th>
+                                                        <th class="text-right">{{ fields.total_invoice_value }}</th>
+                                                        <th class="text-right">{{ fields.total_rim_value }}</th>
+                                                        <th class="text-right">{{ fields.total_fc_amount }}</th>
+                                                        <th class="text-right">{{ fields.total_cd_amount }}</th>
+                                                        <th class="text-right">{{ fields.total_fcy_amount }}</th>
+                                                        <th class="text-right">{{ fields.total_tax_at_source }}</th>
+                                                        <th class="text-right">{{ fields.total_rmg_fund }}</th>
+                                                        <th class="text-right">{{ fields.total_fcc_charge }}</th>
+                                                        <th class="text-right">{{ fields.total_discount_amount }}</th>
+                                                        <th class="text-right">{{ fields.total_discount_settlement_amount }}</th>
+                                                        <th></th>
+                                                        <th class="text-right">{{ fields.total_interest_amount }}</th>
+                                                        <th class="text-right">{{ fields.total_dad_amount }}</th>
+                                                        <th class="text-right">{{ fields.total_stl_amount }}</th>
+                                                        <th>
+                                                            <input type="text" id="dollar_rate" class="text-right input-box" @input="dollarRate(fields)" v-model="fields.dollar_rate" autocomplete="off" />
+                                                        </th>
+                                                        <th>
+                                                            <input type="date" id="date" class="input-box" v-model="fields.date" @change="setRDT" autocomplete="off" />
+                                                        </th>
                                                     </tr>
+                                                </thead>
+                                                <tbody>
                                                     <tr v-show="invoice_data.length" v-for="(invoice,i) in invoice_data" :key="i">
-                                                        <td class="text-center">{{ i+1 }}</td>
+                                                        <td class="text-center" >
+                                                            <div class="form-check"  v-if="modalType === 'Add'">
+                                                            <input class="form-check-input" type="checkbox" v-model="invoice_list" @change="updateCheckAll()" :value="invoice.planning_child_id" :id="`flexCheckDefault_${i}`">
+                                                            <label class="form-check-label" :for="`flexCheckDefault_${i}`">{{ i+1 }}</label>
+                                                            </div>
+                                                        </td>
                                                         <td class="text-center" style="white-space: nowrap;">{{ invoice.invoice_no }}</td>
                                                         <td class="text-right">{{ invoice.invoice_value }}</td>
-                                                        <td class="table-warning">
-                                                            <input type="text" v-model="invoice.rim_value" @input="calculateFccValue(invoice)" class="form-control text-right input_size bg-white" :id="`rim_value_${i}`">
+                                                        <td class="p-0">
+                                                            <input type="text" v-model="invoice.rim_value" @input="calculateFccValue(invoice)" class="text-right input-box" :id="`rim_value_${i}`">
                                                         </td>
-                                                        <td class="table-warning">
-                                                            <input type="text" v-model="invoice.fc_amount" @input="calculateDadValue(invoice)" class="form-control text-right input_size bg-white" :id="`fc_amount_${i}`">
+                                                        <td class="p-0">
+                                                            <input type="text" v-model="invoice.fc_amount" @input="calculateDadValue(invoice)" class="text-right input-box" :id="`fc_amount_${i}`">
                                                         </td>
-                                                        <td class="table-warning">
-                                                            <input type="text" v-model="invoice.cd_amount" @input="calculateDadValue(invoice)" class="form-control text-right input_size bg-white" :id="`cd_amount_${i}`">
+                                                        <td class="p-0">
+                                                            <input type="text" v-model="invoice.cd_amount" @input="calculateDadValue(invoice)" class="text-right input-box" :id="`cd_amount_${i}`">
                                                         </td>
-                                                        <td class="table-warning">
-                                                            <input type="text" v-model="invoice.fcy_amount" @input="calculateDadValue(invoice)" class="form-control text-right input_size bg-white" :id="`fcy_amount_${i}`">
+                                                        <td class="p-0">
+                                                            <input type="text" v-model="invoice.fcy_amount" @input="calculateDadValue(invoice)" class="text-right input-box" :id="`fcy_amount_${i}`">
                                                         </td>
-                                                        <td class="table-warning">
-                                                            <input type="text" v-model="invoice.tax_at_source" @input="calculateTotalValue()" class="form-control text-right input_size bg-white" :id="`tax_at_source_${i}`">
+                                                        <td class="p-0">
+                                                            <input type="text" v-model="invoice.tax_at_source" @input="calculateTotalValue()" class="text-right input-box" :id="`tax_at_source_${i}`">
                                                         </td>
-                                                        <td class="table-warning">
-                                                            <input type="text" v-model="invoice.rmg_fund" @input="calculateTotalValue()" class="form-control text-right input_size bg-white" :id="`rmg_fund_${i}`">
+                                                        <td class="p-0">
+                                                            <input type="text" v-model="invoice.rmg_fund" @input="calculateTotalValue()" class="text-right input-box" :id="`rmg_fund_${i}`">
                                                         </td>
-                                                        <td class="table-warning">
-                                                            <input type="text" v-model="invoice.fcc_charge" @input="calculateTotalValue()" class="form-control text-right input_size bg-white" :id="`fcc_charge_${i}`">
+                                                        <td class="p-0">
+                                                            <input type="text" v-model="invoice.fcc_charge" @input="calculateTotalValue()" class="text-right input-box" :id="`fcc_charge_${i}`">
                                                         </td>
-                                                        <td class="table-warning">
-                                                            <input type="text" v-model="invoice.dad_amount" @input="calculateTotalValue()" class="form-control text-right input_size bg-white" style="width:80px;" :id="`dad_amount_${i}`">
-                                                        </td>
+
                                                         <td class="text-right">
                                                             {{ invoice.discount_amount }}
                                                         </td>
+                                                        <td class="text-right table-info">
+                                                            <input type="text" v-model="invoice.discount_settlement_amount" @input="calculateDadValue(invoice)" class="text-right input-box" :id="`discount_settlement_amount_${i}`">
+                                                        </td>
                                                         <td class="text-right">
-                                                            {{ invoice.interest_rate }}
+                                                            <input type="text" v-model="invoice.interest_rate" @input="calculateTotalValue()" class="text-right input-box" :id="`interest_rate_${i}`">
                                                         </td>
-                                                        <td class="table-warning">
-                                                            <input type="text" v-model="invoice.interest_amount" @input="calculateTotalValue()" class="form-control text-right input_size bg-white" :id="`dad_amount_${i}`">
+                                                        <td class="p-0" style="background: #fff8b6;">
+                                                            <input type="text" v-model="invoice.interest_amount" @input="calculateDadValue(invoice)" class="text-right input-box" :id="`interest_amount_${i}`">
                                                         </td>
-                                                        <td class="table-warning">
-                                                            <input type="text" v-model="invoice.rate" class="form-control text-right input_size bg-white" :id="`rate_${i}`">
+                                                        <td class="p-0" style="background:#c7eed8;">
+                                                            <input type="text" v-model="invoice.dad_amount" @input="calculateTotalValue()" class="text-right input-box" :id="`dad_amount_${i}`">
+                                                        </td>
+                                                        <td class="p-0"  style="background: #f7c6c5;">
+                                                            <input type="text" v-model="invoice.stl_amount" @input="calculateTotalValue()" class="text-right input-box" :id="`stl_amount_${i}`">
+                                                        </td>
+                                                        <td class="p-0">
+                                                            <input type="text" v-model="invoice.rate" class="text-right input-box" :id="`rate_${i}`">
                                                         </td>
                                                         <td class="text-center" style="white-space: nowrap;">{{ invoice.rdt }}</td>
-                                                        <td class="text-center" v-if="modalType === 'Add'">
-                                                            <input type="checkbox" v-model="invoice_list" :value="invoice.planning_child_id" :id="`check-${invoice.planning_child_id}`" @change="updateCheckAll()">
-                                                        </td>
+                                                        
                                                     </tr>
                                                     <tr v-show="!fields.invoice_list.length">
-                                                        <td :colspan="modalType === 'Add' ? 17 : 16" class="text-center text-danger">No Data Available</td>
+                                                        <td :colspan="modalType === 'Add' ? 18 : 17" class="text-center text-danger">No Data Available</td>
                                                     </tr>
 
 
                                                 </tbody>
-                                                <tfoot>
-                                                    <tr>
-                                                        <td colspan="2"><b>Total</b></td>
-                                                        <td class="text-right"><b>{{ fields.total_invoice_value }}</b></td>
-                                                        <td class="text-right"><b>{{ fields.total_rim_value }}</b></td>
-                                                        <td class="text-right"><b>{{ fields.total_fc_amount }}</b></td>
-                                                        <td class="text-right"><b>{{ fields.total_cd_amount }}</b></td>
-                                                        <td class="text-right"><b>{{ fields.total_fcy_amount }}</b></td>
-                                                        <td class="text-right"><b>{{ fields.total_tax_at_source }}</b></td>
-                                                        <td class="text-right"><b>{{ fields.total_rmg_fund }}</b></td>
-                                                        <td class="text-right"><b>{{ fields.total_fcc_charge }}</b></td>
-                                                        <td class="text-right"><b>{{ fields.total_dad_amount }}</b></td>
-                                                        <td class="text-right"><b>{{ fields.total_discount_amount }}</b></td>
-                                                        <td></td>
-                                                        <td class="text-right"><b>{{ fields.total_interest_amount }}</b></td>
-                                                        <td :colspan="modalType === 'Add' ? 3 : 2"></td>
-                                                    </tr>
-                                                </tfoot>
                                             </table>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="modal-footer">
-                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
-                                    @click="dialog = false">
-                                    <i class="las la-times"></i> Close
-                                </button>
-                                <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" :disabled="btnDisable"
-                                    @click="
-                                        modalType === 'Add' ? save() : update()
-                                    ">
-                                    <i class="fa fa-spinner fa-spin" v-if="btnLoader"></i>
-                                    <i class="las la-check" v-else></i>
-                                    {{
-                                        modalType === "Add" ? "Save" : "Update"
-                                    }}
-                                </button>
-                            </div>
+                            
                         </form>
                     </div>
                 </div>
@@ -570,6 +521,8 @@ export default {
                         this.fields.invoice_list      = [];
                         if(bill.invoice_list.length)
                         {
+                            console.log(bill.invoice_list);
+
                             this.fields.invoice_list = bill.invoice_list;
                             this.checkAll();
                             this.calculateTotalValue();
@@ -617,6 +570,8 @@ export default {
                 total_dad_amount: 0,
                 total_interest_amount: 0,
                 total_discount_amount: 0,
+                total_discount_settlement_amount: 0,
+                total_stl_amount: 0,
 
             };
             this.btnDisable = this.btnLoader = false;
@@ -626,12 +581,15 @@ export default {
             this.errors = {};
             this.loader = false;
         },
-
+        dadAmount(item)
+        {
+            item.dad_amount = (parseFloat(item.rim_value||0) - (parseFloat(item.fc_amount||0)+parseFloat(item.cd_amount||0)+parseFloat(item.fcy_amount||0)+parseFloat(item.discount_settlement_amount||0)+parseFloat(item.interest_amount||0))).toFixed(2);
+        },
         fcPercentage()
         {
             Object.values(this.fields.invoice_list).forEach((item) => {
                 item.fc_amount = parseFloat(item.rim_value * (this.fields.fc_percentage/100)).toFixed(2);
-                item.dad_amount = ((item.rim_value ? parseFloat(item.rim_value) : 0) - ((item.fc_amount ? parseFloat(item.fc_amount) : 0) + (item.cd_amount ? parseFloat(item.cd_amount) : 0) + (item.fcy_amount ? parseFloat(item.fcy_amount) : 0))).toFixed(2);
+                this.dadAmount(item);
             });
             this.calculateTotalValue();
         },
@@ -639,7 +597,7 @@ export default {
         {
             Object.values(this.fields.invoice_list).forEach((item) => {
                 item.cd_amount = parseFloat(item.rim_value * (this.fields.cd_percentage/100)).toFixed(2);
-                item.dad_amount = ((item.rim_value ? parseFloat(item.rim_value) : 0) - ((item.fc_amount ? parseFloat(item.fc_amount) : 0) + (item.cd_amount ? parseFloat(item.cd_amount) : 0) + (item.fcy_amount ? parseFloat(item.fcy_amount) : 0))).toFixed(2);
+                this.dadAmount(item);
             });
             this.calculateTotalValue();
         },
@@ -647,7 +605,7 @@ export default {
         {
             Object.values(this.fields.invoice_list).forEach((item) => {
                 item.fcy_amount = parseFloat(item.rim_value * (this.fields.fcy_percentage/100)).toFixed(2);
-                item.dad_amount = ((item.rim_value ? parseFloat(item.rim_value) : 0) - ((item.fc_amount ? parseFloat(item.fc_amount) : 0) + (item.cd_amount ? parseFloat(item.cd_amount) : 0) + (item.fcy_amount ? parseFloat(item.fcy_amount) : 0))).toFixed(2);
+                this.dadAmount(item);
             });
             this.calculateTotalValue();
         },
@@ -677,59 +635,64 @@ export default {
         },
         calculateFccValue(invoice)
         {
-            invoice.fcc_charge = ((invoice.invoice_value ? parseFloat(invoice.invoice_value) : 0) - (invoice.rim_value ? parseFloat(invoice.rim_value) : 0)).toFixed(2);
-            invoice.fc_amount = parseFloat(invoice.rim_value * (this.fields.fc_percentage/100)).toFixed(2);
-            invoice.cd_amount = parseFloat(invoice.rim_value * (this.fields.cd_percentage/100)).toFixed(2);
-            invoice.fcy_amount = parseFloat(invoice.rim_value * (this.fields.fcy_percentage/100)).toFixed(2);
+            invoice.fcc_charge = (parseFloat(invoice.invoice_value||0) - parseFloat(invoice.rim_value||0)).toFixed(2);
+            invoice.fc_amount = parseFloat(invoice.rim_value * ((this.fields.fc_percentage||0)/100)).toFixed(2);
+            invoice.cd_amount = parseFloat(invoice.rim_value * ((this.fields.cd_percentage||0)/100)).toFixed(2);
+            invoice.fcy_amount = parseFloat(invoice.rim_value * ((this.fields.fcy_percentage||0)/100)).toFixed(2);
 
             this.calculateDadValue(invoice);
         },
-        calculateDadValue(invoice)
+        calculateDadValue(item)
         {
-            invoice.dad_amount = ((invoice.rim_value ? parseFloat(invoice.rim_value) : 0) - ((invoice.fc_amount ? parseFloat(invoice.fc_amount) : 0) + (invoice.cd_amount ? parseFloat(invoice.cd_amount) : 0) + (invoice.fcy_amount ? parseFloat(invoice.fcy_amount) : 0))).toFixed(2);
+            item.dad_amount = (parseFloat(item.rim_value||0) - (parseFloat(item.fc_amount||0)+parseFloat(item.cd_amount||0)+parseFloat(item.fcy_amount||0)+parseFloat(item.discount_settlement_amount||0)+parseFloat(item.interest_amount||0))).toFixed(2);
             this.calculateTotalValue();
         },
 
         calculateTotalValue() {
-            let total_invoice_value = 0;
-            let total_rim_value = 0;
-            let total_fc_amount = 0;
-            let total_cd_amount = 0;
-            let total_fcy_amount = 0;
-            let total_tax_at_source = 0;
-            let total_rmg_fund = 0;
-            let total_fcc_charge = 0;
-            let total_dad_amount = 0;
-            let total_interest_amount = 0;
-            let total_discount_amount = 0;
+            const totalFields = {
+                total_invoice_value: 0,
+                total_rim_value: 0,
+                total_fc_amount: 0,
+                total_cd_amount: 0,
+                total_fcy_amount: 0,
+                total_tax_at_source: 0,
+                total_rmg_fund: 0,
+                total_fcc_charge: 0,
+                total_dad_amount: 0,
+                total_interest_amount: 0,
+                total_discount_amount: 0,
+                total_discount_settlement_amount: 0,
+                total_stl_amount: 0,
+            };
 
-            Object.values(this.fields.invoice_list).forEach((item) => {
-                if(item.checked === true)
-                {
-                    total_invoice_value += item.invoice_value ? parseFloat(item.invoice_value) : 0;
-                    total_rim_value += item.rim_value ? parseFloat(item.rim_value) : 0;
-                    total_fc_amount += item.fc_amount ? parseFloat(item.fc_amount) : 0;
-                    total_cd_amount += item.cd_amount ? parseFloat(item.cd_amount) : 0;
-                    total_fcy_amount += item.fcy_amount ? parseFloat(item.fcy_amount) : 0;
-                    total_tax_at_source += item.tax_at_source ? parseFloat(item.tax_at_source) : 0;
-                    total_rmg_fund += item.rmg_fund ? parseFloat(item.rmg_fund) : 0;
-                    total_fcc_charge += item.fcc_charge ? parseFloat(item.fcc_charge) : 0;
-                    total_dad_amount += item.dad_amount ? parseFloat(item.dad_amount) : 0;
-                    total_interest_amount += item.interest_amount ? parseFloat(item.interest_amount) : 0;
-                    total_discount_amount += item.discount_amount ? parseFloat(item.discount_amount) : 0;
+            const keysMap = {
+                total_invoice_value: 'invoice_value',
+                total_rim_value: 'rim_value',
+                total_fc_amount: 'fc_amount',
+                total_cd_amount: 'cd_amount',
+                total_fcy_amount: 'fcy_amount',
+                total_tax_at_source: 'tax_at_source',
+                total_rmg_fund: 'rmg_fund',
+                total_fcc_charge: 'fcc_charge',
+                total_dad_amount: 'dad_amount',
+                total_interest_amount: 'interest_amount',
+                total_discount_amount: 'discount_amount',
+                total_discount_settlement_amount: 'discount_settlement_amount',
+                total_stl_amount: 'stl_amount',
+            };
+
+            Object.values(this.fields.invoice_list).forEach(item => {
+                if (item.checked === true) {
+                    for (const [totalKey, fieldKey] of Object.entries(keysMap)) {
+                        totalFields[totalKey] += parseFloat(item[fieldKey] || 0);
+                    }
                 }
             });
-            this.fields.total_invoice_value = parseFloat(total_invoice_value).toFixed(2);
-            this.fields.total_rim_value = parseFloat(total_rim_value).toFixed(2);
-            this.fields.total_fc_amount = parseFloat(total_fc_amount).toFixed(2);
-            this.fields.total_cd_amount = parseFloat(total_cd_amount).toFixed(2);
-            this.fields.total_fcy_amount = parseFloat(total_fcy_amount).toFixed(2);
-            this.fields.total_tax_at_source = parseFloat(total_tax_at_source).toFixed(2);
-            this.fields.total_rmg_fund = parseFloat(total_rmg_fund).toFixed(2);
-            this.fields.total_fcc_charge = parseFloat(total_fcc_charge).toFixed(2);
-            this.fields.total_dad_amount = parseFloat(total_dad_amount).toFixed(2);
-            this.fields.total_interest_amount = parseFloat(total_interest_amount).toFixed(2);
-            this.fields.total_discount_amount = parseFloat(total_discount_amount).toFixed(2);
+
+            // Assign totals to this.fields with formatting
+            for (const key in totalFields) {
+                this.fields[key] = totalFields[key].toFixed(2);
+            }
         },
         setRDT(){
             Object.values(this.fields.invoice_list).forEach((item) => {
@@ -738,7 +701,7 @@ export default {
         },
         save() {
 
-            if(this.btnDisable)
+            if(this.btnLoader)
             {
                 return;
             }
@@ -753,31 +716,25 @@ export default {
                  $.notify('Date field is required','error');
             }else{
                 let checked_count = 0;
-                let interest_count = 0;
                 this.fields.invoice_list.forEach(item => {
                     if(!item.checked)
                     {
                         checked_count++;
-                    }
-                    if(parseFloat(item.discount_amount) > 0 && parseFloat(item.interest_amount) <= 0)
-                    {
-                        interest_count++;
-                        $.notify(`Please enter invoice no. ${item.invoice_no} interest amount for discount loan`,'error');
                     }
                 });
                 if(checked_count > 0)
                 {
                     $.notify("Please checked invoice",'error');
                 }
-                console.log(`checked_count === ${checked_count} && interest_count === ${interest_count}`);
 
-                if(checked_count === 0 && interest_count === 0)
+
+                if(checked_count === 0)
                 {
-                    this.btnDisable = this.btnLoader = true;
+                    this.btnLoader = true;
                     axios
                     .post("/commercial/bank/bank-advice", this.fields)
                     .then((res) => {
-                        this.btnDisable = this.btnLoader = false;
+                        this.btnLoader = false;
                         if (res.data.type === 'success') {
                             this.filteredData.unshift(res.data.value);
                             this.dialog = false;
@@ -1120,8 +1077,33 @@ export default {
 #invoice_table th{
     white-space: nowrap;
 }
-.input_size{
-    font-size:10px;
-    height:30px !important;
+
+#invoice_table th{
+    white-space:nowrap !important;
+    padding: 2px !important;
+    vertical-align: middle !important;
+}
+.sticky-head{
+    position:sticky;
+    left:0;
+    top:0;
+    background: #fff;
+    color:black;
+}
+.sticky-head2{
+    position:sticky;
+    left:0;
+    top:25px;
+    background: #fff;
+    color:black;
+}
+.input-box{
+    border-radius: 5px;
+    border: none;
+    background: #f5f9ff;
+    box-shadow: inset 4px 4px 6px #c8ccd1, inset -4px -4px 6px #f0f5fa;
+    padding: 3px;
+    margin: 3px;
+    width: 90%;
 }
 </style>

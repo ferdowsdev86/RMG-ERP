@@ -53,7 +53,7 @@
                    </div>
                 </div>
                 <div id="sidebar-scrollbar">
-                    @include('user.menu')
+                     @include('user.nav-items')
                     <div class="p-3"></div>
                 </div>
             </div>

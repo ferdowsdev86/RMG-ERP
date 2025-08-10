@@ -8,7 +8,7 @@
                   <a class="view close ml-0" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to List">
                       <i class="las la-chevron-left"></i>
                   </a>
-                  <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{ item.code }} - Statement Generate</h5>
+                  <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{ item.code }} - Statement Preview on current Cut Plan</h5>
               </div>
               <div class="col-md-4 text-right" style="display: flex;justify-content: end;align-items: center;">
 
@@ -163,7 +163,7 @@
                                         <tr v-for="(p,pk) in (item.po)">
                                             <td v-if="pk == 0" :rowspan="item.total_po">
                                                 <div class="form-check form-check-inline" v-if="item.statement_status === '0'">
-                                                    <input type="checkbox" :id="i+'mark_'+pk" class="form-check-input" v-model="cut_marker" :value="item">
+                                                    <!-- <input type="checkbox" :id="i+'mark_'+pk" class="form-check-input" v-model="cut_marker" :value="item"> -->
                                                     <label :for="i+'mark_'+pk" class="form-check-label">
                                                         <strong>{{ item.cut_marker }}</strong>
                                                     </label>
@@ -205,6 +205,7 @@
                         </table>
                     </div>
                 </div>
+                <h4 class="text-red text-center">As per current cut plan base</h4>
                 <div class="modal-footer">
                     <div class="row" v-if="cut_marker.length > 0">
                         <div class="col-sm-3 pl-0"></div>

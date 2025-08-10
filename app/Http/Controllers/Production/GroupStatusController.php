@@ -1851,8 +1851,21 @@ class GroupStatusController extends Controller
                 ->leftJoin('daily_productions as d', 'd.pt_daily_line_target_id', '=', 'a.id')
                 ->leftJoin('mr_style as s', 's.stl_id', '=', 'd.stl_id')
                 // Join latest ie_style_smv record (by stl_id and unit_id)
-                ->leftJoin(DB::raw('(SELECT MAX(id) as id, stl_id, unit_id FROM mbm_ie.ie_style_smv GROUP BY stl_id, unit_id) as latest_smv'), function ($join) {
+                ->leftJoin(DB::raw('
+                    (
+                        SELECT 
+                            MAX(smv.id) as id, 
+                            smv.stl_id, 
+                            smv.unit_id, 
+                            iso.line_id
+                        FROM mbm_ie.ie_style_smv as smv
+                        JOIN mbm_ie.ie_style_operations as iso 
+                            ON iso.ie_style_smv_id = smv.id
+                        GROUP BY smv.stl_id, smv.unit_id, iso.line_id
+                    ) as latest_smv
+                '), function ($join) {
                     $join->on('latest_smv.stl_id', '=', 's.stl_id');
+                    $join->on('latest_smv.line_id', '=', 'a.hr_line_id');
                     $join->on('latest_smv.unit_id', '=', 'a.hr_unit_id');
                 })
                 ->leftJoin('mbm_ie.ie_style_smv as smv', 'smv.id', '=', 'latest_smv.id')
@@ -1897,7 +1910,7 @@ class GroupStatusController extends Controller
                 ->whereIn('a.hr_unit_id', $unitIds)
                 // ->where('a.production_date', $endDate)
                 // ->where('a.hr_line_id', 359) // 359
-                // ->where('line.hr_line_name', '8')
+                // ->where('line.hr_line_name', '3')
                 // ->whereIn('a.hr_unit_id', [1])
                 ->where('a.hour', '>', 0)
                 ->whereNotIn('a.hr_line_id', [406, 644, 645, 646])

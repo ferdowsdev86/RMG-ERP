@@ -179,7 +179,8 @@ class FourPointInspectionController extends Controller
                 }
             }
 
-            $query->where('roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE]);
+            
+            $query->whereIn('roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_CLAIMED, FabricColorRoll::FABRIC_REPLACE]);
 
             $query->orderByDesc('f.id');
 
@@ -199,11 +200,11 @@ class FourPointInspectionController extends Controller
     {
         $data['type'] = 'error';
         try {
-            $isClaimed = FabricColorRoll::select('roll_type')->where('roll_no', $barcode)->where('roll_type', FabricColorRoll::FABRIC_CLAIMED)->exists();
+            // $isClaimed = FabricColorRoll::select('roll_type')->where('roll_no', $barcode)->where('roll_type', FabricColorRoll::FABRIC_CLAIMED)->exists();
 
-            if ($isClaimed) {
-                throw new UserDisplayableException("The roll is already been claimed.");
-            }
+            // if ($isClaimed) {
+            //     throw new UserDisplayableException("The roll is already been claimed.");
+            // }
 
             $inspection_fabrics = DB::table('mbm_store_inventory.fabric_color_rolls as f')
                 ->leftJoin('mbm_store_inventory.fabric_colors as m', 'f.fc_id', 'm.id')
@@ -351,11 +352,11 @@ class FourPointInspectionController extends Controller
         DB::beginTransaction();
         try {
             $operationId = Str::uuid();
-            $isClaimed = FabricColorRoll::select('roll_type')->where('id', $request->id)->where('roll_type', FabricColorRoll::FABRIC_CLAIMED)->exists();
+            // $isClaimed = FabricColorRoll::select('roll_type')->where('id', $request->id)->where('roll_type', FabricColorRoll::FABRIC_CLAIMED)->exists();
 
-            if ($isClaimed) {
-                throw new UserDisplayableException("The roll is already been claimed.");
-            }
+            // if ($isClaimed) {
+            //     throw new UserDisplayableException("The roll is already been claimed.");
+            // }
 
             $inspected_fabric = FabricColorRoll::with('defect_points')->findOrFail($request->id);
             if ($inspected_fabric) {

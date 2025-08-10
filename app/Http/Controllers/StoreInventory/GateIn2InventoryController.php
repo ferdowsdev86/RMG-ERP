@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use Exception, Schema;
 use Carbon\Carbon;
 use TableActivityLog;
+use Exception;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use App\Models\Merch\OrderEntry;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
@@ -25,6 +26,15 @@ use App\Exports\StoreInventory\ErpStore\OrderWiseRollInfo;
 
 class GateIn2InventoryController extends Controller
 {
+
+    const REPORT_TYPE_ALL = 1;
+    const REPORT_TYPE_BULK = 2;
+    const REPORT_TYPE_LIABILITY = 5; // when found in request, check order type liability which is 8
+    const REPORT_TYPE_CLAIM = 6;
+    const REPORT_TYPE_RETURN = 7;
+    const REPORT_TYPE_SAMPLE = 4;
+    const REPORT_TYPE_SMS = 8; // when found in request, check order type sms which is 5
+
     /**
      * Display a listing of the resource.
      *
@@ -174,10 +184,14 @@ class GateIn2InventoryController extends Controller
                     ['label' => 'Accessories', 'value' => 2],
                 ],
                 'reportTypes' => [
-                    ['label' => 'All', 'value' => 1],
-                    ['label' => 'Bulk', 'value' => 2],
+                    ['label' => 'All', 'value' => self::REPORT_TYPE_ALL],
+                    ['label' => 'Bulk', 'value' => self::REPORT_TYPE_BULK],
                     // ['label' => 'Replenishment', 'value' => 3],
-                    ['label' => 'Sample', 'value' => 4],
+                    ['label' => 'Liability', 'value' => self::REPORT_TYPE_LIABILITY],
+                    ['label' => 'Claim', 'value' => self::REPORT_TYPE_CLAIM],
+                    // ['label' => 'Return', 'value' => self::REPORT_TYPE_RETURN],
+                    ['label' => 'Sample', 'value' => self::REPORT_TYPE_SAMPLE],
+                    ['label' => 'SMS', 'value' => self::REPORT_TYPE_SMS],
                 ],
                 'inventory_modify' => auth()->user()->can('Store Inventory Modify'),
                 'buyers' => $buyers,
@@ -3500,46 +3514,23 @@ class GateIn2InventoryController extends Controller
 
         $reportType = '';
         $orderIds = [];
-        if (request()->report_type == FabricColorRoll::REPORT_TYPE_REPLENISHMENT) { // 3
-            $reportType = 1;
-            $orderIds = null_clean_array(DB::table("cm_pi_master as pi")
-                        ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
-                        ->where('pi.foc_type', 1)
-                        ->where('pi.unit_id', request()->unit)
-                        ->when(request()->buyer, function ($query, $buyer) {
-                            return $query->where('pi.mr_buyer_b_id', $buyer);
-                        })
-                        ->pluck('order_id')->unique()
-                        ->toArray());
+        // if (request()->has('report_type') && request()->report_type == self::REPORT_TYPE_LIABILITY) {
+        //     $orderIds = null_clean_array(DB::table("mr_order_entry as o")
+        //         ->select("o.order_id")
+        //         ->where("o.order_type", OrderEntry::ORDER_TYPE_LIABILITY)
+        //         ->get()->pluck('order_id')->unique()->toArray());
+        // }
 
-        } else if (request()->report_type == FabricColorRoll::REPORT_TYPE_SAMPLE) { // 4
-            $reportType = 2;
-            $orderIds = null_clean_array(DB::table("cm_pi_master as pi")
-                ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
-                ->where('pi.foc_type', 2)
-                ->where('pi.unit_id', request()->unit)
-                ->when(request()->buyer, function ($query, $buyer) {
-                    return $query->where('pi.mr_buyer_b_id', $buyer);
-                })
-                ->pluck('order_id')->unique()->toArray());
-        } else if (request()->report_type == FabricColorRoll::REPORT_TYPE_BULK) { // 2
-            if(!isset(request()->nuk)){
-                $reportType = 0;
-                $orderIds = null_clean_array(DB::table("cm_pi_master as pi")
-                    ->leftJoin('cm_pi_details as pid', 'pid.pi_id', 'pi.id')
-                    ->whereIn('pi.foc_type', [1, 2])
-                    ->where('pi.unit_id', request()->unit)
-                    ->when(request()->buyer, function ($query, $buyer) {
-                        return $query->where('pi.mr_buyer_b_id', $buyer);
-                    })
-                    ->pluck('order_id')->unique()->toArray());
-            }
-        }
+        // if (request()->has('report_type') && request()->report_type == self::REPORT_TYPE_SMS) {
+        //     $orderIds = null_clean_array(DB::table("mr_order_entry as o")
+        //         ->select("o.order_id")
+        //         ->where("o.order_type", OrderEntry::ORDER_TYPE_SMS)
+        //         ->get()->pluck('order_id')->unique()->toArray());
+        // }
         // dd($reportType, $orderIds);
 
         if ((request()->has('has_incomplete') && request()->has_incomplete == 'true') || (request()->has('has_receive') && request()->has_receive == 'true') || (request()->has('has_claim') && request()->has_claim == 'true')) {
             // performing inprocess
-            // DB::enableQueryLog();
             $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
                         ->select(
                             "f.unit_id",
@@ -3594,11 +3585,11 @@ class GateIn2InventoryController extends Controller
 
                             DB::raw("COUNT(CASE WHEN f.checked = 1 THEN 1 END) as checked_rolls"),
 
-                            DB::raw("SUM(CASE WHEN f.roll_type IN (1, 3) THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as receive"),
+                            DB::raw("SUM(CASE WHEN f.roll_type IN (1, 2, 3) THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as receive"),
 
                             // Inprocess qty
-                            DB::raw("SUM(CASE WHEN f.roll_type IN (1, 3) THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as inprocess_qty"),
-                            DB::raw("COUNT(CASE WHEN f.roll_type IN (1, 3) THEN 1 END) as inprocess_rolls"),
+                            DB::raw("SUM(CASE WHEN f.roll_type IN (1, 2, 3) THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as inprocess_qty"),
+                            DB::raw("COUNT(CASE WHEN f.roll_type IN (1, 2, 3) THEN 1 END) as inprocess_rolls"),
 
                             // Claimed qty and roll count
                             DB::raw("SUM(CASE WHEN f.roll_type = 2 THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as claimed_qty"),
@@ -3637,8 +3628,8 @@ class GateIn2InventoryController extends Controller
                         ->leftJoin('cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
                         ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
                         ->whereNull('inv.qty')
-                        ->whereIn('f.roll_type', [1, 2, 3]) // discard deleted
-                        ->where('f.unit_id', request()->unit)
+                        ->whereIn('f.roll_type', [1, 2, 3]) // discard deleted, 4 => deleted
+                        ->where('f.unit_id', (int) request()->unit)
                         ->when(!empty($searchableBuyer), function ($q) use ($searchableBuyer) {
                             $q->where('gi.mr_buyer_b_id', (int) $searchableBuyer);
                         })
@@ -3695,10 +3686,18 @@ class GateIn2InventoryController extends Controller
                         ->when(!is_null($searchablePis), function ($q) use ($searchablePis) {
                             $q->whereIn('pi.id', $searchablePis);
                         })
+                        ->when(request()->has('report_type') && request()->report_type == self::REPORT_TYPE_LIABILITY, function ($q) {
+                            $q->where("mo.order_type", OrderEntry::ORDER_TYPE_LIABILITY);
+                        })
+                        ->when(request()->has('report_type') && request()->report_type == self::REPORT_TYPE_SMS, function ($q) {
+                            $q->where("mo.order_type", OrderEntry::ORDER_TYPE_SMS);
+                        })
+                        ->when(request()->has('report_type') && request()->report_type == self::REPORT_TYPE_CLAIM, function ($q) {
+                            $q->where("f.roll_type", FabricColorRoll::FABRIC_CLAIMED);
+                        })
                         // ->where('gi.challan_no', 39661)
                         ->where('gi.packing_status', 2)
                         ->where('f.inv_yds', '>', 0);
-
             // if (in_array(request()->report_type, [FabricColorRoll::REPORT_TYPE_REPLENISHMENT, FabricColorRoll::REPORT_TYPE_SAMPLE]) && isset($reportType)) {
             //     $data->where('pi.foc_type', $reportType);
             // }
@@ -3816,7 +3815,11 @@ class GateIn2InventoryController extends Controller
         // dump("inprocess count: " . count($groupedData));
         // $groupedData = [];
 
-        if ((request()->has('has_inventory') && request()->has_inventory == 'true') || (request()->has('has_stock') && request()->has_stock == 'true') || (request()->has('has_leftover') && request()->has_leftover == 'true') || (request()->has('has_receive') && request()->has_receive == 'true')) {
+        if ((request()->has('has_inventory') && request()->has_inventory == 'true') ||
+                (request()->has('has_stock') && request()->has_stock == 'true') ||
+                (request()->has('has_leftover') && request()->has_leftover == 'true') ||
+                (request()->has('has_receive') && request()->has_receive == 'true')
+            ) {
             // performing inventory
             // SELECT 
             // SUM(si.remaining_qty)
@@ -3887,6 +3890,10 @@ class GateIn2InventoryController extends Controller
 
                             DB::raw("SUM(inv.qty) as receive"),
 
+                            // Claimed qty and roll count
+                            DB::raw("SUM(CASE WHEN f.roll_type = 2 THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as claimed_qty"),
+                            DB::raw("COUNT(CASE WHEN f.roll_type = 2 THEN 1 END) as claimed_rolls"),
+
                             // Inprocess qty
                             DB::raw("SUM(CASE WHEN inv.roll_stage = 1 THEN inv.remaining_qty ELSE 0 END) as inventory_qty"),
                             DB::raw("COUNT(CASE WHEN inv.roll_stage = 1 THEN 1 END) as inventory_rolls"),
@@ -3952,8 +3959,8 @@ class GateIn2InventoryController extends Controller
                         ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
                         // ->leftJoin("mbm_store_inventory.st_issue_roll as sir", "sir.roll_no", "inv.roll")
                         // ->leftJoin("mbm_store_inventory.st_issue_details as sid", "sir.issue_details_id", "sid.id")
-                        ->whereIn('f.roll_type', [1, 3])
-                        ->whereIn("inv.roll_stage", [1,2,3])// [inventory, stock, leftover]
+                        ->whereIn('f.roll_type', [1, 2, 3]) // [regular, claim, replace]
+                        ->whereIn("inv.roll_stage", [1, 2, 3]) // [inventory, stock, leftover]
                         // ->where("inv.unit_id", request()->unit)
                         ->where("f.unit_id", request()->unit)
                         ->where("inv.unit_id", request()->unit)
@@ -4007,6 +4014,15 @@ class GateIn2InventoryController extends Controller
                         })
                         ->when(!is_null($searchablePis), function ($q) use ($searchablePis) {
                             $q->whereIn('pi.id', $searchablePis);
+                        })
+                        // ->when(count($orderIds) > 0, function ($q) use ($orderIds) {
+                        //     $q->whereIn('mo.order_id', $orderIds);
+                        // })
+                        ->when(request()->has('report_type') && request()->report_type == self::REPORT_TYPE_LIABILITY, function ($q) {
+                            $q->where("mo.order_type", OrderEntry::ORDER_TYPE_LIABILITY);
+                        })
+                        ->when(request()->has('report_type') && request()->report_type == self::REPORT_TYPE_SMS, function ($q) {
+                            $q->where("mo.order_type", OrderEntry::ORDER_TYPE_SMS);
                         })
                         // ->where("gi.challan_no", 39661)
                         ->where("inv.inspection_type", 'Fabric')
@@ -4134,8 +4150,8 @@ class GateIn2InventoryController extends Controller
                         'checked_rolls'         => $row->checked_rolls,
                         'incomplete_stock_qty'  => (float) 0,
                         'inprocess_rolls'       => (int) 0,
-                        'total_claimed_yds'     => (float) 0,
-                        'total_claimed_rolls'   => (int) 0,
+                        'total_claimed_yds'     => (float) $row->claimed_qty,
+                        'total_claimed_rolls'   => (int) $row->claimed_rolls,
                         'deleted_qty'           => (float) 0,
                         'deleted_rolls'         => (int) 0,
                         'receive'               => (float) 0,
@@ -5226,6 +5242,7 @@ class GateIn2InventoryController extends Controller
     {
 
         // dd($request->all());
+        DB::enableQueryLog();
         if($request->category == 1){
                 $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
                     ->select(
@@ -5250,8 +5267,14 @@ class GateIn2InventoryController extends Controller
                 if ($request->has('clr_id') && strlen($request->clr_id) > 0) {
                     $data = $data->where('f.aw_clr_id', $request->clr_id);
                 }
+                // if ($request->has('order_id') && strlen($request->order_id) > 0) {
+                //     $data = $data->where('f.order_id', $request->order_id)->orWhere('f.gi_order_id', $request->order_id);
+                // }
                 if ($request->has('order_id') && strlen($request->order_id) > 0) {
-                    $data = $data->where('f.order_id', $request->order_id)->orWhere('f.gi_order_id', $request->order_id);
+                    $data = $data->where(function ($q) use ($request) {
+                        $q->where('f.order_id', $request->order_id)
+                        ->orWhere('f.gi_order_id', $request->order_id);
+                    });
                 }
                 if ($request->has('art_id') && strlen($request->art_id) > 0) {
                     $data = $data->where('f.art_id', $request->art_id);
@@ -5268,12 +5291,13 @@ class GateIn2InventoryController extends Controller
                 // ->where('f.order_id', $request->order_id)
                 // ->where('a.id', $request->art_id)
                 // ->where('im.id', $request->item_id)
-                $data = $data->whereIn('roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE])->get();
+                $data = $data->whereIn('roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_CLAIMED, FabricColorRoll::FABRIC_REPLACE])->get();
 
 
                 if ($data->count() == 0) {
                     throw new UserDisplayableException('No result found!');
                 }
+                // dd($data);
 
                 $fp_date = $data->where("fp_date", '!=', null)->min('fp_date') ?? Carbon::parse($data->min('created_at'))->format('Y-m-d');
 
@@ -5624,12 +5648,13 @@ class GateIn2InventoryController extends Controller
                     'f.gi_id AS gate_in_id',
                     "inv.qty AS bin_qty",
                     DB::raw("CASE WHEN `f`.`fp_status` = 0 THEN 'No' ELSE 'Yes' END AS four_point_status"),
-                    DB::raw("CASE WHEN `f`.`shrinkage_group` IS NULL THEN 'No' ELSE 'Yes' END AS shade_shrinkage_status")
+                    DB::raw("CASE WHEN `f`.`shrinkage_group` IS NULL THEN 'No' ELSE 'Yes' END AS shade_shrinkage_status"),
+                    DB::raw("CASE WHEN `f`.`roll_type` = 2 THEN 1 ELSE 0 END AS is_claimed")
                 )
                 ->leftJoin('mbm_store_inventory.gate_in AS g', 'f.gi_id', '=', 'g.id')
                 ->leftJoin('mbm_store_inventory.st_inventory AS inv', 'inv.roll', '=', 'f.roll_no')
                 ->whereNull('inv.qty')
-                ->whereIn('roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE])
+                ->whereIn('roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_CLAIMED, FabricColorRoll::FABRIC_REPLACE])
                 ->where(function ($q) use ($request) {
                     $q->where('f.order_id', $request->order_id)
                     ->orWhere('f.gi_order_id', $request->order_id);
@@ -5646,7 +5671,11 @@ class GateIn2InventoryController extends Controller
                 ->when($request->has('unit_id') && strlen($request->unit_id) > 0, function ($q) use ($request) {
                     $q->where('f.unit_id', $request->unit_id);;
                 })
-                ->get();
+                ->get()->map(function ($item) {
+                    $item->is_claimed = $item->is_claimed == '1' ? true : false;
+
+                    return $item;
+                });
 
             // dd(DB::getQueryLog());
                 
@@ -5861,63 +5890,63 @@ class GateIn2InventoryController extends Controller
                 ->whereIn('i.roll', $rolls)
                 ->get();
 
-            $grpKeyForUniqueStock = $inventoryRolls->pluck('grp_key')->unique()->toArray();
+            // $grpKeyForUniqueStock = $inventoryRolls->pluck('grp_key')->unique()->toArray();
 
-            // INIRIAL STOCK
-            $initialStocks = DB::table('mbm_store_inventory.st_stocks as s')
-                ->select(
-                    's.*',
-                    DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_type) as grp_key")
-                )
-                ->whereIn(DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_type)"), $grpKeyForUniqueStock)
-                ->where('item_type', StStocks::ITEM_TYPE_FABRIC)
-                ->get()->keyBy('id');
+            // // INIRIAL STOCK
+            // $initialStocks = DB::table('mbm_store_inventory.st_stocks as s')
+            //     ->select(
+            //         's.*',
+            //         DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_type) as grp_key")
+            //     )
+            //     ->whereIn(DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_type)"), $grpKeyForUniqueStock)
+            //     ->where('item_type', StStocks::ITEM_TYPE_FABRIC)
+            //     ->get()->keyBy('id');
 
-            // dd($inventoryRolls);
-            if ($inventoryRolls->count() > 0) {
-                $inventoryRolls->map(function ($roll) {
-                    if ($roll->remaining_qty != $roll->qty) {
-                        throw new UserDisplayableException("The roll $roll->roll is already in used");
-                    }
+            // // dd($inventoryRolls);
+            // if ($inventoryRolls->count() > 0) {
+            //     $inventoryRolls->map(function ($roll) {
+            //         if ($roll->remaining_qty != $roll->qty) {
+            //             throw new UserDisplayableException("The roll $roll->roll is already in used");
+            //         }
 
-                    switch ($roll->roll_stage) {
-                        case StInventory::ROLL_STAGE_INVENTORY:
-                            $column = 'qty';
-                            break;
-                        case StInventory::ROLL_STAGE_STOCK:
-                            $column = 'stock';
-                            break;
-                        case StInventory::ROLL_STAGE_LEFTOVER:
-                            $column = 'leftover_qty';
-                            break;
-                    }
+            //         switch ($roll->roll_stage) {
+            //             case StInventory::ROLL_STAGE_INVENTORY:
+            //                 $column = 'qty';
+            //                 break;
+            //             case StInventory::ROLL_STAGE_STOCK:
+            //                 $column = 'stock';
+            //                 break;
+            //             case StInventory::ROLL_STAGE_LEFTOVER:
+            //                 $column = 'leftover_qty';
+            //                 break;
+            //         }
 
-                    DB::table("mbm_store_inventory.st_stocks")
-                        ->where('order_id', $roll->order_id)
-                        ->where('clr_id', $roll->clr_id)
-                        ->where('art_id', $roll->art_id)
-                        ->where('item_type', StStocks::ITEM_TYPE_FABRIC)
-                        ->update([
-                            'receive_qty' => DB::raw("receive_qty - $roll->remaining_qty"),
-                            $column => DB::raw("$column - $roll->remaining_qty"),
-                        ]);
-                });
+            //         DB::table("mbm_store_inventory.st_stocks")
+            //             ->where('order_id', $roll->order_id)
+            //             ->where('clr_id', $roll->clr_id)
+            //             ->where('art_id', $roll->art_id)
+            //             ->where('item_type', StStocks::ITEM_TYPE_FABRIC)
+            //             ->update([
+            //                 'receive_qty' => DB::raw("receive_qty - $roll->remaining_qty"),
+            //                 $column => DB::raw("$column - $roll->remaining_qty"),
+            //             ]);
+            //     });
 
-                // $inventoryRolls = DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $rolls)->delete();
-            }
+            //     // $inventoryRolls = DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $rolls)->delete();
+            // }
 
-            // MUTATE STOCK
-            $mutateStocks = DB::table('mbm_store_inventory.st_stocks as s')
-                ->select(
-                    's.*',
-                    DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_type) as grp_key")
-                )
-                ->whereIn(DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_type)"), $grpKeyForUniqueStock)
-                ->where('item_type', StStocks::ITEM_TYPE_FABRIC)
-                ->get()->keyBy('id');
+            // // MUTATE STOCK
+            // $mutateStocks = DB::table('mbm_store_inventory.st_stocks as s')
+            //     ->select(
+            //         's.*',
+            //         DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_type) as grp_key")
+            //     )
+            //     ->whereIn(DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_type)"), $grpKeyForUniqueStock)
+            //     ->where('item_type', StStocks::ITEM_TYPE_FABRIC)
+            //     ->get()->keyBy('id');
 
-            // LOG STOCK CHANGE
-            TableActivityLog::createLog($operationId, StStocks::class, 'Stock', 'Roll', $mutateStocks, $initialStocks, 'id', ['description' => 'Update stock by Claim Operation.']);
+            // // LOG STOCK CHANGE
+            // TableActivityLog::createLog($operationId, StStocks::class, 'Stock', 'Roll', $mutateStocks, $initialStocks, 'id', ['description' => 'Update stock by Claim Operation.']);
 
             // INITIAL FABRIC COLOR ROLL
             $initialFabricColorRolls = DB::table('mbm_store_inventory.fabric_color_rolls as f')
@@ -5951,22 +5980,22 @@ class GateIn2InventoryController extends Controller
                 ]);
             });
 
-            // INITIAL INVENTORY
-            $initialInventoryInfos = DB::table('mbm_store_inventory.st_inventory as i')
-                ->select('i.*')
-                ->whereIn('i.roll', $rolls)
-                ->get()->keyBy('id');
+            // // INITIAL INVENTORY
+            // $initialInventoryInfos = DB::table('mbm_store_inventory.st_inventory as i')
+            //     ->select('i.*')
+            //     ->whereIn('i.roll', $rolls)
+            //     ->get()->keyBy('id');
 
-            DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $rolls)->delete();
+            // DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $rolls)->delete();
 
-            // MUTATE INVENTORY
-            $mutateInventoryInfos = DB::table('mbm_store_inventory.st_inventory as i')
-                ->select('i.*')
-                ->whereIn('i.roll', $rolls)
-                ->get()->keyBy('id');
+            // // MUTATE INVENTORY
+            // $mutateInventoryInfos = DB::table('mbm_store_inventory.st_inventory as i')
+            //     ->select('i.*')
+            //     ->whereIn('i.roll', $rolls)
+            //     ->get()->keyBy('id');
 
-            // LOG INVENTORY CHANGE
-            TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $mutateInventoryInfos, $initialInventoryInfos, 'roll', ['description' => 'Deleted as the roll is claimed.']);
+            // // LOG INVENTORY CHANGE
+            // TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $mutateInventoryInfos, $initialInventoryInfos, 'roll', ['description' => 'Deleted as the roll is claimed.']);
             // dd('--');
             DB::commit();
 
@@ -6270,62 +6299,112 @@ class GateIn2InventoryController extends Controller
     {
         $data['type'] = 'error';
         try {
-            DB::enableQueryLog();
-            $inventoryQuery = DB::table('mbm_store_inventory.st_inventory as inv')
-                                ->select(
-                                    'g.package',
-                                    'inv.id',
-                                    'fab.id as fab_id',
-                                    'inv.roll',
-                                    'inv.order_id',
-                                    'inv.art_id',
-                                    'inv.item_id',
-                                    'inv.clr_id',
-                                    'inv.qty',
-                                    'inv.remaining_qty',
-                                    'fab.sup_roll_no',
-                                    'fab.lot_no',
-                                    'fab.shrinkage_group',
-                                    'inv.roll_stage',
-                                    'fab.shade',
-                                    DB::raw('CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END as width'),
-                                    DB::raw("CASE WHEN inv.roll_stage = 4 THEN true ELSE false END as is_rejected")
-                                )
-                                ->leftJoin('mbm_store_inventory.fabric_color_rolls as fab', 'inv.roll', 'fab.roll_no')
-                                ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', 'inv.gate_in_id')
-                                ->where('inv.inspection_type', 'Fabric')
-                                ->where('inv.item_id', $request->item_id)
-                                ->when($request->gi_ids && count($request->gi_ids) > 0, function ($q) use ($request) {
-                                    $q->whereIn("g.id", $request->gi_ids);
-                                });
+                // dd($request->all());
+            // if ($request->roll_stage == 7) { // 
+                // $getInventory = DB::table("mbm_store_inventory.fabric_color_rolls as f")
+                //     ->select(
+                //         "g.package",
+                //         "i.id",
+                //         "f.id as fab_id",
+                //         "f.roll_no as roll",
+                //         DB::raw("COALESCE(f.order_id, f.gi_order_id) AS order_id"),
+                //         "f.art_id",
+                //         "f.item_id",
+                //         "f.aw_clr_id as clr_id",
+                //         "f.inv_yds as qty",
+                //         "f.inv_yds as remaining_qty",
+                //         "f.sup_roll_no",
+                //         "f.lot_no",
+                //         "f.shrinkage_group",
+                //         "i.roll_stage",
+                //         "f.shade",
+                //         DB::raw('CASE WHEN f.act_width > 0 THEN f.act_width ELSE f.inv_width END as width'),
+                //         DB::raw("CASE WHEN i.roll_stage = 4 THEN true ELSE false END as is_rejected"),
+                //         DB::raw("CASE WHEN f.roll_type = 2 THEN true ELSE false END as is_claimed"),
+                //         DB::raw("CASE WHEN i.roll_stage = 1 THEN true ELSE false END as is_inventory"),
+                //         DB::raw("CASE WHEN i.roll_stage = 2 THEN true ELSE false END as is_stock"),
+                //         DB::raw("CASE WHEN i.roll_stage = 3 THEN true ELSE false END as is_leftover"),
+                //         "f.roll_type"
+                //     )
+                //     ->leftJoin("mbm_store_inventory.st_inventory as i", "i.roll", "f.roll_no")
+                //     ->leftJoin("mbm_store_inventory.gate_in as g", "g.id", "f.gi_id")
+                //     ->where("f.item_id", $request->item_id)
+                //     ->when($request->gi_ids && count($request->gi_ids) > 0, function ($q) use ($request) {
+                //         $q->whereIn("g.id", $request->gi_ids);
+                //     })
+                //     ->where('f.order_id', (int)$request->order_id)
+                //     ->where('f.aw_clr_id', (int)$request->aw_clr_id)
+                //     ->where('f.art_id', (int)$request->art_id)
+                //     ->where('f.unit_id', (int)$request->unit_id)
+                //     ->get();
+
+                // dd($inprocessQuery);
+            // } else {
+                $inventoryQuery = DB::table('mbm_store_inventory.st_inventory as inv')
+                                    ->select(
+                                        'g.package',
+                                        'inv.id',
+                                        'fab.id as fab_id',
+                                        'inv.roll',
+                                        'inv.order_id',
+                                        'inv.art_id',
+                                        'inv.item_id',
+                                        'inv.clr_id',
+                                        'inv.qty',
+                                        'inv.remaining_qty',
+                                        'fab.sup_roll_no',
+                                        'fab.lot_no',
+                                        'fab.shrinkage_group',
+                                        'inv.roll_stage',
+                                        'fab.shade',
+                                        DB::raw('CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END as width'),
+                                        DB::raw("CASE WHEN inv.roll_stage = 4 THEN true ELSE false END as is_rejected"),
+                                        DB::raw("CASE WHEN fab.roll_type = 2 THEN true ELSE false END as is_claimed"),
+                                        DB::raw("CASE WHEN inv.roll_stage = 1 THEN true ELSE false END as is_inventory"),
+                                        DB::raw("CASE WHEN inv.roll_stage = 2 THEN true ELSE false END as is_stock"),
+                                        DB::raw("CASE WHEN inv.roll_stage = 3 THEN true ELSE false END as is_leftover"),
+                                        "fab.roll_type"
+                                    )
+                                    ->leftJoin('mbm_store_inventory.fabric_color_rolls as fab', 'inv.roll', 'fab.roll_no')
+                                    ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', 'inv.gate_in_id')
+                                    ->where('inv.inspection_type', 'Fabric')
+                                    ->where('inv.item_id', $request->item_id)
+                                    ->when($request->gi_ids && count($request->gi_ids) > 0, function ($q) use ($request) {
+                                        $q->whereIn("g.id", $request->gi_ids);
+                                    });
+                                    // ->when($request->roll_stage == 7, function ($q) { // consider 7 as claim
+                                    //     $q->where("fab.roll_type", FabricColorRoll::FABRIC_CLAIMED);
+                                    // });
+                                    
+                                // Order match
+                                $inventoryQuery->where('inv.order_id', (int)$request->order_id);
+
+                                // Unit match
+                                $inventoryQuery->where('inv.unit_id', (int)$request->unit_id);
+
+                                // Color match with fallback
+                                $clrId = (int)$request->clr_id ?: ((int)$request->aw_clr_id ?: ((int)$request->clr ?: null));
+                                if ($clrId) {
+                                    $inventoryQuery->where('inv.clr_id', $clrId);
+                                } else {
+                                    $inventoryQuery->whereNull('inv.clr_id');
+                                }
                                 
-                            // Order match
-                            $inventoryQuery->where('inv.order_id', (int)$request->order_id);
 
-                            // Unit match
-                            $inventoryQuery->where('inv.unit_id', (int)$request->unit_id);
+                                // Article match
+                                if ((int)$request->art_id > 0) {
+                                    $inventoryQuery->where('inv.art_id', (int)$request->art_id);
+                                } else {
+                                    $inventoryQuery->where(function ($q) {
+                                        $q->whereNull('inv.art_id')->orWhere('inv.art_id', 0);
+                                    });
+                                }
 
-                            // Color match with fallback
-                            $clrId = (int)$request->clr_id ?: ((int)$request->aw_clr_id ?: ((int)$request->clr ?: null));
-                            if ($clrId) {
-                                $inventoryQuery->where('inv.clr_id', $clrId);
-                            } else {
-                                $inventoryQuery->whereNull('inv.clr_id');
-                            }
-                            
-
-                            // Article match
-                            if ((int)$request->art_id > 0) {
-                                $inventoryQuery->where('inv.art_id', (int)$request->art_id);
-                            } else {
-                                $inventoryQuery->where(function ($q) {
-                                    $q->whereNull('inv.art_id')->orWhere('inv.art_id', 0);
-                                });
-                            }
-
-            // Fetch data
-            $getInventory = $inventoryQuery->orderBy('g.package')->get();
-            // dd($getInventory, DB::getQueryLog());
+                // Fetch data
+                $getInventory = $inventoryQuery->orderBy('g.package')->get();
+            // }
+            
+            // dd($getInventory);
 
             $packages = null_clean_array($getInventory->pluck('package')->unique()->toArray());
             $data['packages'] = implode(', ', $packages);
@@ -6344,6 +6423,9 @@ class GateIn2InventoryController extends Controller
                     $q->clr_name = $clr_name;
                     $q->art_name = !empty($q->art_id) ? $articles[$q->art_id]->art_name : '';
                     $q->item_name = $items[$q->item_id]->item_name ?? 'Fabric';
+                    // if ($q->roll_type == 2) {
+                    //     $q->stage_name = 'claim';
+                    // } else
                     if ($q->roll_stage == 1) {
                         $q->stage_name = 'inventory';
                     } elseif ($q->roll_stage == 2) {
@@ -6354,6 +6436,11 @@ class GateIn2InventoryController extends Controller
                     return $q;
                 })->groupBy('stage_name', true)->all();
             }
+
+            if (!isset($getInventory['claim'])) {
+                $getInventory['claim'] = [];
+            }
+
             if (!isset($getInventory['inventory'])) {
                 $getInventory['inventory'] = [];
             }
@@ -7086,6 +7173,7 @@ class GateIn2InventoryController extends Controller
             return response()->json($data, 400);
         }
     }
+    
     public function moveToInprocess(Request $request)
     {
         // dd($request->all());

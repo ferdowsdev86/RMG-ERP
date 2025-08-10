@@ -2683,8 +2683,7 @@ export default {
                         { sl: 30, name: "gs_value" },
                         { sl: 31, name: "fabric_description" },
                         { sl: 32, name: "garment_description" },
-                        { sl: 33, name: "hs_code" },
-                        { sl: 34, name: "certificate_origin_date" },
+                        { sl: 33, name: "hs_code" }
                     ];
                 this.fields.columns = this.availableColumn;
             }

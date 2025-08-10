@@ -4178,6 +4178,7 @@ class ReportBuilderController extends Controller
             'e.insurance_charge as insurance_charge_bdt','e.insurance_exc_rate','e.insurance_dollar_amount as insurance_charge_usd',
             'e.feeder_amount as freight_charge_bdt','e.feeder_exc_rate as freight_exc_rate','e.feeder_dollar_amount as freight_charge_usd',
             'e.freight_rcv_usd','e.mother_voyage_no','e.feeder_voyage_no',
+            'e.certificate_origin_date',
             DB::raw("(REPLACE(FORMAT(IFNULL(ba.rim_value,0),2),',','')) as ram"),
             DB::raw("(REPLACE(FORMAT(IFNULL(ba.fc_amount,0),2),',','')) as fc_amount"),
             DB::raw("(REPLACE(FORMAT(IFNULL(ba.cd_amount,0),2),',','')) as cd_amount"),

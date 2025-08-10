@@ -87,6 +87,8 @@ class FabricClaimedRollController extends Controller
 
     public function reutrnFromClaim(Request $request, $roll)
     {
+        throw new UserDisplayableException("Not allowed!");
+
         DB::beginTransaction();
         try {
             $operationId = Str::uuid();

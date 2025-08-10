@@ -19,12 +19,12 @@ class PiController extends Controller{
 
     public function getData(Request $req){
         $qry = DB::table('cm_pi_master as pm')
+        ->join('wash.booking_masters as bm', 'bm.cm_pi_master_id', 'pm.id')
         ->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'pm.unit_id')
         ->leftJoin('mr_buyer as buyer', 'buyer.b_id', 'pm.mr_buyer_b_id')
         ->leftJoin('mr_supplier as supplier', 'supplier.sup_id', 'pm.mr_supplier_sup_id')
         ->leftJoin('users as u', 'u.id', 'pm.created_by')
-        ->leftJoin('users as aud', 'aud.id', 'pm.audited_by')
-        ->leftJoin('wash.booking_masters as bm', 'bm.cm_pi_master_id', 'pm.id')
+        ->leftJoin('users as aud', 'aud.id', 'pm.audited_by')        
         ->leftJoin('mbmcomm.import_child as ic', 'ic.cm_pi_master_id', 'pm.id')
         ->select(
             'pm.id',
@@ -45,7 +45,7 @@ class PiController extends Controller{
             'buyer.b_name as buyer',
             'supplier.sup_name as supplier',
         )
-        ->where('pm.pi_type', 6)
+        ->whereIn('pm.pi_type', [4, 6])
         ->when($req->unit_id, function($q) use($req){
             $q->where('pm.unit_id', $req->unit_id);
         })
@@ -182,13 +182,14 @@ class PiController extends Controller{
                 $pim->mr_buyer_b_id         = $bmQry->buyer_id;
                 $pim->mr_supplier_sup_id    = $req['supplier_id'];
                 $pim->pi_status             = "Active";
-                $pim->created_by            = auth()->user()->id;
-                $pim->pi_type               = 6;
+                $pim->created_by            = auth()->user()->id;                
+                $pim->tt_foc_type           = $req['tt_status'];
+                $pim->pi_type               = 4;
+                $pim->wash_pi               = 1;
                 $pim->freight_charge        = $req['freight_charge'] ?? 0;
                 $pim->freight_charge_currency_id    = $req['freight_charge_currency_id'];
                 if(isset($req['contract_info'])){
                     $pim->contract_id           = $req['contract_info']->id;
-                    $pim->file_id               = $req['contract_info']->file_id;
                 }
                 $pim->save();
 

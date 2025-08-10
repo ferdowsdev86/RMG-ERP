@@ -195,7 +195,20 @@ class BookingController extends Controller{
         DB::beginTransaction();
         try {
             $req = $req->params;
-            $booking_no = uniqid();
+            $count = BookingMaster::where('created_at', 'like', '%'.date('Y-m').'%')->count() + 1;
+            $year = date('y');
+            if($year == '00'){
+                $year = (date('Y') / 1000) .'K';
+            }
+
+            if($count < 10){
+                $code = '00'.$count;
+            } elseif($count < 100){
+                $code = '0'.$count;
+            }
+
+            $booking_no = $year.date('md').$code;
+            
             $stone_types = $req['getStoneTypes'];
             $stone_data = $req['getStoneData'];
             $total_booking_qty = collect($stone_types)->sum('qty');

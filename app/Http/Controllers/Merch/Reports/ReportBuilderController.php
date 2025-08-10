@@ -4477,55 +4477,62 @@ class ReportBuilderController extends Controller
         if (count($input['unit']) > 0) {
             $input['unit'] = collect($unit)->whereIn('hr_unit_short_name', $input['unit'])->pluck('hr_unit_id')->all()??[];
         }
-        // capacity reservation
-        $queryReservation = DB::table('mr_capacity_reservation')
-            ->select('hr_unit_id', 'b_id', DB::raw("CONCAT_WS('-', res_year, res_month) as month_year"), 'res_quantity', 'res_sah', 'res_sewing_smv')
-            ->whereBetween(DB::raw("CONCAT_WS('-', res_year, res_month)"), [$fromMonYear, $toMonYear]);
-        if(count($input['unit']) > 0){
-            $queryReservation->whereIn('hr_unit_id', $input['unit']);
-        }
-        if(count($input['buyer']) > 0){
-            $queryReservation->whereIn('b_id', $input['buyer']);
-        }
-        $getReservation = $queryReservation->where('res_quantity', '>', 0)->orderBy('hr_unit_id', 'asc')->get();
+        // Mapping
+        $unitNameMap = collect($unit)->pluck('hr_unit_short_name', 'hr_unit_id')->toArray();
+        $buyerNameMap = collect($buyer)->pluck('b_shortname', 'b_id')->toArray();
+        $bryShortCode = collect($buyer)->pluck('b_id', 'b_shortname');
+
         $buyerRanks = [
-            'LEVIS' => 100,
-            'JCP' => 99,
-            'H&M' => 98,
-            'G-STAR' => 97,
-            'OVS' => 96,
-            'BOR' => 95,
-            'PPJ' => 94,
-            'SANMAR' => 93,
+            'LEVIS' => 100, 'JCP' => 99, 'H&M' => 98, 'G-STAR' => 97,
+            'OVS' => 96, 'BOR' => 95, 'PPJ' => 94, 'SANMAR' => 93,
         ];
 
-        $reservationUnit = $getReservation->map(function ($reservation) use ($unit, $buyer, $buyerRanks) {
-            $reservation->monthyear_f = date('M-Y', strtotime($reservation->month_year . '-01'));
-            $reservation->hr_unit_id = in_array($reservation->hr_unit_id, [1, 4, 5]) ? 1 : $reservation->hr_unit_id;
-            $reservation->unit_name = $unit[$reservation->hr_unit_id]['hr_unit_short_name'] ?? '';
-            $reservation->buyer_name = $buyer[$reservation->b_id]->b_shortname ?? '';
-            $reservation->b_sl = $buyerRanks[$reservation->buyer_name] ?? 1;
-            return $reservation;
-        })
-        ->sortByDesc('b_sl')
-        ->groupBy('unit_name');
+        // ============================
+        // 1. Fetch Reservation Data
+        // ============================
+        $queryReservation = DB::table('mr_capacity_reservation')
+            ->select(
+                'hr_unit_id', 'b_id',
+                DB::raw("CONCAT(res_year, '-', LPAD(res_month, 2, '0')) as month_year"),
+                'res_quantity', 'res_sah', 'res_sewing_smv'
+            )
+            ->whereRaw("CONCAT(res_year, '-', LPAD(res_month, 2, '0')) BETWEEN ? AND ?", [$fromMonYear, $toMonYear])
+            ->where('res_quantity', '>', 0);
 
-        $resBuyerUnit = $reservationUnit->map(function ($unitGroup) {
-            return $unitGroup->groupBy('buyer_name')->map(function ($buyerGroup) {
-                return $buyerGroup->groupBy('monthyear_f')->map(function ($monthGroup) {
-                    return (object)[
-                        'r_qty' => $monthGroup->sum('res_quantity'),
-                        'b_id' => $monthGroup->first()->b_id ?? null,
-                    ];
-                });
-            });
-        });
+        if (!empty($input['unit'])) {
+            $queryReservation->whereIn('hr_unit_id', $input['unit']);
+        }
+        if (!empty($input['buyer'])) {
+            $queryReservation->whereIn('b_id', $input['buyer']);
+        }
 
-        $z = date("Y-m-d", strtotime("last Friday"));
-        $z = (date('W', strtotime($z)) == date('W')) ? (strtotime($z)-7*86400+7200) : strtotime($z);
-        $friday = date("Y-m-d", $z);
-        $friday = date("Y-m-d H:i:s", strtotime($friday.' 00:00:01'));
-        $today = date('Y-m-d H:i:s');
+        $getReservation = $queryReservation->orderBy('hr_unit_id')->get();
+
+        $mappedReservations = $getReservation->map(function ($r) use ($unitNameMap, $buyerNameMap, $buyerRanks) {
+            $r->monthyear_f = date('M-Y', strtotime($r->month_year . '-01'));
+            $r->hr_unit_id = in_array($r->hr_unit_id, [1, 4, 5]) ? 1 : $r->hr_unit_id;
+            $r->unit_name = $unitNameMap[$r->hr_unit_id] ?? '';
+            $r->buyer_name = $buyerNameMap[$r->b_id] ?? '';
+            $r->b_sl = $buyerRanks[$r->buyer_name] ?? 1;
+            return $r;
+        })->sortByDesc('b_sl')->groupBy('unit_name');
+
+        $resBuyerUnit = $mappedReservations->map(fn($unitGroup) =>
+            $unitGroup->groupBy('buyer_name')->map(fn($buyerGroup) =>
+                $buyerGroup->groupBy('monthyear_f')->map(fn($monthGroup) => (object) [
+                    'r_qty' => $monthGroup->sum('res_quantity'),
+                    'b_id' => $monthGroup->first()->b_id ?? null,
+                ])
+            )
+        );
+
+        // ============================
+        // 2. Get Last Friday for Order History
+        // ============================
+        $lastFriday = Carbon::parse('last Friday');
+        $friday = $lastFriday->weekOfYear === Carbon::now()->weekOfYear ? $lastFriday->subWeek() : $lastFriday;
+        $friday = $friday->setTime(0, 0, 1);
+        $today = now();
 
         $orderHistory = DB::table('activity_log')
             ->where('log_name', 'order')
@@ -4535,74 +4542,102 @@ class ReportBuilderController extends Controller
             ->pluck('subject_id')
             ->flip();
 
+        // ============================
+        // 3. Fetch Orders
+        // ============================
+        $unitField = ($input['unit_category'] ?? '') === 'production' ? 'a.prod_unit' : 'a.unit_id';
+
+        $orders = DB::table('mr_order_entry as a')
+            ->join('mr_style as s', 'a.mr_style_stl_id', '=', 's.stl_id')
+            ->select(
+                'a.order_id', 'a.order_month', 'a.order_year',
+                DB::raw("$unitField as unit_id"), 'a.order_qty',
+                's.stl_smv', 'a.mr_buyer_b_id as b_id', 'a.order_code as order_no',
+                DB::raw('(s.stl_smv * a.order_qty) / 60 as order_sah')
+            )
+            ->whereBetween(DB::raw("CONCAT(a.order_year, '-', LPAD(a.order_month, 2, '0'))"), [$fromMonYear, $toMonYear])
+            ->where($unitField, '<>', 8)
+            ->where('a.order_qty', '>', 0)
+            ->whereIn('a.order_type', [1, 3, 5]);
+
+        if (!empty($input['unit'])) {
+            $orders->whereIn(DB::raw($unitField), $input['unit']);
+        }
+        if (!empty($input['buyer'])) {
+            $orders->whereIn('a.mr_buyer_b_id', $input['buyer']);
+        }
+
         $monthNames = [
             '1' => 'Jan', '2' => 'Feb', '3' => 'Mar', '4' => 'Apr', '5' => 'May',
             '6' => 'Jun', '7' => 'Jul', '8' => 'Aug', '9' => 'Sep', '10' => 'Oct',
             '11' => 'Nov', '12' => 'Dec'
         ];
-        if(isset($input['unit_category']) && $input['unit_category'] == 'production'){
-            $unitName = 'a.prod_unit';
-        }else{
-            $unitName = 'a.unit_id';
-        }
 
-        // Fetch and process orders
-        $mornthYear = DB::table('mr_order_entry as a')
-            ->select(
-                'a.order_id', 'a.order_month', 'a.order_year', $unitName.' as unit_id', 'a.order_qty', 's.stl_smv',
-                'a.mr_buyer_b_id as b_id', 'a.order_code as order_no',
-                DB::raw('(s.stl_smv * a.order_qty) / 60 as order_sah')
-            )
-            ->join('mr_style as s', 'a.mr_style_stl_id', '=', 's.stl_id')
-            ->whereBetween(DB::raw("CONCAT(a.order_year, '-', LPAD(a.order_month, 2, '0'))"), [$fromMonYear, $toMonYear])
-            ->where($unitName, '<>', 8)
-            ->where('a.order_qty', '>', 0)
-            ->whereIn('a.order_type', [1, 3, 5])
-            ->orderBy($unitName)
+        $mornthYear = $orders->orderBy(DB::raw($unitField))
             ->orderBy('a.mr_buyer_b_id')
             ->orderByDesc('a.order_year')
             ->orderByDesc('a.order_month')
             ->get()
-            ->map(function($order) use ($unit, $buyer, $orderHistory, $monthNames) {
-                $order->hr_unit_short_name = $unit[$order->unit_id]['hr_unit_short_name'] ?? '';
-                $order->b_name = $buyer[$order->b_id]->b_shortname ?? '';
-                $order->monthyear = $monthNames[$order->order_month] . '-' . $order->order_year;
+            ->map(function($order) use ($unitNameMap, $buyerNameMap, $monthNames, $orderHistory, $buyerRanks) {
+                $order->hr_unit_short_name = $unitNameMap[$order->unit_id] ?? '';
+                $order->b_name = $buyerNameMap[$order->b_id] ?? '';
+                $order->monthyear = $monthNames[(int)$order->order_month] . '-' . $order->order_year;
                 $order->qty_status = $orderHistory->has($order->order_id) ? 1 : 0;
+                $order->b_sl = $buyerRanks[$order->b_name] ?? 1;
                 return $order;
             });
 
+        // ============================
+        // 4. Generate Month Range
+        // ============================
         $months = [];
-        if(date('Y-m', strtotime($fromDate)) == date('Y-m', strtotime($toDate))){
-            $months[] = date('M-Y', strtotime($fromDate));
-        }else{
-            while (date('Y-m', strtotime($fromDate)) < date('Y-m', strtotime($toDate))) {
-                if (count($months) == 0) {
-                    $fromDate = date('M-Y', strtotime($fromDate));
-                } else {
-                    $fromDate = date('M-Y', strtotime("+1 month", strtotime($fromDate)));
-                }
-                $months[] = $fromDate;
-            }
+        $start = Carbon::parse($fromDate)->startOfMonth();
+        $end = Carbon::parse($toDate)->startOfMonth();
+        while ($start <= $end) {
+            $months[] = $start->format('M-Y');
+            $start->addMonth();
         }
 
-        if(count($input['unit']) > 0){
-            $mornthYear = collect($mornthYear)->whereIn('unit_id', $input['unit']);
-        }
-        if(count($input['buyer']) > 0){
-            $mornthYear = collect($mornthYear)->whereIn('b_id', $input['buyer']);
-        }
+        // ============================
+        // 5. Group Orders
+        // ============================
+        $mornthYear = $mornthYear->sortByDesc('b_sl');
+        $getOrders = $mornthYear->groupBy('hr_unit_short_name')
+            ->map(fn($unitGroup) => $unitGroup->groupBy('b_name'));
 
-        $mornthYear = collect($mornthYear)->sortByDesc('b_sl');
+        // ============================
+        // 6. Final Monthly Comparison Report
+        // ============================
+        $mornthbyr = $getOrders->map(function($buyers, $unitKey) use ($resBuyerUnit, $months, $bryShortCode) {
+            return $buyers->map(function($orders, $buyerKey) use ($resBuyerUnit, $months, $unitKey, $bryShortCode) {
+                return collect($months)->map(function($month) use ($orders, $resBuyerUnit, $unitKey, $buyerKey, $bryShortCode) {
+                    $obId = $bryShortCode[$buyerKey] ?? '';
+                    $resData = $resBuyerUnit[$unitKey][$buyerKey][$month] ?? null;
+                    $rQty = $resData->r_qty ?? 0;
+                    $bId = $resData->b_id ?? $obId;
 
-        // merge info data
+                    $filtered = $orders->where('monthyear', $month);
+                    $ordQty = $filtered->sum('order_qty');
+                    $ordSah = round($filtered->sum('order_sah'));
+                    $qtyChangeStatus = $filtered->where('qty_status', 1)->count();
 
-        $getOrders = collect($mornthYear)->groupBy('hr_unit_short_name', true)
-            ->map(function ($p, $ukey){
-                return collect($p)->groupBy('b_name', true);
+                    $perDivi = ($ordQty > 0 && $rQty > 0) ? round(100 - (($ordQty / $rQty) * 100)) : 0;
+
+                    return (object)[
+                        'r_qty' => $rQty,
+                        'o_qty' => $ordQty,
+                        'o_sah' => $ordSah,
+                        'd_qty' => $ordQty - $rQty,
+                        'month' => $month,
+                        'b_id' => $bId,
+                        'per_divi' => $perDivi,
+                        'qty_status' => $qtyChangeStatus > 0 ? 1 : 0
+                    ];
+                });
             });
+        });
 
-        $bryShortCode = collect($buyer)->pluck('b_id', 'b_shortname');
-        $mornthbyr = collect($resBuyerUnit)->map(function($p, $ukey)use($getOrders, $months, $bryShortCode){
+        /*$mornthbyr = collect($resBuyerUnit)->map(function($p, $ukey)use($getOrders, $months, $bryShortCode){
             return collect($p)->map(function($q, $bkey)use($getOrders, $months, $ukey, $bryShortCode){
                 return collect($months)->map(function ($x) use ($q, $bkey, $ukey, $getOrders, $bryShortCode) {
                     $rQty = $q[$x]->r_qty??0;
@@ -4641,7 +4676,7 @@ class ReportBuilderController extends Controller
                 });
                 return collect($mdata)->sum('r_qty') > 0 ? $mdata : null;
             });
-        });
+        });*/
 
         $byr = collect($mornthYear)->groupBy('hr_unit_short_name', true)
             ->map(function ($p) use ($months) {
@@ -4693,7 +4728,7 @@ class ReportBuilderController extends Controller
             });
         });
 
-        $reserveNdevi = collect($reservationUnit)->map(function($u, $ukey)use($byrmnthtot, $factoryCapacity){
+        $reserveNdevi = collect($mappedReservations)->map(function($u, $ukey)use($byrmnthtot, $factoryCapacity){
             return collect($u)->groupBy('monthyear_f', true)->map(function($s, $mKey)use($ukey, $byrmnthtot, $factoryCapacity){
                 $orderQty = $byrmnthtot[$ukey][$mKey]->o_qty??0;
                 $orderSah = round($byrmnthtot[$ukey][$mKey]->o_sah??0);
@@ -8763,6 +8798,7 @@ class ReportBuilderController extends Controller
     public function getForOrderOraOrders($unit, $input, $year, $month)
     {
         try {
+            return collect([]);
             return oracle_db()->table('mbm_order as a')
                 ->select(
                     // 'a.company as unit',

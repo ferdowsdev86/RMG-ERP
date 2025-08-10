@@ -147,7 +147,9 @@
                                         <tr class="bg-aliceblue">
                                             <th class="text-right py-1" colspan="10">Total</th>
                                             <th class="text-center py-1">{{ total_qty }}</th>
-                                            <th class="text-right py-1">{{ total_value }}</th>
+                                            <th class="text-center py-1">{{ parseFloat(total_pi_value).toFixed(2) }}</th>
+                                            <th class="text-right py-1">{{ parseFloat(total_freight).toFixed(2) }}</th>
+                                            <th class="text-right py-1">{{ parseFloat(total_value).toFixed(2) }}</th>
                                             <th></th>
                                         </tr>
                                     </tfoot>
@@ -192,6 +194,8 @@ export default {
             attributes:[],
             rspData: [],
             total_qty: 0,
+            total_pi_value: 0,
+            total_freight: 0,
             total_value: 0,
             showPerPage: [10, 20, 30, 50, 100, "All"],
             options: {
@@ -240,18 +244,21 @@ export default {
             .then((rsp) => {
                 this.pageLoader = false;
                 this.rspData = rsp.data.data;
-                console.log(this.rspData);
                 this.options.links = rsp.data.links;
                 this.options.meta = rsp.data.meta;
                 // console.log(rsp.data);
 
                 const totals = this.rspData.reduce((acc, item) => {
                     acc.qty += Number(item.pi_qty);
-                    acc.value += Number(item.pi_value);
+                    acc.pi_value += Number(item.pi_value);
+                    acc.freight += Number(item.freight_charge);
+                    acc.value += Number(item.freight_charge) + Number(item.pi_value);
                     return acc;
-                }, { qty: 0, value: 0 });
+                }, { qty: 0, value: 0, freight: 0, pi_value: 0 });
 
                 this.total_qty = totals.qty;
+                this.total_pi_value = totals.pi_value;
+                this.total_freight = totals.freight;
                 this.total_value = totals.value;
             })
             .catch((error) => {

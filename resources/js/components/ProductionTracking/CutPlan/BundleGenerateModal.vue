@@ -39,8 +39,10 @@
                                             <th class="text-center">Cutting No</th>
                                             <th class="text-center">Shrinkage</th>
                                             <th class="text-center">Shade</th>
+                                            <th class="text-center">Sizes</th>
                                             <th class="text-center">Plies</th>
                                             <th class="text-center">Action</th>
+                                            <th class="text-center">PO Qty</th>
                                             <th class="text-center">Record</th>
                                             <th class="text-center">Slip</th>
                                         </tr>
@@ -71,6 +73,9 @@
                                                         <span v-if="sk==0">{{ s.shade_no }}</span>
                                                         <span v-else> + {{ s.shade_no }}</span>
                                                     </span>
+                                                </td>
+                                                <td class="text-center">
+                                                    {{ marker.sizes }}
                                                 </td>
                                                 <td class="text-center">
                                                     {{ marker.st_total_plies }}
@@ -124,7 +129,11 @@
                                                     
                                                 </td>
                                                 <td class="text-center">
-                                                    <a v-if="marker.lock_status === 1 && typeof marker.bundle_id !== 'undefined' && marker.bundle_id !== ''" @click="bundleRecord(marker)" data-toggle="tooltip" data-placement="top" title="Bundle Recode" data-original-title="Bundle Recode" class="btn btn-sm btn-outline-secondary p-0"><i class="las la-file-alt row_icon"></i></a>
+                                                    <a v-if="marker.code !== ''" class="btn btn-sm btn-outline-success" @click="bundlePoSize(marker)"><i class="fa fa-external-link-square" aria-hidden="true"></i></a>
+                                                    <p v-else>-</p>
+                                                </td>
+                                                <td class="text-center">
+                                                    <a v-if="marker.lock_status === 1 && typeof marker.bundle_id !== 'undefined' && marker.bundle_id !== ''" @click="bundleRecord(marker)" data-toggle="tooltip" data-placement="top" title="Bundle Recode" data-original-title="Bundle Recode" class="btn btn-xs btn-outline-secondary p-0"><i class="las la-file-alt row_icon"></i></a>
                                                     <a v-else>-</a>
                                                 </td>
                                                 <td class="text-center">
@@ -138,7 +147,7 @@
                                             </tr>
                                         </template>
                                         <tr v-if="marker_statements.cuts.length === 0">
-                                            <td colspan="8"><h4 class="text-center">No data found!</h4></td>
+                                            <td colspan="10"><h4 class="text-center">No data found!</h4></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -190,6 +199,7 @@
           </div>
         </div>
         
+        <BundlePoSize  v-if="bundlePoSizeModal" :bundle_recode="viewData" @hideModal="bundlePoSizeModal = false" />
         <BundleRecord  v-if="bundleRecordModal" :bundle_recode="viewData" @hideModal="bundleRecordModal = false" />
         <BundleSlip v-if="bundleSlipModal" :item="viewData" :countries="countries" :bundleid="selected_id" @hideModal="bundleSlipModal = false" />
         
@@ -199,17 +209,19 @@
 <script>
     import moment from 'moment';
     import BundleRecord from './../BundleCut/BundleRecord.vue';
+    import BundlePoSize from './../BundleCut/BundlePoSize.vue';
     import BundleSlip from './../BundleCut/BundleSlip.vue';
     export default {
         name:"BundleGenerate",
         props:['item'],
         components: {
-            BundleRecord,BundleSlip
+            BundleRecord,BundleSlip, BundlePoSize
         },
         data(){
             return {
                 base_url:window.location.origin,
                 dataUrl: window.location.origin + "/production/bundle-cut-data-list",
+                bundlePoSizeModal: false,
                 bundleRecordModal: false,
                 bundleSlipModal: false,
                 list_view: true,
@@ -365,6 +377,11 @@
             //             });
             //     }
             // },
+            bundlePoSize(data) {
+                this.viewData = JSON.parse(JSON.stringify(data));
+                this.bundlePoSizeModal = true;
+                this.viewData.id = data.bundle_id;
+            },
             bundleRecord(data) {
                 this.viewData = JSON.parse(JSON.stringify(data));
                 this.bundleRecordModal = true;
@@ -473,7 +490,7 @@
     border-color: #089bab;
 }
 .right-modal-sm-width {
-    width: 80% !important;
+    width: 93% !important;
 }
 .btn-outline-secondary:hover i, .btn-outline-success:hover i, .btn-outline-danger:hover i{
     color: #ffffff;

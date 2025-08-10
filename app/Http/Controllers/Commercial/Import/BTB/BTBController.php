@@ -121,7 +121,7 @@ class BTBController extends Controller
             }else{
 
                 $btb_master = BTBMaster::create(collect($request->validated())
-                ->except(['id','bank','item','btb_child','pi_lc_portion'])
+                ->except(['id','bank','item','btb_child','pi_lc_portion','freight_charge'])
                 ->merge(['mr_cat_id'=>$request->item_id,'mr_supplier_id'=>$request->mr_supplier_id,
                 'lc_opening_amount' => $request->total_amend_amount,
                 'is_dummy' => $request->is_dummy == true ? 1 : 2,
@@ -156,7 +156,7 @@ class BTBController extends Controller
                             // $lc_charge = $lc_charge >= $bank_coa->min_charge ? $lc_charge : $bank_coa->min_charge;
                             $lc_charge = $value['lc_charge'] ?? 0;
                             $total_lc_charge += $lc_charge;
-                            $btb_child = BTBChild::create(collect($value)->except(['id','pi_id','insurance','pi_lc_portion'])
+                            $btb_child = BTBChild::create(collect($value)->except(['id','pi_id','insurance','pi_lc_portion','freight_charge'])
                             ->merge(['btb_master_id' => $btb_master->id,'lc_charge'=>$lc_charge,'created_by'=>auth()->user()->id])->all());
                             $btb_child_insurance = [];
                             if(count($value['insurance']) > 0 && $insurance_company)
@@ -1162,7 +1162,7 @@ class BTBController extends Controller
         })
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
-            'pim.mr_supplier_sup_id','s.tenor_day','pim.pi_lc_portion',
+            'pim.mr_supplier_sup_id','s.tenor_day','pim.pi_lc_portion','pim.freight_charge',
             // DB::raw("COALESCE(s.sup_name,mcons.name) as sup_name"),
             DB::raw("CASE WHEN pim.pi_type ='5' THEN mcons.name ELSE s.sup_name END sup_name"),
             DB::raw("COALESCE(f.file_no,efile.file_no,fi.file_no) as file_no"),
@@ -1334,7 +1334,7 @@ class BTBController extends Controller
             $q->where('pim.tt_foc_type',0)->where('pim.pi_type',4)->where('sc.file_no_id',$request->file_id);//4=Others PI
         })
         ->select(
-            'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty','pim.pi_lc_portion',
+            'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty','pim.pi_lc_portion','pim.freight_charge',
             'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','pim.cancel_status',
             DB::raw("COALESCE(f.file_no,efile.file_no,fi.file_no) as file_no"),
             DB::raw("COALESCE(sc.lc_open_bank_id,elc.lean_bank_id,fi.bank_id) as lc_open_bank_id"),
@@ -1380,6 +1380,7 @@ class BTBController extends Controller
                 $pi->pi_data              = collect($pi_data)->all();
                 $pi->total_pi_value       = number_format(collect($pi_data)->sum('total_pi_value'),2,'.','');
                 $pi->pi_lc_portion       = number_format(collect($pi_data)->sum('pi_lc_portion'),2,'.','');
+                $pi->freight_charge       = number_format(collect($pi_data)->sum('freight_charge'),2,'.','');
                 $pi->last_shipment_date   = collect($pi_data)->sortByDesc('pi_date')->first()->pi_date;
                 $pi->expiry_date          = date('Y-m-d',strtotime($pi->last_shipment_date.'+15 days'));
             }else{

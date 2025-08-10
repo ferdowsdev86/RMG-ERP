@@ -800,6 +800,7 @@ class CartonController extends Controller
             DB::table('mbmcomm.import_master')->where('id', $request->import_master['id'])
             ->update([
                 'gi_type' => 2,
+                'packing_status' => 2
             ]);
             DB::commit();
             if ($counter > 0) {

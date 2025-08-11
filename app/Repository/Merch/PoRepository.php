@@ -41,13 +41,13 @@ class PoRepository implements PoInterface
             return $result;
         }
         $buyerId = $getOrd->mr_buyer_b_id;
-        if(in_array((int)$buyerId, [68])){
+        /*if(in_array((int)$buyerId, [68])){
             // check order deliver date > , po-ex-factory
             if(date('Y-m-d', strtotime($getOrd->order_delivery_date)) > date('Y-m-d', strtotime($params['summery']['po_ex_fty']))) {
                 $result['message'] = "PO No - ".$params['summery']['po_no'].", PO Ex-factory date(".$params['summery']['po_ex_fty'].") Cannot be less then order deliver date (".$getOrd->order_delivery_date.")";
                 return $result;
             }
-        }
+        }*/
 
         
         // $getPo = PurchaseOrder::getPOCheckOrderUniqueWiseExists($params['summery']);

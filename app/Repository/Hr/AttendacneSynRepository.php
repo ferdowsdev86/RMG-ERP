@@ -35,7 +35,7 @@ class AttendacneSynRepository
         $this->zkoTechDataSynMBM();
         $this->zkoTechDataSynCEW();
         $this->hoDataSyn();
-        $this->mbmLineDeviceSyn();
+        // $this->mbmLineDeviceSyn();
         // $this->ceilLineDeviceSyn();
         // $this->factoryDataSyn();
         

@@ -31,6 +31,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use App\Models\Commercial\Import\ImportChildItemDetail;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Http\Resources\Commercial\ConsignmentListDataTableCollectionEloquent;
+use App\Models\Commercial\CmPiMaster;
 use Dotenv\Result\Success;
 use App\Models\MconTrading\ConsignmentDispatch;
 use App\Models\MconTrading\ChallanItems;
@@ -1335,6 +1336,7 @@ class ChalanController extends Controller
                 $q->value = round($q->total_value, 2);
                 $q->total_inv_value = round($total_pi_value, 2);
                 $q->final_pi_info = $import_child_pi->where('import_child_id', $q->id) ?? null;
+                $q->freight_charge = CmPiMaster::find($q->cm_pi_master_id)->freight_charge ?? 0;
                 return $q;
             });
 

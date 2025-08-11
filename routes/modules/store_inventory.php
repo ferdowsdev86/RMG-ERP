@@ -558,7 +558,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('search-store-return-roll-autocomplete', 'StoreReturnController@rollReturnSearch');
     //order
     Route::get('orders-roll-info', 'StoreReturnController@ordRolls');
-    Route::post('roll-relocation', 'StoreReturnController@rollRe');
+    Route::post('roll-relocation', 'StoreReturnController@rollRe');    
 });
 
 // direct issue

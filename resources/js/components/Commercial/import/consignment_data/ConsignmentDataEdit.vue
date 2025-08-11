@@ -895,6 +895,11 @@
                                     </thead>
 
                                     <tbody>
+                                        <tr v-if="parseFloat(pi_freight_charge) > 0">
+                                            <td></td>
+                                            <td>Freight Charge</td>
+                                            <td colspan="19" class="text-left">{{ pi_freight_charge }}</td>
+                                        </tr>
                                         <tr v-for="(pi_info_data, index) in pi_information" :key="index">
                                             <td>
                                                 <input type="checkbox" id="check" v-model="pi_info_data.check"
@@ -1033,6 +1038,7 @@ export default {
             totalPiInputedQtyCheck: false,
             totalPiInputedValueCheck: false,
             totalPiValue: "",
+            pi_freight_charge: 0,
             check_all_pi: false,
             totalPiQuantity: 0,
             total_inputed_qty: 0,
@@ -1318,6 +1324,7 @@ export default {
             this.pi_input.value = "";
             this.pi_input.total_inv_value = "";
             this.pi_information = [];
+            this.pi_freight_charge = 0;
             if (
                 typeof this.inputField.ilc_nbr == "undefined" ||
                 this.inputField.ilc_nbr == null ||
@@ -1537,6 +1544,7 @@ export default {
         },
         getPiInformation(pi_no) {
             this.check_all_pi = false;
+            this.pi_freight_charge = 0;
             axios
                 .get("/commercial/import/local_chalan/getPiInformation", {
                     params: {
@@ -1547,6 +1555,7 @@ export default {
                 .then((response) => {
                     if (response.data.type === "success") {
                         this.pi_information = response.data.value;
+                        this.pi_freight_charge = this.pi_information[0]?.freight_charge;
                     } else {
                         this.pi_information = [];
                     }
@@ -1880,8 +1889,8 @@ export default {
             this.pi_input.pi_qty = pi_qty == 0 ? "" : parseFloat(pi_qty).toFixed(2);
             this.pi_input.f_qty = f_qty == 0 ? "" : parseFloat(f_qty).toFixed(2);
 
-            this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);
-            this.pi_input.total_inv_value = value == 0 ? "" : parseFloat(value).toFixed(2);
+            this.pi_input.value = total_inv_value == 0 ? "" : (parseFloat(total_inv_value) + parseFloat(this.pi_freight_charge)).toFixed(2);
+            this.pi_input.total_inv_value = value == 0 ? "" : (parseFloat(value) + parseFloat(this.pi_freight_charge)).toFixed(2);
         },
         calculatePiImpQty(pi_information, pi_info_data) {
             // let remaining_qty = parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) -
@@ -1942,8 +1951,8 @@ export default {
             this.pi_input.pi_qty = pi_qty == 0 ? "" : parseFloat(pi_qty).toFixed(2);
             this.pi_input.f_qty = f_qty == 0 ? "" : parseFloat(f_qty).toFixed(2);
 
-            this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);
-            this.pi_input.total_inv_value = value == 0 ? "" : value.toFixed(2);
+            this.pi_input.value = total_inv_value == 0 ? "" : (parseFloat(total_inv_value) + parseFloat(this.pi_freight_charge)).toFixed(2);
+            this.pi_input.total_inv_value = value == 0 ? "" : (parseFloat(value) + parseFloat(this.pi_freight_charge)).toFixed(2);
         },
         calculateTotalImpValue(pi_information, pi_info_data) {
             // let value = (pi_info_data.qty * pi_info_data.pi_unit_price);

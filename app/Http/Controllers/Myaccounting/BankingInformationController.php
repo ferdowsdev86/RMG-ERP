@@ -67,6 +67,7 @@ class BankingInformationController extends BaseController{
             ->leftJoin('pms.chart_of_accounts as coa', 'coa.id', 'eir.chart_of_account_id')
             ->whereIn('ei.entry_id', $entryIds)
             ->whereIn('ei.chart_of_account_id', $uniqueCoaIds)
+            ->whereNotIn('eir.chart_of_account_id', $uniqueCoaIds)
             ->select(
                 'coa.code', 'coa.name',
                 'ei.chart_of_account_id as ei_coa_id',

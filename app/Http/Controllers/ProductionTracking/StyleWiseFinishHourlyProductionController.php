@@ -364,7 +364,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Response|\Illuminate\Http\JsonResponse 
      */
     public function create(Request $request)
     {
@@ -496,7 +496,7 @@ class StyleWiseFinishHourlyProductionController extends Controller
             $closedPoIds = DB::table("po_operation_closes")->select('po_id')->when($request->opr_id == 2, function ($query) {
                 $query->where('is_sewing_close', true);
             })->when($request->opr_id == 3, function ($query) {
-                $query->where('is_cutting_close', true);
+                $query->where('is_finishing_close', true);
             })->whereIn('po_id', $poIds)->get()->pluck('po_id')->toArray();
 
             if (count($closedPoIds) > 0) {

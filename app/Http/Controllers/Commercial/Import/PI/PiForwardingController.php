@@ -317,10 +317,11 @@ class PiForwardingController extends Controller
         ->leftJoin('mr_buyer as ebyr', 'elc.buyer_id', 'ebyr.b_id')
         ->leftJoin('cm_file as efile', 'elc.file_id', 'efile.id')
         ->leftJoin('cm_file as fi', 'a.file_id', 'fi.id')
+        ->leftJoin('users as u', 'a.created_by', 'u.id')
         ->select(
         'a.pi_lc_portion',
         // 'a.freight_charge',
-        'a.pi_lc_portion_no',
+        'a.pi_lc_portion_no','u.name as created_by','a.created_at','a.sent_date',
         'a.id','a.post_tt_no','a.btb_authorization','a.btb_authorized_history',
         'a.pi_no',
         // DB::raw("(CASE WHEN a.pi_lc_portion_no is not null THEN a.pi_lc_portion_no ELSE a.pi_no END) as pi_no"),

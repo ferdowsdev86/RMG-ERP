@@ -1062,7 +1062,7 @@ class FabricInitialInventoryController extends Controller
                                             ->where('roll_no_year_month', $rollMonthYear)
                                             ->max('roll_no_unique')) + 1;
 
-                                        $newRollNo = $rollMonthYear . str_pad($maxUniqueNumber, 6, 00, STR_PAD_LEFT);
+                                        $newRollNo = $rollMonthYear . str_pad($maxUniqueNumber, 7, 00, STR_PAD_LEFT);
                                         $_data = [
                                             'gi_id' => $gateIn->id,
                                             'unit_id' => $gateIn->receiver_unit_id,

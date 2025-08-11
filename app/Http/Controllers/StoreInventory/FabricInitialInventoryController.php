@@ -1062,7 +1062,7 @@ class FabricInitialInventoryController extends Controller
                                             ->where('roll_no_year_month', $rollMonthYear)
                                             ->max('roll_no_unique')) + 1;
 
-                                        $newRollNo = $rollMonthYear . str_pad($maxUniqueNumber, 6, 00, STR_PAD_LEFT);
+                                        $newRollNo = $rollMonthYear . str_pad($maxUniqueNumber, 7, 00, STR_PAD_LEFT);
                                         $_data = [
                                             'gi_id' => $gateIn->id,
                                             'unit_id' => $gateIn->receiver_unit_id,
@@ -1452,7 +1452,7 @@ class FabricInitialInventoryController extends Controller
             $getPiIds = collect($selectItem)->pluck('gi_pi_id')->unique();
             $getPi = DB::table('cm_pi_details')
                 ->select('id as pi_details_id','mr_cat_item_id','mr_order_bom_costing_booking_id', 'pi_qty', 'pi_value', 'pi_id','uom','mr_supplier_sup_id','foc_item_id','garments_qty')
-                ->where('pi_id', $getPiIds)
+                ->whereIn('pi_id', $getPiIds)
                 ->get()
                 ->keyBy('pi_id');
 

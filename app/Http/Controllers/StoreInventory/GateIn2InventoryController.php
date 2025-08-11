@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
+use Exception;
 use Carbon\Carbon;
 use TableActivityLog;
-use Exception;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Models\Merch\OrderEntry;
@@ -23,6 +23,7 @@ use App\Models\StoreInventory\FabricRollDelete;
 use Illuminate\Pagination\LengthAwarePaginator;
 use App\Exports\StoreInventory\ErpStore\GateInToInventory;
 use App\Exports\StoreInventory\ErpStore\OrderWiseRollInfo;
+use App\Exports\StoreInventory\ErpStore\GateInToInventoryFabricExcel;
 
 class GateIn2InventoryController extends Controller
 {
@@ -4464,7 +4465,7 @@ class GateIn2InventoryController extends Controller
 
         $data = $collectionOfGrpData->values();
 
-        if (request()->has('action') && request()->action == 'excel') {
+        if ((request()->has('action') && request()->action == 'excel') && (!request()->has('action') || request()->action != 'excel')) {
             $orders = null_clean_array($collectionOfGrpData->pluck('order_id')->unique()->values()->toArray());
             // dump($collectionOfGrpData);
 
@@ -4507,6 +4508,71 @@ class GateIn2InventoryController extends Controller
             ]);
 
             return Excel::download(new GateInToInventory(
+                $data,
+                [
+                    'title' => "Gate In To Inventory Report",
+                    'prev_request' => request()->all(),
+                ]
+            ), "gate-in-to-inventory-".time().".xlsx");
+        }
+
+        if ((request()->has('new_response') && request()->new_response == 1) && (request()->has('action') && request()->action == 'excel')) {
+            $orders = null_clean_array($collectionOfGrpData->pluck('order_id')->unique()->values()->toArray());
+            // dump($collectionOfGrpData);
+
+            $preCostUnitPrice = DB::table("mr_order_bom_costing_booking")
+                ->select('order_id', 'mr_cat_item_id', 'precost_unit_price')
+                ->whereIn("order_id", $orders)
+                ->whereIn('mr_cat_item_id', [227, 23])
+                ->get()
+                ->groupBy('order_id')
+                ->map(function ($items) {
+                    return $items->first()->precost_unit_price;
+                });
+            // dd($preCostUnitPrice);
+
+            $data = $data->map(function ($_data) use ($preCostUnitPrice) {
+                $_data = (object) $_data;
+                // dd(gettype($_data), $_data);
+                $_data->precost_unit_price = 0;
+                if (isset($preCostUnitPrice[$_data->order_id])) {
+                    $_data->precost_unit_price = $preCostUnitPrice[$_data->order_id];
+                }
+                return $_data;
+            })->toArray();
+
+            $data = collect($data)->groupBy('issue_key')->map(function ($item, $issKey) use ($issuedQty) {
+                return (object) [
+                    'details' => $item,
+                    'receive' => $item->sum('store_in_hand') + (isset($issuedQty[$issKey]) ? $issuedQty[$issKey] : 0),
+                    'issued_qty' => isset($issuedQty[$issKey]) ? $issuedQty[$issKey] : 0,
+                    'issued_row_span' => $item->count()
+                ];
+            })->values();
+
+            $issuedQty = $data->sum('issued_qty');
+            $receiveQty = (float)$data->sum('issued_qty') + (float)$summary['store_in_hand'];
+
+            $data = $data->toArray();
+
+            array_push($data, (object) [
+                'serial'                => '-1',
+                'order_qty'             => $collectionOfGrpData->sum('order_qty'),
+                'incomplete_stock_qty'  => $collectionOfGrpData->sum('incomplete_stock_qty'),
+                'claimed_yds'           => $collectionOfGrpData->sum('total_claimed_yds'),
+                'claimed_roll_count'    => $collectionOfGrpData->sum('total_claimed_rolls'),
+                'deleted_qty'           => $collectionOfGrpData->sum('deleted_qty'),
+                'deleted_rolls'         => $collectionOfGrpData->sum('deleted_rolls'),
+                'inventory_qty'         => $collectionOfGrpData->sum('inventory_qty'),
+                'stock_qty'             => $collectionOfGrpData->sum('stock_qty'),
+                'stock_rolls'           => $collectionOfGrpData->sum('stock_rolls'),
+                'leftover'              => $collectionOfGrpData->sum('leftover'),
+                'leftover_rolls'        => $collectionOfGrpData->sum('leftover_rolls'),
+                'receive'               => $receiveQty,
+                'issue'                 => $issuedQty,
+            ]);
+
+            return Excel::download(new GateInToInventoryFabricExcel(
                 $data,
                 [
                     'title' => "Gate In To Inventory Report",

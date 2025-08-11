@@ -15,6 +15,7 @@ use App\Notifications\StoreInventory\InvRequisitionAlertNotification;
 use App\Notifications\StoreInventory\InvRequisitionApprovalNotification;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Illuminate\Support\Arr;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class RequisitionController extends Controller
 {
@@ -1902,4 +1903,167 @@ class RequisitionController extends Controller
         }
         return response()->json($data);
     }
+
+    public function downloadSlip($id)
+    {
+        // $start_time = microtime(true);
+        try {
+            $uom = uom_by_id();
+            $unit = unit_authorization_by_id();
+            $item = item_by_id();
+            $color = material_color_by_id();
+            $department = department_by_id();
+            $articles = article_by_id();
+            $shades = thread_shade_by_id();
+            $texs = thread_tex_by_id();
+            $tapes = tape_color_by_id();
+            $sizes = size_by_id();
+
+            $requisition = StoreInventoryRequisition::with('details')->findOrFail($id);
+
+            $requisition->requisition_category = requisition_category_by_type($requisition->requisition_type);
+            if($requisition->item_type == 1){
+                $requisition->requisition_item = 'Fabric';
+            }elseif($requisition->item_type == 2){
+                $requisition->requisition_item = 'Accessories';
+            }else{
+                $requisition->requisition_item = 'Both';
+            }
+
+            $requisitionDetailIds = collect($requisition['details'])->pluck('id')->unique();
+            $getIssueQuery = DB::table('mbm_store_inventory.st_issue_details as sid')
+                ->leftJoin('mbm_store_inventory.st_issue as si', 'si.id', 'sid.issue_id')
+                ->select('sid.requisition_details_id as details_id', DB::raw('SUM(sid.stock+sid.qty) as issue_qty'), 'si.created_by', 'si.employee_id', 'si.issue_date')
+                ->whereIn('sid.requisition_details_id', $requisitionDetailIds)
+                ->groupBy('sid.requisition_details_id')
+                ->get();
+
+            $issuedBy = null_clean_array($getIssueQuery->pluck('created_by')->unique()->filter()->toArray());
+            $receivedBy = null_clean_array($getIssueQuery->pluck('employee_id')->unique()->filter()->toArray());
+            $requisition->issue_date = $getIssueQuery->count() > 0 ? $getIssueQuery->first()->issue_date : '-';
+
+            $getIssue = $getIssueQuery->pluck('issue_qty', 'details_id');
+            /*$unit_id_get= DB::table("mr_order_entry as me")->select(
+                "me.*")
+                ->where('order_id',$requisition->order_id)
+            ->first();*/
+
+            $po_get= [];
+
+            $style_get= DB::table("mr_style as ms")->select(
+                "ms.stl_no")
+            ->where('stl_id',$requisition->style_id)
+            ->first();
+
+            $buyer_get= DB::table("mr_buyer as mb")->select(
+                "mb.b_shortname")
+            ->where('b_id',$requisition->buyer_id)
+            ->first();
+            // $start_time = microtime(true);
+
+            // $issuedBy = null_clean_array($requisition->pluck('issue_requisition_id')->unique()->filter()->toArray());
+            $createdBy = null_clean_array($requisition->pluck('created_by')->unique()->filter()->toArray());
+            $approvedBy = null_clean_array($requisition->pluck('approve_by')->unique()->filter()->toArray());
+            $userIds = array_merge($issuedBy, $receivedBy, $createdBy, $approvedBy);
+            // unset($issuedBy);
+            unset($createdBy);
+            unset($approvedBy);
+            $user = DB::table("users as u")
+                ->select(
+                    "u.id as id",
+                    "u.name as name",
+                )
+                ->whereIn('u.id', $userIds)
+                ->get();
+                $user =collect($user);
+                // $execution_time = microtime(true) - $start_time; dd("Execution Time: " . $execution_time . " seconds");
+                // $requisition->issued_by=$user->where('issue_requisition_id', $id)->first();
+                $requisition->created_by=$user->where('id', $requisition->created_by)->first();
+                $requisition->approve_by=$user->where('id', $requisition->approve_by)->first();
+                $requisition->unit_name = $unit[$requisition->unit_id]['hr_unit_name']??'';
+                $requisition->unit_logo = $unit[$requisition->unit_id]['hr_unit_logo']??'';
+                $requisition->unit_address = $unit[$requisition->unit_id]['hr_unit_address']??'';
+                $requisition->unit_telephone = $unit[$requisition->unit_id]['hr_unit_telephone']??'';
+                $requisition->po_no = $po_get->po_no??'';
+                $requisition->style_no = $style_get->stl_no??'';
+                $requisition->buyer_name = $buyer_get->b_shortname??'';
+                $requisition->order_code = DB::table('mr_order_entry')->where('order_id', $requisition->order_id)->pluck('order_code')->first()??'';
+                if ($requisition->ref_order_id != null && $requisition->ref_order_id != $requisition->order_id) {
+                    $requisition->ref_order_code = DB::table('mr_order_entry')->where('order_id', $requisition->ref_order_id)->pluck('order_code')->first()??'';
+                } else {
+                    $requisition->ref_order_code = '';
+                }
+
+                // $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
+
+            $user = $user->keyBy('id');
+            $receivedBy = '';
+            $issuedBy = '';
+            $requisition->details = collect($requisition->details)->map(function ($q) use ($user, $uom,$item,$color,$articles, $shades, $texs, $tapes, $sizes, $getIssue, &$receivedBy, &$issuedBy) {
+                $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
+
+                $q->item_name = $item[$q->item_id]->item_name??'';
+                $q->color_name = $color[$q->clr_id]->clr_name??'';
+                $clr_name = '';
+                if($q->clr_id != null && $q->clr_id != ''){
+                    $clr = $color[$q->clr_id]->clr_name??'';
+                    $clrAdd = $color[$q->clr_id]->clr_addt_name??'';
+                    $clr_name = '#Color-'.$clr.' | '.$clrAdd;
+                }
+                $q->clr_name = $clr_name;
+                $q->uom_name = $q->uom_id !=null && $q->uom_id != '0'?$uom[$q->uom_id]->measurement_name:'';
+                // $art_name = $q->art_id !=null?$articles[$q->art_id]->art_name:'';
+                $q->art_name = $q->art_id !=null?$articles[$q->art_id]->art_name:'';
+                $q->shade_name = $q->shade_id !=null?', #shade-'.$shades[$q->shade_id]->shade_name:'';
+                $q->tex_name = $q->tex_id !=null?', #tex-'.$texs[$q->tex_id]->tex_name:'';
+                $q->tape_name = $q->tape_id !=null?', #tape-'.$tapes[$q->tape_id]->tape_color:'';
+                $q->size_name = $q->size_id !=null?', #size-'.$sizes[$q->size_id]->mr_product_pallete_name:'';
+                $q->size_length_size = $q->size_length;
+                $q->size_length = $q->size_length !=null?', #Length-'.$q->size_length:'';
+                $q->description = $q->clr_name.$q->size_name.$q->tape_name.$q->size_length.$q->shade_name.$q->tex_name;
+                $q->description = ltrim($q->description, ', #');
+                $q->issue_qty = $getIssue[$q->id]??0;
+                $q->received_by = isset($user[$q->employee_id]) && isset($user[$q->employee_id]->name) ? $user[$q->employee_id]->name : '';
+                if (strlen($receivedBy) == 0 && strlen($q->received_by) > 0) {
+                    $receivedBy = $q->received_by;
+                }
+                $q->issued_by = isset($user[$q->updated_by]) && isset($user[$q->updated_by]->name) ? $user[$q->updated_by]->name : '';
+                if ($q->issue_qty > 0 && strlen($issuedBy) == 0 && strlen($q->issued_by) > 0) {
+                    $issuedBy = $q->issued_by;
+                }
+                $q->grp_key = $q->item_id . '-' . $q->clr_id . '-' . $q->art_id;
+
+                return $q;
+            });
+            $requisition->details = collect($requisition->details)->groupBy('grp_key')
+                ->map(function ($q) {
+                    $p = (object)[];
+                    $p = $q->first();
+                    $p->qty = collect($q)->sum('qty');
+                    $p->total_require_qty = collect($q)->sum('total_require_qty');
+                    $p->issue_qty = collect($q)->sum('issue_qty');
+                    return $p;
+                })->values()->toArray();
+            $requisition->received_by = $receivedBy;
+            $requisition->issued_by = $issuedBy;
+            $requisition->total_require_qty = round(collect($requisition->details)->sum('total_require_qty'), 2)??0;
+            $requisition->total_approved_qty = round(collect($requisition->details)->sum('qty'), 2)??0;
+            $requisition->total_issue_qty = round(collect($requisition->details)->sum('issue_qty'), 2)??0;
+            // dd($requisition->toArray());
+            // $execution_time = microtime(true) - $start_time; dd("Execution Time: " . $execution_time . " seconds");
+            // return view("store_inventory.requisition_view", compact("requisition"));
+
+            // dd($requisition->details);
+
+            $pdf = Pdf::loadView('store_inventory.requisition.requisition-operation-slip-download', compact('requisition'))
+                ->setPaper('A4', 'landscape');
+
+            return $pdf->download('requisition-'.$requisition->requisition_no.'.pdf');
+
+        } catch (\Exception $e) {
+            $data["message"] = $e->getMessage();
+            return response($data);
+        }
+    }
+
 }

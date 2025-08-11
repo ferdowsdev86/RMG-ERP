@@ -1,11 +1,76 @@
-<table id="app-table" class="table table-bordered table-sm">
-    <thead>
-        <tr>
-            <th class="text-center table-title">Serial</th>
-            <th class="text-center table-title">Unit</th>
-            <th class="text-center table-title">Line</th>
-            <th class="">Man Power</th>
-            <th class="text-center table-title">OPR</th>
-        </tr>
-    </thead>
-</table>
+<div class="table-responsive" style="height: 80vh; overflow-y: auto; overflow-x: auto;">
+    <table id="app-table" class="table table-bordered" style="min-width: 100%; border-collapse: collapse;">
+        <thead style="position: sticky; top: 0; background-color: white; z-index: 2; box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);">
+            @php
+                $unitNames = [
+                    1 => 'MBM',
+                    2 => 'CEIL',
+                    3 => 'AQL'
+                ];
+
+                // Get month & year from request or first record
+                $monthYear = $request->month ?? ($planData[0]->plan_month_year ?? date('Y-m'));
+                [$year, $month] = explode('-', $monthYear);
+
+                // Get total days for that month
+                $totalDays = cal_days_in_month(CAL_GREGORIAN, (int)$month, (int)$year);
+
+                // Prepare full date strings for header: "d-m-Y"
+                $monthDays = [];
+                for ($day = 1; $day <= $totalDays; $day++) {
+                    $monthDays[] = sprintf('%02d-%02d-%04d', $day, $month, $year);
+                }
+
+                // Group plan data by line
+                $groupedData = [];
+                foreach ($planData as $data) {
+                    $details = json_decode($data->details, true);
+
+                    // Create day-wise array for the month length
+                    $dayWiseTargets = array_fill(1, $totalDays, null);
+
+                    if (is_array($details)) {
+                        foreach ($details as $detail) {
+                            $dayNum = (int) date('j', strtotime($detail['date'])); 
+                            if ($dayNum >= 1 && $dayNum <= $totalDays) {
+                                $dayWiseTargets[$dayNum] = $detail['hour_target'];
+                            }
+                        }
+                    }
+
+                    $groupedData[$data->line] = [
+                        'unit' => $unitNames[$data->unit_id] ?? $data->unit_id,
+                        'man_power' => $data->man_power,
+                        'opr_id' => $data->opr_id,
+                        'targets' => $dayWiseTargets,
+                    ];
+                }
+            @endphp
+            <tr>
+                <th nowrap class="text-center table-title">Serial</th>
+                <th nowrap class="text-center table-title">Unit</th>
+                <th nowrap class="text-center table-title">Line</th>
+                <th nowrap class="text-center table-title">Man Power</th>
+                <th nowrap class="text-center table-title">OPR</th>
+                @foreach($monthDays as $day)
+                    <th nowrap>{{ $day }}</th>
+                @endforeach
+            </tr>
+        </thead>
+        <tbody>
+            @php $i = 0; @endphp
+            @foreach($groupedData as $line => $data)
+                <tr>
+                    <td nowrap class="text-center">{{ ++$i }}</td>
+                    <td nowrap class="text-center">{{ $data['unit'] }}</td>
+                    <td nowrap class="text-center">{{ $line }}</td>
+                    <td nowrap class="text-center">{{ $data['man_power'] }}</td>
+                    <td nowrap class="text-center">{{ $data['opr_id'] }}</td>
+                    @foreach($data['targets'] as $target)
+                        <td nowrap class="text-center">{{ $target ?? '-' }}</td>
+                    @endforeach
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+</div>

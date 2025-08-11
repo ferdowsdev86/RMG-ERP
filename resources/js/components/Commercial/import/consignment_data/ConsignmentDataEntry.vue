@@ -840,7 +840,7 @@
                                         <tr v-if="parseFloat(pi_freight_charge) > 0">
                                             <td></td>
                                             <td>Freight Charge</td>
-                                            <td colspan="19" class="text-right">{{ pi_freight_charge }}</td>
+                                            <td colspan="19" class="text-left">{{ pi_freight_charge }}</td>
                                         </tr>
                                         <tr v-for="(pi_info_data, index) in pi_information" :key="index">
                                             <td>

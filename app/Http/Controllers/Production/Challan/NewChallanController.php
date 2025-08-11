@@ -136,9 +136,12 @@ class NewChallanController extends Controller
             ->leftJoin('hr_unit as u','pcm.unit_id','u.hr_unit_id')
             ->leftJoin('mr_buyer as b','pcm.mr_buyer_b_id','b.b_id')
             ->leftJoin('users as user','pcm.dispatch_by','user.id')
+            ->leftJoin('users as c','pcm.created_by','c.id')
             ->leftJoin('mbm_os.os_units as ou','pcm.os_unit_id','ou.id')
-            ->select('pcm.*','u.hr_unit_short_name as hr_unit_short_name','b.b_name as b_name','ssm.shipping_mode_name as shipping_mode_name','user.name as dispatch_by','ou.shortcode as os_unit_shortcode','ou.address as os_unit_address')
-            ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer') && !auth()->user()->hasRole('Commercial Admin') && !auth()->user()->canany(['Export Challan']),function($q) use ($includeUsers){
+            ->select('pcm.*','u.hr_unit_short_name as hr_unit_short_name','b.b_name as b_name',
+            'ssm.shipping_mode_name as shipping_mode_name','user.name as dispatch_by',
+            'ou.shortcode as os_unit_shortcode','ou.address as os_unit_address','c.name as created_by')
+            ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer') && !auth()->user()->hasRole('Store Pro User') && !auth()->user()->hasRole('Commercial Admin') && !auth()->user()->canany(['Export Challan']),function($q) use ($includeUsers){
                 $q->whereIn('pcm.created_by',$includeUsers);
             })
             ->when($request->filled('destination'), function ($q) use ($request) {

@@ -94,11 +94,13 @@
                                                     <td :rowspan="dt.rowspan">{{ dt.acc_number }}</td>
                                                 </template>
                                                 <td class="text-center">{{ j + 1 }}</td>
+
                                                 <td>{{ parseFloat(dt2.debit) > 0 ? dt2.code : '' }}</td>
                                                 <td>{{ parseFloat(dt2.debit) > 0 ? dt2.name : '' }}</td>
                                                 <td class="text-right">
                                                     {{ parseFloat(dt2.debit) > 0 ? formatNumber(dt2.debit) : '' }}
                                                 </td>
+                                                
                                                 <td>{{ parseFloat(dt2.credit) > 0 ? dt2.code : '' }}</td>
                                                 <td>{{ parseFloat(dt2.credit) > 0 ? dt2.name : '' }}</td>
                                                 <td class="text-right">

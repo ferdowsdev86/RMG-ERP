@@ -3529,6 +3529,8 @@ class GateIn2InventoryController extends Controller
         // }
         // dd($reportType, $orderIds);
 
+        $grpKey = [];
+
         if ((request()->has('has_incomplete') && request()->has_incomplete == 'true') || (request()->has('has_receive') && request()->has_receive == 'true') || (request()->has('has_claim') && request()->has_claim == 'true')) {
             // performing inprocess
             $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
@@ -3561,6 +3563,7 @@ class GateIn2InventoryController extends Controller
                                                 WHEN mo.order_type = 99 THEN 'Dummy'
                                                 END as order_type"),
                             "st.stl_no",
+                            "se.se_name as season",
                             "f.aw_clr_id as clr_id",
                             "clr.clr_name",
                             "clr.clr_addt_name",
@@ -3625,6 +3628,7 @@ class GateIn2InventoryController extends Controller
                             $join->on(DB::raw("IF(f.order_id IS NULL, gi.mr_buyer_b_id, mo.mr_buyer_b_id)"), '=', 'bu.b_id');
                         })
                         ->leftJoin("mr_style as st", "st.stl_id", "mo.mr_style_stl_id")
+                        ->leftJoin("mr_season as se", "se.se_id", "st.mr_season_se_id")
                         ->leftJoin('cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
                         ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
                         ->whereNull('inv.qty')
@@ -3750,10 +3754,24 @@ class GateIn2InventoryController extends Controller
                     $row->gi_ids
                 ]);
 
+                // issue key
+                $_key = implode('-', [
+                    $row->order_id ?? '-',
+                    $row->clr_id ?? '-',
+                    $row->art_id ?? '-',
+                    $row->item_id ?? '-',
+                    $row->roll_unit_id ?? '-'
+                ]);
+
+                if (!isset($grpKey[$_key])) {
+                    $grpKey[] = $_key;
+                }
+
                 $serial++;
 
                 $groupedData[$key] = [
                     'serial'                    => $serial,
+                    'issue_key'                 => $_key,
                     'unit_id'                   => $row->unit_id,
                     'unit'                      => $row->unit,
                     'receive_date'              => $row->receive_date,
@@ -3775,6 +3793,7 @@ class GateIn2InventoryController extends Controller
                     'order_type_id'             => $row->order_type_id,
                     'order_type'                => $row->order_type,
                     'stl_no'                    => $row->stl_no,
+                    'season'                    => $row->season,
                     'sup_id'                    => $row->sup_id,
                     'sup_name'                  => $row->sup_name,
                     'art_id'                    => $row->art_id,
@@ -3821,13 +3840,6 @@ class GateIn2InventoryController extends Controller
                 (request()->has('has_receive') && request()->has_receive == 'true')
             ) {
             // performing inventory
-            // SELECT 
-            // SUM(si.remaining_qty)
-            // FROM mbm_store_inventory.fabric_color_rolls AS fcr
-            // join mbm_store_inventory.st_inventory si on fcr.roll_no = si.roll
-            // WHERE fcr.unit_id = 2 and si.unit_id = 2 and si.roll IS NOT NULL and si.remaining_qty > 0 and fcr.checked = 1
-
-            DB::enableQueryLog();
             $invQuery = DB::table("mbm_store_inventory.fabric_color_rolls AS f")
                         ->select(
                             "inv.unit_id",
@@ -3861,6 +3873,7 @@ class GateIn2InventoryController extends Controller
                                                 WHEN mo.order_type = 99 THEN 'Dummy'
                                                 END as order_type"),
                             "st.stl_no",
+                            "se.se_name as season",
                             "inv.clr_id",
                             "clr.clr_name",
                             "clr.clr_addt_name",
@@ -3947,6 +3960,7 @@ class GateIn2InventoryController extends Controller
                         })
 
                         ->leftJoin("mr_style as st", "st.stl_id", "mo.mr_style_stl_id")
+                        ->leftJoin("mr_season as se", "se.se_id", "st.mr_season_se_id")
                         // ->leftJoin('cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
                         // ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
                         ->leftJoin('cm_pi_details as pid', function ($join) {
@@ -4104,10 +4118,24 @@ class GateIn2InventoryController extends Controller
                     $row->gi_ids,
                 ]);
 
+                // issue key
+                $_key = implode('-', [
+                    $row->order_id ?? '-',
+                    $row->clr_id ?? '-',
+                    $row->art_id ?? '-',
+                    $row->item_id ?? '-',
+                    $row->roll_unit_id ?? '-'
+                ]);
+
+                if (!isset($grpKey[$_key])) {
+                    $grpKey[] = $_key;
+                }
+
                 if (!isset($groupedData[$key])) {
                     $serial++;
                     $groupedData[$key] = [
                         'serial'                => $serial,
+                        'issue_key'             => $_key,
                         'unit_id'               => $row->unit_id,
                         'unit'                  => $row->unit,
                         'receive_date'          => $row->receive_date,
@@ -4129,6 +4157,7 @@ class GateIn2InventoryController extends Controller
                         'order_type_id'         => $row->order_type_id,
                         'order_type'            => $row->order_type,
                         'stl_no'                => $row->stl_no,
+                        'season'                => $row->season,
                         'sup_id'                => $row->sup_id,
                         'sup_name'              => $row->sup_name,
                         'art_id'                => $row->art_id,
@@ -4182,6 +4211,35 @@ class GateIn2InventoryController extends Controller
             }
         }
 
+        // dd($grpKey);
+
+        // // issue quantity
+        // $issuedQty = DB::table("mbm_store_inventory.st_stocks as s")
+        //     ->select(
+        //         DB::raw("SUM(s.issued_qty + issued_stock) as issue_qty"),
+        //         DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_id, s.unit_id) as grp_key")
+        //     )
+        //     ->whereIn(DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_id, s.unit_id)", [$grpKey])
+        //     ->groupBy(['s.order_id', 's.clr_id', 's.art_id', 's.item_id', 's.unit_id'])
+        //     ->get()->keyBy('grp_key');
+
+        // dd($issuedQty);
+
+        $issuedQty = DB::table("mbm_store_inventory.st_stocks as s")
+            ->select(
+                DB::raw("SUM(s.issued_qty + s.issued_stock) as issue_qty"),
+                DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_id, s.unit_id) as grp_key")
+            )
+            ->whereIn(
+                DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_id, s.unit_id)"),
+                (array) $grpKey
+            )
+            ->groupBy('s.order_id', 's.clr_id', 's.art_id', 's.item_id', 's.unit_id')
+            ->pluck('issue_qty', 'grp_key');
+
+        // dd($groupedData, $issuedQty);
+
+
         // $orders = collect($groupedData)->pluck('order_id')->unique()->values()->toArray();
         // // dump($orders);
 
@@ -4228,49 +4286,49 @@ class GateIn2InventoryController extends Controller
 
         $collectionOfGrpData = collect($groupedData);
 
-        if (request()->has('has_issue') && request()->has_issue == 'true') {
-            $ordersFromGrpData = null_clean_array($collectionOfGrpData->pluck('order_id')->unique()->toArray());
-            $colorsFromGrpData = null_clean_array($collectionOfGrpData->pluck('aw_clr_id')->unique()->toArray());
-            $articlesFromGrpData = null_clean_array($collectionOfGrpData->pluck('art_id')->unique()->toArray());
-            $itemsFromGrpData = null_clean_array($collectionOfGrpData->pluck('item_id')->unique()->toArray());
-            $unitsFromGrpData = null_clean_array($collectionOfGrpData->pluck('unit_id')->unique()->toArray());
+        // if (request()->has('has_issue') && request()->has_issue == 'true') {
+        //     $ordersFromGrpData = null_clean_array($collectionOfGrpData->pluck('order_id')->unique()->toArray());
+        //     $colorsFromGrpData = null_clean_array($collectionOfGrpData->pluck('aw_clr_id')->unique()->toArray());
+        //     $articlesFromGrpData = null_clean_array($collectionOfGrpData->pluck('art_id')->unique()->toArray());
+        //     $itemsFromGrpData = null_clean_array($collectionOfGrpData->pluck('item_id')->unique()->toArray());
+        //     $unitsFromGrpData = null_clean_array($collectionOfGrpData->pluck('unit_id')->unique()->toArray());
 
-            // finding issues from stocks
-            $stocks = DB::table("mbm_store_inventory.st_stocks as s")
-                ->select(
-                    // DB::raw("s.issued_qty+s.issued_stock as issue"), 
-                    DB::raw("s.receive_qty+s.receive_stock as inv_rcv_qty"),
-                    DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_id, s.unit_id) as grp_key"),
-                    // DB::raw("SUM(d.qty) as issue")
-                )
-                // ->leftJoin("mbm_store_inventory.st_issue_details as d", "d.stock_id", "s.id")
-                ->whereIn("s.order_id", $ordersFromGrpData)
-                ->whereIn("s.clr_id", $colorsFromGrpData)
-                ->whereIn("s.art_id", $articlesFromGrpData)
-                ->whereIn("s.item_id", $itemsFromGrpData)
-                ->whereIn("s.unit_id", $unitsFromGrpData)->groupBy('s.order_id', 's.clr_id', 's.art_id', 's.item_id', 's.unit_id')->get()->keyBy('grp_key');
+        //     // finding issues from stocks
+        //     $stocks = DB::table("mbm_store_inventory.st_stocks as s")
+        //         ->select(
+        //             // DB::raw("s.issued_qty+s.issued_stock as issue"), 
+        //             DB::raw("s.receive_qty+s.receive_stock as inv_rcv_qty"),
+        //             DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_id, s.unit_id) as grp_key"),
+        //             // DB::raw("SUM(d.qty) as issue")
+        //         )
+        //         // ->leftJoin("mbm_store_inventory.st_issue_details as d", "d.stock_id", "s.id")
+        //         ->whereIn("s.order_id", $ordersFromGrpData)
+        //         ->whereIn("s.clr_id", $colorsFromGrpData)
+        //         ->whereIn("s.art_id", $articlesFromGrpData)
+        //         ->whereIn("s.item_id", $itemsFromGrpData)
+        //         ->whereIn("s.unit_id", $unitsFromGrpData)->groupBy('s.order_id', 's.clr_id', 's.art_id', 's.item_id', 's.unit_id')->get()->keyBy('grp_key');
 
-            // dd($stocks);
+        //     // dd($stocks);
 
-            foreach ($stocks as $key => $row) {
-                if (isset($groupedData[$key])) {
-                    // dd($groupedData[$key]);
-                    // $groupedData[$key]['receive'] = (float) $row->inv_rcv_qty + 
-                    //                                 $groupedData[$key]['incomplete_stock_qty']??0;
-                    $groupedData[$key]['issue'] = $groupedData[$key]['receive'] - ($groupedData[$key]['incomplete_stock_qty']+$groupedData[$key]['inventory_qty']+$groupedData[$key]['stock_qty']+$groupedData[$key]['leftover']);
+        //     foreach ($stocks as $key => $row) {
+        //         if (isset($groupedData[$key])) {
+        //             // dd($groupedData[$key]);
+        //             // $groupedData[$key]['receive'] = (float) $row->inv_rcv_qty + 
+        //             //                                 $groupedData[$key]['incomplete_stock_qty']??0;
+        //             $groupedData[$key]['issue'] = $groupedData[$key]['receive'] - ($groupedData[$key]['incomplete_stock_qty']+$groupedData[$key]['inventory_qty']+$groupedData[$key]['stock_qty']+$groupedData[$key]['leftover']);
 
-                    // dd();
+        //             // dd();
 
-                    // if ($groupedData[$key]['issue'] < 0) {
-                    //     $groupedData[$key]['issue'] = 0;
-                    // }
-                    // $groupedData[$key]['issue'] = $row->issue;
-                }
-                // dd($key, $row);
-            }
+        //             // if ($groupedData[$key]['issue'] < 0) {
+        //             //     $groupedData[$key]['issue'] = 0;
+        //             // }
+        //             // $groupedData[$key]['issue'] = $row->issue;
+        //         }
+        //         // dd($key, $row);
+        //     }
 
-            $collectionOfGrpData = collect($groupedData);
-        }
+        //     $collectionOfGrpData = collect($groupedData);
+        // }
 
         // $collectionOfGrpData = $collectionOfGrpData->filter(function ($item) {
         //     $hasIncomplete = request()->has('has_incomplete') && request()->has_incomplete == 'true';
@@ -4387,7 +4445,7 @@ class GateIn2InventoryController extends Controller
         $summary = [
             'serial'                => '-1',
             'order_qty'             => number_format($collectionOfGrpData->sum('order_qty'), 2, '.', ','),
-            'store_in_hand'         => number_format($collectionOfGrpData->sum('store_in_hand'), 2, '.', ','),
+            'store_in_hand'         => $collectionOfGrpData->sum('store_in_hand'),
             'checked_rolls'         => number_format($collectionOfGrpData->sum('checked_rolls'), 2, '.', ','),
             'incomplete_stock_qty'  => number_format($collectionOfGrpData->sum('incomplete_stock_qty'), 2, '.', ','),
             'inprocess_rolls'       => number_format($collectionOfGrpData->sum('inprocess_rolls'), 2, '.', ','),
@@ -4499,6 +4557,25 @@ class GateIn2InventoryController extends Controller
                 'issue'       => round($buyerData->sum('issue')),
             ];
         }
+
+        if (request()->has('new_response') && request()->new_response == 1) {
+            $data = $data->groupBy('issue_key')->map(function ($item, $issKey) use ($issuedQty) {
+                return (object) [
+                    'details' => $item,
+                    'receive' => $item->sum('store_in_hand') + (isset($issuedQty[$issKey]) ? $issuedQty[$issKey] : 0),
+                    'issued_qty' => isset($issuedQty[$issKey]) ? $issuedQty[$issKey] : 0,
+                    'issued_row_span' => $item->count()
+                ];
+            })->values();
+
+            $summary['issue'] = $data->sum('issued_qty');
+            $summary['receive'] = (float)$data->sum('issued_qty') + (float)$summary['store_in_hand'];
+
+            // dd($summary['issue'], $summary['store_in_hand'], $summary['receive']);
+        }
+        
+
+        // dd($data, $issuedQty);
 
         // return $data->toArray();
         $page = request()->has('page') ? request()->page : 1;

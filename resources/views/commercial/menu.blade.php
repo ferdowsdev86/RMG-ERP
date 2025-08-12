@@ -87,36 +87,44 @@ $segment5 = request()->segment(5);
                     <a href="{{ url('commercial/import/mcon-tt-payment') }}"><i class="las la-folder-plus"></i>TT Payment (MCon Trading)</a>
                 </li>
 				@endif
-               @if (auth()->user()->canany(['Passbook and Volume']))
+                @if (auth()->user()->canany(['Passbook and Volume']))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'passbook_and_volume') active @endif">
                     <a href="{{ url('commercial/import/passbook_and_volume') }}"><i class="las la-folder-plus"></i>Passbook & Volume</a>
                 </li>
 				@endif
-               @if (auth()->user()->canany(['UD List']))
+                @if (auth()->user()->canany(['UD List']))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'ud') active @endif">
                     <a href="{{ url('commercial/import/ud') }}"><i class="las la-folder-plus"></i>UD List</a>
                 </li>
 				@endif
-               @if (auth()->user()->canany(['Doc Receive From Bank']))
+                @if (auth()->user()->canany(['Doc Receive From Bank']))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'doc_receive_from_bank') active @endif">
                     <a href="{{ url('commercial/import/doc_receive_from_bank') }}"><i class="las la-industry"></i>Shipping Guarantee Data</a>
                 </li>
                 @endif
-               @if (auth()->user()->canany(['C&F Import Bill']))
+                @if (auth()->user()->canany(['C&F Import Bill']))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'cf_import_bill') active @endif">
                     <a href="{{ url('commercial/import/cf_import_bill') }}"><i class="las la-industry"></i>C&F Import Bill List</a>
                 </li>
                 @endif
-               @if (auth()->user()->canany(['Provision Charge Import']))
+                @if (auth()->user()->canany(['Provision Charge Import']))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'cf_import_bill') active @endif">
                     <a href="{{ url('commercial/import/provision_charge_import') }}"><i class="las la-industry"></i>Provision Charge Import</a>
                 </li>
                 @endif
-                 @if (auth()->user()->can('Import Insurance Submission Report'))
+                @if (auth()->user()->can('Import Insurance Submission Report'))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'insurance_submission') active @endif">
                     <a href="{{ url('commercial/import/insurance_submission') }}">
                         <i class="las la-folder-plus"></i>
                        Insurance Submission Report
+                    </a>
+                </li>
+                @endif
+                @if (auth()->user()->can('Import Insurance Submission Report'))
+                <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'fob_exw_shipment') active @endif">
+                    <a href="{{ url('commercial/import/calculate_fob_exw_shipment') }}">
+                        <i class="las la-folder-plus"></i>
+                       Calculate FOB/EXW Shipment
                     </a>
                 </li>
                 @endif

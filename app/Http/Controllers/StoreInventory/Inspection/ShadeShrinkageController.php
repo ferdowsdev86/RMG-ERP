@@ -1223,6 +1223,8 @@ class ShadeShrinkageController extends Controller
             $data['gate']->composition = $compositions;
             $data['gate']->construction = $constructions;
 
+            // dd($data);
+
             if ($saveStatus) {
                 return $data;
             }
@@ -1593,6 +1595,7 @@ class ShadeShrinkageController extends Controller
 
     public function downloadExcel(Request $request)
     {
+        dd("hi");
         $data['type'] = 'error';
         try {
             $rolls = explode(',', $request->rolls);

@@ -2003,10 +2003,11 @@ class GroupStatusController extends Controller
                     $planKey = "{$unitId}_{$date}";
                     $plan = $planDateUnit[$planKey] ?? null;
 
-                    $planEff = $totalPlanManHrs > 0
-                        ? round(($totalPlanSah / $totalPlanManHrs) * 100, 2)
-                        : 0;
-
+                    // $planEff = $totalPlanManHrs > 0
+                    //     ? round(($totalPlanSah / $totalPlanManHrs) * 100, 2)
+                    //     : 0;
+                    $planEff = round($plan['plan_eff'], 2) ?? 0;
+                    
                     $dateUnitWiseEff[$date][$unitId] = [
                         'actual_eff' => $actualEff,
                         'plan_eff'   => $planEff,

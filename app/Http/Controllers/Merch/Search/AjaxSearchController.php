@@ -271,7 +271,7 @@ class AjaxSearchController extends Controller
         $po_color = DB::table('mr_purchase_order as po')
         ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
         ->join('mr_material_color as c','po.clr_id','c.clr_id')
-        ->selectRaw("c.clr_id, clr_name as color_name, clr_addt_name, CONCAT_WS(' | ',REPLACE(REPLACE(clr_name, ',', ''),'+',''),REPLACE(REPLACE(clr_addt_name, ',', ''),'+',''), ' (PO Color)') as clr_name")
+        ->selectRaw("c.clr_id, clr_name as color_name, clr_addt_name, c.article, CONCAT_WS(' | ',REPLACE(REPLACE(clr_name, ',', ''),'+',''),REPLACE(REPLACE(clr_addt_name, ',', ''),'+',''), ' (PO Color)') as clr_name")
         ->where('o.mr_style_stl_id',$stl_id)
         ->whereNotNull('c.clr_name')
         ->groupBy('c.clr_id')
@@ -282,7 +282,7 @@ class AjaxSearchController extends Controller
         } else {
             $data['stl_colors'] = DB::table('mr_style_color as sc')
             ->join('mr_material_color as c','sc.clr_id','c.clr_id')
-            ->selectRaw("c.clr_id, clr_name as color_name, clr_addt_name,CONCAT_WS(' | ',REPLACE(REPLACE(clr_name, ',', ''),'+',''),REPLACE(REPLACE(clr_addt_name, ',', ''),'+',''), ' (Style Color)') as clr_name")
+            ->selectRaw("c.clr_id, clr_name as color_name, clr_addt_name, c.article, CONCAT_WS(' | ',REPLACE(REPLACE(clr_name, ',', ''),'+',''),REPLACE(REPLACE(clr_addt_name, ',', ''),'+',''), ' (Style Color)') as clr_name")
             ->where('sc.stl_id',$stl_id)
             ->whereNotNull('c.clr_name')
             ->groupBy('c.clr_id')

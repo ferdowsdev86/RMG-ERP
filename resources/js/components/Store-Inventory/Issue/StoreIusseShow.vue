@@ -227,7 +227,7 @@
 
                                             </tr>
                                             <tr v-if="table_length > 1">
-                                                <td v-if="dbdata.requisition_item == 'Fabric'" colspan="7" class="text-center"><b>Total</b></td>
+                                                <td v-if="dbdata.requisition_item == 'Fabric'" colspan="4" class="text-center"><b>Total</b></td>
                                                 <td v-else colspan="4" class="text-center"><b>Total</b></td>
                                                 <td class="text-center"><b>{{ items.reduce((total,{issue_req_qty}) => parseFloat(total)+parseFloat(issue_req_qty||0),0) }}</b></td>
                                                 <td class="text-center"><b>{{ items.reduce((total,{qty}) => parseFloat(parseFloat(total)+parseFloat(qty||0)).toFixed(2),0) }}</b></td>

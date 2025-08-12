@@ -51,7 +51,14 @@ class BulkUpdate
             
             $column = $val['keyval'];
             foreach ($val['data'] as $k1 => $v) {
-                $cases[$k1][] =  "when $column then '".$v."'";
+                // $cases[$k1][] =  "when $column then '".$v."'";
+                if (is_null($v)) {
+                    $cases[$k1][] = "when $column then NULL";
+                } elseif (is_numeric($v)) {
+                    $cases[$k1][] = "when $column then $v";
+                } else {
+                    $cases[$k1][] = "when $column then '" . addslashes($v) . "'";
+                }
             }
         }
 

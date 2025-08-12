@@ -723,7 +723,7 @@ class BillReceiveController extends Controller
                 'supplier_type' => $supplierType,
                 'bill_of_date' => $input->bill_of_date ? $input->bill_of_date : date('Y-m-d'),
                 'created_by' => auth()->user()->id,
-                'author_id' => $input->is_draft == 2 ? auth()->user()->id : null,
+                'author_id' => auth()->user()->id == 348 ? 620 : ($input->is_draft == 2 ? auth()->user()->id : null),
                 'tt_rtgs' => $input->tt_rtgs,
                 'is_draft' => $input->is_draft ? $input->is_draft : 2,
             ];

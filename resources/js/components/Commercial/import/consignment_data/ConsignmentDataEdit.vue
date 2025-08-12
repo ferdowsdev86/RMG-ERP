@@ -1354,6 +1354,9 @@ export default {
             this.pi_dialog_done_btn_for_edit = true;
             this.pi_field_edit_index = index;
             this.pi_information = pi_data.final_pi_info;
+            this.pi_freight_charge = pi_data.freight_charge;
+            this.pi_input.total_inv_value = parseFloat(this.pi_input.total_inv_value) + parseFloat(this.pi_freight_charge);
+            console.log(this.pi_freight_charge);
             // this.getPiInformation(pi_data.pi_no);
             this.pi_dialog = true;
         },

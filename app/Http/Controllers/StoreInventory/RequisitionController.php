@@ -2035,6 +2035,7 @@ class RequisitionController extends Controller
 
                 return $q;
             });
+            
             $requisition->details = collect($requisition->details)->groupBy('grp_key')
                 ->map(function ($q) {
                     $p = (object)[];
@@ -2054,11 +2055,11 @@ class RequisitionController extends Controller
             // return view("store_inventory.requisition_view", compact("requisition"));
 
             // dd($requisition->details);
-
+            // dd($requisition);
             $pdf = Pdf::loadView('store_inventory.requisition.requisition-operation-slip-download', compact('requisition'))
-                ->setPaper('A4', 'landscape');
+                ->setPaper('A4', 'portrait');
 
-            return $pdf->download('requisition-'.$requisition->requisition_no.'.pdf');
+            return $pdf->stream('requisition-'.$requisition->requisition_no.'.pdf');
 
         } catch (\Exception $e) {
             $data["message"] = $e->getMessage();

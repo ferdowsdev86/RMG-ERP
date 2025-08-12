@@ -1305,12 +1305,15 @@ class CutPlanController extends Controller
                     foreach ($getInv as $key => $value) {
                         $rollQty = $value->qty - $value->remaining_qty;
                         $laySheetRemain = $rollQty - ($getRollLay[$value->roll]??0);
+                        if($laySheetRemain < 0) {
+                            $laySheetRemain = 0;
+                        }
                         if($rollQty == $laySheetRemain) {
                             $laySheetRemain = NULL;
                         }
                         $updateInv[] = [
                             'data' => [
-                                'laysheet_status' => (int)$laySheetRemain > 0?1:0,
+                                'laysheet_status' => $laySheetRemain === NULL?0:1,
                                 'laysheet_remaining_qty' => $laySheetRemain,
                             ],
                             'keyval' => $value->id

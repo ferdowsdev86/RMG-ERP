@@ -504,7 +504,7 @@ const router = new VueRouter({
     mode: "history",
     routes: [
         {
-            path: "?:report_type",
+            path: "/?:report_type",
             name: "filterStoreInventoryReport",
             component: Report,
             props: true,

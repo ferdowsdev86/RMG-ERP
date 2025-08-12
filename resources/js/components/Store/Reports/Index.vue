@@ -85,7 +85,7 @@ import Report from './Report';
         mode: 'history',
         routes: [
             {
-              path: '?:report_type',
+              path: '/?:report_type',
               name: 'report',
               component: Report,
               props: true

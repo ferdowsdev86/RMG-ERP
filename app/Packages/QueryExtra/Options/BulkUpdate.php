@@ -57,7 +57,7 @@ class BulkUpdate
                 } elseif (is_numeric($v)) {
                     $cases[$k1][] = "when $column then $v";
                 } else {
-                    $cases[$k1][] = "when $column then '" . addslashes($v) . "'";
+                    $cases[$k1][] =  "when $column then '".$v."'";
                 }
             }
         }

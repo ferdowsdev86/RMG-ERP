@@ -676,16 +676,19 @@ class ReportBuilderController extends Controller
             // }
 
             // Then apply the category filter conditionally based on the `category` input.
-            if (isset($input['category']) && $input['category'] == 1) {
-                $query->where('si.type', 1); // FABRIC
-            } else {
-                $query->where('i.mcat_id', '!=', 1); // ACCESSORIES
+            if(!empty($input['category'])) {
+                if ($input['category'] == 1) {
+                    $query->where('si.type', 1); // FABRIC
+                } elseif($input['category'] == 2) {
+                    $query->where('i.mcat_id', '!=', 1); // ACCESSORIES
+                }
             }
+            
 
         // Order by `sid.id` and fetch the results.
         $query = $query->orderBy('sid.id', 'asc')
             ->get();
-
+        // dd($query);
         $getUserId = collect($query)->pluck('created_by')->unique();
         $users = DB::table('users')->select('id', 'name', 'associate_id')->whereIn('id', $getUserId)->get()->keyBy('id');
         $getColor = material_color_by_id();
@@ -707,15 +710,14 @@ class ReportBuilderController extends Controller
             return $q;
         });
 
-        $report_name = '';
-        if($input['category'] == 1){
-            $report_name = 'FABRIC ITEMS';
-        }else{
-            $report_name = 'ACCESSORIES ITEMS';
+        // $report_name = '';
+        $report_name = 'FABRIC & ACCESSORIES ITEMS';
+        if (isset($input['category'])) {
+            $report_name = $input['category'] == 1 ? 'FABRIC ITEMS' : ($input['category'] == 2 ? 'ACCESSORIES ITEMS' : 'FABRIC & ACCESSORIES ITEMS');
         }
         return [
             'values' => $data,
-            'category' => $input['category'],
+            'category' => $input['category']??null,
             'report_name' => $report_name,
             'total_qty' => collect($data)->sum('qty') ?? 0,
         ];

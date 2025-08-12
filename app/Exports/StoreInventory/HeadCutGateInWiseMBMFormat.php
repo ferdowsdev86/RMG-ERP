@@ -17,9 +17,10 @@ use PhpOffice\PhpSpreadsheet\Cell\DefaultValueBinder;
 class HeadCutGateInWiseMBMFormat extends DefaultValueBinder implements FromView, WithHeadingRow, ShouldAutoSize, WithEvents,WithCustomValueBinder
 {
     use Exportable;
-    public function __construct($data)
+    public function __construct($data, $unitName)
     {
         $this->data = $data;
+        $this->unitName = $unitName;
     }
     public function bindValue(Cell $cell, $value)
     {
@@ -35,8 +36,9 @@ class HeadCutGateInWiseMBMFormat extends DefaultValueBinder implements FromView,
     public function view(): View
     {
         $export = $this->data;
+        $unitName = $this->unitName;
         
-        return view('store_inventory.export.head_cut_gate_in_wise_mbm_format', compact('export'));
+        return view('store_inventory.export.head_cut_gate_in_wise_mbm_format', compact('export', 'unitName'));
     }
 
     public function registerEvents(): array

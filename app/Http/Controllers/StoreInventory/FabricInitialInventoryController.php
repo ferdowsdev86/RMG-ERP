@@ -1600,10 +1600,13 @@ class FabricInitialInventoryController extends Controller
 
             $filename = $rolls_data->first()->first()->package . '-pkg-' . preg_replace('/[\/\\\\&$@#,.]/', '', $rolls_data->first()->first()->challan_no) . '-head-cut';
             $filename .= '.xlsx';
+            $unitName = optional(optional($rolls_data->first())->first())->unit_full_name;
+            // dd($unitName);
 
+            // $unitName = $rolls_data->first()->first()->unit_full_name;?
             // dd($rolls_data[0][0]);
             if (request()->has('format') && (int)request()->format == 1) {
-                return Excel::download(new HeadCutGateInWiseMBMFormat($rolls_data), $filename);
+                return Excel::download(new HeadCutGateInWiseMBMFormat($rolls_data, $unitName), $filename);
             }
 
             // dd($rolls_data);

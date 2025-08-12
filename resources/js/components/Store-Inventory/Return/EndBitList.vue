@@ -67,16 +67,26 @@
                                             <div class="row">
                                                 <div class="col-sm-2 pr-0 pb-0">
                                                     <div class="form-group has-float-label has-required capitalize">
-                                                        <v-select v-model="fields.category" :options="inventory_category" placeholder="Choose category..." id="category"></v-select>
+                                                        <v-select v-model="fields.category" :options="inventory_category" placeholder="Choose category..." id="category" @input="categoryChange"></v-select>
                                                         <label for="category">Category</label>
                                                     </div>
                                                 </div>
+                                                
+                                                <template v-if="fields.category == 'completed'">
+                                                    <div class="col-lg-1 pr-1" v-for="(type, i) in inventory_type" :key="i">
+                                                        <div class="custom-control custom-radio custom-radio-color-check">
+                                                            <input type="radio" class="custom-control-input bg-primary unit" :id="'type-'+i" v-model="fields.type" :value="type" >
+                                                            <label class="custom-control-label" :for="'type-'+i"> <p class="capitalize">{{ type }}</p></label>
+                                                        </div>
+                                                    </div>
+                                                </template>
+
                                                 <div v-if="fields.category == 'return'" class="col-4 text-center" >
                                                     <div class="row">
-                                                        <div class="col pr-1" v-for="(type, key) in inventory_type">
+                                                        <div class="col pr-1" v-for="(type, ii) in inventory_type" :key="ii">
                                                           <div class="custom-control custom-radio custom-radio-color-check text-center">
-                                                            <input type="radio" class="custom-control-input bg-primary unit" :id="'type-'+key" v-model="fields.type" :value="type" >
-                                                            <label class="custom-control-label" :for="'type-'+key"> <p class="capitalize">{{ type }}</p></label>
+                                                            <input type="radio" class="custom-control-input bg-primary unit" :id="'type-'+ii" v-model="fields.type" :value="type" >
+                                                            <label class="custom-control-label" :for="'type-'+ii"> <p class="capitalize">{{ type }}</p></label>
                                                           </div>
                                                         </div>
                                                     </div>
@@ -87,141 +97,245 @@
                                                         <label for="issueDate"> Return Date</label>
                                                     </div>
                                                 </div>
-                                                <div class="col-sm-2 pr-0 pb-0">
-                                                    
-                                                </div>
-                                                <div class="col-2 text-right pa-7">
+                                                <div class="col-2 text-right pa-7" v-if="fields.category != 'completed'">
                                                     <div class="submit-invoice invoice-save-btn pull-right">
                                                         <button type="button" class="btn btn-outline-success" @click="addEndBitSubmit()"> <i class="fa fa-save"></i>
-                                                            <span v-if="fields.category == 'return'">Return</span>
-                                                            <span v-else>Submit</span>
+                                                            <span>Submit</span>
                                                         </button>
                                                     </div>
                                                 </div>
                                             </div>
+                                            <template v-if="fields.category == 'completed'">
+                                                <div class="row">
+                                                    <div class="col-lg-2">
+                                                        <div class="form-group has-float-label has-required">
+                                                            <v-select v-model="fields.unit_id" :options="unitList" label="hr_unit_short_name" :reduce="unit=>unit.hr_unit_id" :id="'unit_id'" placeholder="Unit ..."></v-select>
+                                                            <label :for="'unit_id'">Unit</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-lg-2">
+                                                        <div class="form-group has-float-label has-required">
+                                                            <v-select v-model="fields.order" :filterable="false" :options="orderList" label="order_code" :reduce="(order) => order" @search="onOrderSearch" @input="onChangeOrd" placeholder="Search order No. ...">
+                                                            </v-select>
+                                                            <label>Order No</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-lg-3" v-if="parseFloat(order_clr_list.length) > 0">
+                                                        <div class="form-group has-float-label">
+                                                            <v-select v-model="fields.clr_id" :options="order_clr_list" label="clr_name" :reduce="(clr) => clr" id="filter-clr-id" placeholder="Select Color ..." append-to-body>
+                                                                <template slot="no-options">
+                                                                    Type to search color ...
+                                                                </template>
+                                                            </v-select>
+                                                            <label for="filter-clr-id">PO Color </label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-lg-3" v-if="parseFloat(style_clr_list.length) > 0">
+                                                        <div class="form-group has-float-label">
+                                                            <v-select v-model="fields.stl_clr_id" :options="style_clr_list" label="clr_name" :reduce="(clr) => clr" id="filter-stl-clr-id" placeholder="Select style Color ..." append-to-body>
+                                                                <template slot="no-options">
+                                                                    Type to search style color ...
+                                                                </template>
+                                                            </v-select>
+                                                            <label for="filter-stl-clr-id">Style Color </label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-lg-2">
+                                                        <button class="btn btn-sm btn-primary" @click="searchRoll">
+                                                            <i class="fa fa-search"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>    
+                                            </template>                                            
                                         </div>
                                     </div>
                                     <div class="panel panel-info border-panel mb-0">
-                                        <!-- <div class="panel-heading">
-                                            <div class="row">
-                                                <div class="col-4 text-center">
-                                                    
-                                                </div>
-                                                <div class="col-4 text-center" >
-                                                    
-                                                </div>
-                                                <div class="col-2 text-right pa-7">
-                                                    
-                                                </div>
-                                                
-                                            </div>
-                                        </div> -->
-                                        <div class="panel-body pa-5"> 
-                                            <div class="table-container" style="position: relative;">
-                                                <div class="fixed_making">
-                                                    <table class="table table-bordered table-hover table-fixed table-head table-fiexed-section " id="itemList">
-                                                        <thead class="top_fixed_area">
-                                                            <tr class="text-center active">
-                                                                <th style="vertical-align: middle;" width="2%"> 
-                                                                    <button class="btn btn-xs btn-outline-success" @click="addRow"><i class="ace-icon fa fa-plus"></i></button>
-                                                                </th>
-                                                                <th nowrap class="capitalize cursor-pointer text-center" width="30"> Sl </th>
-                                                                <th nowrap class="vertical-align" width="120">Roll </th>
-                                                                <th nowrap class="vertical-align" width="50">
-                                                                    <span v-if="fields.category == 'return'">Yds</span>
-                                                                    <span v-else>End Bits</span>
-                                                                </th>
-                                                                <th nowrap class="vertical-align" width="80">Sup&nbsp;Roll</th>
-                                                                <!-- <th nowrap class="vertical-align" width="50">Style</th> -->
-                                                                <th nowrap class="vertical-align" width="50">Order</th>
-                                                                <th nowrap class="vertical-align" width="50">Color</th>
-                                                                <!-- <th nowrap class="vertical-align" width="50">Article</th> -->
-                                                                <th nowrap class="vertical-align" width="50">Shrinkage</th>
-                                                                <th nowrap class="vertical-align" width="50">Shade</th>
-                                                                <!-- <th nowrap class="vertical-align" width="80">B/Width</th> -->
-                                                                <th nowrap class="vertical-align" width="80">A/Width</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody class="xyz-body">
-                                                            <template v-if="result.rolls && result.rolls.length > 0" v-for="(roll, k) in result.rolls">
-                                                                <tr>
-                                                                    <td>
-                                                                        <button class="btn btn-xs btn-outline-danger" @click="removeRow(k, roll)"><i class="ace-icon fa fa-trash"></i></button>
-                                                                    </td>
-                                                                    <td class="text-center" v-html="k+1"> </td>
-                                                                    <td class="text-center">
-                                                                        <vue-autosuggest
-                                                                            v-model="roll.roll_no"
-                                                                            :suggestions="filteredOptionsItem"
-                                                                            @focus="itemFocus(k)"
-                                                                            @input="onInputChange(roll, k)"
-                                                                            @selected="getItemSelected"
-                                                                            :get-suggestion-value="getItemValue"
-                                                                            :input-props="{id:'autosuggest__input', placeholder:'Roll No', class:'form-control', autofocus:'autofocus'}">
-                                                                            <div slot-scope="{suggestion}" style="display: flex; align-items: center;">
-                                                                              <div style="{ display: 'flex', color: 'navyblue'}">{{ suggestion.item.roll_no }}</div>
-                                                                            </div>
-                                                                        </vue-autosuggest>
-                                                                    </td>
-                                                                    <td class="text-center">
-                                                                        <input type="number" v-model="roll.qty" class="form-control">
-                                                                    </td>
-                                                                    <td class="text-center">{{ roll.sup_roll_no }}</td>
-                                                                    <!-- <td class="text-center">{{ roll.stl_no }}</td> -->
-                                                                    <td class="text-center">{{ roll.order_code }}</td>
-                                                                    <td class="text-center">{{ roll.clr_name }}</td>
-                                                                    <!-- <td class="text-center">{{ roll.art_name }}</td> -->
-                                                                    <td class="text-center">{{ roll.shrinkage_group }}</td>
-                                                                    <td class="text-center">{{ roll.shade }}</td>
-                                                                    <td class="text-center">{{ roll.act_width }}</td>
-                                                                </tr>
-                                                            </template>
-                                                            <template v-else>
-                                                                <tr>
-                                                                    <td colspan="7" class="text-center">No data found!</td>
-                                                                </tr>
-                                                            </template>
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                                
-                                            </div>
-                                            
-                                        </div>
-                                        
-                                    </div>
-                                </div>
-                                <div v-else class="panel panel-info border-panel mb-0">
-                                    <div class="panel-heading">
-                                        <div class="row">
-                                            <div class="col-4 text-center">
-                                                <b class="text-success">Rolls: {{ result.rolls.length }}, Yds:{{ result.info.qty }}</b>, 
-                                                <b class="text-red d-inline">Selected Rolls: {{ roll_ids.length }}, Yds:{{ total_selected_yds }}</b>
-                                            </div>
-                                            <div class="col-4 text-center" >
+                                        <template v-if="fields.category == 'completed'">
+                                            <div class="panel-heading">
                                                 <div class="row">
-                                                    <div class="col pr-1" v-for="(type, key) in inventory_type">
-                                                      <div class="custom-control custom-radio custom-radio-color-check text-center">
-                                                        <input type="radio" class="custom-control-input bg-primary unit" :id="'type-'+key" v-model="fields.type" :value="type" >
-                                                        <label class="custom-control-label" :for="'type-'+key"> <p class="capitalize">{{ type }}</p></label>
-                                                      </div>
+                                                    <div class="col-4 text-center">
+                                                        <b class="text-success">Rolls: {{ result.rolls.length }}, Yds:{{ result.info.qty }}</b>, 
+                                                        <b class="text-red d-inline">Selected Rolls: {{ roll_ids.length }}, Yds:{{ total_selected_yds }}</b>
+                                                    </div>
+                                                    <!-- <div class="col-4 text-center" >
+                                                        <div class="row">
+                                                            <div class="col pr-1" v-for="(type, key) in inventory_type">
+                                                            <div class="custom-control custom-radio custom-radio-color-check text-center">
+                                                                <input type="radio" class="custom-control-input bg-primary unit" :id="'type-'+key" v-model="fields.type" :value="type" >
+                                                                <label class="custom-control-label" :for="'type-'+key"> <p class="capitalize">{{ type }}</p></label>
+                                                            </div>
+                                                            </div>
+                                                        </div>
+                                                    </div> -->
+                                                    <div class="col-2 text-right pa-7">
+                                                        <div v-if="roll_ids.length > 0" class="form-group has-float-label has-required mb-0" style="margin-top: 2px;">
+                                                            <input type="date" class="form-control" id="issueDate" placeholder="Issue Date" v-model="fields.return_date" required>
+                                                            <label for="issueDate"> Return Date</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-2 text-right pa-7" v-if="fields.category == 'completed'">
+                                                        <div class="submit-invoice invoice-save-btn pull-right">
+                                                            <button type="button" class="btn btn-outline-success" @click="returnEndBitSubmit()"> <i class="fa fa-save"></i> Submit</button>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-2 text-right pa-7">
-                                                <div v-if="roll_ids.length > 0" class="form-group has-float-label has-required mb-0" style="margin-top: 2px;">
-                                                    <input type="date" class="form-control" id="issueDate" placeholder="Issue Date" v-model="fields.return_date" required>
-                                                    <label for="issueDate"> Return Date</label>
+                                            <div class="panel-body pa-5"> 
+                                                <div class="table-container" style="position: relative;">
+                                                    <div class="fixed_making">
+                                                        <table class="table table-bordered table-hover table-fixed table-head table-fiexed-section " id="itemList">
+                                                            <thead class="top_fixed_area">
+                                                                <tr class="text-center active">
+                                                                    <th nowrap class="capitalize cursor-pointer text-center" width="50">
+                                                                        <input type="checkbox" id="check_all" v-model="isCheckAll" style="width:20px; height: 20px;" @click="checkAll($event)">
+                                                                    </th>
+                                                                    <th nowrap class="vertical-align" width="120">Roll </th>
+                                                                    <th nowrap class="vertical-align" width="80">Sup&nbsp;Roll</th>
+                                                                    <th nowrap class="vertical-align" width="80">Style</th>
+                                                                    <th nowrap class="vertical-align" width="80">Order</th>
+                                                                    <th nowrap class="vertical-align" width="80">Color</th>
+                                                                    <th nowrap class="vertical-align" width="80">Article</th>
+                                                                    <th nowrap class="vertical-align" width="50">Shrinkage</th>
+                                                                    <th nowrap class="vertical-align" width="50">Shade</th>
+                                                                    <!-- <th nowrap class="vertical-align" width="80">B/Width</th> -->
+                                                                    <th nowrap class="vertical-align" width="80">A/Width</th>
+                                                                    <th nowrap class="vertical-align" width="50">Yds</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody class="xyz-body">
+                                                                <template v-if="result.rolls && result.rolls.length > 0">
+                                                                    <tr v-for="(roll, r) in result.rolls" :key="r">
+                                                                        <td class="text-center">
+                                                                            <input type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
+                                                                        </td>
+                                                                        <td class="text-center">{{ roll.roll_no }}</td>
+                                                                        <td class="text-center">{{ roll.sup_roll_no }}</td>
+                                                                        <td class="text-center">{{ roll.stl_no }}</td>
+                                                                        <td class="text-center">{{ roll.order_code }}</td>
+                                                                        <td class="text-center">{{ roll.clr_name }}</td>
+                                                                        <td class="text-center">{{ roll.art_name }}</td>
+                                                                        <td class="text-center">{{ roll.shrinkage_group }}</td>
+                                                                        <td class="text-center">{{ roll.shade }}</td>
+                                                                        <td class="text-center">{{ roll.act_width }}</td>
+                                                                        <td class="text-center">{{ roll.qty }}</td>
+                                                                    </tr>
+                                                                </template>
+                                                                <template v-else>
+                                                                    <tr>
+                                                                        <td colspan="10" class="text-center">No data found!</td>
+                                                                    </tr>
+                                                                </template>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
                                                 </div>
                                             </div>
-                                            <div class="col-2 text-right pa-7">
-                                                <div class="submit-invoice invoice-save-btn pull-right">
-                                                    <button type="button" class="btn btn-outline-success" @click="returnEndBitSubmit()"> <i class="fa fa-save"></i> Return</button>
+                                        </template>
+                                        <template v-else>
+                                            <div class="panel-body pa-5"> 
+                                                <div class="table-container" style="position: relative;">
+                                                    <div class="fixed_making">
+                                                        <table class="table table-bordered table-hover table-fixed table-head table-fiexed-section " id="itemList">
+                                                            <thead class="top_fixed_area">
+                                                                <tr class="text-center active">
+                                                                    <th style="vertical-align: middle;" width="2%"> 
+                                                                        <button class="btn btn-xs btn-outline-success" @click="addRow"><i class="ace-icon fa fa-plus"></i></button>
+                                                                    </th>
+                                                                    <th nowrap class="capitalize cursor-pointer text-center" width="30"> Sl </th>
+                                                                    <th nowrap class="vertical-align" width="120">Roll </th>
+                                                                    <th nowrap class="vertical-align" width="50">
+                                                                        <span v-if="fields.category == 'return'">Yds</span>
+                                                                        <span v-else>End Bits</span>
+                                                                    </th>
+                                                                    <th nowrap class="vertical-align" width="80">Sup&nbsp;Roll</th>
+                                                                    <!-- <th nowrap class="vertical-align" width="50">Style</th> -->
+                                                                    <th nowrap class="vertical-align" width="50">Order</th>
+                                                                    <th nowrap class="vertical-align" width="50">Color</th>
+                                                                    <!-- <th nowrap class="vertical-align" width="50">Article</th> -->
+                                                                    <th nowrap class="vertical-align" width="50">Shrinkage</th>
+                                                                    <th nowrap class="vertical-align" width="50">Shade</th>
+                                                                    <!-- <th nowrap class="vertical-align" width="80">B/Width</th> -->
+                                                                    <th nowrap class="vertical-align" width="80">A/Width</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody class="xyz-body">
+                                                                <template v-if="result.rolls && result.rolls.length > 0">
+                                                                    <tr v-for="(roll, k) in result.rolls" :key="k">
+                                                                        <td>
+                                                                            <button class="btn btn-xs btn-outline-danger" @click="removeRow(k, roll)"><i class="ace-icon fa fa-trash"></i></button>
+                                                                        </td>
+                                                                        <td class="text-center" v-html="k+1"> </td>
+                                                                        <td class="text-center">
+                                                                            <vue-autosuggest
+                                                                                v-model="roll.roll_no"
+                                                                                :suggestions="filteredOptionsItem"
+                                                                                @focus="itemFocus(k)"
+                                                                                @input="onInputChange(roll, k)"
+                                                                                @selected="getItemSelected"
+                                                                                :get-suggestion-value="getItemValue"
+                                                                                :input-props="{id:'autosuggest__input', placeholder:'Roll No', class:'form-control', autofocus:'autofocus'}">
+                                                                                <div slot-scope="{suggestion}" style="display: flex; align-items: center;">
+                                                                                <div style="{ display: 'flex', color: 'navyblue'}">{{ suggestion.item.roll_no }}</div>
+                                                                                </div>
+                                                                            </vue-autosuggest>
+                                                                        </td>
+                                                                        <td class="text-center">
+                                                                            <input type="number" v-model="roll.qty" class="form-control" :disabled="fields.category == 'completed'">
+                                                                        </td>
+                                                                        <td class="text-center">{{ roll.sup_roll_no }}</td>
+                                                                        <!-- <td class="text-center">{{ roll.stl_no }}</td> -->
+                                                                        <td class="text-center">{{ roll.order_code }}</td>
+                                                                        <td class="text-center">{{ roll.clr_name }}</td>
+                                                                        <!-- <td class="text-center">{{ roll.art_name }}</td> -->
+                                                                        <td class="text-center">{{ roll.shrinkage_group }}</td>
+                                                                        <td class="text-center">{{ roll.shade }}</td>
+                                                                        <td class="text-center">{{ roll.act_width }}</td>
+                                                                    </tr>
+                                                                </template>
+                                                                <template v-else>
+                                                                    <tr>
+                                                                        <td colspan="7" class="text-center">No data found!</td>
+                                                                    </tr>
+                                                                </template>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                                <div v-else>
+                                    <div class="panel-body pa-5">
+                                        <div class="panel-heading">
+                                            <div class="row">
+                                                <div class="col-4 text-center">
+                                                    <b class="text-success">Rolls: {{ result.rolls.length }}, Yds:{{ result.info.qty }}</b>, 
+                                                    <b class="text-red d-inline">Selected Rolls: {{ roll_ids.length }}, Yds:{{ total_selected_yds }}</b>
+                                                </div>
+                                                <div class="col-4 text-center" >
+                                                    <div class="row">
+                                                        <div class="col pr-1" v-for="(type, key) in inventory_type" :key="key">
+                                                            <div class="custom-control custom-radio custom-radio-color-check text-center">
+                                                                <input type="radio" class="custom-control-input bg-primary unit" :id="'type-'+key" v-model="fields.type" :value="type" >
+                                                                <label class="custom-control-label" :for="'type-'+key"> <p class="capitalize">{{ type }}</p></label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-2 text-right pa-7">
+                                                    <div v-if="roll_ids.length > 0" class="form-group has-float-label has-required mb-0" style="margin-top: 2px;">
+                                                        <input type="date" class="form-control" id="issueDate" placeholder="Issue Date" v-model="fields.return_date" required>
+                                                        <label for="issueDate"> Return Date</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-2 text-right pa-7">
+                                                    <div class="submit-invoice invoice-save-btn pull-right">
+                                                        <button type="button" class="btn btn-outline-success" @click="returnEndBitSubmit()"> <i class="fa fa-save"></i> Return</button>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
-                                    <div class="panel-body pa-5"> 
                                         <div class="table-container" style="position: relative;">
                                             <div class="fixed_making">
                                                 <table class="table table-bordered table-hover table-fixed table-head table-fiexed-section " id="itemList">
@@ -244,8 +358,8 @@
                                                         </tr>
                                                     </thead>
                                                     <tbody class="xyz-body">
-                                                        <template v-if="result.rolls && result.rolls.length > 0" v-for="(roll, r) in result.rolls">
-                                                            <tr>
+                                                        <template v-if="result.rolls && result.rolls.length > 0">
+                                                            <tr v-for="(roll, r) in result.rolls" :key="r">
                                                                 <td class="text-center">
                                                                     <input type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
                                                                 </td>
@@ -269,11 +383,8 @@
                                                     </tbody>
                                                 </table>
                                             </div>
-                                            
                                         </div>
-                                        
                                     </div>
-                                    
                                 </div>
                             </div>
                         </div>
@@ -310,6 +421,10 @@ export default {
             totalPages:'',
             options: {},
             roll_ids:[],
+            unitList: [],
+            orderList: [],
+            order_clr_list: [],
+            style_clr_list: [],
             isCheckAll: false,
             itemLoading: false,
             result:{
@@ -326,6 +441,13 @@ export default {
                 category: 'end bits',
                 type: 'stock',
                 return_date: null,
+                unit_id: "",
+                order_id: "",
+                style_id: "",
+                clr_id: "",
+                stl_clr_id: "",
+                article_id: "",
+                order: {},
             },
             dialogApproval: false,
             voicetext: "",
@@ -450,7 +572,7 @@ export default {
                 }
             ],
             // inventory_category:['return', 'end bits'],
-            inventory_category:['end bits'],
+            inventory_category:['end bits', 'completed'],
             inventory_type:['inventory', 'stock', 'leftover'],
             exports: {
                 csv: "",
@@ -491,6 +613,7 @@ export default {
     created() {
         // this.fields.unit_id = this.attributes.unit_id;
         this.fields.return_date = this.attributes.current_date;
+        this.unitList = this.attributes.unitList;
     },
     methods: {
         printPdf() {
@@ -580,7 +703,7 @@ export default {
         onClickCreate() {
             this.open_modal_type = 'create';
             this.result.rolls = [];
-            this.result.info = [];
+            // this.result.info = [];
             let emptyItem = JSON.parse(JSON.stringify(this.emptyItem));
             this.result.rolls.push(emptyItem)
             $("#right_modal_common").modal('show')
@@ -590,6 +713,7 @@ export default {
             this.result.info = row;
             this.itemLoading = true;
             $("#right_modal_common").modal('show');
+            console.log(row);
             await axios.get(this.url+'/store_inventory/cutting-end-bits-rolls', {
                 params: row
             })
@@ -606,34 +730,6 @@ export default {
             .finally(error => {
                 // 
             })
-        },
-        async returnEndBitSubmit(){
-            if(this.fields.return_date == null){
-                $.notify('return date can not be null!', 'error');
-                return;
-            }
-            let concent = confirm("Are you sure you want to return those roll?");
-            if (concent) {
-                $('.app-loader').show();
-                let data = {
-                    selected_roll_ids: this.roll_ids,
-                    rolls: this.result.rolls,
-                    fields: this.fields,
-                    row_info: this.result.info
-                };
-                await axios.post(this.url+'/store_inventory/cutting-end-bits-return', data)
-                .then(response => {
-                    $('.app-loader').hide();
-                    console.log(response.data)
-                    $.notify(response.data.message, response.data.type);
-                    if(response.data.type == 'success'){
-                        window.location.href = response.data.url;
-                    }
-                })
-                .finally(error => {
-                    $('.app-loader').hide(); 
-                })
-            }
         },
         onChangeRoll(event, roll){
             if (event.target.checked) {
@@ -679,12 +775,11 @@ export default {
             let code = roll.roll_no;
             if(code !== null && code.length > 3){
                axios.get(this.url+'/store_inventory/search-store-return-roll-autocomplete', {
-                    params: {code: code}
+                    params: {code: code, category: this.fields.category}
                 })
                 .then(response => {
                     if(response.data.type === 'success'){
                         this.getRolls = response.data.values;
-                        // console.log(response.data.value)
                     }else{
                         $.notify(response.data.message, response.data.type);
                     }
@@ -706,6 +801,9 @@ export default {
         getItemValue(suggestion) {
             let k = this.selectedKey;
             this.result.rolls[k] = suggestion.item;
+            if(this.fields.category == 'completed'){
+                this.result.rolls[k]['qty'] = this.result.rolls[k]['inv_qty'];
+            }
             this.addRow();
             return suggestion.item.roll_no;
 
@@ -718,6 +816,34 @@ export default {
         },
         onSelected(data) {
             
+        },
+        async returnEndBitSubmit(){
+            if(this.fields.return_date == null){
+                $.notify('return date can not be null!', 'error');
+                return;
+            }
+            let concent = confirm("Are you sure you want to return those roll?");
+            if (concent) {
+                $('.app-loader').show();
+                let data = {
+                    selected_roll_ids: this.roll_ids,
+                    rolls: this.result.rolls,
+                    fields: this.fields,
+                    row_info: this.result.info
+                };
+                await axios.post(this.url+'/store_inventory/cutting-end-bits-return', data)
+                .then(response => {
+                    $('.app-loader').hide();
+                    console.log(response.data)
+                    $.notify(response.data.message, response.data.type);
+                    if(response.data.type == 'success'){
+                        window.location.href = response.data.url;
+                    }
+                })
+                .finally(error => {
+                    $('.app-loader').hide(); 
+                })
+            }
         },
         async addEndBitSubmit(){
             if(this.fields.category == 'return' && this.fields.return_date == null){
@@ -743,6 +869,92 @@ export default {
                 .finally(error => {
                     $('.app-loader').hide(); 
                 })
+            }
+        },
+        onChangeOrd(){
+            this.order_clr_list = [];
+            this.style_clr_list = [];
+            let stl_id = this.fields.order.mr_style_stl_id;
+            axios.get('/merch/search/style-wise-color-info/'+stl_id).then((rsp) => {
+                //console.log(rsp);
+                if(rsp.data.po_colors.length > 0){
+                    this.order_clr_list = rsp.data.po_colors;
+                } else if(rsp.data.stl_colors.length > 0){
+                    this.style_clr_list = rsp.data.stl_colors;
+                }
+            })
+            .catch((error) => {
+                console.log(error);
+            });
+        },
+        onOrderSearch(search, loading) { 
+            if (search.length) {
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    loading(true);
+                    this.orderList = [];
+                    axios.get(`/merch/search/buyer-order-info-list?search_text=${search}`)
+                        .then((rsp) => {
+                            this.orderList = rsp.data;
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                }, 1000);
+            }
+        },
+        async searchRoll(){
+            this.itemLoading = true;
+            let srcItem = {
+                unit_id: this.fields.unit_id,
+                order_id: this.fields.order.order_id,
+                clr_id: this.fields.clr_id.clr_id
+            }
+
+            await axios.get(this.url+'/store_inventory/cutting-end-bits-rolls', {
+                params: srcItem
+            })
+            .then(rsp => {
+                console.log(rsp.data);
+                if(rsp.data.type === 'success'){
+                    this.roll_ids = [];
+                    this.result.rolls = rsp.data.values;
+                    this.itemLoading = false;
+                    let item_id = parseFloat(this.result.rolls.length) > 0 ? this.result.rolls[0]['item_id'] : '';
+                    let art_id = parseFloat(this.result.rolls.length) > 0 ? this.result.rolls[0]['art_id'] : '';
+                    let clr_id = parseFloat(this.result.rolls.length) > 0 ? this.result.rolls[0]['clr_id'] : '';
+                    let stl_no = parseFloat(this.result.rolls.length) > 0 ? this.result.rolls[0]['stl_no'] : '';
+                    console.log(item_id);
+                    if(item_id){
+                        this.result.info = {
+                            order_id: this.fields.order.order_id,
+                            buyer_id: this.fields.order.mr_buyer_b_id,
+                            order_no: this.fields.order.order_code,
+                            unit_id: this.fields.unit_id,
+                            item_id: item_id,
+                            stl_no: stl_no ?? this.fields.order.stl_no,
+                            clr_id: clr_id ?? this.fields.clr_id.clr_id,
+                            art_id: art_id ?? this.fields.clr_id.article
+                        }    
+                    }
+
+                    console.log(this.result.info);
+                }else{
+                    $.notify(rsp.data.message, rsp.data.type);
+                }
+            })
+            .finally(error => {
+                // 
+            })
+            console.log(srcItem);
+        },
+        categoryChange(){
+            this.result.rolls = [];
+            if(this.fields.category != 'completed'){                
+                this.addRow();
             }
         }
     },

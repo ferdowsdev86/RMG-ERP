@@ -17,6 +17,8 @@
                             >
                                 <i class="las la-print"></i>
                             </button>
+
+                            <a target="_blank" class="btn btn-sm btn-danger ml-3" :href="`/store_inventory/requisition/requisition-operation-slip-download/${dbdata.id}`"><i class="fa fa-file-pdf-o text-white"></i></a>
                         </div>
                     </div>
                     <div class="row" id="printArea">

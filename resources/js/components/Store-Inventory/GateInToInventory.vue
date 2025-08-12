@@ -1802,34 +1802,63 @@
                             <div class="row">
                                 <div class="col-lg-4">
                                     <div class="form-group has-float-label has-required">
-                                        <v-select v-model="orderChange.order" :filterable="false" :options="orderChange.order_list" label="order_code" :reduce="(order) => order" id="master_order_id" @search="onOrderSearch" @input="onChangeOrd" placeholder="Search order No. ...">
+                                        <v-select
+                                        v-model="orderChange.order"
+                                        :filterable="false"
+                                        :options="orderChange.order_list"
+                                        :getOptionLabel="option => option.order_code || ''"
+                                        :reduce="order => order"
+                                        id="master_order_id"
+                                        @search="onOrderSearch"
+                                        @input="onChangeOrd"
+                                        placeholder="Search order No. ..."
+                                        >
                                         </v-select>
                                         <label for="master_order_id">Order No.</label>
                                     </div>
                                 </div>
+
                                 <div class="col-lg-4">
                                     <div class="form-group has-float-label">
-                                        <v-select v-model="orderChange.clr_id" :options="order_clr_list" label="clr_name" :reduce="(clr) => clr" id="filter-clr-id" placeholder="Select Color ..." append-to-body>
-                                            <template slot="no-options">
-                                                Type to search color ...
-                                            </template>
+                                        <v-select
+                                        v-model="orderChange.clr_id"
+                                        :options="order_clr_list"
+                                        :getOptionLabel="option => option.clr_name || ''"
+                                        :reduce="clr => clr"
+                                        id="filter-clr-id"
+                                        placeholder="Select Color ..."
+                                        append-to-body
+                                        >
+                                        <template slot="no-options">
+                                            Type to search color ...
+                                        </template>
                                         </v-select>
-                                        <label for="filter-clr-id">PO Color </label>
+                                        <label for="filter-clr-id">PO Color</label>
                                     </div>
                                 </div>
+
                                 <div class="col-lg-4">
                                     <div class="form-group has-float-label">
-                                        <v-select v-model="orderChange.stl_clr_id" :options="style_clr_list" label="clr_name" :reduce="(clr) => clr" id="filter-stl-clr-id" placeholder="Select style Color ..." append-to-body>
-                                            <template slot="no-options">
-                                                Type to search style color ...
-                                            </template>
+                                        <v-select
+                                        v-model="orderChange.stl_clr_id"
+                                        :options="style_clr_list"
+                                        :getOptionLabel="option => option.clr_name || ''"
+                                        :reduce="clr => clr"
+                                        id="filter-stl-clr-id"
+                                        placeholder="Select style Color ..."
+                                        append-to-body
+                                        >
+                                        <template slot="no-options">
+                                            Type to search style color ...
+                                        </template>
                                         </v-select>
-                                        <label for="filter-stl-clr-id">Style Color </label>
+                                        <label for="filter-stl-clr-id">Style Color</label>
                                     </div>
                                 </div>
+
                             </div>
                         </div>
-                        <div class="modal-footer p-relative">
+                        <div class="modal-footer p-relative" style="z-index: 0;">
                             <button type="button" class="btn btn-success" @click="orderChangeSubmit" :disabled="orderChangeSubmitBtnDisabled">
                                 <i class="fa fa-spin fa-spinner" v-if="orderChangeSubmitBtnLoader"></i> Submit
                             </button>
@@ -2281,13 +2310,14 @@
                 })
         },
         mounted() {
-            new Tooltip(this.$refs.tooltipButton, {
-                placement: 'top',
-                trigger: 'hover focus',
-            });
-
-            // window.addEventListener('keydown', this.handleShortcut);
+            if (this.$refs.tooltipButton) {
+                new Tooltip(this.$refs.tooltipButton, {
+                    placement: 'top',
+                    trigger: 'hover focus',
+                });
+            }
         },
+
         // beforeUnmount() {
         //     window.removeEventListener('keydown', this.handleShortcut);
         // },
@@ -2455,8 +2485,8 @@
 
 
             onCategoryChange(event, data) {
-                alert('s');
-                console.log("Selected Category:", selectedValue);
+                // alert('s');
+                // console.log("Selected Category:", selectedValue);
             // Perform any action based on the selected category
             },
 
@@ -2464,8 +2494,8 @@
                 this.pageLoader = true;
                 axios.get(`/store_inventory/gate-in-to-inventory-attributes`)
                 .then((response) => {
-                    console.log(2);
-                    console.log(response.data);
+                    // console.log(2);
+                    // console.log(response.data);
                     if(response.data.type == 'success'){
                         this.attributes = response.data.values;
                         //console.log(this.attributes);
@@ -2953,18 +2983,21 @@
             onChangeOrd(){
                 this.order_clr_list = [];
                 this.style_clr_list = [];
-                let stl_id = this.orderChange.order.mr_style_stl_id;
-                axios.get('/merch/search/style-wise-color-info/'+stl_id).then((rsp) => {
-                    //console.log(rsp);
-                    if(rsp.data.po_colors.length > 0){
-                        this.order_clr_list = rsp.data.po_colors;
-                    } else if(rsp.data.stl_colors.length > 0){
-                        this.style_clr_list = rsp.data.stl_colors;
-                    }
-                })
-                .catch((error) => {
-                    console.log(error);
-                });
+                let stl_id = this.orderChange.order?.mr_style_stl_id;
+                if (stl_id != undefined) {
+                    axios.get('/merch/search/style-wise-color-info/'+stl_id).then((rsp) => {
+                        //console.log(rsp);
+                        if(rsp.data.po_colors.length > 0){
+                            this.order_clr_list = rsp.data.po_colors;
+                        } else if(rsp.data.stl_colors.length > 0){
+                            this.style_clr_list = rsp.data.stl_colors;
+                        }
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                    });
+                }
+                
             },
 
             onOrderSearch(search, loading) { 

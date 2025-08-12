@@ -109,6 +109,9 @@ Vue.component('pi-revision', require('./../components/Commercial/import/pi/Revis
 //import insurance submission
 Vue.component('import-insurance-submission', require('./../components/Commercial/import/insurance_submission/Index.vue').default);
 
+// import Fob exw shipment
+Vue.component('import-fob-exw-shipment', require('./../components/Commercial/import/calculate-fob-exw-shipment/Index.vue').default);
+
 Vue.component('apparel-invoice', require('./../components/Commercial/Bank/ApparelInvoice/Index.vue').default);
 Vue.component('factoring-discounting', require('./../components/Commercial/export/factoring-discounting/Index.vue').default);
 Vue.component('apparel-payment-release', require('./../components/Commercial/Bank/ApparelPaymentRelease/Index.vue').default);

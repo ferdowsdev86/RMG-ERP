@@ -50,10 +50,10 @@
                             @if($pIMaster->first()->pi_lc_portion > 0)
                                 {{ $pIMaster->first()->pi_lc_portion }}
                             @else
-                                {{ $pIMaster->first()->total_pi_value }}
+                                {{ $pIMaster->first()->total_pi_value + $pIMaster->first()->freight_charge }}
                             @endif
                         @else
-                            {{ $pIMaster->first()->total_pi_value??'' }}
+                            {{ $pIMaster->first()->total_pi_value + $pIMaster->first()->freight_charge ?? '' }}
                         @endif
                     </td>
 

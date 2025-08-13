@@ -1281,17 +1281,51 @@ class CutPlanController extends Controller
 
     public function markerStatementDelete(Request $request)
     {
-        // dd($request->all());
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
+            $updateInv = [];
             // get lay sheet
             $laySheet = Laysheet::where('cpms_id', $request->id)->first();
             if($laySheet != null){
                 $getRoll = LaysheetRoll::where('ls_id', $laySheet->id)->pluck('roll_no')->unique();
                 // get inventory
                 if(count($getRoll) > 0){
-                    DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $getRoll)->update(['laysheet_status'=>0, 'laysheet_remaining_qty'=>null]);
+                    $getRollLay = DB::table('mbm_production.laysheet_rolls')
+                        ->select('roll_no', DB::raw('SUM(used_qty) as used_yds'))
+                        ->where('ls_id', '!=', $laySheet->id)
+                        ->whereIn('roll_no', $getRoll)
+                        ->groupBy('roll_no')
+                        ->pluck('used_yds', 'roll_no');
+
+                    $getInv = DB::table('mbm_store_inventory.st_inventory')
+                        ->select('id', 'roll', 'qty', 'remaining_qty')
+                        ->whereIn('roll', $getRoll)
+                        ->get();
+                    foreach ($getInv as $key => $value) {
+                        $rollQty = $value->qty - $value->remaining_qty;
+                        $laySheetRemain = $rollQty - ($getRollLay[$value->roll]??0);
+                        if($laySheetRemain < 0) {
+                            $laySheetRemain = 0;
+                        }
+                        if($rollQty == $laySheetRemain) {
+                            $laySheetRemain = NULL;
+                        }
+                        $updateInv[] = [
+                            'data' => [
+                                'laysheet_status' => $laySheetRemain === NULL?0:1,
+                                'laysheet_remaining_qty' => $laySheetRemain,
+                            ],
+                            'keyval' => $value->id
+                        ];
+                    }
+                    if(count($updateInv) > 0) {
+                        (new QueryExtra)
+                        ->table('mbm_store_inventory.st_inventory')
+                        ->whereKey('id')
+                        ->bulkup($updateInv);
+                    }
+                    // DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $getRoll)->update(['laysheet_status'=>0, 'laysheet_remaining_qty'=>null]);
                     // delete lay sheet roll
                     LaysheetRoll::where('ls_id', $laySheet->id)->delete();
                 }
@@ -1303,7 +1337,7 @@ class CutPlanController extends Controller
             // get statement
             $getStatement = CutPlanMarkerStatement::findOrFail($request->id);
             $getStatement->delete();
-
+            
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Successfully deleted';
@@ -1311,6 +1345,7 @@ class CutPlanController extends Controller
             DB::rollBack();
             $data['message'] = $e->getMessage();
         }
+
         return response()->json($data);
     }
 

@@ -306,6 +306,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::group(['prefix' => 'requisition'], function () {
         Route::get('/requisition-pending', 'RequisitionPendingController@index');
         Route::resource('/requisition-operation', RequisitionController::class);
+        Route::get('/requisition-operation-slip-download/{id}', 'RequisitionController@downloadSlip');
         Route::post('/update-delivery-status', 'RequisitionController@deliveryStatusChange');
         Route::get('/filter_data', 'RequisitionController@filterData');
         Route::get('/stock-item-list', 'RequisitionController@orderStockItemList');
@@ -558,7 +559,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('search-store-return-roll-autocomplete', 'StoreReturnController@rollReturnSearch');
     //order
     Route::get('orders-roll-info', 'StoreReturnController@ordRolls');
-    Route::post('roll-relocation', 'StoreReturnController@rollRe');
+    Route::post('roll-relocation', 'StoreReturnController@rollRe');    
 });
 
 // direct issue

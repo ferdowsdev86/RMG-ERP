@@ -504,7 +504,7 @@ const router = new VueRouter({
     mode: "history",
     routes: [
         {
-            path: "?:report_type",
+            path: "/?:report_type",
             name: "filterStoreInventoryReport",
             component: Report,
             props: true,
@@ -761,8 +761,11 @@ export default {
             // console.log(this.fields.report_type == 'challan_monitoring' && this.fields.unit.length == 0);
             // alert(this.fields.category);
             if((this.fields.report_type == 'erp_issue_received' ||  this.fields.report_type == 'erp_received' || this.fields.report_type == 'erp_issue' || this.fields.report_type == 'erp_return') && this.fields.category == undefined){
-                flag = false;
-                message = 'Please select at least one Category.';
+                if(this.fields.report_type != 'erp_issue'){
+                    flag = false;
+                    message = 'Please select at least one Category.';
+                }
+                
             }
             if (this.fields.report_type == 'challan_monitoring' && this.fields.unit.length == 0) {
                 flag = false;

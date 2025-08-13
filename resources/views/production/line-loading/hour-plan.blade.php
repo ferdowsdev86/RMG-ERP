@@ -19,9 +19,7 @@
                 </li>
                 <li class="active">Line Loading Hour Plan</li>
                 <li class="top-nav-btn">
-                    @if (Auth::user()->hasRole('Super Admin') || Auth::user()->hasPermissionTo('Delete Production Plan'))
-                        <a class="btn btn-sm btn-danger text-white line-plan-delete mr-5"><i class="las la-trash"></i> Delete Plan</a>
-                    @endif
+                    <a class="btn btn-sm btn-info text-white line-plan-download mr-5"><i class="las la-download"></i>Download File Format</a>
                     <a class="btn btn-sm btn-success text-white line-file-upload"><i class="las la-file-excel"></i> Upload File</a>
                 </li>
             </ul><!-- /.breadcrumb -->
@@ -78,17 +76,17 @@
             
         </div><!-- /.page-content -->
         {{-- modal --}}
-        <div class="modal fade apps-modal" id="plan-delete-form" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+        <div class="modal fade apps-modal" id="plan-download-form" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
             <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content" style="max-height: 265px;width: 400px;left: 25%;top: 0px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;">
                     
                     <div class="panel">
                         <div class="panel-heading">
                             <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
-                            <h4 class="font-weight-bold text-left mt-2">Line loading Plan Delete</h4>
+                            <h4 class="font-weight-bold text-left mt-2">File Format Download</h4>
                         </div>
                         <div class="panel-body">
-                            <form class="form-horizontal needs-validation form" id="deleteProcess" method="post" enctype="multipart/form-data" novalidate="novalidate"> 
+                            <form class="form-horizontal needs-validation form" id="downloadProcess" method="post" enctype="multipart/form-data" novalidate="novalidate"> 
                                 {{ $csrf_token }}
                                 <div class="alert alert-danger alert-dismissible" role="alert" id="alert-section" style="display:none;"><button type="button" class="close text-black" data-dismiss="alert" aria-label="Close" style="top:0"><span aria-hidden="true">&times;</span></button> <p id="alert-message"></p></div>
                                 <div class="row justify-content-center">
@@ -110,8 +108,8 @@
                                         </div>
                                         
                                         <div class="form-group">
-                                            <button type="submit" class="btn btn-danger" id="delete" type="button">
-                                                <i class="fa fa-trash bigger-110"></i> Delete
+                                            <button type="submit" class="btn btn-primary" id="download" type="button">
+                                                <i class="fa fa-check bigger-110"></i> Download
                                             </button>
                                             
                                         </div> 
@@ -176,60 +174,58 @@
         $('#file-details').modal('show');
     });
 
-    $(document).on('click','.line-plan-delete', function(){
-        $('#plan-delete-form').modal('show');
+    $(document).on('click','.line-plan-download', function(){
+        $('#plan-download-form').modal('show');
     });
-    $('#deleteProcess').submit(function (e) {
+
+    $('#downloadProcess').submit(function (e) {
         e.preventDefault();
-        $("#alert-section").hide();
-        let formData = new FormData(this);
+        let params = $(this).serialize();
+
         $(".app-loader").show();
 
-        $.ajax({
-            type:'POST',
-            url: url+"/production-tracking/line-loading-hour-plan-delete",
-            data: formData,
-            contentType: false,
-            processData: false,
+        fetch(url + "/production-tracking/line-loading-hour-plan-download-template?" + params, {
+            method: 'GET',
             headers: {
                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            },
-            success: (response) => {
-                $(".app-loader").hide();
-                if(response.type === 'success'){
-                    $.notify(response.message, 'success');
-                    //location.reload();
-
-                    $('#plan-delete-form').modal('hide');
-                    document.getElementById('fileProcess').reset();
-                }else{
-                    $("#alert-message").html(response.message);
-                    $("#alert-section").show();
-                }
-            },
-            error: function (jqXHR, exception) {
-                var msg = '';
-                if (jqXHR.status === 0) {
-                    msg = 'Not connect.\n Verify Network.';
-                } else if (jqXHR.status == 404) {
-                    msg = 'Requested page not found. [404]';
-                } else if (jqXHR.status == 500) {
-                    msg = 'Internal Server Error [500].';
-                } else if (exception === 'parsererror') {
-                    msg = 'Requested JSON parse failed.';
-                } else if (exception === 'timeout') {
-                    msg = 'Time out error.';
-                } else if (exception === 'abort') {
-                    msg = 'Ajax request aborted.';
-                } else {
-                    msg = 'Uncaught Error.\n' + jqXHR.responseText;
-                }
-                $(".app-loader").hide();
-                $("#alert-message").html(msg);
-                $("#alert-section").show();
             }
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Network response was not ok');
+
+            // Extract filename from Content-Disposition header
+            const disposition = response.headers.get('Content-Disposition');
+            let filename = '';
+            if (disposition && disposition.indexOf('attachment') !== -1) {
+                const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+                const matches = filenameRegex.exec(disposition);
+                if (matches != null && matches[1]) { 
+                    filename = matches[1].replace(/['"]/g, '');
+                }
+            }
+
+            return response.blob().then(blob => ({ blob, filename }));
+        })
+        .then(({ blob, filename }) => {
+            $(".app-loader").hide();
+
+            let downloadUrl = window.URL.createObjectURL(blob);
+            let a = document.createElement('a');
+            a.href = downloadUrl;
+            a.download = filename || 'download.xlsx'; // fallback filename
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(downloadUrl);
+        })
+        .catch(error => {
+            $(".app-loader").hide();
+            $("#alert-message").html(error.message);
+            $("#alert-section").show();
         });
     });
+
+
     $('#fileProcess').submit(function(e) {
         e.preventDefault();
         $("#alert-section").hide();
@@ -299,8 +295,11 @@
         // Construct the final URL with parameters
         let finalUrl = url + '/production-tracking/line-loading-hour-plan?' + formData;
 
+        console.log(finalUrl);
+
         // Update the browser URL without reloading
         window.history.pushState(null, '', finalUrl);
+
 
         $.ajax({
             url: finalUrl,
@@ -309,6 +308,7 @@
                 'X-Requested-With': 'XMLHttpRequest'  // Marks as AJAX request
             },
             success: function(data) {
+                // console.log(data);
                 $('#planDataTable').html(data);
                 $(".app-loader").hide();
             },

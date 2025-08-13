@@ -1068,7 +1068,7 @@ class StoreReturnController extends Controller
         $data["unitList"] = DB::table("hr_unit")
             ->select("hr_unit_id", "hr_unit_short_name")
             ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
-            ->whereIn('hr_unit_id', [1,2,3,8])
+            // ->whereIn('hr_unit_id', [1,2,3,8])
             ->get();
         $data['current_date'] = date('Y-m-d');
         return view('store_inventory.return.end_bits_list', compact("data"));
@@ -1180,7 +1180,7 @@ class StoreReturnController extends Controller
         $data['type'] = 'error';
         try {
             $getRoll = DB::table('mbm_store_inventory.st_inventory as si')
-                ->select('si.id as inv_id','fcr.roll_no', 'fcr.sup_roll_no', 'o.order_code', 'fcr.shrinkage_group', 'fcr.shade', 'si.laysheet_remaining_qty as qty', 'si.order_id', 'si.clr_id', 'fcr.art_id', 'si.unit_id', 'fcr.act_width', 's.stl_no', 'a.art_name',
+                ->select('si.id as inv_id', 'si.item_id', 'fcr.roll_no', 'fcr.sup_roll_no', 'o.order_code', 'fcr.shrinkage_group', 'fcr.shade', 'si.laysheet_remaining_qty as qty', 'si.order_id', 'si.clr_id', 'fcr.art_id', 'si.unit_id', 'fcr.act_width', 's.stl_no', 'a.art_name',
                     DB::raw("CONCAT_WS(' ', c.clr_name, c.clr_addt_name) as clr_name"),
                 )
                 ->join('mbm_store_inventory.fabric_color_rolls as fcr', 'si.roll', 'fcr.roll_no')
@@ -1261,6 +1261,7 @@ class StoreReturnController extends Controller
                     'data' => ['remaining_qty' => $roll['qty'], 'roll_stage' => $rollStage],
                     'keyval' => $roll['inv_id'],
                 ];
+                //'laysheet_remaining_qty' => 0, updated by Md. Niamat Ullah Khan
             }
 
             $reqQty = collect($requestRolls)->sum('qty')??0;   
@@ -1442,7 +1443,7 @@ class StoreReturnController extends Controller
         try {
             $unitPermissions = auth()->user()->unit_permissions();
             $getRoll = DB::table('mbm_store_inventory.st_inventory as si')
-                ->select('si.id as inv_id', 'si.roll_stage', 'si.item_id', 'fcr.id as fab_id', 'fcr.gi_id','fcr.roll_no', 'fcr.sup_roll_no', 'fcr.shrinkage_group', 'fcr.shade', DB::raw("CASE WHEN si.laysheet_remaining_qty > 0 THEN si.laysheet_remaining_qty ELSE '0' END as qty"), 'si.order_id', 'si.clr_id', 'fcr.art_id', 'si.unit_id', 'fcr.act_width',
+                ->select('si.id as inv_id', 'si.roll_stage', 'si.item_id', 'fcr.id as fab_id', 'fcr.gi_id','fcr.roll_no', 'fcr.sup_roll_no', 'fcr.shrinkage_group', 'fcr.shade', 'si.qty as inv_qty', DB::raw("CASE WHEN si.laysheet_remaining_qty > 0 THEN si.laysheet_remaining_qty ELSE '0' END as qty"), 'si.order_id', 'si.clr_id', 'fcr.art_id', 'si.unit_id', 'fcr.act_width',
                     DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(si.unit_id, '-', si.order_id), '-', si.item_id), '-', si.clr_id), '-', IFNULL (fcr.art_id, '')) as unit_item_clr")
                 )
                 ->join('mbm_store_inventory.fabric_color_rolls as fcr', 'si.roll', 'fcr.roll_no')

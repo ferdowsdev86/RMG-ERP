@@ -175,6 +175,7 @@
                                             </td>
                                             <td>
                                                 {{ p.ref_po_no != null?p.ref_po_no:p.po_no }}
+                                                ({{ p.country }})
                                             </td>
                                             <td v-for="(size,j) in p.sizes" :key="i+'mark_'+j" class="text-center" :style="parseInt(size.qty) > 0 ? 'background:#cde4cd;' : ''">
                                                 <!-- {{ parseInt(size.qty) > 0 ? size.qty : '' }} -->

@@ -428,6 +428,13 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
     Route::post('insurance_submission_send','InsuranceSubmissionController@sendToFinance');
 });
 
+// Calculate Fob / EXW Shipment 
+
+Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import\FobExwShipment'], function () {
+    Route::get('calculate_fob_exw_shipment', 'CalculateFobExwShipmentController@index');    
+    Route::get('calculate_fob_exw_shipment_list','CalculateFobExwShipmentController@dataTable');
+});
+
 Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export'], function () {
 
     //bill of exchange

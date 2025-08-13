@@ -2,9 +2,10 @@
 
 namespace App\Console\Commands;
 
-use App\Services\ProductionTracking\DailyLineTargetSetupService;
-use DB;
+use App\Services\ProductionTracking\LineTargetSetupNPlanSyncService;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+use App\Services\ProductionTracking\DailyLineTargetSetupService;
 
 class DailyProdTargetCreate extends Command
 {
@@ -40,6 +41,8 @@ class DailyProdTargetCreate extends Command
     public function handle(DailyLineTargetSetupService $dailyLineTargetSetupService)
     {
         DB::table('error')->insert(['msg'=> 'daily production line target create job run time-'.date('Y-m-d H:i:s')]);
-        $dailyLineTargetSetupService->defaultLineTargetSetup();
+        // $dailyLineTargetSetupService->defaultLineTargetSetup();
+        $action = new LineTargetSetupNPlanSyncService();
+        return $action->handle();
     }
 }

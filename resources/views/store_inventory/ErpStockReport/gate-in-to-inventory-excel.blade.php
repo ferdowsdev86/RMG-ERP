@@ -1,0 +1,155 @@
+<style>
+    table,
+    th,
+    td {
+        border: 1px solid black;
+        border-collapse: collapse;
+    }
+</style>
+
+@if($attrs['prev_request']['category'] == 1)
+@php
+    $thStyle = 'vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;';
+    $tdStyle = 'border: 1px solid black; vertical-align: middle; background-color: #fde9d9;';
+@endphp
+
+<div class="row fs-10 m-0">
+    <div class="col-sm-12 table-responsive">
+        <table class="table table-bordered" style="width: 100%;" border="1">
+            <thead>
+                <tr class="text-center">
+                    <td colspan="12" style="text-align: center; font-weight: bold;">
+                        <h3>{{ $attrs['title'] }}</h3>
+                    </td>
+                </tr>
+                <tr class="text-center">
+                    @php
+                        $headers = [
+                            'Serial', 'Stock', 'Buyer', 'Mill', 'Order Unit', 'Order Code', 'Order Month', 'Other Year',
+                            'PCD', 'Ex Factory Date', 'Order Qty.', 'Color', 'Style', 'Article', 'PI', 'Gate In', 'Challan No',
+                            'Package', 'Item', 'UOM', 'Aging (days)', 'Incomplete Stock', 'Inventory Qty.', 'Stock Qty.',
+                            'Leftover Qty.', 'Receive Qty.', 'Issue Qty.', 'Receive Date', 'Claimed Yds.', 'Claimed Roll Count',
+                            'Pre Cost Unit Price'
+                        ];
+                    @endphp
+
+                    @foreach ($headers as $header)
+                        <th style="{{ $thStyle }}">{{ $header }}</th>
+                    @endforeach
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach ($data as $key => $row)
+                    @if (isset($row->details))
+                        @foreach ($row->details as $_key => $_data)
+                            @if ($_key == 0)
+                                <tr data-key="{{ $key }}_{{ $_key }}">
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ $_data->serial ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ $_data->stock_id ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: left;">{{ $_data->buyer ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: left;">{{ $_data->sup_name ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: left;">{{ $_data->unit ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: left;">{{ $_data->order_code ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->order_month ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->order_year ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->pcd ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->ex_factory_date ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->order_qty, 0, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->color ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->stl_no ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->art_name ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->pi_no ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->gate_in_code ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->challan_no ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->package ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->item_name ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">Yard</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->aging }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->incomplete_stock_qty, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->inventory_qty, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->stock_qty, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->leftover, 2, '.', ',') }}</td>
+                                    <td rowspan="{{ $row->issued_row_span }}" style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->receive, 2, '.', ',') }}</td>
+                                    <td rowspan="{{ $row->issued_row_span }}" style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->issue, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ $_data->receive_date }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->total_claimed_yds ?? 0, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->total_claimed_rolls ?? 0, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->precost_unit_price ?? 0, 2, '.', ',') }}</td>
+                                </tr>
+                            @else
+                                <tr data-key="{{ $key }}_{{ $_key }}">
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ $_data->serial ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ $_data->stock_id ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: left;">{{ $_data->buyer ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: left;">{{ $_data->sup_name ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: left;">{{ $_data->unit ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: left;">{{ $_data->order_code ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->order_month ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->order_year ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->pcd ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->ex_factory_date ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->order_qty, 0, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->color ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->stl_no ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->art_name ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->pi_no ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->gate_in_code ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->challan_no ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->package ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->item_name ?? '' }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">Yard</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->aging }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->incomplete_stock_qty, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->inventory_qty, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->stock_qty, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->leftover, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ $_data->receive_date }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->total_claimed_yds ?? 0, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->total_claimed_rolls ?? 0, 2, '.', ',') }}</td>
+                                    <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->precost_unit_price ?? 0, 2, '.', ',') }}</td>
+                                </tr>
+                            @endif
+                        @endforeach
+                    @else
+                        <tr>
+                            <td colspan="21" style="{{ $tdStyle }} font-weight:bold;">Total</td>
+                            <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
+                                {{ $attrs['prev_request']['has_incomplete'] == 'true' 
+                                && $row->incomplete_stock_qty 
+                                    ? number_format($row->incomplete_stock_qty, 0, '.', ',') 
+                                    : '' }}
+                            </th>
+                            <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
+                                {{ $attrs['prev_request']['has_inventory'] == 'true' && $row->inventory_qty ? number_format($row->inventory_qty, 0, '.', ',') : '' }}
+                            </th>
+                            <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
+                                {{ $attrs['prev_request']['has_stock'] == 'true' && $row->stock_qty ? number_format($row->stock_qty, 0, '.', ',') : '' }}
+                            </th>
+                            <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
+                                {{ $attrs['prev_request']['has_leftover'] == 'true' && $row->leftover ? number_format($row->leftover, 0, '.', ',') : '' }}
+                            </th>
+                            <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
+                                {{ $attrs['prev_request']['has_receive'] == 'true' && $row->receive ? number_format($row->receive, 0, '.', ',') : '' }}
+                            </th>
+                            <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
+                                {{ $attrs['prev_request']['has_issue'] == 'true' && $row->issue ? number_format($row->issue, 0, '.', ',') : '' }}
+                            </th>
+                            <th style="{{ $tdStyle }}">&nbsp;</th>
+                            <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
+                                {{ number_format($row->claimed_yds, 2, '.', ',') }}
+                            </th>
+                            <th style="{{ $tdStyle }} text-align:right; font-weight:bold;">
+                                {{ number_format($row->claimed_roll_count, 0, '.', ',') }}
+                            </th>
+                            <th style="{{ $tdStyle }}">&nbsp;</th>
+                        </tr>
+                    @endif
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@endif
+

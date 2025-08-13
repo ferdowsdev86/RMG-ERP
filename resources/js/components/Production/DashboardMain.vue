@@ -187,18 +187,22 @@
                                                     <th>Buyer</th>
                                                     <th>Target Qty</th>
                                                     <th>Ship Qty</th>
+                                                    <th>Early Ship Qty</th>
+                                                    <th>Late Ship Qty</th>
                                                     <th>Balance</th>
                                                     <th>Percentage</th>
                                                 </tr>
                                             </thead>
                                             <template v-if="shipmentTargetAcieveWeek.loader">
-                                                <tr><td colspan="5" class="text-center">...Loading</td></tr>
+                                                <tr><td colspan="7" class="text-center">...Loading</td></tr>
                                             </template>
                                             <template v-else>
                                                 <tr v-for="(buyer,i) in shipmentTargetAcieveWeek.data.buyers" :key="i" class="text-center">
                                                     <td>{{ buyer.b_name }}</td>
                                                     <td @click="shipmentTargetAcievePoData('week','target',buyer.b_id)" class="text-primary cursor-pointer">{{ buyer.target }}</td>
                                                     <td @click="shipmentTargetAcievePoData('week','shipped',buyer.b_id)" class="text-primary cursor-pointer">{{ buyer.shipped }}</td>
+                                                    <td @click="shipmentTargetAcievePoData('week','early_shipped',buyer.b_id)" class="text-primary cursor-pointer">{{ buyer.early_shipped }}</td>
+                                                    <td @click="shipmentTargetAcievePoData('week','late_shipped',buyer.b_id)" class="text-primary cursor-pointer">{{ buyer.late_shipped }}</td>
                                                     <td>{{ buyer.balance }}</td>
                                                     <td>{{ buyer.percentage }}%</td>
                                                 </tr>
@@ -206,6 +210,8 @@
                                                     <th>Total</th>
                                                     <th @click="shipmentTargetAcievePoData('week','target')" class="text-primary cursor-pointer">{{ shipmentTargetAcieveWeek.data.total_target }}</th>
                                                     <th @click="shipmentTargetAcievePoData('week','shipped')" class="text-primary cursor-pointer">{{ shipmentTargetAcieveWeek.data.total_shipped }}</th>
+                                                    <th @click="shipmentTargetAcievePoData('week','early_shipped')" class="text-primary cursor-pointer">{{ shipmentTargetAcieveWeek.data.total_early_shipped }}</th>
+                                                    <th @click="shipmentTargetAcievePoData('week','late_shipped')" class="text-primary cursor-pointer">{{ shipmentTargetAcieveWeek.data.total_late_shipped }}</th>
                                                     <th>{{ shipmentTargetAcieveWeek.data.total_balance }}</th>
                                                     <th>{{ shipmentTargetAcieveWeek.data.percentage }}%</th>
                                                 </tr>
@@ -356,19 +362,23 @@
                                                     <th>Buyer</th>
                                                     <th>Target Qty</th>
                                                     <th>Ship Qty</th>
+                                                    <th>Early Ship Qty</th>
+                                                    <th>Late Ship Qty</th>
                                                     <th>Balance</th>
                                                     <th>Percentage</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <template v-if="shipmentTargetAcieveMonth.loader">
-                                                    <tr><td colspan="5" class="text-center">...Loading</td></tr>
+                                                    <tr><td colspan="7" class="text-center">...Loading</td></tr>
                                                 </template>
                                                 <template v-else>
                                                     <tr v-for="(buyer,i) in shipmentTargetAcieveMonth.data.buyers" :key="i" class="text-center">
                                                         <td>{{ buyer.b_name }}</td>
                                                         <td @click="shipmentTargetAcievePoData('month','target',buyer.b_id)" class="text-primary cursor-pointer">{{ buyer.target }}</td>
                                                         <td @click="shipmentTargetAcievePoData('month','shipped',buyer.b_id)" class="text-primary cursor-pointer">{{ buyer.shipped }}</td>
+                                                        <td @click="shipmentTargetAcievePoData('month','early_shipped',buyer.b_id)" class="text-primary cursor-pointer">{{ buyer.early_shipped }}</td>
+                                                        <td @click="shipmentTargetAcievePoData('month','late_shipped',buyer.b_id)" class="text-primary cursor-pointer">{{ buyer.late_shipped }}</td>
                                                         <td>{{ buyer.balance }}</td>
                                                         <td>{{ buyer.percentage }}%</td>
                                                     </tr>
@@ -376,6 +386,8 @@
                                                         <th>Total</th>
                                                         <th @click="shipmentTargetAcievePoData('month','target')" class="text-primary cursor-pointer">{{ shipmentTargetAcieveMonth.data.total_target }}</th>
                                                         <th @click="shipmentTargetAcievePoData('month','shipped')" class="text-primary cursor-pointer">{{ shipmentTargetAcieveMonth.data.total_shipped }}</th>
+                                                        <th @click="shipmentTargetAcievePoData('month','early_shipped')" class="text-primary cursor-pointer">{{ shipmentTargetAcieveMonth.data.total_early_shipped }}</th>
+                                                        <th @click="shipmentTargetAcievePoData('month','late_shipped')" class="text-primary cursor-pointer">{{ shipmentTargetAcieveMonth.data.total_late_shipped }}</th>
                                                         <th>{{ shipmentTargetAcieveMonth.data.total_balance }}</th>
                                                         <th>{{ shipmentTargetAcieveMonth.data.percentage }}%</th>
                                                     </tr>
@@ -1408,7 +1420,7 @@
 
                             <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100 custom-modal-table mb-0 floor-wise production-dashboard-table-responsive">
                                 <thead>
-                                    <tr class="sticky-head">
+                                    <tr class="sticky-head text-center">
                                         <th class="bg-primary text-white">Sl</th>
                                         <th class="bg-primary text-white">Buyer</th>
                                         <th class="bg-primary text-white">Style</th>
@@ -1419,7 +1431,7 @@
                                         <th class="bg-primary text-white">PO Ex-Fty</th>
                                         <th class="bg-primary text-white">PO Qty</th>
 
-                                        <template v-if="shipmentPoData.category === 'shipped'">
+                                        <template v-if="['shipped','early_shipped','late_shipped'].includes(shipmentPoData.category)">
                                             <th class="bg-primary text-white">Shipped Qty</th>
                                             <th class="bg-primary text-white">Challan No</th>
                                         </template>
@@ -1429,13 +1441,13 @@
                                     <template v-if="Object.keys(shipmentPoData.values).length">
                                         <tr class="text-center">
                                             <th colspan="8" class="text-right">Total</th>
-                                            <th>{{(shipmentPoData.values[(shipmentPoData.category === 'target') ? 'target_po' : 'shipped_po']).reduce((total,{po_qty}) => parseInt(total)+parseInt(po_qty||0),0)}}</th>
-                                            <template v-if="shipmentPoData.category === 'shipped'">
-                                            <th>{{(shipmentPoData.values[(shipmentPoData.category === 'target') ? 'target_po' : 'shipped_po']).reduce((total,{shipped_qty}) => parseInt(total)+parseInt(shipped_qty||0),0)}}</th>
+                                            <th>{{(shipmentPoData.values[`${shipmentPoData.category}_po`]).reduce((total,{po_qty}) => parseInt(total)+parseInt(po_qty||0),0)}}</th>
+                                            <template v-if="['shipped','early_shipped','late_shipped'].includes(shipmentPoData.category)">
+                                            <th>{{(shipmentPoData.values[`${shipmentPoData.category}_po`]).reduce((total,{shipped_qty}) => parseInt(total)+parseInt(shipped_qty||0),0)}}</th>
                                             <th></th>
                                             </template>
                                         </tr>
-                                        <tr v-for="(po,i) in shipmentPoData.values[(shipmentPoData.category === 'target') ? 'target_po' : 'shipped_po']" :key="i">
+                                        <tr v-for="(po,i) in shipmentPoData.values[`${shipmentPoData.category}_po`]" :key="i">
                                             <td class="text-center">{{i+1}}</td>
                                             <td class="text-center">{{buyers.find(b => parseInt(b.b_id) === parseInt(po.buyer_id))?.b_shortname}}</td>
                                             <td class="text-left">{{po.stl_no}}</td>
@@ -1446,7 +1458,7 @@
                                             <td class="text-center">{{po.po_ex_fty}}</td>
                                             <td class="text-center">{{po.po_qty}}</td>
 
-                                            <template v-if="shipmentPoData.category === 'shipped'">
+                                            <template v-if="['shipped','early_shipped','late_shipped'].includes(shipmentPoData.category)">
                                                 <td class="text-center">{{po.shipped_qty}}</td>
                                                 <td class="text-center">{{po.challan_no}}</td>
                                             </template>

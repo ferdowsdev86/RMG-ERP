@@ -130,6 +130,9 @@ class ProfitLossReportController extends Controller
             ->whereIn('coa.account_group_id', $expense_groups_ids)
             ->whereNotIn('coa.code',array_merge($cost_coa_code,['5020159']))
             ->where([['coa.expense_show', 1]])
+            ->when(!empty($unit_id) && $unit_id==-1, function ($q) {
+                $q->where('coa.unit_id','<>',21);
+            })
             ->when(!empty($unit_id) && !in_array($unit_id,[-1,-2]), function ($query) use ($unit_id) {
                 $query->where(function($q) use ($unit_id) {
                     $q->whereNull('coa.unit_id')
@@ -177,6 +180,7 @@ class ProfitLossReportController extends Controller
             ")
             ->whereIn('ei.chart_of_account_id', $expense_ledger_ids)
             ->whereBetween('e.date', [$startDate, $endDate])
+            ->where('e.unit_id','<>',21)
             ->when(!empty($unit_id) && !in_array($unit_id,[-1,-2]), function ($query) use ($unit_id,$common_cost_centers) {
                 $query->where('e.unit_id', $unit_id)->whereNotIn('ei.cost_centre_id', $common_cost_centers);
             })
@@ -202,6 +206,7 @@ class ProfitLossReportController extends Controller
         // ->when($unit_id != -1,function($q){
         //     $q->whereIn('e.unit_id', [1,2,3,8,17]);
         // })
+        ->where('e.unit_id','<>',21)
         ->whereIn('c.account_group_id', [191,205,219,190,206])
         ->whereNotIn('ei.chart_of_account_id',$other_charge_ledger_ids)
         ->whereBetween('e.date', [$startDate, $endDate])
@@ -280,7 +285,7 @@ class ProfitLossReportController extends Controller
                 ->whereIn('ei.chart_of_account_id', $expense_ledger_ids)
                 ->whereIn('ei.cost_centre_id', $common_cost_centers)
                 ->whereBetween('e.date', [$startDate, $endDate])
-                ->where('ei.unit_id', '<>',10)
+                ->whereNotIn('ei.unit_id', [10,21])
                 ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
                 ->get()
                 ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");

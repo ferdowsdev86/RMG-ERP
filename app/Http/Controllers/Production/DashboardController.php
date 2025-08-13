@@ -4784,6 +4784,7 @@ class DashboardController extends Controller
                 'shipped' => $shipped,
                 'early_shipped' => $early_shipped,
                 'late_shipped' => $late_shipped,
+                'total_shipped' => $shipped+$early_shipped+$late_shipped,
                 'balance' => $balanced > 0 ? $balanced : 0,
                 'percentage' => $target > 0 ? round((($shipped+$early_shipped+$late_shipped)/$target)*100,2) : 0,
             ];
@@ -4799,6 +4800,7 @@ class DashboardController extends Controller
             'total_shipped' => $total_shipped,
             'total_early_shipped' => $total_early_shipped,
             'total_late_shipped' => $total_late_shipped,
+            'grand_total_shipped' => $total_shipped+$total_early_shipped+$total_late_shipped,
             'total_balance' =>$total_balance > 0 ? $total_balance : 0,
             'percentage' => $total_target > 0 ? round((($total_shipped+$total_early_shipped+$total_late_shipped)/$total_target)*100,2) : 0
         ];

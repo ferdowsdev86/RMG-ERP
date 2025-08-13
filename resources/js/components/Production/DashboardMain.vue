@@ -187,9 +187,10 @@
                                                     <th>Buyer</th>
                                                     <th>Target Qty</th>
                                                     <th>Ship Qty</th>
+                                                    <th>Balance</th>
                                                     <th>Early Ship Qty</th>
                                                     <th>Late Ship Qty</th>
-                                                    <th>Balance</th>
+                                                    <th>Total Ship Qty</th>
                                                     <th>Percentage</th>
                                                 </tr>
                                             </thead>
@@ -201,18 +202,20 @@
                                                     <td>{{ buyer.b_name }}</td>
                                                     <td @click="shipmentTargetAcievePoData('week','target',buyer.b_id)" class="text-primary cursor-pointer">{{ buyer.target }}</td>
                                                     <td @click="shipmentTargetAcievePoData('week','shipped',buyer.b_id)" class="text-primary cursor-pointer">{{ buyer.shipped }}</td>
+                                                    <td>{{ buyer.balance }}</td>
                                                     <td @click="shipmentTargetAcievePoData('week','early_shipped',buyer.b_id)" class="text-primary cursor-pointer">{{ buyer.early_shipped }}</td>
                                                     <td @click="shipmentTargetAcievePoData('week','late_shipped',buyer.b_id)" class="text-primary cursor-pointer">{{ buyer.late_shipped }}</td>
-                                                    <td>{{ buyer.balance }}</td>
+                                                    <td>{{ buyer.total_shipped }}</td>
                                                     <td>{{ buyer.percentage }}%</td>
                                                 </tr>
                                                 <tr class="text-center">
                                                     <th>Total</th>
                                                     <th @click="shipmentTargetAcievePoData('week','target')" class="text-primary cursor-pointer">{{ shipmentTargetAcieveWeek.data.total_target }}</th>
                                                     <th @click="shipmentTargetAcievePoData('week','shipped')" class="text-primary cursor-pointer">{{ shipmentTargetAcieveWeek.data.total_shipped }}</th>
+                                                    <th>{{ shipmentTargetAcieveWeek.data.total_balance }}</th>
                                                     <th @click="shipmentTargetAcievePoData('week','early_shipped')" class="text-primary cursor-pointer">{{ shipmentTargetAcieveWeek.data.total_early_shipped }}</th>
                                                     <th @click="shipmentTargetAcievePoData('week','late_shipped')" class="text-primary cursor-pointer">{{ shipmentTargetAcieveWeek.data.total_late_shipped }}</th>
-                                                    <th>{{ shipmentTargetAcieveWeek.data.total_balance }}</th>
+                                                    <th>{{ shipmentTargetAcieveWeek.data.grand_total_shipped }}</th>
                                                     <th>{{ shipmentTargetAcieveWeek.data.percentage }}%</th>
                                                 </tr>
                                             </template>
@@ -362,9 +365,10 @@
                                                     <th>Buyer</th>
                                                     <th>Target Qty</th>
                                                     <th>Ship Qty</th>
+                                                     <th>Balance</th>
                                                     <th>Early Ship Qty</th>
                                                     <th>Late Ship Qty</th>
-                                                    <th>Balance</th>
+                                                    <th>Total Ship Qty</th>
                                                     <th>Percentage</th>
                                                 </tr>
                                             </thead>
@@ -377,18 +381,22 @@
                                                         <td>{{ buyer.b_name }}</td>
                                                         <td @click="shipmentTargetAcievePoData('month','target',buyer.b_id)" class="text-primary cursor-pointer">{{ buyer.target }}</td>
                                                         <td @click="shipmentTargetAcievePoData('month','shipped',buyer.b_id)" class="text-primary cursor-pointer">{{ buyer.shipped }}</td>
+                                                        <td>{{ buyer.balance }}</td>
                                                         <td @click="shipmentTargetAcievePoData('month','early_shipped',buyer.b_id)" class="text-primary cursor-pointer">{{ buyer.early_shipped }}</td>
                                                         <td @click="shipmentTargetAcievePoData('month','late_shipped',buyer.b_id)" class="text-primary cursor-pointer">{{ buyer.late_shipped }}</td>
-                                                        <td>{{ buyer.balance }}</td>
+                                                        
+                                                        <td>{{ buyer.total_shipped }}</td>
                                                         <td>{{ buyer.percentage }}%</td>
                                                     </tr>
                                                     <tr class="text-center">
                                                         <th>Total</th>
                                                         <th @click="shipmentTargetAcievePoData('month','target')" class="text-primary cursor-pointer">{{ shipmentTargetAcieveMonth.data.total_target }}</th>
                                                         <th @click="shipmentTargetAcievePoData('month','shipped')" class="text-primary cursor-pointer">{{ shipmentTargetAcieveMonth.data.total_shipped }}</th>
+                                                        <th>{{ shipmentTargetAcieveMonth.data.total_balance }}</th>
                                                         <th @click="shipmentTargetAcievePoData('month','early_shipped')" class="text-primary cursor-pointer">{{ shipmentTargetAcieveMonth.data.total_early_shipped }}</th>
                                                         <th @click="shipmentTargetAcievePoData('month','late_shipped')" class="text-primary cursor-pointer">{{ shipmentTargetAcieveMonth.data.total_late_shipped }}</th>
-                                                        <th>{{ shipmentTargetAcieveMonth.data.total_balance }}</th>
+                                                        
+                                                        <th>{{ shipmentTargetAcieveMonth.data.grand_total_shipped }}</th>
                                                         <th>{{ shipmentTargetAcieveMonth.data.percentage }}%</th>
                                                     </tr>
                                                 </template>

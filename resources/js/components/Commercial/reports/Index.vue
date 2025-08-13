@@ -64,6 +64,7 @@
                                                 || fields.report_type === 'import_history'
                                                 || fields.report_type === 'import_delivery_not_done'
                                                 || fields.report_type === 'export_apparel_history'
+                                                || fields.report_type === 'import_acceptance_monitoring'
 
                                             "
                                             v-model="fields.file_no"
@@ -251,7 +252,7 @@
                                         ></v-select>
 
                                         <v-select
-                                            v-else-if="['import_monitoring','export_commercial_history','export_history','export_xbd_not_done','export_apparel_history','export_hub_monitoring','import_payment_monitoring','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring','import_bank_charge_monitoring'].includes(fields.report_type)"
+                                            v-else-if="['import_acceptance_monitoring','import_monitoring','export_commercial_history','export_history','export_xbd_not_done','export_apparel_history','export_hub_monitoring','import_payment_monitoring','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_prc','export_sms_and_photo_sample_history','export_elc_monitoring','import_bank_charge_monitoring'].includes(fields.report_type)"
                                             v-model="fields.bank" multiple
                                             :options="attributes.erp_banks"
                                             label="bank_name"
@@ -508,6 +509,7 @@
                                  || fields.report_type === 'export_vat_report'
                                  || fields.report_type === 'import_history'
                                  || fields.report_type === 'import_delivery_not_done'
+                                 || fields.report_type === 'import_acceptance_monitoring'
                                   "
                             >
                                 <v-select
@@ -555,6 +557,7 @@
                                 v-if="fields.report_type === 'import_monitoring' || fields.report_type === 'import_payment_monitoring'
                                 || fields.report_type === 'import_history'
                                 || fields.report_type === 'import_delivery_not_done'
+                                || fields.report_type === 'import_acceptance_monitoring'
                                 "
                             >
                                 <v-select
@@ -579,7 +582,7 @@
                                 <label for="shipping_company_id"> Shipping Company </label>
                             </div>
                             <div class="form-group has-float-label select-search-group"
-                                v-if="fields.report_type === 'import_monitoring'"
+                                v-if="['import_monitoring','import_acceptance_monitoring'].includes(fields.report_type)"
                             >
                                 <v-select
                                     v-model="fields.item"
@@ -655,8 +658,8 @@
 
                                 <label for="preference_criterion">Preference Criterion </label>
                             </div>
-                            <div class="form-group has-float-label select-search-group"  :class="!(['import_bank_charge_monitoring','import_payment_monitoring' ]).includes(fields.report_type) ? 'has-required' : ''"
-                            v-if="(['lcaf','lc','import_payment_monitoring','import_bank_charge_monitoring']).includes(fields.report_type)">
+                            <div class="form-group has-float-label select-search-group"  :class="!(['import_bank_charge_monitoring','import_payment_monitoring','import_acceptance_monitoring' ]).includes(fields.report_type) ? 'has-required' : ''"
+                            v-if="(['lcaf','lc','import_payment_monitoring','import_bank_charge_monitoring','import_acceptance_monitoring']).includes(fields.report_type)">
                                 <v-select
                                     v-model="fields.lc_no"
                                     :options="attributes.lc_no"
@@ -859,6 +862,7 @@
                                  && fields.report_type !== 'import_payment_monitoring'
                                  && fields.report_type !== 'import_export_performance'
                                  && fields.report_type !== 'export_apparel_history'
+                                 && fields.report_type !== 'import_acceptance_monitoring'
                                 "
                             >
                                 <div class="col">
@@ -1129,7 +1133,7 @@
                                     </div>
                                 </template>
                             </div>
-                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'import_payment_monitoring'">
+                            <div class="form-group has-float-label select-search-group" v-if="['import_payment_monitoring','import_acceptance_monitoring'].includes(fields.report_type)">
                                 <v-select v-model="import_dates_checked" multiple @input="setImportSearchDates"
                                     :options="import_search_dates" label="key"
                                     :reduce="
@@ -1139,7 +1143,7 @@
                                 ></v-select>
                                 <label for="dates">Dates</label>
                             </div>
-                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'import_payment_monitoring'">
+                            <div class="row mt-2" id="range-form" v-if="['import_payment_monitoring','import_acceptance_monitoring'].includes(fields.report_type)">
                                 <template v-for="(dates,i) in fields.import_search_dates">
                                     <div class="col-md-12" :key="i">
                                         <div class="row">
@@ -1598,6 +1602,7 @@ export default {
                 { key: "Budgeting And Forecasting", value: "budgeting_and_forcasting" },
                 { key: "Sales Contract Monitoring", value: "sales_contract_monitoring" },
                 { key: "File Wise Sales Contract Monitoring", value: "file_wise_sales_contract_monitoring" },
+               
                 { key: "Import History", value: "import_history" },
                 { key: "Import Monitoring", value: "import_monitoring" },
                 { key: "Import Delivery Not Done", value: "import_delivery_not_done" },
@@ -1605,6 +1610,7 @@ export default {
                 { key: "Import Payment Monitoring", value: "import_payment_monitoring" },
                 { key: "Import Bank Charge Monitoring", value: "import_bank_charge_monitoring" },
                 { key: "Import VAT Report", value: "import_vat_report" },
+                 { key: "Import Acceptance Monitoring", value: "import_acceptance_monitoring" },
                 { key: "Export VAT Report", value: "export_vat_report" },
                 // { key: "Import Bill Due Monitoring", value: "import_bill_due_monitoring" },
                 // { key: "Import Bill Due Summary", value: "import_bill_due_summary" },
@@ -2066,6 +2072,9 @@ export default {
                     { sl: 69, name: "epz" },
                     { sl: 70, name: "remrks" },
                 ];
+            } else if (this.fields.report_type === "import_acceptance_monitoring") {
+                this.columnSection = false;
+                this.supplierSection = false;
             } else if (this.fields.report_type === "import_bill_due_summary") {
                 this.columnSection = false;
                 this.supplierSection = true;

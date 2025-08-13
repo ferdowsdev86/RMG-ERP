@@ -4742,39 +4742,65 @@ class DashboardController extends Controller
             ->groupBy('pm.mr_buyer_b_id')
             ->get()
             ->keyBy('buyer_id');
+        $buyerEarlyShippedQty = DB::table('mbm_production.pr_challan_child as pc')
+            ->join('mbm_production.pr_challan_master as pm','pc.pr_challan_master_id','pm.id')
+            ->where('pm.challan_date','<',  $from_date)
+            ->where([['pm.unit_id', $unit_id],['pm.challan_type',0]])
+            ->whereIn('pc.po_id',$poIds)
+            ->selectRaw("pm.mr_buyer_b_id as buyer_id,SUM(pc.shift_qty) as shipped_qty")
+            ->groupBy('pm.mr_buyer_b_id')
+            ->get()
+            ->keyBy('buyer_id');
+        $buyerLateShippedQty = DB::table('mbm_production.pr_challan_child as pc')
+            ->join('mbm_production.pr_challan_master as pm','pc.pr_challan_master_id','pm.id')
+            ->where('pm.challan_date','>',  $to_date)
+            ->where([['pm.unit_id', $unit_id],['pm.challan_type',0]])
+            ->whereIn('pc.po_id',$poIds)
+            ->selectRaw("pm.mr_buyer_b_id as buyer_id,SUM(pc.shift_qty) as shipped_qty")
+            ->groupBy('pm.mr_buyer_b_id')
+            ->get()
+            ->keyBy('buyer_id');
 
         $buyers = DB::table('mr_buyer')->whereIn('b_id',$poList->pluck('buyer_id')->unique()->filter()->toArray())->pluck('b_name','b_id')->toArray();
         $buyerTargetQty = $poList->groupBy('buyer_id')->map(function($q){
             return $q->sum('po_qty');
         });
         $buyers_data = [];
-        $total_target = $total_shipped = $total_balance = $percentage = 0;
+        $total_target = $total_shipped = $total_early_shipped = $total_late_shipped =  $total_balance = $percentage = 0;
         foreach ($buyers as $b_id => $b_name) {
             $target = $buyerTargetQty[$b_id] ?? 0;
             $shipped = $buyerShippedQty[$b_id]->shipped_qty ?? 0;
-            $balanced = $target-$shipped;
+            $early_shipped = $buyerEarlyShippedQty[$b_id]->shipped_qty ?? 0;
+            $late_shipped = $buyerLateShippedQty[$b_id]->shipped_qty ?? 0;
+            $balanced = $target-($shipped+$early_shipped+$late_shipped);
             $total_target+=$target;
             $total_shipped+=$shipped;
+            $total_early_shipped+=$early_shipped;
+            $total_late_shipped+=$late_shipped;
             $buyer = [
                 'b_id' => $b_id,
                 'b_name' => $b_name,
                 'target' => $target,
                 'shipped' => $shipped,
-                'balance' => $balanced,
-                'percentage' => $target > 0 ? round(($shipped/$target)*100,2) : 0,
+                'early_shipped' => $early_shipped,
+                'late_shipped' => $late_shipped,
+                'balance' => $balanced > 0 ? $balanced : 0,
+                'percentage' => $target > 0 ? round((($shipped+$early_shipped+$late_shipped)/$target)*100,2) : 0,
             ];
             if($buyer['target'] > 0)
             {
                 $buyers_data[] = $buyer;
             }
         }
-
+        $total_balance = $total_target-($total_shipped+$total_early_shipped+$total_late_shipped);
         $data = [
             'buyers' => $buyers_data,
             'total_target' => $total_target,
             'total_shipped' => $total_shipped,
-            'total_balance' => $total_target-$total_shipped,
-            'percentage' => $total_target > 0 ? round(($total_shipped/$total_target)*100,2) : 0
+            'total_early_shipped' => $total_early_shipped,
+            'total_late_shipped' => $total_late_shipped,
+            'total_balance' =>$total_balance > 0 ? $total_balance : 0,
+            'percentage' => $total_target > 0 ? round((($total_shipped+$total_early_shipped+$total_late_shipped)/$total_target)*100,2) : 0
         ];
         return response()->json($data);
     }
@@ -4834,8 +4860,44 @@ class DashboardController extends Controller
             GROUP_CONCAT(pm.challan_no SEPARATOR ', ') AS challan_no")
             ->groupBy('pc.po_id')
             ->get();
+        $early_shipped_po = DB::table('mbm_production.pr_challan_child as pc')
+            ->join('mbm_production.pr_challan_master as pm','pc.pr_challan_master_id','pm.id')
+            ->join('mr_purchase_order as po','pc.po_id','po.po_id')
+            ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', 'o.order_id')
+            ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+            ->leftJoin('mr_country as c','po.po_delivery_country','c.cnt_id')
+            ->leftJoin('mr_material_color as cl','po.clr_id','cl.clr_id')
+            ->where('pm.challan_date', '<',$from_date)
+            ->where([['pm.unit_id', $unit_id],['pm.challan_type',0]])
+            ->whereIn('pc.po_id',$poIds)
+            ->when($b_id,function($q) use ($b_id){
+                $q->where('pm.mr_buyer_b_id',$b_id);
+            })
+            ->selectRaw("po.po_no,pm.mr_buyer_b_id as buyer_id,po.po_qty,po.po_ex_fty,o.order_code,s.stl_no,c.cnt_name,
+            (CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(cl.clr_name,' (',cl.clr_addt_name,')') ELSE cl.clr_name END) as clr_name,SUM(pc.shift_qty) as shipped_qty,
+            GROUP_CONCAT(pm.challan_no SEPARATOR ', ') AS challan_no")
+            ->groupBy('pc.po_id')
+            ->get();
+        $late_shipped_po = DB::table('mbm_production.pr_challan_child as pc')
+            ->join('mbm_production.pr_challan_master as pm','pc.pr_challan_master_id','pm.id')
+            ->join('mr_purchase_order as po','pc.po_id','po.po_id')
+            ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', 'o.order_id')
+            ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+            ->leftJoin('mr_country as c','po.po_delivery_country','c.cnt_id')
+            ->leftJoin('mr_material_color as cl','po.clr_id','cl.clr_id')
+            ->where('pm.challan_date', '>',$to_date)
+            ->where([['pm.unit_id', $unit_id],['pm.challan_type',0]])
+            ->whereIn('pc.po_id',$poIds)
+            ->when($b_id,function($q) use ($b_id){
+                $q->where('pm.mr_buyer_b_id',$b_id);
+            })
+            ->selectRaw("po.po_no,pm.mr_buyer_b_id as buyer_id,po.po_qty,po.po_ex_fty,o.order_code,s.stl_no,c.cnt_name,
+            (CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(cl.clr_name,' (',cl.clr_addt_name,')') ELSE cl.clr_name END) as clr_name,SUM(pc.shift_qty) as shipped_qty,
+            GROUP_CONCAT(pm.challan_no SEPARATOR ', ') AS challan_no")
+            ->groupBy('pc.po_id')
+            ->get();
 
-        return response()->json(compact('target_po','shipped_po'));
+        return response()->json(compact('target_po','shipped_po','early_shipped_po','late_shipped_po'));
 
     }
 }

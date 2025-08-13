@@ -92,7 +92,7 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
         $unit_id            = $request->unit_id;
         $startDate          = date('Y-m-01',strtotime($request->month_year));
         $endDate            = date('Y-m-t',strtotime($request->month_year));;
-        $revenue_coa_code   = [40113,40102,40103,40104,40105,40106,40107,40108,40109,40111,40112];//40110 will show next
+        $revenue_coa_code   = [40113,40102,40103,40104,40105,40106,40107,40108,40109,40111,40112,40115];//40110 will show next
         $cost_coa_code      = [5010101,5010104,5010105,5010106,5010107];
         $prev_month = date('Y-m-01',strtotime($request->month_year.' -1 month'));
 

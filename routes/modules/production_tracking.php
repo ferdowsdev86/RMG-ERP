@@ -180,10 +180,10 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
 
     $router->post('line-loading-plan-delete', 'LineLoadingPlanController@deletePlan');
 
-    // line loading hour plan
-    $router->resource('line-loading-hour-plan', 'LineLoadingHourPlanController');
-    $router->post('line-loading-hour-plan-import', 'LineLoadingHourPlanController@uploadNew');
-    $router->get('line-loading-hour-plan-download-template', 'LineLoadingHourPlanController@downloadPlanTemplate');
+    // line loading hour plan edge
+    $router->resource('line-loading-hour-plan-edge', 'LineLoadingHourPlanEdgeController');
+    $router->post('line-loading-hour-plan-edge-import', 'LineLoadingHourPlanEdgeController@uploadNew');
+    $router->get('line-loading-hour-plan-edge-download-template', 'LineLoadingHourPlanEdgeController@downloadPlanTemplate');
 
      //style po filter
     $router->get('get-style-po-list', 'CuttingProductionReportController@getStylePO');

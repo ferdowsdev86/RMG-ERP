@@ -1,5 +1,5 @@
 @extends('production.layout')
-@section('title', 'Line Loading Hour Plan')
+@section('title', 'Line Loading Hour Plan Edge')
 @section('main-content')
 @push('css')
     <style>
@@ -17,7 +17,7 @@
                     <i class="ace-icon fa fa-home home-icon"></i>
                     <a href="#">Production Tracking</a>
                 </li>
-                <li class="active">Line Loading Hour Plan</li>
+                <li class="active">Line Loading Hour Plan Edge</li>
                 <li class="top-nav-btn">
                     <a class="btn btn-sm btn-info text-white line-plan-download mr-5"><i class="las la-download"></i>Download File Format</a>
                     <a class="btn btn-sm btn-success text-white line-file-upload"><i class="las la-file-excel"></i> Upload File</a>
@@ -60,12 +60,12 @@
                     </div>
                     <div class="card ">
                         <div class="p-4 pb-2 border-bottom d-flex justify-content-between">
-                            <h4 class="card-title" style="margin-bottom: 0px;">Line Loading Hour Plan</h4>
+                            <h4 class="card-title" style="margin-bottom: 0px;">Line Loading Hour Plan Edge</h4>
                         </div>
                         <div class="card-body">
                             
                                 <div id="planDataTable">
-                                    @include('production.line-loading.partials.hour-plan-data')
+                                    @include('production.line-loading.partials.hour-plan-edge-data')
                                 </div>
                             
                         </div>
@@ -100,7 +100,7 @@
                                         </div>
 
                                         <div class="form-group has-float-label select-search-group has-required">
-                                            <input type="month" name="month" class="form-control" id="plan_month" required> 
+                                            <input type="month" name="month" class="form-control" id="plan_month" value="{{ request()->has('month') && !is_null(request()->month) ? request()->month : '' }}" required> 
                                             <label for="plan_month"> Plan Month </label>
                                             <div class="invalid-feedback">
                                               Please select a month!
@@ -129,7 +129,7 @@
                     <div class="panel">
                         <div class="panel-heading">
                             <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
-                            <h4 class="font-weight-bold text-left mt-2">Line loading Hour Plan File Upload</h4>
+                            <h4 class="font-weight-bold text-left mt-2">Line loading Hour Plan Edge File Upload</h4>
                         </div>
                         <div class="panel-body">
                             <form class="form-horizontal needs-validation form" id="fileProcess" method="post" enctype="multipart/form-data" novalidate="novalidate"> 
@@ -184,7 +184,7 @@
 
         $(".app-loader").show();
 
-        fetch(url + "/production-tracking/line-loading-hour-plan-download-template?" + params, {
+        fetch(url + "/production-tracking/line-loading-hour-plan-edge-download-template?" + params, {
             method: 'GET',
             headers: {
                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -233,7 +233,7 @@
         $(".app-loader").show();
         $.ajax({
             type:'POST',
-            url: url+"/production-tracking/line-loading-hour-plan-import",
+            url: url+"/production-tracking/line-loading-hour-plan-edge-import",
             data: formData,
             contentType: false,
             processData: false,
@@ -293,7 +293,7 @@
         $(".app-loader").show();
 
         // Construct the final URL with parameters
-        let finalUrl = url + '/production-tracking/line-loading-hour-plan?' + formData;
+        let finalUrl = url + '/production-tracking/line-loading-hour-plan-edge?' + formData;
 
         console.log(finalUrl);
 

@@ -13,6 +13,13 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td colspan="2"><b>Sheet: </b> {{ $export['inspection_data'][0]->wash_type == 0 ? 'All Cotton & Spandex' : 'Bi-Stretch' }}</td>
             <td colspan="3" style="border: solid;"><b>Min Shrinkage Length(X):</b></td>
             <td style="border: solid;"><b>{{ $export['inspection_data']->min('avg_shrinkage_length') }}</b></td>
+            @if($export['inspection_data'][0]->unit_id == 3)
+                <td>
+                    <p>Doc ID:AQL-FAB/06-01/20</p>
+                    <p>Version# 1</p>
+                    <p>Date of Issue: 1st JAN,2020</p>
+                </td>
+            @endif
         </tr>
         <tr>
             <td colspan="10"><b>Fabric Shade &amp; Shrinkage Report</b></td>
@@ -106,7 +113,12 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
             <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
             @endforeach
-            <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
+            @if($export['inspection_data'][0]->unit_id == 3)
+                <!-- <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td> -->
+            @else
+                <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
+            @endif
+            <!-- <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td> -->
             {{-- <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
             <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td>
             <td style="border: solid; text-align: center;"><b>{{ ++$serial }}</b></td> --}}
@@ -114,7 +126,11 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         </tr>
         <tr>
             <td rowspan="2" colspan="8" style="border: solid; text-align: center;"><b>STORE</b></td>
-            <td rowspan="2" style="border: solid;"><b>CUTTING</b></td>
+            @if($export['inspection_data'][0]->unit_id == 3)
+                <td rowspan="2" style="border: solid;"><b>SUPPLIER</b></td>
+            @else
+                <td rowspan="2" style="border: solid;"><b>CUTTING</b></td>
+            @endif
             <td rowspan="2" colspan="2" style="border: solid; text-align: center;"><b>STORE</b></td>
             @foreach (range(1, $no_of_wash) as $i )
             <td colspan="8" style="border: solid; text-align: center;"><b>QUALITY</b></td>
@@ -163,9 +179,11 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td style="border: solid;"><b>Shrinkage Group</b></td>
             <td style="border: solid;"><b>Shade</b></td>
             <td style="border: solid;"><b>Pattern</b></td>
-            <td style="border: solid;"><b>Consignment</b></td>
-            @if (isset($export['inspection_data'][0]->bin_name))
-            <td style="border: solid;"><b>Bin No</b></td>
+            @if($export['inspection_data'][0]->unit_id != 3)
+                <td style="border: solid;"><b>Consignment</b></td>
+                @if (isset($export['inspection_data'][0]->bin_name))
+                <td style="border: solid;"><b>Bin No</b></td>
+                @endif
             @endif
             <td style="border: solid;"><b>Remarks</b></td>
 
@@ -206,9 +224,11 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td style="border: solid;"><b>{{ $row->shrinkage_group }}</b></td>
             <td style="border: solid;"><b>{{ $row->shade }}</b></td>
             <td style="border: solid;"><b></b></td>
-            <td style="border: solid;"><b>{{ $row->package }}</b></td>
-            @if (isset($row->bin_name))
-            <td style="border: solid;"><b>{{ $row->bin_name }}</b></td>
+            @if($export['inspection_data'][0]->unit_id != 3)
+                <td style="border: solid;"><b>{{ $row->package }}</b></td>
+                @if (isset($row->bin_name))
+                <td style="border: solid;"><b>{{ $row->bin_name }}</b></td>
+                @endif
             @endif
             <td style="border: solid;"><b>{{ $row->remarks }}</b></td>
         </tr>

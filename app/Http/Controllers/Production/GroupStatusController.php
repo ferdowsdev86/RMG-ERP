@@ -2368,12 +2368,11 @@ class GroupStatusController extends Controller
         }
     }
 
-    public function otDetailsData(Request $request)
+    /*public function otDetailsData(Request $request)
     {
         $data['type'] = 'error';
         $type = $request->type;
         $input = json_decode($request->fields);
-        // dd($input);
         try {
             $params = [];
             $params['date'] = $input->report_date;
@@ -2430,6 +2429,69 @@ class GroupStatusController extends Controller
                 'avg_ot' => collect($results)->avg('avg_ot')
             ]
         ];
+    }*/
+
+    public function otDetailsData(Request $request)
+    {
+        $data['type'] = 'error';
+        $type = $request->type;
+        $input = json_decode($request->fields);
+        
+        try {
+            $params = [];
+            $params['date'] = date('Y-m-d', strtotime($input->report_date));
+            $params['startDate'] = date('Y-m-01', strtotime($input->report_date));
+            $params['endDate'] = $params['date'];
+            $params['unit'] = $input->unit;
+            $params['type'] = $type;
+            $otData = [];
+            $units = [1 => 'mbm', 2 => 'ceil', 3 => 'aql', 8 => 'cew'];
+
+            foreach ($units as $unitId => $unitName) {
+                if (in_array($unitId, $params['unit'])) {
+                    $otData[$unitName] = $this->getOtData($unitId, $params);
+                }
+            }
+
+            $data['type'] = 'success';
+            $data['values'] = $otData;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+
+        return response()->json($data);
     }
+
+    public function getOtData($unitId, $params)
+    {
+        $tableName = get_att_table($unitId);
+
+        $query = DB::table($tableName . ' as m')
+            ->selectRaw('
+                in_date,
+                SUM(m.ot_hour) as ot_hour,
+                AVG(CASE WHEN b.as_ot = 1 THEN m.ot_hour ELSE 0 END) as avg_ot,
+                SUM(CASE WHEN b.as_ot = 1 THEN 1 ELSE 0 END) as ot_emp
+            ')
+            ->leftJoin('hr_as_basic_info as b', 'm.as_id', '=', 'b.as_id')
+            ->where('b.as_ot', 1);
+
+        if ($params['type'] == 'day') {
+            $query->where('in_date', $params['date']);
+        } else {
+            $query->whereBetween('in_date', [$params['startDate'], $params['endDate']]);
+        }
+
+        $results = $query->groupBy('in_date')->get();
+        return [
+            'data' => $results,
+            'summary' => [
+                'emp' => $results->sum('ot_emp'),
+                'ot_hour' => $results->sum('ot_hour'),
+                'avg_ot' => $results->avg('avg_ot')
+            ]
+        ];
+    }
+
 
 }

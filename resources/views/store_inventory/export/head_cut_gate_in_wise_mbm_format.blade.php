@@ -1,7 +1,7 @@
 <table>
     <thead>
         <tr>
-            <th colspan="10" style="text-align: center; font-size:larger"><b>{{ $export[0][0]->unit_full_name }}</b></th>
+            <th colspan="10" style="text-align: center; font-size:larger"><b>{{ $unitName }}</b></th>
         </tr>
         <tr>
             <th colspan="10" style="text-align: center; font-size:large"><b>Fabric Inventory &amp; Inspection Status</b></th>

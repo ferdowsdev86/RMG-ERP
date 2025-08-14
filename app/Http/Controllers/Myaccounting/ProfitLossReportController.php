@@ -45,7 +45,7 @@ class ProfitLossReportController extends Controller
         $sub_unit_id        = isset($request->sub_unit_id) ? $request->sub_unit_id : null;
         $startDate          = $request->from_date;
         $endDate            = $request->to_date;
-        $revenue_coa_code   = [40113,40102,40103,40104,40105,40106,40107,40108,40109,40111,40112];//40110 will show next
+        $revenue_coa_code   = [40113,40102,40103,40104,40105,40106,40107,40108,40109,40111,40112,40115];//40110 will show next
         $cost_coa_code      = [5010101,5010104,5010105,5010106,5010107];
         $wash_unit_ids      = [8,17];//8=CEW1,17=CEW2
 
@@ -130,6 +130,9 @@ class ProfitLossReportController extends Controller
             ->whereIn('coa.account_group_id', $expense_groups_ids)
             ->whereNotIn('coa.code',array_merge($cost_coa_code,['5020159']))
             ->where([['coa.expense_show', 1]])
+            ->when(!empty($unit_id) && $unit_id==-1, function ($q) {
+                $q->where('coa.unit_id','<>',21);
+            })
             ->when(!empty($unit_id) && !in_array($unit_id,[-1,-2]), function ($query) use ($unit_id) {
                 $query->where(function($q) use ($unit_id) {
                     $q->whereNull('coa.unit_id')
@@ -177,6 +180,7 @@ class ProfitLossReportController extends Controller
             ")
             ->whereIn('ei.chart_of_account_id', $expense_ledger_ids)
             ->whereBetween('e.date', [$startDate, $endDate])
+            ->where('e.unit_id','<>',21)
             ->when(!empty($unit_id) && !in_array($unit_id,[-1,-2]), function ($query) use ($unit_id,$common_cost_centers) {
                 $query->where('e.unit_id', $unit_id)->whereNotIn('ei.cost_centre_id', $common_cost_centers);
             })
@@ -202,6 +206,7 @@ class ProfitLossReportController extends Controller
         // ->when($unit_id != -1,function($q){
         //     $q->whereIn('e.unit_id', [1,2,3,8,17]);
         // })
+        ->where('e.unit_id','<>',21)
         ->whereIn('c.account_group_id', [191,205,219,190,206])
         ->whereNotIn('ei.chart_of_account_id',$other_charge_ledger_ids)
         ->whereBetween('e.date', [$startDate, $endDate])
@@ -280,7 +285,7 @@ class ProfitLossReportController extends Controller
                 ->whereIn('ei.chart_of_account_id', $expense_ledger_ids)
                 ->whereIn('ei.cost_centre_id', $common_cost_centers)
                 ->whereBetween('e.date', [$startDate, $endDate])
-                ->where('ei.unit_id', '<>',10)
+                ->whereNotIn('ei.unit_id', [10,21])
                 ->groupByRaw("ei.chart_of_account_id, DATE_FORMAT(e.date, '%b-%y')")
                 ->get()
                 ->keyBy(fn ($transaction) => "{$transaction->id}-{$transaction->month}");
@@ -916,7 +921,6 @@ class ProfitLossReportController extends Controller
         if(isset($request->pdf) && $request->pdf == 'download')
         {
             $filename = 'Actual-Profit-And-Loss-Details-Report-' . date('Y-m-d') . '.pdf';
-
             $data['unit'] = Unit::find(!in_array($unit_id,[-1,-2]) ? $unit_id : ($unit_id == -2 ? 8 : 1));
             $pdf = PDF::loadView('accounting.backend.pages.reports.monthly-budget.pdf', compact('data'));
             return $pdf->download($filename);

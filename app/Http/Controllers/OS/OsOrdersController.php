@@ -462,6 +462,11 @@ class OsOrdersController extends Controller
                 $mrOrd = $getMrOrds[$ord['order_id']];
                 $osQty = $mrOrd->os_qty+$ord['os_order_qty'];
                 $osStatus = $osQty >= $mrOrd->order_qty?1:2;
+                if($osQty > $mrOrd->order_qty) {
+                    $data['message'] = $ord['order_code'].' order qty '.$mrOrd->order_qty.' exists OS qty'.$osQty;
+                    DB::rollback();
+                    return $data;
+                }
                 $updateMrOrd[] = [
                     'data' => [
                         'os_status' =>  $osStatus,
@@ -797,8 +802,10 @@ class OsOrdersController extends Controller
                 ->where('order_id', $ordInfo['mr_order_id'])
                 ->value('order_qty') ?? 0;
 
-            $osStatus = $osOrderQty === 0 ? 0 : ($osOrderQty != $mrOrderQty ? 2 : 1);
-
+            $osStatus = $osOrderQty === 0 ? 0 : ($osOrderQty < $mrOrderQty ? 2 : 1);
+            if($osOrderQty > $mrOrderQty) {
+                return $this->response->jsonRespond([], $ordInfo['os_order_code']. ' order qty '.$mrOrderQty.' exists OS qty'.$osOrderQty, 'error', 500);
+            }
             DB::table('mr_order_entry')
                 ->where('order_id', $ordInfo['mr_order_id'])
                 ->update(['os_status' => $osStatus, 'os_qty' => $osOrderQty]);

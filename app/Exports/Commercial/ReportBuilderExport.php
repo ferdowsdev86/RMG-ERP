@@ -62,6 +62,9 @@ class ReportBuilderExport implements FromView, WithHeadingRow, ShouldAutoSize, W
             }else if($fields['input']['report_type'] == 'erp_oracle_export_monitoring'){
                 $fields['data']['master'] = collect($fields['data']['master'])->chunk(200);
                 return view('commercial.reports.erp_oracle_export_monitoring', $fields);
+            }else if($fields['input']['report_type'] == 'import_acceptance_monitoring'){
+                $fields['data'] = collect($fields['data'])->chunk(500);
+                return view('commercial.reports.import_acceptance_monitoring', $fields);
             }else{
                 return view('commercial.reports.builder-excel',$fields);
             }

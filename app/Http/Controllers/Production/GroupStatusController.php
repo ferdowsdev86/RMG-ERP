@@ -421,6 +421,7 @@ class GroupStatusController extends Controller
 
                 $achieveOtList = collect();
                 $achieveEmpTotal = 0;
+                $achieveOtTotal = 0;
 
                 // Loop over all dates in achieveLookup that match this unit
                 foreach ($achieveLookup as $key => $att) {
@@ -431,6 +432,7 @@ class GroupStatusController extends Controller
                             $achieveOtList->push($att->avg_ot);
                         }
                         $achieveEmpTotal += $att->ot_emp ?? 0;
+                        $achieveOtTotal += $att->ot_hour ?? 0;
                     }
                 }
 
@@ -438,13 +440,15 @@ class GroupStatusController extends Controller
                     'avg_plan_avg_ot'      => $avgPlanOtList->count()
                         ? round($avgPlanOtList->avg(), 2)
                         : 0,
-                    'avg_achieve_avg_ot'   => $achieveOtList->count()
-                        ? round($achieveOtList->avg(), 2)
-                        : 0,
+                    // 'avg_achieve_avg_ot'   => $achieveOtList->count()
+                    //     ? round($achieveOtList->avg(), 2)
+                    //     : 0,
+                    'avg_achieve_avg_ot'   => round($achieveOtTotal/$achieveEmpTotal, 2),
                     'total_achieve_ot_emp' => $achieveEmpTotal,
+                    'total_achieve_ot_hour' => $achieveOtTotal,
                 ];
             }
-            // dd($achieveLookup, $getOtMtdUnitWise[2]);
+            // dd($getOtMtdUnitWise[2]);
             /*$getOtMtdUnitWise = collect($getOtPlan)
                 ->groupBy('unit_id')
                 ->map(function($unitGroup, $unitId) use ($achieveLookup) {

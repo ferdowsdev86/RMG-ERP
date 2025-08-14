@@ -164,9 +164,11 @@ class ChartOfAccountsController extends Controller
             $unit_id = $request->unit_id;
             $type = $request->type;
             $coaob = $request->opening_balance;
-            $request['depreciation_rate'] = $request->depreciation_rate / 100;
+            $request['depreciation_rate'] = $request->depreciation_rate / 100;            
             if(count($unit_id) > 0){
                 $request['unit_id'] = $unit_id[0];
+            } else {
+                $request['unit_id'] = NULL;
             }
             $account = ChartOfAccount::find($id);
             $account->fill($request->all());

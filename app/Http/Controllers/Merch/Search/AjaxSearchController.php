@@ -389,10 +389,24 @@ class AjaxSearchController extends Controller
         $po_color = DB::table('mr_purchase_order as po')
             ->join('mr_material_color as mmc','po.clr_id','mmc.clr_id')
             ->where('po.mr_order_entry_order_id',$order_id)
-            ->select('po.po_id', 'po.po_no', 'mmc.clr_name',DB::raw("CONCAT_WS(' | ',po.po_no,mmc.clr_name,mmc.clr_addt_name) as po_clr"))
+            ->select('po.po_id', 'po.po_no', 'mmc.clr_id', 'mmc.clr_name',DB::raw("CONCAT_WS(' | ',po.po_no,mmc.clr_name,mmc.clr_addt_name) as po_clr"))
             ->orderBy('po.po_no', 'asc')
             ->get();
         return response()->json($po_color);
+    }
+    public function colorList($order_id=null)
+    {
+
+        $colorList = DB::table('mr_purchase_order as po')
+            ->join('mr_material_color as mmc','po.clr_id','mmc.clr_id')
+            ->where('po.mr_order_entry_order_id',$order_id)
+            ->select('mmc.clr_id', 'mmc.clr_name', 'mmc.clr_addt_name',
+                DB::raw("CONCAT_WS(' | ',mmc.clr_name,mmc.clr_addt_name) as full_clr_name")
+            )
+            ->groupBy('mmc.clr_id')
+            ->orderBy('po.po_no', 'asc')
+            ->get();
+        return response()->json($colorList);
     }
 
     public function groupPoNo(Request $request)

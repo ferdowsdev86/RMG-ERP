@@ -4,9 +4,10 @@ namespace App\Services\Common;
 
 use App\Http\Resources\BillTracking\BillReceiveDataTableCollection;
 use App\Models\BillTracking\AccountHead;
+use App\Packages\QueryExtra\QueryExtra;
 use DB;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
 
 class CommonService
 {
@@ -85,5 +86,15 @@ class CommonService
             }
         }
         return $query->paginate($itemsPerPage);
+    }
+
+    public function bulkUpdate($table, $key, $data)
+    {
+        if (!empty($data)) {
+            $chunks = array_chunk($data, 50);
+            foreach ($chunks as $chunk) {
+                (new QueryExtra)->table($table)->whereKey($key)->bulkup($chunk);
+            }
+        }
     }
 }

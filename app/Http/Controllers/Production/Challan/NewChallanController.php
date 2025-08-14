@@ -767,12 +767,32 @@ class NewChallanController extends Controller
                 }
             } elseif ($request->challan_type == 3 && $request->rm_garment == 1 && $request->material_type == 1 && $request->to_unit != 16) {
                 $challan_rolls = [];
-                 $date = date('Y-m-d H:i:s');
+                $date = date('Y-m-d H:i:s');
+                // dd($request->rolls);
                 foreach ($request->rolls as $roll) {
-                    $challan_rolls[] = collect($roll)->except(['serial','checked','id'])->merge(['fcr_id' => $roll['id'],'pr_challan_master_id'=>$pr_challan_master_id,'created_at' => $date])->all();
+                    if (is_null($roll['order_id']) && !is_null($roll['gi_order_id'])) {
+                        $roll['order_id'] = $roll['gi_order_id'];
+                    }
+                    if (is_null($roll['order_code']) && !is_null($roll['gi_order_code'])) {
+                        $roll['order_code'] = $roll['gi_order_code'];
+                    }
+                    $challan_rolls[] = collect($roll)
+                                        ->except(['serial','checked','id'])
+                                        ->merge(['fcr_id' => $roll['id'],'pr_challan_master_id'=>$pr_challan_master_id,'created_at' => $date])
+                                        ->all();
                 }
 
-                DB::table('mbm_production.pr_challan_child_general')->insert($challan_rolls);
+                DB::table('mbm_production.pr_challan_child_general')->insert(
+                    collect($challan_rolls)
+                        ->map(function ($item) {
+                            unset($item["transferable_qty"]);
+                            unset($item["gi_order_id"]);
+                            unset($item["gi_order_code"]);
+                            
+                            return $item;
+                        })
+                        ->toArray()
+                );
 
                 $rolls = DB::table('mbm_store_inventory.fabric_color_rolls as f')
                         ->join('mbm_store_inventory.fabric_colors as c','f.fc_id','c.id')
@@ -786,26 +806,35 @@ class NewChallanController extends Controller
                         ->whereIn('f.id',collect($request->rolls)->pluck('id')->toArray())
                         ->selectRaw("f.*,c.pm_clr_name,c.pm_clr_addt_name,c.pm_clr_id,c.pm_clr_code, f.aw_clr_id,f.aw_clr_name,
                         f.aw_clr_addt_name, f.aw_clr_code,gid.mr_cat_item_id,g.receiver_unit_id,inv.bin_id,c.art_id as article_id,CONCAT_WS('_',c.pm_clr_id,c.art_id) as color_article,
-                        CONCAT(CONCAT(CONCAT(CONCAT(f.order_id,'_',f.aw_clr_id),'_',gid.mr_cat_item_id),'_',f.art_id),'_',g.receiver_unit_id) AS stock_key")
+                        CONCAT(CONCAT(CONCAT(CONCAT(f.order_id,'_',f.aw_clr_id),'_',gid.mr_cat_item_id),'_',f.art_id),'_',g.receiver_unit_id) AS stock_key, 
+                        CASE WHEN inv.roll IS NOT NULL THEN inv.remaining_qty ELSE f.inv_yds END as transferable_qty")
                         ->orderBy('f.id','asc')
                         ->get();
 
+
                 $bin_rolls = collect($rolls)->whereNotNull('bin_id');
+                // dd($bin_rolls);
 
                 if($bin_rolls->count() > 0) { // binned roll selected
                     $order_stock_groups = collect($bin_rolls)->groupBy('stock_key')->map(function($q){
                         $roll = collect($q)->first();
+
                         return (Object)[
                             'order_id' => $roll->order_id,
                             'clr_id' => $roll->aw_clr_id,
                             'item_id' => $roll->mr_cat_item_id,
                             'art_id' => $roll->art_id,
                             'unit_id' => $roll->receiver_unit_id,
-                            'qty'     => collect($q)->sum('inv_yds')
+                            'qty'     => collect($q)->sum('transferable_qty')
                         ];
                     })->values();
 
                     foreach ($order_stock_groups as $stock_order) {
+                        // if ($stock_order->qty == 0) { // non transferable as no remaining found
+                        //     DB::rollBack();
+
+                        //     return response()->json(['status' => 'error', 'message' => 'Unable to transfer roll as no yds qty remain.'], 400);
+                        // }
                         // $group =  $stock_order->order_id.'_'.$stock_order->clr_id.'_'.$stock_order->item_id.'_'.$stock_order->art_id.'_'.$stock_order->unit_id;
                         $order_stock = DB::table('mbm_store_inventory.st_stocks as ss')
                                         ->join('mr_order_entry as o','ss.order_id','o.order_id')
@@ -819,6 +848,10 @@ class NewChallanController extends Controller
                                         ->select('ss.id','ss.order_id','ss.qty','o.order_code','ss.clr_id','ss.art_id')
                                         ->first();
 
+                        if (is_null($order_stock)) {
+                            throw new UserDisplayableException("Stock not found!");
+                        }
+
                         if($order_stock) {
                             if(number_format($order_stock->qty,2,'.','') < number_format($stock_order->qty,2,'.','')) {
                                 $data['message'] = "Order $order_stock->order_code transfer qty ($stock_order->qty Yds) can't be greter than stock qty ($order_stock->qty Yds)";
@@ -830,9 +863,64 @@ class NewChallanController extends Controller
                             $stock->receive_qty = $stock->receive_qty - $stock_order->qty;
                             $stock->update();
                         }
+
+                        // create/ update new stock
+                        // first find if there is any stock
+                        $stockInDestinationUnit = DB::table('mbm_store_inventory.st_stocks as ss')
+                                        ->join('mr_order_entry as o','ss.order_id','o.order_id')
+                                        ->where([
+                                            'ss.order_id' => $stock_order->order_id,
+                                            'ss.clr_id'   => $stock_order->clr_id,
+                                            'ss.item_id'  => $stock_order->item_id,
+                                            'ss.art_id'   => $stock_order->art_id,
+                                            'ss.unit_id'  => $request->to_unit,
+                                        ])
+                                        ->select('ss.id','ss.order_id','ss.qty','o.order_code','ss.clr_id','ss.art_id')
+                                        ->first();
+
+                        if (!is_null($stockInDestinationUnit)) {
+                            $stock = StoreInventoryStocks::find($stockInDestinationUnit->id);
+                            $stock->increment('qty', $stock_order->qty);
+                            $stock->increment('receive_qty', $stock_order->qty);
+                            $stock->update();
+                        } else { // no stock found in destination unit
+                            $sendingUnitStockRow = collect(DB::table('mbm_store_inventory.st_stocks as ss')
+                                        ->join('mr_order_entry as o','ss.order_id','o.order_id')
+                                        ->where([
+                                            'ss.order_id' => $stock_order->order_id,
+                                            'ss.clr_id'   => $stock_order->clr_id,
+                                            'ss.item_id'  => $stock_order->item_id,
+                                            'ss.art_id'   => $stock_order->art_id,
+                                            'ss.unit_id'   => $stock_order->unit_id,
+                                        ])
+                                        ->select('ss.*')
+                                        ->first())->toArray();
+                                        // dd($sendingUnitStockRow);
+
+                            $receivingUnitStockRow = $sendingUnitStockRow;
+                            $receivingUnitStockRow['unit_id'] = $request->to_unit;
+                            $receivingUnitStockRow['qty'] = $stock_order->qty;
+                            $receivingUnitStockRow['receive_qty'] = $stock_order->qty;
+                            unset($receivingUnitStockRow['id']);
+                            // dd($receivingUnitStockRow);
+
+                            DB::table("mbm_store_inventory.st_stocks")->insert($receivingUnitStockRow);
+                        }
+
                     }
 
-                    StInventory::whereIn('roll', collect($bin_rolls)->pluck('roll_no')->all())->delete();
+                    // Change the unit id of the transferring roll
+                    // DB::table("mbm_store_inventory.st_inventory")->whereIn('id',$bin_rolls->pluck('id')->toArray())->update(['unit_id', $request->to_unit]);
+                    $invRolls = $bin_rolls->pluck('roll_no')->filter()->toArray();
+                    if (!empty($invRolls)) {
+                        DB::table("mbm_store_inventory.st_inventory")
+                            ->whereIn('roll', $invRolls)
+                            ->update([
+                                'unit_id' => (int) $request->to_unit // cast to int if numeric
+                            ]);
+                    }
+
+                    // StInventory::whereIn('roll', collect($bin_rolls)->pluck('roll_no')->all())->delete();
                 }
 
                 $rollIds = collect($rolls)->pluck('id')->all();//plucked all roll ids

@@ -16,60 +16,16 @@
 
                             <div class="col-sm-12 col-md-10">
                                 <div class="btn-group" role="group">
-                                    <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                        {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
-                                    </button>
-                                    <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
+                                    
+                                    <!-- <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
                                         <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index" class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
-                                    </div>
+                                    </div> -->
                                 </div>
-                                <div class="btn-group column-hide-show" role="group">
-                                    <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                        <i class="lar la-eye-slash"></i>
-                                    </button>
-                                    <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1" style="padding: 25px;">
-                                        <div class="dropdown-item">
-                                            <h6 class="bold">
-                                                You can show or hide your specific column
-                                            </h6>
-                                        </div>
-                                        <hr />
-                                        <div class="dropdown-item scroll">
-                                            <div class="row pt-2">
-                                                <div class="col-12 d-flex justify-content-between" v-for="(column, column_index) in options.columns" :key="column_index" style="padding-bottom: 0px; padding-top: 3px;">
-                                                    <h6>{{ column.title }}</h6>
-                                                    <div class="custom-control custom-switch custom-switch-color custom-control-inline m-0">
-                                                        <input type="checkbox" class="custom-control-input bg-primary float-right" @change="column.isVisible = !column.isVisible" :id="column_index" :checked="column.isVisible" />
-                                                        <label class="custom-control-label" style="min-width: 0px;" :for="column_index"></label>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <hr />
-                                        <div class="dropdown-item">
-                                            <button class="btn btn-sm btn-default float-right" type="button" @click="resetColumnHide">Clear</button>
-                                        </div>
-                                    </div>
-                                </div>
-                                <template v-for="(export_info, export_index) in Object.keys(options.exports)">
-                                    <a href="javascript:void(0)"
-                                        v-if="export_info === 'csv'"
-                                        @click.prevent="exportData('csv')"
-                                        class="btn btn-outline-success btn-sm mr-1">{{
-                                            export_info.toUpperCase()
-                                        }}</a>
-
-                                    <a href="javascript:void(0)"
-                                        v-else-if="export_info === 'excel'"
-                                        @click.prevent="exportData('excel')"
-                                        class="btn btn-outline-warning btn-sm">{{
-                                            export_info.toUpperCase()
-                                        }}</a>
-                                </template>
                                 
                                 <a class="btn btn-success btn-sm" href="/production/newchallan/list">Create</a>
-                                <!-- <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm"> <i class="la la-refresh"></i> Refresh </a> -->
-                                <button type="button" class="btn btn-success btn-sm" @click="createModal = true" v-if="false"> <i class="las la-plus-circle"></i> Add New </button>
+                                <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm"> <i class="la la-refresh"></i> Refresh </a>
+
+                                <a href="javascript:void(0)" @click.prevent="excelDownload" class="btn btn-primary btn-sm"> <i class="las la-file-excel"></i> Export Excel </a>
                             </div>
                             <!-- <div class="col-md-12 text-right">
                                 <a class="btn btn-primary btn-sm" @click="create"> <i class="las la-plus-circle"></i> Add New </a>
@@ -78,7 +34,7 @@
                             <div class="col-sm-12 col-md-2">
                                 <div class="form-group has-search">
                                     <span class="fa fa-search form-control-feedback"></span>
-                                    <input type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Store Challan or Transfer Challan" />
+                                    <input type="search" class="form-control border-primary search-input" v-model="search" autofocus placeholder="Store Challan or Transfer Challan" />
                                     <!--<span class="fa fa-times form-control-clear"></span>-->
                                 </div>
                             </div>
@@ -88,7 +44,7 @@
                             <div class="row">
                                 <div class="col-sm-12 col-md-12">
                                     <div class="table-container">
-                                        <table class="table table-bordered table-sm" id="app-table">
+                                        <!-- <table class="table table-bordered table-sm" id="app-table">
                                             <thead>
                                                 <tr>
                                                     <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
@@ -128,26 +84,6 @@
                                                                 &#8593; &#8595;
                                                             </span>
                                                         </template>
-
-                                                        <!-- <template v-else-if="column.orderable && index == 2">
-                                                            <v-select v-model="options.filter.unit_id"
-                                                                :options="attributes.units"
-                                                                label="key"
-                                                                :reduce="(ct) => ct.value" id="challan_type_name"
-                                                                placeholder="Select Challan Type"
-                                                                @input="challanTypeChange()"
-                                                                style="font-weight: normal;color: #758489;width: 150px;height: 39px;padding: 0;">
-                                                            </v-select>
-                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
-                                                                &#8595;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
-                                                                &#8593;
-                                                            </span>
-                                                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
-                                                                &#8593; &#8595;
-                                                            </span>
-                                                        </template> -->
                                                         <template v-else-if="column.orderable">
                                                             {{ column.title }}
                                                             <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
@@ -208,51 +144,61 @@
                                                     </td>
                                                 </tr>
                                             </tbody>
+                                        </table> -->
+                                        <table class="table table-bordered table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th>Serial</th>
+                                                    <th>Transfer Challan No</th>
+                                                    <th>Date</th>
+                                                    <th>Transfering Unit</th>
+                                                    <th>Destination Unit</th>
+                                                    <th>Store Challan</th>
+                                                    <th>Package</th>
+                                                    <th>Number of Rolls</th>
+                                                    <th>Total Yds.</th>
+                                                    <th>Raw Material</th>
+                                                    <th>Input Time</th>
+                                                    <th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody v-if="loadingData">
+                                                <tr>
+                                                    <td colspan="11" rowspan="3">
+                                                        <Loader :visible="true"></Loader>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                            <tbody v-else>
+                                                <tr v-for="(data, key) in tableData" :key="key">
+                                                    <td>{{ (meta.current_page * meta.per_page - meta.per_page) + key + 1 }}</td>
+                                                    <td>{{ data.challan_no }}</td>
+                                                    <td>{{ data.challan_date }}</td>
+                                                    <td>{{ data.from_unit }}</td>
+                                                    <td>{{ data.to_unit }}</td>
+                                                    <td>{{ data.gate_in_challan_no }}</td>
+                                                    <td>{{ data.package }}</td>
+                                                    <td>{{ data.total_rolls }}</td>
+                                                    <td>{{ data.total_roll_qty }}</td>
+                                                    <td>{{ data.raw_material_type }}</td>
+                                                    <td>{{ data.created_at }}</td>
+                                                    <td>
+                                                        <button type="button" class="btn btn-sm btn-info" @click="viewData = data, viewChallanId = data.id, viewModal = true">View</button>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
                                         </table>
-
-                                        <pagination v-if="options.responseData.length > 0" v-model="options.request.page" :records="options.meta.total" :per-page="options.meta.per_page" @paginate="getListData(dataUrl)"/>
+                                        
+                                        <pagination v-if="tableData.length > 0" v-model="page" :records="meta.total" :per-page="meta.per_page" @paginate="getTransferList"/>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- <div class="row row-pagination pt-3" v-if="options.loader === false">
-                                <div class="col-sm-12 col-md-12 d-flex justify-content-center">
-                                    <nav aria-label="Page navigation example">
-                                        <ul class="pagination justify-content-end">
-                                            <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
-                                                <a class="page-link" @click.prevent="getListData(options.links.first)"> <i class="las la-angle-double-left"></i> First </a>
-                                            </li>
-                                            <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
-                                                <a class="page-link" @click.prevent="getListData(options.links.prev)" title="Previous">
-                                                    <i class="las la-angle-left"></i>
-                                                </a>
-                                            </li>
-
-                                            <template v-for="(pagination, pagination_index) in options.links.pagination_links">
-                                                <li class="page-item" :class="[pagination.active === true ? 'active' : (pagination.url === null ? 'disabled' : '')]">
-                                                    <a class="page-link" @click.prevent="getListData(pagination.url)">
-                                                        {{ pagination.label }}
-                                                    </a>
-                                                </li>
-                                            </template>
-
-                                            <li class="page-item" :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
-                                                <a class="page-link" title="Next" @click.prevent="getListData(options.links.next)">
-                                                    <i class="las la-angle-right"></i>
-                                                </a>
-                                            </li>
-                                            <li class="page-item" :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
-                                                <a class="page-link" @click.prevent="getListData(options.links.last)"> Last <i class="las la-angle-double-right"></i> </a>
-                                            </li>
-                                        </ul>
-                                    </nav>
-                                </div>
-                            </div> -->
                         </template>
                     </div>
                 </div>
-                <CreateModal v-if="createModal" @hideModal="createModal = false" />
-                <ViewModal v-if="viewModal" :id="viewId" @hideModal="viewModal = false" />
+                
+                <ViewModal v-if="viewModal" :data="viewData" :challan_id="viewChallanId" @hideModal="viewModal = false" />
             </div>
         </div>
         <!-- /.page-content -->
@@ -260,13 +206,13 @@
 </template>
 
 <script>
-    import CreateModal from "./Create";
-    import ViewModal from "./View";
+    import ViewModal from "@/components/Production/NewChallan/View";
     import Pagination from 'vue-pagination-2';
+    import Loader from '@/components/Loader';
 
     export default {
         name: "TransferInventoryList",
-        components: { CreateModal, ViewModal, Pagination },
+        components: { ViewModal, Pagination, Loader },
         // props: [ 'attributes' ],
         data() {
             return {
@@ -288,114 +234,17 @@
                 showPerPage: [10, 20, 30, 50, 100, "All"],
                 dataUrl: window.location.origin + "/store_inventory/transfer-inventory-data",
 
-                options: {
-                    loader: false,
-                    title: "Custom Datatable",
-                    responseData: [],
-                    columns: [
-                        {
-                            title: "SL",
-                            type: "text",
-                            key: "serial",
-                            isVisible: true,
-                            orderable: false,
-                            textAlign: "right",
-                        },
-                        {
-                            title: "Transfer Challan No",
-                            type: "text",
-                            key: "transfered_challan",
-                            isVisible: true,
-                            orderable: false,
-                            textAlign: "center",
-                        },
-                        {
-                            title: "Store Challan No",
-                            type: "text",
-                            key: "challan_no",
-                            isVisible: true,
-                            orderable: false,
-                            textAlign: "center",
-                        },
-                        {
-                            title: "Challan Date",
-                            type: "text",
-                            key: "challan_date",
-                            isVisible: true,
-                            orderable: false,
-                            textAlign: "center",
-                        },
-                        {
-                            title: "Source Unit",
-                            type: "text",
-                            key: "source_unit",
-                            isVisible: true,
-                            orderable: false,
-                            textAlign: "center",
-                        },
-                        {
-                            title: "Destination Unit",
-                            type: "text",
-                            key: "destination_unit",
-                            isVisible: true,
-                            orderable: false,
-                            textAlign: "center",
-                        },
-                        {
-                            title: "Total Rolls",
-                            type: "text",
-                            key: "total_rolls",
-                            isVisible: true,
-                            orderable: false,
-                            textAlign: "center",
-                        },
-                        {
-                            title: "Total Roll Qty",
-                            type: "text",
-                            key: "total_roll_qty",
-                            isVisible: true,
-                            orderable: false,
-                            textAlign: "center",
-                        },
-                        {
-                            title: "Action",
-                            type: "action",
-                            key: "actions",
-                            isVisible: true,
-                            orderable: false,
-                            componentName: "action-button",
-                            textAlign: "center",
-                        },
-                    ],
-                    meta: {},
-                    links: {},
-                    request: {
-                        per_page: 20,
-                        search: "",
-                        orderBy: "",
-                        orderDir: "",
-                        page: 1,
-                    },
-                    exports: {
-                        csv: "",
-                        excel: "",
-                        pdf: "",
-                        print: "",
-                    },
-                    filter: {
-                        challan_no: "",
-                        unit_id: "",
-                        gate_in_challan:"",
-                        destination: "",
-                    },
-                },
                 tableData: [],
                 isReqActive: false,
+                page: 1,
+                loadingData: false,
+                search: null,
             };
         },
 
         mounted() {
-            this.getListData();
+            this.getTransferList();
+            // this.getListData();
             
             this.$nextTick(() => {
                 $(document).on("click.bs.dropdown", ".column-hide-show", function (e) {
@@ -405,135 +254,35 @@
         },
 
         watch: {
-            "options.request.per_page": function () {
-                this.getListData();
-            },
-            "options.request.search": function () {
-                this.getListData();
-            },
-            "options.filter.challan_no": function () {
-                this.getListData();
-            },
-            "options.filter.unit_id": function () {
-                this.getListData();
-            },
-            "options.filter.destination": function () {
-                this.getListData();
-            },
-
+           search(p, n) {
+                if (this.search == '') {
+                    this.search = null;
+                }
+                this.page = 1;
+                this.refreshTable();
+           }
         },
 
-        created() {
-            this.loadAttributes();
-        },
-        computed: {},
         methods: {
-            loadAttributes() {
-                this.pageLoader = true;
-                axios.get(`/store_inventory/transfer-inventory-attributes`)
-                .then((response) => {
-                    this.pageLoader = false;
-                    if(response.data.type == 'success'){
-                        this.attributes = response.data.values;
-                        // this.getListData();
-                    }else{
-                        $.notify(response.data.message, response.data.type);
-                    }
-                })
-                .catch((error) => {
-                    console.log(error);
-                })
+            excelDownload() {
+                window.open(`/store_inventory/raw-material-transfer-list?action=excel&search=${this.search}`, '_blank');
             },
-            challanTypeChange(){
-                this.getListData();
-            },
-            //Start::DataTable
-            async getListData(url) {
-                this.options.loader = true;
-                this.options.responseData = [];
-                this.options.meta = {};
-                this.options.links = {};
-                await axios
-                    .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter, this.options.exports) })
-                    .then((res) => {
-                        this.options.responseData = res.data.data;
-                        this.options.links = res.data.links;
-                        this.options.meta = res.data.meta;
-                        this.options.loader = false;
+            async getTransferList() {
+                this.loadingData = true;
+                await axios.get(`/store_inventory/raw-material-transfer-list?page=${this.page}&search=${this.search}`)
+                    .then(response => {
+                        this.loadingData = false;
+
+                        this.tableData = response.data.data;
+                        this.meta = response.data.meta;
+                        this.link = response.data.link
+                        this.page = this.meta.current_page;
                     })
-                    .catch((err) => {
-                        console.log(err);
-                    });
             },
-            setOrderable(orderBy, orderDir) {
-                this.options.request.orderBy = orderBy;
-                this.options.request.orderDir = orderDir;
-                this.getListData();
-            },
-            loadPerPageData(value) {
-                this.checkPerPage = value;
-                this.options.request.per_page = value === "All" ? this.options.meta.total : value;
-            },
-            resetColumnHide() {
-                this.options.columns.map((item) => {
-                    return (item.isVisible = true);
-                });
-            },
-            async exportData(type) {
-                this.options.exports.excel = type === 'excel';
-                this.options.exports.csv = type === 'csv';
-                let url = '/store_inventory/transfer-inventory-data?' + $.param(Object.assign(this.options.request, this.options.filter, this.options.exports))
-                window.open(url, '_blank');
-            },
-            printFunction(url) {
-                window.open(url, "_blank", "height=600,width=800");
-            },
-            refreshTable() {
-                this.options.request.search = "";
-                for (let keyIndex in this.options.filter) {
-                    if (this.options.filter.hasOwnProperty(keyIndex)) {
-                        if (keyIndex === "status") {
-                            this.options.filter[keyIndex] = 1;
-                        } else {
-                            this.options.filter[keyIndex] = "";
-                        }
-                    }
-                }
-            },
-            orderable(column) {
-                if (this.defaultOrder === "") {
-                    this.defaultOrder = "desc";
-                    this.setOrderable(column.key, this.defaultOrder);
-                } else if (this.defaultOrder === "desc") {
-                    this.defaultOrder = "asc";
-                    this.setOrderable(column.key, this.defaultOrder);
-                } else {
-                    this.defaultOrder = "";
-                    this.setOrderable(column.key, this.defaultOrder);
-                }
-            },
-            openDropDown(row_index) {
-                this.closeAction();
-                this.$nextTick(function () {
-                    let e = event;
-                    $("#open-dropdown-" + row_index).css({ left: e.pageX - 0, top: e.pageY - 300 });
-                });
-
-                document.getElementById("open-dropdown-" + row_index).classList.toggle("show");
-            },
-            closeAction() {
-                let dropdownCollection = document.getElementsByClassName("dropdown-menu-right");
-                for (let i = 0; i < dropdownCollection.length; ++i) {
-                    let item = dropdownCollection[i];
-                    item.classList.remove("show");
-                }
-            },
-            //End::DataTable
-
-            viewChallanModal(id) {
-                this.viewId = id;
-                this.viewModal = true;
-            },
+            async refreshTable() {
+                this.page = 1;
+                await this.getTransferList();
+            }
         },
     };
 </script>

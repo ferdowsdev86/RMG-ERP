@@ -23,6 +23,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('transfer-inventory-data', 'TransferInventoryController@dataTable');
     Route::post('challan-list', 'TransferInventoryController@challan_list');
     Route::get('roll-list/{gi_id}', 'TransferInventoryController@roll_list');
+    Route::get('raw-material-transfer-list', 'TransferInventoryController@rawMaterialTransferList');
 
     //GSL Challan
     Route::resource('gsl-challan', 'GSLChallanController');

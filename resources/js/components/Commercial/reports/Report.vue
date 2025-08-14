@@ -183,6 +183,11 @@
             <!-- End :: Import Bank Charge Monitoring Report -->
 
             <!-- Start :: Import Bank Charge Monitoring Report -->
+            <div v-else-if="fields.report_type === 'import_acceptance_monitoring'">
+                <ImportAcceptanceMonitoring  :item="getData.data" :fields="fields" />
+            </div>
+            <!-- End :: Import Bank Charge Monitoring Report -->
+            <!-- Start :: Import Bank Charge Monitoring Report -->
             <div v-else-if="fields.report_type === 'export_hub_monitoring'">
                 <ExportHubMonitoring  :item="getData.data" :fields="fields" />
             </div>
@@ -4601,6 +4606,7 @@ import ImportVatReport from "./ImportVatReport.vue";
 import ExportVatReport from "./ExportVatReport.vue";
 import ExportHubMonitoring from "./ExportHubMonitoring.vue";
 import ApparelExportHistory from "./ApparelExportHistory.vue";
+import ImportAcceptanceMonitoring from "./ImportAcceptanceMonitoring.vue";
 // import { xhrReq } from "../../../http";
 
 export default {
@@ -4631,7 +4637,8 @@ export default {
         ImportVatReport,
         ExportVatReport,
         ExportHubMonitoring,
-        ApparelExportHistory
+        ApparelExportHistory,
+        ImportAcceptanceMonitoring
     },
     data() {
         return {
@@ -4710,7 +4717,8 @@ export default {
                 'import_vat_report',
                 'export_vat_report',
                 'export_hub_monitoring',
-                'export_apparel_history'
+                'export_apparel_history',
+                'import_acceptance_monitoring'
             ],
             previous_balance: 0,
             current_balance: 0,

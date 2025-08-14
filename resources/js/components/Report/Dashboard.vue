@@ -464,7 +464,9 @@
                                             <tr>
                                                 <td class="text-center table-active">Day</td>
                                                 <td class="text-center">{{ parseFloat(load_data.summary.day_avg_ot_plan).toFixed(2) }}</td>
-                                                <td class="text-center">{{ parseFloat(load_data.summary.day_avg_ot_achive).toFixed(2) }}</td>
+                                                <td class="text-center">
+                                                    <a class="text-primary" @click="otHourDetails('day')">{{ parseFloat(load_data.summary.day_avg_ot_achive).toFixed(2) }}</a>
+                                                </td>
                                                 <td class="text-center">
                                                     <b :class="getShortfallClass(parseInt(load_data.summary.day_avg_ot_achive)-parseInt(load_data.summary.day_avg_ot_plan))">
                                                         {{ parseFloat(Math.abs(load_data.summary.day_avg_ot_plan - load_data.summary.day_avg_ot_achive)).toFixed(2) }}
@@ -476,7 +478,9 @@
                                             <tr>
                                                 <td class="text-center table-active">MTD</td>
                                                 <td class="text-center">{{ parseFloat(load_data.summary.mtd_avg_ot_plan).toFixed(2) }}</td>
-                                                <td class="text-center">{{ parseFloat(load_data.summary.mtd_avg_ot_achive).toFixed(2) }}</td>
+                                                <td class="text-center">
+                                                    <a class="text-primary" @click="otHourDetails('month')">{{ parseFloat(load_data.summary.mtd_avg_ot_achive).toFixed(2) }}</a>
+                                                </td>
                                                 <td class="text-center">
                                                     <b :class="getShortfallClass(parseInt(load_data.summary.mtd_avg_ot_achive)-parseInt(load_data.summary.mtd_avg_ot_plan))">
                                                         {{ parseFloat(Math.abs(load_data.summary.mtd_avg_ot_plan - load_data.summary.mtd_avg_ot_achive)).toFixed(2) }}
@@ -717,8 +721,60 @@
                 </div>
               </div>
             </div>
+            <!-- ot details -->
+            <div class="modal fade apps-modal" id="otDetailsModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+                <div class="modal-dialog modal-dialog-centered" role="document">
+                    <div class="modal-content" style="height:auto;width: 480px;left: 15%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                        <div class="content-area p-4">
+                            <h4 class="font-weight-bold text-center">OT Details</h4>
+                            <hr>
+                            <div v-if="ot_result.loader" class="ot_section">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                                </div>
+                            </div>
+                            <div v-else>
+                                <div class="table-responsive" style="max-height: calc(100vh - 190px)">
+                                    <table class="table table-bordered table-fixed table-head table-quick" id="itemList" style= "width:100%">
+                                        <thead>
+                                            <tr class="text-center sticky-top active">
+                                                <th class="bg-custom text-white">Date</th>
+                                                <th class="bg-custom text-white">OT Employee</th>
+                                                <th class="bg-custom text-white">OT Hour</th>
+                                                <th class="bg-custom text-white">AVG OT</th>
+                                            </tr>
+                                        </thead>
 
-
+                                        <tbody class="xyz-body">
+                                            <template v-for="(unitOt, key) in ot_result.data">
+                                                <tr class="table-active">
+                                                    <td colspan="4"><h5 class="text-uppercase">{{ key }}</h5></td>
+                                                </tr>
+                                                <tr v-for="ot in unitOt.data">
+                                                    <td>{{ ot.in_date }}</td>
+                                                    <td>{{ ot.ot_emp }}</td>
+                                                    <td>{{ ot.ot_hour }}</td>
+                                                    <td>{{ parseFloat(ot.avg_ot).toFixed(2) }}</td>
+                                                </tr>
+                                                <tr v-if="typeof unitOt.summary != 'undefined'">
+                                                    <td><h5 class="">Total</h5></td>
+                                                    <td><h5 class="">{{ unitOt.summary.emp }}</h5></td>
+                                                    <td><h5 class="">{{ parseFloat(unitOt.summary.ot_hour).toFixed(2) }}</h5></td>
+                                                    <td>
+                                                        <!-- <h5 class="">{{ unitOt.summary.avg_ot }}</h5> -->
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!--  -->
             <ProductionDetails v-if="productionDetailsModal" :opr="productionOpr" @hideModal="productionDetailsModal = false" />
         </div>
         <TopSheetModal v-if="topSheetModalDisplay" :top_sheet_req_data="topSheetReqData" :download_link="topSheetDownloadURL" @hideModal="topSheetModalDisplay = false" />
@@ -761,6 +817,11 @@ export default {
                 title: '',
                 type: '',
                 total_qty: 0,
+                data: [],
+                summary: {}
+            },
+            ot_result: {
+                loader: true,
                 data: [],
                 summary: {}
             },
@@ -2172,6 +2233,28 @@ export default {
                 return '∞';
             }
             return '0%';
+        },
+        async otHourDetails(type) {
+            $("#otDetailsModal").modal('show');
+            this.ot_result.loader = true;
+            let data = {
+                type: type,
+                fields: this.fields
+            };
+            await axios.get(this.url+'/production/overall-ot-details-report', {
+                params: data
+            })
+            .then(response => {
+                if(response.data.type === 'success'){
+                    this.ot_result.data = response.data.values;
+                    this.ot_result.loader = false;
+                }else{
+                    console.log(response.data.type);
+                }
+            })
+            .finally(error => {
+                this.load_prod.loader = false;
+            })
         }
     },
 };

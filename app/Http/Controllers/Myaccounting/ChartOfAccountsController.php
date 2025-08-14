@@ -147,7 +147,6 @@ class ChartOfAccountsController extends Controller
 
     public function update(Request $request, $id)
     {
-        //dd($request->all());
         $request->validate([
             'account_group_id' => 'required',
             'code' => 'required|unique:pms.chart_of_accounts,code,'.$id,
@@ -166,6 +165,9 @@ class ChartOfAccountsController extends Controller
             $type = $request->type;
             $coaob = $request->opening_balance;
             $request['depreciation_rate'] = $request->depreciation_rate / 100;
+            if(count($unit_id) > 0){
+                $request['unit_id'] = $unit_id[0];
+            }
             $account = ChartOfAccount::find($id);
             $account->fill($request->all());
             $account->bank_or_cash = isset($request->bank_or_cash) ? 1 : 0;

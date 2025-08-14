@@ -88,7 +88,7 @@
         <td style="width: 15%;"></td>
         <td style="width: 60%;text-align:center;">
             <h3 style="text-text-transform: uppercase;font-size:14px;">
-                @if($data['unit_id'] == 1)
+                @if($data['unit_id'] == -1)
                 {{'ALL UNIT'}}
                 @else
                     @if ($data['unit_id'] == -2)

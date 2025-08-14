@@ -921,7 +921,6 @@ class ProfitLossReportController extends Controller
         if(isset($request->pdf) && $request->pdf == 'download')
         {
             $filename = 'Actual-Profit-And-Loss-Details-Report-' . date('Y-m-d') . '.pdf';
-
             $data['unit'] = Unit::find(!in_array($unit_id,[-1,-2]) ? $unit_id : ($unit_id == -2 ? 8 : 1));
             $pdf = PDF::loadView('accounting.backend.pages.reports.monthly-budget.pdf', compact('data'));
             return $pdf->download($filename);

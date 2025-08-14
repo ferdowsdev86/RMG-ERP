@@ -1596,7 +1596,7 @@ class ShadeShrinkageController extends Controller
 
     public function downloadExcel(Request $request)
     {
-        dd("hi");
+        // dd("hi");
         $data['type'] = 'error';
         try {
             $rolls = explode(',', $request->rolls);

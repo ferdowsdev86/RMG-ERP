@@ -10,6 +10,9 @@ use App\Repository\Hr\EmployeeRepository;
 use App\Services\BaseService;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
+use DateTime;
+use DatePeriod;
+use DateInterval;
 use DB;
 use Illuminate\Http\Request;
 
@@ -315,7 +318,8 @@ class GroupStatusController extends Controller
                     plan_date,
                     SUM(CASE WHEN target_hour > 0 THEN ot_hour ELSE 0 END) as total_ot_hour,
                     SUM(CASE WHEN target_hour > 0 THEN man_power ELSE 0 END) as total_man_power,
-                    AVG(CASE WHEN target_hour > 0 THEN (ot_hour/man_power) ELSE 0 END) as avg_ot
+                    AVG(CASE WHEN target_hour > 0 THEN (ot_hour/man_power) ELSE 0 END) as avg_ot,
+                    CONCAT(llhpe.unit_id, "|", plan_date) AS unit_plan
                 ')
                 ->leftJoin('line_loading_hour_target_edge as llhte', 'llhpe.id', '=', 'llhte.line_loading_hour_plan_id')
                 ->whereIn('llhpe.unit_id', $params['unit'])
@@ -333,7 +337,51 @@ class GroupStatusController extends Controller
                     $achieveSectionOt[$section][$unitId] = $obj;
                 }
             }
-            $getOtDateUnitWise = collect($getOtPlan)
+            
+            $dates = iterator_to_array(new DatePeriod(new DateTime($startDate), new DateInterval('P1D'), new DateTime($endDate . ' +1 day')));
+            $attDate = array_map(fn($date) => $date->format('Y-m-d'), $dates);
+
+            // Combine the units to map them with the same unit_id
+            $units = array_combine($params['unit'], $params['unit']);
+
+            // Group plan data by unit_plan
+            $groupPlan = collect($getOtPlan)->keyBy('unit_plan');
+
+            // Map through each date and unit, and combine the data
+            $getOtDateUnitWise = collect($attDate)->mapWithKeys(function ($date) use ($achieveLookup, $params, $units, $groupPlan) {
+
+                if (!isset($units[8]) && in_array(8, $params['unit'])) {
+                    $units[8] = (object)[
+                        'unit_id' => 8,
+                        'plan_date' => $date,
+                        'total_ot_hour' => 0,
+                        'total_man_power' => 0,
+                        'avg_ot' => 3,
+                    ];
+                }
+
+                $unitsData = collect($units)->map(function ($u, $unitId) use ($achieveLookup, $groupPlan, $date) {
+                    $key = "$unitId|$date";
+                    $achieve = $achieveLookup[$key] ?? null;
+                    $plan = $groupPlan[$key] ?? null;
+
+                    return (object)[
+                        'plan_avg_ot'    => $plan->avg_ot ?? 0,
+                        'achieve_avg_ot' => $achieve->avg_ot ?? 0,
+                        'ot_emp'         => $achieve->ot_emp ?? 0,
+                    ];
+                });
+
+                // Return a key-value pair where key is the date and value is the units data collection
+                return [$date => $unitsData];
+            })->filter(function ($unitsData) {
+                // Keep this date only if at least one unit has plan_avg_ot or achieve_avg_ot NOT zero
+                return $unitsData->contains(function ($unit) {
+                    return ($unit->plan_avg_ot != 0 || $unit->achieve_avg_ot != 0);
+                });
+            });
+
+            /*$getOtDateUnitWise1 = collect($getOtPlan)
                 ->groupBy('plan_date')
                 ->map(function ($unitsByDate, $date) use ($achieveLookup, $params) {
                     $units = $unitsByDate->keyBy('unit_id');
@@ -357,7 +405,8 @@ class GroupStatusController extends Controller
                             'ot_emp'         => $achieve->ot_emp ?? 0,
                         ];
                     });
-                });
+                });*/
+                
             $getOtMtdUnitWise = collect();
 
             foreach ($params['unit'] as $unitId) {
@@ -395,7 +444,7 @@ class GroupStatusController extends Controller
                     'total_achieve_ot_emp' => $achieveEmpTotal,
                 ];
             }
-
+            // dd($achieveLookup, $getOtMtdUnitWise[2]);
             /*$getOtMtdUnitWise = collect($getOtPlan)
                 ->groupBy('unit_id')
                 ->map(function($unitGroup, $unitId) use ($achieveLookup) {
@@ -549,7 +598,7 @@ class GroupStatusController extends Controller
             $unitAttDateOt = collect($unitMtdDataMap)->mapWithKeys(function ($data, $unitId) {
                 return !empty($data['date_wise_att']) ? [$unitId => $data['date_wise_att']] : [];
             })->toArray();
-            // dd($unitWiseData);
+            // dd($getOtDateUnitWise);
             $data['type'] = 'success';
             $data['values'] = $unitWiseData;
             $data['date_ot'] = $getOtDateUnitWise;
@@ -2313,6 +2362,70 @@ class GroupStatusController extends Controller
         } catch (\Exception $e) {
             return $this->response->jsonRespond([], $e->getMessage(), 'error', 500);
         }
+    }
+
+    public function otDetailsData(Request $request)
+    {
+        $data['type'] = 'error';
+        $type = $request->type;
+        $input = json_decode($request->fields);
+        // dd($input);
+        try {
+            $params = [];
+            $params['date'] = $input->report_date;
+            $params['startDate'] = $input->prod_start_date;
+            $params['endDate'] = $input->prod_end_date;
+            $params['unit'] = $input->unit;
+            $params['type'] = $type;
+            $otData = [];
+            if(in_array(1, $params['unit'])) {
+                $otData['mbm'] = $this->getOtData('hr_attendance_mbm', $params);
+            }
+            if(in_array(2, $params['unit'])) {
+                $otData['ceil'] = $this->getOtData('hr_attendance_ceil', $params);
+            }
+            if(in_array(3, $params['unit'])) {
+                $otData['aql'] = $this->getOtData('hr_attendance_aql', $params);
+            }
+            if(in_array(8, $params['unit'])) {
+                $otData['cew'] = $this->getOtData('hr_attendance_cew', $params);
+            }
+            // dd($otData);
+            $data['type'] = 'success';
+            $data['values'] = $otData;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function getOtData($tableName, $params)
+    {
+        $query = DB::table($tableName . ' as m')
+            ->selectRaw('
+                in_date,
+                SUM(ot_hour) as ot_hour,
+                AVG(CASE WHEN b.as_ot = 1 THEN m.ot_hour END) as avg_ot,
+                SUM(CASE WHEN b.as_ot = 1 THEN 1 ELSE 0 END) as ot_emp
+            ')
+            ->leftJoin('hr_as_basic_info as b', 'm.as_id', '=', 'b.as_id')
+            ->where('b.as_ot', 1);
+
+        if ($params['type'] == 'day') {
+            $query->where('in_date', $params['date']);
+        } else {
+            $query->whereBetween('in_date', [$params['startDate'], $params['endDate']]);
+        }
+
+        $results = $query->groupBy('in_date')->get();
+        return [
+            'data' => $results,
+            'summary' => [
+                'emp' => collect($results)->sum('ot_emp')??0,
+                'ot_hour' => collect($results)->sum('ot_hour')??0,
+                'avg_ot' => collect($results)->avg('avg_ot')
+            ]
+        ];
     }
 
 }

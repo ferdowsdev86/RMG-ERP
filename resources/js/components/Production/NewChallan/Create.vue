@@ -700,6 +700,7 @@
                                             <th class="bg-primary sticky-head text-center">Supplier Color</th>
                                             <th class="bg-primary sticky-head text-center">Color</th>
                                             <th class="bg-primary sticky-head text-center">Qty (Yds)</th>
+                                            <th class="bg-primary sticky-head text-center">Transferable (Yds)</th>
                                             <th class="bg-primary sticky-head text-center">Four Point</th>
                                             <th class="bg-primary sticky-head text-center">Fabric Inspection</th>
                                             <th class="bg-primary sticky-head text-center">BIN</th>
@@ -770,17 +771,20 @@
                                                 <template v-for="(rollList,i) in rollListData">
                                                     <tr v-for="(roll,j) in rollList" :key="i+'_'+j" :style="`background:${roll.checked ? '#c6e7c6' : ''}`">
                                                         <td class="text-center">
-                                                            <input type="checkbox" :id="`bci_id_${roll.id}`" :name="`roll_id_${roll.id}`" v-model="roll.checked" @change="selectRoll()" :checked="roll.checked" />
+                                                            <template v-if="roll.transferable_qty != 0">
+                                                                <input type="checkbox" :id="`bci_id_${roll.id}`" :name="`roll_id_${roll.id}`" v-model="roll.checked" @change="selectRoll()" :checked="roll.checked" />
+                                                            </template>
                                                         </td>
                                                         <td class="text-center">{{ roll.serial }}</td>
                                                         <td class="text-center">{{ roll.roll_no }}</td>
                                                         <td class="text-center">{{ roll.sup_roll_no }}</td>
-                                                        <td class="text-center">{{ roll.order_code }}</td>
+                                                        <td class="text-center">{{ roll.order_code ?? roll_gi_order_id }}</td>
                                                         <td class="text-center">{{ roll.stl_no }}</td>
                                                         <td class="text-center">{{ roll.po_no }}</td>
                                                         <td class="text-center">{{ roll.clr_name }}</td>
                                                         <td class="text-center">{{ roll.after_clr_group_name }}</td>
                                                         <td class="text-center">{{ roll.inv_yds }}</td>
+                                                        <td class="text-center">{{ roll.transferable_qty }}</td>
                                                         <td class="text-center" :class="parseInt(roll.fp_status) === 1 ? 'bg-success' : 'bg-danger'">{{ parseInt(roll.fp_status) === 1 ? 'Yes' : 'No' }}</td>
                                                         <td class="text-center" :class="parseInt(roll.wash_shrinkage_status) === 1 ? 'bg-success' : 'bg-danger'">{{ parseInt(roll.wash_shrinkage_status) === 1 ? 'Yes' : 'No' }}</td>
                                                         <td class="text-center" :class="roll.bin_id ? 'bg-success' : 'bg-danger'">{{ roll.bin_id ? 'Yes' : 'No' }}</td>

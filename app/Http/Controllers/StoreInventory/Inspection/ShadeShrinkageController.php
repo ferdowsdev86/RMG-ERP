@@ -1230,6 +1230,7 @@ class ShadeShrinkageController extends Controller
             }
 
             if ($request->type == FabricWashShrinkage::CEIL_SS_REPORT_EXCEL_MAIN) { // CEIL MAIN
+                // dd($data);
                 $filename .= '.xlsx';
 
                 return Excel::download(new ExportFabricInspectionCutMultiNew($data), $filename);

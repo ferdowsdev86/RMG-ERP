@@ -284,12 +284,12 @@
                                                                     <a type="button" v-if="parseInt(row.status) === 1 && attributes.can_approve === true" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="StatementEntry(row)"><i class="ace-icon fa fa-calendar-plus-o bigger-120 text-danger"></i> <span class="text-black">Bundle Entry</span>
                                                                     </a>
-                                                                    <a type="button" v-if="parseInt(row.status) === 1 && attributes.can_approve === true"
+                                                                    <!-- <a type="button" v-if="parseInt(row.status) === 1 && attributes.can_approve === true"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="bundleGenerate(row)"><i
                                                                             class="ace-icon fa fa-file-archive-o bigger-120 text-chery"></i>
                                                                         <span class="text-black">Bundle Generate</span>
-                                                                    </a>
+                                                                    </a> -->
                                                                     <a type="button" v-if="parseInt(row.status) === 1 && attributes.can_approve === true"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="date_change = !date_change;lay_index = options.responseData.indexOf(row)"><i

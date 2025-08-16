@@ -1462,7 +1462,7 @@ class BundleCutController extends Controller
             $getPoIds = collect($poData)->pluck('po_id')->unique()->values();
             $getPoRecords = DB::table('mr_purchase_order as po')
                 ->select(
-                    'po.po_id',
+                    'po.po_id', 'po.po_no as actual_po_no',
                     DB::raw("CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' (PPK)') END AS po_no"),
                     DB::raw("CASE 
                                 WHEN po.ref_po_no != '' 
@@ -1491,6 +1491,7 @@ class BundleCutController extends Controller
             $bundleInfo = collect($poData)->groupBy('po_id')->map(function ($group) use($getPoRecords) {
                 $first = $group->first();
                 $poRecord = $getPoRecords[$first['po_id']]??'';
+                // dd($poRecord);
                 $po = (object) [
                     'split_po_no' => ($poRecord->ref_po_no != $poRecord->po_no)?$poRecord->actual_po_no:null,
                     'po_no' => $poRecord->ref_po_no ?: $poRecord->po_no,

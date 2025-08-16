@@ -60,7 +60,7 @@ class SupplierLoan extends Command
         ->where('acc.supplier_due_date','<=',date('Y-m-d'))
         ->whereIn('btb.lc_type_id',[3,6])
         ->where('acc.loan_journal_status','<>',1)
-        ->whereNotNull('acc.dad_date')
+        ->whereNull('acc.dad_date')
         ->get();
 
         DB::beginTransaction();

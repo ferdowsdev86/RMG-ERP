@@ -1646,6 +1646,12 @@ class TopSheetController extends Controller
             ->get()
             ->keyBy('grp_k');
 
+        $lineIds = DB::table("hr_line")
+            ->select('hr_line_id')
+            ->where('hr_line_unit_id', $fields->unit_id)
+            ->where('opr_id', LINE::OPR_SEWING)
+            ->get()->pluck('hr_line_id')->toArray();
+
         // introducing plan
         $line_loading_plan = DB::table("line_loading_plan_edge as p")
                                 ->select("p.line_id",
@@ -1668,7 +1674,7 @@ class TopSheetController extends Controller
                                 ->where("p.unit_id", $fields->unit_id)
                                 ->where("p.plan_month_year", Carbon::parse($fields->production_date)->format('Y-m'))
                                 ->where('t.plan_date', $fields->production_date)
-                                ->whereIn("p.line_id", $productionData->pluck('hr_line_id')->unique())
+                                ->whereIn("p.line_id", $lineIds)
                                 ->groupBy('line_id')
                                 ->get()->keyBy('line_id');
 
@@ -1676,7 +1682,7 @@ class TopSheetController extends Controller
             ->leftJoin('cuttingedgedb.hr_floor as f', 'f.hr_floor_id', '=', 'l.hr_line_floor_id')
             ->select('l.hr_line_id', 'f.hr_floor_id')
             ->where('l.hr_line_unit_id', $fields->unit_id)
-            ->whereIn('l.hr_line_id', $productionData->pluck('hr_line_id')->unique())
+            ->whereIn('l.hr_line_id', $lineIds)
             ->where('l.opr_id', LINE::OPR_SEWING)
             ->get()->keyBy('hr_line_id');
 
@@ -1693,6 +1699,7 @@ class TopSheetController extends Controller
         $planTargetByFloor = $lineLoadingPlanGroupByFloor->map(function ($item) {
             return $item->sum('plan_target');
         });
+        
         $planTargetsTotal = $line_loading_plan->sum('plan_target');
 
         // dd($planTargetsByLine, $planTargetByFloor, $planTargetsTotal);
